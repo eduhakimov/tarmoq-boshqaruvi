@@ -1,0 +1,1497 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14-amaliy mashg‘ulot. Tarmoq xavfsizligi vositalarini sozlash va xavfsizlik siyosatini ishlab chiqish — Kompyuter tarmoqlarini ma’muriy boshqarish</title>
+<meta name="description" content="Ma’ruzada himoya qatlamlarini nazariy ko‘rdingiz. Bugun — qo‘l bilan ishlash: yangi Cisco kommutatorni «qutidan chiqqan» holatdan xavfsiz holatga keltirasiz (SSH, kuchli parollar, port security), parol siyosati va SSH konfiguratsiyasini avtomatik tekshiruvchi skriptlar yozasiz, oxirida esa tashkilot">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html">
+<meta name="theme-color" content="#0A0E14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tb26:theme')||'dark')}catch(e){}</script>
+<script src="../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+
+/* «NOC — tarmoq monitoring markazi va sysadmin konsoli» mavzusi */
+:root{--accent:#FBBF24;--accent-2:#22D3EE;--accent-rgb:251,191,36;--bg:#0A0E14;--bg-2:#111722;--text:#EDF1F7;--text-2:#AEB8C8;--muted:#748094;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Oxanium","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#B45309;--accent-2:#0E7490;--accent-rgb:180,83,9;--bg:#F6F7F9;--bg-2:#E9ECF1;--text:#121826;--text-2:#3D475A;--muted:#6C7689;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(1000px 460px at 50% -20%,rgba(251,191,36,.09),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:""!important;display:inline-block;width:1.6em;height:1.6em;background:center/contain no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBBF24' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5h18v12H3zM8 21h8M12 17v4M7 9l3 2-3 2M12 13h4'/></svg>")}
+[data-theme="light"] .pyto:before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B45309' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5h18v12H3zM8 21h8M12 17v4M7 9l3 2-3 2M12 13h4'/></svg>")}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+h2{letter-spacing:.01em}
+
+</style>
+</head>
+<body data-prog="tmb">
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "amaliy", "num": 14, "prog": "tmb", "title": "Tarmoq xavfsizligi vositalarini sozlash va xavfsizlik siyosatini ishlab chiqish", "lead": "Ma’ruzada himoya qatlamlarini nazariy ko‘rdingiz. Bugun — qo‘l bilan ishlash: yangi Cisco kommutatorni «qutidan chiqqan» holatdan xavfsiz holatga keltirasiz (SSH, kuchli parollar, port security), parol siyosati va SSH konfiguratsiyasini avtomatik tekshiruvchi skriptlar yozasiz, oxirida esa tashkilot uchun <b>xavfsizlik siyosati</b>ning asosiy bandlarini tuzasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["Cisco IOS qurilmasida boshlang‘ich hardening’ni (enable secret, local foydalanuvchi, SSH v2, VTY cheklovlari, login block-for, banner) bajara olasiz", "switch portlarida port security sozlab, ishlatilmayotgan portlarni o‘chira olasiz", "Windows (GPO/PowerShell) va Linux (ufw, fail2ban, sshd_config) himoya sozlamalarini qo‘llay olasiz", "parol siyosati va SSH konfiguratsiyasini Python skript bilan avtomatik audit qila olasiz", "tashkilot xavfsizlik siyosatining tuzilishini bilib, uning asosiy bandlarini yoza olasiz"], "plan": ["Tarmoq xavfsizligi vositalarini sozlash va xavfsizlik siyosatini ishlab chiqish"], "file": "14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Kompyuter tarmoqlarini ma’muriy boshqarish</span></a>
+  <span class="crumb">/ Amaliy mashg‘ulot / 14-amaliy mashg‘ulot</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong‘i / yorug‘ rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O‘zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Amaliy mashg‘ulot · Tarmoq ma’muriyati</span>
+  <h1>Tarmoq xavfsizligi vositalarini sozlash va xavfsizlik siyosatini ishlab chiqish</h1>
+  <p class="lead">Ma’ruzada himoya qatlamlarini nazariy ko‘rdingiz. Bugun — qo‘l bilan ishlash: yangi Cisco kommutatorni «qutidan chiqqan» holatdan xavfsiz holatga keltirasiz (SSH, kuchli parollar, port security), parol siyosati va SSH konfiguratsiyasini avtomatik tekshiruvchi skriptlar yozasiz, oxirida esa tashkilot uchun <b>xavfsizlik siyosati</b>ning asosiy bandlarini tuzasiz.</p>
+  <div class="meta">
+    <span class="chip">:ik-kitob: <b>14-amaliy mashg‘ulot</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">:ik-terminal: <b>Konsol trenajorlari</b> · monitoring</span>
+    <span class="chip">⚡ Qutidan chiqdi — avval himoya</span>
+  </div>
+  <div class="num">14</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>Cisco IOS qurilmasida boshlang‘ich hardening’ni (enable secret, local foydalanuvchi, SSH v2, VTY cheklovlari, login block-for, banner) bajara olasiz</li><li>switch portlarida port security sozlab, ishlatilmayotgan portlarni o‘chira olasiz</li><li>Windows (GPO/PowerShell) va Linux (ufw, fail2ban, sshd_config) himoya sozlamalarini qo‘llay olasiz</li><li>parol siyosati va SSH konfiguratsiyasini Python skript bilan avtomatik audit qila olasiz</li><li>tashkilot xavfsizlik siyosatining tuzilishini bilib, uning asosiy bandlarini yoza olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja (fan dasturi bo‘yicha)</h4><ol class="plan"><li>Tarmoq xavfsizligi vositalarini sozlash va xavfsizlik siyosatini ishlab chiqish</li></ol></div></div><div class="pyto"><p>Amaliyot qoidasi: har bir buyruqdan keyin natijani tekshiring (<code>show running-config</code>, <code>show ip ssh</code>). Ma’mur «yozdim» demaydi — «yozdim va tekshirdim» deydi. Oxirida <code>copy running-config startup-config</code> ni unutmang!</p></div></section>
+<div class="hook"><b class="q">Yangi switch’ni rozetkaga ulashdan oldin nima qilish kerak?</b><p>Omborga 48 portli yangi kommutator keldi. Uning paroli yo‘q, Telnet yoqilgan, barcha portlar ochiq va bitta VLAN’da. Agar uni shu holatda tarmoqqa ulasangiz, istalgan talaba kabel ulab, qurilmaning konfiguratsiyasini o‘zgartira oladi. Bugun shu kommutatorni 15 daqiqada «qal’a»ga aylantiramiz — va buni yozma <b>siyosat</b> bilan mustahkamlaymiz, toki keyingi 47 ta qurilma ham xuddi shunday sozlansin.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Hardening","d":"Qurilma yoki tizimning hujum yuzasini kamaytirish: keraksiz xizmatlarni o‘chirish, standart parollarni almashtirish, xavfsiz protokollarni yoqish."},
+   {"t":"enable secret","d":"Privilegiyali (#) rejimga kirish paroli; konfiguratsiyada hash ko‘rinishida saqlanadi. <code>enable password</code> dan farqli — ochiq turmaydi."},
+   {"t":"SSH v2","d":"Masofaviy boshqaruv uchun shifrlangan protokol (TCP 22). Telnet (TCP 23) parolni ochiq matnda uzatadi."},
+   {"t":"VTY liniyalari","d":"Qurilmaga masofaviy (Telnet/SSH) ulanish uchun virtual terminallar: <code>line vty 0 4</code> yoki <code>0 15</code>."},
+   {"t":"Port security","d":"Switch portida ruxsat etilgan MAC manzillar sonini cheklash; qoidabuzarlikda portni o‘chirish (err-disabled), cheklash yoki tashlash."},
+   {"t":"Xavfsizlik siyosati","d":"Tashkilotda axborotni himoyalash qoidalari to‘plami: parollar, kirish huquqlari, zaxira, hodisalarga javob, javobgarlik."},
+   {"t":"Parol siyosati","d":"Parol uzunligi, murakkabligi, amal qilish muddati, bloklash chegarasi kabi talablar. Windows’da GPO orqali majburiy qilinadi."},
+   {"t":"fail2ban","d":"Linux jurnallarini kuzatib, ko‘p marta noto‘g‘ri parol kiritgan IP’ni firewall orqali vaqtincha bloklovchi dastur."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Himoya vositalari va ular yopadigan tahdidlar</div>
+  <table><thead><tr><th>Vosita / sozlama</th><th>Qayerda</th><th>Qaysi tahdidga qarshi</th></tr></thead><tbody>
+    <tr><td><code>enable secret</code>, <code>service password-encryption</code></td><td>Cisco IOS</td><td>Konfiguratsiya fayli orqali parol oshkor bo‘lishi</td></tr>
+    <tr><td>SSH v2 + <code>transport input ssh</code> + <code>login local</code></td><td>Cisco IOS</td><td>Telnet trafigini tinglash, umumiy parol</td></tr>
+    <tr><td><code>login block-for</code>, <code>exec-timeout</code></td><td>Cisco IOS</td><td>Parol tanlash, ochiq qoldirilgan sessiya</td></tr>
+    <tr><td>Port security, ishlatilmagan portlarni o‘chirish</td><td>Switch</td><td>Begona qurilma ulash, MAC flooding</td></tr>
+    <tr><td>Parol va bloklash siyosati (GPO)</td><td>Windows / AD</td><td>Kuchsiz parollar, brute force</td></tr>
+    <tr><td><code>ufw</code>, <code>fail2ban</code>, <code>sshd_config</code></td><td>Linux server</td><td>Ochiq portlar, SSH’ga hujum, root bilan kirish</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">AES va RSA qayerda ishlaydi?</span><p>Ma’mur har kuni kriptografiyadan foydalanadi, hatto buni sezmasa ham: <code>crypto key generate rsa</code> — SSH sessiyasida server haqiqiyligini tasdiqlash va kalit almashish uchun <b>RSA</b> kalit jufti yaratadi; sessiya trafigining o‘zi esa simmetrik shifr (odatda <b>AES</b>) bilan shifrlanadi. IPsec VPN, BitLocker va HTTPS ham shu ikki oilani birga ishlatadi: asimmetrik (RSA/ECDH) — kalit almashish uchun, simmetrik (AES) — ma’lumot uchun.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>service password-encryption</code> parollarni kuchli shifr bilan himoyalaydi.","a":false,"e":"U «type 7» — oson qaytariladigan kodlash; faqat ko‘z bilan o‘qib olishdan saqlaydi. Asosiy himoya — <code>secret</code> (hash)."},
+   {"s":"SSH uchun RSA kalit yaratishdan oldin hostname va domen nomi berilishi kerak.","a":true,"e":"Kalit nomi <code>hostname.domain</code> ko‘rinishida yasaladi."},
+   {"s":"<code>transport input ssh</code> buyrug‘i <code>line vty</code> rejimida beriladi.","a":true,"e":"U masofaviy liniyalarga qaysi protokol bilan ulanish mumkinligini belgilaydi."},
+   {"s":"Ishlatilmayotgan switch portlari ochiq tursa ham xavfsiz, chunki ularga kabel ulanmagan.","a":false,"e":"Istalgan odam kabel ulab, tarmoqqa kirishi mumkin. Ularni <code>shutdown</code> qiling va «qora tuynuk» VLAN’iga o‘tkazing."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Vositalarni sozlash va siyosat" data-sub="14-amaliy">
+  <h2>Tarmoq xavfsizligi vositalarini sozlash va xavfsizlik siyosatini ishlab chiqish</h2>
+  <p class="lead-p">Ish uch bosqichdan iborat: (1) tarmoq qurilmasini himoyalash, (2) server va foydalanuvchi hisoblarini himoyalash, (3) bularning hammasini yagona hujjat — xavfsizlik siyosatiga yozish.</p>
+
+  <h3>Namunaviy topshiriq 1. Cisco kommutatorni hardening qilish</h3>
+  <p><b>Shart:</b> ADU bosh binosidagi yangi kommutator. Talablar: nomi <code>ADU-SW1</code>, domen <code>adu.uz</code>; faqat SSH v2 orqali, lokal foydalanuvchi bilan boshqariladi; 60 soniyada 3 ta xato urinishdan keyin login 2 daqiqaga bloklanadi; Fa0/1–Fa0/10 — xodimlar kompyuterlari (port security, ko‘pi bilan 2 ta MAC, buzilishda o‘chirish); Fa0/11–Fa0/24 hozircha ishlatilmaydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Nom, parollar, foydalanuvchi</div><p><code>enable</code> → <code>configure terminal</code> → <code>hostname ADU-SW1</code> → <code>enable secret …</code> → <code>service password-encryption</code> → <code>username netadmin privilege 15 secret …</code>. Parol kamida 12 belgi, katta-kichik harf, raqam va maxsus belgi bilan.</p></li>
+    <li><div class="st-title">SSH tayyorlash</div><p><code>ip domain-name adu.uz</code> → <code>crypto key generate rsa modulus 2048</code> → <code>ip ssh version 2</code>. Tartib muhim: domen nomisiz kalit yaratilmaydi, kalitsiz SSH v2 yoqilmaydi.</p></li>
+    <li><div class="st-title">VTY liniyalarini cheklash</div><p><code>line vty 0 15</code> → <code>transport input ssh</code> → <code>login local</code> → <code>exec-timeout 5 0</code> → <code>exit</code>. Endi Telnet yopiq, kirish faqat lokal foydalanuvchi bilan, 5 daqiqa harakatsizlikda sessiya uziladi.</p></li>
+    <li><div class="st-title">Brute force’ga qarshi va ogohlantirish</div><p><code>login block-for 120 attempts 3 within 60</code>, <code>banner motd #Faqat vakolatli xodimlar uchun!#</code>, ixtiyoriy — <code>no ip http server</code> (veb-interfeysni o‘chirish).</p></li>
+    <li><div class="st-title">Portlar</div><p><code>interface range fa0/1 - 10</code> → <code>switchport mode access</code> → <code>switchport port-security</code> → <code>switchport port-security maximum 2</code> → <code>switchport port-security violation shutdown</code> → <code>switchport port-security mac-address sticky</code>. Keyin <code>interface range fa0/11 - 24</code> → <code>shutdown</code>.</p></li>
+    <li><div class="st-title">Tekshirish va saqlash</div><p><code>end</code> → <code>show running-config</code>, <code>show ip ssh</code>, <code>show port-security</code> → <code>copy running-config startup-config</code>. Saqlanmagan sozlama qurilma qayta yuklanganda yo‘qoladi.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: Cisco IOS trenajori</h3>
+  <p>Quyidagi konsol — «qutidan chiqqan» kommutator. Buyruqlarni xuddi haqiqiy qurilmadagi kabi yozing (qisqartmalar ham ishlaydi: <code>en</code>, <code>conf t</code>, <code>int fa0/1</code>, <code>sh run</code>). <code>?</code> — joriy rejimdagi buyruqlar ro‘yxati, ↑/↓ — buyruqlar tarixi. O‘ngdagi ro‘yxat bajarilgan talablarni avtomatik belgilaydi.</p>
+  <div class="card" id="a14-cli">
+    <style>
+      #a14-cli .a14-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:14px}
+      @media (max-width:820px){#a14-cli .a14-g{grid-template-columns:1fr}}
+      #a14-cli .a14-term{background:#05080F;border:1px solid var(--code-line);border-radius:12px;padding:10px 12px;font:13px/1.5 var(--f-mono);color:#CFFFE3;height:360px;overflow:auto;cursor:text}
+      #a14-cli .a14-out div{white-space:pre-wrap;word-break:break-word}
+      #a14-cli .a14-out .e{color:#FB7185} #a14-cli .a14-out .h{color:#FBBF24} #a14-cli .a14-out .c{color:#EDF1F7}
+      #a14-cli .a14-line{display:flex;gap:6px;align-items:center}
+      #a14-cli .a14-pr{color:#EDF1F7;white-space:nowrap}
+      #a14-cli .a14-in{flex:1;min-width:60px;background:transparent;border:0;outline:0;color:#FBBF24;font:13px var(--f-mono)}
+      #a14-cli .a14-goals{list-style:none;padding:0;margin:0;font-size:.86rem}
+      #a14-cli .a14-goals li{padding:4px 0;border-bottom:1px dashed var(--line);display:flex;gap:6px}
+      #a14-cli .a14-goals li b{flex:none;width:1.2em;color:var(--muted)}
+      #a14-cli .a14-goals li.ok b{color:var(--ok)} #a14-cli .a14-goals li.ok{color:var(--text)}
+      #a14-cli .a14-goals li.grp{font-weight:700;color:var(--accent);border:0;padding-top:8px}
+      #a14-cli .a14-pc{font:700 1.05rem var(--f-mono);margin:4px 0 8px}
+    </style>
+    <div class="a14-g">
+      <div>
+        <div class="a14-term"><div class="a14-out"></div><div class="a14-line"><span class="a14-pr">Switch&gt;</span><input class="a14-in" spellcheck="false" autocomplete="off" aria-label="IOS buyrug‘i"></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm a14-rst" type="button">↺ Qurilmani zavod holatiga qaytarish</button><button class="btn sm a14-hint" type="button">:ik-yechim: Keyingi qadamga maslahat</button></div>
+      </div>
+      <div>
+        <h4 style="margin:0">:ik-royxat: Talablar</h4>
+        <div class="a14-pc">0 / 14</div>
+        <ul class="a14-goals"></ul>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a14-cli'); if(!w) return;
+    var out=w.querySelector('.a14-out'), inp=w.querySelector('.a14-in'), pr=w.querySelector('.a14-pr'), term=w.querySelector('.a14-term');
+    var S, hist=[], hi=0;
+    function port(){ return {acc:false,ps:false,max:1,sticky:false,vio:'shutdown',shut:false,desc:'',vlan:1}; }
+    function fresh(){
+      S={mode:'user',host:'Switch',ln:null,ifs:[],dirty:false,saved:false,
+         c:{esec:null,epass:null,spe:false,users:{},domain:null,rsa:0,ssh2:false,vty:{tr:'all',ll:false,lg:false,pw:null,to:null},block:null,banner:null,http:true},I:{}};
+      for(var i=1;i<=24;i++) S.I['Fa0/'+i]=port(); S.I['Gi0/1']=port(); S.I['Gi0/2']=port();
+      out.innerHTML=''; say('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M) — o‘quv trenajori','c'); say('Press RETURN to get started!','c'); say('','c'); prompt(); goals();
+    }
+    function say(t,c){ var d=document.createElement('div'); d.className=c||''; d.textContent=t; out.appendChild(d); }
+    function P(){ var m={user:'>',priv:'#',conf:'(config)#',line:'(config-line)#',if:'(config-if)#',ifr:'(config-if-range)#'}; return S.host+m[S.mode]; }
+    function prompt(){ pr.textContent=P(); term.scrollTop=term.scrollHeight; }
+    function k(t,word){ if(!t) return false; var min=(word==='terminal'||word==='t')?1:Math.min(2,word.length); return t.length>=min&&word.indexOf(t)===0; }
+    function sq(T,W){ if(T.length<W.length) return false; for(var i=0;i<W.length;i++){ if(W[i]==='*') continue; if(!k(T[i],W[i])) return false; } return true; }
+    function ifname(s){ var m=/^(f[a-z]*|g[a-z]*)(\d+)\/(\d+)$/.exec(s); if(!m) return null; var t=m[1].charAt(0)==='f'?'fastethernet':'gigabitethernet'; if(t.indexOf(m[1])!==0) return null; var n=(t==='fastethernet'?'Fa':'Gi')+m[2]+'/'+m[3]; return S.I[n]?n:null; }
+    function ifrange(s){ var parts=s.split(','), res=[]; for(var i=0;i<parts.length;i++){ var m=/^(f[a-z]*|g[a-z]*)(\d+)\/(\d+)(?:-(?:(?:f[a-z]*|g[a-z]*)\d+\/)?(\d+))?$/.exec(parts[i]); if(!m) return null;
+        var pre=(m[1].charAt(0)==='f'?'Fa':'Gi')+m[2]+'/', a=+m[3], b=m[4]?+m[4]:a; if(b<a) return null; for(var j=a;j<=b;j++){ if(!S.I[pre+j]) return null; res.push(pre+j);} } return res; }
+    var INV='% Invalid input detected at \'^\' marker.', INC='% Incomplete command.';
+    function hsh(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return '$1$'+h.toString(36).slice(0,4)+'$'+(h*7919>>>0).toString(36)+'Xk9.'; }
+    function runcfg(){
+      var c=S.c, L=['Building configuration...','','Current configuration : 2148 bytes','!','version 15.0',(c.spe?'service password-encryption':'no service password-encryption'),'!','hostname '+S.host,'!'];
+      if(c.block) L.push('login block-for '+c.block[0]+' attempts '+c.block[1]+' within '+c.block[2]);
+      if(c.esec) L.push('enable secret 5 '+hsh(c.esec)); if(c.epass) L.push(c.spe?'enable password 7 0822455D0A16544541':'enable password '+c.epass);
+      L.push('!'); for(var u in c.users){ var U=c.users[u]; L.push('username '+u+(U.p!==1?' privilege '+U.p:'')+(U.sec?' secret 5 '+hsh(U.pw):(c.spe?' password 7 094F471A1A0A':' password '+U.pw))); }
+      L.push('!'); if(c.domain) L.push('ip domain-name '+c.domain); if(c.ssh2) L.push('ip ssh version 2'); L.push('!');
+      var shown=0;
+      Object.keys(S.I).forEach(function(n){ var p=S.I[n], d=(p.acc||p.ps||p.shut||p.desc||p.vlan!==1);
+        if(!d) return; shown++; L.push('interface '+(n.charAt(0)==='F'?'FastEthernet':'GigabitEthernet')+n.slice(2));
+        if(p.desc) L.push(' description '+p.desc); if(p.vlan!==1) L.push(' switchport access vlan '+p.vlan); if(p.acc) L.push(' switchport mode access');
+        if(p.ps){ if(p.max!==1) L.push(' switchport port-security maximum '+p.max); if(p.vio!=='shutdown') L.push(' switchport port-security violation '+p.vio); if(p.sticky) L.push(' switchport port-security mac-address sticky'); L.push(' switchport port-security'); }
+        if(p.shut) L.push(' shutdown'); L.push('!'); });
+      L.push('! ('+(26-shown)+' ta standart interfeys qisqartirildi)','!', c.http?'ip http server':'no ip http server','!');
+      if(c.banner!==null) L.push('banner motd ^C'+c.banner+'^C');
+      L.push('!','line con 0','line vty 0 4');
+      var v=c.vty; if(v.to) L.push(' exec-timeout '+v.to[0]+' '+v.to[1]); if(v.pw) L.push(' password '+(c.spe?'7 13061E010803':v.pw)); if(v.ll) L.push(' login local'); else if(v.lg) L.push(' login');
+      L.push(' transport input '+v.tr,'line vty 5 15'); if(v.ll) L.push(' login local'); L.push(' transport input '+v.tr,'!','end'); return L.join('\n');
+    }
+    var G=[
+      ['g','Asosiy himoya'],
+      ['Hostname standart emas (masalan, ADU-SW1)',function(){return S.host!=='Switch';}],
+      ['enable secret o‘rnatilgan',function(){return !!S.c.esec;}],
+      ['service password-encryption yoqilgan',function(){return S.c.spe;}],
+      ['privilege 15 va secret bilan lokal foydalanuvchi',function(){ for(var u in S.c.users){ if(S.c.users[u].p===15&&S.c.users[u].sec) return true; } return false; }],
+      ['ip domain-name berilgan',function(){return !!S.c.domain;}],
+      ['g','SSH va masofaviy kirish'],
+      ['RSA kalitlar ≥ 2048 bit',function(){return S.c.rsa>=2048;}],
+      ['ip ssh version 2',function(){return S.c.ssh2;}],
+      ['VTY: transport input ssh + login local',function(){return S.c.vty.tr==='ssh'&&S.c.vty.ll;}],
+      ['VTY: exec-timeout 1–10 daqiqa',function(){var t=S.c.vty.to; return !!t&&(t[0]>0||t[1]>0)&&t[0]<=10;}],
+      ['login block-for sozlangan, banner motd bor',function(){return !!S.c.block&&S.c.banner!==null;}],
+      ['g','Portlar va saqlash'],
+      ['Fa0/1–10: access + port-security (violation shutdown), yoqiq',function(){ for(var i=1;i<=10;i++){ var p=S.I['Fa0/'+i]; if(!(p.acc&&p.ps&&p.vio==='shutdown'&&!p.shut)) return false; } return true; }],
+      ['Fa0/1–10: maximum 2 va mac-address sticky',function(){ for(var i=1;i<=10;i++){ var p=S.I['Fa0/'+i]; if(!(p.max===2&&p.sticky)) return false; } return true; }],
+      ['Fa0/11–24 o‘chirilgan (shutdown)',function(){ for(var i=11;i<=24;i++){ if(!S.I['Fa0/'+i].shut) return false; } return true; }],
+      ['Konfiguratsiya saqlangan (oxirgi o‘zgarishdan keyin)',function(){return S.saved&&!S.dirty;}]];
+    function goals(){ var h='', n=0;
+      G.forEach(function(g){ if(g[0]==='g'){ h+='<li class="grp">'+g[1]+'</li>'; return; } var ok=g[1](); if(ok) n++; h+='<li class="'+(ok?'ok':'')+'"><b>'+(ok?'✓':'•')+'</b>'+g[0]+'</li>'; });
+      w.querySelector('.a14-goals').innerHTML=h; var pc=w.querySelector('.a14-pc'); pc.textContent=n+' / 14'+(n===14?'  — qurilma himoyalandi!':''); pc.style.color=n===14?'var(--ok)':'var(--text)'; }
+    var HELP={user:'enable, show version, exit',priv:'configure terminal, show running-config, show ip ssh, show port-security, copy running-config startup-config, write memory, disable',
+      conf:'hostname, enable secret, enable password, service password-encryption, username, ip domain-name, crypto key generate rsa modulus N, ip ssh version 2, login block-for, banner motd, no ip http server, line vty 0 15, interface, interface range, do, exit, end',
+      line:'transport input ssh, login local, login, password, exec-timeout M S, exit, end',
+      if:'switchport mode access, switchport access vlan N, switchport port-security [maximum N | violation shutdown | mac-address sticky], shutdown, no shutdown, description, exit, end'};
+    HELP.ifr=HELP.if;
+    function priv(T){
+      if(sq(T,['configure','terminal'])||(T.length===1&&k(T[0],'configure'))){ S.mode='conf'; say('Enter configuration commands, one per line.  End with CNTL/Z.'); return true; }
+      if(sq(T,['show','running-config'])){ say(runcfg(),'c'); return true; }
+      if(sq(T,['show','ip','ssh'])){ say(S.c.ssh2&&S.c.rsa?'SSH Enabled - version 2.0\nAuthentication timeout: 120 secs; Authentication retries: 3\nMinimum expected Diffie Hellman key size : 1024 bits':(S.c.rsa?'SSH Enabled - version 1.99\nAuthentication timeout: 120 secs; Authentication retries: 3':'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).'),'c'); return true; }
+      if(sq(T,['show','port-security'])){ var L=['Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action','               (Count)       (Count)          (Count)','---------------------------------------------------------------------------']; Object.keys(S.I).forEach(function(n){ var p=S.I[n]; if(p.ps) L.push(('      '+n).slice(-8)+'            '+p.max+'             '+(p.sticky&&!p.shut?1:0)+'                  0         '+p.vio.charAt(0).toUpperCase()+p.vio.slice(1)); }); if(L.length===3) L.push('(port security yoqilgan port yo‘q)'); say(L.join('\n'),'c'); return true; }
+      if(sq(T,['show','version'])){ say('Cisco IOS Software, C2960 Software, Version 15.0(2)SE\n'+S.host+' uptime is 12 minutes\n24 FastEthernet interfaces, 2 Gigabit Ethernet interfaces','c'); return true; }
+      if(sq(T,['copy','running-config','startup-config'])||sq(T,['write','memory'])||(T.length===1&&k(T[0],'write'))){ say('Destination filename [startup-config]?\nBuilding configuration...\n[OK]','c'); S.saved=true; S.dirty=false; return true; }
+      if(T.length===1&&k(T[0],'disable')){ S.mode='user'; return true; }
+      if(T.length===1&&k(T[0],'exit')){ S.mode='user'; say(S.host+' con0 is now available'); return true; }
+      return false;
+    }
+    function ch(){ S.dirty=true; }
+    function conf(T,raw){
+      if(sq(T,['hostname','*'])){ if(!/^[A-Za-z][A-Za-z0-9-]{0,62}$/.test(T[1])){ say(INV,'e'); return true; } S.host=raw.split(/\s+/)[1]; ch(); return true; }
+      if(sq(T,['hostname'])){ say(INC,'e'); return true; }
+      if(sq(T,['enable','algorithm-type','scrypt','secret','*'])){ S.c.esec=T[4]; ch(); return true; }
+      if(sq(T,['enable','secret','*'])){ var pw=T.length>3&&/^[0-9]$/.test(T[2])?T[3]:T[2]; if(T.length===4&&T[2]!=='0'){ say('ERROR: The secret you entered is not a valid encrypted secret.','e'); return true; } S.c.esec=pw; ch(); if(pw.length<10) say('Trenajor: parol juda qisqa — siyosat bo‘yicha kamida 12 belgi.','h'); return true; }
+      if(sq(T,['enable','password','*'])){ S.c.epass=T[2]; ch(); say('Trenajor: «enable password» zaif saqlanadi. «enable secret» ishlating (ikkalasi bo‘lsa, secret ustun).','h'); return true; }
+      if(sq(T,['service','password-encryption'])){ S.c.spe=true; ch(); return true; }
+      if(sq(T,['no','service','password-encryption'])){ S.c.spe=false; ch(); return true; }
+      if(sq(T,['username','*','*'])){ var u=T[1], p=1, i=2; if(k(T[2],'privilege')){ p=+T[3]; i=4; if(!(p>=0&&p<=15)){ say(INV,'e'); return true; } }
+        if(T.length>=i+2&&(k(T[i],'secret')||k(T[i],'password'))){ var pwv=T.length>i+2&&/^[0-9]$/.test(T[i+1])?T[i+2]:T[i+1]; S.c.users[u]={p:p,sec:k(T[i],'secret'),pw:pwv}; ch(); if(!k(T[i],'secret')) say('Trenajor: «username … password» o‘rniga «secret» ishlating.','h'); return true; }
+        say(INC,'e'); return true; }
+      if(sq(T,['ip','domain-name','*'])||sq(T,['ip','domain','name','*'])){ S.c.domain=T[T.length-1]; ch(); return true; }
+      if(sq(T,['crypto','key','generate','rsa'])){
+        if(S.host==='Switch'){ say('% Please define a hostname other than Switch.','e'); return true; }
+        if(!S.c.domain){ say('% Please define a domain-name first.','e'); return true; }
+        var mi=T.indexOf('modulus'); if(mi<0){ for(var q=4;q<T.length;q++){ if(k(T[q],'modulus')) mi=q; } }
+        if(mi<0||!T[mi+1]){ say('The name for the keys will be: '+S.host+'.'+S.c.domain+'\nChoose the size of the key modulus in the range of 360 to 4096 for your\n  General Purpose Keys. Choosing a key modulus greater than 512 may take\n  a few minutes.\n\nHow many bits in the modulus [512]:','c'); say('Trenajor: modulni shu qatorda bering — crypto key generate rsa modulus 2048','h'); return true; }
+        var m=+T[mi+1]; if(!(m>=360&&m<=4096)){ say(INV,'e'); return true; }
+        S.c.rsa=m; ch(); say('The name for the keys will be: '+S.host+'.'+S.c.domain+'\n% The key modulus size is '+m+' bits\n% Generating '+m+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 3 seconds)\n*Mar 1 00:12:31.415: %SSH-5-ENABLED: SSH 1.99 has been enabled','c');
+        if(m<2048) say('Trenajor: siyosat bo‘yicha kamida 2048 bit kerak.','h'); return true; }
+      if(sq(T,['ip','ssh','version','*'])){ if(T[3]!=='2'&&T[3]!=='1'){ say(INV,'e'); return true; } if(T[3]==='2'&&S.c.rsa<768){ say('Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).','e'); return true; } S.c.ssh2=(T[3]==='2'); ch(); return true; }
+      if(sq(T,['ip','ssh','*'])){ ch(); return true; }
+      if(sq(T,['login','block-for','*','attempts','*','within','*'])){ S.c.block=[+T[2],+T[4],+T[6]]; ch(); return true; }
+      if(sq(T,['login','block-for'])){ say(INC,'e'); return true; }
+      if(sq(T,['banner','motd'])){ var r=raw.replace(/^\s*\S+\s+\S+\s*/,''); if(!r){ say(INC,'e'); return true; } var dl=r.charAt(0), e=r.indexOf(dl,1); S.c.banner=(e>0?r.slice(1,e):r.slice(1)); ch(); return true; }
+      if(sq(T,['no','ip','http','server'])){ S.c.http=false; ch(); return true; }
+      if(sq(T,['ip','http','server'])){ S.c.http=true; ch(); return true; }
+      if(sq(T,['line','vty','*','*'])){ S.mode='line'; S.ln='vty'; return true; }
+      if(sq(T,['line','console','*'])){ S.mode='line'; S.ln='con'; return true; }
+      if(sq(T,['interface','range'])){ var rr=ifrange(T.slice(2).join('')); if(!rr||!rr.length){ say(INV,'e'); return true; } S.ifs=rr; S.mode='ifr'; return true; }
+      if(sq(T,['interface','*'])){ var n=ifname(T.slice(1).join('')); if(!n){ say(INV,'e'); return true; } S.ifs=[n]; S.mode='if'; return true; }
+      return false;
+    }
+    function line(T){
+      if(S.ln!=='vty'){ if(sq(T,['password','*'])||sq(T,['login'])||sq(T,['exec-timeout','*'])||sq(T,['logging','synchronous'])){ ch(); return true; } return false; }
+      var v=S.c.vty;
+      if(sq(T,['transport','input','*'])){ var a=T.slice(2).map(function(x){ return k(x,'ssh')?'ssh':k(x,'telnet')?'telnet':k(x,'all')?'all':k(x,'none')?'none':'?'; });
+        if(a.indexOf('?')>=0){ say(INV,'e'); return true; } v.tr=a.indexOf('all')>=0?'all':(a.indexOf('ssh')>=0&&a.indexOf('telnet')>=0?'ssh telnet':a[0]); ch(); if(v.tr!=='ssh') say('Trenajor: Telnet ochiq qoldi — faqat «transport input ssh» xavfsiz.','h'); return true; }
+      if(sq(T,['login','local'])){ v.ll=true; v.lg=false; ch(); return true; }
+      if(T.length===1&&k(T[0],'login')){ v.lg=true; v.ll=false; ch(); if(!v.pw) say('% Login disabled on line 1, until \'password\' is set','e'); return true; }
+      if(sq(T,['password','*'])){ v.pw=T[1]; ch(); return true; }
+      if(sq(T,['exec-timeout','*'])){ v.to=[+T[1],T[2]?+T[2]:0]; ch(); if(v.to[0]===0&&v.to[1]===0) say('Trenajor: 0 0 — sessiya hech qachon uzilmaydi. Bu xavfli!','h'); return true; }
+      if(sq(T,['logging','synchronous'])){ return true; }
+      return false;
+    }
+    function intf(T,raw){
+      var L=S.ifs.map(function(n){return S.I[n];});
+      function all(f){ L.forEach(f); ch(); return true; }
+      if(sq(T,['switchport','mode','access'])) return all(function(p){p.acc=true;});
+      if(sq(T,['switchport','mode','trunk'])) return all(function(p){p.acc=false;p.ps=false;});
+      if(sq(T,['switchport','access','vlan','*'])){ var v=+T[3]; if(!(v>=1&&v<=4094)){ say(INV,'e'); return true; } return all(function(p){p.vlan=v;}); }
+      if(sq(T,['switchport','port-security','maximum','*'])){ var mx=+T[3]; if(!(mx>=1&&mx<=132)){ say(INV,'e'); return true; } return all(function(p){p.max=mx;}); }
+      if(sq(T,['switchport','port-security','violation','*'])){ var vv=['shutdown','restrict','protect'].filter(function(x){return k(T[3],x);})[0]; if(!vv){ say(INV,'e'); return true; } return all(function(p){p.vio=vv;}); }
+      if(sq(T,['switchport','port-security','mac-address','sticky'])) return all(function(p){p.sticky=true;});
+      if(sq(T,['switchport','port-security'])&&T.length===2){ var bad=S.ifs.filter(function(n){return !S.I[n].acc;}); if(bad.length){ say('Command rejected: '+bad[0]+' is a dynamic port.','e'); say('Trenajor: avval «switchport mode access».','h'); return true; } return all(function(p){p.ps=true;}); }
+      if(sq(T,['no','switchport','port-security'])&&T.length===3) return all(function(p){p.ps=false;});
+      if(T.length===1&&k(T[0],'shutdown')) return all(function(p){p.shut=true;});
+      if(sq(T,['no','shutdown'])) return all(function(p){p.shut=false;});
+      if(sq(T,['description','*'])) { var d=raw.replace(/^\s*\S+\s*/,''); return all(function(p){p.desc=d;}); }
+      return false;
+    }
+    function exec(raw){
+      say(P()+raw);
+      var line_=raw.trim(); if(!line_){ prompt(); return; }
+      if(line_==='?'||/\s\?$/.test(line_)){ say(HELP[S.mode],'c'); prompt(); return; }
+      var T=line_.toLowerCase().split(/\s+/), ok=false;
+      if(T[0]==='do'&&['conf','line','if','ifr'].indexOf(S.mode)>=0){ var m=S.mode; S.mode='priv'; ok=priv(T.slice(1)); if(S.mode==='priv') S.mode=m; if(!ok) say(INV,'e'); prompt(); goals(); return; }
+      if(S.mode!=='user'&&S.mode!=='priv'&&T.length===1&&k(T[0],'end')){ S.mode='priv'; say('%SYS-5-CONFIG_I: Configured from console by console'); prompt(); goals(); return; }
+      if(S.mode==='user'){
+        if(T.length===1&&k(T[0],'enable')){ if(S.c.esec||S.c.epass) say('Password: ************'); S.mode='priv'; ok=true; }
+        else if(sq(T,['show','version'])){ ok=priv(T); }
+        else if(T.length===1&&k(T[0],'exit')){ say('Trenajor: konsoldan chiqmaymiz — davom eting.','h'); ok=true; }
+        else if(k(T[0],'configure')){ say(INV,'e'); say('Trenajor: avval «enable» bilan privilegiyali rejimga o‘ting.','h'); ok=true; }
+      } else if(S.mode==='priv'){ ok=priv(T); if(!ok&&(k(T[0],'hostname')||k(T[0],'interface'))){ say(INV,'e'); say('Trenajor: bu buyruq konfiguratsiya rejimida beriladi: «configure terminal».','h'); ok=true; } }
+      else if(S.mode==='conf'){ if(T.length===1&&k(T[0],'exit')){ S.mode='priv'; ok=true; } else ok=conf(T,line_); }
+      else if(S.mode==='line'){ if(T.length===1&&k(T[0],'exit')){ S.mode='conf'; ok=true; } else ok=line(T); if(!ok&&(k(T[0],'interface')||k(T[0],'line')||k(T[0],'hostname'))) ok=conf(T,line_); }
+      else { if(T.length===1&&k(T[0],'exit')){ S.mode='conf'; ok=true; } else ok=intf(T,line_); if(!ok&&(k(T[0],'interface')||k(T[0],'line'))) ok=conf(T,line_); }
+      if(!ok){ say(INV,'e'); }
+      prompt(); goals();
+    }
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ var v=inp.value; inp.value=''; if(v.trim()){ hist.push(v); } hi=hist.length; exec(v); }
+      else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); }
+    });
+    term.addEventListener('click',function(){ inp.focus(); });
+    w.querySelector('.a14-rst').addEventListener('click',function(){ hist=[]; hi=0; fresh(); });
+    w.querySelector('.a14-hint').addEventListener('click',function(){
+      var H=['enable → configure terminal → hostname ADU-SW1','enable secret Kuchli$Parol2026','service password-encryption','username netadmin privilege 15 secret Adm!n#2026xx','ip domain-name adu.uz','crypto key generate rsa modulus 2048','ip ssh version 2','line vty 0 15 → transport input ssh → login local','(line vty ichida) exec-timeout 5 0','login block-for 120 attempts 3 within 60 va banner motd #Faqat vakolatli xodimlar!#','interface range fa0/1 - 10 → switchport mode access → switchport port-security → violation shutdown','(o‘sha range’da) switchport port-security maximum 2 → switchport port-security mac-address sticky','interface range fa0/11 - 24 → shutdown','end → copy running-config startup-config'];
+      var j=0; for(var i=0;i<G.length;i++){ if(G[i][0]==='g') continue; if(!G[i][1]()){ say('Maslahat: '+H[j],'h'); prompt(); return; } j++; }
+      say('Hammasi bajarilgan! show running-config bilan yakuniy holatni ko‘rib chiqing.','h'); prompt(); });
+    fresh();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Windows domenida parol va bloklash siyosati</h3>
+  <p><b>Shart:</b> <code>adu.uz</code> domenida barcha hisoblar uchun: parol kamida 12 belgi, murakkab, 90 kunda almashtiriladi, 5 marta xato kiritilsa 30 daqiqaga bloklanadi.</p>
+  <ol class="steps">
+    <li><div class="st-title">GPO orqali (grafik)</div><p><code>gpmc.msc</code> → Default Domain Policy → Computer Configuration → Policies → Windows Settings → Security Settings → Account Policies → <b>Password Policy</b> va <b>Account Lockout Policy</b>.</p></li>
+    <li><div class="st-title">PowerShell orqali (avtomatlashtirish)</div><p>Quyidagi buyruqlar bir xil natija beradi va skriptga yozib qo‘yish mumkin.</p></li>
+    <li><div class="st-title">Tekshirish</div><p>Serverda <code>Get-ADDefaultDomainPasswordPolicy</code>; mijoz kompyuterida <code>gpupdate /force</code> va <code>net accounts</code>.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt; (Domain Controller, administrator)</span></div><pre>PS C:\&gt; Set-ADDefaultDomainPasswordPolicy -Identity adu.uz -MinPasswordLength 12 `
+          -ComplexityEnabled $true -MaxPasswordAge 90.00:00:00 -PasswordHistoryCount 10 `
+          -LockoutThreshold 5 -LockoutDuration 00:30:00 -LockoutObservationWindow 00:30:00
+PS C:\&gt; Get-ADDefaultDomainPasswordPolicy | Select MinPasswordLength, LockoutThreshold, MaxPasswordAge
+
+MinPasswordLength LockoutThreshold MaxPasswordAge
+----------------- ---------------- --------------
+               12                5 90.00:00:00
+
+C:\&gt; net accounts
+Minimum password length:                              12
+Lockout threshold:                                    5
+Lockout duration (minutes):                           30</pre></div>
+
+  <h3>Namunaviy topshiriq 3. Linux serverni himoyalash</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@web-srv:~$</span></div><pre>$ sudo nano /etc/ssh/sshd_config
+PermitRootLogin no
+PasswordAuthentication no        <span class="tc"># faqat kalit bilan kirish</span>
+MaxAuthTries 3
+X11Forwarding no
+AllowUsers admin deploy
+$ sudo sshd -t &amp;&amp; sudo systemctl restart ssh     <span class="tc"># avval sintaksis tekshiruvi!</span>
+$ sudo ufw default deny incoming &amp;&amp; sudo ufw allow from 10.10.99.0/24 to any port 22 proto tcp
+$ sudo ufw allow 80,443/tcp &amp;&amp; sudo ufw enable
+$ sudo tee /etc/fail2ban/jail.local &lt;&lt;'EOF'
+[sshd]
+enabled  = true
+maxretry = 3
+findtime = 10m
+bantime  = 1h
+EOF
+$ sudo systemctl restart fail2ban</pre></div>
+  <div class="callout warn"><span class="ct">O‘zingizni qulflab qo‘ymang</span><p><code>PasswordAuthentication no</code> ni yoqishdan oldin SSH kalitingiz ishlayotganini <b>alohida sessiyada</b> tekshiring va joriy sessiyani yopmang. Masofadagi serverda bu xato — avtobusda Samarqandga borib, server xonasini ochish degani.</p></div>
+
+  <h3>Xavfsizlik siyosati: hujjat tuzilishi</h3>
+  <p>Texnik sozlamalar o‘zgaradi, xodimlar almashadi — siyosat esa «nima uchun va qanday bo‘lishi kerak»ni yozib qo‘yadi. Odatiy tuzilma (ISO/IEC 27001 yondashuviga yaqin):</p>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Xavfsizlik siyosatining asosiy bo‘limlari</div>
+  <table><thead><tr><th>Bo‘lim</th><th>Mazmuni (misol)</th></tr></thead><tbody>
+    <tr><td>Maqsad va qamrov</td><td>Siyosat kimga va qaysi tizimlarga tegishli: barcha xodimlar, talabalar, pudratchilar; tarmoq, serverlar, bulut</td></tr>
+    <tr><td>Rollar va javobgarlik</td><td>Axborot xavfsizligi bo‘yicha mas’ul, tarmoq ma’muri, bo‘lim boshliqlari, foydalanuvchilar</td></tr>
+    <tr><td>Kirishni boshqarish</td><td>Eng kam imtiyoz, hisob yaratish/o‘chirish tartibi, admin hisoblar alohida, MFA</td></tr>
+    <tr><td>Parol siyosati</td><td>≥ 12 belgi, murakkablik, 5 xatodan keyin bloklash, parolni hech kimga aytmaslik</td></tr>
+    <tr><td>Tarmoq xavfsizligi</td><td>Segmentatsiya (VLAN), firewall qoidalari, masofaviy kirish faqat VPN orqali, qurilma hardening standarti</td></tr>
+    <tr><td>Maqbul foydalanish (AUP)</td><td>Ishchi kompyuterda nima mumkin va mumkin emas: begona dasturlar, shaxsiy fleshkalar, torrentlar</td></tr>
+    <tr><td>Zaxira va tiklash</td><td>3-2-1, kunlik/haftalik jadval, tiklashni sinash har chorakda</td></tr>
+    <tr><td>Hodisalarga javob</td><td>Kimga, qanday xabar berish; izolyatsiya; UZCERT’ga xabar berish tartibi</td></tr>
+    <tr><td>Jurnallar va audit</td><td>Qaysi jurnallar, qancha muddat saqlanadi; muntazam tekshiruv</td></tr>
+    <tr><td>Buzilish uchun javobgarlik</td><td>Ichki tartib-intizom choralari</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">Siyosatdan parcha: «Tarmoq qurilmalarini boshqarish standarti»</span>4.1. Barcha tarmoq qurilmalari faqat SSH v2 (RSA ≥ 2048 bit) orqali boshqariladi; Telnet va HTTP taqiqlanadi.
+4.2. Boshqaruv interfeyslariga kirish faqat boshqaruv VLAN’idan (10.10.99.0/24) ruxsat etiladi.
+4.3. Har bir ma’mur shaxsiy hisob bilan kiradi; umumiy «admin» hisoblar ishlatilmaydi.
+4.4. 3 ta muvaffaqiyatsiz urinishdan so‘ng kirish kamida 2 daqiqaga bloklanadi.
+4.5. Ishlatilmayotgan portlar o‘chirilgan va VLAN 999 (qora tuynuk)ga biriktirilgan bo‘ladi.
+4.6. Konfiguratsiya o‘zgarishlari o‘zgarishlar jurnalida qayd etiladi va zaxira nusxasi kuniga bir marta olinadi.</pre>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <p>Har bir sinovni trenajorda bajaring.</p>
+  <div class="w-trials" data-title="IOS qanday javob beradi?"><script type="application/json">
+  [{"t":"Domen nomisiz kalit","task":"<p>Trenajorni zavod holatiga qaytaring. <code>en</code>, <code>conf t</code>, <code>hostname R1</code>, so‘ng darhol <code>crypto key generate rsa modulus 2048</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Kalit yaratiladi","«Please define a domain-name first» xatosi","Qurilma qayta yuklanadi","SSH avtomatik v2 bo‘ladi"],"a":1},"result":"<code>% Please define a domain-name first.</code>","why":"RSA kalit nomi <code>hostname.domain</code> dan yasaladi — domen bo‘lmasa, kalit nomlanmaydi.","more":"Hostname standart (Switch) bo‘lsa ham shunga o‘xshash xato chiqadi."},
+   {"t":"Dinamik portda port security","task":"<p><code>interface fa0/5</code> → darhol <code>switchport port-security</code>.</p>","predict":{"q":"Natija?","o":["Port security yoqiladi","Command rejected: … is a dynamic port","Port o‘chadi","Hech narsa"],"a":1},"result":"<code>Command rejected: Fa0/5 is a dynamic port.</code>","why":"Port security faqat statik access (yoki trunk) portda ishlaydi; standart holatda port «dynamic auto».","more":"Avval <code>switchport mode access</code>."},
+   {"t":"exec-timeout 0 0","task":"<p><code>line vty 0 15</code> ichida <code>exec-timeout 0 0</code> yozing.</p>","predict":{"q":"Bu nimani anglatadi?","o":["Sessiya darhol uziladi","Sessiya hech qachon avtomatik uzilmaydi","Faqat 0 soniya kutadi","Xato beradi"],"a":1},"result":"Timeout o‘chiriladi","why":"0 0 — cheksiz. Ma’mur kompyuterini qulflamay ketsa, ochiq sessiya qoladi.","more":"Siyosatda 5–10 daqiqa belgilanadi."},
+   {"t":"Port security buzilishi","task":"<p>Fa0/3: maximum 2, violation shutdown. Talaba switch ulab, orqasiga 4 ta noutbuk ulaydi.</p>","predict":{"q":"Port nima bo‘ladi?","o":["Faqat 2 ta noutbuk ishlaydi","Port err-disabled holatiga o‘tadi (o‘chadi)","Hech narsa","Switch qayta yuklanadi"],"a":1},"result":"<code>%PM-4-ERR_DISABLE: psecure-violation error detected on Fa0/3, putting Fa0/3 in err-disable state</code>","why":"3-MAC paydo bo‘lishi bilan shutdown rejimi portni butunlay o‘chiradi.","more":"Qayta yoqish: <code>shutdown</code> → <code>no shutdown</code> yoki <code>errdisable recovery cause psecure-violation</code>. «restrict» rejimi esa faqat ortiqcha MAC trafigini tashlaydi va hisoblagichni oshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. 1–3 trenajorda bajariladi (o‘ngdagi ro‘yxat avtomatik tekshiradi), 4–7 — avtomatik tekshiriladigan mashqlar.</p>
+  <div class="table-wrap"><table><thead><tr><th>№</th><th>Topshiriq (trenajorda)</th><th>Tekshiruv</th></tr></thead><tbody>
+    <tr><td>1</td><td>«Asosiy himoya» guruhidagi 5 ta talabni bajaring: hostname, enable secret, password-encryption, privilege 15 foydalanuvchi, domen</td><td>Ro‘yxatdagi 1–5 ✓</td></tr>
+    <tr><td>2</td><td>«SSH va masofaviy kirish» guruhini bajaring: RSA 2048, SSH v2, VTY faqat SSH + login local, exec-timeout, login block-for va banner</td><td>Ro‘yxatdagi 6–10 ✓</td></tr>
+    <tr><td>3</td><td>Portlarni sozlang va konfiguratsiyani saqlang; <code>show port-security</code> va <code>show running-config</code> natijasini rasmga oling</td><td>14 / 14</td></tr>
+  </tbody></table></div>
+
+  <div class="w-py" id="py-1" data-title="4. Parol siyosati tekshirgichi" data-desc="Parol kiritiladi. Siyosat: kamida 12 belgi; katta harf; kichik harf; raqam; maxsus belgi (harf yoki raqam bo‘lmagan har qanday belgi); taqiqlangan so‘zlar (parol, password, admin, qwerty, 12345, adu) katta-kichik harfdan qat’i nazar ichida bo‘lmasligi kerak. Buzilgan har bir qoidani shu tartibda alohida qatorda chiqaring: «Kamida 12 belgi», «Katta harf yo‘q», «Kichik harf yo‘q», «Raqam yo‘q», «Maxsus belgi yo‘q», «Taqiqlangan so‘z». Hammasi bajarilsa — «Parol siyosatga mos»." data-stdin="Admin2026">
+  <script type="text/plain" class="kod">
+p = input()
+taqiq = ["parol", "password", "admin", "qwerty", "12345", "adu"]
+xatolar = []
+# qoidalarni tekshiring va xatolar ro‘yxatiga qo‘shing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Admin2026","out":"Kamida 12 belgi\nMaxsus belgi yo‘q\nTaqiqlangan so‘z","nom":"Admin2026"},{"in":"Toshkent#Andijon2026","out":"Parol siyosatga mos","nom":"kuchli parol"},{"in":"qwertyuiopasdf","out":"Katta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q\nTaqiqlangan so‘z","nom":"qwerty…"},{"in":"KAFEDRA_2026_NET","out":"Kichik harf yo‘q","nom":"faqat katta harf"},{"in":"Mening.Parolim.99","out":"Taqiqlangan so‘z","nom":"ichida «parol»"},{"in":"a","out":"Kamida 12 belgi\nKatta harf yo‘q\nRaqam yo‘q\nMaxsus belgi yo‘q","nom":"bitta harf"}]</script>
+  <script type="text/plain" class="yechim">
+p = input()
+taqiq = ["parol", "password", "admin", "qwerty", "12345", "adu"]
+xatolar = []
+if len(p) < 12:
+    xatolar.append("Kamida 12 belgi")
+if not any(c.isupper() for c in p):
+    xatolar.append("Katta harf yo‘q")
+if not any(c.islower() for c in p):
+    xatolar.append("Kichik harf yo‘q")
+if not any(c.isdigit() for c in p):
+    xatolar.append("Raqam yo‘q")
+if all(c.isalnum() for c in p):
+    xatolar.append("Maxsus belgi yo‘q")
+if any(s in p.lower() for s in taqiq):
+    xatolar.append("Taqiqlangan so‘z")
+if xatolar:
+    print("\n".join(xatolar))
+else:
+    print("Parol siyosatga mos")
+  </script></div>
+
+  <div class="w-py" id="py-2" data-title="5. sshd_config auditi" data-desc="Birinchi qatorda qatorlar soni N, keyin sshd_config’ning N ta qatori. # bilan boshlanuvchi va bo‘sh qatorlar e’tiborga olinmaydi; kalit so‘z katta-kichik harfga sezgir emas. 4 ta qoida shu tartibda tekshiriladi: PermitRootLogin = no; PasswordAuthentication = no; MaxAuthTries ≤ 4; X11Forwarding = no. Qator bo‘lmasa, standart qiymat olinadi: prohibit-password, yes, 6, no. Har bir buzilish uchun «KALIT: qiymat — xavfli» (KALIT — qoidadagi yozuvda, qiymat — fayldagi yoki standart qiymat), oxirida «Ball: X/4»." data-stdin="4\n# test server\nPermitRootLogin yes\nPasswordAuthentication no\nmaxauthtries 3" data-rows="12">
+  <script type="text/plain" class="kod">
+n = int(input())
+sozlama = {}
+for _ in range(n):
+    q = input().strip()
+    # izoh va bo‘sh qatorni o‘tkazib yuboring, kalit va qiymatni ajrating
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n# test server\nPermitRootLogin yes\nPasswordAuthentication no\nmaxauthtries 3","out":"PermitRootLogin: yes — xavfli\nBall: 3/4","nom":"root ochiq"},{"in":"0","out":"PermitRootLogin: prohibit-password — xavfli\nPasswordAuthentication: yes — xavfli\nMaxAuthTries: 6 — xavfli\nBall: 1/4","nom":"bo‘sh fayl — standartlar"},{"in":"5\nPermitRootLogin no\nPasswordAuthentication no\nMaxAuthTries 4\nX11Forwarding no\n","out":"Ball: 4/4","nom":"to‘liq mos (bo‘sh qator bilan)"},{"in":"3\nX11Forwarding yes\nMaxAuthTries 10\n#PermitRootLogin no","out":"PermitRootLogin: prohibit-password — xavfli\nPasswordAuthentication: yes — xavfli\nMaxAuthTries: 10 — xavfli\nX11Forwarding: yes — xavfli\nBall: 0/4","nom":"izohdagi qator hisob emas"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+sozlama = {}
+for _ in range(n):
+    q = input().strip()
+    if not q or q.startswith("#"):
+        continue
+    qism = q.split(None, 1)
+    if len(qism) == 2:
+        sozlama[qism[0].lower()] = qism[1].strip()
+qoidalar = [
+    ("PermitRootLogin", "prohibit-password", lambda v: v.lower() == "no"),
+    ("PasswordAuthentication", "yes", lambda v: v.lower() == "no"),
+    ("MaxAuthTries", "6", lambda v: int(v) <= 4),
+    ("X11Forwarding", "no", lambda v: v.lower() == "no"),
+]
+ball = 0
+for kalit, standart, yaxshi in qoidalar:
+    v = sozlama.get(kalit.lower(), standart)
+    if yaxshi(v):
+        ball += 1
+    else:
+        print(f"{kalit}: {v} — xavfli")
+print(f"Ball: {ball}/4")
+  </script></div>
+
+  <div class="w-match" data-title="6. Siyosat bandi → bo‘lim"><script type="application/json">
+  [["«Ma’mur hisoblari MFA bilan himoyalanadi, admin huquqi faqat kerakli xodimga beriladi»","Kirishni boshqarish"],["«Ishchi kompyuterda torrent va shaxsiy VPN dasturlari taqiqlanadi»","Maqbul foydalanish (AUP)"],["«Ma’lumotlar bazasi har kuni 02:00 da zaxiralanadi, bir nusxa boshqa binoda saqlanadi»","Zaxira va tiklash"],["«Ransomware belgisi aniqlansa, kompyuter darhol tarmoqdan uziladi va xavfsizlik mas’uliga xabar beriladi»","Hodisalarga javob"],["«Firewall va VPN jurnallari kamida 1 yil saqlanadi»","Jurnallar va audit"],["«Kassa VLAN’idan internetga chiqish taqiqlangan»","Tarmoq xavfsizligi"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="7. Qaysi sozlama talabni bajaradi?"><script type="application/json">
+  [{"q":"Talab: «Konfiguratsiya faylida parollar ochiq matnda ko‘rinmasin». Yetishmayotgan buyruq?","o":["service password-encryption","ip ssh version 2","no ip http server","login local"],"a":0,"e":"Type 7 kodlash ochiq parollarni yashiradi; enable uchun esa secret ishlatiladi."},
+   {"q":"Talab: «Boshqaruv faqat shifrlangan kanal orqali». Qaysi juftlik?","o":["ip ssh version 2 + transport input ssh","enable password + login","line con 0 + password","banner motd"],"a":0,"e":"SSH v2 yoqiladi va VTY’da Telnet yopiladi."},
+   {"q":"Talab: «Begona qurilma ulansa, port o‘chsin». Qaysi rejim?","o":["switchport port-security violation shutdown","violation protect","violation restrict","switchport mode trunk"],"a":0,"e":"shutdown — portni err-disabled holatiga o‘tkazadi."},
+   {"q":"Talab: «Linux serverga root sifatida masofadan kirish mumkin bo‘lmasin».","o":["PermitRootLogin no","PasswordAuthentication yes","X11Forwarding yes","Port 2222"],"a":0,"e":"Port raqamini o‘zgartirish faqat «shovqin»ni kamaytiradi, himoya emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>login local</code> yozildi, lekin <code>username</code> yaratilmadi</td><td>SSH’ga hech kim kira olmaydi (konsol kerak bo‘ladi)</td><td>Avval foydalanuvchi, keyin <code>login local</code></td></tr>
+    <tr><td>RSA kaliti 1024 bit yoki undan kichik</td><td>Zamonaviy talablarga javob bermaydi, ba’zi SSH mijozlar ulanmaydi</td><td><code>modulus 2048</code> yoki 4096</td></tr>
+    <tr><td>Portlar <code>shutdown</code> qilindi, uplink ham diapazonga tushib qoldi</td><td>Butun qavat tarmoqdan uziladi</td><td>Diapazonni aniq yozing, uplink’ni (Gi0/1) alohida tekshiring</td></tr>
+    <tr><td>Sozlamalar saqlanmadi</td><td>Elektr o‘chib-yonganda hammasi zavod holatiga qaytadi</td><td><code>copy running-config startup-config</code></td></tr>
+    <tr><td>Siyosat yozildi, lekin texnik majburlanmadi</td><td>Hujjat «javonda» qoladi, hech kim bajarmaydi</td><td>GPO, NAC, konfiguratsiya shablonlari bilan majburlash va audit</td></tr>
+    <tr><td><code>PasswordAuthentication no</code> kalit sinalmasdan</td><td>Ma’mur serverdan qulflanib qoladi</td><td>Ikkinchi sessiyada sinash, <code>sshd -t</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: siyosat auditori</h3>
+    <p>Tuman hokimiyati tarmog‘idagi qurilmalar ro‘yxati CSV ko‘rinishida keladi: <code>nom;telnet;parol_uzunligi;snmp_community;oxirgi_yangilash_kuni</code>. Siyosat talablari: Telnet o‘chiq (<code>no</code>), parol uzunligi kamida 12, SNMP community <code>public</code> yoki <code>private</code> emas (katta-kichik harfdan qat’i nazar), oxirgi yangilanishdan beri 90 kundan ko‘p o‘tmagan. Har bir qurilma uchun buzilishlarni shu tartibda — <code>telnet, parol, snmp, yangilash</code> — vergul bilan chiqaring yoki <code>OK</code>. Oxirida <code>Siyosatga mos: k/n</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-3" data-title="Siyosat auditori" data-stdin="3\nHOK-CORE;no;16;N0c$Ro2026;30\nHOK-SW2;yes;8;public;400\nHOK-WIFI;no;12;Private;91" data-rows="14">
+    <script type="text/plain" class="kod">
+n = int(input())
+mos = 0
+for _ in range(n):
+    nom, telnet, uzunlik, snmp, kun = input().split(";")
+    # buzilishlarni aniqlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nHOK-CORE;no;16;N0c$Ro2026;30\nHOK-SW2;yes;8;public;400\nHOK-WIFI;no;12;Private;91","out":"HOK-CORE: OK\nHOK-SW2: telnet, parol, snmp, yangilash\nHOK-WIFI: snmp, yangilash\nSiyosatga mos: 1/3","nom":"namuna"},{"in":"2\nR1;no;12;Andijon#77;90\nR2;no;11;x;0","out":"R1: OK\nR2: parol\nSiyosatga mos: 1/2","nom":"chegaralar 12 va 90"},{"in":"1\nSW;YES;20;PUBLIC;5","out":"SW: telnet, snmp\nSiyosatga mos: 0/1","nom":"katta harflar"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+mos = 0
+for _ in range(n):
+    nom, telnet, uzunlik, snmp, kun = input().split(";")
+    b = []
+    if telnet.strip().lower() != "no":
+        b.append("telnet")
+    if int(uzunlik) < 12:
+        b.append("parol")
+    if snmp.strip().lower() in ("public", "private"):
+        b.append("snmp")
+    if int(kun) > 90:
+        b.append("yangilash")
+    if b:
+        print(f"{nom}: {', '.join(b)}")
+    else:
+        print(f"{nom}: OK")
+        mos += 1
+print(f"Siyosatga mos: {mos}/{n}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"SSH uchun RSA kalit yaratishdan oldin qaysi ikki sozlama shart?","o":["Standart bo‘lmagan hostname va ip domain-name","enable password va banner","VLAN va trunk","NTP va syslog"],"a":0,"e":"Kalit nomi hostname.domain ko‘rinishida."},
+   {"q":"<code>enable password</code> va <code>enable secret</code> ikkalasi berilsa, qaysi biri ishlaydi?","o":["enable secret","enable password","Oxirgi yozilgani","Ikkalasi ham so‘raladi"],"a":0,"e":"secret ustunlikka ega."},
+   {"q":"Port security’da qoidabuzarlikda portni o‘chiradigan rejim?","o":["shutdown","restrict","protect","sticky"],"a":0,"e":"restrict va protect port yoqiq qoladi."},
+   {"q":"Windows domenida 5 ta xato urinishdan keyin bloklash qaysi parametr bilan beriladi?","o":["-LockoutThreshold 5","-MinPasswordLength 5","-MaxPasswordAge 5","-PasswordHistoryCount 5"],"a":0,"e":"Set-ADDefaultDomainPasswordPolicy -LockoutThreshold."},
+   {"q":"Xavfsizlik siyosatining «Hodisalarga javob» bo‘limida nima yoziladi?","o":["Kimga va qanday xabar berish, izolyatsiya va tiklash tartibi","Parol uzunligi","Torrent taqiqlanishi","Server xonasining rangi"],"a":0,"e":"Hodisa yuz berganda harakatlar ketma-ketligi va mas’ullar."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tarmoq qurilmasini hardening qilish deganda nimani tushunasiz?</summary><p>Hujum yuzasini kamaytirish: standart parollarni almashtirish, xavfsiz protokollar (SSH v2), keraksiz xizmatlarni (Telnet, HTTP) o‘chirish, kirishni cheklash, jurnallash va ishlatilmagan portlarni o‘chirish.</p></details>
+    <details class="qa"><summary>enable password va enable secret farqi nimada?</summary><p>password konfiguratsiyada ochiq yoki type 7 (qaytariladigan) ko‘rinishda saqlanadi; secret — hash (type 5/8/9) va ustunlikka ega.</p></details>
+    <details class="qa"><summary>Cisco qurilmada SSH’ni sozlash ketma-ketligini ayting.</summary><p>hostname → ip domain-name → username … secret → crypto key generate rsa modulus 2048 → ip ssh version 2 → line vty: transport input ssh, login local.</p></details>
+    <details class="qa"><summary>Port security’ning uchta violation rejimini farqlang.</summary><p>shutdown — port err-disabled; restrict — ortiqcha trafik tashlanadi, hisoblagich va log; protect — ortiqcha trafik jimgina tashlanadi.</p></details>
+    <details class="qa"><summary>login block-for buyrug‘i qanday tahdiddan himoya qiladi?</summary><p>Parol tanlash (brute force/lug‘at hujumi): belgilangan vaqtda N ta xato urinishdan keyin kirish vaqtincha bloklanadi.</p></details>
+    <details class="qa"><summary>Linux serverda SSH xavfsizligini oshiruvchi 4 ta sozlamani ayting.</summary><p>PermitRootLogin no, PasswordAuthentication no (kalit bilan), MaxAuthTries 3–4, AllowUsers; qo‘shimcha — ufw bilan manbani cheklash va fail2ban.</p></details>
+    <details class="qa"><summary>Xavfsizlik siyosatining asosiy bo‘limlarini sanang.</summary><p>Maqsad va qamrov, rollar, kirishni boshqarish, parol siyosati, tarmoq xavfsizligi, maqbul foydalanish, zaxira, hodisalarga javob, jurnallar va audit, javobgarlik.</p></details>
+    <details class="qa"><summary>Siyosatni texnik jihatdan qanday majburlash mumkin?</summary><p>Windows’da GPO, tarmoqda konfiguratsiya shablonlari va NAC/802.1X, Linux’da Ansible kabi avtomatlashtirish, muntazam audit skriptlari.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kriptografik usullarni o‘rganish va shifrlash algoritmlari (AES, RSA) haqida mustaqil taqdimot tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>AES (simmetrik) va RSA (asimmetrik) algoritmlarining ishlash g‘oyasi, kalit uzunliklari va farqini 10–12 slaydli taqdimotda tushuntiring.</li>
+    <li>Variantingizdagi vositada AES va RSA qayerda ishlatilishini ko‘rsating (sozlama yoki buyruq bilan) va ekran rasmini qo‘shing.</li>
+    <li>Variantdagi tashkilot uchun «Kriptografik himoya» bandini xavfsizlik siyosatiga yozing (5–7 ta band: algoritmlar, kalit uzunliklari, kalitlarni saqlash va almashtirish).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Cisco SSH: crypto key generate rsa, show crypto key mypubkey rsa — universitet kommutatorlari","OpenSSH: ssh-keygen -t rsa -b 4096 va ed25519 taqqoslash — Linux veb-server","BitLocker (AES-XTS) — bank filiali noutbuklari","HTTPS sertifikati (RSA/ECDSA + AES-GCM) — hokimiyat veb-sayti, brauzerda sertifikatni tahlil qilish","IPsec site-to-site VPN (IKEv2, AES-256) — bank filiali va bosh ofis","WireGuard (ChaCha20, Curve25519) va AES’li OpenVPN taqqoslash — IT Park ofisi","WPA2/WPA3 Wi-Fi (AES-CCMP) — internet-kafe","GPG bilan elektron xatni shifrlash va imzolash — notarius idorasi","7-Zip/AES-256 bilan zaxira arxivlarni shifrlash — maktab","Windows EFS va sertifikatlar — kadrlar bo‘limi","SNMPv3 (SHA + AES) — monitoring tizimi","TLS 1.3 qo‘l siqishuvi (handshake) Wireshark’da — onlayn do‘kon"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>AES va RSA to‘g‘ri va tushunarli tushuntirilgan</td><td>1</td></tr>
+    <tr><td>Variantdagi vositada amaliy namoyish (buyruq/ekran rasmi)</td><td>1</td></tr>
+    <tr><td>Siyosatning kriptografik bandi aniq va asoslangan</td><td>1</td></tr>
+    <tr><td>Taqdimot dizayni, sxemalar</td><td>1</td></tr>
+    <tr><td>Himoya va savollarga javob</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Avval himoya</b>Yangi qurilma tarmoqqa hardening’dan keyin ulanadi.</div>
+    <div><b>Parollar</b>enable secret, username … secret, password-encryption; kuchli va noyob.</div>
+    <div><b>SSH v2</b>hostname + domen → RSA 2048 → ip ssh version 2 → transport input ssh + login local.</div>
+    <div><b>Brute force</b>login block-for, exec-timeout; Linux’da fail2ban va MaxAuthTries.</div>
+    <div><b>Portlar</b>port security (maximum, sticky, shutdown), ishlatilmaganlari o‘chiq.</div>
+    <div><b>Windows</b>Parol va bloklash siyosati GPO yoki PowerShell orqali.</div>
+    <div><b>Siyosat</b>Qoidalar hujjati: kirish, parollar, tarmoq, zaxira, hodisalar, audit.</div>
+    <div><b>Audit</b>Qoidalar skript bilan avtomatik tekshiriladi — hujjat «javonda» qolmaydi.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo‘limlarni o‘qing, mashqlar va topshiriqlarni bajaring.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><small>← Oldingi dars</small><b>13-amaliy mashg‘ulot. Windows muhitida umumiy papka va tarmoq resurslariga kirishni tashkil etish</b></a><a class="next" href="15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><small>Keyingi dars →</small><b>15-amaliy mashg‘ulot. Windows Firewall yordamida tarmoq ulanishlarini boshqarish</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · «Kompyuter tarmoqlarini ma’muriy boshqarish» fan dasturi (KTMB1106) asosida · Andijon davlat universiteti · <a href="../index.html">Kurs sahifasi</a> · <a href="https://eduhakimov.github.io/" rel="author">:ik-uy: Bosh sahifa · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'tb26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'tb26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('tb26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('tb26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan amaliy qadamlar</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=85517704"></script>
+</body>
+</html>
