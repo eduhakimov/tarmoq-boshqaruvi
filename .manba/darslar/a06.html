@@ -1,0 +1,522 @@
+<!--meta
+{
+  "lead": "Kafedra serveriga kimdir begona kirgan. Ma’mur qo‘lida — talaba kompyuteridan 20 soniyalik trafik yozuvi. Bugun siz Wireshark’ga o‘xshash analizatorda shu yozuvni tahlil qilasiz: displey filtrlari bilan DHCP, DNS, HTTP, FTP, TLS va SNMP paketlarini ajratasiz, TCP oqimini «kuzatib», ochiq ketgan parolni topasiz. So‘ng log va paket tahlilini Python’da avtomatlashtirib, mini-IDS yozasiz.",
+  "goals": [
+    "paket analizatorida yozib olish (capture) va displey filtrlari farqini bilib, Wireshark filtr sintaksisini (==, !=, &&, ||, !, contains, CIDR) qo‘llay olasiz",
+    "DHCP DORA, DNS so‘rov/javob, TCP uch bosqichli qo‘l siqishish, HTTP, FTP, TLS va SNMP paketlarini yozuvda taniy olasiz",
+    "«Follow TCP Stream» orqali shifrlanmagan protokollardagi login va parollarni aniqlab, xavfni asoslay olasiz",
+    "tcpdump/tshark buyruqlari bilan serverda trafik yozib ola olasiz",
+    "DNS jurnali, FTP sessiyasi, TCP holatlari va protokollar statistikasini tahlil qiluvchi Python skriptlarini yoza olasiz",
+    "oddiy hujum belgilari (port skanerlash, SYN-flood, ochiq parol) bo‘yicha mini-IDS qoidalarini amalga oshira olasiz"
+  ],
+  "z": "Paketlar yolg‘on gapirmaydi",
+  "pyto": "Analizator — ma’murning «rentgeni». Lekin u kuchli qurol: begona trafikni ruxsatsiz yozib olish qonunbuzarlik. Faqat o‘z tarmog‘ingizda, rahbariyat ruxsati bilan va aniq maqsadda ishlating. Bugungi yozuv — o‘quv maqsadida yaratilgan."
+}
+-->
+<div class="hook"><b class="q">Parol hech kimga aytilmagan edi. Unda u qanday «oqib ketdi»?</b><p>Kafedra fayl serveriga oyda bir marta tashqaridan kirishlar qayd etilyapti. Parol murakkab, hech kimga aytilmagan. Ma’mur talabalar sinfidagi kompyuterlardan birida 20 soniya trafik yozib oladi va filtr qatoriga bor-yo‘g‘i uch harf yozadi: <code>ftp</code>. Ekranda — <code>PASS Kafedra2026</code>. Parol tarmoqdan <b>ochiq matnda</b> o‘tgan va bir xil tarmoqdagi istalgan kishi uni ko‘ra olgan. Bugun siz ham shu tahlilni bajarasiz — va nima uchun FTP, Telnet, HTTP va SNMPv2c korporativ tarmoqda yo‘q qilinishi kerakligini o‘z ko‘zingiz bilan ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Paket analizatori (sniffer)","d":"Tarmoq interfeysidan o‘tayotgan kadrlarni yozib oluvchi va ularni protokollar bo‘yicha dekodlovchi dastur: Wireshark (grafik), tshark va tcpdump (konsol)."},
+   {"t":"pcap / pcapng","d":"Yozib olingan trafik fayli formati. Serverda tcpdump bilan yozib, keyin Wireshark’da tahlil qilish mumkin."},
+   {"t":"Capture filtri","d":"Yozib olish paytida qo‘llanadi (BPF sintaksisi): <code>port 53</code>, <code>host 10.10.1.50</code>. Mos kelmagan paket umuman saqlanmaydi."},
+   {"t":"Display filtri","d":"Yozilgan paketlar orasidan ko‘rsatish uchun: <code>dns</code>, <code>ip.addr == 10.10.1.50</code>, <code>tcp.flags.syn == 1</code>. Hech narsa o‘chmaydi, faqat yashiriladi."},
+   {"t":"TCP uch bosqichli qo‘l siqishish","d":"Ulanish o‘rnatish: mijoz SYN → server SYN-ACK → mijoz ACK. Shundan keyin ilova ma’lumotlari ketadi."},
+   {"t":"Follow TCP Stream","d":"Bitta TCP ulanishidagi barcha ma’lumotni yaxlit matn sifatida ko‘rsatish: so‘rovlar va javoblar ketma-ket."},
+   {"t":"Port mirroring (SPAN)","d":"Switch bir yoki bir nechta port trafigining nusxasini analizator ulangan portga yuboradi. Switch’li tarmoqda boshqa kompyuter trafigini ko‘rishning to‘g‘ri yo‘li."},
+   {"t":"rcode (DNS)","d":"DNS javobidagi natija kodi: 0 — NOERROR, 2 — SERVFAIL, 3 — NXDOMAIN (bunday nom yo‘q), 5 — REFUSED."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Eng ko‘p ishlatiladigan displey filtrlari</div>
+  <table><thead><tr><th>Maqsad</th><th>Filtr</th></tr></thead><tbody>
+    <tr><td>Bitta protokol</td><td><code>dns</code>, <code>dhcp</code>, <code>http</code>, <code>ftp</code>, <code>tls</code>, <code>snmp</code>, <code>arp</code>, <code>icmp</code></td></tr>
+    <tr><td>Manzil bo‘yicha (manba yoki qabul qiluvchi)</td><td><code>ip.addr == 10.10.1.50</code>, <code>ip.src == 10.10.0.10</code>, <code>ip.addr == 10.10.0.0/24</code></td></tr>
+    <tr><td>Port bo‘yicha</td><td><code>tcp.port == 21</code>, <code>udp.port == 67</code>, <code>tcp.dstport == 443</code></td></tr>
+    <tr><td>Ulanish boshlanishlari (faqat SYN)</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+    <tr><td>Muvaffaqiyatsiz DNS javoblari</td><td><code>dns.flags.rcode != 0</code></td></tr>
+    <tr><td>HTTP so‘rov metodi</td><td><code>http.request.method == "POST"</code></td></tr>
+    <tr><td>Matn bo‘yicha qidirish</td><td><code>frame contains "PASS"</code></td></tr>
+    <tr><td>Inkor va guruhlash</td><td><code>!(arp || dns)</code>, <code>ip.addr == 10.10.1.50 &amp;&amp; !tls</code></td></tr>
+  </tbody></table></div>
+  <div class="tabs">
+    <div class="tab" data-label="Linux: tcpdump">
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@srv-ftp — tcpdump</span></div><pre># tcpdump -D                                       # interfeyslar ro‘yxati
+# tcpdump -i ens18 -nn port 21 or port 20          # FTP trafigini ekranga
+# tcpdump -i ens18 -nn -w /tmp/ftp.pcap host 10.10.1.50 -c 5000   # faylga, 5000 paket
+# tcpdump -nn -r /tmp/ftp.pcap 'tcp[tcpflags] &amp; tcp-syn != 0'  # fayldan SYN’larni o‘qish</pre></div></div>
+    <div class="tab" data-label="tshark (konsol Wireshark)">
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>tshark — display filtr bilan</span></div><pre>$ tshark -r kafedra.pcapng -Y 'dns.flags.rcode != 0' -T fields -e ip.src -e dns.qry.name
+$ tshark -r kafedra.pcapng -q -z io,phs              # protokollar ierarxiyasi statistikasi
+$ tshark -r kafedra.pcapng -q -z conv,tcp            # TCP suhbatlar ro‘yxati</pre></div></div>
+    <div class="tab" data-label="Windows: pktmon">
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: PowerShell — o‘rnatilgan pktmon</span></div><pre>PS C:\&gt; pktmon filter add -p 53                 # faqat DNS
+PS C:\&gt; pktmon start --capture --pkt-size 0 -f C:\temp\dns.etl
+PS C:\&gt; pktmon stop
+PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark uchun</pre></div></div>
+  </div>
+  <div class="callout warn"><span class="ct">Qonun va etika</span><p>O‘zbekiston qonunchiligi bo‘yicha ham, korporativ siyosat bo‘yicha ham boshqalarning xabarlarini ruxsatsiz ushlab olish taqiqlangan. Ma’mur trafikni faqat o‘ziga ishonib topshirilgan tarmoqda, yozma ruxsat (topshiriq) asosida va nosozlik/xavfsizlik tekshiruvi uchun yozib oladi; yozuvlar maxfiy saqlanadi va tahlildan keyin o‘chiriladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Protokollar tahlili" data-sub="6-amaliy">
+  <h2>Tarmoq protokollarini tahlil qilish va amalda qo‘llash</h2>
+  <p class="lead-p">Avval tahlil tartibini qadamma-qadam ko‘ramiz, keyin analizator laboratoriyasida yozuvni o‘zingiz «tergov» qilasiz.</p>
+
+  <h3>Namunaviy topshiriq: «Sayt sekin ochilyapti» shikoyatini tahlil qilish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Qayerda yozib olish?</div><p>Muammoli kompyuterning o‘zida (Wireshark yoki pktmon) yoki switch’da SPAN sozlab, analizatorni ko‘zgu portga ulash. Server tomonida — <code>tcpdump -w</code>.</p></li>
+    <li><div class="st-title">Capture filtri bilan hajmni cheklang</div><p><code>host 10.10.1.50</code> — faqat shu kompyuter. Busy tarmoqda filtrsiz yozuv bir necha daqiqada gigabaytlarga yetadi.</p></li>
+    <li><div class="st-title">Muammoni takrorlang</div><p>Yozuv yoqilgan holda foydalanuvchi saytni ochadi. Vaqtni belgilab qo‘ying.</p></li>
+    <li><div class="st-title">Qatlamma-qatlam tekshiring</div><p><code>dhcp</code> — manzil bormi? <code>dns</code> — nom qancha vaqtda hal bo‘ldi, xato bormi? <code>tcp.flags.syn==1</code> — ulanish o‘rnatildimi, SYN-ACK necha ms da keldi? <code>http</code> — server javob kodi va kechikishi.</p></li>
+    <li><div class="st-title">Statistikaga qarang va xulosa yozing</div><p>Statistics → Protocol Hierarchy, Conversations, IO Graph. Xulosa: «DNS javobi 2,1 s kechikdi: rezolver birinchi DNS serverga javob ololmayapti» — dalil bilan.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: «Kafedra-PC» trafik yozuvi</h3>
+  <p>Yuqoridagi qatorga displey filtrini yozing va <b>Enter</b> (yoki Qo‘llash) bosing. Filtr noto‘g‘ri bo‘lsa, qator qizaradi — xuddi Wireshark’dagidek. Qatorni bosing — pastda paket tafsilotlari chiqadi; TCP paketida <b>Follow TCP Stream</b> tugmasi butun suhbatni ko‘rsatadi. 7 ta topshiriqni bajaring: 5 tasi filtr natijasi bo‘yicha avtomatik tekshiriladi, 2 tasiga javob yozasiz.</p>
+  <div class="card" id="a06-ws">
+    <style>
+      #a06-ws .ws-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+      #a06-ws .ws-f{flex:1;min-width:200px;font:13px var(--f-mono);padding:7px 10px;border-radius:8px;border:2px solid var(--line-2);background:#05080F;color:#E5E7EB;outline:0}
+      #a06-ws .ws-f.ok{border-color:#22C55E} #a06-ws .ws-f.bad{border-color:#EF4444;background:#2A0B0B}
+      #a06-ws .ws-msg{font:12px var(--f-mono);color:var(--muted);min-height:18px;margin:4px 0}
+      #a06-ws .ws-list{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#05080F}
+      #a06-ws table{width:100%;border-collapse:collapse;font:11.5px/1.35 var(--f-mono);color:#E5E7EB}
+      #a06-ws th{position:sticky;top:0;background:#111827;text-align:left;padding:5px 6px;font-weight:600;color:#9CA3AF}
+      #a06-ws td{padding:3px 6px;white-space:nowrap;border-bottom:1px solid #0F172A}
+      #a06-ws td.i{white-space:normal;min-width:260px}
+      #a06-ws tr.r{cursor:pointer} #a06-ws tr.r:hover td{background:#1F2937} #a06-ws tr.sel td{background:#1E3A8A!important}
+      #a06-ws tr.p-dns td{color:#93C5FD} #a06-ws tr.p-dhcp td{color:#C4B5FD} #a06-ws tr.p-http td{color:#86EFAC} #a06-ws tr.p-ftp td{color:#FCA5A5}
+      #a06-ws tr.p-tcp td{color:#D1D5DB} #a06-ws tr.p-arp td{color:#FDE68A} #a06-ws tr.p-snmp td{color:#F9A8D4} #a06-ws tr.p-tls td{color:#67E8F9} #a06-ws tr.p-icmp td{color:#FDBA74}
+      #a06-ws .ws-det{margin-top:8px;font:12px/1.5 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:8px 10px;white-space:pre-wrap;min-height:60px;word-break:break-word}
+      #a06-ws .ws-g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin-top:10px}
+      @media (max-width:820px){#a06-ws .ws-g{grid-template-columns:minmax(0,1fr)}}
+      #a06-ws .ws-ms li{list-style:none;margin:4px 0;font-size:.9rem}
+      #a06-ws .ws-ms li:before{content:"○ "} #a06-ws .ws-ms li.ok{color:var(--ok)} #a06-ws .ws-ms li.ok:before{content:"✓ "}
+      #a06-ws .ws-ms ol{padding:0;margin:6px 0 0}
+      #a06-ws .ws-a{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
+      #a06-ws .ws-a input{width:130px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+    </style>
+    <div class="ws-bar">
+      <input class="ws-f" placeholder="Displey filtri, masalan: dns" aria-label="Displey filtri" autocomplete="off" spellcheck="false">
+      <button class="btn sm primary ws-ap" type="button">Qo‘llash</button>
+      <button class="btn sm ws-cl" type="button">Tozalash</button>
+      <button class="btn sm ws-st" type="button">:ik-grafik: Statistika</button>
+      <button class="btn sm ws-fo" type="button" disabled>Follow TCP Stream</button>
+    </div>
+    <div class="ws-msg">36 ta paket yozib olingan. Hammasi ko‘rsatilmoqda.</div>
+    <div class="ws-g">
+      <div><div class="ws-list"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Len</th><th>Info</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
+        <div class="ws-det">Paketni tanlang.</div></div>
+      <div class="ws-ms"><b>Tergov topshiriqlari</b> <span class="ws-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
+        <li data-k="dns">Faqat DNS paketlarini ko‘rsating</li>
+        <li data-k="nx">Faqat muvaffaqiyatsiz DNS javob(lar)ini ko‘rsating</li>
+        <li data-k="dhcp">DHCP DORA paketlarini ajrating</li>
+        <li data-k="syn">Faqat TCP ulanish so‘rovlarini (SYN, ACK’siz) ko‘rsating</li>
+        <li data-k="post">Login formasi yuborilgan HTTP POST so‘rovini toping</li>
+        <li data-k="ftp">FTP paroli nima edi?</li>
+        <li data-k="snmp">SNMP community satri nima?</li>
+      </ol>
+      <div class="ws-a"><span>FTP paroli:</span><input class="ws-a1" aria-label="FTP paroli"><button class="btn sm ws-c1" type="button">Tekshirish</button></div>
+      <div class="ws-a"><span>Community:</span><input class="ws-a2" aria-label="SNMP community"><button class="btn sm ws-c2" type="button">Tekshirish</button></div>
+      <div class="ws-res" style="font-size:.88rem;margin-top:6px"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-ws'); if(!w) return;
+    function $(s){return w.querySelector(s);}
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    var PC='10.10.1.50', PCM='3c:52:82:1a:7f:07', GW='10.10.1.1', GWM='00:19:e8:6b:21:c0', DNS='10.10.0.10', FTP='10.10.0.21', WEB='10.10.0.30', NMS='10.10.0.50', SWI='10.10.1.2', SWM='00:1a:6c:4b:22:80', GOO='142.250.184.110', BC='ff:ff:ff:ff:ff:ff';
+    var L=[];
+    function add(p){ p.no=L.length+1; L.push(p); }
+    function q(t,s,d,sp,dp,tr,pr,len,info,extra){ var p={t:t,s:s,d:d,sp:sp,dp:dp,tr:tr,pr:pr,len:len,info:info,app:{},lay:[]}; for(var k in extra) p[k]=extra[k]; if(!p.sm) p.sm=(s===PC||s==='0.0.0.0')?PCM:GWM; if(!p.dm) p.dm=(d===PC)?PCM:(d==='255.255.255.255'?BC:GWM); if(!p.ttl) p.ttl=(s===PC||s==='0.0.0.0')?128:(s===GW?255:64); add(p); return p; }
+    var dh=function(t,s,d,sp,dp,typ,n,info,len){ q(t,s,d,sp,dp,'udp','DHCP',len,info,{key:'dhcp',app:{'dhcp.option.dhcp':typ,'dhcp.id':'0x3903f326','dhcp.hw.mac_addr':PCM,'dhcp.ip.your':(typ===2||typ===5)?PC:'0.0.0.0'},lay:['Dynamic Host Configuration Protocol ('+n+')','  Transaction ID: 0x3903f326','  Your (client) IP address: '+((typ===2||typ===5)?PC:'0.0.0.0'),'  Option (53) DHCP Message Type: '+n+' ('+typ+')'].concat(typ===5?['  Option (51) IP Address Lease Time: 8 hours','  Option (3) Router: 10.10.1.1','  Option (6) Domain Name Server: 10.10.0.10']:[])}); };
+    dh('0.000000','0.0.0.0','255.255.255.255',68,67,1,'Discover','DHCP Discover - Transaction ID 0x3903f326',342);
+    dh('0.004211',GW,PC,67,68,2,'Offer','DHCP Offer    - Transaction ID 0x3903f326',342);
+    dh('0.005120','0.0.0.0','255.255.255.255',68,67,3,'Request','DHCP Request  - Transaction ID 0x3903f326',350);
+    dh('0.009870',GW,PC,67,68,5,'ACK','DHCP ACK      - Transaction ID 0x3903f326',342);
+    add({t:'0.512000',s:PCM,d:BC,sm:PCM,dm:BC,pr:'ARP',len:42,info:'Who has 10.10.1.1? Tell 10.10.1.50',key:'arp',app:{'arp.opcode':1,'arp.src.proto_ipv4':PC,'arp.dst.proto_ipv4':GW},lay:['Address Resolution Protocol (request)','  Sender: '+PCM+' / 10.10.1.50','  Target: 00:00:00:00:00:00 / 10.10.1.1']});
+    add({t:'0.512400',s:GWM,d:PCM,sm:GWM,dm:PCM,pr:'ARP',len:60,info:'10.10.1.1 is at '+GWM,key:'arp',app:{'arp.opcode':2,'arp.src.proto_ipv4':GW,'arp.dst.proto_ipv4':PC},lay:['Address Resolution Protocol (reply)','  Sender: '+GWM+' / 10.10.1.1']});
+    function dns(t,id,name,ans,rc,sp){ var qq=q(t,PC,DNS,sp,53,'udp','DNS',72,'Standard query '+id+' A '+name,{key:'dns',app:{'dns.id':id,'dns.qry.name':name,'dns.qry.type':1,'dns.flags.response':0},lay:['Domain Name System (query)','  Transaction ID: '+id,'  Flags: 0x0100 Standard query, recursion desired','  Queries: '+name+': type A, class IN']});
+      q((parseFloat(t)+0.0015).toFixed(6),DNS,PC,53,sp,'udp','DNS',rc?72:88,'Standard query response '+id+(rc?' No such name':'')+' A '+name+(ans?' A '+ans:''),{key:'dns',app:{'dns.id':id,'dns.qry.name':name,'dns.qry.type':1,'dns.flags.response':1,'dns.flags.rcode':rc,'dns.a':ans||undefined,'dns.time':0.0015},lay:['Domain Name System (response)','  Transaction ID: '+id,'  Flags: '+(rc?'0x8183 Standard query response, No such name (rcode 3)':'0x8180 Standard query response, No error (rcode 0)')].concat(ans?['  Answers: '+name+': type A, class IN, addr '+ans+', TTL 300']:['  Authority: adu.uz: type SOA'])}); }
+    function tcp3(t,c,sp,s,dp,st){ var b=parseFloat(t);
+      q(t,c,s,sp,dp,'tcp','TCP',66,sp+' → '+dp+' [SYN] Seq=0 Win=64240 Len=0 MSS=1460',{fl:'S',st:st});
+      q((b+0.0006).toFixed(6),s,c,dp,sp,'tcp','TCP',66,dp+' → '+sp+' [SYN, ACK] Seq=0 Ack=1 Win=65160 Len=0 MSS=1460',{fl:'SA',st:st});
+      q((b+0.0008).toFixed(6),c,s,sp,dp,'tcp','TCP',54,sp+' → '+dp+' [ACK] Seq=1 Ack=1 Win=64240 Len=0',{fl:'A',st:st}); }
+    function app(t,s,d,sp,dp,pr,key,len,info,fields,pl,lay,st){ q(t,s,d,sp,dp,'tcp',pr,len,info,{key:key,app:fields,pl:pl,lay:lay,fl:'PA',st:st}); }
+    dns('1.020100','0x1a2b','lms.adu.uz',WEB,0,52011);
+    tcp3('1.022500',PC,50412,WEB,80,0);
+    app('1.023900',PC,WEB,50412,80,'HTTP','http',412,'GET /login HTTP/1.1',{'http.request':1,'http.request.method':'GET','http.request.uri':'/login','http.host':'lms.adu.uz'},'GET /login HTTP/1.1\nHost: lms.adu.uz\nUser-Agent: Mozilla/5.0 (Windows NT 10.0)\nAccept: text/html\n',['Hypertext Transfer Protocol','  GET /login HTTP/1.1','  Host: lms.adu.uz'],0);
+    app('1.031000',WEB,PC,80,50412,'HTTP','http',1514,'HTTP/1.1 200 OK  (text/html)',{'http.response':1,'http.response.code':200,'http.content_type':'text/html'},'HTTP/1.1 200 OK\nServer: nginx\nContent-Type: text/html; charset=utf-8\n\n<form method="post" action="/login">…</form>\n',['Hypertext Transfer Protocol','  HTTP/1.1 200 OK','  Content-Type: text/html; charset=utf-8'],0);
+    app('3.802000',PC,WEB,50412,80,'HTTP','http',598,'POST /login HTTP/1.1  (application/x-www-form-urlencoded)',{'http.request':1,'http.request.method':'POST','http.request.uri':'/login','http.host':'lms.adu.uz','urlencoded-form':1},'POST /login HTTP/1.1\nHost: lms.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 41\n\nlogin=t.aliyev&password=Qwerty123&remember=1\n',['Hypertext Transfer Protocol','  POST /login HTTP/1.1','  Content-Type: application/x-www-form-urlencoded','HTML Form URL Encoded','  Form item: "login" = "t.aliyev"','  Form item: "password" = "Qwerty123"   <-- HTTP shifrlanmagan!'],0);
+    app('3.815000',WEB,PC,80,50412,'HTTP','http',320,'HTTP/1.1 302 Found',{'http.response':1,'http.response.code':302,'http.location':'/kurslar'},'HTTP/1.1 302 Found\nLocation: /kurslar\nSet-Cookie: sessionid=8f2a…\n',['Hypertext Transfer Protocol','  HTTP/1.1 302 Found','  Location: /kurslar'],0);
+    dns('5.100000','0x2c3d','ftp.adu.uz',FTP,0,52019);
+    tcp3('5.101800',PC,50418,FTP,21,1);
+    app('5.110000',FTP,PC,21,50418,'FTP','ftp',98,'Response: 220 (vsFTPd 3.0.5)',{'ftp.response':1,'ftp.response.code':220},'220 (vsFTPd 3.0.5)\n',['File Transfer Protocol (FTP)','  220 (vsFTPd 3.0.5)'],1);
+    app('7.420000',PC,FTP,50418,21,'FTP','ftp',68,'Request: USER kafedra',{'ftp.request':1,'ftp.request.command':'USER','ftp.request.arg':'kafedra'},'USER kafedra\n',['File Transfer Protocol (FTP)','  Request command: USER','  Request arg: kafedra'],1);
+    app('7.421000',FTP,PC,21,50418,'FTP','ftp',88,'Response: 331 Please specify the password.',{'ftp.response':1,'ftp.response.code':331},'331 Please specify the password.\n',['File Transfer Protocol (FTP)','  331 Please specify the password.'],1);
+    app('9.950000',PC,FTP,50418,21,'FTP','ftp',72,'Request: PASS Kafedra2026',{'ftp.request':1,'ftp.request.command':'PASS','ftp.request.arg':'Kafedra2026'},'PASS Kafedra2026\n',['File Transfer Protocol (FTP)','  Request command: PASS','  Request arg: Kafedra2026'],1);
+    app('9.990000',FTP,PC,21,50418,'FTP','ftp',77,'Response: 230 Login successful.',{'ftp.response':1,'ftp.response.code':230},'230 Login successful.\n',['File Transfer Protocol (FTP)','  230 Login successful.'],1);
+    dns('12.300000','0x3e4f','yoq-sayt.adu.uz',null,3,52044);
+    q('14.000000',NMS,SWI,40121,161,'udp','SNMP',82,'get-request 1.3.6.1.2.1.1.3.0',{key:'snmp',dm:SWM,app:{'snmp.version':1,'snmp.community':'public','snmp.name':'1.3.6.1.2.1.1.3.0','snmp.get_request_element':1},lay:['Simple Network Management Protocol','  version: v2c (1)','  community: public','  data: get-request','    1.3.6.1.2.1.1.3.0: Value (Null)']});
+    q('14.002000',SWI,NMS,161,40121,'udp','SNMP',86,'get-response 1.3.6.1.2.1.1.3.0',{key:'snmp',sm:SWM,ttl:255,app:{'snmp.version':1,'snmp.community':'public','snmp.name':'1.3.6.1.2.1.1.3.0','snmp.get_response_element':1},lay:['Simple Network Management Protocol','  version: v2c (1)','  community: public','  data: get-response','    1.3.6.1.2.1.1.3.0: 412345678 (Timeticks)']});
+    tcp3('16.500000',PC,50430,GOO,443,2);
+    app('16.512000',PC,GOO,50430,443,'TLSv1.3','tls',571,'Client Hello (SNI=www.google.com)',{'tls.handshake':1,'tls.handshake.type':1,'tls.handshake.extensions_server_name':'www.google.com'},'(shifrlangan emas, lekin ichida maxfiy ma’lumot yo‘q: faqat SNI va shifr to‘plamlari)\n',['Transport Layer Security','  TLSv1.3 Record Layer: Handshake Protocol: Client Hello','    Server Name Indication: www.google.com','    Cipher Suites (16 suites)'],2);
+    app('16.540000',GOO,PC,443,50430,'TLSv1.3','tls',1434,'Server Hello, Change Cipher Spec, Application Data',{'tls.handshake':1,'tls.handshake.type':2},'[shifrlangan ma’lumot — o‘qib bo‘lmaydi]\n',['Transport Layer Security','  TLSv1.3 Record Layer: Handshake Protocol: Server Hello','  TLSv1.3 Record Layer: Application Data Protocol (encrypted)'],2);
+    q('20.000000',PC,'8.8.8.8',null,null,null,'ICMP',74,'Echo (ping) request  id=0x0001, seq=1/256, ttl=128',{key:'icmp',app:{'icmp.type':8,'icmp.code':0},lay:['Internet Control Message Protocol','  Type: 8 (Echo (ping) request)']});
+    q('20.031000','8.8.8.8',PC,null,null,null,'ICMP',74,'Echo (ping) reply    id=0x0001, seq=1/256, ttl=117',{key:'icmp',ttl:117,app:{'icmp.type':0,'icmp.code':0},lay:['Internet Control Message Protocol','  Type: 0 (Echo (ping) reply)']});
+    var FL={S:'SYN',SA:'SYN, ACK',A:'ACK',PA:'PSH, ACK'};
+    L.forEach(function(p){
+      var f={}; f.frame=p.info+' '+(p.pl||''); f['frame.number']=p.no; f['frame.len']=p.len; f.eth=1; f['eth.src']=p.sm; f['eth.dst']=p.dm; f['eth.addr']=[p.sm,p.dm];
+      if(p.pr!=='ARP'){ f.ip=1; f['ip.src']=p.s; f['ip.dst']=p.d; f['ip.addr']=[p.s,p.d]; f['ip.ttl']=p.ttl; f['ip.proto']=p.tr==='tcp'?6:(p.tr==='udp'?17:1); }
+      if(p.tr==='tcp'){ f.tcp=1; f['tcp.srcport']=p.sp; f['tcp.dstport']=p.dp; f['tcp.port']=[p.sp,p.dp]; f['tcp.stream']=p.st; f['tcp.flags.syn']=p.fl.indexOf('S')>=0?1:0; f['tcp.flags.ack']=p.fl.indexOf('A')>=0?1:0; f['tcp.flags.push']=p.fl.indexOf('P')>=0?1:0; f['tcp.flags.reset']=0; f['tcp.flags.fin']=0; f['tcp.len']=p.pl?p.pl.length:0; }
+      if(p.tr==='udp'){ f.udp=1; f['udp.srcport']=p.sp; f['udp.dstport']=p.dp; f['udp.port']=[p.sp,p.dp]; }
+      if(p.key){ f[p.key]=1; if(p.key==='dhcp') f.bootp=1; }
+      for(var k in p.app){ if(p.app[k]!==undefined) f[k]=p.app[k]; }
+      p.f=f;
+      var lay=['Frame '+p.no+': '+p.len+' bytes on wire','Ethernet II, Src: '+p.sm+', Dst: '+p.dm];
+      if(p.pr!=='ARP') lay.push('Internet Protocol Version 4, Src: '+p.s+', Dst: '+p.d+', TTL: '+p.ttl);
+      if(p.tr==='tcp') lay.push('Transmission Control Protocol, Src Port: '+p.sp+', Dst Port: '+p.dp+', Flags: ['+FL[p.fl]+'], Stream: '+p.st);
+      if(p.tr==='udp') lay.push('User Datagram Protocol, Src Port: '+p.sp+', Dst Port: '+p.dp);
+      p.det=lay.concat(p.lay||[]).join('\n');
+    });
+    var KNOWN={}; L.forEach(function(p){ for(var k in p.f) KNOWN[k]=1; }); ['dns','dhcp','bootp','http','ftp','tls','snmp','arp','icmp','tcp','udp','ip','eth','frame','tcp.flags.fin','tcp.flags.reset','dns.flags.rcode','dns.a','http.response.code','http.request.method','ftp.request.command','ftp.request.arg','smtp','ssh','telnet','ipv6'].forEach(function(k){ KNOWN[k]=1; });
+    function tok(s){ var out=[], re=/\s*(\(|\)|&&|\|\||==|!=|>=|<=|>|<|!|"[^"]*"|[A-Za-z0-9_.:\/-]+)\s*/g, i=0; s=s.trim(); while(i<s.length){ re.lastIndex=i; var m=re.exec(s); if(!m||m.index!==i) throw 'Tushunarsiz belgi: «'+s.slice(i,i+8)+'»'; out.push(m[1]); i=re.lastIndex; } return out; }
+    function ip2n(x){ var p=String(x).split('.'); if(p.length!==4) return null; return ((+p[0]<<24)>>>0)+(+p[1]<<16)+(+p[2]<<8)+(+p[3]); }
+    function cmp(p,field,op,val,isStr){
+      var v=p.f[field]; if(v===undefined) return false; var arr=Array.isArray(v)?v:[v];
+      function one(x){
+        if(op==='contains') return String(x).indexOf(val)>=0;
+        if(!isStr&&val.indexOf('/')>0&&ip2n(x)!==null){ var c=val.split('/'), b=+c[1], m=b===0?0:(0xFFFFFFFF<<(32-b))>>>0, a=ip2n(c[0]); if(a===null) return false; var eq=((ip2n(x)&m)>>>0)===((a&m)>>>0); return op==='=='?eq:(op==='!='?!eq:false); }
+        var nx=typeof x==='number'?x:(/^-?\d+(\.\d+)?$/.test(String(x))?+x:null), nv=/^0x[0-9a-f]+$/i.test(val)?parseInt(val,16):(/^-?\d+(\.\d+)?$/.test(val)?+val:null);
+        if(/^0x/i.test(String(x))&&nv!==null){ nx=parseInt(x,16); }
+        if(nx!==null&&nv!==null&&!isStr){ return op==='=='?nx===nv:op==='>'?nx>nv:op==='<'?nx<nv:op==='>='?nx>=nv:op==='<='?nx<=nv:false; }
+        if(op==='==') return String(x)===val; return false; }
+      if(op==='!=') { var save=op; op='=='; var r=!arr.some(one); op=save; return r; }
+      return arr.some(one);
+    }
+    function parse(tk){ var i=0, OPS={'==':'==','eq':'==','!=':'!=','ne':'!=','>':'>','gt':'>','<':'<','lt':'<','>=':'>=','ge':'>=','<=':'<=','le':'<=','contains':'contains'};
+      function pk(){ return tk[i]; } function lw(){ return (tk[i]||'').toLowerCase(); }
+      function OR(){ var a=AND(); while(pk()==='||'||lw()==='or'){ i++; var b=AND(); a=(function(x,y){return function(p){return x(p)||y(p);};})(a,b); } return a; }
+      function AND(){ var a=NOT(); while(pk()==='&&'||lw()==='and'){ i++; var b=NOT(); a=(function(x,y){return function(p){return x(p)&&y(p);};})(a,b); } return a; }
+      function NOT(){ if(pk()==='!'||lw()==='not'){ i++; var a=NOT(); return function(p){return !a(p);}; } return PRIM(); }
+      function PRIM(){ var t=tk[i++]; if(t===undefined) throw 'Ifoda tugallanmagan'; if(t==='('){ var a=OR(); if(tk[i++]!==')') throw '«)» yetishmayapti'; return a; }
+        if(!/^[A-Za-z]/.test(t)) throw 'Maydon nomi kutilgan, «'+t+'» keldi'; var fld=t.toLowerCase(); if(!KNOWN[fld]) throw '«'+t+'» — noma’lum maydon yoki protokol';
+        var o=lw(); if(OPS[o]){ i++; var v=tk[i++]; if(v===undefined) throw 'Qiymat kutilgan'; var isS=v[0]==='"', val=isS?v.slice(1,-1):v, op=OPS[o]; return function(p){ return cmp(p,fld,op,val,isS); }; }
+        return function(p){ return p.f[fld]!==undefined; }; }
+      var f=OR(); if(i<tk.length) throw 'Ortiqcha: «'+tk[i]+'»'; return f; }
+    var shown=L.slice(), selp=null, DONE={};
+    var EXP={dns:[7,8,16,17,26,27],nx:[27],dhcp:[1,2,3,4],syn:[9,18,30],post:[14]};
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.ws-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('a06-ws',n,7,'Paket analizatori: tergov'); }
+    function render(){ $('.ws-tb').innerHTML=shown.map(function(p){ return '<tr class="r p-'+(p.key||'tcp')+(selp===p?' sel':'')+'" data-n="'+p.no+'"><td>'+p.no+'</td><td>'+p.t+'</td><td>'+p.s+'</td><td>'+p.d+'</td><td>'+p.pr+'</td><td>'+p.len+'</td><td class="i">'+esc(p.info)+'</td></tr>'; }).join(''); }
+    function apply(){
+      var s=$('.ws-f').value.trim(), f=$('.ws-f');
+      if(!s){ shown=L.slice(); f.className='ws-f'; $('.ws-msg').textContent='Filtr yo‘q: 36 ta paketning hammasi ko‘rsatilmoqda.'; render(); return; }
+      try{ var fn=parse(tok(s)); shown=L.filter(fn); f.className='ws-f ok'; $('.ws-msg').textContent='Ko‘rsatilmoqda: '+shown.length+' / 36 ('+(36?Math.round(shown.length*1000/36)/10:0)+'%)'; }
+      catch(e){ f.className='ws-f bad'; $('.ws-msg').textContent='Filtr xato: '+e; return; }
+      render();
+      var ids=shown.map(function(p){return p.no;}).join(',');
+      for(var k in EXP){ if(EXP[k].join(',')===ids) done(k); }
+    }
+    $('.ws-ap').addEventListener('click',apply);
+    $('.ws-f').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); apply(); } });
+    $('.ws-f').addEventListener('input',function(){ var s=this.value.trim(); if(!s){ this.className='ws-f'; return; } try{ parse(tok(s)); this.className='ws-f ok'; }catch(e){ this.className='ws-f bad'; } });
+    $('.ws-cl').addEventListener('click',function(){ $('.ws-f').value=''; apply(); });
+    $('.ws-tb').addEventListener('click',function(e){ var tr=e.target.closest('tr'); if(!tr) return; selp=L[+tr.getAttribute('data-n')-1]; render(); $('.ws-det').textContent=selp.det; $('.ws-fo').disabled=(selp.f['tcp.stream']===undefined); });
+    $('.ws-fo').addEventListener('click',function(){ if(!selp||selp.f['tcp.stream']===undefined) return; var st=selp.f['tcp.stream'], ps=L.filter(function(p){ return p.f['tcp.stream']===st&&p.pl; });
+      var txt='Follow TCP Stream (tcp.stream eq '+st+')\n'+'—'.repeat(30)+'\n'+ps.map(function(p){ return (p.s===PC?'[mijoz → server] ':'[server → mijoz] ')+p.pl.replace(/\n$/,''); }).join('\n')+(ps.length?'':'(bu oqimda ilova ma’lumoti yo‘q)');
+      $('.ws-det').textContent=txt; $('.ws-f').value='tcp.stream eq '+st; apply(); });
+    $('.ws-st').addEventListener('click',function(){ var c={}, b={}; shown.forEach(function(p){ c[p.pr]=(c[p.pr]||0)+1; b[p.pr]=(b[p.pr]||0)+p.len; }); var tot=shown.reduce(function(a,p){return a+p.len;},0);
+      $('.ws-det').textContent='Statistics → Protocol Hierarchy (ko‘rsatilgan paketlar)\n'+Object.keys(c).sort(function(x,y){return b[y]-b[x];}).map(function(k){ return (k+'        ').slice(0,9)+(' '+c[k]).slice(-3)+' paket  '+('     '+b[k]).slice(-6)+' bayt  '+(tot?(b[k]*100/tot).toFixed(1):'0')+'%'; }).join('\n')+'\nJami: '+shown.length+' paket, '+tot+' bayt'; });
+    $('.ws-c1').addEventListener('click',function(){ var v=$('.ws-a1').value.trim(); if(v==='Kafedra2026'){ done('ftp'); $('.ws-res').innerHTML=':ik-ok: To‘g‘ri. FTP login va parolni ochiq matnda yuboradi — tarmoqdagi istalgan kishi ko‘radi. Yechim: SFTP yoki FTPS va parolni darhol almashtirish.'; } else $('.ws-res').innerHTML=':ik-xato: Noto‘g‘ri. Maslahat: <code>ftp.request.command == "PASS"</code> yoki FTP paketida Follow TCP Stream.'; });
+    $('.ws-c2').addEventListener('click',function(){ var v=$('.ws-a2').value.trim(); if(v==='public'){ done('snmp'); $('.ws-res').innerHTML=':ik-ok: To‘g‘ri — va bu ikki karra yomon: SNMPv2c community’si ochiq ketadi, ustiga-ustak standart «public». Yechim: SNMPv3 authPriv.'; } else $('.ws-res').innerHTML=':ik-xato: Noto‘g‘ri. Maslahat: filtr <code>snmp</code>, paket tafsilotlaridagi «community» maydoni.'; });
+    render();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Analizatorda tekshiring: avval bashorat"><script type="application/json">
+  [{"t":"DNS so‘rov va javob","task":"<p>Filtr: <code>dns.flags.response == 0</code></p>","predict":{"q":"Nechta paket ko‘rsatiladi?","o":["3","6","1","0"],"a":0},"result":"3 ta (7, 16, 26 — faqat so‘rovlar)","why":"response = 0 — so‘rov, 1 — javob. Yozuvda 3 ta so‘rov va 3 ta javob bor.","more":"Javob kelmagan so‘rovlarni topish uchun tshark’da <code>dns.flags.response == 0</code> va ID bo‘yicha juftlash ishlatiladi."},
+   {"t":"TTL — kimdan kelgan?","task":"<p>Filtr: <code>icmp</code>. 36-paketning IP sarlavhasidagi TTL’ga qarang.</p>","predict":{"q":"TTL=117 javob qancha marshrutizatordan o‘tgan bo‘lishi mumkin (boshlang‘ich TTL 128 deb hisoblang)?","o":["11 ta","117 ta","128 ta","1 ta"],"a":0},"result":"128 − 117 = 11 sakrash","why":"Har router TTL’ni 1 ga kamaytiradi. Boshlang‘ich TTL odatda 64 (Linux), 128 (Windows) yoki 255 (tarmoq qurilmalari).","more":"Shuning uchun ping javobidagi TTL masofa va OS haqida taxmin beradi (lekin aniq dalil emas)."},
+   {"t":"CIDR filtr","task":"<p>Filtr: <code>ip.dst == 10.10.0.0/24 &amp;&amp; tcp.flags.syn == 1</code></p>","predict":{"q":"Natija?","o":["9 va 18 (lms va ftp serverlarga SYN)","Hamma SYN’lar","Faqat 30","Bo‘sh"],"a":0},"result":"9 va 18","why":"30-paket Google’ga (142.250.x.x) — 10.10.0.0/24 tarmog‘iga kirmaydi. SYN-ACK’lar esa mijozga (10.10.1.50) ketadi.","more":"CIDR bilan butun server segmentini bitta ifodada tanlash mumkin."},
+   {"t":"TLS ichini ko‘rish","task":"<p>33-paketni tanlang va Follow TCP Stream bosing.</p>","predict":{"q":"Ma’mur bu yerda nimani ko‘ra oladi?","o":["Faqat SNI (sayt nomi) va shifrlangan ma’lumot","Login va parol","Butun HTML sahifa","Hech narsa, paket yo‘q"],"a":0},"result":"SNI = www.google.com, qolgani shifrlangan","why":"TLS mazmunni shifrlaydi; qo‘l siqishishdagi server nomi (SNI) esa odatda ochiq — firewall va proksilar shundan foydalanadi.","more":"Yangi Encrypted Client Hello (ECH) texnologiyasi SNI’ni ham yashira boshlamoqda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Analizator bilan qo‘lda topgan narsalaringizni endi skriptlar bilan avtomatik topasiz — ma’murlar aynan shunday qiladi: tshark/tcpdump eksportini yoki server jurnallarini Python’da tahlil qiladi. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Ochiq portlar auditi (netstat)" data-desc="1-qatorda n, keyin n qator «PROTO MANZIL:PORT» (netstat -an dagi LISTENING portlar). Har biri uchun «PORT/proto XIZMAT — XAVFLI: shifrlanmagan» yoki «PORT/proto XIZMAT — OK»; ro‘yxatda yo‘q port — «PORT/proto noma’lum — tekshiring». Jadval: 21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 143 IMAP, 161 SNMP, 443 HTTPS, 3389 RDP. Xavfli (shifrlanmagan): 21, 23, 80, 110, 143, 161. proto kichik harfda." data-stdin="4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080">
+  <script type="text/plain" class="kod">
+n = int(input())
+XIZMAT = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
+          110: "POP3", 143: "IMAP", 161: "SNMP", 443: "HTTPS", 3389: "RDP"}
+XAVFLI = {21, 23, 80, 110, 143, 161}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080","out":"21/tcp FTP — XAVFLI: shifrlanmagan\n22/tcp SSH — OK\n161/udp SNMP — XAVFLI: shifrlanmagan\n8080/tcp noma’lum — tekshiring"},{"in":"3\nTCP 10.10.0.30:443\nTCP 0.0.0.0:3389\nUDP 127.0.0.1:53","out":"443/tcp HTTPS — OK\n3389/tcp RDP — OK\n53/udp DNS — OK"},{"in":"1\nTCP [::]:23","out":"23/tcp Telnet — XAVFLI: shifrlanmagan","nom":"IPv6 manzil"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+XIZMAT = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
+          110: "POP3", 143: "IMAP", 161: "SNMP", 443: "HTTPS", 3389: "RDP"}
+XAVFLI = {21, 23, 80, 110, 143, 161}
+for _ in range(n):
+    proto, manzil = input().split()
+    port = int(manzil.rsplit(":", 1)[1])
+    p = proto.lower()
+    if port not in XIZMAT:
+        print(f"{port}/{p} noma’lum — tekshiring")
+    elif port in XAVFLI:
+        print(f"{port}/{p} {XIZMAT[port]} — XAVFLI: shifrlanmagan")
+    else:
+        print(f"{port}/{p} {XIZMAT[port]} — OK")
+  </script></div>
+
+  <div class="w-py" data-title="2. DNS jurnali: eng ko‘p so‘ralganlar va shubhali mijozlar" data-desc="1-qatorda n, keyin n qator «mijoz_IP domen rcode» (rcode: NOERROR yoki NXDOMAIN). Avval eng ko‘p so‘ralgan 3 ta domen: «domen: k» (k kamayishi bo‘yicha, teng bo‘lsa alifbo bo‘yicha). So‘ng NXDOMAIN soni 3 va undan ko‘p bo‘lgan mijozlar (IP alifbo tartibida): «Shubhali: IP (k ta NXDOMAIN)». Bunday mijoz yo‘q bo‘lsa — «Shubhali mijoz yo‘q». Ko‘p NXDOMAIN — zararli dastur tasodifiy domenlarni (DGA) qidirayotganining belgisi bo‘lishi mumkin." data-stdin="8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR","out":"lms.adu.uz: 3\nmy.gov.uz: 2\np0wqe1.net: 1\nShubhali: 10.10.1.77 (3 ta NXDOMAIN)"},{"in":"4\n1.1.1.1 b.uz NOERROR\n1.1.1.1 a.uz NOERROR\n2.2.2.2 c.uz NXDOMAIN\n2.2.2.2 c.uz NXDOMAIN","out":"c.uz: 2\na.uz: 1\nb.uz: 1\nShubhali mijoz yo‘q","nom":"tenglikda alifbo tartibi"},{"in":"7\n10.0.0.9 x1.com NXDOMAIN\n10.0.0.9 x2.com NXDOMAIN\n10.0.0.9 x3.com NXDOMAIN\n10.0.0.10 y1.com NXDOMAIN\n10.0.0.10 y2.com NXDOMAIN\n10.0.0.10 y3.com NXDOMAIN\n10.0.0.10 y4.com NXDOMAIN","out":"x1.com: 1\nx2.com: 1\nx3.com: 1\nShubhali: 10.0.0.10 (4 ta NXDOMAIN)\nShubhali: 10.0.0.9 (3 ta NXDOMAIN)","nom":"ikki shubhali (IP satr sifatida tartiblanadi)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+dom = {}
+nx = {}
+for _ in range(n):
+    ip, d, rc = input().split()
+    dom[d] = dom.get(d, 0) + 1
+    if rc == "NXDOMAIN":
+        nx[ip] = nx.get(ip, 0) + 1
+for d, k in sorted(dom.items(), key=lambda x: (-x[1], x[0]))[:3]:
+    print(f"{d}: {k}")
+shub = sorted(ip for ip in nx if nx[ip] >= 3)
+if not shub:
+    print("Shubhali mijoz yo‘q")
+for ip in shub:
+    print(f"Shubhali: {ip} ({nx[ip]} ta NXDOMAIN)")
+  </script></div>
+
+  <div class="w-py" data-title="3. FTP sessiyasidan hisob ma’lumotlarini ajratish" data-desc="1-qatorda n, keyin FTP boshqaruv kanalining n qatori: «C: BUYRUQ arg» (mijoz) yoki «S: KOD matn» (server). USER va PASS juftligidan keyingi server kodi 230 bo‘lsa — «login / parol — muvaffaqiyatli», 530 bo‘lsa — «login / parol — rad etildi». Oxirida, rad etilganlar soni 3 va undan ko‘p bo‘lsa — «OGOH: parol tanlash urinishi (k ta)»." data-stdin="6\nS: 220 (vsFTPd 3.0.5)\nC: USER kafedra\nS: 331 Please specify the password.\nC: PASS Kafedra2026\nS: 230 Login successful.\nC: QUIT">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nS: 220 (vsFTPd 3.0.5)\nC: USER kafedra\nS: 331 Please specify the password.\nC: PASS Kafedra2026\nS: 230 Login successful.\nC: QUIT","out":"kafedra / Kafedra2026 — muvaffaqiyatli"},{"in":"13\nS: 220 ready\nC: USER admin\nS: 331 pw\nC: PASS 123456\nS: 530 Login incorrect.\nC: USER admin\nS: 331 pw\nC: PASS admin\nS: 530 Login incorrect.\nC: USER admin\nS: 331 pw\nC: PASS qwerty\nS: 530 Login incorrect.","out":"admin / 123456 — rad etildi\nadmin / admin — rad etildi\nadmin / qwerty — rad etildi\nOGOH: parol tanlash urinishi (3 ta)","nom":"brute-force"},{"in":"9\nC: USER ali\nS: 331 pw\nC: PASS x1\nS: 530 no\nC: USER ali\nS: 331 pw\nC: PASS Ali#2026\nS: 230 ok\nC: LIST","out":"ali / x1 — rad etildi\nali / Ali#2026 — muvaffaqiyatli"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+user = None
+pw = None
+rad = 0
+for _ in range(n):
+    q = input()
+    tomon, qolgan = q.split(": ", 1)
+    if tomon == "C":
+        b = qolgan.split(" ", 1)
+        if b[0] == "USER":
+            user = b[1]
+        elif b[0] == "PASS":
+            pw = b[1]
+    else:
+        kod = qolgan.split()[0]
+        if pw is not None and kod in ("230", "530"):
+            if kod == "230":
+                print(f"{user} / {pw} — muvaffaqiyatli")
+            else:
+                print(f"{user} / {pw} — rad etildi")
+                rad += 1
+            pw = None
+if rad >= 3:
+    print(f"OGOH: parol tanlash urinishi ({rad} ta)")
+  </script></div>
+
+  <div class="w-py" data-title="4. TCP qo‘l siqishishlar: tugallangan va yarim ochiq" data-desc="1-qatorda n, keyin n qator «manba:port manzil:port BAYROQ» (S — SYN, SA — SYN-ACK, A — ACK). Ulanish (mijoz:port, server:port) bo‘yicha aniqlanadi; S, so‘ng teskari yo‘nalishda SA, so‘ng A kelsa — tugallangan. S bo‘lib, A kelmagan — yarim ochiq. «Tugallangan: k», «Yarim ochiq: m»; m ≥ 3 va m > k bo‘lsa — «OGOH: SYN-flood belgisi»." data-stdin="7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S","out":"Tugallangan: 2\nYarim ochiq: 1"},{"in":"7\n5.5.5.1:1001 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.1:1001 SA\n5.5.5.2:1002 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.2:1002 SA\n5.5.5.3:1003 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.3:1003 SA\n10.10.1.50:50000 10.10.0.30:80 S","out":"Tugallangan: 0\nYarim ochiq: 4\nOGOH: SYN-flood belgisi","nom":"soxta manbalardan SYN"},{"in":"2\n10.0.0.1:5000 10.0.0.2:22 S\n10.0.0.1:5000 10.0.0.2:22 A","out":"Tugallangan: 0\nYarim ochiq: 1","nom":"SYN-ACK’siz ACK hisobga olinmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+holat = {}
+for _ in range(n):
+    a, b, f = input().split()
+    if f == "S":
+        holat[(a, b)] = "S"
+    elif f == "SA" and holat.get((b, a)) == "S":
+        holat[(b, a)] = "SA"
+    elif f == "A" and holat.get((a, b)) == "SA":
+        holat[(a, b)] = "OK"
+tug = sum(1 for v in holat.values() if v == "OK")
+yarim = len(holat) - tug
+print(f"Tugallangan: {tug}")
+print(f"Yarim ochiq: {yarim}")
+if yarim >= 3 and yarim > tug:
+    print("OGOH: SYN-flood belgisi")
+  </script></div>
+
+  <div class="w-py" data-title="5. Protokollar ierarxiyasi (Protocol Hierarchy)" data-desc="1-qatorda n, keyin n qator «PROTOKOL uzunlik». Har bir protokol uchun «PROTOKOL: k paket, B bayt, P%» (P — baytlardagi ulush, 1 xona aniqlikda), baytlar kamayishi bo‘yicha (teng bo‘lsa — nom bo‘yicha). Oxirida «Jami: N paket, T bayt»." data-stdin="6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66","out":"TLS: 2 paket, 2005 bayt, 75.9%\nHTTP: 1 paket, 412 bayt, 15.6%\nDNS: 2 paket, 160 bayt, 6.1%\nTCP: 1 paket, 66 bayt, 2.5%\nJami: 6 paket, 2643 bayt"},{"in":"2\nARP 60\nARP 42","out":"ARP: 2 paket, 102 bayt, 100.0%\nJami: 2 paket, 102 bayt"},{"in":"3\nUDP 100\nICMP 100\nARP 100","out":"ARP: 1 paket, 100 bayt, 33.3%\nICMP: 1 paket, 100 bayt, 33.3%\nUDP: 1 paket, 100 bayt, 33.3%\nJami: 3 paket, 300 bayt","nom":"teng baytlar — nom bo‘yicha"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+son = {}
+bayt = {}
+for _ in range(n):
+    p, l = input().split()
+    son[p] = son.get(p, 0) + 1
+    bayt[p] = bayt.get(p, 0) + int(l)
+jami = sum(bayt.values())
+for p in sorted(bayt, key=lambda x: (-bayt[x], x)):
+    print(f"{p}: {son[p]} paket, {bayt[p]} bayt, {bayt[p] * 100 / jami:.1f}%")
+print(f"Jami: {n} paket, {jami} bayt")
+  </script></div>
+
+  <div class="w-py" data-title="6. TTL bo‘yicha taxmin: OS va masofa" data-desc="1-qatorda n, keyin n qator «IP TTL». Boshlang‘ich TTL — kuzatilgan qiymatdan katta yoki teng bo‘lgan eng kichik standart qiymat: 64 (Linux/Android/macOS), 128 (Windows), 255 (tarmoq qurilmasi). Har biri uchun «IP: OS, S sakrash»." data-stdin="4\n10.10.0.30 64\n8.8.8.8 117\n10.10.1.1 255\n93.184.216.34 52">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.10.0.30 64\n8.8.8.8 117\n10.10.1.1 255\n93.184.216.34 52","out":"10.10.0.30: Linux/Android/macOS, 0 sakrash\n8.8.8.8: Windows, 11 sakrash\n10.10.1.1: tarmoq qurilmasi, 0 sakrash\n93.184.216.34: Linux/Android/macOS, 12 sakrash"},{"in":"2\n10.0.0.5 128\n10.0.0.6 240","out":"10.0.0.5: Windows, 0 sakrash\n10.0.0.6: tarmoq qurilmasi, 15 sakrash"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+for _ in range(n):
+    ip, t = input().split()
+    t = int(t)
+    if t <= 64:
+        bosh, os_ = 64, "Linux/Android/macOS"
+    elif t <= 128:
+        bosh, os_ = 128, "Windows"
+    else:
+        bosh, os_ = 255, "tarmoq qurilmasi"
+    print(f"{ip}: {os_}, {bosh - t} sakrash")
+  </script></div>
+  <div class="callout note"><span class="ct">Aniqlik haqida</span><p>8.8.8.8 aslida Google’ning Linux asosidagi serveri bo‘lsa ham, TTL 117 «Windows» deb chiqadi — chunki ba’zi tizimlar va yuk balanslagichlar boshlang‘ich TTL’ni o‘zgartiradi. TTL bo‘yicha xulosa — faqat taxmin; aniq OS aniqlash uchun boshqa belgilar (TCP oyna o‘lchami, opsiyalar) ham qaraladi.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Capture filtri o‘rniga display sintaksisi (<code>tcp.port==80</code>) yozildi</td><td>yozib olish boshlanmaydi: «invalid capture filter»</td><td>capture — BPF: <code>tcp port 80</code>; display — <code>tcp.port == 80</code></td></tr>
+    <tr><td>Switch’li tarmoqda boshqa kompyuter trafigini «oddiy» yozishga urinish</td><td>faqat o‘z trafigi va broadcastlar ko‘rinadi</td><td>switch’da SPAN (port mirroring) yoki kompyuterning o‘zida yozish</td></tr>
+    <tr><td>Filtrsiz soatlab yozish</td><td>gigabaytli fayl, disk to‘ladi, tahlil qiyin</td><td>capture filtri, <code>-c</code> (paketlar soni) yoki halqa bufer (<code>-b filesize:</code>)</td></tr>
+    <tr><td><code>http</code> filtri bilan HTTPS sayt so‘rovlarini qidirish</td><td>hech narsa topilmaydi</td><td><code>tls.handshake.extensions_server_name</code> (SNI) yoki DNS so‘rovlari</td></tr>
+    <tr><td>Satrni qo‘shtirnoqsiz yozish: <code>http.request.method == POST</code></td><td>ba’zi versiyalarda xato yoki kutilmagan natija</td><td><code>http.request.method == "POST"</code></td></tr>
+    <tr><td>pcap faylni shifrlanmagan holda pochtada yuborish</td><td>parollar va shaxsiy ma’lumot oqib ketadi</td><td>yozuvni maxfiy hujjat kabi saqlash, kerak bo‘lsa anonimlashtirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mini-IDS</h3>
+    <p>Hokimiyat tarmog‘i uchun oddiy hujum aniqlash tizimi (IDS) qoidalarini yozing. Kiritish: 1-qatorda n, keyin n qator «manba manzil proto port bayroq ma’lumot…» (bayroq yo‘q bo‘lsa «-», ma’lumot bir necha so‘zdan iborat bo‘lishi mumkin). <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><b>SKAN</b>: bitta manbadan bitta manzilga kamida <b>5 ta turli</b> portga tcp «S» paketlari → <code>SKAN: manba -> manzil (k port)</code></li>
+      <li><b>SYN-FLOOD</b>: bitta manzil:port ga keluvchi tcp «S» paketlar soni minus shu manzil:port ga keluvchi «A» paketlar soni kamida <b>6</b> → <code>SYN-FLOOD: manzil:port (k ta yarim ochiq)</code></li>
+      <li><b>OCHIQ PAROL</b>: proto <code>ftp</code> va ma’lumot «PASS » bilan boshlansa, yoki proto <code>http</code> va ma’lumotda «password=» bo‘lsa → <code>OCHIQ PAROL: manba -> manzil (FTP)</code> yoki <code>(HTTP)</code></li>
+    </ul>
+    <p>Tartib: avval barcha SKAN (manba, so‘ng manzil bo‘yicha alifbo tartibida), keyin SYN-FLOOD (manzil:port alifbo bo‘yicha), keyin OCHIQ PAROL (kiritish tartibida). Hech narsa topilmasa — <code>Hujum belgilari topilmadi</code>. (Chegaralar o‘quv maqsadida kichik olingan; haqiqiy IDS’da ular yuzlab va vaqt oynasi bilan.)</p>
+    <div class="w-py" data-title="Mini-IDS" data-rows="22" data-stdin="9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&amp;password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -">
+    <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    q = input().split(" ", 5)
+    manba, manzil, proto, port, bayroq, malumot = q
+    # qoidalarni amalga oshiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -","out":"SKAN: 10.10.1.77 -> 10.10.0.21 (5 port)\nOCHIQ PAROL: 10.10.1.50 -> 10.10.0.21 (FTP)\nOCHIQ PAROL: 10.10.1.50 -> 10.10.0.30 (HTTP)","nom":"skan + ikki ochiq parol"},{"in":"9\n1.1.1.1 10.0.0.30 tcp 80 S -\n1.1.1.2 10.0.0.30 tcp 80 S -\n1.1.1.3 10.0.0.30 tcp 80 S -\n1.1.1.4 10.0.0.30 tcp 80 S -\n1.1.1.5 10.0.0.30 tcp 80 S -\n1.1.1.6 10.0.0.30 tcp 80 S -\n1.1.1.7 10.0.0.30 tcp 80 S -\n10.0.0.5 10.0.0.30 tcp 80 S -\n10.0.0.5 10.0.0.30 tcp 80 A -","out":"SYN-FLOOD: 10.0.0.30:80 (7 ta yarim ochiq)","nom":"SYN-flood"},{"in":"3\n10.0.0.5 10.0.0.30 tcp 443 S -\n10.0.0.30 10.0.0.5 tcp 51000 SA -\n10.0.0.5 10.0.0.30 tls 443 PA Client Hello","out":"Hujum belgilari topilmadi","nom":"toza trafik"},{"in":"12\n9.9.9.9 10.0.0.2 tcp 22 S -\n9.9.9.9 10.0.0.2 tcp 22 S -\n9.9.9.9 10.0.0.2 tcp 23 S -\n9.9.9.9 10.0.0.2 tcp 80 S -\n9.9.9.9 10.0.0.2 tcp 3389 S -\n8.8.4.4 10.0.0.1 tcp 1 S -\n8.8.4.4 10.0.0.1 tcp 2 S -\n8.8.4.4 10.0.0.1 tcp 3 S -\n8.8.4.4 10.0.0.1 tcp 4 S -\n8.8.4.4 10.0.0.1 tcp 5 S -\n9.9.9.9 10.0.0.2 tcp 445 S -\n10.0.0.7 10.0.0.9 http 80 PA GET /?password=1","out":"SKAN: 8.8.4.4 -> 10.0.0.1 (5 port)\nSKAN: 9.9.9.9 -> 10.0.0.2 (5 port)\nOCHIQ PAROL: 10.0.0.7 -> 10.0.0.9 (HTTP)","nom":"ikki skaner, takror port bitta sanaladi"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+portlar = {}
+syn = {}
+ack = {}
+parol = []
+for _ in range(n):
+    manba, manzil, proto, port, bayroq, malumot = input().split(" ", 5)
+    if proto == "tcp" and bayroq == "S":
+        portlar.setdefault((manba, manzil), set()).add(port)
+        syn[f"{manzil}:{port}"] = syn.get(f"{manzil}:{port}", 0) + 1
+    if proto == "tcp" and bayroq == "A":
+        ack[f"{manzil}:{port}"] = ack.get(f"{manzil}:{port}", 0) + 1
+    if proto == "ftp" and malumot.startswith("PASS "):
+        parol.append(f"OCHIQ PAROL: {manba} -> {manzil} (FTP)")
+    if proto == "http" and "password=" in malumot:
+        parol.append(f"OCHIQ PAROL: {manba} -> {manzil} (HTTP)")
+natija = []
+for (m, d) in sorted(portlar):
+    if len(portlar[(m, d)]) >= 5:
+        natija.append(f"SKAN: {m} -> {d} ({len(portlar[(m, d)])} port)")
+for k in sorted(syn):
+    yarim = syn[k] - ack.get(k, 0)
+    if yarim >= 6:
+        natija.append(f"SYN-FLOOD: {k} ({yarim} ta yarim ochiq)")
+natija += parol
+if not natija:
+    print("Hujum belgilari topilmadi")
+for q in natija:
+    print(q)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Faqat FTP boshqaruv kanalidagi parol buyruqlarini ko‘rsatuvchi displey filtri qaysi?","o":["ftp.request.command == \"PASS\"","port 21","tcp.port == 20","ftp contains"],"a":0,"e":"port 21 — capture (BPF) sintaksisi; displey filtri maydon nomi bilan yoziladi."},
+   {"q":"TCP ulanishning birinchi paketini qaysi filtr ajratadi?","o":["tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp.flags.syn == 1","tcp.flags.ack == 1","tcp.flags.fin == 1"],"a":0,"e":"Faqat syn == 1 SYN-ACK’ni ham oladi; ack == 0 sharti uni chiqarib tashlaydi."},
+   {"q":"DNS javobida rcode = 3. Bu nimani bildiradi?","o":["NXDOMAIN — bunday nom yo‘q","Server xatosi","So‘rov rad etildi","Hammasi joyida"],"a":0,"e":"0 — NOERROR, 2 — SERVFAIL, 3 — NXDOMAIN, 5 — REFUSED."},
+   {"q":"Switch’ga ulangan noutbukda Wireshark yoqildi. Qo‘shni kompyuterning HTTP trafigi ko‘rinadimi?","o":["Yo‘q, odatda faqat o‘z trafigi va broadcastlar — SPAN kerak","Ha, har doim","Faqat promiscuous rejimda ha","Faqat Wi-Fi bo‘lsa yo‘q"],"a":0,"e":"Switch unicast kadrni faqat manzil portiga yuboradi; ko‘zgu port (SPAN) sozlash kerak."},
+   {"q":"Qaysi protokol trafigida login va parol analizatorda ko‘rinmaydi?","o":["SSH","FTP","Telnet","HTTP (form)"],"a":0,"e":"SSH butun sessiyani shifrlaydi; qolganlari ochiq matnda uzatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Capture va display filtrlarining farqi nimada? Har biriga misol keltiring.</summary><p>Capture filtri (BPF) yozib olish paytida qo‘llanadi va mos kelmagan paketlar saqlanmaydi: <code>host 10.10.1.50 and port 53</code>. Display filtri yozilgan paketlardan ko‘rsatiladiganlarini tanlaydi: <code>ip.addr == 10.10.1.50 &amp;&amp; dns</code>.</p></details>
+    <details class="qa"><summary>DHCP DORA va DNS so‘rov/javobini yozuvda qanday tanib olasiz?</summary><p>DHCP: UDP 67/68, mijoz paketlari (Discover va Request) 0.0.0.0 → 255.255.255.255 broadcast, «Message Type» opsiyasi (1, 2, 3, 5). DNS: UDP 53, bir xil Transaction ID bilan so‘rov va javob, javobda flags.response = 1 va rcode.</p></details>
+    <details class="qa"><summary>TCP uch bosqichli qo‘l siqishishni bayroqlar bilan tushuntiring.</summary><p>Mijoz SYN (syn=1, ack=0) → server SYN-ACK (syn=1, ack=1) → mijoz ACK (syn=0, ack=1). Shundan keyin PSH, ACK bilan ilova ma’lumoti ketadi.</p></details>
+    <details class="qa"><summary>«Follow TCP Stream» nima uchun kerak?</summary><p>Bitta ulanishning barcha paketlaridagi ilova ma’lumotini yaxlit suhbat ko‘rinishida ko‘rsatadi — HTTP so‘rov/javoblarni, FTP buyruqlarini, xatolarni o‘qish oson bo‘ladi.</p></details>
+    <details class="qa"><summary>Nega FTP, Telnet, HTTP va SNMPv2c korporativ tarmoqda xavfli?</summary><p>Ular ma’lumotni, jumladan login/parol va community’ni, shifrlamasdan uzatadi; tarmoqni tinglagan istalgan kishi ularni ushlab oladi. O‘rniga SFTP/FTPS, SSH, HTTPS, SNMPv3 ishlatiladi.</p></details>
+    <details class="qa"><summary>TLS trafigidan ma’mur qanday ma’lumot ola oladi?</summary><p>IP manzillar, portlar, vaqt va hajm, qo‘l siqishishdagi SNI (server nomi), sertifikat ma’lumotlari. Mazmun (URL yo‘li, parollar, sahifa) shifrlangan.</p></details>
+    <details class="qa"><summary>Switch’li tarmoqda boshqa qurilma trafigini qanday yozib olish mumkin?</summary><p>Switch’da port mirroring (Cisco: <code>monitor session 1 source interface …</code> / <code>destination interface …</code>), tarmoq TAP qurilmasi yoki kerakli kompyuter/serverning o‘zida yozish.</p></details>
+    <details class="qa"><summary>Port skanerlash va SYN-flood hujumlari paketlar oqimida qanday ko‘rinadi?</summary><p>Skanerlash: bitta manbadan bitta manzilning ko‘plab turli portlariga SYN (ko‘pincha RST javoblar). SYN-flood: bitta xizmat portiga ko‘p (ko‘pincha soxta manbali) SYN, qo‘l siqishish tugallanmaydi — yarim ochiq ulanishlar to‘planadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Asosiy tarmoq protokollari (DNS, DHCP, HTTP, FTP, SMTP, SNMP) bo‘yicha referat tayyorlash.»</b> (6 soat). Ushbu amaliyotda referatning amaliy qismi — protokolni Wireshark’da tahlil qilish.</p>
+  <ol class="num-list">
+    <li>O‘z kompyuteringizda (yoki laboratoriya virtual mashinasida) variantingizdagi stsenariy bo‘yicha trafik yozib oling (capture filtri bilan) va pcapng faylini saqlang.</li>
+    <li>Kamida 5 ta displey filtri bilan tahlil qiling; har birining natijasi ekran rasmi va izoh bilan.</li>
+    <li>Protokol sessiyasini «Follow Stream» bilan ko‘rsating va xavfsizlik nuqtai nazaridan baho bering (nima ochiq ketadi, nima shifrlangan).</li>
+    <li>Statistika: Protocol Hierarchy va Conversations jadvallari; 5-topshiriqdagi skript natijasi bilan solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: stsenariy"><script type="application/json">
+  ["DHCP: ipconfig /release va /renew paytidagi DORA; T1/T2 qiymatlarini ACK’dan toping.","DNS: nslookup bilan A, MX, AAAA va mavjud bo‘lmagan domen so‘rovlari; rcode va TTL tahlili.","DNS: brauzerda 3 ta saytni ochib, DNS so‘rovlari soni va javob vaqtlarini (dns.time) solishtirish.","HTTP: test saytiga (masalan, laboratoriya veb-serveri) GET va POST so‘rovlari; holat kodlari.","HTTPS: TLS 1.3 qo‘l siqishish — Client Hello’dagi SNI va shifr to‘plamlari.","FTP: laboratoriya FTP serveriga ulanish; parol ochiq ko‘rinishini isbotlash va SFTP bilan solishtirish.","SMTP: laboratoriya pochta serveriga telnet orqali xat yuborish; buyruqlar va javob kodlari.","SNMP: snmpwalk v2c va v3 — community ko‘rinadi, v3 authPriv’da esa shifrlangan.","ICMP: ping va tracert — TTL va «Time-to-live exceeded» xabarlari.","ARP: ARP so‘rov/javoblar; ARP keshini tozalab (arp -d) qayta kuzatish.","TCP: katta fayl yuklashda uch bosqichli qo‘l siqishish, oyna o‘lchami va FIN bilan yopish.","Telnet va SSH: bir xil qurilmaga ulanib, analizatorda farqni ko‘rsatish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Trafik to‘g‘ri yozilgan (capture filtri), pcapng ilova qilingan</td><td>1</td></tr>
+    <tr><td>Kamida 5 ta to‘g‘ri displey filtri va izohlar</td><td>2</td></tr>
+    <tr><td>Follow Stream va xavfsizlik bahosi asosli</td><td>1</td></tr>
+    <tr><td>Statistika tahlili va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki xil filtr</b>Capture (BPF: host, port) — yozishda; display (ip.addr ==, dns, tcp.flags.syn) — ko‘rishda.</div>
+    <div><b>Qatlamma-qatlam</b>DHCP → ARP → DNS → TCP SYN → ilova: muammo qaysi bosqichda ekanini ko‘rsatadi.</div>
+    <div><b>Qo‘l siqishish</b>SYN → SYN-ACK → ACK; tugallanmaganlari — tarmoq muammosi yoki hujum belgisi.</div>
+    <div><b>Follow Stream</b>Shifrlanmagan protokollarda butun suhbat, jumladan parollar, ochiq ko‘rinadi.</div>
+    <div><b>Xavfli protokollar</b>FTP, Telnet, HTTP, SNMPv2c → SFTP/FTPS, SSH, HTTPS, SNMPv3.</div>
+    <div><b>TLS</b>Mazmun yopiq; ma’mur SNI, manzillar va hajmni ko‘radi.</div>
+    <div><b>Avtomatlashtirish</b>tshark/tcpdump + Python: jurnal tahlili, statistika, mini-IDS qoidalari.</div>
+    <div><b>Etika</b>Faqat o‘z tarmog‘ingizda, ruxsat bilan, maqsadli va maxfiy saqlab.</div>
+  </div>
+</section>

@@ -1,0 +1,441 @@
+<!--meta
+{
+  "lead": "Bitta noutbukda butun tarmoq laboratoriyasi: Windows Server domen boshqaruvchisi, Ubuntu veb-server, «hujumchi» Kali Linux va pfSense marshrutizatori. Bularning hammasi — virtual mashinalar. Bugun VM yaratasiz (GUI, VBoxManage va Hyper-V PowerShell orqali), uning <b>tarmoq rejimini</b> tanlaysiz va mehmon OT ichida IP parametrlarini sozlaysiz. Eng muhimi — nega «VM da Internet bor, lekin xost unga ping qila olmaydi» degan savolga aniq javob topasiz.",
+  "goals": [
+    "VirtualBox’da GUI va VBoxManage buyruqlari bilan VM yarata, xotira, CPU, disk va ISO ni ulay olasiz",
+    "NAT, NAT Network, Bridged, Host-only va Internal rejimlarining ulanish imkoniyatlarini farqlay olasiz",
+    "vazifaga qarab VM ning bir yoki ikki tarmoq adapteri rejimini to‘g‘ri tanlay olasiz",
+    "NAT port forwarding va Host-only tarmoq orqali xostdan VM ga SSH/RDP ulanishini tashkil eta olasiz",
+    "Ubuntu (netplan) va Windows (PowerShell) mehmon OT larida statik IP, shlyuz va DNS ni sozlay olasiz",
+    "Hyper-V’da virtual kommutator va VM ni PowerShell bilan yaratib, tarmoqqa ulay olasiz"
+  ],
+  "z": "Bitta noutbukda butun tarmoq",
+  "pyto": "VM tarmoq muammolarining 80 foizi bitta savolga borib taqaladi: <b>adapter qaysi rejimda?</b> Ping ishlamasa, avval mehmon OT ichidagi sozlamalarni emas, gipervizor sozlamasini tekshiring."
+}
+-->
+<div class="hook"><b class="q">VM da Internet ishlayapti. Nega xost unga ping qila olmaydi?</b><p>Talaba VirtualBox’da Ubuntu Server o‘rnatdi: <code>apt update</code> muvaffaqiyatli, Internet bor. Endi Windows xostdan PuTTY bilan SSH qilmoqchi — VM ning IP manzili <code>10.0.2.15</code>, lekin ulanish yo‘q, ping ham ketmaydi. Kursdoshining VM ida ham aynan <b>10.0.2.15</b>! Ular adashgan yo‘q: VirtualBox’ning sukut bo‘yicha <b>NAT</b> rejimida har bir VM o‘zining alohida «uy routeri» ortida yashaydi. Bugun mana shu rejimlarni simulyatorda ham, real buyruqlarda ham o‘zlashtiramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"VBoxManage","d":"VirtualBox’ning buyruqlar qatori vositasi: VM yaratish, sozlash, ishga tushirish va tarmoqlarni boshqarish skriptlar bilan."},
+   {"t":"NAT (VirtualBox)","d":"VM xost orqali Internetga chiqadi (sukut: IP 10.0.2.15, shlyuz 10.0.2.2, DNS 10.0.2.3). Tashqaridan VM ga faqat port forwarding orqali kiriladi; VM lar bir-birini ko‘rmaydi."},
+   {"t":"NAT Network","d":"Bir nechta VM uchun umumiy NAT tarmog‘i: VM lar bir-birini ko‘radi va Internetga chiqadi, xost/LAN dan esa faqat port forwarding bilan."},
+   {"t":"Bridged (ko‘prik)","d":"VM xostning jismoniy adapteri orqali LAN ga to‘g‘ridan-to‘g‘ri ulanadi va LAN dagi DHCP dan oddiy kompyuterdek IP oladi."},
+   {"t":"Host-only","d":"Faqat xost va VM lar o‘rtasidagi xususiy tarmoq (sukut: 192.168.56.0/24, xost 192.168.56.1). Internet yo‘q."},
+   {"t":"Internal network","d":"Faqat bir xil nomdagi ichki tarmoqqa ulangan VM lar o‘zaro; xost ham ko‘rmaydi. DHCP yo‘q — IP qo‘lda beriladi."},
+   {"t":"Port forwarding","d":"Xostning portiga kelgan ulanishni NAT ortidagi VM portiga yo‘naltirish: masalan, xost 2222 → VM 22."},
+   {"t":"Netplan","d":"Ubuntu’da tarmoq sozlamalarini YAML fayllar (/etc/netplan/*.yaml) orqali yozish va «netplan apply» bilan qo‘llash vositasi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>14-ma’ruzadan eslang: VirtualBox — 2-tur gipervizor, Hyper-V — 1-tur. VM ning har bir tarmoq adapteri (VirtualBox’da 4 tagacha) alohida rejimda ishlaydi. Quyidagi jadval — bugungi darsning «karta»si.</p>
+  <div class="table-wrap"><div class="cap">19.1-jadval. VirtualBox tarmoq rejimlari: kim kimni ko‘radi?</div>
+  <table><thead><tr><th>Rejim</th><th>VM → Internet</th><th>VM ↔ VM</th><th>Xost → VM</th><th>LAN → VM</th><th>Hyper-V dagi o‘xshashi</th></tr></thead><tbody>
+    <tr><td><b>NAT</b></td><td>✓</td><td>✗</td><td>faqat port forwarding</td><td>faqat port forwarding</td><td>Default Switch (NAT)</td></tr>
+    <tr><td><b>NAT Network</b></td><td>✓</td><td>✓</td><td>faqat port forwarding</td><td>faqat port forwarding</td><td>NAT bilan Internal switch</td></tr>
+    <tr><td><b>Bridged</b></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>External switch</td></tr>
+    <tr><td><b>Host-only</b></td><td>✗</td><td>✓</td><td>✓</td><td>✗</td><td>Internal switch</td></tr>
+    <tr><td><b>Internal</b></td><td>✗</td><td>✓ (bir xil nom)</td><td>✗</td><td>✗</td><td>Private switch</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Bridged va Wi-Fi</span><p>Ba’zi Wi-Fi tarmoqlar (ayniqsa universitet yoki mehmonxona) bitta ulanishda bir nechta MAC manzilni qabul qilmaydi yoki mijozlarni izolyatsiya qiladi. Shunday holatda Bridged VM IP olmaydi — bu VirtualBox xatosi emas. Laboratoriya uchun NAT + Host-only juftligi ishonchliroq.</p></div>
+</section>
+
+<section class="sec" data-toc="VM va tarmoq sozlash" data-sub="19-amaliy">
+  <h2>Virtual mashina yaratish va tarmoq parametrlarini sozlash</h2>
+  <p class="lead-p">Vazifa: kafedra laboratoriyasi uchun <b>SRV-WEB01</b> (Ubuntu Server 22.04) VM ini yarating. U Internetdan paket yuklay olsin (NAT), xost undan SSH orqali foydalansin (Host-only, statik IP 192.168.56.10), boshqa talabalar LAN dan uni ko‘rmasin.</p>
+
+  <h3>Namunaviy topshiriq 1. VirtualBox GUI orqali VM yaratish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Yangi VM</div><p><b>Machine → New</b>: nomi <code>SRV-WEB01</code>, ISO obraz <code>ubuntu-22.04-live-server-amd64.iso</code>, turi Linux / Ubuntu (64-bit). «Unattended installation» ni o‘chiring — o‘rnatishni o‘zingiz boshqarasiz.</p></li>
+    <li><div class="st-title">Resurslar</div><p>RAM: 2048 MB, CPU: 2. Xostda kamida 4 GB RAM o‘zi uchun qolishi kerak — aks holda hammasi sekinlashadi.</p></li>
+    <li><div class="st-title">Disk</div><p>VDI, dinamik kengayuvchi, 20 GB. Dinamik disk xostda faqat haqiqatda yozilgan hajmni egallaydi.</p></li>
+    <li><div class="st-title">Tarmoq: 1-adapter</div><p><b>Settings → Network → Adapter 1</b>: Attached to <b>NAT</b> (Internet uchun).</p></li>
+    <li><div class="st-title">Tarmoq: 2-adapter</div><p><b>Adapter 2</b> ni yoqing: Attached to <b>Host-only Adapter</b>, nomi «VirtualBox Host-Only Ethernet Adapter» (xost tomonda 192.168.56.1).</p></li>
+    <li><div class="st-title">O‘rnatish</div><p>VM ni ishga tushirib, Ubuntu Server’ni o‘rnating; «Install OpenSSH server» belgisini qo‘ying.</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Xuddi shuni VBoxManage bilan (skript)</h3>
+  <p>Ma’mur 30 ta talaba uchun bir xil VM yaratishi kerak bo‘lsa, GUI da 30 marta bosib chiqmaydi — skript yozadi. Windows’da VBoxManage odatda <code>C:\Program Files\Oracle\VirtualBox\</code> papkasida.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\Program Files\Oracle\VirtualBox&gt;</span></div><pre>&gt; .\VBoxManage createvm --name "SRV-WEB01" --ostype Ubuntu_64 --register
+&gt; .\VBoxManage modifyvm "SRV-WEB01" --memory 2048 --cpus 2
+&gt; .\VBoxManage createmedium disk --filename "D:\VMs\SRV-WEB01.vdi" --size 20480
+&gt; .\VBoxManage storagectl "SRV-WEB01" --name "SATA" --add sata --controller IntelAhci
+&gt; .\VBoxManage storageattach "SRV-WEB01" --storagectl "SATA" --port 0 --device 0 --type hdd --medium "D:\VMs\SRV-WEB01.vdi"
+&gt; .\VBoxManage storageattach "SRV-WEB01" --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium "D:\ISO\ubuntu-22.04-live-server-amd64.iso"
+&gt; .\VBoxManage modifyvm "SRV-WEB01" --nic1 nat --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"
+&gt; .\VBoxManage modifyvm "SRV-WEB01" --natpf1 "ssh,tcp,,2222,,22"
+&gt; .\VBoxManage startvm "SRV-WEB01" --type headless
+Waiting for VM "SRV-WEB01" to power on...
+VM "SRV-WEB01" has been successfully started.
+&gt; .\VBoxManage showvminfo "SRV-WEB01" --machinereadable | Select-String "nic|natpf"
+nic1="nat"
+nic2="hostonly"
+Forwarding(0)="ssh,tcp,,2222,,22"</pre></div>
+  <p><code>--natpf1 "ssh,tcp,,2222,,22"</code> formati: <code>nom,protokol,xost_IP,xost_port,mehmon_IP,mehmon_port</code>. Bo‘sh IP — «hammasi». Endi xostdan <code>ssh -p 2222 talaba@127.0.0.1</code> NAT orqali, <code>ssh talaba@192.168.56.10</code> esa Host-only orqali ishlaydi.</p>
+
+  <h3>Namunaviy topshiriq 3. Mehmon OT ichida IP ni sozlash</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Ubuntu (netplan)">
+  <pre class="code"><span class="code-cap">/etc/netplan/00-installer-config.yaml</span>network:
+  version: 2
+  ethernets:
+    enp0s3:              <span class="tc"># 1-adapter, NAT — DHCP dan 10.0.2.15</span>
+      dhcp4: true
+    enp0s8:              <span class="tc"># 2-adapter, Host-only — statik</span>
+      dhcp4: false
+      addresses: [192.168.56.10/24]</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>talaba@srv-web01:~$</span></div><pre>$ sudo netplan try          # 120 s ichida tasdiqlamasangiz, eski sozlama qaytadi
+$ sudo netplan apply
+$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+enp0s3           UP             10.0.2.15/24
+enp0s8           UP             192.168.56.10/24
+$ ip route
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.10
+$ resolvectl status enp0s3 | grep "DNS Servers"
+       DNS Servers: 10.0.2.3</pre></div>
+  <p>E’tibor bering: Host-only adapterga <b>shlyuz bermadik</b>. Aks holda VM da ikkita «default» marshrut bo‘lib, Internet trafigi Internetsiz Host-only tarmoqqa ketib qolishi mumkin.</p>
+    </div>
+    <div class="tab" data-label="Windows Server (PowerShell)">
+  <pre class="code"><span class="code-cap">Mehmon: Windows Server 2022 — 2-adapter Host-only</span>Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, MacAddress
+New-NetIPAddress -InterfaceAlias <span class="ts">"Ethernet 2"</span> -IPAddress <span class="tn">192.168.56.20</span> -PrefixLength <span class="tn">24</span>
+<span class="tc"># shlyuz yo‘q: Internet 1-adapter (NAT) orqali</span>
+Set-DnsClientServerAddress -InterfaceAlias <span class="ts">"Ethernet 2"</span> -ServerAddresses <span class="tn">192.168.56.20</span>
+Get-NetIPConfiguration
+<span class="tc"># ICMP (ping) ga ruxsat — Windows sukut bo‘yicha ping’ga javob bermaydi</span>
+Enable-NetFirewallRule -DisplayName <span class="ts">"File and Printer Sharing (Echo Request - ICMPv4-In)"</span></pre>
+    </div>
+    <div class="tab" data-label="Hyper-V (PowerShell)">
+  <pre class="code"><span class="code-cap">Xost: Windows 11 Pro / Windows Server, Administrator</span><span class="tc"># Laboratoriya uchun ichki (Internal) kommutator — Host-only o‘xshashi</span>
+New-VMSwitch -Name <span class="ts">"LAB-Int"</span> -SwitchType Internal
+New-NetIPAddress -InterfaceAlias <span class="ts">"vEthernet (LAB-Int)"</span> -IPAddress <span class="tn">192.168.100.1</span> -PrefixLength <span class="tn">24</span>
+<span class="tc"># Ixtiyoriy: shu tarmoq uchun NAT (VM lar Internetga chiqsin)</span>
+New-NetNat -Name <span class="ts">"LAB-NAT"</span> -InternalIPInterfaceAddressPrefix <span class="ts">"192.168.100.0/24"</span>
+New-VM -Name <span class="ts">"SRV-DC01"</span> -Generation <span class="tn">2</span> -MemoryStartupBytes <span class="tn">4GB</span> `
+  -NewVHDPath <span class="ts">"D:\Hyper-V\SRV-DC01.vhdx"</span> -NewVHDSizeBytes <span class="tn">60GB</span> -SwitchName <span class="ts">"LAB-Int"</span>
+Add-VMDvdDrive -VMName <span class="ts">"SRV-DC01"</span> -Path <span class="ts">"D:\ISO\WinServer2022.iso"</span>
+Connect-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> -SwitchName <span class="ts">"LAB-Int"</span>
+Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object VMName, SwitchName, MacAddress, IPAddresses</pre>
+    </div>
+  </div>
+
+  <h3>Laboratoriya: tarmoq rejimlari simulyatori</h3>
+  <p>Uchta VM ning har biriga ikkitagacha adapter rejimini tanlang. Jadval avtomatik ravishda kim kimni «ping» qila olishini ko‘rsatadi (✓ — ha, PF — faqat port forwarding bilan, ✗ — yo‘q). Keyin topshiriqni tanlab <b>«Tekshirish»</b> ni bosing — bu darsning avtomatik tekshiriladigan topshiriqlari.</p>
+  <div class="card" id="a19-net">
+    <style>
+      #a19-net .a19n-vms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+      @media (max-width:640px){#a19-net .a19n-vms{grid-template-columns:1fr}}
+      #a19-net .a19n-vm{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+      #a19-net .a19n-vm b{font-family:var(--f-mono);color:var(--accent)}
+      #a19-net select{width:100%;margin-top:4px;background:var(--bg);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 6px;font:600 .82rem var(--f-body)}
+      #a19-net .a19n-ip{font:600 .75rem var(--f-mono);color:var(--text-2);margin-top:4px;min-height:2.4em}
+      #a19-net table{width:100%;border-collapse:collapse;margin-top:10px;font:600 .82rem var(--f-mono)}
+      #a19-net th,#a19-net td{border:1px solid var(--line-2);padding:5px;text-align:center}
+      #a19-net td.y{color:var(--ok)}#a19-net td.n{color:var(--bad)}#a19-net td.p{color:var(--warn)}#a19-net td.x{color:var(--text-2)}
+      #a19-net .a19n-task{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+      #a19-net .a19n-task select{width:auto;flex:1;min-width:220px}
+      #a19-net .a19n-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.9rem;white-space:pre-wrap;min-height:40px}
+      #a19-net .a19n-desc{margin-top:8px;font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: VirtualBox tarmoq laboratoriyasi</h4>
+    <div class="a19n-vms"></div>
+    <div class="table-wrap"><table class="a19n-mx"></table></div>
+    <div class="a19n-task"><select class="a19n-sel" aria-label="Topshiriq"></select><button class="btn sm primary a19n-chk" type="button">:ik-tekshir: Tekshirish</button></div>
+    <div class="a19n-desc"></div>
+    <div class="a19n-out">Topshiriqni tanlang, adapterlarni sozlang va tekshiring.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-net'); if(!w) return;
+    var MODES={none:'— yo‘q —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
+    var cfg=[['nat','none'],['nat','none'],['nat','none']];
+    var TASKS=[
+      {n:'1. Ikki VM o‘zaro + Internet, LAN ko‘rmasin',d:'VM1 va VM2 bir-birini ko‘rsin va Internetga chiqsin, lekin ofis LAN idagi kompyuterlar ularga to‘g‘ridan-to‘g‘ri kira olmasin. VM3 ni hisobga olmang.',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 va VM2 → Internet'],[lan(0)!=='y'&&lan(1)!=='y','LAN → VM1/VM2 to‘g‘ridan-to‘g‘ri yo‘q']];}},
+      {n:'2. Veb-server LAN uchun ochiq',d:'VM1 — veb-server. Ofisdagi hamkasblar unga LAN dan port forwardingsiz, to‘g‘ridan-to‘g‘ri kirishi kerak.',
+       f:function(){return [[lan(0)==='y','LAN → VM1 to‘g‘ridan-to‘g‘ri'],[net(0)==='y','VM1 → Internet']];}},
+      {n:'3. Zararli dastur tahlili laboratoriyasi',d:'VM1 (Windows) va VM2 (tahlil vositalari) faqat bir-birini ko‘rsin. Xost, LAN va Internet ularni ko‘rmasin va ular ham hech qayerga chiqmasin.',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','Xost ularga umuman ulana olmaydi (port forwarding ham yo‘q)'],[net(0)==='n'&&net(1)==='n','Internet yo‘q'],[lan(0)==='n'&&lan(1)==='n','LAN yo‘q']];}},
+      {n:'4. Xostdan SSH + Internet, LAN dan yopiq',d:'Xost VM1 ga port forwardingsiz SSH qila olsin, VM1 Internetdan paket yuklay olsin, LAN dagi kompyuterlar esa VM1 ni to‘g‘ridan-to‘g‘ri ko‘rmasin.',
+       f:function(){return [[host(0)==='y','Xost → VM1 to‘g‘ridan-to‘g‘ri'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','LAN → VM1 to‘g‘ridan-to‘g‘ri yo‘q']];}},
+      {n:'BOSS: pfSense ortidagi ofis',d:'VM1 — pfSense marshrutizatori: bir adapteri «tashqi» (Internetga chiqadi), ikkinchisi — ichki ofis tarmog‘i. VM2 va VM3 — ofis kompyuterlari: ular faqat ichki tarmoqda (Internetga faqat VM1 orqali, o‘zlarining to‘g‘ridan-to‘g‘ri chiqishi bo‘lmasin), bir-birini va VM1 ni ko‘rsin, xost va LAN ularni umuman ko‘rmasin.',
+       f:function(){var r=[[net(0)==='y','VM1 (pfSense) → Internet'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1 ↔ VM2, VM1 ↔ VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 da to‘g‘ridan-to‘g‘ri Internet adapteri yo‘q'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','Xost va LAN VM2/VM3 ni ko‘rmaydi']];return r;}}
+    ];
+    function M(i){return cfg[i].filter(function(m){return m!=='none';});}
+    function has(i,a){return M(i).some(function(m){return a.indexOf(m)>=0;});}
+    function vv(i,j){var s=['natnet','bridged','hostonly','internal'];return M(i).some(function(m){return s.indexOf(m)>=0&&M(j).indexOf(m)>=0;})?'y':'n';}
+    function host(i){return has(i,['bridged','hostonly'])?'y':(has(i,['nat','natnet'])?'p':'n');}
+    function lan(i){return has(i,['bridged'])?'y':(has(i,['nat','natnet'])?'p':'n');}
+    function net(i){return has(i,['nat','natnet','bridged'])?'y':'n';}
+    function ips(i){var r=[];cfg[i].forEach(function(m,k){if(m==='none')return;var a='Adapter '+(k+1)+': ';
+      if(m==='nat')a+='10.0.2.15 (har bir VM da bir xil!)';else if(m==='natnet')a+='10.0.2.'+(4+i)+' (umumiy NAT tarmog‘i)';else if(m==='bridged')a+='192.168.1.'+(50+i)+' (LAN DHCP dan)';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='IP yo‘q — statik bering';r.push(a);});return r.join('<br>')||'adapter yo‘q';}
+    var box=w.querySelector('.a19n-vms');
+    function build(){
+      box.innerHTML='';
+      cfg.forEach(function(c,i){var d=document.createElement('div');d.className='a19n-vm';
+        var h='<b>VM'+(i+1)+'</b>';[0,1].forEach(function(k){h+='<select data-i="'+i+'" data-k="'+k+'" aria-label="VM'+(i+1)+' adapter '+(k+1)+'">';Object.keys(MODES).forEach(function(m){if(k===0&&m==='none')return;h+='<option value="'+m+'"'+(c[k]===m?' selected':'')+'>Adapter '+(k+1)+': '+MODES[m]+'</option>';});h+='</select>';});
+        h+='<div class="a19n-ip"></div>';d.innerHTML=h;box.appendChild(d);});
+      box.querySelectorAll('select').forEach(function(s){s.addEventListener('change',function(){cfg[+s.dataset.i][+s.dataset.k]=s.value;draw();});});
+    }
+    function cell(v){return v==='y'?'<td class="y">✓</td>':v==='p'?'<td class="p">PF</td>':v==='x'?'<td class="x">—</td>':'<td class="n">✗</td>';}
+    function draw(){
+      box.querySelectorAll('.a19n-ip').forEach(function(e,i){e.innerHTML=ips(i);});
+      var h='<tr><th></th><th>VM1</th><th>VM2</th><th>VM3</th><th>Xost</th><th>LAN</th><th>Internet</th></tr>';
+      for(var i=0;i<3;i++){h+='<tr><th>VM'+(i+1)+'</th>';for(var j=0;j<3;j++){h+=cell(i===j?'x':vv(i,j));}h+=cell(host(i))+cell(lan(i))+cell(net(i))+'</tr>';}
+      w.querySelector('.a19n-mx').innerHTML=h;
+    }
+    var sel=w.querySelector('.a19n-sel');
+    TASKS.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t.n;sel.appendChild(o);});
+    function desc(){w.querySelector('.a19n-desc').textContent=TASKS[+sel.value].d;}
+    sel.addEventListener('change',desc);
+    w.querySelector('.a19n-chk').addEventListener('click',function(){
+      var t=TASKS[+sel.value], r=t.f(), ok=r.filter(function(x){return x[0];}).length;
+      var s=r.map(function(x){return (x[0]?'✓ ':'✗ ')+x[1];}).join('\n')+'\n\n';
+      s+= ok===r.length?':ik-ok: Topshiriq bajarildi! '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: Hali emas: '+ok+' / '+r.length+'. Jadvalga qarab qaysi rejim yetishmasligini o‘ylang.';
+      w.querySelector('.a19n-out').innerHTML=s;
+    });
+    build(); draw(); desc();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikki NAT VM","task":"<p>VM1 va VM2 ikkalasi ham <b>NAT</b> rejimida, ikkalasining IP si 10.0.2.15. VM1 dan <code>ping 10.0.2.15</code>.</p>","predict":{"q":"Kim javob beradi?","o":["VM2","VM1 ning o‘zi","Xost","Hech kim — IP konflikt xatosi"],"a":1},"result":"VM1 o‘zi javob beradi","why":"Har bir NAT VM o‘zining alohida virtual tarmog‘ida. 10.0.2.15 — VM1 ning o‘z manzili; VM2 umuman boshqa «dunyoda».","more":"VM larni bog‘lash uchun NAT Network, Host-only yoki Internal kerak."},
+   {"t":"Host-only va Internet","task":"<p>VM da faqat bitta adapter — <b>Host-only</b>. Ichida <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["Javob keladi","Destination unreachable / javob yo‘q","DNS xatosi","Xost avtomatik NAT qiladi"],"a":1},"result":"Javob yo‘q","why":"Host-only tarmoqda Internetga chiqish yo‘q. Shuning uchun amalda ikki adapter ishlatiladi: NAT (Internet) + Host-only (boshqaruv).","more":"Windows xostda ICS yoki Hyper-V’da New-NetNat bilan Internal tarmoqqa NAT qo‘shish mumkin."},
+   {"t":"Ikki default shlyuz","task":"<p>Ubuntu VM: enp0s3 (NAT, DHCP) va enp0s8 (Host-only) ga netplan’da <code>routes: - to: default via: 192.168.56.1</code> ham yozildi.</p>","predict":{"q":"Nima bo‘lishi mumkin?","o":["Internet tezlashadi","Internet trafigi Host-only tarafga ketib, uzilib qolishi mumkin","Hech narsa o‘zgarmaydi","VM ishga tushmaydi"],"a":1},"result":"Internet vaqti-vaqti bilan yoki butunlay ishlamaydi","why":"Ikki default marshrutdan metrikasi kichigi tanlanadi; agar u Host-only bo‘lsa, Internetga yo‘l yo‘q.","more":"Qoida: default shlyuz faqat Internetga chiqadigan adapterda."},
+   {"t":"Port forwarding","task":"<p>NAT VM uchun <code>--natpf1 \"web,tcp,,8080,,80\"</code>. Xost brauzerida <code>http://127.0.0.1:8080</code>.</p>","predict":{"q":"Nima ochiladi?","o":["VM dagi veb-server (80-port)","Xostning o‘zidagi 80-port","Hech narsa — NAT ga kirib bo‘lmaydi","VM dagi 8080-port"],"a":0},"result":"VM dagi Nginx/Apache sahifasi","why":"Xostning 8080-portiga kelgan ulanish VirtualBox tomonidan VM ning 80-portiga yo‘naltiriladi.","more":"LAN dagi boshqa kompyuter ham <code>http://XOST_IP:8080</code> orqali kira oladi, agar xost firewall’i ruxsat bersa."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Birinchi blok — <b>buyruqlar trenajori</b>: har bir topshiriq uchun bitta to‘liq buyruq yozing (VM nomi SRV-WEB01, Hyper-V’da SRV-DC01). Qo‘shtirnoqlar va kichik-katta harflar farq qilmaydi. Keyin — Python bilan avtomatik tekshiriladigan uchta hisob-kitob topshirig‘i.</p>
+  <div class="card" id="a19-cli">
+    <style>
+      #a19-cli .a19c-t{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0}
+      #a19-cli .a19c-q{font-size:.92rem;margin-bottom:6px}
+      #a19-cli .a19c-r{display:flex;gap:6px;flex-wrap:wrap}
+      #a19-cli input{flex:1;min-width:240px;background:#05080F;color:#CFFFE3;border:1px solid var(--line-2);border-radius:8px;padding:7px 10px;font:14px var(--f-mono)}
+      #a19-cli .a19c-f{margin-top:6px;font:600 .85rem var(--f-mono);white-space:pre-wrap}
+      #a19-cli .a19c-sum{font:700 1rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-terminal: Buyruqlar trenajori <span class="a19c-sum"></span></h4>
+    <div class="a19c-list"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-cli'); if(!w) return;
+    function N(s){return s.trim().replace(/^\.\\|^\.\//,'').replace(/vboxmanage\.exe/i,'vboxmanage').replace(/["']/g,'').replace(/\s+/g,' ').toLowerCase();}
+    var T=[
+      {q:'1. SRV-WEB01 ning operativ xotirasini 4096 MB ga o‘rnating.',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --memory 4096'},
+      {q:'2. SRV-WEB01 ning 1-adapterini NAT rejimiga o‘tkazing.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic1 nat'},
+      {q:'3. 2-adapterni Host-only qiling va uni «VirtualBox Host-Only Ethernet Adapter» ga ulang (bitta buyruqda).',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"'},
+      {q:'4. 1-adapter (NAT) uchun «web» nomli qoida: xostning TCP 8080-porti → VM ning 80-porti.',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'VBoxManage modifyvm "SRV-WEB01" --natpf1 "web,tcp,,8080,,80"'},
+      {q:'5. «labnet» nomli NAT Network yarating: 10.10.10.0/24, DHCP yoqilgan, tarmoq faol.',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
+      {q:'6. SRV-WEB01 ni grafik oynasiz (fon rejimida) ishga tushiring.',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'VBoxManage startvm "SRV-WEB01" --type headless'},
+      {q:'7. Hyper-V: SRV-DC01 VM ining tarmoq adapterini «LAN-Ext» kommutatoriga ulang (PowerShell).',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'Connect-VMNetworkAdapter -VMName "SRV-DC01" -SwitchName "LAN-Ext"'},
+      {q:'8. Hyper-V: «LAB-Int» nomli ichki (Internal) virtual kommutator yarating.',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'New-VMSwitch -Name "LAB-Int" -SwitchType Internal'}
+    ];
+    var done={}, list=w.querySelector('.a19c-list');
+    function sum(){var k=Object.keys(done).length;w.querySelector('.a19c-sum').textContent='('+k+' / '+T.length+')';}
+    T.forEach(function(t,i){
+      var d=document.createElement('div');d.className='a19c-t';
+      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="buyruqni yozing…"><button class="btn sm primary" type="button">Tekshirish</button><button class="btn sm" type="button">Yechim</button></div><div class="a19c-f"></div>';
+      var inp=d.querySelector('input'), b=d.querySelectorAll('button'), f=d.querySelector('.a19c-f'), tries=0;
+      function chk(){var s=N(inp.value);if(!s){f.textContent='Buyruqni yozing.';return;}tries++;
+        var bad=t.re.filter(function(r){return !r.test(s);});
+        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: To‘g‘ri!';f.style.color='var(--ok)';}
+        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: Hali emas. '+(bad[0]===t.re[0]?'Buyruq boshlanishi (vosita va kichik buyruq, VM nomi) noto‘g‘ri.':'Kerakli parametrlardan biri yetishmayapti yoki xato yozilgan.')+(tries>=2?' «Yechim» tugmasidan foydalanishingiz mumkin.':'');}
+        sum();}
+      b[0].addEventListener('click',chk);inp.addEventListener('keydown',function(e){if(e.key==='Enter')chk();});
+      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='Namuna: '+t.a;});
+      list.appendChild(d);
+    });
+    sum();
+  })();
+  </script>
+
+  <div class="w-py" data-title="9. Xost resurslari yetadimi?" data-desc="1-qatorda xost RAM (GB) va yadrolar soni, 2-qatorda VM lar soni n, keyin n qator «nom RAM_GB vCPU». Xost OT uchun 4 GB RAM zaxira qoladi. Chiqaring: «RAM: band/mavjud GB» (mavjud = xost − 4), «vCPU nisbati: X:1» (2 xona), keyin «Yetadi» yoki «RAM yetmaydi: N GB»." data-stdin="16 8\n3\nSRV-DC01 4 2\nSRV-WEB01 2 2\nKALI 4 2">
+  <script type="text/plain" class="kod">
+xram, yadro = map(int, input().split())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"16 8\n3\nSRV-DC01 4 2\nSRV-WEB01 2 2\nKALI 4 2","out":"RAM: 10/12 GB\nvCPU nisbati: 0.75:1\nYetadi"},{"in":"8 4\n2\nWIN 4 2\nUBU 2 2","out":"RAM: 6/4 GB\nvCPU nisbati: 1.00:1\nRAM yetmaydi: 2 GB"},{"in":"32 12\n4\nA 8 4\nB 8 4\nC 8 4\nD 4 6","out":"RAM: 28/28 GB\nvCPU nisbati: 1.50:1\nYetadi","nom":"aynan sig‘di"}]</script>
+  <script type="text/plain" class="yechim">
+xram, yadro = map(int, input().split())
+n = int(input())
+ram = 0
+vcpu = 0
+for _ in range(n):
+    nom, r, c = input().split()
+    ram += int(r)
+    vcpu += int(c)
+mavjud = xram - 4
+print(f"RAM: {ram}/{mavjud} GB")
+print(f"vCPU nisbati: {vcpu / yadro:.2f}:1")
+if ram <= mavjud:
+    print("Yetadi")
+else:
+    print(f"RAM yetmaydi: {ram - mavjud} GB")
+  </script></div>
+
+  <div class="w-py" data-title="10. Netplan generatori" data-desc="Kiritish (har biri alohida qatorda): interfeys nomi, IP/prefiks, shlyuz (yoki «-» — shlyuzsiz), DNS serverlar (vergul bilan, yoki «-»). Namunadagidek YAML chiqaring (2 bo‘sh joyli chekinish). Shlyuz bo‘lsa «routes» bloki, DNS bo‘lsa «nameservers» bloki qo‘shiladi." data-stdin="enp0s8\n192.168.56.10/24\n-\n-">
+  <script type="text/plain" class="kod">
+iface = input()
+ip = input()
+gw = input()
+dns = input()
+print("network:")
+print("  version: 2")
+print("  ethernets:")
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"enp0s8\n192.168.56.10/24\n-\n-","out":"network:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: false\n      addresses: [192.168.56.10/24]","nom":"Host-only, shlyuzsiz"},{"in":"enp0s3\n10.10.10.20/24\n10.10.10.1\n10.10.10.5,8.8.8.8","out":"network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses: [10.10.10.20/24]\n      routes:\n        - to: default\n          via: 10.10.10.1\n      nameservers:\n        addresses: [10.10.10.5, 8.8.8.8]","nom":"to‘liq"},{"in":"eth0\n172.16.5.9/16\n172.16.0.1\n-","out":"network:\n  version: 2\n  ethernets:\n    eth0:\n      dhcp4: false\n      addresses: [172.16.5.9/16]\n      routes:\n        - to: default\n          via: 172.16.0.1","nom":"DNS siz"}]</script>
+  <script type="text/plain" class="yechim">
+iface = input()
+ip = input()
+gw = input()
+dns = input()
+print("network:")
+print("  version: 2")
+print("  ethernets:")
+print(f"    {iface}:")
+print("      dhcp4: false")
+print(f"      addresses: [{ip}]")
+if gw != "-":
+    print("      routes:")
+    print("        - to: default")
+    print(f"          via: {gw}")
+if dns != "-":
+    print("      nameservers:")
+    print(f"        addresses: [{', '.join(dns.split(','))}]")
+  </script></div>
+
+  <div class="w-py" data-title="11. Host-only IP auditi (ipaddress)" data-desc="Host-only tarmoq 192.168.56.0/24: xost — .1, DHCP serveri — .100, DHCP havzasi — .101 dan .254 gacha. 1-qatorda VM lar soni n, keyin n qator «nom IP». Har bir VM uchun bitta qator chiqaring: «nom: OK», «nom: tarmoqdan tashqarida», «nom: xizmat manzili» (.0, .1, .100, .255), «nom: DHCP havzasida» yoki «nom: takroriy IP» (oldin uchragan IP). Tekshirish tartibi: tarmoqdan tashqarida → xizmat manzili → DHCP havzasida → takroriy IP → OK." data-stdin="4\nWEB 192.168.56.10\nDC 192.168.56.150\nKALI 192.168.57.5\nDB 192.168.56.10">
+  <script type="text/plain" class="kod">
+import ipaddress
+tarmoq = ipaddress.ip_network("192.168.56.0/24")
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nWEB 192.168.56.10\nDC 192.168.56.150\nKALI 192.168.57.5\nDB 192.168.56.10","out":"WEB: OK\nDC: DHCP havzasida\nKALI: tarmoqdan tashqarida\nDB: takroriy IP"},{"in":"3\nA 192.168.56.1\nB 192.168.56.100\nC 192.168.56.99","out":"A: xizmat manzili\nB: xizmat manzili\nC: OK"},{"in":"2\nX 192.168.56.255\nY 192.168.56.254","out":"X: xizmat manzili\nY: DHCP havzasida"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+tarmoq = ipaddress.ip_network("192.168.56.0/24")
+n = int(input())
+xizmat = {0, 1, 100, 255}
+korilgan = set()
+for _ in range(n):
+    nom, s = input().split()
+    ip = ipaddress.ip_address(s)
+    if ip not in tarmoq:
+        holat = "tarmoqdan tashqarida"
+    else:
+        oxirgi = int(ip) - int(tarmoq.network_address)
+        if oxirgi in xizmat:
+            holat = "xizmat manzili"
+        elif 101 <= oxirgi <= 254:
+            holat = "DHCP havzasida"
+        elif ip in korilgan:
+            holat = "takroriy IP"
+        else:
+            holat = "OK"
+    korilgan.add(ip)
+    print(f"{nom}: {holat}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Ikki VM ni NAT da qoldirib, ular bir-birini ko‘radi deb kutish</td><td>ikkalasi ham 10.0.2.15, ping o‘zi-o‘ziga</td><td>NAT Network, Host-only yoki Internal</td></tr>
+    <tr><td>Host-only adapterga ham default shlyuz berish</td><td>Internet uzilib-uzilib ishlaydi</td><td>shlyuz faqat NAT/Bridged adapterda</td></tr>
+    <tr><td>Bridged ni universitet Wi-Fi’sida ishlatish</td><td>VM IP olmaydi (169.254.x.x)</td><td>NAT + Host-only yoki simli ulanish</td></tr>
+    <tr><td>Statik IP ni DHCP havzasidan berish</td><td>vaqti-vaqti bilan IP konflikti</td><td>statik manzillar havzadan tashqarida (masalan, .10–.99)</td></tr>
+    <tr><td>Windows VM ga ping ishlamasa «tarmoq buzuq» deyish</td><td>ping yo‘q, lekin RDP/SMB ishlaydi</td><td>Windows firewall’da ICMPv4-In qoidasini yoqing</td></tr>
+    <tr><td>Klonlangan VM larda bir xil MAC</td><td>ikki VM bir xil IP oladi, ARP chalkashadi</td><td>klonlashda «Generate new MAC addresses» ni tanlang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: pfSense ortidagi virtual ofis</h3>
+    <p>Yuqoridagi <b>tarmoq rejimlari simulyatori</b>da «BOSS: pfSense ortidagi ofis» topshirig‘ini tanlang va uchala VM adapterlarini talablarga moslang. <span class="xp">+50 XP</span></p>
+    <p>Keyin xuddi shu dizaynni haqiqiy VirtualBox’da quring: VM1 — pfSense (WAN: NAT, LAN: Internal «ofis», 192.168.10.1/24, DHCP yoqilgan), VM2 — Ubuntu Desktop, VM3 — Windows 10/11 (ikkalasi Internal «ofis»). VM2 dan <code>ping 192.168.10.1</code>, <code>ping 8.8.8.8</code> va <code>traceroute 8.8.8.8</code> natijalarini skrinshot qiling: birinchi hop 192.168.10.1 bo‘lishi kerak.</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>talaba@ofis-pc2:~$</span></div><pre>$ ip route
+default via 192.168.10.1 dev enp0s3 proto dhcp metric 100
+192.168.10.0/24 dev enp0s3 proto kernel scope link src 192.168.10.101
+$ traceroute -n 8.8.8.8
+ 1  192.168.10.1  0.512 ms  0.433 ms  0.401 ms
+ 2  10.0.2.2      0.981 ms  0.902 ms  0.877 ms
+ 3  ...</pre></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"VM Internetga chiqishi, xost esa unga to‘g‘ridan-to‘g‘ri SSH qilishi kerak, LAN ko‘rmasligi kerak. Qaysi adapterlar juftligi?","o":["NAT + Host-only","Faqat Bridged","Faqat Internal","Internal + Host-only"],"a":0,"e":"NAT — Internet, Host-only — xost bilan aloqa; ikkalasi LAN ga ochilmaydi."},
+   {"q":"VirtualBox NAT rejimida sukut bo‘yicha VM ning shlyuzi qaysi?","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
+   {"q":"Faqat VM lar o‘zaro, xost ham ko‘rmaydigan rejim?","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal — izolyatsiyalangan laboratoriyalar uchun."},
+   {"q":"«--natpf1 \"rdp,tcp,,13389,,3389\"» nima qiladi?","o":["Xostning 13389-portini VM ning 3389-portiga yo‘naltiradi","VM ning 13389-portini ochadi","RDP ni o‘chiradi","2-adapterni NAT qiladi"],"a":0,"e":"Format: nom,protokol,xost_IP,xost_port,mehmon_IP,mehmon_port."},
+   {"q":"Hyper-V’da VirtualBox Bridged rejimiga eng yaqin kommutator turi?","o":["External","Internal","Private","Default Switch"],"a":0,"e":"External jismoniy adapterga bog‘lanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>VirtualBox’ning beshta tarmoq rejimini sanang va har birining asosiy xususiyatini ayting.</summary><p>NAT — Internet bor, VM lar ajratilgan; NAT Network — VM lar o‘zaro + Internet; Bridged — LAN da oddiy kompyuterdek; Host-only — xost va VM lar, Internetsiz; Internal — faqat VM lar o‘zaro.</p></details>
+    <details class="qa"><summary>Nega ikki NAT VM bir xil 10.0.2.15 manziliga ega bo‘ladi?</summary><p>Har bir NAT VM o‘zining alohida virtual NAT tarmog‘ida; manzillar faqat shu tarmoq ichida ma’noga ega.</p></details>
+    <details class="qa"><summary>Port forwarding qachon kerak va qanday sozlanadi?</summary><p>NAT/NAT Network ortidagi VM ga tashqaridan kirish uchun. GUI: Adapter → Advanced → Port Forwarding; CLI: <code>--natpf1 "nom,tcp,,xost_port,,mehmon_port"</code>.</p></details>
+    <details class="qa"><summary>VBoxManage bilan VM yaratishning asosiy qadamlari qanday?</summary><p>createvm --register → modifyvm (RAM, CPU, adapterlar) → createmedium disk → storagectl → storageattach (disk va ISO) → startvm.</p></details>
+    <details class="qa"><summary>Ubuntu’da statik IP netplan orqali qanday beriladi?</summary><p>/etc/netplan/*.yaml faylida interfeys uchun <code>dhcp4: false</code>, <code>addresses</code>, kerak bo‘lsa <code>routes</code> va <code>nameservers</code>; so‘ng <code>netplan try</code>/<code>netplan apply</code>.</p></details>
+    <details class="qa"><summary>Nega Host-only adapterga default shlyuz berilmaydi?</summary><p>Host-only tarmoqda Internet yo‘q; ikkinchi default marshrut Internet trafigini noto‘g‘ri tarafga yuborishi mumkin.</p></details>
+    <details class="qa"><summary>Hyper-V’ning External, Internal va Private kommutatorlari VirtualBox’ning qaysi rejimlariga mos?</summary><p>External ≈ Bridged, Internal ≈ Host-only, Private ≈ Internal network.</p></details>
+    <details class="qa"><summary>Windows mehmon OT ga ping ketmasa, birinchi nimani tekshirasiz?</summary><p>Adapter rejimi va IP to‘g‘riligini, so‘ng Windows Defender Firewall’dagi «Echo Request – ICMPv4-In» qoidasini.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Virtualizatsiya va bulutli texnologiyalar asosida tarmoqni boshqarish bo‘yicha taqdimot.»</b> (6 soat). Taqdimotning amaliy qismini o‘z noutbukingizdagi virtual laboratoriya asosida tayyorlang.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi laboratoriyani VirtualBox yoki Hyper-V’da quring (kamida 3 ta VM).</li>
+    <li>Har bir VM ning adapterlari va IP rejasini jadvalda bering, tanlov sabablarini izohlang.</li>
+    <li>VM yaratish skriptini (VBoxManage yoki PowerShell) ilova qiling.</li>
+    <li>Ulanishni isbotlovchi skrinshotlar: <code>ip a</code>/<code>ipconfig</code>, <code>ping</code>, <code>traceroute</code>/<code>tracert</code>, SSH/RDP sessiyasi.</li>
+    <li>Taqdimot (10–12 slayd) va himoya.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Windows Server DC + 2 ta Windows mijoz, Internal tarmoq va NAT orqali Internet (Hyper-V).","Ubuntu veb-server (Nginx) + Ubuntu baza serveri, Host-only va port forwarding 8080→80.","pfSense marshrutizatori + 2 ta mijoz: WAN NAT, LAN Internal.","Kali Linux + zaif Metasploitable: to‘liq izolyatsiyalangan Internal laboratoriya.","NAT Network «labnet» 10.10.10.0/24: 3 ta Ubuntu VM, DHCP va statik IP aralash.","Bridged veb-server: guruhdoshlar LAN dan kira oladigan Apache sayt.","Hyper-V: External va Internal kommutatorlar, VLAN teglari bilan 2 ta VM.","DNS laboratoriyasi: Ubuntu’da bind9 (Host-only), mijoz VM lar shu DNS dan foydalanadi.","DHCP laboratoriyasi: isc-dhcp-server yoki Windows DHCP rolli VM, Internal tarmoqda mijozlarga IP tarqatadi.","Fayl server: Samba (Ubuntu) + Windows mijoz, Host-only tarmoq.","Ikki subnet va Linux marshrutizator VM: ip_forward va statik marshrutlar.","Zabbix monitoring serveri VM + 2 ta kuzatiladigan VM, NAT Network."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>VM lar to‘g‘ri yaratilgan, resurslar asoslangan</td><td>1</td></tr>
+    <tr><td>Adapter rejimlari va IP rejasi talablarga mos</td><td>1</td></tr>
+    <tr><td>Yaratish skripti ishlaydi</td><td>1</td></tr>
+    <tr><td>Ulanish isbotlari (ping, traceroute, SSH/RDP)</td><td>1</td></tr>
+    <tr><td>Taqdimot va himoya</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Rejimni tanlang</b>NAT, NAT Network, Bridged, Host-only, Internal — har birining «kim kimni ko‘radi» jadvali bor.</div>
+    <div><b>Klassik juftlik</b>NAT (Internet) + Host-only (boshqaruv) — xavfsiz va ishonchli laboratoriya.</div>
+    <div><b>Port forwarding</b>NAT ortidagi VM ga kirish: nom,tcp,,xost_port,,mehmon_port.</div>
+    <div><b>Skript</b>VBoxManage va Hyper-V PowerShell — o‘nlab VM ni bir xil yaratish.</div>
+    <div><b>Mehmon OT</b>netplan yoki New-NetIPAddress; default shlyuz faqat bitta adapterda.</div>
+    <div><b>Diagnostika</b>Avval adapter rejimi, keyin IP/marshrut, so‘ng firewall (ICMP).</div>
+    <div><b>Izolyatsiya</b>Xavfli tajribalar faqat Internal tarmoqda.</div>
+  </div>
+</section>

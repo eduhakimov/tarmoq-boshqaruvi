@@ -1,0 +1,525 @@
+<!--meta
+{
+  "lead": "Foydalanuvchi qo‘ng‘iroq qilib «internet ishlamayapti» deganda ma’mur muammo haqida <b>birinchi bo‘lib eshitmasligi</b> kerak — u buni monitoring ekranida 10 daqiqa oldin ko‘rgan bo‘lishi lozim. Bu darsda tarmoq monitoringining maqsadi va ko‘rsatkichlarini, Wireshark, Nagios va PRTG kabi vositalarni hamda muammoni tartibli izlash usullarini — NOC (tarmoq boshqaruv markazi) navbatchisi ko‘zi bilan o‘rganasiz.",
+  "goals": [
+    "monitoringning maqsadi, faol va passiv usullarini hamda asosiy ko‘rsatkichlarni (mavjudlik, kechikish, jitter, yo‘qotish, yuklama) tushuntira olasiz",
+    "SLA foizidan ruxsat etilgan uzilish vaqtini hisoblay olasiz",
+    "SNMP (polling va trap), syslog, NetFlow va agentlarning monitoringdagi rolini farqlay olasiz",
+    "Wireshark, Nagios, PRTG va Zabbix imkoniyatlarini taqqoslab, vazifaga mos vositani tanlay olasiz",
+    "Nagios holatlari (OK, WARNING, CRITICAL, UNKNOWN) va chegaraviy qiymatlar bilan ishlay olasiz",
+    "pastdan-yuqoriga, yuqoridan-pastga va «bo‘lib tashla» usullari bilan muammoni bosqichma-bosqich lokalizatsiya qila olasiz"
+  ],
+  "z": "Avval biz ko‘ramiz, keyin foydalanuvchi",
+  "pyto": "NOC qoidasi: «O‘lchanmagan narsani boshqarib bo‘lmaydi». Bugun nimani, qanday chastotada va qanday chegarada o‘lchashni o‘rganamiz — shunda ertalabki «hammasi sekin» shikoyatlariga raqamlar bilan javob berasiz."
+}
+-->
+<div class="hook"><b class="q">Nima yaxshiroq: muammoni 3 daqiqada tuzatish yoki uni umuman sodir qilmaslik?</b><p>Universitetning yagona internet kanali har kuni soat 11:00 da 95% ga to‘lib qoladi va talabalar «HEMIS ochilmayapti» deb shikoyat qiladi. Monitoringsiz ma’mur har gal yong‘in o‘chiradi. Monitoring grafigiga qaragan ma’mur esa yuklama har hafta 3% o‘sayotganini ko‘radi va kanalni kengaytirishni <b>bir oy oldin</b> so‘raydi. Monitoring — ma’murni «o‘t o‘chiruvchi»dan «muhandis»ga aylantiradi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Monitoring","d":"Tarmoq qurilmalari, kanallar va xizmatlar holatini muntazam o‘lchash, saqlash va chegaradan chiqqanda ogohlantirish jarayoni."},
+   {"t":"Mavjudlik (availability)","d":"Xizmat ishlagan vaqt ulushi: <code>ishlagan vaqt / umumiy vaqt × 100%</code>. Masalan, 99,9%."},
+   {"t":"SLA","d":"Service Level Agreement — xizmat ko‘rsatish darajasi bo‘yicha kelishuv: mavjudlik, javob berish va tiklash muddatlari."},
+   {"t":"Kechikish (latency) va jitter","d":"Paketning borib-kelish vaqti (RTT, ms) va bu vaqtning tebranishi. Jitter ovozli va video aloqada ayniqsa muhim."},
+   {"t":"Bazaviy chiziq (baseline)","d":"Tarmoqning «normal» holatdagi ko‘rsatkichlari. Anomaliya — baseline’dan sezilarli chetlanish."},
+   {"t":"SNMP","d":"Simple Network Management Protocol: menejer qurilmadan (agentning UDP 161 porti orqali) ma’lumot so‘raydi, qurilma esa o‘zi trap yuboradi (menejerning UDP 162 porti). Ma’lumotlar MIB’da OID bilan nomlanadi."},
+   {"t":"Syslog","d":"Qurilma va serverlarning hodisa xabarlarini markaziy serverga yuborish standarti (odatda UDP 514). Daraja 0 (emergency) dan 7 (debug) gacha."},
+   {"t":"NetFlow / sFlow","d":"Router oqimlar haqida statistika yuboradi: kim kim bilan, qaysi portda, qancha bayt — «trafikni kim yeyapti?» savoliga javob."},
+   {"t":"Paket ushlash (packet capture)","d":"Interfeysdan o‘tayotgan paketlarni to‘liq yozib olish va tahlil qilish (Wireshark, tcpdump). Fayl formati — .pcap / .pcapng."},
+   {"t":"MTTR / MTBF","d":"O‘rtacha tiklash vaqti (Mean Time To Repair) va nosozliklar orasidagi o‘rtacha vaqt (Mean Time Between Failures)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Monitoring zarurati" data-sub="12.1-mavzu">
+  <h2>Monitoring tushunchasi va zarurati</h2>
+  <p class="lead-p">Avtomobil boshqaruv panelini eslang: spidometr, yoqilg‘i, harorat, «check engine». Tarmoq monitoringi — ma’murning shunday paneli. Faqat bitta mashina emas, yuzlab switch, router, server va kanallar uchun.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Tarmoq monitoringi</strong> — tarmoq komponentlarining holati va unumdorligi ko‘rsatkichlarini <b>uzluksiz yoki davriy ravishda yig‘ish, saqlash, vizuallashtirish</b> hamda belgilangan chegaralardan chetlanishda <b>ogohlantirish</b> berish jarayoni. Maqsad — nosozlikni foydalanuvchilardan oldin aniqlash, sababini tez topish va tarmoq rivojini rejalashtirish.</p></div>
+
+  <h3>Monitoring nima uchun kerak?</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Proaktiv aniqlash</h4><p>Disk 90% to‘ldi, port xatolari o‘syapti, UPS batareyasi zaiflashdi — hali hech narsa ishdan chiqmagan, lekin ogohlantirish keldi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Tez diagnostika (MTTR ↓)</h4><p>Qaysi qurilma, qachondan beri, qanday ko‘rsatkich bilan — taxmin emas, grafik bilan.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Rejalashtirish (capacity planning)</h4><p>Kanal yuklamasining oylik o‘sishi — yangi kanal yoki switch qachon kerakligini ko‘rsatadi.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>SLA va xavfsizlik</h4><p>Provayder va’da qilgan 99,5% bajarildimi? Kechasi 03:00 da serverdan nega 40 GB chiqib ketdi?</p></div>
+  </div>
+
+  <h3>Nimani o‘lchaymiz?</h3>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Asosiy monitoring ko‘rsatkichlari</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Qanday olinadi</th><th>Odatiy chegara (misol)</th></tr></thead><tbody>
+    <tr><td>Mavjudlik (up/down)</td><td>ICMP ping, TCP port tekshiruvi, SNMP <code>sysUpTime</code></td><td>3 ta ketma-ket javobsiz — CRITICAL</td></tr>
+    <tr><td>Kechikish (RTT)</td><td>ping, IP SLA</td><td>LAN’da &gt; 10 ms — g‘alati; WAN’da &gt; 150 ms — WARNING</td></tr>
+    <tr><td>Jitter</td><td>IP SLA, VoIP sensorlari</td><td>Ovoz uchun &gt; 30 ms — sifat yomonlashadi</td></tr>
+    <tr><td>Paket yo‘qotish</td><td>ping seriyasi</td><td>&gt; 1% — WARNING, &gt; 5% — CRITICAL</td></tr>
+    <tr><td>Kanal yuklamasi (utilization)</td><td>SNMP <code>ifInOctets/ifOutOctets</code> hisoblagichlari</td><td>&gt; 70% — WARNING, &gt; 90% — CRITICAL</td></tr>
+    <tr><td>Interfeys xatolari</td><td>SNMP <code>ifInErrors</code>, <code>show interfaces</code></td><td>CRC xatolari o‘smoqda — kabel/port nosoz</td></tr>
+    <tr><td>CPU, xotira, disk, harorat</td><td>SNMP, agent (Zabbix, NSClient++), WMI</td><td>CPU &gt; 85% 5 daqiqa — WARNING</td></tr>
+    <tr><td>Xizmat holati</td><td>HTTP javob kodi, DNS so‘rov, SMTP banner</td><td>HTTP 200 emas yoki javob &gt; 3 s</td></tr>
+  </tbody></table></div>
+
+  <h3>Faol va passiv monitoring</h3>
+  <p><b>Faol (active)</b> monitoring tarmoqqa o‘zi sinov trafikini yuboradi: ping, HTTP so‘rov, DNS so‘rov — foydalanuvchi tajribasini «taqlid qiladi». <b>Passiv (passive)</b> monitoring mavjud trafik va qurilma hisoblagichlarini kuzatadi: SNMP, NetFlow, syslog, paket ushlash. Yaxshi tizim ikkalasini birlashtiradi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 250" role="img" aria-label="Monitoring arxitekturasi">
+      <g font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="270" y="14" width="180" height="58" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24" stroke-width="2"/>
+        <text x="360" y="38" fill="#FBBF24" font-weight="700" font-size="14">Monitoring serveri</text>
+        <text x="360" y="58" fill="#AEB8C8">Nagios / Zabbix / PRTG</text>
+        <rect x="20" y="170" width="140" height="56" rx="10" fill="#22D3EE" fill-opacity=".1" stroke="#22D3EE"/><text x="90" y="194" fill="#22D3EE" font-weight="700">Core switch</text><text x="90" y="212" fill="#AEB8C8">SNMP agent</text>
+        <rect x="200" y="170" width="140" height="56" rx="10" fill="#22D3EE" fill-opacity=".1" stroke="#22D3EE"/><text x="270" y="194" fill="#22D3EE" font-weight="700">Chegaraviy router</text><text x="270" y="212" fill="#AEB8C8">NetFlow, syslog</text>
+        <rect x="380" y="170" width="140" height="56" rx="10" fill="#34D399" fill-opacity=".1" stroke="#34D399"/><text x="450" y="194" fill="#34D399" font-weight="700">Windows Server</text><text x="450" y="212" fill="#AEB8C8">agent / WMI</text>
+        <rect x="560" y="170" width="140" height="56" rx="10" fill="#34D399" fill-opacity=".1" stroke="#34D399"/><text x="630" y="194" fill="#34D399" font-weight="700">Veb-sayt</text><text x="630" y="212" fill="#AEB8C8">HTTP tekshiruv</text>
+        <g stroke-width="2" fill="none">
+          <path d="M300 72 L90 170" stroke="#22D3EE"/><path d="M335 72 L270 170" stroke="#22D3EE" stroke-dasharray="6 4"/><path d="M385 72 L450 170" stroke="#34D399"/><path d="M420 72 L630 170" stroke="#34D399"/>
+        </g>
+        <text x="170" y="112" fill="#22D3EE">SNMP GET (UDP 161) →</text>
+        <text x="215" y="140" fill="#FB7185">← trap (UDP 162)</text>
+        <text x="315" y="128" fill="#AEB8C8">← flow, syslog 514</text>
+        <text x="470" y="118" fill="#34D399">agent 10050</text>
+        <text x="600" y="128" fill="#34D399">faol: GET /</text>
+      </g>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> Monitoring serveri polling (so‘rov) qiladi, qurilmalar trap va syslog yuboradi, faol tekshiruvlar xizmatni foydalanuvchi ko‘zi bilan sinaydi.</figcaption>
+  </figure>
+
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Linux: SNMP orqali qurilmani so‘rash (net-snmp)</span></div><pre>$ snmpget -v2c -c NOC_ro 10.10.0.1 1.3.6.1.2.1.1.3.0
+SNMPv2-MIB::sysUpTime.0 = Timeticks: (431234500) 49 days, 21:52:25.00
+$ snmpwalk -v2c -c NOC_ro 10.10.0.1 1.3.6.1.2.1.2.2.1.10
+IF-MIB::ifInOctets.1 = Counter32: 3897712345
+IF-MIB::ifInOctets.2 = Counter32: 120044871
+$ snmpwalk -v3 -l authPriv -u nocuser -a SHA -A 'Auth#2026' -x AES -X 'Priv#2026' 10.10.0.1 sysName
+SNMPv2-MIB::sysName.0 = STRING: ADU-CORE-SW</pre></div>
+  <div class="callout warn"><span class="ct">Xavfsizlik</span><p>SNMP v1/v2c da «community» paroli tarmoqda <b>ochiq matnda</b> uzatiladi, standart <code>public</code>/<code>private</code> esa botlar birinchi sinab ko‘radigan qiymatlar. Ishlab turgan tarmoqda <b>SNMPv3</b> (autentifikatsiya + shifrlash, <code>authPriv</code>) ishlating va SNMP’ni ACL bilan faqat monitoring serveriga ruxsat eting.</p></div>
+
+  <h3>SLA: «to‘qqizlar» qancha uzilishga ruxsat beradi?</h3>
+  <p>Provayder shartnomasida «mavjudlik 99,5%» deb yozilgan bo‘lsa, bu yiliga qancha uzilish degani? Kalkulyatorda sinab ko‘ring — har bir qo‘shimcha «9» uzilishni 10 barobar kamaytiradi (va narxni oshiradi).</p>
+  <div class="card" id="m12-sla">
+    <style>
+      #m12-sla .m12s-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m12-sla input[type=number]{width:120px;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px var(--f-mono)}
+      #m12-sla .m12s-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+      #m12-sla .m12s-g div{padding:10px 12px;border-radius:12px;background:var(--surface-2);text-align:center}
+      #m12-sla .m12s-g b{display:block;font:700 1.15rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-soat: SLA kalkulyatori</h4>
+    <div class="m12s-row"><label>Mavjudlik, %: <input type="number" class="m12s-in" value="99.9" step="0.01" min="90" max="100"></label>
+      <button class="btn sm" type="button" data-v="99">99%</button><button class="btn sm" type="button" data-v="99.5">99,5%</button><button class="btn sm" type="button" data-v="99.9">99,9%</button><button class="btn sm" type="button" data-v="99.99">99,99%</button><button class="btn sm" type="button" data-v="99.999">99,999%</button></div>
+    <div class="m12s-g"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-sla'); if(!w) return;
+    var inp=w.querySelector('.m12s-in'), g=w.querySelector('.m12s-g');
+    function f(min){ if(min<1) return (min*60).toFixed(1)+' s'; if(min<120) return min.toFixed(1)+' daqiqa'; var h=min/60; if(h<48) return h.toFixed(2)+' soat'; return (h/24).toFixed(2)+' kun'; }
+    function up(){ var a=parseFloat(inp.value); if(isNaN(a)||a<0||a>100){ g.innerHTML='<div>0 – 100 oralig‘ida kiriting</div>'; return; }
+      var d=(100-a)/100, P=[['Yiliga',365*24*60],['Oyiga (30 kun)',30*24*60],['Haftasiga',7*24*60],['Kuniga',24*60]];
+      g.innerHTML=P.map(function(p){ return '<div>'+p[0]+'<b>'+f(p[1]*d)+'</b></div>'; }).join(''); }
+    inp.addEventListener('input',up);
+    w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.getAttribute('data-v'); up(); }); });
+    up();
+  })();
+  </script>
+
+  <div class="w-py" data-title="Oylik mavjudlikni hisoblang" data-desc="Birinchi qatorda oydagi kunlar soni, ikkinchisida SLA foizi (masalan 99.5), keyin uzilishlar soni N va N ta qatorda har bir uzilish davomiyligi (daqiqa). Haqiqiy mavjudlikni 3 xona aniqlikda «Mavjudlik: 99.861%» ko‘rinishida chiqaring, keyingi qatorda SLA bajarilgan bo‘lsa «SLA bajarildi», aks holda «SLA buzildi: X daqiqa ortiqcha» (X — ruxsat etilgandan ortiq daqiqalar, 1 xona aniqlikda)." data-stdin="30\n99.5\n3\n25\n12\n23" data-rows="12">
+  <script type="text/plain" class="kod">
+kunlar = int(input())
+sla = float(input())
+n = int(input())
+uzilishlar = [float(input()) for _ in range(n)]
+jami = kunlar * 24 * 60   # oydagi jami daqiqalar
+  </script>
+  <script type="application/json" class="testlar">[{"in":"30\n99.5\n3\n25\n12\n23","out":"Mavjudlik: 99.861%\nSLA bajarildi","nom":"60 daqiqa uzilish"},{"in":"30\n99.9\n2\n40\n15","out":"Mavjudlik: 99.873%\nSLA buzildi: 11.8 daqiqa ortiqcha","nom":"99.9% buzildi"},{"in":"31\n99.99\n0","out":"Mavjudlik: 100.000%\nSLA bajarildi","nom":"uzilishsiz"},{"in":"28\n99.0\n1\n403.2","out":"Mavjudlik: 99.000%\nSLA bajarildi","nom":"aynan chegarada"}]</script>
+  <script type="text/plain" class="yechim">
+kunlar = int(input())
+sla = float(input())
+n = int(input())
+uzilishlar = [float(input()) for _ in range(n)]
+jami = kunlar * 24 * 60
+uzildi = sum(uzilishlar)
+mavjud = (jami - uzildi) / jami * 100
+print(f"Mavjudlik: {mavjud:.3f}%")
+ruxsat = jami * (100 - sla) / 100
+if uzildi <= ruxsat + 1e-9:
+    print("SLA bajarildi")
+else:
+    print(f"SLA buzildi: {uzildi - ruxsat:.1f} daqiqa ortiqcha")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Monitoring vositalari" data-sub="12.2-mavzu">
+  <h2>Monitoring vositalari (Wireshark, Nagios, PRTG)</h2>
+  <p class="lead-p">Vositalar ikki oilaga bo‘linadi: <b>mikroskop</b> — bitta muammoni paket darajasida chuqur o‘rganish uchun (Wireshark, tcpdump), va <b>radar</b> — butun tarmoqni 24/7 kuzatib, ogohlantirish beradigan tizimlar (Nagios, PRTG, Zabbix).</p>
+
+  <h3>Wireshark — tarmoq «mikroskopi»</h3>
+  <p>Wireshark — bepul va ochiq kodli protokol analizatori. U interfeysdan o‘tgan har bir paketni ushlab, uni qatlamma-qatlam (Ethernet → IP → TCP → HTTP) «ochib» ko‘rsatadi. Ikki xil filtr bor va ularni adashtirmaslik muhim:</p>
+  <div class="table-wrap"><div class="cap">12.2-jadval. Capture filter va display filter</div>
+  <table><thead><tr><th></th><th>Capture filter (ushlash)</th><th>Display filter (ko‘rsatish)</th></tr></thead><tbody>
+    <tr><td>Qachon ishlaydi</td><td>Ushlashdan <b>oldin</b>: mos kelmagan paket umuman yozilmaydi</td><td>Ushlangandan <b>keyin</b>: faqat ko‘rinishni filtrlaydi</td></tr>
+    <tr><td>Sintaksis</td><td>BPF (tcpdump bilan bir xil)</td><td>Wireshark’ning o‘z tili</td></tr>
+    <tr><td>Misol</td><td><code>host 10.10.1.5 and port 53</code></td><td><code>ip.addr == 10.10.1.5 &amp;&amp; dns</code></td></tr>
+    <tr><td>Misol</td><td><code>tcp port 443</code></td><td><code>tcp.port == 443</code></td></tr>
+    <tr><td>Misol</td><td><code>not arp</code></td><td><code>!arp</code></td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">12.3-jadval. Ma’mur eng ko‘p ishlatadigan display filtrlar</div>
+  <table><thead><tr><th>Filtr</th><th>Nimani ko‘rsatadi</th></tr></thead><tbody>
+    <tr><td><code>ip.addr == 10.10.20.45</code></td><td>Shu manzil manba yoki manzil bo‘lgan paketlar</td></tr>
+    <tr><td><code>ip.src == 10.10.20.45</code> / <code>ip.dst == …</code></td><td>Faqat manba / faqat manzil bo‘yicha</td></tr>
+    <tr><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td><td>Yangi TCP ulanish urinishlari (SYN) — skanerlash va SYN flood’ni ko‘rishda</td></tr>
+    <tr><td><code>tcp.analysis.retransmission</code></td><td>Qayta yuborilgan segmentlar — yo‘qotish yoki tiqilish belgisi</td></tr>
+    <tr><td><code>dns.flags.rcode != 0</code></td><td>Xato bilan qaytgan DNS javoblari (masalan, NXDOMAIN)</td></tr>
+    <tr><td><code>http.request.method == "POST"</code></td><td>HTTP orqali yuborilgan formalar (shifrlanmagan saytda parol ham ko‘rinadi!)</td></tr>
+    <tr><td><code>arp.duplicate-address-detected</code></td><td>IP manzil to‘qnashuvi yoki ARP spoofing belgisi</td></tr>
+  </tbody></table></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Serverda grafik interfeyssiz ushlash: tcpdump va tshark</span></div><pre>$ sudo tcpdump -i eth0 -nn -c 5 port 53
+14:02:11.120 IP 10.10.20.45.51544 &gt; 10.10.1.53.53: 4471+ A? hemis.adu.uz. (30)
+14:02:11.121 IP 10.10.1.53.53 &gt; 10.10.20.45.51544: 4471* 1/0/0 A 10.10.1.10 (46)
+$ sudo tcpdump -i eth0 -w /tmp/muammo.pcap host 10.10.20.45   <span class="tc"># keyin Wireshark’da ochiladi</span>
+$ tshark -r /tmp/muammo.pcap -Y "tcp.analysis.retransmission" | wc -l
+137</pre></div>
+  <div class="callout note"><span class="ct">Etika va qonun</span><p>Paket ushlash shaxsiy ma’lumotlarni ham ko‘rsatishi mumkin. Uni faqat <b>o‘z vakolatingizdagi</b> tarmoqda va xizmat vazifasi doirasida qiling. Switch’da boshqa portlar trafigini ko‘rish uchun <b>port mirroring (SPAN)</b> sozlanadi: <code>monitor session 1 source interface gi0/1</code>, <code>monitor session 1 destination interface gi0/24</code>.</p></div>
+
+  <h3>Nagios — klassik «radar»</h3>
+  <p>Nagios (Nagios Core — ochiq kodli) xostlar va xizmatlarni <b>plaginlar</b> yordamida tekshiradi. Plagin — oddiy dastur: u tekshiruvni bajaradi, bir qator matn chiqaradi va <b>chiqish kodi</b> bilan holatni bildiradi. Shu sababli istalgan narsani (hatto Python skriptini) Nagios tekshiruviga aylantirish mumkin.</p>
+  <div class="table-wrap"><div class="cap">12.4-jadval. Nagios holatlari</div>
+  <table><thead><tr><th>Chiqish kodi</th><th>Holat</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>0</code></td><td style="color:var(--ok)"><b>OK</b></td><td>Hammasi me’yorda</td></tr>
+    <tr><td><code>1</code></td><td style="color:var(--warn)"><b>WARNING</b></td><td>Ogohlantirish chegarasidan oshdi</td></tr>
+    <tr><td><code>2</code></td><td style="color:var(--bad)"><b>CRITICAL</b></td><td>Kritik chegara yoki xizmat javob bermayapti</td></tr>
+    <tr><td><code>3</code></td><td><b>UNKNOWN</b></td><td>Tekshiruvni bajarib bo‘lmadi (noto‘g‘ri parametr, plagin xatosi)</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">/usr/local/nagios/etc/objects/adu.cfg</span><span class="tk">define host</span> {
+    use                 generic-switch
+    host_name           ADU-CORE-SW
+    alias               Bosh bino yadro kommutatori
+    address             10.10.0.1
+    check_interval      1
+    max_check_attempts  3          <span class="tc"># 3 marta tasdiqlangandan keyin HARD holat</span>
+    contact_groups      noc-admins
+}
+<span class="tk">define service</span> {
+    use                 generic-service
+    host_name           ADU-CORE-SW
+    service_description PING
+    check_command       check_ping!100.0,20%!500.0,60%   <span class="tc"># warn: 100 ms yoki 20% yo‘qotish</span>
+}</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Plaginni qo‘lda sinash</span></div><pre>$ /usr/local/nagios/libexec/check_ping -H 10.10.0.1 -w 100.0,20% -c 500.0,60%
+PING OK - Packet loss = 0%, RTA = 1.21 ms|rta=1.21ms;100.0;500.0;0 pl=0%;20;60;0
+$ echo $?
+0
+$ /usr/local/nagios/libexec/check_http -H hemis.adu.uz -S -w 2 -c 5
+HTTP WARNING: HTTP/1.1 200 OK - 51234 bytes in 3.402 second response time
+$ echo $?
+1</pre></div>
+
+  <h3>PRTG va Zabbix</h3>
+  <p><b>PRTG Network Monitor</b> (Paessler) — Windows’da ishlaydigan, «sensor» tushunchasiga asoslangan tijoriy tizim: har bir o‘lchanadigan narsa (bitta portning trafigi, bitta diskning bo‘sh joyi, ping) — bitta sensor. Avtomatik tarmoqni aniqlash (auto-discovery), tayyor shablonlar va chiroyli xaritalari tufayli kichik va o‘rta tashkilotlarda mashhur; bepul versiyasi cheklangan miqdordagi sensor bilan ishlaydi. <b>Zabbix</b> — ochiq kodli, yirik tarmoqlar uchun kuchli tizim: agentlar (port 10050), SNMP, shablonlar, triggerlar, ma’lumotlar bazasida uzoq tarix.</p>
+  <div class="table-wrap"><div class="cap">12.5-jadval. Vositalarni taqqoslash</div>
+  <table><thead><tr><th></th><th>Wireshark</th><th>Nagios Core</th><th>PRTG</th><th>Zabbix</th></tr></thead><tbody>
+    <tr><td>Turi</td><td>Paket analizatori</td><td>Holat monitoringi</td><td>Kompleks monitoring</td><td>Kompleks monitoring</td></tr>
+    <tr><td>Litsenziya</td><td>Bepul, ochiq kod</td><td>Ochiq kod (XI — tijoriy)</td><td>Tijoriy, sensorlar soni bo‘yicha</td><td>Bepul, ochiq kod</td></tr>
+    <tr><td>Platforma</td><td>Windows, Linux, macOS</td><td>Linux</td><td>Windows server</td><td>Linux server</td></tr>
+    <tr><td>Kuchli tomoni</td><td>Muammoni chuqur tahlil</td><td>Yengil, plaginlar ekotizimi</td><td>Tez o‘rnatish, auto-discovery, xaritalar</td><td>Masshtab, shablonlar, grafiklar</td></tr>
+    <tr><td>Qachon tanlanadi</td><td>«Nega sekin?» savoli</td><td>Linux ma’murlari jamoasi</td><td>Kichik/o‘rta ofis, bank filiallari</td><td>Yirik universitet, provayder</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: NOC paneli</h3>
+  <p>Siz — universitet NOC navbatchisisiz. Panel har 1,5 soniyada qurilmalarni «so‘raydi». Pastdagi tugmalar bilan hodisa yarating va panel qanday reaksiya qilishini kuzating: holat ranglari, Nagios kodi va ogohlantirishlar jurnali. Chegaralarni o‘zgartirib, «yolg‘on ogohlantirish» qanday paydo bo‘lishini ham ko‘ring.</p>
+  <div class="card" id="m12-noc">
+    <style>
+      #m12-noc .m12n-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+      #m12-noc .m12n-sum{font:700 .9rem var(--f-mono)}
+      #m12-noc .m12n-tab{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+      #m12-noc .m12n-tab th,#m12-noc .m12n-tab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+      #m12-noc .m12n-st{display:inline-block;min-width:76px;text-align:center;padding:2px 6px;border-radius:6px;font-weight:700;color:#0A0E14}
+      #m12-noc .s0{background:#34D399} #m12-noc .s1{background:#FBBF24} #m12-noc .s2{background:#FB7185} #m12-noc .s3{background:#94A3B8}
+      #m12-noc .m12n-bar{display:inline-block;width:60px;height:8px;border-radius:4px;background:var(--surface-2);vertical-align:middle;margin-left:6px;overflow:hidden}
+      #m12-noc .m12n-bar i{display:block;height:100%;background:var(--accent)}
+      #m12-noc .m12n-log{margin-top:10px;max-height:170px;overflow:auto;padding:8px 12px;border-radius:12px;background:#05080F;color:#CFFFE3;font:12.5px/1.6 var(--f-mono)}
+      #m12-noc .m12n-th{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:.85rem}
+      #m12-noc .m12n-th input{width:64px;padding:4px 6px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:13px var(--f-mono)}
+      #m12-noc .m12n-wrap{overflow-x:auto}
+    </style>
+    <div class="m12n-top"><h4 style="margin:0">:ik-grafik: ADU NOC — jonli holat</h4><span class="m12n-sum"></span>
+      <button class="btn sm m12n-pause" type="button">Pauza</button></div>
+    <div class="m12n-wrap"><table class="m12n-tab"><thead><tr><th>Qurilma</th><th>Holat</th><th>RTT</th><th>Yo‘qotish</th><th>CPU</th><th>Kanal yuklamasi</th></tr></thead><tbody></tbody></table></div>
+    <div class="m12n-th">Chegaralar (WARNING / CRITICAL):
+      <label>RTT ms <input class="m12n-rw" value="100"> / <input class="m12n-rc" value="300"></label>
+      <label>CPU % <input class="m12n-cw" value="80"> / <input class="m12n-cc" value="95"></label>
+      <label>Yuklama % <input class="m12n-uw" value="70"> / <input class="m12n-uc" value="90"></label></div>
+    <div class="row">
+      <button class="btn sm" type="button" data-e="0">Internet kanali tiqildi</button>
+      <button class="btn sm" type="button" data-e="1">HEMIS serveri CPU 99%</button>
+      <button class="btn sm" type="button" data-e="2">3-bino switch’i o‘chdi</button>
+      <button class="btn sm" type="button" data-e="3">Wi-Fi kontrollerda yo‘qotish</button>
+      <button class="btn sm primary" type="button" data-e="9">:ik-asbob: Hammasini tuzatish</button>
+    </div>
+    <div class="m12n-log">[NOC] Monitoring ishga tushdi…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-noc'); if(!w) return;
+    var D=[{n:'ADU-CORE-SW (10.10.0.1)',r:1,l:0,c:22,u:35},{n:'EDGE-RTR internet (10.10.0.254)',r:4,l:0,c:30,u:48},{n:'HEMIS-SRV (10.10.1.10)',r:1,l:0,c:35,u:20},{n:'BINO3-SW (10.10.3.2)',r:2,l:0,c:15,u:25},{n:'WLC Wi-Fi (10.10.5.2)',r:3,l:0,c:40,u:55}];
+    var ev={}, prev=[], paused=false, tb=w.querySelector('tbody'), log=w.querySelector('.m12n-log'), N=['OK','WARNING','CRITICAL','UNKNOWN'];
+    function th(c){ return +w.querySelector('.m12n-'+c).value||0; }
+    function rnd(a,b){ return a+Math.random()*(b-a); }
+    function tm(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2); }
+    function addLog(s){ log.innerHTML='['+tm()+'] '+s+'<br>'+log.innerHTML; }
+    function sample(d,i){
+      var x={r:d.r*rnd(.8,1.4),l:d.l,c:Math.min(100,d.c+rnd(-5,5)),u:Math.min(100,d.u+rnd(-6,6)),down:false};
+      if(ev[0]&&i===1){ x.u=rnd(95,99.5); x.r=rnd(180,420); }
+      if(ev[1]&&i===2){ x.c=rnd(97,100); x.r=rnd(40,120); }
+      if(ev[2]&&i===3){ x.down=true; }
+      if(ev[3]&&i===4){ x.l=rnd(6,14); x.r=rnd(60,160); }
+      return x;
+    }
+    function state(x){
+      if(x.down) return 2;
+      var s=0;
+      if(x.r>=th('rc')||x.c>=th('cc')||x.u>=th('uc')||x.l>=5) s=2;
+      else if(x.r>=th('rw')||x.c>=th('cw')||x.u>=th('uw')||x.l>=1) s=1;
+      return s;
+    }
+    function bar(v){ return '<span class="m12n-bar"><i style="width:'+Math.max(0,Math.min(100,v)).toFixed(0)+'%;background:'+(v>=th('uc')?'#FB7185':v>=th('uw')?'#FBBF24':'#34D399')+'"></i></span>'; }
+    function tick(){
+      if(paused) return;
+      var h='', cnt=[0,0,0,0];
+      D.forEach(function(d,i){ var x=sample(d,i), s=state(x); cnt[s]++;
+        if(prev[i]!==undefined&&prev[i]!==s){ addLog((s===0?'RECOVERY':'PROBLEM')+': '+d.n+' → '+N[s]+' (exit '+s+')'+(x.down?' — PING CRITICAL: 100% packet loss':'')); }
+        prev[i]=s;
+        h+='<tr><td>'+d.n+'</td><td><span class="m12n-st s'+s+'">'+N[s]+'</span></td>'+
+          (x.down?'<td>—</td><td>100%</td><td>—</td><td>—</td>':'<td>'+x.r.toFixed(1)+' ms</td><td>'+x.l.toFixed(1)+'%</td><td>'+x.c.toFixed(0)+'%</td><td>'+x.u.toFixed(0)+'%'+bar(x.u)+'</td>')+'</tr>'; });
+      tb.innerHTML=h;
+      w.querySelector('.m12n-sum').innerHTML='<span style="color:var(--ok)">OK '+cnt[0]+'</span> · <span style="color:var(--warn)">WARN '+cnt[1]+'</span> · <span style="color:var(--bad)">CRIT '+cnt[2]+'</span>';
+    }
+    var tips=['Internet kanali: NetFlow’da eng ko‘p trafik qaysi IP’dan ekanini qarang (masalan, kimdir katta fayl yuklayapti yoki zararlangan xost). QoS yoki kanalni kengaytirish.','HEMIS CPU: serverga kirib, eng ko‘p CPU yeyayotgan jarayonni toping (Task Manager / top). Hisobot generatsiyasimi yoki hujummi?','Switch o‘chdi: avval quvvat (UPS), keyin uplink kabeli va yuqori switch’dagi port holati (show interfaces status).','Wi-Fi yo‘qotish: radio kanallar to‘qnashuvi, interferensiya, kontroller yuklamasi; WLC jurnalini tekshiring.'];
+    w.querySelectorAll('[data-e]').forEach(function(b){ b.addEventListener('click',function(){ var e=+b.getAttribute('data-e');
+      if(e===9){ ev={}; addLog('Navbatchi barcha hodisalarni bartaraf etdi.'); }
+      else { ev[e]=true; addLog('<span style="color:#FBBF24">Hodisa simulyatsiyasi boshlandi. Maslahat: '+tips[e]+'</span>'); }
+      tick(); }); });
+    w.querySelector('.m12n-pause').addEventListener('click',function(){ paused=!paused; this.textContent=paused?'▶ Davom':'Pauza'; });
+    w.querySelectorAll('.m12n-th input').forEach(function(i){ i.addEventListener('input',tick); });
+    tick(); setInterval(tick,1500);
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">«Ogohlantirish charchog‘i»</span><p>Chegaralar juda past bo‘lsa (masalan, CPU WARNING = 30%), panel doim sariq bo‘ladi va navbatchi ogohlantirishlarga e’tibor bermay qo‘yadi — haqiqiy hodisa ham o‘tkazib yuboriladi. Shuning uchun chegaralar <b>baseline</b> asosida tanlanadi va Nagios’dagi <code>max_check_attempts</code> kabi «tasdiqlash» mexanizmi ishlatiladi.</p></div>
+
+  <div class="w-match" data-title="Vazifa → mos vosita"><script type="application/json">
+  [["Nima uchun aynan bitta foydalanuvchida TCP qayta yuborishlar ko‘p — paketlarni tahlil qilish","Wireshark"],["Linux serverda grafik interfeyssiz paket yozib olish","tcpdump"],["Bank filiallaridagi 60 ta qurilmani tez o‘rnatiladigan tayyor xaritada kuzatish (Windows)","PRTG"],["Ochiq kodli, plagin chiqish kodlari asosida xost va xizmat holatini tekshirish","Nagios Core"],["Minglab xostni agentlar va shablonlar bilan kuzatish, uzoq tarix","Zabbix"],["Kanalni qaysi IP va ilovalar band qilayotganini aniqlash","NetFlow kollektori"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Diagnostika usullari" data-sub="12.3-mavzu">
+  <h2>Diagnostika usullari</h2>
+  <p class="lead-p">Monitoring «qayerda og‘riyapti»ni ko‘rsatadi, diagnostika esa «nima uchun»ga javob beradi. Tajribali ma’mur tasodifiy buyruqlar yozmaydi — u <b>gipotezani</b> ilgari suradi va uni bitta buyruq bilan tasdiqlaydi yoki rad etadi.</p>
+
+  <h3>Tizimli yondashuv</h3>
+  <div class="w-order" data-title="Muammoni hal qilishning tizimli jarayoni" data-desc="Bosqichlarni to‘g‘ri tartibga keltiring (sudrang yoki ↑ ↓ bosing)."><script type="application/json">
+  ["Muammoni aniqlash: kimda, qachondan, nima ishlamayapti, nima o‘zgardi?","Ma’lumot yig‘ish: monitoring grafiklari, jurnallar, foydalanuvchi bilan suhbat","Tahlil: OSI qatlamlari bo‘yicha qaysi qism ishlayapti, qaysi biri yo‘q","Gipoteza: eng ehtimolli sababni tanlash","Sinov: gipotezani bitta aniq buyruq yoki o‘zgarish bilan tekshirish","Yechim va hujjatlashtirish: tuzatish, natijani tekshirish, hodisa yozuvini yozish"]
+  </script></div>
+
+  <h3>Uchta asosiy usul</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">↑</div><h4>Pastdan yuqoriga</h4><p>Fizik qatlamdan boshlanadi: kabel, port chirog‘i, <code>show interfaces</code> → IP manzil → marshrut → ilova. Ko‘plab simsiz va kabel muammolari uchun ishonchli.</p></div>
+    <div class="feature"><div class="ic">↓</div><h4>Yuqoridan pastga</h4><p>Ilovadan boshlanadi: sayt ochiladimi, DNS ishlaydimi, port ochiqmi… Bitta dastur ishlamay, qolgani ishlasa — qulay.</p></div>
+    <div class="feature"><div class="ic">÷</div><h4>Bo‘lib tashla (divide and conquer)</h4><p>O‘rtadagi qatlamdan (odatda <code>ping</code> bilan 3-qatlam) boshlanadi: ishlasa — yuqoriga, ishlamasa — pastga qarab izlanadi. Eng tez usul.</p></div>
+  </div>
+  <p>Qo‘shimcha usullar: <b>yo‘lni kuzatish</b> (follow the path — <code>tracert</code> bilan paketning yo‘li bo‘ylab), <b>almashtirish</b> (swap — kabel, port yoki qurilmani ma’lum ishlaydigani bilan almashtirish), <b>taqqoslash</b> (ishlayotgan kompyuter sozlamalarini ishlamayotgani bilan solishtirish).</p>
+
+  <div class="table-wrap"><div class="cap">12.6-jadval. Qatlamlar bo‘yicha diagnostika buyruqlari</div>
+  <table><thead><tr><th>Qatlam</th><th>Windows / Linux</th><th>Cisco IOS</th></tr></thead><tbody>
+    <tr><td>1 — Fizik</td><td>Adapter holati: <code>Get-NetAdapter</code>, <code>ip link</code>, <code>ethtool eth0</code></td><td><code>show interfaces status</code>, <code>show interfaces gi0/1</code> (CRC, errors)</td></tr>
+    <tr><td>2 — Kanal</td><td><code>arp -a</code>, <code>ip neigh</code></td><td><code>show mac address-table</code>, <code>show vlan brief</code>, <code>show cdp neighbors</code></td></tr>
+    <tr><td>3 — Tarmoq</td><td><code>ipconfig /all</code>, <code>ping</code>, <code>tracert</code>, <code>route print</code>, <code>ip route</code></td><td><code>show ip interface brief</code>, <code>show ip route</code>, <code>ping</code>, <code>traceroute</code></td></tr>
+    <tr><td>4 — Transport</td><td><code>netstat -ano</code>, <code>ss -tulpn</code>, <code>Test-NetConnection srv -Port 443</code></td><td><code>show ip access-lists</code> (hit counter)</td></tr>
+    <tr><td>7 — Ilova</td><td><code>nslookup</code>, <code>Resolve-DnsName</code>, <code>curl -I https://…</code></td><td><code>show logging</code>, <code>debug</code> (ehtiyotkorlik bilan!)</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">debug ehtiyotkorligi</span><p>Cisco’da <code>debug ip packet</code> kabi buyruqlar yuklamasi katta routerda CPU’ni 100% ga chiqarib, qurilmani «qotirib» qo‘yishi mumkin. Ishlab turgan tarmoqda debug faqat aniq filtr (ACL) bilan va qisqa vaqtga yoqiladi, so‘ng darhol <code>undebug all</code>.</p></div>
+
+  <h3>Laboratoriya: «Internet ishlamayapti» — diagnostika o‘yini</h3>
+  <p>Har bir ssenariyda foydalanuvchi bir xil shikoyat qiladi. Buyruqlarni tanlab ishga tushiring (iloji boricha kam buyruq bilan!), keyin tashxis qo‘ying.</p>
+  <div class="card" id="m12-diag">
+    <style>
+      #m12-diag .m12d-sc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+      #m12-diag .m12d-sc .btn.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.15)}
+      #m12-diag .m12d-q{padding:10px 14px;border-radius:12px;background:var(--surface-2);margin-bottom:10px}
+      #m12-diag .m12d-term{background:#05080F;color:#CFFFE3;border-radius:12px;padding:10px 14px;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap;min-height:140px;max-height:320px;overflow:auto}
+      #m12-diag .m12d-ans{display:grid;gap:6px;margin-top:10px}
+      #m12-diag .m12d-ans .btn{justify-content:flex-start;text-align:left}
+      #m12-diag .m12d-res{margin-top:10px;font-weight:600}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: Navbatchi diagnost</h4>
+    <div class="m12d-sc"><button class="btn sm on" type="button" data-k="0">1-ssenariy: Hokimiyat</button><button class="btn sm" type="button" data-k="1">2-ssenariy: Bank filiali</button><button class="btn sm" type="button" data-k="2">3-ssenariy: Internet-kafe</button></div>
+    <div class="m12d-q"></div>
+    <div class="row m12d-cmd">
+      <button class="btn sm" type="button" data-c="ipconfig">ipconfig /all</button>
+      <button class="btn sm" type="button" data-c="lo">ping 127.0.0.1</button>
+      <button class="btn sm" type="button" data-c="gw">ping shlyuz</button>
+      <button class="btn sm" type="button" data-c="ip">ping 8.8.8.8</button>
+      <button class="btn sm" type="button" data-c="dns">nslookup kun.uz</button>
+      <button class="btn sm" type="button" data-c="tr">tracert -d 8.8.8.8</button>
+    </div>
+    <div class="m12d-term" style="margin-top:10px">C:\Users\xodim&gt; _</div>
+    <div class="m12d-ans"></div>
+    <div class="m12d-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-diag'); if(!w) return;
+    var S=[
+      {q:'<b>Tuman hokimiyati, 2-qavat.</b> Xodim: «Ertalabdan internet ham, ichki hujjat tizimi ham ochilmayapti. Kecha kabinetimni ta’mirlashdi.»',
+       o:{ipconfig:'Ethernet adapter Ethernet:\n   Media State . . . . . . : Media connected\n   DHCP Enabled. . . . . . : Yes\n   Autoconfiguration IPv4 Address: 169.254.37.112(Preferred)\n   Subnet Mask . . . . . . : 255.255.0.0\n   Default Gateway . . . . :\n   DNS Servers . . . . . . :',
+          lo:'Reply from 127.0.0.1: bytes=32 time<1ms TTL=128\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
+          gw:'Shlyuz manzili yo‘q (Default Gateway bo‘sh) — ping qilib bo‘lmaydi.',
+          ip:'PING: transmit failed. General failure.',
+          dns:'*** Default servers are not available\nDNS request timed out.',
+          tr:'Unable to contact IP driver. General failure.'},
+       a:['DHCP serverdan manzil olinmagan (APIPA 169.254.x.x) — portning VLAN’i yoki DHCP xizmati/relay muammosi','DNS server noto‘g‘ri','Provayder kanali uzilgan','Brauzerda virus'],c:0,
+       e:'169.254.x.x — APIPA: kompyuter DHCP serverdan javob olmay, o‘ziga manzil bergan. Ta’mirdan keyin kabel boshqa portga (boshqa VLAN’ga) ulangan bo‘lishi ehtimoli katta. Keyingi qadam: switch’da <code>show interfaces status</code>, port VLAN’i va <code>ip helper-address</code> ni tekshirish, keyin <code>ipconfig /renew</code>.'},
+      {q:'<b>Bank filiali, kassa-3.</b> Kassir: «Saytlar ochilmayapti, lekin ichki bank dasturi (IP orqali ulanadi) ishlayapti.»',
+       o:{ipconfig:'IPv4 Address. . . . . . : 10.40.3.23\n   Subnet Mask . . . . . . : 255.255.255.0\n   Default Gateway . . . . : 10.40.3.1\n   DNS Servers . . . . . . : 10.40.3.250',
+          lo:'Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
+          gw:'Reply from 10.40.3.1: bytes=32 time=1ms TTL=255\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
+          ip:'Reply from 8.8.8.8: bytes=32 time=28ms TTL=117\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
+          dns:'Server:  UnKnown\nAddress:  10.40.3.250\n\nDNS request timed out.\n    timeout was 2 seconds.\n*** Request to UnKnown timed-out',
+          tr:'  1    1 ms  10.40.3.1\n  2    6 ms  10.40.0.1\n  3   14 ms  213.230.x.x\n  ...\n  9   28 ms  8.8.8.8\nTrace complete.'},
+       a:['DNS server (10.40.3.250) javob bermayapti — IP ulanish ishlaydi, nomlarni aniqlash yo‘q','Kabel uzilgan','Shlyuz noto‘g‘ri','Kompyuterning TCP/IP steki buzilgan'],c:0,
+       e:'IP darajasida hammasi joyida (8.8.8.8 ga ping o‘tadi), faqat nom → IP aylantirish ishlamaydi. Ichki dastur IP orqali ulangani uchun ishlayapti. DNS serverning xizmati va unga yo‘l (firewall, 53-port) tekshiriladi; vaqtincha ikkinchi DNS ko‘rsatilishi mumkin.'},
+      {q:'<b>Internet-kafe.</b> Egasi: «Hech bir kompyuterda internet yo‘q, lekin kompyuterlar bir-birini ko‘ryapti, o‘yin serveri lokal ishlayapti.»',
+       o:{ipconfig:'IPv4 Address. . . . . . : 192.168.10.31\n   Subnet Mask . . . . . . : 255.255.255.0\n   Default Gateway . . . . : 192.168.10.1\n   DNS Servers . . . . . . : 192.168.10.1',
+          lo:'Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
+          gw:'Reply from 192.168.10.1: bytes=32 time<1ms TTL=64\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
+          ip:'Request timed out.\nRequest timed out.\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss)',
+          dns:'Server:  router.lan\nAddress:  192.168.10.1\n\nDNS request timed out.',
+          tr:'  1   <1 ms  192.168.10.1\n  2    *        *        *     Request timed out.\n  3    *        *        *     Request timed out.\n  4    *        *        *     Request timed out.'},
+       a:['Muammo routerdan tashqarida: provayder kanali yoki routerning WAN porti/sozlamasi','Har bir kompyuterda DNS noto‘g‘ri','Kompyuterlarda tarmoq kartasi buzilgan','Switch ishlamayapti'],c:0,
+       e:'Shlyuzgacha hammasi ishlaydi (1-hop javob beradi), undan keyin hech narsa yo‘q. Demak, muammo routerning WAN tomonida yoki provayderda. Routerning WAN holatini, PPPoE/IP sozlamasini tekshiring va provayderga murojaat qiling.'}];
+    var k=0, used=0, done=false, term=w.querySelector('.m12d-term');
+    var CMD={ipconfig:'ipconfig /all',lo:'ping 127.0.0.1',gw:'ping shlyuz',ip:'ping 8.8.8.8',dns:'nslookup kun.uz',tr:'tracert -d 8.8.8.8'};
+    function load(){ var s=S[k]; used=0; done=false; w.querySelector('.m12d-q').innerHTML=s.q; term.textContent='C:\\Users\\xodim> _'; w.querySelector('.m12d-res').innerHTML='';
+      var idx=s.a.map(function(_,i){return i;}).sort(function(){return Math.random()-.5;});
+      w.querySelector('.m12d-ans').innerHTML='<b>Tashxisingiz:</b>'+idx.map(function(i){ return '<button class="btn sm" type="button" data-a="'+i+'">'+s.a[i]+'</button>'; }).join('');
+      w.querySelectorAll('[data-a]').forEach(function(b){ b.addEventListener('click',function(){
+        if(done) return; done=true; var ok=(+b.getAttribute('data-a')===s.c);
+        w.querySelector('.m12d-res').innerHTML=(ok?'<span style="color:var(--ok)">✓ To‘g‘ri tashxis! '+(used<=3?'Atigi '+used+' ta buyruq — professional ish.':'Buyruqlar: '+used+' ta. Kamroq buyruq bilan ham bo‘lardi.')+'</span>':'<span style="color:var(--bad)">✗ Noto‘g‘ri.</span>')+'<br>'+s.e; }); });
+    }
+    w.querySelectorAll('[data-c]').forEach(function(b){ b.addEventListener('click',function(){ var c=b.getAttribute('data-c'); used++;
+      term.textContent=term.textContent.replace(/_$/,'')+CMD[c]+'\n'+S[k].o[c]+'\n\nC:\\Users\\xodim> _'; term.scrollTop=term.scrollHeight; }); });
+    w.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click',function(){ k=+b.getAttribute('data-k');
+      w.querySelectorAll('[data-k]').forEach(function(x){ x.classList.toggle('on',x===b); }); load(); }); });
+    load();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Bashorat qiling: diagnostika natijalari"><script type="application/json">
+  [{"t":"ping 127.0.0.1 ishlamasa","task":"<p>Kompyuterda <code>ping 127.0.0.1</code> «General failure» bilan tugadi.</p>","predict":{"q":"Muammo qayerda?","o":["Kompyuterning o‘zida: TCP/IP steki yoki drayver","Switch’da","Provayderda","DNS serverda"],"a":0},"result":"Lokal TCP/IP steki","why":"127.0.0.1 — loopback; paket kompyuterdan chiqmaydi ham. U ishlamasa, kabel yoki tarmoq aybdor emas.","more":"Yechim: <code>netsh int ip reset</code>, <code>netsh winsock reset</code>, drayverni qayta o‘rnatish."},
+   {"t":"Ping o‘tadi, sayt ochilmaydi","task":"<p><code>ping 10.10.1.10</code> muvaffaqiyatli, lekin brauzerda <code>https://10.10.1.10</code> ochilmayapti.</p>","predict":{"q":"Eng to‘g‘ri keyingi qadam?","o":["Test-NetConnection 10.10.1.10 -Port 443","ipconfig /release","Kabelni almashtirish","tracert 10.10.1.10"],"a":0},"result":"4-qatlamni tekshirish","why":"3-qatlam ishlayapti. Endi 443-port ochiqmi (firewall, xizmat ishlayaptimi) — <code>Test-NetConnection</code> TcpTestSucceeded qiymatini ko‘rsatadi.","more":"Linux’da: <code>nc -zv 10.10.1.10 443</code> yoki <code>curl -vk https://10.10.1.10</code>."},
+   {"t":"CRC xatolari","task":"<p><code>show interfaces gi0/5</code>: «4123 input errors, 4098 CRC» va bu son har daqiqada o‘syapti.</p>","predict":{"q":"Eng ehtimolli sabab?","o":["Kabel, konnektor yoki port nosozligi (1-qatlam)","DNS xatosi","Noto‘g‘ri IP manzil","ACL bloklayapti"],"a":0},"result":"Fizik qatlam","why":"CRC — kadr buzilib kelgan. Odatda shikastlangan kabel, yomon qisilgan RJ-45, elektromagnit shovqin yoki duplex nomuvofiqligi.","more":"Almashtirish (swap) usuli: kabelni ma’lum ishlaydigani bilan almashtiring va hisoblagichni <code>clear counters</code> bilan nollab, kuzating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat ping bilan monitoring</td><td>Server «tirik», lekin sayt 500 xato beryapti — hech kim bilmaydi</td><td>Xizmat darajasida tekshiruv: HTTP kodi, DNS javobi, port</td></tr>
+    <tr><td>SNMP <code>public</code> community, v2c internetga ochiq</td><td>Konfiguratsiya va tarmoq tuzilmasi oshkor bo‘ladi</td><td>SNMPv3 authPriv + ACL</td></tr>
+    <tr><td>Chegaralar baseline’siz tanlangan</td><td>Yolg‘on ogohlantirishlar yoki o‘tkazib yuborilgan hodisalar</td><td>2–4 hafta kuzatib, normal qiymatlarni aniqlash</td></tr>
+    <tr><td>Monitoring serveri o‘zi kuzatilmaydi</td><td>Server o‘chsa — «jimjitlik» hammasi yaxshi degani emas</td><td>Tashqi «heartbeat» tekshiruvi, ikkinchi kuzatuvchi</td></tr>
+    <tr><td>Wireshark’da capture va display filtr sintaksisini aralashtirish</td><td>«Filtr ishlamayapti»</td><td>Capture: <code>host 10.0.0.5</code>; display: <code>ip.addr==10.0.0.5</code></td></tr>
+    <tr><td>Tasodifiy buyruqlar, o‘zgarishlarni yozmaslik</td><td>Muammo «o‘zi yo‘qoldi», keyin qaytadi — sababi noma’lum</td><td>Gipoteza → sinov → hujjatlashtirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Monitoring: yig‘ish → saqlash → vizual → ogohlantirish. Maqsad — foydalanuvchidan oldin bilish.</li>
+    <li>Ko‘rsatkichlar: mavjudlik, RTT, jitter, yo‘qotish, yuklama, xatolar, CPU/xotira/disk.</li>
+    <li>SNMP: GET — UDP 161, trap — UDP 162; syslog — UDP 514; ishlab turgan tarmoqda SNMPv3.</li>
+    <li>Wireshark — mikroskop (capture vs display filtr); Nagios/PRTG/Zabbix — radar. Nagios kodlari: 0 OK, 1 WARN, 2 CRIT, 3 UNKNOWN.</li>
+    <li>Diagnostika: pastdan-yuqoriga, yuqoridan-pastga, bo‘lib tashla; gipoteza → bitta buyruq bilan sinov.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-grafik:</span><b>Speedtest va ping</b>Onlayn o‘yinda «ping 30 ms» — bu RTT; «lag» esa ko‘pincha jitter yoki paket yo‘qotish.</div>
+    <div><span class="e">:ik-bino:</span><b>Universitet</b>Imtihon sessiyasida HEMIS yuklamasi grafigi — server resurslarini oldindan oshirish uchun asos.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Filial kanali uzilsa, monitoring zaxira 4G kanalga o‘tganini ham ko‘rsatadi — kassir buni sezmaydi ham.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"99,9% mavjudlik yiliga taxminan 8,8 soat uzilishga ruxsat beradi.","a":true,"e":"8760 soat × 0,001 ≈ 8,76 soat."},
+   {"s":"SNMP trap — menejerning qurilmaga yuboradigan so‘rovi.","a":false,"e":"Trap — qurilmaning o‘zi (agent) menejerga yuboradigan xabar (UDP 162)."},
+   {"s":"Wireshark display filtri ushlangan faylni o‘zgartirmaydi.","a":true,"e":"U faqat ko‘rinishni filtrlaydi; ushlash (capture) filtri esa paketni umuman yozmaydi."},
+   {"s":"Nagios plagini 3 kodi bilan tugasa, bu CRITICAL holat.","a":false,"e":"3 — UNKNOWN, 2 — CRITICAL."},
+   {"s":"«Bo‘lib tashla» usuli ko‘pincha 3-qatlamdan (ping) boshlanadi.","a":true,"e":"Natijaga qarab yuqori yoki pastki qatlamlarga o‘tiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Monitoringning asosiy maqsadi nima?","o":["Muammoni foydalanuvchilardan oldin aniqlash va sababini tez topish","Foydalanuvchilar sonini oshirish","Internet tezligini avtomatik oshirish","Parollarni saqlash"],"a":0,"e":"Proaktiv aniqlash, tez diagnostika va rejalashtirish."},
+   {"q":"30 kunlik oyda 99,9% SLA qancha uzilishga ruxsat beradi?","o":["≈ 43,2 daqiqa","≈ 4,3 daqiqa","≈ 7,2 soat","≈ 1 soniya"],"a":0,"e":"43 200 daqiqa × 0,001 = 43,2 daqiqa."},
+   {"q":"SNMP trap qaysi port orqali yuboriladi?","o":["UDP 162","UDP 161","TCP 22","UDP 514"],"a":0,"e":"161 — so‘rovlar (agent), 162 — trap (menejer)."},
+   {"q":"Konfiguratsiyani oshkor qilmaslik uchun qaysi SNMP versiyasi tavsiya etiladi?","o":["SNMPv3 (authPriv)","SNMPv1","SNMPv2c public bilan","SNMP kerak emas"],"a":0,"e":"v3 autentifikatsiya va shifrlashni qo‘llaydi."},
+   {"q":"Wireshark’da faqat 10.10.1.5 manzilli DNS paketlarini ko‘rsatuvchi display filtr?","o":["ip.addr == 10.10.1.5 && dns","host 10.10.1.5 and port 53","ip = 10.10.1.5 + dns","filter dns 10.10.1.5"],"a":0,"e":"Ikkinchi variant — capture (BPF) filtri sintaksisi."},
+   {"q":"Nagios plaginining chiqish kodi 1 nimani bildiradi?","o":["WARNING","OK","CRITICAL","UNKNOWN"],"a":0,"e":"0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN."},
+   {"q":"PRTG’da o‘lchov birligi nima deb ataladi?","o":["Sensor","Plagin","Trigger","Agent"],"a":0,"e":"Har bir o‘lchanadigan qiymat — sensor; litsenziya ham sensorlar soni bo‘yicha."},
+   {"q":"Kompyuter 169.254.x.x manzil olgan. Eng ehtimolli sabab?","o":["DHCP serverdan javob olinmagan","DNS server ishlamayapti","Provayder kanali uzilgan","Brauzer eskirgan"],"a":0,"e":"APIPA — DHCP muvaffaqiyatsiz bo‘lganda Windows o‘zi beradigan manzil."},
+   {"q":"ping 8.8.8.8 ishlaydi, nslookup kun.uz «timed out». Muammo qaysi qatlamda?","o":["Ilova qatlami (DNS)","Fizik qatlam","Kanal qatlami","Shlyuz yo‘q"],"a":0,"e":"IP ulanish bor, nomlarni aniqlash ishlamaydi."},
+   {"q":"Interfeysda CRC xatolari muntazam o‘smoqda. Qaysi usul bilan tekshirish mantiqli?","o":["Pastdan yuqoriga: kabel va portni almashtirib ko‘rish","Yuqoridan pastga: brauzerni yangilash","DNS keshini tozalash","ACL’ni o‘chirish"],"a":0,"e":"CRC — 1-qatlam belgisi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tarmoq monitoringi deganda nimani tushunasiz va u nima uchun zarur?</summary><p>Tarmoq komponentlari holati va unumdorligini muntazam o‘lchash, saqlash, vizuallashtirish va chegaradan chiqqanda ogohlantirish. Zarurati: proaktiv aniqlash, MTTR’ni qisqartirish, rejalashtirish, SLA va xavfsizlik nazorati.</p></details>
+    <details class="qa"><summary>Faol va passiv monitoringning farqi nimada?</summary><p>Faol — sinov trafikini o‘zi yuboradi (ping, HTTP so‘rov); passiv — mavjud trafik va hisoblagichlarni kuzatadi (SNMP, NetFlow, syslog, paket ushlash).</p></details>
+    <details class="qa"><summary>Monitoringning asosiy ko‘rsatkichlarini sanab bering.</summary><p>Mavjudlik, kechikish (RTT), jitter, paket yo‘qotish, kanal yuklamasi, interfeys xatolari, CPU/xotira/disk, harorat, xizmat javob vaqti.</p></details>
+    <details class="qa"><summary>SNMP qanday ishlaydi? Polling va trap farqi.</summary><p>Menejer agentdan OID bo‘yicha qiymat so‘raydi (GET, UDP 161) — polling; agent hodisa yuz berganda o‘zi xabar yuboradi (trap, UDP 162). Ma’lumotlar MIB daraxtida joylashgan.</p></details>
+    <details class="qa"><summary>Wireshark’da capture va display filtrlarining farqi?</summary><p>Capture filtr (BPF) ushlashdan oldin qo‘llanadi va mos kelmagan paketlar yozilmaydi; display filtr ushlangan paketlarni ko‘rsatishda qo‘llanadi va o‘z sintaksisiga ega.</p></details>
+    <details class="qa"><summary>Nagios holatlari va plagin chiqish kodlari qanday bog‘langan?</summary><p>0 — OK, 1 — WARNING, 2 — CRITICAL, 3 — UNKNOWN. Plagin bir qator matn va shu kodni qaytaradi.</p></details>
+    <details class="qa"><summary>Nagios, PRTG va Zabbix’ni taqqoslang.</summary><p>Nagios Core — ochiq kodli, yengil, plaginlarga asoslangan; PRTG — Windows’da, sensor asosida, tez o‘rnatiladi, tijoriy; Zabbix — ochiq kodli, agentlar va shablonlar, yirik tarmoqlar uchun.</p></details>
+    <details class="qa"><summary>Diagnostikaning qanday usullarini bilasiz?</summary><p>Pastdan yuqoriga, yuqoridan pastga, bo‘lib tashla, yo‘lni kuzatish, almashtirish, taqqoslash.</p></details>
+    <details class="qa"><summary>Kompyuter 169.254.x.x manzil olsa, nimalarni tekshirasiz?</summary><p>Kabel va switch porti, port VLAN’i, DHCP server xizmati va manzil havzasi, routerda <code>ip helper-address</code> (DHCP relay), keyin <code>ipconfig /renew</code>.</p></details>
+    <details class="qa"><summary>Ogohlantirish charchog‘i nima va undan qanday qochiladi?</summary><p>Ko‘p yolg‘on ogohlantirishlar tufayli navbatchi ularga e’tibor bermay qo‘yishi. Baseline asosida chegaralar, takroriy tasdiqlash (max_check_attempts), ogohlantirishlarni guruhlash va ustuvorlik bilan qochiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq monitoringi va diagnostika vositalari (Wireshark, PRTG, Nagios) bo‘yicha amaliy ishlar.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Kompyuteringizga Wireshark o‘rnating, variantingizdagi trafikni 2–3 daqiqa ushlang va kamida 3 ta display filtr bilan tahlil qiling (ekran rasmlari bilan).</li>
+    <li>Variantdagi tashkilot uchun monitoring rejasini tuzing: qurilmalar ro‘yxati, har biri uchun ko‘rsatkichlar, WARNING/CRITICAL chegaralari va so‘rov oralig‘i (jadval).</li>
+    <li>PRTG (sinov versiyasi) yoki Nagios/Zabbix’ni virtual mashinada o‘rnatib, kamida 5 ta tekshiruv (ping, HTTP, port, disk, SNMP) qo‘shing yoki buni qila olmasangiz — konfiguratsiya fayllarini yozing.</li>
+    <li>Bitta nosozlik ssenariysini (variantdagi) tizimli diagnostika jarayoni bo‘yicha hujjatlashtiring: gipotezalar, buyruqlar, natijalar, xulosa.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Talabalar turar joyi Wi-Fi tarmog‘i — kechqurun tezlik pasayishi; trafik: DNS va HTTPS","Bank filiali — kassa kompyuterlari sekin ulanmoqda; trafik: TCP qayta yuborishlar","Tuman hokimiyati — elektron hujjat aylanishi serveri; trafik: SMB (445) va DNS","Internet-kafe — o‘yin serverida «lag»; trafik: UDP va ICMP","Uzum ombori — skanerlar Wi-Fi’dan uzilib qolmoqda; trafik: DHCP va ARP","IT Park ofisi — VPN orqali ishlovchi xodimlar; trafik: TLS/IPsec","Shifoxona — rentgen tasvirlari serveri; trafik: katta fayllar (TCP oyna o‘lchami)","Maktab kompyuter sinfi — saytlar ochilmayapti; trafik: DNS javob kodlari","Onlayn do‘kon — veb-sayt javob vaqti oshdi; trafik: HTTP so‘rov va javoblar","Mehmonxona — IP-telefoniyada ovoz uzilmoqda; trafik: SIP/RTP, jitter","Zavod — ishlab chiqarish datchiklari; trafik: SNMP trap va syslog","Universitet — imtihon paytida HEMIS sekinlashdi; trafik: HTTPS va server CPU"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Wireshark tahlili: to‘g‘ri filtrlar va izohlangan ekran rasmlari</td><td>1</td></tr>
+    <tr><td>Monitoring rejasi: ko‘rsatkichlar va asoslangan chegaralar</td><td>1</td></tr>
+    <tr><td>Monitoring tizimida (yoki konfiguratsiyada) 5 ta tekshiruv</td><td>1</td></tr>
+    <tr><td>Diagnostika hujjati: gipoteza → buyruq → natija → xulosa</td><td>1</td></tr>
+    <tr><td>Hisobotning to‘liqligi, mustaqillik va himoya qila olish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Monitoring</b>Yig‘ish, saqlash, vizual, ogohlantirish — foydalanuvchidan oldin bilish uchun.</div>
+    <div><b>Ko‘rsatkichlar</b>Mavjudlik, RTT, jitter, yo‘qotish, yuklama, xatolar, resurslar.</div>
+    <div><b>SLA</b>99,9% ≈ yiliga 8,8 soat; har bir «9» uzilishni 10 barobar qisqartiradi.</div>
+    <div><b>Protokollar</b>SNMP (161/162, v3), syslog (514), NetFlow, agentlar.</div>
+    <div><b>Wireshark</b>Paket darajasidagi mikroskop; capture va display filtrlar farqli.</div>
+    <div><b>Nagios / PRTG / Zabbix</b>Doimiy radar: holatlar, chegaralar, ogohlantirishlar, grafiklar.</div>
+    <div><b>Diagnostika</b>Pastdan-yuqoriga, yuqoridan-pastga, bo‘lib tashla; gipoteza va sinov.</div>
+    <div><b>Hujjat</b>Har bir hodisa yozib qo‘yiladi — keyingi safar MTTR qisqaradi.</div>
+  </div>
+</section>

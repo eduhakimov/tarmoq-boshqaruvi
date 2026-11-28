@@ -1,0 +1,494 @@
+<!--meta
+{
+  "lead": "IT Park’dagi startapning ofis serveri Andijonda, dasturchilar esa uyda, Toshkentda va hatto xorijda. Ular ofisdagi Git va test serverlariga xavfsiz kirishi kerak. Bugun siz ma’mur sifatida <b>WireGuard</b> VPN serverini sozlaysiz, Windows mijozida IKEv2 ulanishini PowerShell bilan yaratasiz, «tunnel ko‘tarilmayapti» holatlarini tahlil qilasiz va Python’da kriptografiyaning asosiy g‘ishtlari — HMAC va RSA — bilan ishlaysiz.",
+  "goals": [
+    "WireGuard serveri va mijozining konfiguratsiya fayllarini to‘g‘ri tuza olasiz (kalitlar, Address, AllowedIPs, Endpoint)",
+    "Windows’da PowerShell bilan IKEv2 VPN ulanishi va split tunnel marshrutlarini yarata olasiz",
+    "tunnel ko‘tarilmasligi sabablarini (kalit, port, AllowedIPs, NAT/forwarding) bosqichma-bosqich aniqlay olasiz",
+    "tunnel MTU/MSS va saytlar subnetlari to‘qnashuvini hisoblay olasiz",
+    "HMAC yordamida yaxlitlikni, RSA misolida ochiq kalitli shifrlashni Python’da namoyish eta olasiz",
+    "VPN konfiguratsiyasini avtomatik tekshiruvchi (linter) yoza olasiz"
+  ],
+  "z": "Kalit — kalitga, port — portga",
+  "pyto": "WireGuard qoidasi: <b>har bir tomonning [Peer] bo‘limida qarshi tomonning OCHIQ (public) kaliti</b> turadi. Shaxsiy (private) kalit hech qachon fayldan tashqariga chiqmaydi — uni chatga ham, Git’ga ham yubormang."
+}
+-->
+<div class="hook"><b class="q">«Handshake did not complete» — tunnel nega jim?</b><p>Dasturchi Malika uydan ulanmoqchi: ilova «faol» deydi, lekin hech narsa ochilmaydi. Ma’murning terminalida esa <code>latest handshake</code> qatori umuman yo‘q. Sabab besh joyda bo‘lishi mumkin: kalit, port, firewall, AllowedIPs yoki serverda paketlarni uzatish (forwarding). Bugun ularning har birini laboratoriyada ataylab buzib, tuzatib ko‘rasiz — haqiqiy ishda bu tajriba soatlab vaqtni tejaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Kalit jufti","d":"Shaxsiy (private) va ochiq (public) kalit. WireGuard’da <code>wg genkey</code> shaxsiyni, <code>wg pubkey</code> undan ochiqni hosil qiladi (Curve25519)."},
+   {"t":"Endpoint","d":"Qarshi tomonning tashqi manzili va porti: <code>203.0.113.5:51820</code>. Mijozda majburiy, serverda shart emas."},
+   {"t":"AllowedIPs","d":"WireGuard’ning «kriptokalit marshrutlash» jadvali: chiquvchi paket qaysi peer’ga ketishini va kiruvchi paket qaysi manzildan qabul qilinishini belgilaydi."},
+   {"t":"Handshake","d":"Tomonlarning o‘zaro autentifikatsiyasi va sessiya kalitlarini yaratish; WireGuard’da taxminan har 2 daqiqada yangilanadi."},
+   {"t":"PersistentKeepalive","d":"NAT ortidagi mijoz har N soniyada bo‘sh paket yuborib, NAT jadvalidagi yozuvni «tirik» saqlaydi (odatda 25)."},
+   {"t":"IP forwarding","d":"Linux serverning paketlarni bir interfeysdan boshqasiga uzatishi (router bo‘lishi): <code>net.ipv4.ip_forward=1</code>."},
+   {"t":"HMAC","d":"Kalitli xesh: xabar + maxfiy kalitdan hisoblanadigan «muhr». Xabar yo‘lda o‘zgarsa, muhr mos kelmaydi."},
+   {"t":"RSA","d":"Ochiq kalitli kriptografiya algoritmi: ochiq kalit bilan shifrlangan xabarni faqat shaxsiy kalit egasi ochadi. Sertifikatlar va kalit almashinuvida ishlatiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Simmetrik shifrlash</h4><p>Bitta kalit bilan shifrlanadi va ochiladi: <b>AES</b>, <b>ChaCha20</b>. Juda tez — tunneldagi barcha trafik shu bilan shifrlanadi. Muammo: kalitni qanday xavfsiz yetkazish?</p></div>
+    <div class="card"><h4 style="margin-top:0">Asimmetrik (ochiq kalitli)</h4><p>Kalit jufti: <b>RSA</b>, <b>ECDH (Curve25519)</b>, ECDSA. Sekinroq — shuning uchun faqat autentifikatsiya va <b>sessiya kalitini kelishish</b> uchun ishlatiladi. VPN = asimmetrik (boshida) + simmetrik (doimiy) + xesh/HMAC (yaxlitlik).</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Sozlashda kerak bo‘ladigan portlar</div>
+  <table><thead><tr><th>VPN</th><th>Firewall’da ochiladi</th><th>Tekshirish buyrug‘i</th></tr></thead><tbody>
+    <tr><td>WireGuard</td><td>UDP 51820 (yoki <code>ListenPort</code>)</td><td><code>wg show</code>, <code>ss -ulpn | grep 51820</code></td></tr>
+    <tr><td>IPsec IKEv2</td><td>UDP 500, UDP 4500, (ESP — protokol 50)</td><td><code>show crypto ikev2 sa</code>, Windows: <code>Get-VpnConnection</code></td></tr>
+    <tr><td>SSL VPN / SSTP</td><td>TCP 443</td><td>Mijoz jurnali, <code>Test-NetConnection vpn.firma.uz -Port 443</code></td></tr>
+    <tr><td>OpenVPN</td><td>UDP 1194 (sukut)</td><td><code>systemctl status openvpn-server@server</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="VPN amalda" data-sub="11-amaliy">
+  <h2>VPN ulanishini tashkil etish va sozlash</h2>
+  <p class="lead-p">Topologiya: ofisdagi Ubuntu server <b>vpn01</b> — tashqi manzili <code>203.0.113.5</code>, ichki manzili <code>192.168.50.2</code> (ofis LAN 192.168.50.0/24, Git server 192.168.50.10). Tunnel tarmog‘i: <code>10.99.0.0/24</code>, server — <code>10.99.0.1</code>, Malikaning noutbuki — <code>10.99.0.10</code>.</p>
+
+  <h3>Namunaviy topshiriq 1. WireGuard serveri (Ubuntu)</h3>
+  <ol class="steps">
+    <li><div class="st-title">O‘rnatish va kalitlar</div><p><code>sudo apt install wireguard</code>, so‘ng <code>umask 077; wg genkey | tee server.key | wg pubkey &gt; server.pub</code>. <code>umask 077</code> — shaxsiy kalit fayliga faqat root kira olsin.</p></li>
+    <li><div class="st-title">Konfiguratsiya fayli</div><p><code>/etc/wireguard/wg0.conf</code> ni pastdagi namunadek yozing: [Interface] — serverning o‘zi, har bir [Peer] — bitta mijoz.</p></li>
+    <li><div class="st-title">Router bo‘lishga ruxsat</div><p>Mijoz ofis LAN’iga chiqishi uchun: <code>net.ipv4.ip_forward=1</code> va NAT (MASQUERADE) — ofis kompyuterlari javobni serverga qaytarishi uchun.</p></li>
+    <li><div class="st-title">Firewall va ishga tushirish</div><p><code>sudo ufw allow 51820/udp</code>, <code>sudo systemctl enable --now wg-quick@wg0</code>.</p></li>
+    <li><div class="st-title">Tekshirish</div><p><code>sudo wg show</code> — peer ro‘yxati; mijoz ulangach <code>latest handshake</code> va <code>transfer</code> qatorlari paydo bo‘ladi.</p></li>
+  </ol>
+  <div class="grid c2">
+    <div><pre class="code"><span class="code-cap">vpn01: /etc/wireguard/wg0.conf</span>[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = &lt;server.key ichidagi&gt;
+PostUp = sysctl -w net.ipv4.ip_forward=1; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+PostDown = iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+
+[Peer]
+<span class="tc"># Malika — noutbuk</span>
+PublicKey = &lt;malika.pub&gt;
+AllowedIPs = 10.99.0.10/32</pre></div>
+    <div><pre class="code"><span class="code-cap">Malika: wg0.conf (WireGuard ilovasi)</span>[Interface]
+Address = 10.99.0.10/32
+PrivateKey = &lt;malika.key&gt;
+DNS = 192.168.50.2
+
+[Peer]
+PublicKey = &lt;server.pub&gt;
+Endpoint = 203.0.113.5:51820
+<span class="tc"># split tunnel: faqat tunnel va ofis LAN</span>
+AllowedIPs = 10.99.0.0/24, 192.168.50.0/24
+PersistentKeepalive = 25</pre></div>
+  </div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Serverdagi <code>AllowedIPs = 10.99.0.10/32</code> — «bu peer’dan faqat 10.99.0.10 manbali paketlarni qabul qil» degani. Mijozdagi <code>AllowedIPs</code> esa — «shu manzillarga ketadigan trafikni tunnelga yubor». Agar mijozda <code>0.0.0.0/0</code> yozilsa — full tunnel: Malikaning butun Internet trafigi ofis orqali o‘tadi.</p></div>
+
+  <h3>Laboratoriya: WireGuard tunnelini ko‘taring</h3>
+  <p>Quyida ikki tomonning konfiguratsiyasi berilgan — yangi ma’mur ularni xatolar bilan yozgan. Kalitlar paneli «haqiqiy» kalitlarni ko‘rsatadi. Fayllarni tahrir qilib, «wg-quick up» tugmasini bosing va jurnalni o‘qing. Maqsad: handshake, tunnel ichida ping va ofisdagi Git serverga ping.</p>
+  <div class="card" id="a11-wg">
+    <style>
+      #a11-wg .a11-k{font:11.5px/1.6 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:8px 10px;margin-bottom:10px;overflow-x:auto;white-space:nowrap}
+      #a11-wg .a11-k b{color:var(--accent)}
+      #a11-wg .a11-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:720px){#a11-wg .a11-g{grid-template-columns:1fr}}
+      #a11-wg label{font:700 .82rem var(--f-mono);color:var(--accent-2)}
+      #a11-wg textarea{width:100%;box-sizing:border-box;height:250px;margin-top:4px;background:#05080F;color:#CFFFE3;border:1px solid #1B2440;border-radius:10px;padding:8px;font:12px/1.5 var(--f-mono);resize:vertical}
+      #a11-wg .a11-log{margin-top:10px;background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:10px 12px;color:#CFFFE3;font:12px/1.5 var(--f-mono);white-space:pre-wrap;min-height:110px}
+      #a11-wg .a11-log .e{color:#FCA5A5} #a11-wg .a11-log .k{color:#86EFAC} #a11-wg .a11-log .w{color:#FDE68A}
+      #a11-wg .a11-st{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+      #a11-wg .a11-st span{padding:5px 10px;border-radius:999px;border:1px solid var(--line-2);font:600 .8rem var(--f-mono)}
+      #a11-wg .a11-st span.on{border-color:var(--ok);color:var(--ok)}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: WireGuard: vpn01 ↔ Malika</h4>
+    <div class="a11-k">server.key: <b>kOq2Lw8bX3tVn9Yc1RfJ0aHmE5sD7uQiZpGx4WcT6lM=</b> → server.pub: <b>Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=</b><br>malika.key: <b>eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=</b> → malika.pub: <b>pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=</b><br>Server firewall: <b>ufw allow 51820/udp</b> · tashqi IP: <b>203.0.113.5</b> · ofis LAN: <b>192.168.50.0/24</b> (Git: 192.168.50.10)</div>
+    <div class="a11-g">
+      <div><label>vpn01: /etc/wireguard/wg0.conf</label><textarea class="a11-s" spellcheck="false"></textarea></div>
+      <div><label>Malika: wg0.conf</label><textarea class="a11-c" spellcheck="false"></textarea></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a11-go" type="button">wg-quick up + ping</button><button class="btn sm a11-re" type="button">↺ Boshlang‘ich fayllar</button></div>
+    <div class="a11-st"><span data-k="hs">handshake</span><span data-k="tun">ping 10.99.0.1</span><span data-k="lan">ping 192.168.50.10</span></div>
+    <div class="a11-log">Fayllarni ko‘rib chiqing va tugmani bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a11-wg'); if(!W) return;
+    var SP='kOq2Lw8bX3tVn9Yc1RfJ0aHmE5sD7uQiZpGx4WcT6lM=', SU='Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=', CP='eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=', CU='pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=';
+    var PUB={}; PUB[SP]=SU; PUB[CP]=CU;
+    var S0='[Interface]\nAddress = 10.99.0.1/24\nListenPort = 51820\nPrivateKey = '+SP+'\nPostUp = iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE\n\n[Peer]\n# Malika\nPublicKey = '+CU+'\nAllowedIPs = 10.99.0.0/32\n';
+    var C0='[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = '+CP+'\nDNS = 192.168.50.2\n\n[Peer]\nPublicKey = '+CU+'\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nPersistentKeepalive = 25\n';
+    var ts=W.querySelector('.a11-s'), tc=W.querySelector('.a11-c'), best={};
+    function reset(){ ts.value=S0; tc.value=C0; W.querySelector('.a11-log').textContent='Fayllarni ko‘rib chiqing va tugmani bosing.'; }
+    function parse(txt){ var r={I:{},P:[]}, cur=null; txt.split(/\r?\n/).forEach(function(l){ l=l.replace(/#.*/,'').trim(); if(!l) return; if(/^\[interface\]$/i.test(l)){ cur=r.I; return; } if(/^\[peer\]$/i.test(l)){ cur={}; r.P.push(cur); return; } var m=l.match(/^([A-Za-z]+)\s*=\s*(.*)$/); if(m&&cur) cur[m[1].toLowerCase()]=m[2].trim(); }); return r; }
+    function ip2n(s){ var p=String(s).split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n>>>0; }
+    function nets(s){ return String(s||'').split(',').map(function(x){ x=x.trim(); var m=x.match(/^([\d.]+)(?:\/(\d+))?$/); if(!m) return null; var a=ip2n(m[1]), p=m[2]===undefined?32:+m[2]; if(a===null||p>32) return null; var mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0; return {n:(a&mask)>>>0,m:mask,t:x}; }).filter(Boolean); }
+    function inN(ip,list){ var a=ip2n(ip); return list.some(function(z){ return ((a&z.m)>>>0)===z.n; }); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    W.querySelector('.a11-re').addEventListener('click',reset);
+    W.querySelector('.a11-go').addEventListener('click',function(){
+      var s=parse(ts.value), c=parse(tc.value), L=[], st={hs:0,tun:0,lan:0};
+      function ln(x,k){ L.push(k?'<span class="'+k+'">'+esc(x)+'</span>':esc(x)); }
+      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunneli'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika ofis Git serveriga ulandi!'); }
+      ln('vpn01$ sudo wg-quick up wg0');
+      if(!s.I.privatekey||!PUB[s.I.privatekey]){ ln('Line unrecognized / Key is not the correct length or format','e'); ln('# Server PrivateKey noto‘g‘ri yoki yo‘q.','w'); fin(); return; }
+      if(s.I.privatekey!==SP){ ln('# Serverda mijozning shaxsiy kaliti turibdi! Har kim o‘z kaliti bilan.','w'); fin(); return; }
+      var lp=+(s.I.listenport||0); ln('[#] ip link add wg0 type wireguard'); ln('[#] ip -4 address add '+(s.I.address||'?')+' dev wg0'); ln('[#] ip link set mtu 1420 up dev wg0'); if(s.I.postup) ln('[#] '+s.I.postup);
+      if(!lp) ln('# ListenPort yozilmagan — server tasodifiy portda tinglaydi, mijoz uni topa olmaydi.','w');
+      ln(''); ln('malika$ wg-quick up wg0');
+      if(!c.I.privatekey||!PUB[c.I.privatekey]){ ln('Key is not the correct length or format','e'); fin(); return; }
+      [s,c].forEach(function(cf,ix){ cf.P.forEach(function(p){ if(PUB[p.publickey]) ln('# XAVF: '+(ix?'Malika':'server')+' faylida [Peer] PublicKey o‘rnida SHAXSIY kalit yozilgan! Uni darhol almashtiring.','e'); }); });
+      if(!c.P.length||!s.P.length){ ln('# [Peer] bo‘limi yo‘q.','w'); fin(); return; }
+      var cp=c.P[0], sp=null; s.P.forEach(function(p){ if(p.publickey===PUB[c.I.privatekey]) sp=p; });
+      var ep=String(cp.endpoint||''), m=ep.match(/^([\d.]+):(\d+)$/);
+      ln('[#] handshake initiation → '+(ep||'(Endpoint yo‘q)'));
+      if(!m){ ln('# Mijozda Endpoint yo‘q yoki formati xato (IP:port).','w'); fin(); return; }
+      if(m[1]!=='203.0.113.5'){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Endpoint IP serverning tashqi manzili emas.','w'); fin(); return; }
+      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' ga yubormoqda, server '+(lp||'?')+' da tinglaydi.':'# Server '+lp+' portida tinglaydi, lekin firewall faqat 51820/udp ni ochgan.','w'); fin(); return; }
+      if(cp.publickey!==SU){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Server so‘rovni ocha olmadi: mijozdagi [Peer] PublicKey server.pub emas'+(cp.publickey===CU?' (bu Malikaning o‘z ochiq kaliti!)':'')+'.','w'); fin(); return; }
+      if(!sp){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Server bu mijozni tanimaydi: serverdagi [Peer] PublicKey malika.pub bo‘lishi kerak.','w'); fin(); return; }
+      ln('[#] handshake complete ✓  (vpn01$ wg show → latest handshake: 1 second ago)','k'); st.hs=1;
+      var ca=String(c.I.address||'').split('/')[0], sAllow=nets(sp.allowedips), cAllow=nets(cp.allowedips);
+      ln(''); ln('malika$ ping 10.99.0.1');
+      if(!inN('10.99.0.1',cAllow)){ ln('ping: sendmsg: Required key not available','e'); ln('# Mijozning AllowedIPs ro‘yxatida 10.99.0.1 yo‘q — trafik tunnelga kirmaydi.','w'); fin(); return; }
+      if(!ca||!inN(ca,sAllow)){ ln('Request timeout for icmp_seq 0','e'); ln('# Server paketni oldi, lekin manba '+(ca||'?')+' uning [Peer] AllowedIPs ('+(sp.allowedips||'—')+') ichida emas — tashlab yubordi.','w'); fin(); return; }
+      ln('64 bytes from 10.99.0.1: icmp_seq=0 ttl=64 time=18 ms','k'); st.tun=1;
+      ln(''); ln('malika$ ping 192.168.50.10');
+      if(!inN('192.168.50.10',cAllow)){ ln('Request timeout for icmp_seq 0','e'); ln('# 192.168.50.0/24 mijozning AllowedIPs’ida yo‘q — paket uyning routeri orqali Internetga ketdi.','w'); fin(); return; }
+      var pu=(s.I.postup||'')+' '+(s.I.preup||'');
+      if(!/ip_forward\s*=\s*1/.test(pu)){ ln('Request timeout for icmp_seq 0','e'); ln('# Server paketni oldi, lekin uni LAN’ga uzatmaydi: net.ipv4.ip_forward=1 yoqilmagan (PostUp’ga qo‘shing).','w'); fin(); return; }
+      if(!/MASQUERADE/i.test(pu)){ ln('Request timeout for icmp_seq 0','e'); ln('# Git server javobni 10.99.0.10 ga — o‘z shlyuziga yubordi va u yo‘qoldi. MASQUERADE (NAT) yoki LAN routerida 10.99.0.0/24 marshruti kerak.','w'); fin(); return; }
+      ln('64 bytes from 192.168.50.10: icmp_seq=0 ttl=63 time=21 ms','k'); st.lan=1;
+      if(cAllow.some(function(z){return z.t==='0.0.0.0/0';})) ln('# Eslatma: 0.0.0.0/0 — full tunnel, Malikaning barcha Internet trafigi ofis orqali o‘tadi.','w');
+      fin();
+    });
+    reset();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Windows mijozi: IKEv2 ulanishi</h3>
+  <p>Kompaniyaning ikkinchi VPN’i — Windows Server’dagi RRAS (Remote Access) yoki firewall’dagi IKEv2. Windows 10/11’da ulanishni GUI’siz, bitta skript bilan yaratamiz (yuzlab noutbukda ham shunday).</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — Malika noutbuki</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Ofis-VPN" -ServerAddress "vpn.startap.uz" -TunnelType Ikev2 `
+           -EncryptionLevel Maximum -AuthenticationMethod Eap -SplitTunneling -RememberCredential
+PS C:\&gt; Add-VpnConnectionRoute -ConnectionName "Ofis-VPN" -DestinationPrefix 192.168.50.0/24
+PS C:\&gt; Set-VpnConnectionIPsecConfiguration -ConnectionName "Ofis-VPN" -AuthenticationTransformConstants GCMAES256 `
+           -CipherTransformConstants GCMAES256 -EncryptionMethod AES256 -IntegrityCheckMethod SHA256 `
+           -DHGroup Group14 -PfsGroup PFS2048 -Force
+PS C:\&gt; rasdial "Ofis-VPN"
+Connecting to Ofis-VPN...
+Successfully connected to Ofis-VPN.
+PS C:\&gt; Get-NetRoute -DestinationPrefix 192.168.50.0/24 | Select InterfaceAlias, NextHop
+InterfaceAlias NextHop
+-------------- -------
+Ofis-VPN       0.0.0.0
+PS C:\&gt; Test-NetConnection 192.168.50.10 -Port 22 | Select TcpTestSucceeded
+TcpTestSucceeded
+----------------
+            True</pre></div>
+  <p>Ulanish muvaffaqiyatsiz bo‘lsa, Windows xato kodi beradi (Event Viewer → Application → manba <b>RasClient</b>). Eng ko‘p uchraydiganlari:</p>
+  <div class="w-match" data-title="Windows VPN xato kodi → ehtimoliy sabab"><script type="application/json">
+  [["809","Server javob bermayapti: UDP 500/4500 yo‘lda bloklangan yoki NAT muammosi"],["691","Login yoki parol noto‘g‘ri (autentifikatsiya rad etildi)"],["13801","IKE autentifikatsiya ma’lumotlari qabul qilinmadi: server sertifikati ishonchsiz yoki nomi mos emas"],["868","Server nomi DNS’da topilmadi"],["13806","IKE mashina sertifikatini topa olmadi"]]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Site-to-Site tunnelni tekshirish (Cisco)</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>GW-OFIS# show crypto ipsec sa | include peer|pkts</span></div><pre>   current_peer 198.51.100.77 port 4500
+    #pkts encaps: 1534, #pkts encrypt: 1534, #pkts digest: 1534
+    #pkts decaps: 0, #pkts decrypt: 0, #pkts verify: 0</pre></div>
+  <p>Diagnostika: <b>encaps o‘syapti, decaps 0</b> — biz yuboryapmiz, qarshi tomon qaytarmayapti (u tomonda marshrut, ACL ko‘zgusi yoki NAT istisnosi muammosi). Aksincha bo‘lsa — muammo bizda. Bu mantiqni pastdagi 6-topshiriqda dasturlaysiz.</p>
+
+  <h3>Sinov ishlari: avval bashorat, keyin laboratoriyada tekshiring</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikkala tomonda ham o‘z ochiq kaliti","task":"<p>Laboratoriyada faqat Endpoint portini 51820 ga to‘g‘rilang, Malika faylidagi [Peer] PublicKey’ni o‘zgartirmang.</p>","predict":{"q":"Nima bo‘ladi?","o":["Handshake bo‘ladi, ping o‘tmaydi","Handshake bo‘lmaydi — server so‘rovni ocha olmaydi","Hammasi ishlaydi","WireGuard xato beradi va ishga tushmaydi"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"Mijoz handshake so‘rovini serverning ochiq kaliti bilan shifrlashi kerak. U o‘z kaliti bilan shifrlagan — server uni ocha olmaydi va jim tashlab yuboradi (WireGuard javob bermaydi, bu ataylab qilingan: skanerlarga «ko‘rinmaslik» uchun)."},
+   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Kalit va portni to‘g‘rilang, serverdagi AllowedIPs’ni o‘zgartirmang.</p>","predict":{"q":"Natija?","o":["Handshake ham bo‘lmaydi","Handshake bo‘ladi, lekin tunnel ichidagi ping o‘tmaydi","Hammasi ishlaydi","Faqat LAN ping o‘tadi"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"Handshake kalitlarga bog‘liq. Lekin server peer’dan kelgan paketning <b>manbasi</b> AllowedIPs ichida bo‘lmasa, uni tashlaydi: 10.99.0.10 ≠ 10.99.0.0/32."},
+   {"t":"ip_forward bor, MASQUERADE yo‘q","task":"<p>Hammasini to‘g‘rilang, PostUp’ga faqat <code>sysctl -w net.ipv4.ip_forward=1</code> yozing.</p>","predict":{"q":"Git serverga ping?","o":["O‘tadi","O‘tmaydi: Git server javobni qaytara olmaydi","Handshake buziladi","DNS ishlamaydi"],"a":1},"result":"Timeout","why":"So‘rov Git serverga yetadi, lekin u 10.99.0.10 ga javobni o‘zining standart shlyuziga (ofis routeri) yuboradi — router 10.99.0.0/24 haqida bilmaydi. Yechim: NAT (MASQUERADE) yoki routerda statik marshrut <code>10.99.0.0/24 → 192.168.50.2</code>.","more":"Marshrutli yechim afzalroq: Git server jurnallarida haqiqiy mijoz manzili (10.99.0.10) ko‘rinadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Topshiriqlar oson → qiyin. Har birini yozib, tekshirish tugmasini bosing.</p>
+
+  <div class="w-py" data-title="1. Tunnel MTU va MSS" data-desc="Bir qatorda: tashqi MTU va tunnel turi (wg4 — WireGuard IPv4 ustida, 60 bayt; wg6 — IPv6 ustida, 80 bayt; gre — 24 bayt). Chiqaring: «Tunnel MTU: X» va «TCP MSS: Y» (MSS = MTU − 40)." data-stdin="1500 wg6">
+  <script type="text/plain" class="kod">
+mtu, tur = input().split()
+mtu = int(mtu)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"PPPoE ustida GRE"}]</script>
+  <script type="text/plain" class="yechim">
+mtu, tur = input().split()
+mtu = int(mtu)
+qoshimcha = {"wg4": 60, "wg6": 80, "gre": 24}[tur]
+t = mtu - qoshimcha
+print("Tunnel MTU:", t)
+print("TCP MSS:", t - 40)
+  </script></div>
+
+  <div class="w-py" data-title="2. Saytlar subnetlari to‘qnashuvi" data-desc="Site-to-Site loyihadan oldin tekshiruv. 1-qator: n. Keyin n qator «NOM tarmoq/prefiks». Kesishgan har bir juftlikni kiritish tartibida «A ↔ B: to‘qnashuv» ko‘rinishida chiqaring; yo‘q bo‘lsa «To‘qnashuv yo‘q»." data-stdin="3\nOfis 192.168.50.0/24\nFilial 192.168.0.0/16\nUy 10.0.0.0/24">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+s = []
+for _ in range(n):
+    nom, t = input().split()
+    s.append((nom, ipaddress.ip_network(t)))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nOfis 192.168.50.0/24\nFilial 192.168.0.0/16\nUy 10.0.0.0/24","out":"Ofis ↔ Filial: to‘qnashuv"},{"in":"3\nA 10.1.0.0/16\nB 10.2.0.0/16\nC 172.16.0.0/12","out":"To‘qnashuv yo‘q"},{"in":"3\nA 10.0.0.0/8\nB 10.5.0.0/16\nC 10.5.7.0/24","out":"A ↔ B: to‘qnashuv\nA ↔ C: to‘qnashuv\nB ↔ C: to‘qnashuv"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+s = []
+for _ in range(n):
+    nom, t = input().split()
+    s.append((nom, ipaddress.ip_network(t)))
+bor = False
+for i in range(n):
+    for j in range(i + 1, n):
+        if s[i][1].overlaps(s[j][1]):
+            print(f"{s[i][0]} ↔ {s[j][0]}: to‘qnashuv")
+            bor = True
+if not bor:
+    print("To‘qnashuv yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. Kriptokalit marshrutlash (AllowedIPs)" data-desc="Server tomoni. 1-qator: n peer. Keyin n qator «NOM AllowedIPs» (vergul bilan, bo‘sh joysiz). So‘ng m va m ta manzil. Har biri uchun eng uzun mos prefiksli peer’ni toping: «manzil → NOM» yoki «manzil → tashlanadi (Required key not available)»." data-stdin="2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+jadval = []          # (tarmoq, nom)
+for _ in range(n):
+    nom, ruxsat = input().split()
+    for t in ruxsat.split(","):
+        jadval.append((ipaddress.ip_network(t), nom))
+m = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"eng uzun prefiks"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+jadval = []
+for _ in range(n):
+    nom, ruxsat = input().split()
+    for t in ruxsat.split(","):
+        jadval.append((ipaddress.ip_network(t), nom))
+m = int(input())
+for _ in range(m):
+    a = ipaddress.ip_address(input())
+    mos = [(t.prefixlen, nom) for t, nom in jadval if a in t]
+    if mos:
+        print(f"{a} → {max(mos)[1]}")
+    else:
+        print(f"{a} → tashlanadi (Required key not available)")
+  </script></div>
+
+  <div class="w-py" data-title="4. HMAC: xabar yo‘lda o‘zgarmadimi?" data-desc="1-qator: umumiy kalit. 2-qator: yuborilgan xabar. «HMAC: …» ko‘rinishida HMAC-SHA256 ning dastlabki 16 ta hex belgisini chiqaring. 3-qator: qabul qilingan xabar, 4-qator: kelgan muhr (16 hex). Muhr qabul qilingan xabarga mos kelsa «Yaxlit», aks holda «O‘zgartirilgan!»." data-stdin="Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0">
+  <script type="text/plain" class="kod">
+import hmac, hashlib
+kalit = input().encode()
+xabar = input().encode()
+muhr = hmac.new(kalit, xabar, hashlib.sha256).hexdigest()[:16]
+print("HMAC:", muhr)
+# 3- va 4-qatorni o‘qib, solishtiring
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"to‘g‘ri muhr"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"summa o‘zgartirilgan"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"format"}]</script>
+  <script type="text/plain" class="yechim">
+import hmac, hashlib
+kalit = input().encode()
+xabar = input().encode()
+muhr = hmac.new(kalit, xabar, hashlib.sha256).hexdigest()[:16]
+print("HMAC:", muhr)
+qabul = input().encode()
+kelgan = input().strip()
+hisob = hmac.new(kalit, qabul, hashlib.sha256).hexdigest()[:16]
+print("Yaxlit" if hmac.compare_digest(hisob, kelgan) else "O‘zgartirilgan!")
+  </script></div>
+
+  <div class="w-py" data-title="5. RSA: o‘yinchoq kalitlar bilan" data-desc="Bir qatorda: p q e m (p, q — tub sonlar, e — ochiq daraja, m — xabar soni, m &lt; n). Hisoblang va chiqaring: «n = …», «phi = …», «d = …» (e ning phi bo‘yicha teskarisi), «shifr = …» (m^e mod n), «ochildi = …» (shifr^d mod n)." data-stdin="61 53 17 65">
+  <script type="text/plain" class="kod">
+p, q, e, m = map(int, input().split())
+n = p * q
+phi = (p - 1) * (q - 1)
+# d = pow(e, -1, phi) — modul bo‘yicha teskari
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"61 53 17 65","out":"n = 3233\nphi = 3120\nd = 2753\nshifr = 2790\nochildi = 65"},{"in":"11 13 7 9","out":"n = 143\nphi = 120\nd = 103\nshifr = 48\nochildi = 9"},{"in":"101 113 3533 9726","out":"n = 11413\nphi = 11200\nd = 6597\nshifr = 5761\nochildi = 9726"}]</script>
+  <script type="text/plain" class="yechim">
+p, q, e, m = map(int, input().split())
+n = p * q
+phi = (p - 1) * (q - 1)
+d = pow(e, -1, phi)
+c = pow(m, e, n)
+print("n =", n)
+print("phi =", phi)
+print("d =", d)
+print("shifr =", c)
+print("ochildi =", pow(c, d, n))
+  </script></div>
+  <div class="callout info"><span class="ct">Haqiqatda</span><p>Haqiqiy RSA kalitlari 2048–4096 bit (600+ xonali sonlar), xabar esa to‘g‘ridan-to‘g‘ri emas, maxsus to‘ldirish (OAEP) bilan shifrlanadi. VPN’da RSA odatda sertifikat imzosi uchun, kalit kelishuvi uchun esa (EC)DH ishlatiladi. O‘yinchoq misol faqat matematik g‘oyani ko‘rsatadi.</p></div>
+
+  <div class="w-py" data-title="6. IPsec SA hisoblagichlari diagnostikasi" data-desc="1-qator: n. Keyin n qator «peer encaps decaps». Har biri uchun: ikkalasi 0 → «peer: trafik tunnelga kirmayapti (ACL/marshrut)»; encaps &gt; 0, decaps = 0 → «peer: qarshi tomon javob bermayapti»; encaps = 0, decaps &gt; 0 → «peer: bizdan javob ketmayapti (marshrut/NAT istisnosi)»; ikkalasi &gt; 0 → «peer: ishlayapti»." data-stdin="3\n198.51.100.77 1534 0\n203.0.113.9 820 815\n192.0.2.44 0 0">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    peer, enc, dec = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n198.51.100.77 1534 0\n203.0.113.9 820 815\n192.0.2.44 0 0","out":"198.51.100.77: qarshi tomon javob bermayapti\n203.0.113.9: ishlayapti\n192.0.2.44: trafik tunnelga kirmayapti (ACL/marshrut)"},{"in":"1\n10.0.0.1 0 57","out":"10.0.0.1: bizdan javob ketmayapti (marshrut/NAT istisnosi)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+for _ in range(n):
+    peer, enc, dec = input().split()
+    enc, dec = int(enc), int(dec)
+    if enc == 0 and dec == 0:
+        holat = "trafik tunnelga kirmayapti (ACL/marshrut)"
+    elif dec == 0:
+        holat = "qarshi tomon javob bermayapti"
+    elif enc == 0:
+        holat = "bizdan javob ketmayapti (marshrut/NAT istisnosi)"
+    else:
+        holat = "ishlayapti"
+    print(f"{peer}: {holat}")
+  </script></div>
+
+  <div class="w-order" data-title="7. Yangi dasturchini VPN’ga ulash" data-desc="Yangi xodim Jasur ham ulanishi kerak. Ma’mur qadamlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Jasur o‘z noutbukida kalit juftini yaratadi (shaxsiy kalit noutbukdan chiqmaydi)","Jasur faqat ochiq kalitini ma’murga yuboradi","Ma’mur serverga yangi [Peer] qo‘shadi: PublicKey + AllowedIPs 10.99.0.11/32","Ma’mur <code>wg syncconf</code> (yoki wg set) bilan serverni uzilishsiz yangilaydi","Jasurga mijoz fayli namunasi: Address 10.99.0.11/32, server.pub, Endpoint, AllowedIPs","wg show’da Jasurning handshake’i va Git serverga ulanish tekshiriladi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Tuzatish</th></tr></thead><tbody>
+    <tr><td>[Peer] da o‘z ochiq kaliti yoki shaxsiy kalit</td><td>Handshake yo‘q; shaxsiy kalit oshkor bo‘lishi</td><td>[Peer] — faqat qarshi tomonning <b>ochiq</b> kaliti</td></tr>
+    <tr><td>Endpoint porti ≠ ListenPort yoki firewall yopiq</td><td>Handshake yo‘q</td><td><code>ss -ulpn</code>, <code>ufw status</code>, provayder/ofis firewall’i</td></tr>
+    <tr><td>Serverda AllowedIPs xato (masalan, /24 bir nechta peer’da)</td><td>Ba’zi mijozlar ishlamaydi, trafik «boshqa» peer’ga ketadi</td><td>Har peer’ga noyob /32</td></tr>
+    <tr><td>ip_forward yoki NAT yo‘q</td><td>Server ping bo‘ladi, LAN’dagi serverlar yo‘q</td><td><code>sysctl net.ipv4.ip_forward=1</code>, MASQUERADE yoki marshrut</td></tr>
+    <tr><td>Uy va ofis LAN’i bir xil (192.168.1.0/24)</td><td>Ofis serveri «topilmaydi»</td><td>Ofisda noyob diapazon tanlang</td></tr>
+    <tr><td>DNS ko‘rsatilmagan</td><td>IP bilan ishlaydi, <code>git.ofis.local</code> nomi bilan yo‘q</td><td>Mijozda <code>DNS = …</code>, Windows’da <code>-DnsSuffix</code></td></tr>
+    <tr><td>PSK/kalitni Telegram orqali yuborish</td><td>Oshkor bo‘lish xavfi</td><td>Faqat ochiq kalit almashiladi; maxfiy ma’lumot — himoyalangan kanal orqali</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: WireGuard mijoz konfiguratsiyasi linteri</h3>
+    <p>100 ta xodimga fayl tarqatishdan oldin ma’mur ularni avtomatik tekshiradi. Kiritish: 1-qator — server ochiq kaliti; 2-qator — kutilgan Endpoint; 3-qator — mijozga kerakli tarmoqlar (bo‘sh joy bilan); keyin konfiguratsiya qatorlari, oxirida <code>END</code>. Tekshiruvlar va chiqish tartibi <span class="xp">+80 XP</span></p>
+    <ol>
+      <li>[Interface] da <code>PrivateKey</code> yo‘q → <code>PrivateKey yo‘q</code></li>
+      <li>[Interface] da <code>Address</code> yo‘q → <code>Address yo‘q</code></li>
+      <li>[Peer] dagi <code>PublicKey</code> server kalitiga teng emas → <code>PublicKey server kalitiga mos emas</code></li>
+      <li><code>Endpoint</code> kutilganidan farq qiladi → <code>Endpoint noto‘g‘ri (kutilgan X)</code></li>
+      <li>Har bir kerakli tarmoq (berilgan tartibda) AllowedIPs ichida <b>to‘liq</b> bo‘lmasa → <code>AllowedIPs TARMOQ ni qamramaydi</code></li>
+      <li>AllowedIPs’da <code>0.0.0.0/0</code> bo‘lsa → <code>Eslatma: full tunnel</code></li>
+    </ol>
+    <p>Hech narsa topilmasa — <code>Konfiguratsiya to‘g‘ri</code>. Izohlar (<code>#</code>) va bo‘sh qatorlar e’tiborsiz qoldiriladi; kalit=qiymat atrofida bo‘sh joy bo‘lishi mumkin.</p>
+    <div class="w-py" data-title="WireGuard linteri" data-stdin="Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND" data-rows="22">
+    <script type="text/plain" class="kod">
+import ipaddress
+server_pub = input().strip()
+endpoint = input().strip()
+kerak = [ipaddress.ip_network(x) for x in input().split()]
+bolim = None
+I, P = {}, {}
+while True:
+    q = input()
+    if q.strip() == "END":
+        break
+    # [Interface] / [Peer] va kalit = qiymat ni ajrating
+
+  </script>
+    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"bo‘sh joysiz va izohli"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"full tunnel hammasini qamraydi"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"qisman qamrash yetarli emas"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+server_pub = input().strip()
+endpoint = input().strip()
+kerak = [ipaddress.ip_network(x) for x in input().split()]
+bolim = None
+I, P = {}, {}
+while True:
+    q = input()
+    if q.strip() == "END":
+        break
+    q = q.split("#")[0].strip()
+    if not q:
+        continue
+    if q.lower() == "[interface]":
+        bolim = I
+    elif q.lower() == "[peer]":
+        bolim = P
+    elif "=" in q and bolim is not None:
+        k, v = q.split("=", 1)
+        bolim[k.strip().lower()] = v.strip()
+xatolar = []
+if "privatekey" not in I:
+    xatolar.append("PrivateKey yo‘q")
+if "address" not in I:
+    xatolar.append("Address yo‘q")
+if P.get("publickey") != server_pub:
+    xatolar.append("PublicKey server kalitiga mos emas")
+if P.get("endpoint") != endpoint:
+    xatolar.append(f"Endpoint noto‘g‘ri (kutilgan {endpoint})")
+ruxsat = [ipaddress.ip_network(x.strip()) for x in P.get("allowedips", "").split(",") if x.strip()]
+for t in kerak:
+    if not any(t.subnet_of(r) for r in ruxsat):
+        xatolar.append(f"AllowedIPs {t} ni qamramaydi")
+if any(str(r) == "0.0.0.0/0" for r in ruxsat):
+    xatolar.append("Eslatma: full tunnel")
+if xatolar:
+    print("\n".join(xatolar))
+else:
+    print("Konfiguratsiya to‘g‘ri")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"WireGuard mijozining [Peer] bo‘limida qaysi kalit yoziladi?","o":["Serverning ochiq kaliti","Mijozning ochiq kaliti","Serverning shaxsiy kaliti","Mijozning shaxsiy kaliti"],"a":0,"e":"[Peer] — qarshi tomon; har doim ochiq kalit."},
+   {"q":"Mijozda AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Bu qanday rejim?","o":["Split tunnel","Full tunnel","Site-to-Site","Transport rejimi"],"a":0,"e":"Faqat ko‘rsatilgan tarmoqlar tunnelga kiradi."},
+   {"q":"Handshake bor, tunnel ichida ping bor, lekin ofis LAN’idagi serverga ping yo‘q. Birinchi navbatda nimani tekshirasiz?","o":["Serverda ip_forward va NAT/marshrut","Kalitlarni","Endpoint portini","Mijozning shaxsiy kalitini"],"a":0,"e":"Handshake va tunnel ishlayapti — muammo uzatishda."},
+   {"q":"Windows VPN xatosi 809 ko‘pincha nimani bildiradi?","o":["UDP 500/4500 yo‘lda bloklangan yoki NAT muammosi","Parol xato","DNS nomi topilmadi","Sertifikat muddati tugagan"],"a":0,"e":"Server umuman javob bermayapti."},
+   {"q":"HMAC nimani ta’minlaydi?","o":["Xabar yaxlitligi va manbaning haqiqiyligi","Xabar maxfiyligi","Kalit almashinuvi","Siqish"],"a":0,"e":"Shifrlamaydi — o‘zgartirilganini aniqlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>WireGuard serverini sozlash qadamlarini ayting.</summary><p>O‘rnatish, kalit jufti, <code>wg0.conf</code> ([Interface]: Address, ListenPort, PrivateKey; [Peer]: PublicKey, AllowedIPs), ip_forward va NAT, firewall’da UDP port, <code>wg-quick up</code>, <code>wg show</code>.</p></details>
+    <details class="qa"><summary>AllowedIPs server va mijozda qanday turli ma’noga ega?</summary><p>Serverda — peer’dan qaysi manbali paketlar qabul qilinadi va qaysi manzillarga trafik shu peer’ga ketadi. Mijozda — qaysi manzillarga trafik tunnelga yuboriladi (split/full).</p></details>
+    <details class="qa"><summary>Handshake bo‘lmasligining asosiy sabablari?</summary><p>Ochiq kalitlar noto‘g‘ri, Endpoint IP yoki port xato, firewall UDP portni yopgan, server peer’ni tanimaydi.</p></details>
+    <details class="qa"><summary>Windows’da IKEv2 ulanishini qanday buyruqlar bilan yaratish va tekshirish mumkin?</summary><p><code>Add-VpnConnection</code>, <code>Add-VpnConnectionRoute</code>, <code>Set-VpnConnectionIPsecConfiguration</code>, <code>rasdial</code>, <code>Get-VpnConnection</code>, <code>Get-NetRoute</code>, <code>Test-NetConnection</code>.</p></details>
+    <details class="qa"><summary>IPsec SA’da encaps o‘sib, decaps 0 bo‘lsa — bu nimani bildiradi?</summary><p>Biz trafikni shifrlab yuboryapmiz, qarshi tomondan javob kelmayapti: u tomonda marshrut, ACL ko‘zgusi yoki NAT istisnosi muammosi.</p></details>
+    <details class="qa"><summary>Nega VPN’da simmetrik va asimmetrik shifrlash birga ishlatiladi?</summary><p>Asimmetrik — autentifikatsiya va kalit kelishuvi uchun (sekin, lekin kalit yetkazish muammosini hal qiladi); simmetrik — tezkor trafik shifrlash uchun.</p></details>
+    <details class="qa"><summary>RSA’da shaxsiy daraja d qanday topiladi?</summary><p>d — e ning φ(n) = (p−1)(q−1) moduli bo‘yicha teskarisi: e·d ≡ 1 (mod φ(n)).</p></details>
+    <details class="qa"><summary>Ofis va uy tarmoqlari bir xil subnetda bo‘lsa, nima bo‘ladi?</summary><p>Mijoz ofis manzillarini lokal deb hisoblaydi va trafik tunnelga kirmaydi — ofisda noyob diapazon tanlash kerak.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kriptografik usullarni o‘rganish va shifrlash algoritmlari (AES, RSA) haqida mustaqil taqdimot tayyorlash.»</b> (6 soat). Taqdimotda VPN ichida AES (yoki ChaCha20) va RSA/ECDH qanday birga ishlashini variantingizdagi stsenariy misolida ko‘rsating; ikki virtual mashinada (yoki VM va telefon) WireGuard tunnelini qurib, <code>wg show</code> va Wireshark’dagi shifrlangan UDP paketlar skrinshotini qo‘shing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["AES-256-GCM: kalit, IV (nonce), autentifikatsiya tegi — bank filiali Site-to-Site misolida.","RSA-2048: sertifikat imzosi va tekshiruvi — universitet SSL VPN portali misolida.","Diffie-Hellman (group 14) va ECDH (Curve25519) taqqoslash — WireGuard va IKEv2 misolida.","SHA-256 va HMAC: ma’lumot yaxlitligi — to‘lov tizimi xabarlari misolida.","ChaCha20-Poly1305 va AES-GCM: mobil qurilmalarda qaysi biri tezroq va nega.","PKI: ildiz CA, oraliq CA, mijoz sertifikati — hokimlik VPN tizimi misolida.","PFS: sessiya kalitlarini almashtirish — IT Park startapi masofaviy ishi misolida.","Parol xeshlash (bcrypt/PBKDF2) va VPN RADIUS autentifikatsiyasi.","Ochiq kalitni tarqatish muammosi: WireGuard’da kalit almashish jarayoni xavfsizligi.","3DES, MD5, SHA-1 nega eskirdi: ma’mur uchun migratsiya rejasi.","Kvant kompyuterlari va postkvant kriptografiyasi: VPN uchun nima o‘zgaradi.","TLS 1.3 handshake: SSL VPN ulanishi bosqichlari va shifr to‘plamlari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Algoritm(lar) mohiyati to‘g‘ri va sodda tushuntirilgan</td><td>1</td></tr>
+    <tr><td>VPN stsenariysida qo‘llanishi (qayerda va nima uchun) ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Amaliy qism: tunnel qurilgan, <code>wg show</code>/Wireshark skrinshotlari</td><td>2</td></tr>
+    <tr><td>Taqdimot sifati (10–12 slayd), manbalar ko‘rsatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kalitlar</b>Shaxsiy kalit — faqat o‘zida; [Peer]’da qarshi tomonning ochiq kaliti.</div>
+    <div><b>Endpoint va port</b>Mijozning Endpoint’i = server IP + ListenPort; firewall’da UDP ochiq.</div>
+    <div><b>AllowedIPs</b>Kriptokalit marshrutlash: serverda — peer manzili (/32), mijozda — tunnelga kiradigan tarmoqlar.</div>
+    <div><b>Uzatish</b>LAN’ga chiqish uchun ip_forward + NAT yoki marshrut.</div>
+    <div><b>Windows</b>Add-VpnConnection, marshrutlar, IPsec parametrlari — skript bilan; xato kodlari 809/691/13801.</div>
+    <div><b>Diagnostika</b>handshake → tunnel ping → LAN ping; IPsec’da encaps/decaps.</div>
+    <div><b>Kriptografiya</b>Asimmetrik (RSA/ECDH) kalit uchun, simmetrik (AES/ChaCha20) trafik uchun, HMAC yaxlitlik uchun.</div>
+  </div>
+</section>

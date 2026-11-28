@@ -1,0 +1,719 @@
+<!--meta
+{
+  "lead": "Ma’mur uchun IP manzil — shunchaki raqamlar emas, balki <b>resurs</b>: uni rejalashtiradi, taqsimlaydi, hujjatlashtiradi va to‘qnashuvlardan himoya qiladi. Bu darsda IPv4 tuzilishi va sinflarini, maska va CIDR yordamida subnetlashni, IPv6 manzillarini va real tashkilotlarda manzil rejasi tuzishdagi amaliy masalalarni o‘rganasiz. Har bir mavzuda — tahlilchi, trenajor yoki rejalashtiruvchi simulyator.",
+  "goals": [
+    "IPv4 manzilni ikkilik ko‘rinishda o‘qib, sinfini, turini (xususiy, umumiy, maxsus) va standart maskasini aniqlay olasiz",
+    "maska va CIDR prefiksi yordamida tarmoq manzili, broadcast, xostlar diapazoni va sonini qo‘lda va Python ipaddress bilan hisoblay olasiz",
+    "«sehrli son» (blok o‘lchami) usuli bilan subnetlash masalalarini tez yecha olasiz",
+    "IPv6 manzilini RFC 5952 qoidalari bo‘yicha qisqartira va kengaytira olasiz, manzil turlarini prefiksidan taniy olasiz",
+    "VLSM yordamida bo‘limlar ehtiyojiga mos manzil rejasini tuzib, uni Cisco, Windows va Linux buyruqlariga aylantira olasiz",
+    "DHCP pulining tugashi, IP to‘qnashuvi, filiallar tarmoqlarining ustma-ust tushishi kabi amaliy muammolarni oldindan ko‘ra olasiz"
+  ],
+  "z": "Har bir bit hisobda",
+  "pyto": "Subnetlashni yod olish shart emas — <b>bitta</b> qoidani tushunsangiz bas: maska bitlari 1 bo‘lgan joy — tarmoq, 0 bo‘lgan joy — xost. Qolgan hammasi shu qoidaning oqibati. Tahlilchida slayderni surib, buni o‘z ko‘zingiz bilan ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Nega 254 talaba Wi-Fi ga ulanadi-yu, 255-chisi «IP olinmoqda…» da qotib qoladi?</b><p>Sentabr, birinchi hafta. Universitetning yangi o‘quv binosida talabalar Wi-Fi tarmog‘i <code>/24</code> qilib sozlangan — ya’ni bor-yo‘g‘i 254 ta manzil. Telefon, noutbuk, planshet… Soat 9:30 ga kelib DHCP puli tugaydi va yangi qurilmalar <code>169.254.x.x</code> manzil bilan «yetim» qoladi. Ma’mur maskani <code>/22</code> ga o‘zgartirib, DHCP doirasini kengaytirsa, muammo bir daqiqada hal bo‘ladi. Bu darsda aynan shunday qarorlarni hisob-kitob bilan qabul qilishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"IPv4 manzil","d":"32 bitli mantiqiy manzil, 4 ta oktet (8 bitdan) nuqta bilan yoziladi: <code>192.168.10.77</code>. Har oktet 0–255."},
+   {"t":"Tarmoq va xost qismi","d":"Manzilning chap qismi tarmoqni, o‘ng qismi shu tarmoqdagi qurilmani (xostni) bildiradi. Chegarani maska belgilaydi."},
+   {"t":"Tarmoq maskasi (subnet mask)","d":"32 bitli son: chapda ketma-ket 1 lar (tarmoq bitlari), o‘ngda 0 lar (xost bitlari). <code>255.255.255.0</code> = 24 ta 1."},
+   {"t":"CIDR prefiksi","d":"Classless Inter-Domain Routing: maskadagi 1 lar sonini qisqa yozish — <code>/24</code>, <code>/26</code>. Sinfsiz manzillashning asosi (1993)."},
+   {"t":"Tarmoq manzili","d":"Xost bitlari hammasi 0 bo‘lgan manzil. Tarmoqning «nomi», qurilmaga berilmaydi."},
+   {"t":"Broadcast manzil","d":"Xost bitlari hammasi 1 bo‘lgan manzil: shu tarmoqdagi barcha qurilmalarga. Qurilmaga berilmaydi."},
+   {"t":"Xususiy manzil (RFC 1918)","d":"Internetda marshrutlanmaydigan diapazonlar: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Tashqariga NAT orqali chiqiladi."},
+   {"t":"VLSM","d":"Variable Length Subnet Mask — bir tarmoqni turli o‘lchamdagi subnetlarga bo‘lish: 100 xostli bo‘limga /25, ikki router orasidagi kanalga /30."},
+   {"t":"IPv6","d":"128 bitli manzil, 8 ta 16 bitli guruh o‘n oltilikda: <code>2001:db8:acad:10::1</code>. Broadcast yo‘q, LAN odatda /64."},
+   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> — DHCP javob bermaganda Windows o‘ziga avtomatik beradigan manzil. Ma’mur uchun «DHCP ishlamayapti» signali."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="IPv4 va sinflar" data-sub="6.1-mavzu">
+  <h2>IPv4 manzillash va sinflar</h2>
+  <p class="lead-p">Pochta manzilini eslang: «Andijon viloyati, Andijon shahri, Universitet ko‘chasi, 129-uy». Avval hudud, keyin aniq bino. IP manzil ham xuddi shunday ikki qismdan iborat: <b>tarmoq</b> (qaysi «ko‘cha») va <b>xost</b> (qaysi «uy»). Routerlar faqat tarmoq qismiga qarab yo‘l tanlaydi, xost qismi esa oxirgi tarmoq ichida kerak bo‘ladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>IPv4 manzil</strong> — tarmoq sathida (OSI 3-qatlam) har bir interfeysni noyob aniqlovchi 32 bitli son. Odamlar uchun u <b>nuqtali o‘nlik</b> (dotted decimal) ko‘rinishda yoziladi: har 8 bit (oktet) alohida o‘nlik songa aylantiriladi. Nazariy jami — 2<sup>32</sup> ≈ 4,29 milliard manzil.</p></div>
+
+  <h3>Ikkilikdan o‘nlikka: oktetning vaznlari</h3>
+  <p>Har bir oktetdagi bitlarning «og‘irligi» chapdan o‘ngga: <code>128 64 32 16 8 4 2 1</code>. Bir bo‘lgan bitlarning vaznlari yig‘indisi — oktet qiymati. Ma’mur uchun eng ko‘p kerak bo‘ladigan qiymatlarni yodda saqlash foydali: maskalarda faqat shu 9 ta son uchraydi.</p>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Maska oktetida uchraydigan qiymatlar</div>
+  <table><thead><tr><th>Ikkilik</th><th>O‘nlik</th><th>Ikkilik</th><th>O‘nlik</th></tr></thead><tbody>
+    <tr><td><code>00000000</code></td><td>0</td><td><code>11111000</code></td><td>248</td></tr>
+    <tr><td><code>10000000</code></td><td>128</td><td><code>11111100</code></td><td>252</td></tr>
+    <tr><td><code>11000000</code></td><td>192</td><td><code>11111110</code></td><td>254</td></tr>
+    <tr><td><code>11100000</code></td><td>224</td><td><code>11111111</code></td><td>255</td></tr>
+    <tr><td><code>11110000</code></td><td>240</td><td colspan="2">Maskada 1 lar doim <b>chapdan uzluksiz</b> keladi</td></tr>
+  </tbody></table></div>
+
+  <h3>Sinfli (classful) manzillash</h3>
+  <p>1981-yilgi RFC 791 davrida manzil maydoni birinchi oktetning boshlang‘ich bitlariga qarab <b>sinflarga</b> bo‘lingan edi. Router maskani alohida bilmagan — uni birinchi oktetdan «taxmin qilgan». Bugun sinflar marshrutlashda ishlatilmaydi (o‘rniga CIDR), lekin ular hamon atamalarda, eski qurilmalar sozlamasida va sertifikat imtihonlarida uchraydi. Masalan, RIP v1 kabi eski protokollar maskani uzatmagani uchun aynan sinf chegarasida ishlaydi.</p>
+  <div class="table-wrap"><div class="cap">6.2-jadval. IPv4 manzil sinflari</div>
+  <table><thead><tr><th>Sinf</th><th>Boshlang‘ich bitlar</th><th>1-oktet</th><th>Standart maska</th><th>Tarmoqlar / xostlar</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td><b>A</b></td><td><code>0…</code></td><td>1–126</td><td><code>255.0.0.0</code> (/8)</td><td>126 / 16 777 214</td><td>juda yirik tarmoqlar</td></tr>
+    <tr><td><b>B</b></td><td><code>10…</code></td><td>128–191</td><td><code>255.255.0.0</code> (/16)</td><td>16 384 / 65 534</td><td>o‘rta va yirik tashkilotlar</td></tr>
+    <tr><td><b>C</b></td><td><code>110…</code></td><td>192–223</td><td><code>255.255.255.0</code> (/24)</td><td>≈2,1 mln / 254</td><td>kichik tarmoqlar</td></tr>
+    <tr><td><b>D</b></td><td><code>1110…</code></td><td>224–239</td><td>—</td><td>—</td><td>multicast (OSPF: 224.0.0.5)</td></tr>
+    <tr><td><b>E</b></td><td><code>1111…</code></td><td>240–255</td><td>—</td><td>—</td><td>tajriba uchun zaxira</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>127.x.x.x</code> A sinfi oralig‘ida bo‘lsa ham, butun <code>127.0.0.0/8</code> bloki <b>loopback</b> uchun ajratilgan: <code>ping 127.0.0.1</code> paketni tarmoqqa chiqarmaydi, faqat kompyuterning o‘z TCP/IP stekini tekshiradi. Shuning uchun A sinfi jadvalda 1–126 deb yozilgan.</p></div>
+
+  <h3>Xususiy, umumiy va maxsus manzillar</h3>
+  <p>IPv4 manzillari tugab borishi (IANA umumiy zaxirasi 2011-yilda, Markaziy Osiyoga xizmat qiluvchi RIPE NCC ning zaxirasi 2019-yil noyabrida tugadi) tufayli ichki tarmoqlarda <b>xususiy</b> manzillar ishlatiladi. Ular Internetda marshrutlanmaydi, tashkilot chegarasida router ularni NAT orqali bitta yoki bir nechta umumiy (public) manzilga almashtiradi. Uyingizdagi <code>192.168.1.1</code> router ham, bank filialidagi <code>10.x.x.x</code> tarmoq ham — xususiy.</p>
+  <div class="table-wrap"><div class="cap">6.3-jadval. Ma’mur bilishi shart bo‘lgan maxsus IPv4 bloklari</div>
+  <table><thead><tr><th>Blok</th><th>Vazifasi</th><th>Ma’mur uchun ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>10.0.0.0/8</code><br><code>172.16.0.0/12</code><br><code>192.168.0.0/16</code></td><td>Xususiy (RFC 1918)</td><td>Ichki tarmoqlar. <code>172.16.0.0/12</code> — bu 172.16 dan 172.31 gacha!</td></tr>
+    <tr><td><code>127.0.0.0/8</code></td><td>Loopback</td><td>Stekni tekshirish, lokal xizmatlar (<code>localhost</code>)</td></tr>
+    <tr><td><code>169.254.0.0/16</code></td><td>Link-local (APIPA)</td><td>Kompyuter DHCP dan manzil ololmagan — tashxis signali</td></tr>
+    <tr><td><code>100.64.0.0/10</code></td><td>Shared Address Space (RFC 6598)</td><td>Provayderlar CGNAT uchun ishlatadi: routeringiz WAN’ida shunday manzil bo‘lsa, siz «oq» IP’da emassiz</td></tr>
+    <tr><td><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code></td><td>Hujjatlar uchun (RFC 5737)</td><td>Qo‘llanma va misollarda — haqiqiy tarmoqda ishlatilmaydi</td></tr>
+    <tr><td><code>0.0.0.0</code></td><td>«Bu xost / har qanday manzil»</td><td>DHCP so‘rovida manba; marshrut jadvalida <code>0.0.0.0/0</code> — standart marshrut</td></tr>
+    <tr><td><code>255.255.255.255</code></td><td>Cheklangan broadcast</td><td>Faqat lokal segmentda, router o‘tkazmaydi (DHCP Discover)</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: IPv4 tahlilchisi</h3>
+  <p>Manzil yozing yoki tayyor misolni bosing. Prefiks slayderini suring: <span style="color:var(--accent)">sariq</span> bitlar — tarmoq qismi, <span style="color:#38BDF8">ko‘k</span> bitlar — xost qismi. «Sinf bo‘yicha» tugmasi prefiksni sinfning standart maskasiga qaytaradi. Jadval bir zumda qayta hisoblanadi.</p>
+  <div class="card" id="m06-ipx">
+    <style>
+      #m06-ipx .m06-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+      #m06-ipx label{display:flex;flex-direction:column;gap:3px;font-size:.82rem;color:var(--muted)}
+      #m06-ipx input[type=text]{font:14px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);width:190px}
+      #m06-ipx input[type=range]{width:220px;accent-color:var(--accent)}
+      #m06-ipx .m06-pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #m06-ipx .m06-pre button{font:12px var(--f-mono)}
+      #m06-ipx .m06-bits{font:15px/1.9 var(--f-mono);background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+      #m06-ipx .m06-bits i{font-style:normal;display:inline-block;width:1.05em;text-align:center;border-radius:3px}
+      #m06-ipx .m06-bits i.n{color:#FBBF24;background:rgba(251,191,36,.13)}
+      #m06-ipx .m06-bits i.h{color:#38BDF8;background:rgba(56,189,248,.10)}
+      #m06-ipx .m06-bits .d{color:#7A84A8;padding:0 3px}
+      #m06-ipx .m06-bits .lb{display:block;font-size:11.5px;color:#7A84A8;line-height:1.5}
+      #m06-ipx table{margin-top:10px}
+      #m06-ipx td:first-child{color:var(--muted);width:38%}
+      #m06-ipx td code{font-size:.95em}
+      #m06-ipx .m06-note{margin-top:8px;font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: IPv4 tahlilchisi</h4>
+    <div class="m06-row">
+      <label>IP manzil<input type="text" class="m06-ip" value="192.168.10.77" spellcheck="false" aria-label="IP manzil"></label>
+      <label>Prefiks: <b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="prefiks"></label>
+      <button class="btn sm m06-cl" type="button">Sinf bo‘yicha</button>
+    </div>
+    <div class="m06-pre">
+      <button class="btn sm" type="button" data-v="192.168.10.77/26">192.168.10.77/26</button>
+      <button class="btn sm" type="button" data-v="10.20.30.40/8">10.20.30.40/8</button>
+      <button class="btn sm" type="button" data-v="172.31.255.1/12">172.31.255.1/12</button>
+      <button class="btn sm" type="button" data-v="172.32.0.1/16">172.32.0.1/16</button>
+      <button class="btn sm" type="button" data-v="169.254.12.7/16">169.254.12.7</button>
+      <button class="btn sm" type="button" data-v="100.70.1.2/10">100.70.1.2</button>
+      <button class="btn sm" type="button" data-v="10.0.0.1/31">10.0.0.1/31</button>
+      <button class="btn sm" type="button" data-v="224.0.0.5/32">224.0.0.5</button>
+    </div>
+    <div class="m06-bits"></div>
+    <div class="table-wrap"><table><tbody class="m06-tb"></tbody></table></div>
+    <div class="m06-note"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m06-ipx'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function ip2n(s){ var p=String(s||'').trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
+    function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
+    function inN(n,b,p){ return ((n&mk(p))>>>0)===ip2n(b); }
+    function cls(n){ var a=n>>>24; if(a<128) return ['A',8]; if(a<192) return ['B',16]; if(a<224) return ['C',24]; if(a<240) return ['D',32]; return ['E',32]; }
+    function kind(n){
+      if(n===0xFFFFFFFF) return ['Cheklangan broadcast','bad'];
+      if(inN(n,'0.0.0.0',8)) return ['«Bu tarmoq» (0.0.0.0/8) — xostga berilmaydi','bad'];
+      if(inN(n,'127.0.0.0',8)) return ['Loopback (127.0.0.0/8)','warn'];
+      if(inN(n,'10.0.0.0',8)||inN(n,'172.16.0.0',12)||inN(n,'192.168.0.0',16)) return ['Xususiy (RFC 1918) — Internetga NAT orqali','ok'];
+      if(inN(n,'100.64.0.0',10)) return ['CGNAT (RFC 6598) — provayder ichki manzili','warn'];
+      if(inN(n,'169.254.0.0',16)) return ['APIPA / link-local — DHCP javob bermagan!','bad'];
+      if(inN(n,'192.0.2.0',24)||inN(n,'198.51.100.0',24)||inN(n,'203.0.113.0',24)) return ['Hujjatlar uchun (RFC 5737)','warn'];
+      if(inN(n,'224.0.0.0',4)) return ['Multicast (D sinf)','warn'];
+      if(inN(n,'240.0.0.0',4)) return ['Zaxira (E sinf)','bad'];
+      return ['Umumiy (public) — Internetda marshrutlanadi','ok'];
+    }
+    var ipI=$('.m06-ip'), pf=$('.m06-pf');
+    function fmt(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
+    function render(){
+      var p=+pf.value; $('.m06-pv').textContent='/'+p;
+      var n=ip2n(ipI.value);
+      if(n===null){ $('.m06-bits').innerHTML='<span style="color:#FCA5A5">Manzil noto‘g‘ri: 4 ta oktet, har biri 0–255.</span>'; $('.m06-tb').innerHTML=''; $('.m06-note').textContent=''; return; }
+      var m=mk(p), net=(n&m)>>>0, bc=(net|(~m>>>0))>>>0, h='';
+      for(var o=0;o<4;o++){ for(var b=0;b<8;b++){ var k=o*8+b; h+='<i class="'+(k<p?'n':'h')+'">'+((n>>>(31-k))&1)+'</i>'; } if(o<3) h+='<span class="d">.</span>'; }
+      h+='<span class="lb">'+n2ip(n)+'  →  tarmoq bitlari: '+p+', xost bitlari: '+(32-p)+'</span>';
+      $('.m06-bits').innerHTML=h;
+      var c=cls(n), kd=kind(n), hosts, first, last;
+      if(p===32){ hosts='1 (bitta xost marshruti)'; first=last=n2ip(n); }
+      else if(p===31){ hosts='2 (RFC 3021: nuqta-nuqta kanal)'; first=n2ip(net); last=n2ip(bc); }
+      else { hosts=fmt(Math.pow(2,32-p)-2); first=n2ip(net+1); last=n2ip(bc-1); }
+      var inv=(~m)>>>0;
+      var rows=[['Sinf (eski tizim)',c[0]+' sinf'+(c[0]<'D'?', standart maska /'+c[1]:'')],
+        ['Turi','<b style="color:var(--'+kd[1]+')">'+kd[0]+'</b>'],
+        ['Maska',  '<code>'+n2ip(m)+'</code> (/'+p+')'],
+        ['Wildcard (ACL/OSPF)','<code>'+n2ip(inv)+'</code>'],
+        ['Tarmoq manzili','<code>'+n2ip(net)+'/'+p+'</code>'],
+        ['Broadcast',p>=31?'— (yo‘q)':'<code>'+n2ip(bc)+'</code>'],
+        ['Xostlar diapazoni','<code>'+first+'</code> – <code>'+last+'</code>'],
+        ['Ishlatsa bo‘ladigan xostlar',hosts],
+        ['Jami manzillar',fmt(Math.pow(2,32-p))]];
+      $('.m06-tb').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
+      var note='';
+      if(p<=30&&n===net) note=':ik-ogoh: Bu <b>tarmoq manzili</b> — uni kompyuterga berib bo‘lmaydi.';
+      else if(p<=30&&n===bc) note=':ik-ogoh: Bu <b>broadcast manzil</b> — uni kompyuterga berib bo‘lmaydi.';
+      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Prefiks sinf maskasidan farq qiladi ('+(p>c[1]?'subnetlash: '+(p-c[1])+' bit xostdan «qarzga» olingan':'supernetlash/umumlashtirish')+').';
+      $('.m06-note').innerHTML=note;
+    }
+    ipI.addEventListener('input',render); pf.addEventListener('input',render);
+    $('.m06-cl').addEventListener('click',function(){ var n=ip2n(ipI.value); if(n===null) return; pf.value=cls(n)[1]; render(); });
+    W.querySelectorAll('.m06-pre button').forEach(function(b){ b.addEventListener('click',function(){ var v=b.getAttribute('data-v').split('/'); ipI.value=v[0]; pf.value=v[1]; render(); }); });
+    render();
+  })();
+  </script>
+
+  <div class="w-match" data-title="Manzil va uning turi"><script type="application/json">
+  [["<code>172.20.5.9</code>","xususiy (172.16.0.0/12 ichida)"],["<code>172.40.5.9</code>","umumiy (B sinf, xususiy emas)"],["<code>169.254.33.2</code>","APIPA — DHCP javob bermagan"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — provayder ichki manzili"]]
+  </script></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 6.1-mavzu"><script type="application/json">
+  [{"s":"<code>191.255.0.1</code> — B sinfiga tegishli manzil.","a":true,"e":"B sinf: 128–191. 191 ning ikkilik boshi <code>10111111</code> — «10» bilan boshlanadi."},
+   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"Xususiy B blok — <code>172.16.0.0/12</code>, ya’ni 172.16–172.31. 172.32 — umumiy manzil."},
+   {"s":"Kompyuterda <code>169.254.x.x</code> manzil ko‘rinsa, birinchi navbatda DHCP xizmatini va kabel/VLAN ni tekshirish kerak.","a":true,"e":"APIPA — kompyuter DHCP Discover yubordi, lekin javob olmadi."},
+   {"s":"Bugungi routerlar marshrut tanlashda manzil sinfiga qaraydi.","a":false,"e":"Zamonaviy marshrutlash sinfsiz (CIDR): har bir marshrut o‘z prefiksi bilan saqlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Subnetlash va maskalar" data-sub="6.2-mavzu">
+  <h2>Subnetlash va maskalar</h2>
+  <p class="lead-p">Hokimiyatga provayder bitta <code>/24</code> berdi deylik. Hamma bo‘lim — devonxona, moliya, kamera tizimi, mehmonlar Wi-Fi — bitta tarmoqda bo‘lsa, har bir broadcast hammaga yetadi, mehmon telefoni moliya serveriga «qo‘l cho‘za oladi», nosozlikni topish esa qiyinlashadi. <b>Subnetlash</b> — katta tarmoqni kichik, mustaqil bo‘laklarga bo‘lish: har bo‘limga o‘z subnet, o‘z shlyuzi, o‘z xavfsizlik qoidasi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Subnetlash</strong> — manzilning xost qismidan bir nechta bitni «qarzga olib», ularni tarmoq qismiga qo‘shish. Agar <code>s</code> bit qarzga olinsa, <b>2<sup>s</sup></b> ta subnet hosil bo‘ladi; qolgan <code>h</code> xost biti bilan har subnetda <b>2<sup>h</sup> − 2</b> ta xost bo‘ladi (tarmoq va broadcast manzili ayiriladi).</p></div>
+
+  <h3>Mantiq: IP AND maska = tarmoq</h3>
+  <p>Kompyuter va router har bir paket uchun bitli AND amalini bajaradi: ikkala bit 1 bo‘lsa — 1, aks holda 0. Natija — manzil tegishli tarmoq. <code>192.168.10.77/26</code> misolida:</p>
+  <pre class="code"><span class="code-cap">AND amali</span>IP     192.168.10.77   = 11000000.10101000.00001010.01<span class="tn">001101</span>
+Maska  255.255.255.192 = 11111111.11111111.11111111.11<span class="tn">000000</span>
+AND    192.168.10.64   = 11000000.10101000.00001010.01<span class="tn">000000</span>   <span class="tc"># tarmoq manzili</span>
+Xost bitlari hammasi 1 → 192.168.10.127                          <span class="tc"># broadcast</span>
+Xostlar: 192.168.10.65 – 192.168.10.126  (2^6 − 2 = 62 ta)</pre>
+
+  <h3>Tez usul: «sehrli son» (blok o‘lchami)</h3>
+  <p>Ikkilikka o‘tmasdan ham hisoblash mumkin. Ma’murlar va CCNA imtihonida aynan shu usul ishlatiladi:</p>
+  <ol class="steps">
+    <li><div class="st-title">«Qiziq» oktetni toping</div><p>Maskadagi 255 ham, 0 ham bo‘lmagan oktet. <code>/26</code> → <code>255.255.255.<b>192</b></code> → 4-oktet.</p></li>
+    <li><div class="st-title">Blok o‘lchami = 256 − maska okteti</div><p>256 − 192 = <b>64</b>. Subnetlar shu qadam bilan boshlanadi: .0, .64, .128, .192.</p></li>
+    <li><div class="st-title">IP qaysi blokka tushadi?</div><p>77 → 64 bilan 128 orasida. Tarmoq — <code>.64</code>, keyingi blok boshi — <code>.128</code>.</p></li>
+    <li><div class="st-title">Broadcast va diapazon</div><p>Broadcast = keyingi blok − 1 = <code>.127</code>. Xostlar: <code>.65 – .126</code>.</p></li>
+  </ol>
+  <div class="table-wrap"><div class="cap">6.4-jadval. Eng ko‘p ishlatiladigan prefikslar</div>
+  <table><thead><tr><th>Prefiks</th><th>Maska</th><th>Blok</th><th>Xostlar</th><th>/24 ichida subnetlar</th><th>Odatiy qo‘llanish</th></tr></thead><tbody>
+    <tr><td>/20</td><td><code>255.255.240.0</code></td><td>16 (3-oktet)</td><td>4094</td><td>—</td><td>kampus Wi-Fi</td></tr>
+    <tr><td>/22</td><td><code>255.255.252.0</code></td><td>4 (3-oktet)</td><td>1022</td><td>—</td><td>yotoqxona, katta bino</td></tr>
+    <tr><td>/23</td><td><code>255.255.254.0</code></td><td>2 (3-oktet)</td><td>510</td><td>—</td><td>o‘quv binosi qavatlari</td></tr>
+    <tr><td>/24</td><td><code>255.255.255.0</code></td><td>256</td><td>254</td><td>1</td><td>odatiy ofis LAN</td></tr>
+    <tr><td>/25</td><td><code>255.255.255.128</code></td><td>128</td><td>126</td><td>2</td><td>yirik bo‘lim</td></tr>
+    <tr><td>/26</td><td><code>255.255.255.192</code></td><td>64</td><td>62</td><td>4</td><td>bank filiali, laboratoriya</td></tr>
+    <tr><td>/27</td><td><code>255.255.255.224</code></td><td>32</td><td>30</td><td>8</td><td>kichik bo‘lim, printerlar</td></tr>
+    <tr><td>/28</td><td><code>255.255.255.240</code></td><td>16</td><td>14</td><td>16</td><td>serverlar, DMZ</td></tr>
+    <tr><td>/29</td><td><code>255.255.255.248</code></td><td>8</td><td>6</td><td>32</td><td>provayder bergan umumiy IP bloki</td></tr>
+    <tr><td>/30</td><td><code>255.255.255.252</code></td><td>4</td><td>2</td><td>64</td><td>router–router kanali</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Ma’mur odati</span><p>Shlyuzga har doim subnetning <b>birinchi</b> (yoki hamma joyda bir xil qilib — oxirgi) xost manzilini bering. <code>.1</code> — shlyuz, <code>.2–.20</code> — server, printer, kamera (statik), qolgani — DHCP. Shunda har qanday xodim «shlyuz qaysi?» savoliga o‘ylamay javob beradi.</p></div>
+
+  <h3>Python ipaddress bilan tekshirish</h3>
+  <p>Qo‘lda hisoblashni o‘rganing, lekin ishda natijani skript bilan tekshiring — 200 ta filialning rejasida bitta xato butun VPN ni buzadi. Python’ning standart <code>ipaddress</code> moduli bu ishni bir qatorda qiladi:</p>
+  <div class="w-py" data-title="ipaddress: subnet anatomiyasi" data-desc="Prefiksni /27 yoki /22 ga almashtirib ko‘ring. strict=False — xost manzili berilsa ham tarmoqni o‘zi topadi.">
+  <script type="text/plain" class="kod">
+import ipaddress
+
+net = ipaddress.ip_network("192.168.10.77/26", strict=False)
+print("Tarmoq:    ", net)
+print("Maska:     ", net.netmask)
+print("Wildcard:  ", net.hostmask)
+print("Broadcast: ", net.broadcast_address)
+hosts = list(net.hosts())
+print("Diapazon:  ", hosts[0], "-", hosts[-1])
+print("Xostlar:   ", len(hosts))
+print()
+print("/24 ni /26 larga bo‘lamiz:")
+for s in ipaddress.ip_network("192.168.10.0/24").subnets(new_prefix=26):
+    print(" ", s, " shlyuz:", s.network_address + 1)
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tahlilchida tekshiring"><script type="application/json">
+  [{"t":"/27 dagi xostlar","task":"<p>Tahlilchiga <code>10.5.5.100</code> yozing va prefiksni 27 ga qo‘ying.</p>","predict":{"q":"Tarmoq manzili qaysi?","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"Blok = 256 − 224 = 32. Bloklar: 0, 32, 64, 96, 128… 100 — 96 bilan 128 orasida.","more":"Xostlar: .97 – .126, jami 30 ta."},
+   {"t":"Bir subnetdami?","task":"<p>Kompyuter A: <code>192.168.1.62/26</code>, kompyuter B: <code>192.168.1.66/26</code>. A dan B ga ping qilinadi.</p>","predict":{"q":"A paketni kimga yuboradi?","o":["To‘g‘ridan-to‘g‘ri B ga","Shlyuzga — B boshqa subnetda","Broadcast qiladi","Hech kimga — xato"],"a":1},"result":"A: <code>192.168.1.0/26</code>, B: <code>192.168.1.64/26</code> — turli subnetlar","why":"Raqamlar yaqin bo‘lsa ham, chegara 64 da o‘tadi. A shlyuz orqali yuboradi; shlyuz yo‘q bo‘lsa — ulanish yo‘q.","more":"Bu — «kompyuterlar yonma-yon turibdi, lekin ping o‘tmaydi» shikoyatlarining klassik sababi."},
+   {"t":"/23 maskaning uchinchi okteti","task":"<p>Tahlilchida <code>172.16.7.200</code> va /23 ni tekshiring.</p>","predict":{"q":"Tarmoq manzili?","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"/23 da qiziq oktet — uchinchi: 256 − 254 = 2. Bloklar: 0, 2, 4, 6, 8… 7 — 6-blok ichida.","more":"Demak, <code>172.16.7.0</code> bu tarmoqda oddiy xost manzili bo‘la oladi!"}]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: subnet pasporti</h3>
+    <p>Bir qatorda <code>IP/prefiks</code> kiritiladi (masalan, <code>10.5.5.100/27</code>). Uch qator chiqaring: <code>Tarmoq: 10.5.5.96/27</code>, <code>Broadcast: 10.5.5.127</code>, <code>Xostlar: 30</code>. /31 va /32 uchun xostlar soni manzillar soniga teng (2 va 1). <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Subnet pasporti" data-stdin="10.5.5.100/27">
+    <script type="text/plain" class="kod">
+import ipaddress
+s = input()
+# shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"10.5.5.100/27","out":"Tarmoq: 10.5.5.96/27\nBroadcast: 10.5.5.127\nXostlar: 30"},{"in":"172.16.7.200/23","out":"Tarmoq: 172.16.6.0/23\nBroadcast: 172.16.7.255\nXostlar: 510"},{"in":"192.168.1.66/26","out":"Tarmoq: 192.168.1.64/26\nBroadcast: 192.168.1.127\nXostlar: 62"},{"in":"10.0.0.1/31","out":"Tarmoq: 10.0.0.0/31\nBroadcast: 10.0.0.1\nXostlar: 2","nom":"/31 kanal"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+s = input()
+net = ipaddress.ip_network(s, strict=False)
+print("Tarmoq:", net)
+print("Broadcast:", net.broadcast_address)
+if net.prefixlen >= 31:
+    print("Xostlar:", net.num_addresses)
+else:
+    print("Xostlar:", net.num_addresses - 2)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="IPv6 manzillash" data-sub="6.3-mavzu">
+  <h2>IPv6 manzillash</h2>
+  <p class="lead-p">IPv4 ning 4,3 milliard manzili bugungi Internetga allaqachon yetmaydi: har bir odamda telefon, noutbuk, soat, uyda «aqlli» kamera va televizor. Provayderlar NAT ustiga NAT (CGNAT) qo‘yib vaziyatni yamamoqda. <b>IPv6</b> esa muammoni ildizidan hal qiladi: 2<sup>128</sup> ≈ 3,4·10<sup>38</sup> manzil — har bir qurilmaga «oq» manzil bilan ham hech qachon tugamaydigan zaxira.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>IPv6 manzil</strong> — 128 bitli manzil, 16 bitdan 8 ta guruhga (hextet) bo‘linib, o‘n oltilik sanoq tizimida ikki nuqta bilan yoziladi: <code>2001:0db8:0000:0000:0000:ff00:0042:8329</code>. Odatda manzilning birinchi 64 biti — <b>tarmoq prefiksi</b>, keyingi 64 biti — <b>interfeys identifikatori</b> (Interface ID).</p></div>
+
+  <h3>Qisqartirish qoidalari (RFC 5952)</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">1-qoida: boshdagi nollar</h4><p style="margin:0">Har bir guruhdagi <b>boshlang‘ich</b> nollar tashlanadi: <code>0db8 → db8</code>, <code>0042 → 42</code>, <code>0000 → 0</code>. Oxirgi nollar tashlanmaydi: <code>ff00</code> o‘zgarmaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">2-qoida: «::» faqat bir marta</h4><p style="margin:0">Ketma-ket nol guruhlarning <b>eng uzun</b> zanjiri <code>::</code> bilan almashtiriladi (teng bo‘lsa — birinchisi). Bitta nol guruh uchun <code>::</code> ishlatilmaydi. Harflar — kichik.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">misol</span>2001:0db8:0000:0000:0000:ff00:0042:8329   <span class="tc"># to‘liq (exploded)</span>
+2001:db8:0:0:0:ff00:42:8329                <span class="tc"># 1-qoida</span>
+2001:db8::ff00:42:8329                     <span class="tc"># 2-qoida — kanonik ko‘rinish</span>
+fe80:0000:0000:0000:0204:61ff:fe9d:f156  →  fe80::204:61ff:fe9d:f156
+2001:db8:0:0:1:0:0:1                     →  2001:db8::1:0:0:1   <span class="tc"># birinchi zanjir (teng uzunlik)</span></pre>
+  <div class="callout warn"><span class="ct">Nega «::» ikki marta mumkin emas?</span><p><code>2001::25de::cade</code> ni kengaytirib ko‘ring: o‘rtadagi nollarni 1+4 yoki 2+3 yoki 3+2 tarzda taqsimlash mumkin — manzil bir ma’noli bo‘lmay qoladi. Shuning uchun bunday yozuv xato.</p></div>
+
+  <h3>Manzil turlari: prefiksidan tanish</h3>
+  <div class="table-wrap"><div class="cap">6.5-jadval. IPv6 manzil turlari</div>
+  <table><thead><tr><th>Prefiks</th><th>Turi</th><th>IPv4 dagi «qarindoshi»</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td><code>2000::/3</code></td><td>Global unicast (GUA)</td><td>umumiy manzil</td><td>Internetda marshrutlanadi; provayder odatda saytga /48 yoki /56 beradi</td></tr>
+    <tr><td><code>fe80::/10</code></td><td>Link-local</td><td>169.254.x.x</td><td>Har bir IPv6 interfeysda <b>doim</b> bor, router o‘tkazmaydi; qo‘shnilar va marshrutlash protokollari uchun</td></tr>
+    <tr><td><code>fc00::/7</code> (amalda <code>fd00::/8</code>)</td><td>Unique local (ULA)</td><td>10.x / 192.168.x</td><td>Ichki tarmoqlar uchun</td></tr>
+    <tr><td><code>ff00::/8</code></td><td>Multicast</td><td>224.x (D sinf)</td><td><code>ff02::1</code> — segmentdagi barcha tugunlar, <code>ff02::2</code> — barcha routerlar</td></tr>
+    <tr><td><code>::1/128</code></td><td>Loopback</td><td>127.0.0.1</td><td>—</td></tr>
+    <tr><td><code>::/128</code></td><td>Aniqlanmagan</td><td>0.0.0.0</td><td>Manzil hali yo‘q paytdagi manba</td></tr>
+    <tr><td><code>2001:db8::/32</code></td><td>Hujjatlar uchun</td><td>192.0.2.0/24</td><td>Darslik va misollarda</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Broadcast yo‘q!</span><p>IPv6 da broadcast umuman yo‘q — uning o‘rnini multicast bajaradi. ARP o‘rniga <b>NDP</b> (Neighbor Discovery Protocol, ICMPv6 asosida) ishlaydi. Kompyuter routerdan prefiksni olib, Interface ID ni o‘zi yasab, manzilni <b>o‘zi sozlay oladi</b> — bu <b>SLAAC</b> (Stateless Address Autoconfiguration). Shuning uchun LAN subnet amalda doim <code>/64</code> bo‘ladi.</p></div>
+
+  <h3>Konsolda IPv6</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Cisco IOS"><pre class="code"><span class="code-cap">R1 — IPv6 ni yoqish</span>R1(config)# ipv6 unicast-routing
+R1(config)# interface g0/0
+R1(config-if)# ipv6 address 2001:db8:acad:10::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+R1# show ipv6 interface brief</pre><p><code>ipv6 unicast-routing</code> siz router IPv6 paketlarini marshrutlamaydi va RA (Router Advertisement) yubormaydi — kompyuterlar SLAAC qila olmaydi.</p></div>
+    <div class="tab" data-label="Windows"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell (Administrator)</span></div><pre>PS C:\&gt; Get-NetIPAddress -AddressFamily IPv6 -InterfaceAlias Ethernet | ft IPAddress,PrefixLength,PrefixOrigin
+
+IPAddress                         PrefixLength PrefixOrigin
+---------                         ------------ ------------
+2001:db8:acad:10:5d1c:e2a7:9b10:4f3e        64 RouterAdvertisement
+fe80::8d4f:2a61:c03e:91b7%12                64 WellKnown
+
+PS C:\&gt; New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 2001:db8:acad:10::50 -PrefixLength 64</pre></div><p><code>%12</code> — zona indeksi: link-local manzil qaysi interfeysga tegishli ekanini bildiradi (ping qilganda <code>ping fe80::1%12</code>).</p></div>
+    <div class="tab" data-label="Linux"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash</span></div><pre>$ ip -6 addr show dev ens33
+2: ens33: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500
+    inet6 2001:db8:acad:10::5/64 scope global
+    inet6 fe80::20c:29ff:fe4a:1b2c/64 scope link
+$ sudo ip -6 addr add 2001:db8:acad:10::6/64 dev ens33
+$ ping -6 -c 3 2001:db8:acad:10::1</pre></div><p><code>fe80::20c:29ff:fe4a:1b2c</code> dagi <code>ff:fe</code> — EUI-64 belgisi: Interface ID MAC manzildan (00:0c:29:4a:1b:2c) yasalgan.</p></div>
+  </div>
+
+  <h3>Trenajor: IPv6 qisqartirish va kengaytirish</h3>
+  <p>Manzilni RFC 5952 bo‘yicha kanonik ko‘rinishda yozing. Tekshiruvchi uch xil javobni ajratadi: to‘g‘ri, «manzil to‘g‘ri, lekin qisqartirish to‘liq emas» va xato. 5 ta to‘g‘ri javob — natija paneliga yoziladi.</p>
+  <div class="card" id="m06-v6">
+    <style>
+      #m06-v6 .m06v-q{font:15px/1.6 var(--f-mono);background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:10px 12px;color:#FDE68A;word-break:break-all}
+      #m06-v6 .m06v-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+      #m06-v6 .m06v-in{flex:1;min-width:220px;font:14px var(--f-mono);padding:7px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m06-v6 .m06v-fb{margin-top:10px;font-size:.95rem;min-height:1.4em}
+      #m06-v6 .m06v-st{font-family:var(--f-mono);float:right;color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-klaviatura: IPv6 trenajori <span class="m06v-st">0 / 5</span></h4>
+    <div class="m06v-row"><label><input type="radio" name="m06v-m" value="c" checked> Qisqartirish</label><label><input type="radio" name="m06v-m" value="e"> Kengaytirish (to‘liq 8×4)</label></div>
+    <div class="m06v-q" style="margin-top:8px"></div>
+    <div class="m06v-row"><input class="m06v-in" spellcheck="false" autocomplete="off" aria-label="javob"><button class="btn sm primary m06v-ok" type="button">Tekshirish</button><button class="btn sm m06v-nx" type="button">Keyingisi</button><button class="btn sm m06v-sh" type="button">Javob</button></div>
+    <div class="m06v-fb"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m06-v6'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function rnd(n){ return Math.floor(Math.random()*n); }
+    function pad(h){ return ('0000'+h).slice(-4); }
+    function expand(s){
+      s=String(s||'').trim().toLowerCase(); if(!/^[0-9a-f:]+$/.test(s)) return null;
+      var dc=s.split('::'); if(dc.length>2) return null;
+      var L=dc[0]?dc[0].split(':'):[], R=(dc.length===2&&dc[1])?dc[1].split(':'):[];
+      if(dc.length===1&&L.length!==8) return null;
+      if(dc.length===2&&L.length+R.length>7) return null;
+      var mid=[]; if(dc.length===2){ for(var k=0;k<8-L.length-R.length;k++) mid.push('0'); }
+      var all=L.concat(mid,R); if(all.length!==8) return null;
+      for(var i=0;i<8;i++){ if(!/^[0-9a-f]{1,4}$/.test(all[i])) return null; all[i]=pad(all[i]); }
+      return all.join(':');
+    }
+    function compress(full){
+      var p=full.split(':').map(function(h){ return parseInt(h,16).toString(16); });
+      var bs=-1,bl=0,cs=-1,cl=0;
+      for(var i=0;i<8;i++){ if(p[i]==='0'){ if(cs<0){cs=i;cl=1;} else cl++; if(cl>bl){bl=cl;bs=cs;} } else { cs=-1; cl=0; } }
+      if(bl<2) return p.join(':');
+      return p.slice(0,bs).join(':')+'::'+p.slice(bs+bl).join(':');
+    }
+    var PFX=[['2001','0db8','acad'],['2001','0db8'],['fe80','0000','0000','0000'],['fd12','3456','789a'],['2001','0db8','0000'],['ff02','0000','0000','0000']];
+    function gen(){
+      var h=PFX[rnd(PFX.length)].slice();
+      while(h.length<8){ var r=Math.random(); h.push(r<0.38?'0000':r<0.6?pad((rnd(0xff)+1).toString(16)):r<0.75?pad((rnd(0xfff)+1).toString(16)):pad((rnd(0xffff)).toString(16))); }
+      var st=3+rnd(3), ln=2+rnd(3); for(var i=st;i<Math.min(8,st+ln);i++) h[i]='0000';
+      if(h[0]==='ff02'&&Math.random()<0.5){ h=['ff02','0000','0000','0000','0000','0000','0000',Math.random()<0.5?'0001':'0002']; }
+      return h.join(':');
+    }
+    var cur='', ok=0, done=false;
+    function mode(){ return W.querySelector('input[name=m06v-m]:checked').value; }
+    function next(){ cur=gen(); done=false; $('.m06v-q').textContent=mode()==='c'?cur:compress(cur); $('.m06v-in').value=''; $('.m06v-fb').innerHTML=mode()==='c'?'Kanonik qisqa ko‘rinishini yozing.':'To‘liq ko‘rinishini yozing (8 guruh, har biri 4 xona).'; }
+    function check(){
+      var v=$('.m06v-in').value.trim().toLowerCase(), fb=$('.m06v-fb'), good=false;
+      if(!v){ fb.textContent='Javob yozing.'; return; }
+      if(mode()==='c'){
+        var ex=expand(v);
+        if(ex===null) fb.innerHTML=':ik-xato: Sintaksis xato: bunday IPv6 yozuvi mumkin emas (<code>::</code> ikki marta yoki guruh 4 xonadan uzun?).';
+        else if(ex!==cur) fb.innerHTML=':ik-xato: Bu boshqa manzil. Kengaytirganda <code>'+ex+'</code> chiqadi.';
+        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin kanonik emas. RFC 5952 bo‘yicha: <code>'+compress(cur)+'</code> (boshlang‘ich nollar tashlanadi, <code>::</code> — eng uzun nol zanjiri o‘rniga, bitta nol guruhga emas).';
+        else good=true;
+      } else {
+        if(v===cur) good=true;
+        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin to‘liq emas: har bir guruh 4 xonali va 8 ta bo‘lsin: <code>'+cur+'</code>.';
+        else fb.innerHTML=':ik-xato: Xato. Nechta nol guruh tushib qolganini sanang: 8 − (ko‘rinib turgan guruhlar soni).';
+      }
+      if(good){ fb.innerHTML=':ik-ok: <b>To‘g‘ri!</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'IPv6 qisqartirish trenajori'); if(ok===5&&window.KG) KG.toast(':ik-kubok: IPv6 trenajori bajarildi!'); } setTimeout(next,900); }
+    }
+    $('.m06v-ok').addEventListener('click',check);
+    $('.m06v-in').addEventListener('keydown',function(e){ if(e.key==='Enter') check(); });
+    $('.m06v-nx').addEventListener('click',next);
+    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='Javob: <code>'+(mode()==='c'?compress(cur):cur)+'</code> (bu savol hisobga olinmaydi)'; });
+    W.querySelectorAll('input[name=m06v-m]').forEach(function(r){ r.addEventListener('change',next); });
+    next();
+  })();
+  </script>
+
+  <div class="w-py" data-title="Python: exploded va compressed" data-desc="ipaddress moduli RFC 5952 ni biladi. O‘z manzilingizni qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+import ipaddress
+
+for s in ["2001:0db8:0000:0000:0000:ff00:0042:8329",
+          "fe80::204:61ff:fe9d:f156",
+          "2001:db8:0:0:1:0:0:1", "::1"]:
+    a = ipaddress.ip_address(s)
+    print(a.compressed.ljust(26), a.exploded)
+    print("   link-local:", a.is_link_local, " loopback:", a.is_loopback)
+
+net = ipaddress.ip_network("2001:db8:acad::/48")
+print("\n/48 ichida /64 subnetlar soni:", 2 ** (64 - net.prefixlen))
+print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]])
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: IPv6"><script type="application/json">
+  [{"s":"<code>2001:db8::1::5</code> — to‘g‘ri IPv6 yozuvi.","a":false,"e":"<code>::</code> faqat bir marta ishlatiladi, aks holda manzil bir ma’noli emas."},
+   {"s":"Har bir IPv6 interfeysida <code>fe80::/10</code> link-local manzil bo‘ladi.","a":true,"e":"Link-local avtomatik yaratiladi va NDP, OSPFv3 kabi protokollar uchun ishlatiladi."},
+   {"s":"IPv6 da broadcast manzil <code>ffff:ffff:…</code> ko‘rinishida bo‘ladi.","a":false,"e":"IPv6 da broadcast yo‘q, uning vazifasini multicast (masalan, <code>ff02::1</code>) bajaradi."},
+   {"s":"Provayder tashkilotga /48 bersa, 65 536 ta /64 LAN tashkil qilish mumkin.","a":true,"e":"64 − 48 = 16 bit → 2<sup>16</sup> = 65 536 subnet."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Amaliy masalalar" data-sub="6.4-mavzu">
+  <h2>IP manzillarni taqsimlashda amaliy masalalar</h2>
+  <p class="lead-p">Subnet hisoblash — ishning yarmi. Qolgan yarmi — <b>reja</b>: kim qaysi blokni oladi, o‘sish uchun qancha zaxira qoldiriladi, statik va dinamik manzillar qanday ajratiladi, hammasi qayerda hujjatlashtiriladi. Xato reja yillar davomida «og‘riq» beradi — uni keyin o‘zgartirish uchun yuzlab qurilmani qayta sozlash kerak.</p>
+
+  <h3>Real tashkilotlarda uchraydigan 6 ta muammo</h3>
+  <div class="table-wrap"><div class="cap">6.6-jadval. Manzil rejasidagi tipik xatolar va ularning oqibati</div>
+  <table><thead><tr><th>Vaziyat</th><th>Belgisi</th><th>Ma’mur yechimi</th></tr></thead><tbody>
+    <tr><td><b>DHCP puli tugadi</b> (universitet Wi-Fi, /24)</td><td>Yangi qurilmalarda <code>169.254.x.x</code>; DHCP serverda «scope full» ogohlantirishi</td><td>Kattaroq prefiks (/22), qisqa ijara muddati (lease) — mehmon tarmoqlarida 1–4 soat</td></tr>
+    <tr><td><b>IP to‘qnashuvi</b> (internet-kafe)</td><td>Windows: «Windows has detected an IP address conflict»; ikki kompyuterda navbatma-navbat internet uziladi</td><td>Statik manzillar DHCP diapazonidan tashqarida; printer va kameralarga DHCP rezervatsiya</td></tr>
+    <tr><td><b>Filiallar tarmoqlari ustma-ust</b> (bank)</td><td>VPN ulangach, filial serveri ko‘rinmaydi — ikkala tomon ham <code>192.168.1.0/24</code></td><td>Markazlashgan reja: <code>10.&lt;viloyat&gt;.&lt;filial&gt;.0/24</code> — har filial noyob</td></tr>
+    <tr><td><b>Zaxira qoldirilmagan</b> (Uzum ombori)</td><td>Yangi skanerlar uchun joy yo‘q, qo‘shni blok boshqa bo‘limda</td><td>Har bo‘limga o‘sish uchun zaxira (bloklar orasida bo‘sh joy) qoldirish</td></tr>
+    <tr><td><b>Noto‘g‘ri maska</b> qo‘lda kiritilgan</td><td>«Ba’zi xizmatlar ishlaydi, ba’zilari yo‘q» — g‘alati, tasodifiy nosozliklar</td><td>Statik sozlamalarni skript yoki shablon bilan tarqatish, audit</td></tr>
+    <tr><td><b>Hujjat yo‘q</b></td><td>«Bu 10.0.5.17 kimniki?» — hech kim bilmaydi</td><td>IPAM tizimi (NetBox, phpIPAM) yoki hech bo‘lmasa umumiy jadval</td></tr>
+  </tbody></table></div>
+
+  <h3>Manzil rejasini tuzish algoritmi (VLSM)</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ehtiyojni yig‘ing</div><p>Har bir bo‘lim/xizmat uchun hozirgi qurilmalar soni + o‘sish. Kamera, printer, IP-telefon, Wi-Fi mijozlarini unutmang.</p></li>
+    <li><div class="st-title">Kattasidan boshlang</div><p>Bo‘limlarni xostlar soni bo‘yicha <b>kamayish tartibida</b> saralang. Katta bloklar avval joylashsa, chegaralar (alignment) o‘z-o‘zidan to‘g‘ri chiqadi.</p></li>
+    <li><div class="st-title">Eng kichik yetarli prefiks</div><p>2<sup>h</sup> − 2 ≥ kerakli xostlar bo‘ladigan eng kichik h ni toping: 50 xost → h = 6 → <code>/26</code> (62). Router–router kanali → <code>/30</code> (yoki <code>/31</code>).</p></li>
+    <li><div class="st-title">Ketma-ket joylashtiring</div><p>Har bir keyingi subnet oldingisining broadcastidan keyin boshlanadi. Natijani jadvalga yozing: nom, tarmoq, shlyuz, DHCP diapazoni, VLAN.</p></li>
+    <li><div class="st-title">Konfiguratsiyaga aylantiring</div><p>Router interfeyslari, DHCP doiralari, firewall qoidalari shu jadvaldan olinadi — qo‘lda «yodda» emas.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: VLSM rejalashtiruvchi</h3>
+  <p>Andijon tuman hokimiyatiga <code>10.15.0.0/22</code> bloki ajratildi. Bo‘limlar ro‘yxatini o‘zgartiring (har qatorda <code>Nom: xostlar</code>) va «Rejalashtirish» ni bosing. Simulyator har bir bo‘limga eng kichik yetarli subnetni tanlaydi, ularni katta blokdan boshlab joylashtiradi, chizmada manzil maydoni qanday to‘lganini ko‘rsatadi va isrof foizini hisoblaydi. Blok yetmasa — qaysi bo‘lim sig‘magani aytiladi.</p>
+  <div class="card" id="m06-vlsm">
+    <style>
+      #m06-vlsm .m06l-g{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:12px}
+      @media (max-width:760px){#m06-vlsm .m06l-g{grid-template-columns:minmax(0,1fr)}}
+      #m06-vlsm textarea{width:100%;min-height:190px;font:13px/1.5 var(--f-mono);padding:8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);box-sizing:border-box}
+      #m06-vlsm input{font:14px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);width:100%;box-sizing:border-box}
+      #m06-vlsm label{font-size:.82rem;color:var(--muted);display:block;margin:6px 0 3px}
+      #m06-vlsm .m06l-bar{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line-2);margin:4px 0 10px;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(122,132,168,.12) 6px 12px)}
+      #m06-vlsm .m06l-bar span{flex:0 0 auto;display:flex;align-items:center;justify-content:center;font:10.5px var(--f-mono);color:#0A0E14;overflow:hidden;white-space:nowrap;border-right:1px solid #0A0E14}
+      #m06-vlsm table{font-size:.86rem}
+      #m06-vlsm td,#m06-vlsm th{white-space:nowrap}
+      #m06-vlsm .m06l-msg{font-size:.92rem;margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: VLSM rejalashtiruvchi</h4>
+    <div class="m06l-g">
+      <div>
+        <label>Ajratilgan blok</label><input class="m06l-base" value="10.15.0.0/22" spellcheck="false" aria-label="ajratilgan blok">
+        <label>Bo‘limlar (Nom: xostlar)</label>
+        <textarea class="m06l-ta" spellcheck="false" aria-label="bo‘limlar ro‘yxati">Mehmon Wi-Fi: 200
+Devonxona: 100
+Kuzatuv kameralari: 60
+Moliya bo‘limi: 50
+Qurilish bo‘limi: 28
+Kadrlar bo‘limi: 12
+Router–provayder: 2</textarea>
+        <div class="row" style="margin-top:8px"><button class="btn sm primary m06l-go" type="button">Rejalashtirish ▶</button> <button class="btn sm m06l-big" type="button">Xato rejani sinash</button></div>
+      </div>
+      <div>
+        <div class="m06l-bar"></div>
+        <div class="table-wrap"><table><thead><tr><th>Bo‘lim</th><th>Kerak</th><th>Subnet</th><th>Shlyuz</th><th>Xostlar diapazoni</th><th>Sig‘im</th></tr></thead><tbody class="m06l-tb"></tbody></table></div>
+        <div class="m06l-msg"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m06-vlsm'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function ip2n(s){ var p=String(s||'').trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C','#2DD4BF','#F87171','#A3E635','#E879F9'];
+    function plan(){
+      var b=$('.m06l-base').value.trim().split('/'), base=ip2n(b[0]), bp=+b[1], msg=$('.m06l-msg');
+      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">Blokni <code>10.15.0.0/22</code> ko‘rinishida yozing (prefiks 8–30).</span>'; return; }
+      var size=Math.pow(2,32-bp); base=base-(base%size);
+      var items=[];
+      $('.m06l-ta').value.split('\n').forEach(function(l){ var m=l.match(/^\s*(.+?)\s*:\s*(\d+)\s*$/); if(m&&+m[2]>0) items.push({nom:m[1],need:+m[2]}); });
+      if(!items.length){ msg.textContent='Ro‘yxat bo‘sh.'; return; }
+      items.sort(function(x,y){ return y.need-x.need; });
+      var ptr=base, end=base+size, rows=[], bar='', used=0, bad=[];
+      items.forEach(function(it,i){
+        var h=2; while(Math.pow(2,h)-2<it.need) h++; var sz=Math.pow(2,h), p=32-h;
+        if(it.need===2){ sz=4; p=30; }
+        if(ptr%sz) ptr+=sz-(ptr%sz);
+        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' kerak)'); return; }
+        var c=COL[i%COL.length];
+        rows.push('<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+esc(it.nom)+'</td><td>'+it.need+'</td><td><code>'+n2ip(ptr)+'/'+p+'</code></td><td><code>'+n2ip(ptr+1)+'</code></td><td><code>'+n2ip(ptr+1)+' – '+n2ip(ptr+sz-2)+'</code></td><td>'+(sz-2)+' ('+Math.round(it.need*100/(sz-2))+'%)</td></tr>');
+        bar+='<span style="width:'+(sz*100/size)+'%;background:'+c+'" title="'+esc(it.nom)+' '+n2ip(ptr)+'/'+p+'">/'+p+'</span>';
+        used+=sz; ptr+=sz;
+      });
+      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">bo‘sh</span>';
+      $('.m06l-bar').innerHTML=bar; $('.m06l-tb').innerHTML=rows.join('');
+      var need=items.reduce(function(a,x){return a+x.need;},0);
+      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), bo‘sh: '+(size-used)+'. Haqiqiy ehtiyoj '+need+' xost — qolgani o‘sish uchun zaxira va «yaxlitlash» isrofi.';
+      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Sig‘madi: '+bad.map(esc).join(', ')+'.</span> Kattaroq blok kerak yoki ehtiyojni qayta ko‘rib chiqing.<br>'+t;
+      else t=':ik-ok: '+t;
+      msg.innerHTML=t;
+    }
+    $('.m06l-go').addEventListener('click',plan);
+    $('.m06l-big').addEventListener('click',function(){ $('.m06l-base').value='10.15.0.0/23'; $('.m06l-ta').value=$('.m06l-ta').value.replace(/Mehmon Wi-Fi:\s*\d+/,'Mehmon Wi-Fi: 300'); plan(); });
+    plan();
+  })();
+  </script>
+
+  <h3>Rejadan konfiguratsiyaga</h3>
+  <p>Jadvaldagi bitta qator — masalan, «Moliya bo‘limi: <code>10.15.1.192/26</code>» (DHCP/DNS server — <code>10.15.3.10</code>) — uch xil qurilmada quyidagicha yoziladi. Diqqat qiling: maska hamma joyda bir xil va jadvaldan olinadi.</p>
+  <div class="tabs">
+    <div class="tab" data-label="Cisco (shlyuz)"><pre class="code"><span class="code-cap">R1 — moliya VLAN interfeysi</span>R1(config)# interface g0/1.30
+R1(config-subif)# description MOLIYA-10.15.1.192/26
+R1(config-subif)# encapsulation dot1Q 30
+R1(config-subif)# ip address 10.15.1.193 255.255.255.192
+R1(config-subif)# ip helper-address 10.15.3.10     <span class="tc">! DHCP server boshqa subnetda</span></pre></div>
+    <div class="tab" data-label="Windows Server DHCP"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — DHCP server</span></div><pre>PS C:\&gt; Add-DhcpServerv4Scope -Name "Moliya" -StartRange 10.15.1.204 -EndRange 10.15.1.254 `
+         -SubnetMask 255.255.255.192 -LeaseDuration (New-TimeSpan -Days 1) -State Active
+PS C:\&gt; Set-DhcpServerv4OptionValue -ScopeId 10.15.1.192 -Router 10.15.1.193 -DnsServer 10.15.3.10
+PS C:\&gt; Get-DhcpServerv4ScopeStatistics -ScopeId 10.15.1.192
+
+ScopeId         Free   InUse  PercentageInUse  Reserved  Pending
+-------         ----   -----  ---------------  --------  -------
+10.15.1.192     38     13     25.49...         0         0</pre></div><p><code>.194–.203</code> statik qurilmalar (printer, kassa terminali) uchun DHCP dan tashqarida qoldirildi.</p></div>
+    <div class="tab" data-label="Linux server"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>Ubuntu — /etc/netplan/01-net.yaml</span></div><pre>network:
+  version: 2
+  ethernets:
+    ens33:
+      addresses: [10.15.1.194/26]
+      routes:
+        - to: default
+          via: 10.15.1.193
+      nameservers:
+        addresses: [10.15.3.10]
+$ sudo netplan apply</pre></div></div>
+  </div>
+
+  <div class="w-order" data-title="Manzil rejasini tuzish tartibi" data-desc="Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Bo‘limlar va qurilmalar sonini (o‘sish bilan) yig‘ish","Bo‘limlarni xostlar soni bo‘yicha kamayish tartibida saralash","Har biri uchun eng kichik yetarli prefiksni tanlash","Subnetlarni ajratilgan blokda ketma-ket joylashtirish","Shlyuz, statik va DHCP diapazonlarini belgilab, jadvalni IPAM ga yozish","Router, DHCP va firewall sozlamalarini jadval asosida kiritish"]
+  </script></div>
+
+  <div class="w-py" data-title="Kerakli prefiks" data-desc="Bo‘limdagi xostlar soni kiritiladi. Shu sonni sig‘diradigan eng kichik subnetni «/N (M xost)» ko‘rinishida chiqaring. 2 xost uchun /30. Masalan, 50 → /26 (62 xost)." data-stdin="50">
+  <script type="text/plain" class="kod">
+n = int(input())
+# 2**h - 2 >= n bo‘ladigan eng kichik h ni toping
+  </script>
+  <script type="application/json" class="testlar">[{"in":"50","out":"/26 (62 xost)"},{"in":"62","out":"/26 (62 xost)","nom":"chegara 62"},{"in":"63","out":"/25 (126 xost)","nom":"chegara 63"},{"in":"2","out":"/30 (2 xost)"},{"in":"600","out":"/22 (1022 xost)","nom":"universitet Wi-Fi"},{"in":"254","out":"/24 (254 xost)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+h = 2
+while 2 ** h - 2 < n:
+    h += 1
+print(f"/{32 - h} ({2 ** h - 2} xost)")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Kompyuterga tarmoq manzilini berish: <code>192.168.10.64/26</code></td><td>Windows ogohlantiradi yoki ulanish ishlamaydi</td><td>Xost diapazoni: <code>.65 – .126</code></td></tr>
+    <tr><td><code>172.16.0.0/12</code> ni «172.16.x.x» deb tushunish</td><td>172.20.x.x umumiy deb hisoblanadi, firewall qoidasi noto‘g‘ri</td><td>Blok 172.16 – 172.31 ni qamraydi</td></tr>
+    <tr><td>Maska <code>255.255.255.192</code> o‘rniga <code>255.255.255.92</code></td><td>Uzluksiz bo‘lmagan maska — Cisco «Bad mask», Windows sozlamani qabul qilmaydi</td><td>Maska oktetlari: 0, 128, 192, 224, 240, 248, 252, 254, 255</td></tr>
+    <tr><td>Xostlar sonini 2<sup>h</sup> deb hisoblash</td><td>/26 ga 64 ta qurilma rejalashtiriladi — 2 tasi sig‘maydi</td><td>2<sup>h</sup> − 2 (/31 va /32 dan tashqari)</td></tr>
+    <tr><td>VLSM da kichik subnetlarni birinchi joylashtirish</td><td>Katta subnet chegaraga tushmaydi, bo‘sh «teshiklar» qoladi</td><td>Kattadan kichikka</td></tr>
+    <tr><td>IPv6 da <code>::</code> ni ikki marta yozish</td><td>Sintaksis xato, manzil qabul qilinmaydi</td><td>Faqat eng uzun nol zanjiri uchun bir marta</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: manzil validatori" data-desc="Dastur IP/prefiks oladi va xostga berish mumkinmi, aniqlaydi: «Tarmoq manzili», «Broadcast manzil» yoki «Xost manzili». 3 ta xato bor (biri — xostlar sonida)." data-stdin="192.168.10.64/26">
+  <script type="text/plain" class="kod">
+import ipaddress
+s = input()
+iface = ipaddress.ip_interface(s)
+net = iface.network
+ip = iface.ip
+if ip == net.broadcast_address:
+    print("Tarmoq manzili")
+elif ip = net.network_address:
+    print("Broadcast manzil")
+else:
+    print("Xost manzili, subnetda", net.num_addresses, "xost")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.64/26","out":"Tarmoq manzili"},{"in":"192.168.10.127/26","out":"Broadcast manzil"},{"in":"192.168.10.77/26","out":"Xost manzili, subnetda 62 xost"},{"in":"10.0.0.5/24","out":"Xost manzili, subnetda 254 xost"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+s = input()
+iface = ipaddress.ip_interface(s)
+net = iface.network
+ip = iface.ip
+if ip == net.network_address:
+    print("Tarmoq manzili")
+elif ip == net.broadcast_address:
+    print("Broadcast manzil")
+else:
+    print("Xost manzili, subnetda", net.num_addresses - 2, "xost")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>IPv4 — 32 bit, 4 oktet; maska 1 lari — tarmoq, 0 lari — xost; <code>IP AND maska = tarmoq</code>.</li>
+    <li>Sinflar: A 1–126 (/8), B 128–191 (/16), C 192–223 (/24), D — multicast, E — zaxira. Bugun marshrutlash — CIDR.</li>
+    <li>Xususiy: <code>10/8</code>, <code>172.16/12</code>, <code>192.168/16</code>. <code>169.254</code> — DHCP ishlamadi.</li>
+    <li>Blok = 256 − maska okteti; xostlar = 2<sup>h</sup> − 2.</li>
+    <li>IPv6 — 128 bit; boshdagi nollar tashlanadi, <code>::</code> bir marta; LAN — /64; broadcast yo‘q.</li>
+    <li>Reja: kattadan kichikka (VLSM), zaxira qoldirish, filiallar noyob, hammasi IPAM da.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Bank filiallari</b>Har filial <code>10.&lt;viloyat&gt;.&lt;filial&gt;.0/24</code> — VPN orqali bosh ofisga ulanganda hech narsa ustma-ust tushmaydi.</div>
+    <div><span class="e">:ik-wifi:</span><b>Kampus Wi-Fi</b>Ming talaba — <code>/22</code> va qisqa DHCP ijarasi; laboratoriya kompyuterlari — alohida <code>/26</code>.</div>
+    <div><span class="e">:ik-kamera:</span><b>Kuzatuv kameralari</b>Alohida subnet va VLAN: kameralar ofis kompyuterlarini ko‘rmaydi, NVR server esa hammasini ko‘radi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>10.1.1.0/25</code> va <code>10.1.1.128/25</code> — bitta /24 ning ikki yarmi.","a":true,"e":"/25 bloki 128: .0–.127 va .128–.255."},
+   {"s":"/28 subnetda 16 ta qurilmaga manzil berish mumkin.","a":false,"e":"2<sup>4</sup> − 2 = 14 ta xost."},
+   {"s":"<code>255.255.252.0</code> maskasi /22 ga teng.","a":true,"e":"8+8+6 = 22 ta bir (252 = 11111100)."},
+   {"s":"<code>2001:db8:0:0:8:800:200c:417a</code> ning kanonik ko‘rinishi <code>2001:db8::8:800:200c:417a</code>.","a":true,"e":"Ikki nol guruh <code>::</code> bilan almashtirildi."},
+   {"s":"Ikki filialda bir xil <code>192.168.1.0/24</code> bo‘lishi ular VPN bilan ulanganda muammo tug‘dirmaydi.","a":false,"e":"Router qaysi tomonga yuborishni bilmaydi — tarmoqlar ustma-ust. NAT bilan «yamash» mumkin, lekin to‘g‘ri yo‘l — noyob reja."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="6-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>130.45.12.9</code> qaysi sinfga tegishli?","o":["B","A","C","D"],"a":0,"e":"Birinchi oktet 128–191 oralig‘ida — B sinf."},
+   {"q":"Qaysi manzil xususiy (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"172.16.0.0/12 bloki 172.16–172.31 ni qamraydi."},
+   {"q":"<code>192.168.5.130/27</code> ning tarmoq manzili qaysi?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
+   {"q":"<code>/26</code> subnetda nechta xost bo‘ladi?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
+   {"q":"<code>255.255.255.240</code> qaysi prefiksga teng?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
+   {"q":"Kompyuterda <code>169.254.20.11</code> manzil ko‘rindi. Eng ehtimolli sabab?","o":["DHCP server javob bermagan","Provayder CGNAT ishlatyapti","Kompyuter loopback rejimida","Manzil qo‘lda to‘g‘ri kiritilgan"],"a":0,"e":"APIPA — DHCP Discover javobsiz qolganda avtomatik beriladi."},
+   {"q":"<code>2001:0db8:0000:0000:0000:0000:0001:0000</code> ning kanonik ko‘rinishi?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"Eng uzun nol zanjiri (4 ta) <code>::</code>; oxirgi bitta nol guruh <code>0</code> bo‘lib qoladi."},
+   {"q":"<code>fe80::1</code> qaysi turdagi IPv6 manzil?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 — link-local, router orqali o‘tmaydi."},
+   {"q":"120 xostli bo‘lim uchun eng tejamkor subnet?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 xost ≥ 120; /26 → 62 yetmaydi."},
+   {"q":"VLSM da subnetlar qanday tartibda joylashtiriladi?","o":["Xostlar soni bo‘yicha kamayish tartibida","Alifbo tartibida","Kichikdan kattaga","Tasodifiy"],"a":0,"e":"Kattadan boshlash chegaralarni to‘g‘ri saqlaydi va bo‘sh «teshik» qoldirmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>IPv4 manzil tuzilishini tushuntiring: oktet, tarmoq va xost qismi.</summary><p>32 bit, 8 bitdan 4 oktet, nuqtali o‘nlikda yoziladi. Chap qism — tarmoq, o‘ng qism — xost; chegarani maska (yoki CIDR prefiksi) belgilaydi.</p></details>
+    <details class="qa"><summary>A, B, C sinflarining birinchi oktet diapazonlari va standart maskalari qanday?</summary><p>A: 1–126, /8; B: 128–191, /16; C: 192–223, /24. D (224–239) — multicast, E (240–255) — zaxira.</p></details>
+    <details class="qa"><summary>Xususiy manzillar nima uchun kerak va ular Internetga qanday chiqadi?</summary><p>IPv4 tanqisligi sababli ichki tarmoqlarda ishlatiladi, Internetda marshrutlanmaydi. Chegaradagi router NAT/PAT orqali ularni umumiy manzilga almashtiradi.</p></details>
+    <details class="qa"><summary>Subnetlash nima beradi?</summary><p>Broadcast domenini kichraytiradi, bo‘limlarni ajratib xavfsizlik siyosatini qo‘llash imkonini beradi, manzil maydonidan tejamkor foydalanadi va nosozlikni lokallashtiradi.</p></details>
+    <details class="qa"><summary>«Sehrli son» usulini misolda tushuntiring.</summary><p><code>10.5.5.100/27</code>: maska 255.255.255.224, blok 256 − 224 = 32; bloklar 96 va 128 → tarmoq .96, broadcast .127, xostlar .97–.126.</p></details>
+    <details class="qa"><summary>/30 va /31 qayerda ishlatiladi, farqi nimada?</summary><p>Ikkalasi ham router–router kanallari uchun. /30 da 4 manzil (2 xost), /31 da (RFC 3021) tarmoq/broadcast yo‘q — ikkala manzil ham interfeyslarga beriladi, manzil tejaladi.</p></details>
+    <details class="qa"><summary>IPv6 manzilni qisqartirishning ikki qoidasi qanday?</summary><p>Guruhdagi boshlang‘ich nollar tashlanadi; ketma-ket nol guruhlarning eng uzun zanjiri bir marta <code>::</code> bilan almashtiriladi (bitta guruh uchun emas), harflar kichik.</p></details>
+    <details class="qa"><summary>IPv6 manzil turlarini prefikslari bilan ayting.</summary><p>Global unicast 2000::/3, link-local fe80::/10, unique local fc00::/7, multicast ff00::/8, loopback ::1, aniqlanmagan ::.</p></details>
+    <details class="qa"><summary>Bank filiallari uchun manzil rejasi tuzishda nimaga e’tibor berasiz?</summary><p>Har filialga noyob blok (masalan, 10.viloyat.filial.0/24), o‘sish zaxirasi, bir xil shablon (.1 shlyuz, statik va DHCP diapazonlari), hujjatlashtirish (IPAM) — VPN da ustma-ust tushish bo‘lmasligi uchun.</p></details>
+    <details class="qa"><summary>DHCP puli tugaganini qanday aniqlaysiz va qanday hal qilasiz?</summary><p>Mijozlarda 169.254.x.x, serverda doira statistikasi (Get-DhcpServerv4ScopeStatistics) 100% ga yaqin. Yechim — kattaroq prefiks, qisqa ijara muddati, keraksiz rezervatsiyalarni tozalash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«IP manzillash va subnetlash misollarini yechish (IPv4 va IPv6 uchun).»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun VLSM manzil rejasini qo‘lda tuzing: jadval (bo‘lim, xostlar, subnet, maska, shlyuz, xostlar diapazoni, broadcast).</li>
+    <li>Rejani darsdagi VLSM rejalashtiruvchi yoki Python <code>ipaddress</code> bilan tekshiring; farqlar bo‘lsa, sababini yozing.</li>
+    <li>Shu tashkilot uchun IPv6 reja: provayderdan <code>2001:db8:&lt;variant&gt;::/48</code> olindi deb, har bo‘limga /64 bering (to‘liq va qisqa ko‘rinishda).</li>
+    <li>Bitta bo‘lim uchun Cisco interfeys, Windows DHCP doirasi (PowerShell) va Linux netplan sozlamasini yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Tuman hokimiyati, blok 10.15.0.0/22: devonxona 100, moliya 50, qurilish 28, kadrlar 12, kameralar 60, mehmon Wi-Fi 200, 2 ta router kanali.",
+   "Bank filiali, blok 10.17.24.0/24: kassa terminallari 20, operatorlar 40, bankomatlar 6, xavfsizlik kameralari 25, serverlar 10, 1 ta provayder kanali.",
+   "Universitet o‘quv binosi, blok 172.20.0.0/21: talabalar Wi-Fi 900, kompyuter sinflari 4×30, o‘qituvchilar 80, printerlar 15, 3 ta router kanali.",
+   "Internet-kafe tarmog‘i (3 ta zal), blok 192.168.40.0/24: 1-zal 40, 2-zal 25, 3-zal 15, kassa 3, Wi-Fi mijozlar 60.",
+   "Uzum buyurtmalarni topshirish punkti tarmog‘i, blok 10.60.8.0/23: skanerlar 120, xodimlar 45, kameralar 70, terminal-kioskalar 12, ofis 20.",
+   "IT Park rezidenti (startap ofisi), blok 172.18.32.0/22: dasturchilar 150, test serverlari 60, mehmon Wi-Fi 250, IP-telefonlar 40, VPN mijozlar 100.",
+   "Klinika, blok 10.30.0.0/23: shifokorlar 60, qabulxona 10, tibbiy uskunalar 35, kameralar 40, bemorlar Wi-Fi 200, laboratoriya 25.",
+   "Maktab, blok 192.168.100.0/22: o‘quvchilar planshetlari 400, informatika xonalari 3×25, o‘qituvchilar 60, ma’muriyat 12, kameralar 50.",
+   "Viloyat soliq boshqarmasi, blok 10.44.0.0/22: inspektorlar 220, call-markaz 60, serverlar 30, arxiv skanerlari 15, 4 ta tuman kanali.",
+   "Mehmonxona, blok 172.25.16.0/22: mehmon xonalari Wi-Fi 500, resepshn 8, restoran kassalari 12, xodimlar 50, IPTV 120.",
+   "Logistika ombori, blok 10.80.0.0/22: terminallar 180, RFID o‘quvchilar 90, ofis 35, kameralar 64, 2 ta router kanali.",
+   "Kollej, blok 192.168.64.0/22: talabalar 350, kompyuter xonalari 5×20, o‘qituvchilar 70, kutubxona 25, 1 ta provayder kanali."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>VLSM reja to‘g‘ri: subnetlar ustma-ust tushmaydi, har biri ehtiyojni qoplaydi, blokdan chiqmaydi</td><td>2</td></tr>
+    <tr><td>Xostlar diapazoni, broadcast, shlyuz to‘g‘ri; tekshiruv natijasi ilova qilingan</td><td>1</td></tr>
+    <tr><td>IPv6 reja: /64 lar to‘g‘ri, to‘liq va qisqa yozuvlar RFC 5952 ga mos</td><td>1</td></tr>
+    <tr><td>Cisco, PowerShell va netplan sozlamalari jadval bilan mos</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>32 bit</b>IPv4 = 4 oktet; maska tarmoq va xost qismini ajratadi; IP AND maska = tarmoq.</div>
+    <div><b>Sinflar</b>A/B/C/D/E — tarixiy tushuncha; bugun marshrutlash sinfsiz (CIDR).</div>
+    <div><b>Maxsus bloklar</b>RFC 1918 xususiy, 127/8 loopback, 169.254/16 APIPA, 100.64/10 CGNAT.</div>
+    <div><b>Subnetlash</b>s bit qarz → 2<sup>s</sup> subnet; h xost biti → 2<sup>h</sup> − 2 xost.</div>
+    <div><b>Sehrli son</b>Blok = 256 − maska okteti: tarmoq, broadcast va diapazon bir daqiqada.</div>
+    <div><b>IPv6</b>128 bit, ikki qisqartirish qoidasi, /64 LAN, link-local doim bor, broadcast yo‘q.</div>
+    <div><b>VLSM reja</b>Kattadan kichikka, zaxira bilan, filiallar noyob, hammasi IPAM da hujjatlangan.</div>
+    <div><b>Ma’mur intizomi</b>Reja → jadval → konfiguratsiya; qo‘lda hisoblang, skript bilan tekshiring.</div>
+  </div>
+</section>

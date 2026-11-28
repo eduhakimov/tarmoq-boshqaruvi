@@ -1,0 +1,495 @@
+<!--meta
+{
+  "lead": "Bankning bosh ofisi Toshkentda, filiali Andijonda. Ularni bog‘lovchi xususiy kanal (leased line) qimmat, Internet esa arzon, lekin ochiq. Bosh buxgalter esa uydan turib 1C serveriga kirishi kerak. Ma’mur ikkala muammoni bitta texnologiya bilan hal qiladi — <b>VPN</b>: ochiq Internet ichida shifrlangan «tunnel». Bu darsda tunnel qanday quriladi, Site-to-Site va Remote Access VPN farqi, IPsec, SSL/TLS va WireGuard qanday himoya qilishini va nega «tunnel ko‘tarilmayapti» deganda avval taklif (proposal) parametrlarini solishtirish kerakligini o‘rganasiz.",
+  "goals": [
+    "VPN tushunchasini tunnellash, inkapsulyatsiya va shifrlash orqali tushuntira olasiz",
+    "Site-to-Site va Remote Access VPN’ni vazifa, qurilma va foydalanuvchi nuqtayi nazaridan farqlaysiz",
+    "IPsec (IKE, ESP, AH), SSL/TLS VPN va WireGuard protokollarining portlari va xususiyatlarini bilasiz",
+    "tunnel qo‘shimcha sarlavhalari MTU va MSS’ga qanday ta’sir qilishini hisoblay olasiz",
+    "IKE taklif parametrlari mos kelmasa tunnel nega ko‘tarilmasligini tahlil qila olasiz",
+    "VPN xavfsizlik mexanizmlarini (shifrlash, yaxlitlik, autentifikatsiya, PFS, MFA) asoslab, zaif sozlamalarni aniqlay olasiz"
+  ],
+  "z": "Ochiq yo‘lda yopiq tunnel",
+  "pyto": "VPN muammolarini qidirishda oltin qoida: <b>avval 1-faza (IKE), keyin 2-faza (IPsec SA), keyin marshrut</b>. Simulyatorda log qatorlarini diqqat bilan o‘qing — haqiqiy routerlar ham xuddi shunday «gapiradi»."
+}
+-->
+<div class="hook"><b class="q">Kafe Wi-Fi’sidan bank serveriga ulanish xavfsizmi?</b><p>Kafedagi ochiq Wi-Fi’da sizning trafikingizni marshrutizator egasi, provayder va yonidagi «qiziquvchan» noutbuk ko‘rishi mumkin. Agar kompaniya xodimi shu yerdan ichki tizimga ulansa-chi? VPN (Virtual Private Network — virtual xususiy tarmoq) ma’lumotni <b>konvert ichidagi konvert</b>ga solib, ichki konvertni shifrlaydi: yo‘ldagilar faqat «A nuqtadan B nuqtaga shifrlangan nimadir ketyapti» deb biladi, xolos. Ma’mur uchun esa VPN — filiallarni birlashtirish va masofaviy ishni xavfsiz tashkil etishning asosiy vositasi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"VPN","d":"Ommaviy tarmoq (Internet) ustida qurilgan, shifrlash va autentifikatsiya bilan himoyalangan mantiqiy xususiy tarmoq."},
+   {"t":"Tunnellash (tunneling)","d":"Bir protokol paketini boshqa protokol paketi ichiga joylab (inkapsulyatsiya) uzatish. Yo‘ldagi routerlar faqat tashqi sarlavhani ko‘radi."},
+   {"t":"VPN shlyuzi (gateway)","d":"Tunnel uchidagi qurilma: router, firewall yoki server. Trafikni shifrlaydi va ochadi."},
+   {"t":"IPsec","d":"IP darajasida himoya qiluvchi protokollar to‘plami: IKE (kalit almashish), ESP (shifrlash + yaxlitlik), AH (faqat yaxlitlik)."},
+   {"t":"IKE (Internet Key Exchange)","d":"Tomonlarni autentifikatsiya qilib, umumiy kalitlarni kelishib oluvchi protokol. UDP 500, NAT orqali — UDP 4500."},
+   {"t":"SA (Security Association)","d":"Ikki tomon kelishgan xavfsizlik parametrlari to‘plami: algoritmlar, kalitlar, amal qilish muddati. Bir yo‘nalishli."},
+   {"t":"SSL/TLS VPN","d":"TLS (HTTPS bilan bir xil) asosidagi VPN. Odatda TCP/UDP 443 port, mijoz ilovasi yoki brauzer orqali ishlaydi."},
+   {"t":"WireGuard","d":"Zamonaviy, ixcham VPN protokoli: UDP, Curve25519 kalit almashinuvi, ChaCha20-Poly1305 shifrlash. Linux yadrosiga kiritilgan."},
+   {"t":"Split tunneling","d":"Faqat ichki tarmoq trafigi VPN orqali, qolgan Internet trafigi to‘g‘ridan-to‘g‘ri ketadigan rejim. Aksi — full tunnel."},
+   {"t":"PFS (Perfect Forward Secrecy)","d":"Har bir yangi sessiya kaliti mustaqil Diffie-Hellman almashinuvi bilan yaratiladi: bitta kalit oshkor bo‘lsa ham, oldingi trafik ochilmaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="VPN tushunchasi" data-sub="9.1-mavzu">
+  <h2>VPN tushunchasi</h2>
+  <p class="lead-p">Filiallarni bog‘lashning eski usuli — provayderdan ajratilgan xususiy kanal (leased line) yoki MPLS xizmatini ijaraga olish: ishonchli, lekin qimmat. VPN esa arzon Internet kanalidan foydalanadi va xavfsizlikni kriptografiya bilan ta’minlaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>VPN</strong> (Virtual Private Network) — ommaviy tarmoq orqali ikki nuqta yoki ikki tarmoq o‘rtasida <b>tunnel</b> yaratib, unda uzatiladigan ma’lumotning <b>maxfiyligi</b> (shifrlash), <b>yaxlitligi</b> (o‘zgartirilmaganini tekshirish) va <b>haqiqiyligi</b> (tomonlarni autentifikatsiya qilish) ta’minlanadigan texnologiya. «Virtual» — chunki alohida kabel yo‘q, «xususiy» — chunki begonalar ichini ko‘ra olmaydi.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="VPN tunneli sxemasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="12">
+        <rect x="10" y="70" width="140" height="90" rx="10" fill="#111722" stroke="#34D399" stroke-width="2"/><text x="80" y="95" fill="#34D399" text-anchor="middle" font-weight="700">TOSHKENT</text><text x="80" y="115" fill="#AEB8C8" text-anchor="middle">LAN 10.1.0.0/16</text><text x="80" y="135" fill="#AEB8C8" text-anchor="middle">1C, AD, fayl server</text>
+        <rect x="160" y="95" width="70" height="40" rx="8" fill="#3A2A05" stroke="#FBBF24"/><text x="195" y="120" fill="#FBBF24" text-anchor="middle">GW-T</text>
+        <ellipse cx="340" cy="115" rx="95" ry="55" fill="#0B1020" stroke="#748094" stroke-dasharray="5 4"/><text x="340" y="80" fill="#748094" text-anchor="middle">INTERNET</text>
+        <path d="M230 108 L450 108 M230 122 L450 122" stroke="#22D3EE" stroke-width="3"/>
+        <text x="340" y="148" fill="#22D3EE" text-anchor="middle">shifrlangan tunnel</text>
+        <rect x="450" y="95" width="70" height="40" rx="8" fill="#3A2A05" stroke="#FBBF24"/><text x="485" y="120" fill="#FBBF24" text-anchor="middle">GW-A</text>
+        <rect x="530" y="70" width="140" height="90" rx="10" fill="#111722" stroke="#60A5FA" stroke-width="2"/><text x="600" y="95" fill="#60A5FA" text-anchor="middle" font-weight="700">ANDIJON</text><text x="600" y="115" fill="#AEB8C8" text-anchor="middle">LAN 10.2.0.0/16</text><text x="600" y="135" fill="#AEB8C8" text-anchor="middle">kassa, operatorlar</text>
+        <rect x="300" y="180" width="80" height="34" rx="8" fill="#2A1B3D" stroke="#A78BFA"/><text x="340" y="202" fill="#EDF1F7" text-anchor="middle">noutbuk</text>
+        <path d="M340 180 L340 172 M330 172 Q290 150 230 128" stroke="#A78BFA" stroke-width="2" fill="none" stroke-dasharray="4 3"/>
+        <text x="190" y="205" fill="#A78BFA" text-anchor="middle">Remote Access</text>
+        <text x="340" y="30" fill="#EDF1F7" text-anchor="middle">Site-to-Site: GW-T ↔ GW-A (doimiy)</text>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> Ikki ofis o‘rtasida doimiy tunnel (Site-to-Site) va uydan ulanayotgan xodim (Remote Access).</figcaption>
+  </figure>
+
+  <h3>VPN qanday ishlaydi: to‘rt bosqich</h3>
+  <ol class="steps">
+    <li><div class="st-title">Autentifikatsiya</div><p>Shlyuzlar (yoki mijoz va server) bir-birini tanishtiradi: umumiy maxfiy kalit (PSK), sertifikat yoki login-parol + ikkinchi omil.</p></li>
+    <li><div class="st-title">Kalit kelishuvi</div><p>Diffie-Hellman algoritmi yordamida tomonlar ochiq kanal orqali kalitning o‘zini uzatmasdan umumiy maxfiy kalitga ega bo‘ladi.</p></li>
+    <li><div class="st-title">Inkapsulyatsiya va shifrlash</div><p>Ichki paket (10.2.5.17 → 10.1.1.10) to‘liq shifrlanadi va yangi tashqi sarlavha (203.0.113.20 → 198.51.100.10) bilan o‘raladi.</p></li>
+    <li><div class="st-title">Ochish va yetkazish</div><p>Qarshi shlyuz yaxlitlikni tekshiradi (ICV/MAC), paketni ochadi va ichki tarmoqqa oddiy paket sifatida uzatadi.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: tunnel paketni qanchaga «semirtiradi»?</h3>
+  <p>Har bir tunnel qo‘shimcha sarlavha qo‘shadi. Ethernet’da MTU 1500 bayt bo‘lgani uchun 1500 baytli paket tunnelga sig‘maydi — u bo‘linadi (fragmentatsiya) yoki tashlanadi. Shu sabab ma’murlar TCP MSS’ni kamaytiradi. Protokolni va ichki paket hajmini tanlab, natijani ko‘ring.</p>
+  <div class="card" id="m09-tun">
+    <style>
+      #m09-tun .m09t-c{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;font-size:.92rem}
+      #m09-tun select,#m09-tun input{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:inherit}
+      #m09-tun .m09t-bar{display:flex;min-height:46px;border-radius:10px;overflow:hidden;border:1px solid var(--line-2);font:600 .72rem var(--f-mono)}
+      #m09-tun .m09t-bar div{display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 3px;color:#0A0E14;min-width:34px;line-height:1.15}
+      #m09-tun .m09t-r{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+      #m09-tun .m09t-r div{padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.85rem}
+      #m09-tun .m09t-r b{display:block;font:700 1.1rem var(--f-mono);color:var(--accent)}
+      #m09-tun .m09t-n{margin-top:10px;font-size:.9rem;padding:8px 10px;border-radius:10px;border-left:3px solid var(--accent-2);background:var(--surface)}
+    </style>
+    <h4 style="margin-top:0">:ik-quti: Inkapsulyatsiya kalkulyatori (IPv4)</h4>
+    <div class="m09t-c">
+      <label>Protokol: <select class="m09t-p">
+        <option value="esp">IPsec ESP, tunnel rejimi (AES-GCM)</option>
+        <option value="espn">IPsec ESP tunnel + NAT-T (UDP 4500)</option>
+        <option value="espt">IPsec ESP, transport rejimi</option>
+        <option value="gre">GRE (shifrlashsiz)</option>
+        <option value="greips">GRE over IPsec (transport)</option>
+        <option value="wg">WireGuard</option>
+      </select></label>
+      <label>Ichki IP paket: <input class="m09t-s" type="number" min="64" max="1500" value="1500" style="width:90px"> bayt</label>
+      <label>Yo‘l MTU: <input class="m09t-m" type="number" min="576" max="9000" value="1500" style="width:90px"></label>
+    </div>
+    <div class="m09t-bar"></div>
+    <div class="m09t-r"></div>
+    <div class="m09t-n"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m09-tun'); if(!W) return;
+    var seen={};
+    function calc(){
+      var p=W.querySelector('.m09t-p').value, s=Math.max(64,Math.min(1500,+W.querySelector('.m09t-s').value||1500)), mtu=Math.max(576,+W.querySelector('.m09t-m').value||1500);
+      var B=[], col={ip:'#60A5FA',udp:'#A78BFA',esp:'#FBBF24',gre:'#F97316',wg:'#22D3EE',pay:'#34D399',tr:'#FB7185'};
+      function esp(payload){ var iv=8, pad=(4-((payload+2)%4))%4; B.push(['ESP 8','esp',8],['IV 8','esp',iv]); B.push(['shifrlangan '+payload,'pay',payload]); B.push(['pad '+pad+' + 2','tr',pad+2],['ICV 16','tr',16]); }
+      if(p==='esp'){ B.push(['yangi IP 20','ip',20]); esp(s); }
+      else if(p==='espn'){ B.push(['yangi IP 20','ip',20],['UDP 8','udp',8]); esp(s); }
+      else if(p==='espt'){ B.push(['asl IP 20','ip',20]); esp(s-20); }
+      else if(p==='gre'){ B.push(['yangi IP 20','ip',20],['GRE 4','gre',4],['ichki paket '+s,'pay',s]); }
+      else if(p==='greips'){ B.push(['yangi IP 20','ip',20]); var g=s+4; var pad=(4-((g+2)%4))%4; B.push(['ESP 8','esp',8],['IV 8','esp',8],['GRE 4 + paket '+s,'pay',g],['pad '+pad+' + 2','tr',pad+2],['ICV 16','tr',16]); }
+      else { B.push(['yangi IP 20','ip',20],['UDP 8','udp',8],['WG 16','wg',16],['shifrlangan '+s,'pay',s],['tag 16','tr',16]); }
+      var tot=B.reduce(function(a,b){return a+b[2];},0), over=tot-s;
+      W.querySelector('.m09t-bar').innerHTML=B.map(function(b){ return '<div style="flex:'+Math.max(b[2],26)+';background:'+col[b[1]]+'">'+b[0]+'</div>'; }).join('');
+      var fits=tot<=mtu, inner=mtu-over, mss=inner-40;
+      W.querySelector('.m09t-r').innerHTML='<div>Qo‘shimcha (overhead)<b>'+over+' B</b></div><div>Tashqi paket<b>'+tot+' B</b></div><div>Sig‘adimi (MTU '+mtu+')?<b style="color:'+(fits?'var(--ok)':'var(--bad)')+'">'+(fits?'ha':'yo‘q')+'</b></div><div>Tavsiya: ichki MTU / MSS<b>'+inner+' / '+mss+'</b></div>';
+      W.querySelector('.m09t-n').innerHTML=(fits?':ik-ok: Paket butunligicha ketadi.':':ik-ogoh: '+tot+' &gt; '+mtu+': paket fragmentatsiyaga uchraydi yoki (DF bayrog‘i bo‘lsa) tashlanadi. Belgisi: ping ishlaydi, lekin katta fayllar va ba’zi saytlar «osilib qoladi».')+' Cisco’da: <code>ip tcp adjust-mss '+mss+'</code>'+(p==='wg'?'; WireGuard’da odatda <code>MTU = 1420</code> qo‘yiladi (IPv6 ustidagi 80 baytli overhead hisobga olingan).':'')+(p==='gre'?'; diqqat: GRE shifrlamaydi — u faqat tunnel!':'');
+      seen[p]=1; var n=Object.keys(seen).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m09-tun',Math.min(n,4),4,'Inkapsulyatsiya kalkulyatori: 4 protokol');
+    }
+    W.addEventListener('input',calc); W.addEventListener('change',calc); calc();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>«VPN» so‘zi bugun ikki ma’noda ishlatiladi: (1) <b>korporativ VPN</b> — xodim yoki filialni kompaniya tarmog‘iga ulash (bu darsning mavzusi); (2) <b>iste’molchi VPN xizmatlari</b> — telefoningizdagi ilovalar, ular trafikni begona serverga olib chiqadi. Ikkinchisida siz trafikingizni provayder o‘rniga VPN kompaniyasiga ishonib topshirasiz — bu har doim ham xavfsizroq degani emas.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 9.1-mavzu"><script type="application/json">
+  [{"s":"VPN tunnelida ichki paketning IP manzillari yo‘ldagi routerlarga ko‘rinadi.","a":false,"e":"Tunnel rejimida ichki paket to‘liq shifrlanadi; routerlar faqat tashqi sarlavhani (shlyuzlar manzillarini) ko‘radi."},
+   {"s":"GRE tunneli o‘z-o‘zidan trafikni shifrlaydi.","a":false,"e":"GRE faqat inkapsulyatsiya qiladi; himoya uchun uni IPsec ichiga olishadi (GRE over IPsec)."},
+   {"s":"Tunnel sarlavhalari tufayli MTU muammolari paydo bo‘lishi mumkin.","a":true,"e":"Shu sabab MSS kamaytiriladi yoki tunnel interfeysida kichikroq MTU qo‘yiladi."},
+   {"s":"Diffie-Hellman algoritmi kalitni tarmoq orqali uzatmasdan umumiy kalit hosil qilishga imkon beradi.","a":true,"e":"Har bir tomon ochiq qiymat almashadi, umumiy sirni esa har biri o‘zida hisoblaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="VPN turlari" data-sub="9.2-mavzu">
+  <h2>VPN turlari (Site-to-Site, Remote Access)</h2>
+  <p class="lead-p">Ma’mur oldida ikki xil vazifa turadi: <b>tarmoqni tarmoqqa</b> ulash (filial ↔ bosh ofis) va <b>odamni tarmoqqa</b> ulash (uydagi xodim, safardagi rahbar, tashqi IT-pudratchi). Birinchisi — Site-to-Site, ikkinchisi — Remote Access.</p>
+
+  <div class="table-wrap"><div class="cap">9.1-jadval. Ikki asosiy VPN turi</div>
+  <table><thead><tr><th>Mezon</th><th>Site-to-Site</th><th>Remote Access</th></tr></thead><tbody>
+    <tr><td>Nimani ulaydi</td><td>Butun tarmoqni butun tarmoqqa</td><td>Bitta qurilmani (noutbuk, telefon) tarmoqqa</td></tr>
+    <tr><td>Kim tunnel quradi</td><td>Ikki shlyuz (router, firewall)</td><td>Mijoz dasturi ↔ VPN konsentrator</td></tr>
+    <tr><td>Foydalanuvchi biladimi</td><td>Yo‘q — u uchun shunchaki «tarmoq ishlaydi»</td><td>Ha — ilovani ochib, login qiladi</td></tr>
+    <tr><td>Ish vaqti</td><td>Doimiy (24/7)</td><td>Talab bo‘yicha</td></tr>
+    <tr><td>Odatiy protokollar</td><td>IPsec (IKEv2), GRE over IPsec, WireGuard</td><td>SSL/TLS VPN (AnyConnect, FortiClient, OpenVPN), IKEv2, WireGuard</td></tr>
+    <tr><td>Autentifikatsiya</td><td>PSK yoki sertifikatlar</td><td>Login + parol (AD/RADIUS) + MFA, sertifikat</td></tr>
+    <tr><td>Misol</td><td>Bank: Toshkent ↔ Andijon filiali</td><td>Bosh buxgalter uydan 1C ga</td></tr>
+  </tbody></table></div>
+
+  <div class="tabs">
+    <div class="tab" data-label="Site-to-Site: Cisco IKEv2">
+      <pre class="code"><span class="code-cap">GW-A (Andijon filiali) — IKEv2 + crypto map</span><span class="tc">! 1-faza: IKE SA parametrlari</span>
+<span class="tb">crypto ikev2 proposal</span> PROP-BANK
+ encryption aes-cbc-256
+ integrity sha256
+ group 14
+<span class="tb">crypto ikev2 policy</span> POL-BANK
+ proposal PROP-BANK
+<span class="tb">crypto ikev2 keyring</span> KR-BANK
+ peer TOSHKENT
+  address 198.51.100.10
+  pre-shared-key Uz-Bank!Filial#2026
+<span class="tb">crypto ikev2 profile</span> PROF-BANK
+ match identity remote address 198.51.100.10 255.255.255.255
+ authentication remote pre-share
+ authentication local pre-share
+ keyring local KR-BANK
+<span class="tc">! 2-faza: IPsec SA (qanday shifrlanadi)</span>
+<span class="tb">crypto ipsec transform-set</span> TS-BANK esp-aes 256 esp-sha256-hmac
+ mode tunnel
+<span class="tc">! «qiziqarli trafik»: qaysi trafik tunnelga kiradi</span>
+<span class="tb">ip access-list extended</span> VPN-TRAFFIC
+ permit ip 10.2.0.0 0.0.255.255 10.1.0.0 0.0.255.255
+<span class="tb">crypto map</span> CMAP 10 ipsec-isakmp
+ set peer 198.51.100.10
+ set transform-set TS-BANK
+ set pfs group14
+ set ikev2-profile PROF-BANK
+ match address VPN-TRAFFIC
+<span class="tb">interface</span> GigabitEthernet0/1
+ crypto map CMAP</pre>
+      <p>Bosh ofis tomonida (GW-T) xuddi shu parametrlar, faqat <b>peer manzili</b> va <b>ACL ko‘zgu ko‘rinishida</b> (10.1 → 10.2) yoziladi. Tekshirish: <code>show crypto ikev2 sa</code> (holati <code>READY</code>) va <code>show crypto ipsec sa</code> (<code>#pkts encaps/decaps</code> o‘sib borishi kerak).</p>
+    </div>
+    <div class="tab" data-label="Remote Access: Windows">
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — xodim noutbuki</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Bank-VPN" -ServerAddress "vpn.bank.example.uz" `
+          -TunnelType Ikev2 -EncryptionLevel Maximum -AuthenticationMethod Eap `
+          -SplitTunneling -RememberCredential
+PS C:\&gt; Add-VpnConnectionRoute -ConnectionName "Bank-VPN" -DestinationPrefix 10.1.0.0/16
+PS C:\&gt; rasdial "Bank-VPN"
+Connecting to Bank-VPN...
+Verifying username and password...
+Registering your computer on the network...
+Successfully connected to Bank-VPN.
+PS C:\&gt; Get-VpnConnection -Name "Bank-VPN" | Select Name, ConnectionStatus, SplitTunneling
+Name     ConnectionStatus SplitTunneling
+----     ---------------- --------------
+Bank-VPN Connected                  True</pre></div>
+      <p>Korporativ tarmoqlarda bunday ulanishlar Intune yoki Group Policy (GPO) orqali barcha noutbuklarga avtomatik tarqatiladi; «Always On VPN» rejimida Windows tizimga kirishdanoq tunnelni o‘zi ko‘taradi.</p>
+    </div>
+    <div class="tab" data-label="WireGuard (Linux)">
+      <pre class="code"><span class="code-cap">/etc/wireguard/wg0.conf — VPN server</span>[Interface]
+Address = 10.99.0.1/24
+ListenPort = 51820
+PrivateKey = &lt;server_private_key&gt;
+
+[Peer]
+<span class="tc"># bosh buxgalter noutbuki</span>
+PublicKey = &lt;client_public_key&gt;
+AllowedIPs = 10.99.0.10/32</pre>
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@vpn:~#</span></div><pre># wg genkey | tee server.key | wg pubkey &gt; server.pub
+# systemctl enable --now wg-quick@wg0
+# wg show
+interface: wg0
+  listening port: 51820
+peer: Hx3...q0=
+  allowed ips: 10.99.0.10/32
+  latest handshake: 42 seconds ago
+  transfer: 18.4 MiB received, 211.7 MiB sent</pre></div>
+    </div>
+  </div>
+
+  <h3>Boshqa turlar va eskirgan protokollar</h3>
+  <div class="table-wrap"><div class="cap">9.2-jadval. VPN protokollari, portlari va bugungi holati</div>
+  <table><thead><tr><th>Protokol</th><th>Transport / port</th><th>Holati</th></tr></thead><tbody>
+    <tr><td>IPsec IKEv2 (ESP)</td><td>UDP 500, UDP 4500 (NAT-T), IP protokol 50 (ESP)</td><td>Standart, Site-to-Site’da asosiy tanlov</td></tr>
+    <tr><td>IPsec AH</td><td>IP protokol 51</td><td>Faqat yaxlitlik, shifrlamaydi, NAT bilan ishlamaydi — kam ishlatiladi</td></tr>
+    <tr><td>SSL/TLS VPN (AnyConnect, FortiClient, SSTP)</td><td>TCP 443 (+ ko‘pincha UDP/DTLS 443)</td><td>Remote Access’da eng ommabop: firewall’lardan oson o‘tadi</td></tr>
+    <tr><td>OpenVPN</td><td>UDP 1194 (sukut), TCP 443 ham bo‘lishi mumkin</td><td>Ochiq kodli, keng tarqalgan</td></tr>
+    <tr><td>WireGuard</td><td>UDP (ko‘pincha 51820)</td><td>Zamonaviy, tez, kodi ixcham</td></tr>
+    <tr><td>L2TP/IPsec</td><td>UDP 1701 IPsec ichida</td><td>Eskirib bormoqda, IKEv2 bilan almashtiriladi</td></tr>
+    <tr><td>PPTP</td><td>TCP 1723 + GRE</td><td><b>Xavfsiz emas</b> (MS-CHAPv2 buzilgan) — ishlatmang</td></tr>
+  </tbody></table></div>
+
+  <p>Remote Access’da muhim qaror — <b>split tunneling</b>: xodimning YouTube trafigi ham bank orqali o‘tishi kerakmi? Full tunnel xavfsizroq (barcha trafik korporativ firewall’dan o‘tadi), split tunnel esa kanalni tejaydi. Quyidagi dastur split tunnel marshrutlarini qo‘llab, manzil qayerga ketishini aniqlaydi.</p>
+  <div class="w-py" data-title="Split tunnel: VPN yoki Internet?" data-desc="1-qator: VPN orqali yuboriladigan tarmoqlar (bo‘sh joy bilan, CIDR). 2-qator: n. Keyin n ta manzil. Har biri uchun «manzil → VPN (tarmoq)» yoki «manzil → Internet» chiqaring. Bir nechta mos kelsa — eng uzun prefiks." data-stdin="10.1.0.0/16 10.1.5.0/24 172.16.0.0/12\n3\n10.1.5.20\n8.8.8.8\n172.20.1.1">
+  <script type="text/plain" class="kod">
+import ipaddress
+tarmoqlar = [ipaddress.ip_network(x) for x in input().split()]
+n = int(input())
+for _ in range(n):
+    m = ipaddress.ip_address(input())
+    # mos keladigan tarmoqlarni toping va eng uzun prefiksni tanlang
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10.1.0.0/16 10.1.5.0/24 172.16.0.0/12\n3\n10.1.5.20\n8.8.8.8\n172.20.1.1","out":"10.1.5.20 → VPN (10.1.5.0/24)\n8.8.8.8 → Internet\n172.20.1.1 → VPN (172.16.0.0/12)"},{"in":"10.0.0.0/8\n2\n10.250.1.1\n11.0.0.1","out":"10.250.1.1 → VPN (10.0.0.0/8)\n11.0.0.1 → Internet"},{"in":"192.168.10.0/24 192.168.0.0/16\n2\n192.168.10.255\n192.169.0.1","out":"192.168.10.255 → VPN (192.168.10.0/24)\n192.169.0.1 → Internet","nom":"chegaraviy manzillar"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+tarmoqlar = [ipaddress.ip_network(x) for x in input().split()]
+n = int(input())
+for _ in range(n):
+    m = ipaddress.ip_address(input())
+    mos = [t for t in tarmoqlar if m in t]
+    if mos:
+        eng = max(mos, key=lambda t: t.prefixlen)
+        print(f"{m} → VPN ({eng})")
+    else:
+        print(f"{m} → Internet")
+  </script></div>
+
+  <div class="w-match" data-title="Vaziyat → VPN turi va protokoli"><script type="application/json">
+  [["Bank filiali bosh ofis bilan 24/7 bog‘lanishi kerak","Site-to-Site, IPsec IKEv2"],["Mehmonxona Wi-Fi’sidan faqat 443-port ochiq, xodim CRM’ga kirishi kerak","Remote Access, SSL/TLS VPN"],["Linux serverlar o‘rtasida yengil, tez tunnel","WireGuard"],["Filiallar o‘rtasida OSPF marshrutlash protokoli ishlashi kerak","GRE over IPsec (yoki VTI)"],["Eski NAS qurilmasida faqat PPTP bor","Yangilash: PPTP xavfsiz emas"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="VPN xavfsizligi" data-sub="9.3-mavzu">
+  <h2>VPN xavfsizlik mexanizmlari</h2>
+  <p class="lead-p">VPN xavfsizligi «uch ustun» ustida turadi: <b>maxfiylik</b> (shifrlash), <b>yaxlitlik</b> (hash/MAC) va <b>haqiqiylik</b> (autentifikatsiya). Bularga kalit kelishuvi (Diffie-Hellman) va PFS qo‘shiladi. Har birida kuchli va zaif algoritmlar bor — ma’murning vazifasi zaiflarini o‘chirish.</p>
+
+  <div class="table-wrap"><div class="cap">9.3-jadval. IPsec/IKE parametrlari: nimani tanlash kerak</div>
+  <table><thead><tr><th>Vazifa</th><th>Tavsiya etiladi</th><th>Zaif / eskirgan</th></tr></thead><tbody>
+    <tr><td>Shifrlash (maxfiylik)</td><td>AES-256 yoki AES-128 (GCM rejimi afzal), ChaCha20-Poly1305</td><td>DES, 3DES</td></tr>
+    <tr><td>Yaxlitlik (integrity)</td><td>SHA-256, SHA-384 (yoki GCM ichidagi autentifikatsiya)</td><td>MD5, SHA-1</td></tr>
+    <tr><td>Diffie-Hellman guruhi</td><td>14 (2048-bit), 19/20 (elliptik egri chiziq), 21</td><td>1, 2, 5 (768–1536 bit)</td></tr>
+    <tr><td>Autentifikatsiya</td><td>Sertifikatlar (PKI); Remote Access’da AD/RADIUS + MFA</td><td>Qisqa, lug‘atdagi PSK; faqat parol</td></tr>
+    <tr><td>Kalitni yangilash</td><td>IKE SA ~24 soat, IPsec SA ~1 soat, PFS yoqilgan</td><td>Kalit hech qachon almashmaydi</td></tr>
+    <tr><td>Protokol</td><td>IKEv2, WireGuard, TLS 1.2/1.3</td><td>IKEv1 aggressive mode, PPTP, SSL 3.0, TLS 1.0</td></tr>
+  </tbody></table></div>
+
+  <h3>IKE ikki fazasi</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">1-faza: IKE SA</h4><p>Shlyuzlar <b>takliflarni</b> (shifr, hash, DH guruhi) solishtiradi, Diffie-Hellman bilan kalit kelishadi va bir-birini autentifikatsiya qiladi. Natija: boshqaruv uchun shifrlangan kanal. IKEv2’da bu <code>IKE_SA_INIT</code> va <code>IKE_AUTH</code> almashinuvlari.</p></div>
+    <div class="card"><h4 style="margin-top:0">2-faza: IPsec (Child) SA</h4><p>Shu kanal ichida foydalanuvchi trafigi qanday himoyalanishi kelishiladi: ESP transform-set, PFS, va <b>qaysi trafik</b> (traffic selector / ACL). Natija: ikkita bir yo‘nalishli SA (har biri o‘z SPI raqami bilan).</p></div>
+  </div>
+
+  <h3>Laboratoriya: tunnel nega ko‘tarilmayapti?</h3>
+  <p>Toshkent va Andijon shlyuzlari sozlamalari berilgan. Andijondagi yangi ma’mur bir nechta parametrni xato yozgan va zaif algoritmlar qoldirgan. Ikkala tomonni solishtirib tuzating: maqsad — tunnel <b>UP</b> va xavfsizlik auditi <b>yashil</b>.</p>
+  <div class="card" id="m09-ike">
+    <style>
+      #m09-ike .m09i-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m09-ike .m09i-g{grid-template-columns:1fr}}
+      #m09-ike .m09i-s{border:1px solid var(--line-2);border-radius:12px;padding:10px;background:var(--surface)}
+      #m09-ike .m09i-s h5{margin:0 0 8px;font:700 .9rem var(--f-mono);color:var(--accent)}
+      #m09-ike label{display:grid;grid-template-columns:118px 1fr;gap:6px;align-items:center;margin:5px 0;font-size:.84rem}
+      #m09-ike select,#m09-ike input{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:7px;padding:4px 6px;font:12px var(--f-mono);min-width:0}
+      #m09-ike .m09i-log{margin-top:10px;background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:10px 12px;color:#CFFFE3;font:12px/1.5 var(--f-mono);white-space:pre-wrap;min-height:120px}
+      #m09-ike .m09i-log .e{color:#FCA5A5} #m09-ike .m09i-log .w{color:#FDE68A} #m09-ike .m09i-log .k{color:#86EFAC}
+    </style>
+    <h4 style="margin-top:0">:ik-qulf: IKEv2 Site-to-Site moslik tekshiruvchisi</h4>
+    <div class="m09i-g">
+      <div class="m09i-s" data-s="T"><h5>GW-T (Toshkent) — o‘zgartirilmaydi</h5></div>
+      <div class="m09i-s" data-s="A"><h5>GW-A (Andijon) — tuzating</h5></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary m09i-go" type="button">Tunnelni ko‘tarish (ping 10.1.1.10)</button><button class="btn sm m09i-re" type="button">↺ Boshlang‘ich holat</button></div>
+    <div class="m09i-log">«Tunnelni ko‘tarish» tugmasini bosing va logni o‘qing.</div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m09-ike'); if(!W) return;
+    var F=[['enc','Shifrlash',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','DH guruhi',['14','19','20','5','2']],['psk','PSK','text'],['peer','Peer manzili','text'],['loc','Lokal tarmoq','text'],['rem','Masofaviy tarmoq','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','yo‘q']]];
+    var T0={enc:'aes-cbc-256',int:'sha256',dh:'14',psk:'Uz-Bank!Filial#2026',peer:'203.0.113.20',loc:'10.1.0.0/16',rem:'10.2.0.0/16',ts:'esp-aes 256 esp-sha256-hmac',pfs:'group14'};
+    var A0={enc:'aes-cbc-256',int:'sha1',dh:'5',psk:'Uz-Bank!Filial#2026 ',peer:'198.51.100.1',loc:'10.2.0.0/16',rem:'10.1.0.0/24',ts:'esp-3des esp-md5-hmac',pfs:'yo‘q'};
+    function build(side,vals,ro){ var box=W.querySelector('[data-s="'+side+'"]'); var h=box.querySelector('h5').outerHTML;
+      box.innerHTML=h+F.map(function(f){ var v=vals[f[0]], inp;
+        if(f[2]==='text') inp='<input data-f="'+f[0]+'" value="'+v.replace(/"/g,'&quot;')+'"'+(ro?' disabled':'')+' spellcheck="false">';
+        else inp='<select data-f="'+f[0]+'"'+(ro?' disabled':'')+'>'+f[2].map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>';}).join('')+'</select>';
+        return '<label>'+f[1]+inp+'</label>'; }).join(''); }
+    function get(side){ var r={}; W.querySelectorAll('[data-s="'+side+'"] [data-f]').forEach(function(e){ r[e.getAttribute('data-f')]=e.value; }); return r; }
+    function reset(){ build('T',T0,true); build('A',A0,false); W.querySelector('.m09i-log').textContent='«Tunnelni ko‘tarish» tugmasini bosing va logni o‘qing.'; }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    W.querySelector('.m09i-re').addEventListener('click',reset);
+    W.querySelector('.m09i-go').addEventListener('click',function(){
+      var t=get('T'), a=get('A'), L=[], up=false;
+      function ln(s,c){ L.push(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s)); }
+      ln('GW-A# ping 10.1.1.10 source 10.2.0.1');
+      ln('%CRYPTO-6: interesting traffic matched, initiating IKEv2 to '+a.peer);
+      if(a.peer.trim()!=='198.51.100.10'){ ln('IKEv2: sending IKE_SA_INIT to '+a.peer+':500 ... no response (retransmit 1..5)','e'); ln('# Peer manzili noto‘g‘ri: Toshkent shlyuzining tashqi manzili 198.51.100.10 (GW-T konfiguratsiyasida peer = 203.0.113.20 — bu Andijonning o‘zi).','w'); fin(); return; }
+      ln('IKE_SA_INIT  → proposal: '+a.enc+'/'+a.int+'/group '+a.dh);
+      if(a.enc!==t.enc||a.int!==t.int||a.dh!==t.dh){ var d=[]; if(a.enc!==t.enc) d.push('shifrlash'); if(a.int!==t.int) d.push('yaxlitlik'); if(a.dh!==t.dh) d.push('DH guruhi');
+        ln('IKE_SA_INIT  ← NOTIFY: NO_PROPOSAL_CHOSEN','e'); ln('# 1-faza: takliflar mos emas ('+d.join(', ')+'). Ikkala tomonda kamida bitta bir xil proposal bo‘lishi shart.','w'); fin(); return; }
+      ln('IKE_SA_INIT  ← OK, DH group '+a.dh+' kelishildi','k');
+      if(a.psk!==t.psk){ ln('IKE_AUTH     → AUTH (pre-share)'); ln('IKE_AUTH     ← NOTIFY: AUTHENTICATION_FAILED','e'); ln('# PSK mos emas. Belgilar, katta-kichik harf va oxiridagi bo‘sh joyni tekshiring!','w'); fin(); return; }
+      ln('IKE_AUTH     ← OK: IKE SA READY (1-faza tayyor)','k');
+      function norm(s){ return s.trim(); }
+      if(norm(a.loc)!==norm(t.rem)||norm(a.rem)!==norm(t.loc)){ ln('CREATE_CHILD: TSi='+a.loc+' TSr='+a.rem); ln('CREATE_CHILD ← NOTIFY: TS_UNACCEPTABLE','e'); ln('# 2-faza: «qiziqarli trafik» ACL’lari bir-birining ko‘zgusi bo‘lishi kerak (A: lokal 10.2.0.0/16 → masofaviy 10.1.0.0/16).','w'); fin(); return; }
+      if(a.ts!==t.ts){ ln('CREATE_CHILD ← NOTIFY: NO_PROPOSAL_CHOSEN (transform-set)','e'); ln('# 2-faza: ESP transform-set mos emas.','w'); fin(); return; }
+      if(a.pfs!==t.pfs){ ln('CREATE_CHILD ← NOTIFY: NO_PROPOSAL_CHOSEN (PFS / DH)','e'); ln('# 2-faza: PFS sozlamasi bir tomonda bor, ikkinchisida yo‘q.','w'); fin(); return; }
+      ln('CHILD_SA     ← OK: SPI in 0x5A1C3E07 / out 0xC93B2210','k'); ln('Sending 5, 100-byte ICMP Echos to 10.1.1.10:'); ln('.!!!!   Success rate is 80 percent (4/5)','k'); ln('# Birinchi paket tunnel qurilayotganda tashlandi — bu normal.'); up=true; fin();
+      function fin(){ var warn=[]; if(up){ if(a.enc==='3des') warn.push('3DES'); if(a.int==='md5'||a.int==='sha1') warn.push(a.int.toUpperCase()); if(a.dh==='2'||a.dh==='5') warn.push('DH '+a.dh); if(a.ts.indexOf('3des')>=0||a.ts.indexOf('md5')>=0) warn.push('ESP 3DES/MD5'); if(a.pfs!=='group14') warn.push('PFS yo‘q'); if(a.psk.length<16) warn.push('qisqa PSK');
+          ln(''); ln('== Xavfsizlik auditi =='); if(warn.length) ln('Zaif: '+warn.join(', '),'w'); else ln('Hamma parametrlar kuchli: AES, SHA-2, DH ≥ 14, PFS.','k'); }
+        W.querySelector('.m09i-log').innerHTML=L.join('\n');
+        var sc=up?(warn.length?1:2):0; if(window.KG&&window.KG.setScore) window.KG.setScore('m09-ike',sc,2,'IKEv2: tunnel UP va kuchli parametrlar');
+        if(up&&!warn.length&&window.KG) window.KG.toast(':ik-kubok: Tunnel ko‘tarildi va audit toza!'); }
+    });
+    reset();
+  })();
+  </script>
+
+  <h3>Masofaviy kirish xavfsizligi: tunnelning o‘zi yetarli emas</h3>
+  <ul>
+    <li><b>MFA (ko‘p omilli autentifikatsiya)</b> — parol + telefondagi kod yoki push-tasdiq. VPN parolini o‘g‘irlash eng ko‘p uchraydigan hujum yo‘li.</li>
+    <li><b>Markazlashgan autentifikatsiya</b> — VPN Active Directory bilan RADIUS (Windows’da NPS roli) orqali bog‘lanadi: xodim ishdan ketsa, AD’da hisobi o‘chiriladi va VPN ham yopiladi.</li>
+    <li><b>Eng kam imtiyoz</b> — VPN orqali kirgan pudratchi butun tarmoqqa emas, faqat kerakli serverga (ACL, alohida VPN guruhi) kiradi.</li>
+    <li><b>Holat tekshiruvi (posture)</b> — antivirus yangilanmagan noutbuk tarmoqqa kiritilmaydi.</li>
+    <li><b>Yangilanishlar</b> — VPN shlyuzlari Internetga ochiq turadi; ularning dasturiy ta’minotidagi zaifliklar hujumchilarning sevimli nishoni. Ishlab chiqaruvchi xavfsizlik yangilanishlarini kechiktirmang.</li>
+    <li><b>Jurnal (log) monitoringi</b> — muvaffaqiyatsiz ulanishlar ketma-ketligi parol tanlash hujumidan darak beradi.</li>
+  </ul>
+
+  <div class="w-py" data-title="VPN jurnali: parol tanlash hujumini aniqlang" data-desc="1-qator: n. Keyin n qator «sana vaqt NATIJA login IP» (NATIJA = OK yoki FAIL). FAIL soni 3 va undan ko‘p bo‘lgan loginlarni alifbo tartibida «login: k ta xato, IP: ip1,ip2» ko‘rinishida chiqaring (IP’lar birinchi uchrash tartibida, takrorsiz). Bunday login bo‘lmasa «Shubhali urinish yo‘q»." data-stdin="6\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:02 OK kassir1 10.2.5.17\n2026-11-20 09:02 FAIL bosh_bux 91.4.4.4\n2026-11-20 09:03 FAIL kassir1 10.2.5.17\n2026-11-20 09:05 OK bosh_bux 10.2.0.44">
+  <script type="text/plain" class="kod">
+n = int(input())
+xato = {}     # login -> xatolar soni
+iplar = {}    # login -> IP ro‘yxati
+for _ in range(n):
+    sana, vaqt, natija, login, ip = input().split()
+    # davom ettiring
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:02 OK kassir1 10.2.5.17\n2026-11-20 09:02 FAIL bosh_bux 91.4.4.4\n2026-11-20 09:03 FAIL kassir1 10.2.5.17\n2026-11-20 09:05 OK bosh_bux 10.2.0.44","out":"bosh_bux: 3 ta xato, IP: 85.10.1.7,91.4.4.4"},{"in":"2\n2026-11-21 10:00 OK a 1.1.1.1\n2026-11-21 10:01 FAIL a 1.1.1.1","out":"Shubhali urinish yo‘q"},{"in":"7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6\nd t FAIL admin 6.6.6.6\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 7.7.7.7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6","out":"admin: 4 ta xato, IP: 6.6.6.6,7.7.7.7\nzuhra: 3 ta xato, IP: 5.5.5.5","nom":"ikki hujum, alifbo tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+xato = {}
+iplar = {}
+for _ in range(n):
+    sana, vaqt, natija, login, ip = input().split()
+    if natija == "FAIL":
+        xato[login] = xato.get(login, 0) + 1
+        iplar.setdefault(login, [])
+        if ip not in iplar[login]:
+            iplar[login].append(ip)
+shubhali = sorted(l for l in xato if xato[l] >= 3)
+if not shubhali:
+    print("Shubhali urinish yo‘q")
+for l in shubhali:
+    print(f"{l}: {xato[l]} ta xato, IP: {','.join(iplar[l])}")
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin simulyatorda tekshiring"><script type="application/json">
+  [{"t":"Faqat PSK oxirida bo‘sh joy","task":"<p>IKE simulyatorida GW-A’da peer va takliflarni to‘g‘rilang, lekin PSK oxiridagi bo‘sh joyni qoldiring.</p>","predict":{"q":"Qaysi bosqichda to‘xtaydi?","o":["IKE_SA_INIT — NO_PROPOSAL_CHOSEN","IKE_AUTH — AUTHENTICATION_FAILED","CREATE_CHILD — TS_UNACCEPTABLE","Tunnel ko‘tariladi"],"a":1},"result":"<code>AUTHENTICATION_FAILED</code>","why":"Takliflar mos, DH kelishildi, lekin autentifikatsiyada ikki tomon hisoblagan qiymat farq qiladi: PSK’dagi bitta bo‘sh joy ham boshqa kalit degani.","more":"Haqiqiy routerlarda bu xato ko‘pincha konfiguratsiyani matn muharriridan nusxalashda paydo bo‘ladi."},
+   {"t":"Masofaviy tarmoq /24","task":"<p>Barcha 1-faza parametrlari to‘g‘ri, faqat «Masofaviy tarmoq» = <code>10.1.0.0/24</code>.</p>","predict":{"q":"Natija?","o":["Tunnel UP","1-faza muvaffaqiyatli, 2-faza TS_UNACCEPTABLE","1-faza NO_PROPOSAL_CHOSEN","Peer javob bermaydi"],"a":1},"result":"IKE SA READY, keyin <code>TS_UNACCEPTABLE</code>","why":"Traffic selector’lar (ACL) bir-birining aniq ko‘zgusi bo‘lishi kerak: Toshkent 10.1.0.0/16 ↔ 10.2.0.0/16 kutmoqda."},
+   {"t":"3DES bilan «ishlayapti»","task":"<p>GW-A’da peer, 1-faza parametrlari, PSK va tarmoqlarni to‘g‘rilang, lekin transform-set’ni <code>esp-3des esp-md5-hmac</code> holida qoldiring (Toshkent tomoni o‘zgarmaydi).</p>","predict":{"q":"Tunnel ko‘tariladimi?","o":["Ha, lekin audit zaif deydi","Yo‘q: 2-fazada NO_PROPOSAL_CHOSEN","Yo‘q: AUTHENTICATION_FAILED","Ha, audit yashil"],"a":1},"result":"<code>NO_PROPOSAL_CHOSEN (transform-set)</code>","why":"Toshkent faqat AES-256/SHA-256 ni qabul qiladi. Agar ikkala tomonda ham 3DES bo‘lganida tunnel ko‘tarilardi — mana shu eng xavfli holat: «ishlayapti», lekin zaif."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi</th><th>Ehtimoliy sabab</th><th>Tekshirish / tuzatish</th></tr></thead><tbody>
+    <tr><td>Tunnel umuman boshlanmaydi, peer jim</td><td>Peer manzili xato yoki UDP 500/4500 firewall’da yopiq</td><td><code>ping</code> peer’ga, firewall qoidalari, <code>debug crypto ikev2</code></td></tr>
+    <tr><td><code>NO_PROPOSAL_CHOSEN</code></td><td>Shifr, hash yoki DH guruhi mos emas</td><td>Ikkala tomon proposal’larini yonma-yon solishtiring</td></tr>
+    <tr><td><code>AUTHENTICATION_FAILED</code></td><td>PSK farqli yoki sertifikat muddati o‘tgan / ishonchsiz CA</td><td>PSK’ni qayta kiriting; <code>show crypto pki certificates</code></td></tr>
+    <tr><td><code>TS_UNACCEPTABLE</code> (IKEv1’da «proxy identities not supported»)</td><td>«Qiziqarli trafik» ACL’lari ko‘zgu emas</td><td>ACL’larni tekislang</td></tr>
+    <tr><td>Tunnel UP, lekin trafik yo‘q</td><td>Marshrut yo‘q yoki NAT tunnel trafigini ham «tarjima qilib» yubormoqda</td><td>NAT’dan istisno (NAT exemption) qo‘shing; <code>#pkts encaps</code> ni kuzating</td></tr>
+    <tr><td>Ping ishlaydi, fayl ko‘chirish osilib qoladi</td><td>MTU/MSS muammosi</td><td><code>ip tcp adjust-mss 1360</code>, tunnel MTU 1400</td></tr>
+    <tr><td>Uydagi xodim VPN orqali ichki saytlarni nomi bilan ocholmaydi</td><td>VPN DNS serverni bermayapti yoki split tunnelda DNS zonasi ko‘rsatilmagan</td><td>VPN profilida ichki DNS va domen qo‘shimchasini (suffix) bering</td></tr>
+    <tr><td>Uy tarmog‘i va ofis bir xil 192.168.1.0/24</td><td>Manzillar to‘qnashuvi — marshrut lokal tarmoqqa ketadi</td><td>Ofisda «noyob» diapazondan foydalaning (masalan, 10.47.0.0/16)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>VPN = tunnel (inkapsulyatsiya) + shifrlash + yaxlitlik + autentifikatsiya.</li>
+    <li>Site-to-Site — tarmoq ↔ tarmoq, shlyuzlar o‘rtasida, doimiy; Remote Access — qurilma ↔ tarmoq, mijoz ilovasi bilan.</li>
+    <li>IPsec: IKE (UDP 500/4500) kalitlarni kelishadi, ESP (protokol 50) shifrlaydi; AH shifrlamaydi.</li>
+    <li>Tunnel muammosini fazalar bo‘yicha qidiring: peer → proposal → auth → traffic selector → marshrut/NAT → MTU.</li>
+    <li>Kuchli: AES, SHA-2, DH ≥ 14, PFS, sertifikat/MFA. Zaif: DES/3DES, MD5/SHA-1, DH 2/5, PPTP.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank filiallari</b>Viloyatlardagi filiallar va bankomatlar markaz bilan shifrlangan tunnellar orqali bog‘lanadi.</div>
+    <div><span class="e">:ik-noutbuk:</span><b>Masofaviy ish</b>IT Park rezidenti dasturchilari uydan Git va test serverlariga faqat VPN + MFA orqali kiradi.</div>
+    <div><span class="e">:ik-bulut:</span><b>Bulut</b>Ofis tarmog‘i bulutdagi virtual tarmoq bilan Site-to-Site IPsec orqali «bitta tarmoq»ga aylantiriladi (14-ma’ruza).</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"AH protokoli ma’lumotni shifrlaydi.","a":false,"e":"AH faqat yaxlitlik va haqiqiylikni ta’minlaydi; shifrlash — ESP vazifasi."},
+   {"s":"NAT ortidagi IPsec qurilmalari NAT-T orqali UDP 4500 dan foydalanadi.","a":true,"e":"ESP’ning port maydoni yo‘q, shuning uchun u UDP ichiga o‘raladi."},
+   {"s":"Split tunnelingda xodimning barcha Internet trafigi korporativ firewall’dan o‘tadi.","a":false,"e":"Bu — full tunnel. Split’da faqat ichki tarmoqlar tunnelga kiradi."},
+   {"s":"PPTP bugungi kunda xavfsiz Remote Access yechimi hisoblanadi.","a":false,"e":"PPTP/MS-CHAPv2 ancha oldin buzilgan; IKEv2, SSL VPN yoki WireGuard ishlating."},
+   {"s":"PFS yoqilganda har bir yangi IPsec SA uchun alohida DH almashinuvi bajariladi.","a":true,"e":"Shuning uchun bitta kalitning oshkor bo‘lishi oldingi sessiyalarni ochmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"VPN’ning asosiy g‘oyasi nima?","o":["Ommaviy tarmoq ustida himoyalangan tunnel orqali xususiy aloqa","Internet tezligini oshirish","IP manzillarni tejash","Wi-Fi signalini kuchaytirish"],"a":0,"e":"Tunnellash + kriptografiya."},
+   {"q":"Bank filiali va bosh ofisni doimiy bog‘lash uchun qaysi VPN turi mos?","o":["Site-to-Site","Remote Access","Client-to-Client","PPTP"],"a":0,"e":"Ikki tarmoq shlyuzlari o‘rtasida doimiy tunnel."},
+   {"q":"IKE qaysi portdan foydalanadi (NAT bo‘lmasa)?","o":["UDP 500","TCP 443","UDP 1194","TCP 1723"],"a":0,"e":"NAT orqali — UDP 4500."},
+   {"q":"Qaysi IPsec protokoli trafikni shifrlaydi?","o":["ESP","AH","IKE","GRE"],"a":0,"e":"ESP (IP protokol 50) — shifrlash va yaxlitlik."},
+   {"q":"Mehmonxonada faqat 443-port ochiq. Qaysi VPN eng katta ehtimol bilan ishlaydi?","o":["SSL/TLS VPN","IPsec IKEv1","PPTP","L2TP"],"a":0,"e":"TLS VPN HTTPS bilan bir xil portdan foydalanadi."},
+   {"q":"<code>NO_PROPOSAL_CHOSEN</code> xabari nimani bildiradi?","o":["Tomonlar algoritmlar to‘plami bo‘yicha kelisha olmadi","PSK noto‘g‘ri","Peer javob bermadi","MTU juda katta"],"a":0,"e":"Shifr, hash yoki DH guruhi mos emas."},
+   {"q":"Quyidagilardan qaysi biri zaif (eskirgan) parametr?","o":["MD5","SHA-256","AES-256","DH guruhi 19"],"a":0,"e":"MD5 va SHA-1 dan voz kechilgan."},
+   {"q":"PFS nima beradi?","o":["Bitta kalit oshkor bo‘lsa ham oldingi sessiyalar himoyada qoladi","Tunnel tezligini oshiradi","PSK’ni talab qilmaydi","MTU’ni kamaytiradi"],"a":0,"e":"Har bir SA uchun mustaqil DH almashinuvi."},
+   {"q":"Tunnel UP, ping o‘tadi, lekin katta fayllar ko‘chmaydi. Eng ehtimoliy sabab?","o":["MTU/MSS muammosi","PSK xato","DH guruhi mos emas","ACL ko‘zgu emas"],"a":0,"e":"Tunnel sarlavhalari paketni 1500 baytdan oshiradi; MSS’ni kamaytiring."},
+   {"q":"Split tunneling nima?","o":["Faqat ichki tarmoq trafigi VPN orqali, qolgani to‘g‘ridan-to‘g‘ri","Barcha trafik VPN orqali","Ikkita VPN serverga bir vaqtda ulanish","Tunnelni ikki fazaga bo‘lish"],"a":0,"e":"Aksi — full tunnel."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>VPN nima va u qanday uch xavfsizlik xususiyatini ta’minlaydi?</summary><p>Ommaviy tarmoq ustidagi himoyalangan mantiqiy tarmoq. Maxfiylik (shifrlash), yaxlitlik (hash/MAC), haqiqiylik (autentifikatsiya).</p></details>
+    <details class="qa"><summary>Tunnellash va inkapsulyatsiya o‘rtasidagi bog‘liqlikni tushuntiring.</summary><p>Tunnel — bir paketni boshqa paket ichiga joylash (inkapsulyatsiya) orqali hosil qilinadi; tashqi sarlavha shlyuzlar manzilini, ichkisi esa haqiqiy manzillarni saqlaydi.</p></details>
+    <details class="qa"><summary>Site-to-Site va Remote Access VPN farqlarini sanang.</summary><p>Nimani ulaydi (tarmoq/qurilma), kim tunnel quradi (shlyuzlar/mijoz), doimiylik, protokollar va autentifikatsiya usullari bo‘yicha farqlanadi.</p></details>
+    <details class="qa"><summary>IPsec tarkibiy qismlari: IKE, ESP, AH — har birining vazifasi?</summary><p>IKE — autentifikatsiya va kalit kelishuvi (UDP 500/4500); ESP — shifrlash va yaxlitlik (protokol 50); AH — faqat yaxlitlik va haqiqiylik (protokol 51).</p></details>
+    <details class="qa"><summary>IKE’ning 1- va 2-fazasida nima kelishiladi?</summary><p>1-faza: IKE SA — shifr, hash, DH guruhi, autentifikatsiya. 2-faza: IPsec SA — ESP transform-set, PFS va himoyalanadigan trafik (traffic selector).</p></details>
+    <details class="qa"><summary>Nega SSL/TLS VPN Remote Access’da ommabop?</summary><p>TCP/UDP 443 port deyarli hamma joyda ochiq, mijoz o‘rnatish oson, foydalanuvchi va guruhlar bo‘yicha batafsil siyosat qo‘llash mumkin.</p></details>
+    <details class="qa"><summary>Tunnel tufayli MTU muammosi qanday paydo bo‘ladi va qanday hal qilinadi?</summary><p>Qo‘shimcha sarlavhalar paketni 1500 baytdan oshiradi → fragmentatsiya yoki tashlash. Yechim: tunnel MTU’ni kamaytirish, <code>ip tcp adjust-mss</code>.</p></details>
+    <details class="qa"><summary>VPN uchun qaysi algoritmlarni tanlash kerak, qaysilaridan qochish kerak?</summary><p>Tanlang: AES (GCM), SHA-256/384, DH 14/19/20, IKEv2, PFS, sertifikat va MFA. Qoching: DES/3DES, MD5/SHA-1, DH 1/2/5, PPTP, qisqa PSK.</p></details>
+    <details class="qa"><summary>Remote Access VPN xavfsizligini tunneldan tashqari qanday choralar kuchaytiradi?</summary><p>MFA, AD/RADIUS orqali markazlashgan boshqaruv, eng kam imtiyoz, holat tekshiruvi, shlyuzni yangilab turish, jurnallarni monitoring qilish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«VPN texnologiyasi bo‘yicha ta’limiy loyiha: xavfsiz masofaviy ulanish sxemasini ishlab chiqish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun VPN sxemasini chizing: ofislar, shlyuzlar, tashqi IP manzillar, ichki subnetlar, masofaviy foydalanuvchilar guruhlari.</li>
+    <li>VPN turi va protokolini tanlang; 1- va 2-faza parametrlarini (yoki WireGuard/TLS sozlamalarini) jadvalda asoslang.</li>
+    <li>Autentifikatsiya sxemasi: PSK/sertifikat, AD/RADIUS, MFA; kimga qaysi resurs ochiq (eng kam imtiyoz).</li>
+    <li>Packet Tracer’da (yoki ikki Linux VM’da WireGuard bilan) tunnelni quring va <code>show crypto ipsec sa</code> / <code>wg show</code> natijasini ilova qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank: Toshkent bosh ofisi + Andijon va Namangan filiallari (hub-and-spoke IPsec), 15 ta masofaviy xodim.","Universitet: kampus + 2 ta o‘quv binosi, o‘qituvchilar HEMIS ma’mur paneliga uydan kirishi (SSL VPN + MFA).","Tuman hokimligi: hokimlik + 5 ta mahalla idorasi, faqat hujjat aylanish tizimiga kirish.","IT Park startapi: ofis + bulutdagi virtual tarmoq (Site-to-Site IPsec) + 20 dasturchi (WireGuard).","Shifoxona tarmog‘i: markaziy shifoxona + 3 poliklinika, PACS serverga kirish, shifokorlar uydan.","Savdo tarmog‘i: 10 ta do‘kon kassalari markaziy serverga (Site-to-Site), auditorlar uchun Remote Access.","Logistika (Uzum ombori modeli): ombor, saralash markazi, ofis; skaner qurilmalari ofis serverlariga.","Maktablar: tuman xalq ta’limi bo‘limi + 8 maktab, elektron jurnal serveriga kirish.","Mehmonxona zanjiri: Samarqand, Buxoro, Xiva mehmonxonalari bron tizimiga ulanadi.","Zavod: ishlab chiqarish sexi (SCADA) va ofis; pudratchi muhandis uchun vaqtinchalik cheklangan VPN.","Notarial idoralar: 4 idora yagona reestr serveriga, faqat sertifikat bilan autentifikatsiya.","Internet-provayder mijozlari uchun: korporativ mijozga Site-to-Site xizmatini taklif qilish sxemasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sxema to‘liq: manzillar, subnetlar, shlyuzlar, foydalanuvchi guruhlari</td><td>1</td></tr>
+    <tr><td>Protokol va kriptografik parametrlar to‘g‘ri tanlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>Autentifikatsiya, MFA va kirish huquqlari siyosati ishlab chiqilgan</td><td>1</td></tr>
+    <tr><td>Tunnel amalda qurilgan va tekshiruv natijalari ilova qilingan</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>VPN</b>Ommaviy tarmoq ustidagi xususiy tarmoq: tunnel + kriptografiya.</div>
+    <div><b>Ikki tur</b>Site-to-Site (tarmoq ↔ tarmoq, shlyuzlar) va Remote Access (odam ↔ tarmoq, mijoz).</div>
+    <div><b>IPsec</b>IKE (UDP 500/4500) + ESP (protokol 50); 1-faza IKE SA, 2-faza IPsec SA.</div>
+    <div><b>TLS va WireGuard</b>Remote Access uchun TLS (443), yengil va tez tunnel uchun WireGuard (UDP).</div>
+    <div><b>Overhead</b>Tunnel taxminan 24–70 bayt qo‘shadi — MTU/MSS’ni hisobga oling.</div>
+    <div><b>Diagnostika</b>peer → proposal → auth → traffic selector → NAT/marshrut → MTU.</div>
+    <div><b>Kuchli kriptografiya</b>AES, SHA-2, DH ≥ 14, PFS; PPTP, 3DES, MD5 — yo‘q.</div>
+    <div><b>Tunneldan tashqari</b>MFA, AD/RADIUS, eng kam imtiyoz, yangilanish va jurnal monitoringi.</div>
+  </div>
+</section>

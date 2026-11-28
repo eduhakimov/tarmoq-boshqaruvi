@@ -1,0 +1,616 @@
+<!--meta
+{
+  "lead": "Tunda soat 03:14. Universitet serverining jurnalida bir daqiqada 600 ta «Failed password» yozuvi paydo bo‘ldi — kimdir root parolini terib ko‘ryapti. Ertalab bank filialining kassiri «Click bonus» havolasini bosdi. Tushda hokimiyat sayti ochilmay qoldi. Bular — tarmoq ma’murining oddiy bir kuni. Bu darsda xavfsizlikning asosiy tushunchalarini (CIA, tahdid, zaiflik, risk), eng ko‘p uchraydigan hujumlarni va ularga qarshi qatlamli himoyani real konfiguratsiyalar bilan o‘rganasiz.",
+  "goals": [
+    "tarmoq xavfsizligini CIA triadasi, AAA va «chuqur himoya» tamoyillari orqali ta’riflay olasiz",
+    "tahdid, zaiflik, risk va hujum vektori tushunchalarini farqlab, riskni ehtimollik × ta’sir matritsasida baholay olasiz",
+    "zararli dasturlar (virus, chuvalchang, troyan, ransomware, botnet) va fishing turlarini belgilari bo‘yicha taniy olasiz",
+    "DoS/DDoS, MITM, ARP/DNS spoofing, parol tanlash va port skanerlash hujumlarining mexanizmini tushuntira olasiz",
+    "firewall/ACL, IDS/IPS, VPN, segmentatsiya, 802.1X, MFA, yangilash va zaxiralashni himoya qatlamlariga joylay olasiz",
+    "Cisco ACL qatorlarini o‘qib, paket ruxsat etilishi yoki rad etilishini aniqlay olasiz"
+  ],
+  "z": "Himoya — qatlam-qatlam",
+  "pyto": "Ma’mur qoidasi: «Hamma narsa taqiqlangan, ruxsat berilgani bundan mustasno». Har bir ochiq port, har bir umumiy parol va har bir yangilanmagan server — hujumchi uchun ochiq eshik. Bugun eshiklarni sanashni o‘rganamiz."
+}
+-->
+<div class="hook"><b class="q">Tarmog‘ingizni kim himoya qiladi: firewall’mi, antivirus’mi yoki siz?</b><p>Ko‘pchilik «firewall qo‘ydik — xavfsizmiz» deb o‘ylaydi. Lekin firewall xodim o‘zi yuklab olgan <code>Dars_jadvali.pdf.exe</code> ni to‘xtatmaydi, antivirus esa kuchsiz <code>admin123</code> parolni tuzatmaydi. Xavfsizlik — bitta qurilma emas, balki <b>jarayon</b>: texnika + sozlamalar + odamlar + qoidalar. Bugun shu jarayonning «xaritasini» chizamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"CIA triadasi","d":"Xavfsizlikning uch maqsadi: <b>C</b>onfidentiality — maxfiylik, <b>I</b>ntegrity — yaxlitlik, <b>A</b>vailability — foydalanuvchanlik (mavjudlik)."},
+   {"t":"Tahdid (threat)","d":"Aktivga zarar yetkazishi mumkin bo‘lgan har qanday hodisa yoki shaxs: xaker, virus, yong‘in, xodim xatosi."},
+   {"t":"Zaiflik (vulnerability)","d":"Tizimdagi kamchilik: yangilanmagan dastur, standart parol, ochiq port, noto‘g‘ri sozlama. Ma’lum zaifliklar CVE raqami oladi."},
+   {"t":"Risk","d":"Tahdid zaiflikdan foydalanib zarar yetkazish ehtimoli va oqibati. Amalda: <code>Risk = Ehtimollik × Ta’sir</code>."},
+   {"t":"Eksployt (exploit)","d":"Aniq zaiflikdan foydalanuvchi kod yoki usul. «0-day» — hali yamog‘i (patch) yo‘q zaiflik uchun eksployt."},
+   {"t":"Zararli dastur (malware)","d":"Zarar yetkazish uchun yozilgan dastur: virus, chuvalchang (worm), troyan, ransomware, spyware, botnet agenti."},
+   {"t":"Fishing (phishing)","d":"Ishonchli tashkilot nomidan soxta xabar yuborib, parol, karta raqami yoki SMS-kodni olish usuli."},
+   {"t":"DoS / DDoS","d":"Xizmatni ishlamay qoladigan darajada yuklash hujumi. DDoS — minglab zararlangan qurilmalardan (botnet) bir vaqtda."},
+   {"t":"IDS / IPS","d":"Hujumni aniqlash tizimi (faqat ogohlantiradi) / hujumning oldini olish tizimi (trafik yo‘lida turib, bloklaydi). Masalan, Snort, Suricata."},
+   {"t":"AAA","d":"Authentication (kimligini tasdiqlash), Authorization (nimaga ruxsat), Accounting (nima qilganini qayd etish). Odatda RADIUS yoki TACACS+ server orqali."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xavfsizlik tushunchasi" data-sub="11.1-mavzu">
+  <h2>Tarmoq xavfsizligi tushunchasi</h2>
+  <p class="lead-p">Payme ilovasida pul o‘tkazganingizda uch narsani kutasiz: summa begonaga ko‘rinmaydi, yo‘lda o‘zgarib qolmaydi va ilova kerak paytda ishlaydi. Aynan shu uch talab — tarmoq xavfsizligining poydevori.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Tarmoq xavfsizligi</strong> (network security) — tarmoq infratuzilmasi va u orqali uzatiladigan, saqlanadigan ma’lumotlarning <b>maxfiyligi, yaxlitligi va foydalanuvchanligini</b> ruxsatsiz kirish, o‘zgartirish, buzish va to‘xtatishdan himoya qilishga qaratilgan <b>texnik, dasturiy va tashkiliy choralar majmui</b>.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 270" role="img" aria-label="CIA triadasi">
+      <g font-family="IBM Plex Sans, sans-serif" text-anchor="middle">
+        <polygon points="360,22 600,240 120,240" fill="#FBBF24" fill-opacity=".08" stroke="#FBBF24" stroke-width="2"/>
+        <circle cx="360" cy="40" r="30" fill="#0B1020" stroke="#FBBF24" stroke-width="3"/><text x="360" y="47" fill="#FBBF24" font-size="20" font-weight="700">C</text>
+        <circle cx="140" cy="228" r="30" fill="#0B1020" stroke="#22D3EE" stroke-width="3"/><text x="140" y="235" fill="#22D3EE" font-size="20" font-weight="700">I</text>
+        <circle cx="580" cy="228" r="30" fill="#0B1020" stroke="#34D399" stroke-width="3"/><text x="580" y="235" fill="#34D399" font-size="20" font-weight="700">A</text>
+        <text x="470" y="44" fill="#FBBF24" font-size="14" font-weight="700" text-anchor="start">Maxfiylik</text>
+        <text x="470" y="64" fill="#AEB8C8" font-size="12" text-anchor="start">shifrlash (TLS, VPN), huquqlar, MFA</text>
+        <text x="140" y="180" fill="#22D3EE" font-size="14" font-weight="700">Yaxlitlik</text>
+        <text x="140" y="198" fill="#AEB8C8" font-size="12">hash, raqamli imzo, jurnal</text>
+        <text x="580" y="180" fill="#34D399" font-size="14" font-weight="700">Foydalanuvchanlik</text>
+        <text x="580" y="198" fill="#AEB8C8" font-size="12">zaxira, klaster, anti-DDoS</text>
+        <text x="360" y="150" fill="#EDF1F7" font-size="15" font-weight="700">Ma’lumot</text>
+        <text x="360" y="170" fill="#748094" font-size="12">talabalar bazasi, to‘lovlar, hujjatlar</text>
+      </g>
+    </svg>
+    <figcaption><b>11.1-rasm.</b> CIA triadasi: har qanday hodisani «qaysi burchak buzildi?» degan savol bilan tahlil qiling.</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">11.1-jadval. CIA buzilishiga real misollar</div>
+  <table><thead><tr><th>Xususiyat</th><th>Buzilish misoli</th><th>Ma’mur choralari</th></tr></thead><tbody>
+    <tr><td><b>Maxfiylik</b></td><td>Talabalar baholari bazasi ochiq FTP’da qolib ketdi; Wi-Fi’da parol ochiq HTTP orqali yuborildi</td><td>TLS/HTTPS, SSH, VPN, NTFS huquqlari, eng kam imtiyoz tamoyili</td></tr>
+    <tr><td><b>Yaxlitlik</b></td><td>Hujumchi to‘lov summasini yo‘lda o‘zgartirdi (MITM); saytga begona skript joylandi</td><td>Hash (SHA-256), raqamli imzo, HTTPS, fayl yaxlitligi monitoringi, o‘zgarishlar jurnali</td></tr>
+    <tr><td><b>Foydalanuvchanlik</b></td><td>Hokimiyat portaliga DDoS; ransomware serverni shifrlab qo‘ydi; yagona switch kuyib qoldi</td><td>Zaxira nusxa (3-2-1), zaxira kanal va qurilma (redundancy), anti-DDoS, UPS</td></tr>
+  </tbody></table></div>
+
+  <h3>AAA: kim, nimaga, qachon</h3>
+  <p>CIA — maqsad bo‘lsa, <b>AAA</b> — unga erishish mexanizmi. Universitet tarmog‘ida o‘qituvchi Wi-Fi’ga ulanganda: RADIUS server login-parolini tekshiradi (<i>Authentication</i>), uni «Xodimlar» VLAN’iga joylaydi (<i>Authorization</i>) va ulanish vaqtini jurnalga yozadi (<i>Accounting</i>). Tarmoq qurilmalarida ham xuddi shunday:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Cisco IOS: markazlashgan AAA (RADIUS)</span></div><pre>R1(config)# aaa new-model
+R1(config)# radius server ADU-NPS
+R1(config-radius-server)# address ipv4 10.10.1.20 auth-port 1812 acct-port 1813
+R1(config-radius-server)# key Kuchli$RadiusKalit2026
+R1(config-radius-server)# exit
+R1(config)# aaa authentication login default group radius local
+R1(config)# aaa authorization exec default group radius local
+R1(config)# aaa accounting exec default start-stop group radius</pre></div>
+  <p>Oxiridagi <code>local</code> so‘zi muhim: RADIUS server ishlamay qolsa, qurilmaga lokal foydalanuvchi bilan kirish mumkin bo‘ladi. Busiz server o‘chganda ma’murning o‘zi ham qurilmaga kira olmay qoladi.</p>
+
+  <h3>Tahdid, zaiflik va risk</h3>
+  <p>Bu uch so‘z ko‘pincha aralashtiriladi. Uyingiz misolida: <b>o‘g‘ri</b> — tahdid, <b>qulfsiz deraza</b> — zaiflik, «bu oyda o‘g‘ri aynan shu derazadan kirib, noutbukni olib ketishi» — risk. Derazani yopsangiz (zaiflikni yo‘qotsangiz), o‘g‘ri baribir bor, lekin risk kamayadi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">T</div><h4>Tahdid</h4><p>Kim yoki nima zarar yetkazishi mumkin: xaker guruhi, botnet, norozi xodim, elektr uzilishi.</p></div>
+    <div class="feature"><div class="ic">Z</div><h4>Zaiflik</h4><p>Qayerdan kiradi: Telnet yoqilgan router, yangilanmagan Windows Server, <code>admin/admin</code> paroli.</p></div>
+    <div class="feature"><div class="ic">R</div><h4>Risk</h4><p>Qanchalik ehtimol va qanchalik qimmat: <code>Ehtimollik (1–5) × Ta’sir (1–5)</code>.</p></div>
+  </div>
+
+  <h3>Laboratoriya: risk matritsasi</h3>
+  <p>Ma’mur hamma narsani birdaniga himoya qila olmaydi — byudjet va vaqt cheklangan. Shuning uchun risklar baholanadi va eng yuqorisidan boshlanadi. Aktivni tanlang, ehtimollik va ta’sirni belgilang: matritsada risk darajasi va tavsiya etilgan qaror chiqadi.</p>
+  <div class="card" id="m11-risk">
+    <style>
+      #m11-risk .m11r-g{display:grid;grid-template-columns:minmax(220px,1fr) minmax(240px,300px);gap:16px}
+      @media (max-width:720px){#m11-risk .m11r-g{grid-template-columns:1fr}}
+      #m11-risk select,#m11-risk input[type=range]{width:100%}
+      #m11-risk select{padding:8px;border-radius:10px;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);font:inherit}
+      #m11-risk input[type=range]{accent-color:var(--accent)}
+      #m11-risk label{display:block;margin:10px 0 4px;font-weight:600}
+      #m11-risk .m11r-mx{display:grid;grid-template-columns:28px repeat(5,1fr);gap:3px;font:600 .78rem var(--f-mono)}
+      #m11-risk .m11r-mx div{aspect-ratio:1/1;display:grid;place-items:center;border-radius:6px;opacity:.55}
+      #m11-risk .m11r-mx div.h{opacity:1;background:transparent!important;color:var(--muted)}
+      #m11-risk .m11r-mx div.on{opacity:1;outline:3px solid var(--text);transform:scale(1.08)}
+      #m11-risk .m11r-out{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border-left:4px solid var(--accent)}
+      #m11-risk .m11r-sc{font:700 1.6rem var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Risk kalkulyatori</h4>
+    <div class="m11r-g">
+      <div>
+        <label for="m11r-a">Aktiv va tahdid</label>
+        <select id="m11r-a">
+          <option value="0">Universitet HEMIS serveri — SSH parol tanlash (brute force)</option>
+          <option value="1">Bank filiali kassa kompyuteri — fishing orqali troyan</option>
+          <option value="2">Hokimiyat veb-sayti — DDoS hujumi</option>
+          <option value="3">Internet-kafe Wi-Fi — ochiq tarmoqda MITM</option>
+          <option value="4">Uzum ombori skaneri — eskirgan proshivka</option>
+          <option value="5">Server xonasi — konditsioner ishdan chiqishi</option>
+        </select>
+        <label>Ehtimollik: <b class="m11r-lv">3</b> <small class="m11r-lt"></small></label>
+        <input type="range" min="1" max="5" value="3" class="m11r-l" aria-label="Ehtimollik">
+        <label>Ta’sir (zarar): <b class="m11r-iv">3</b> <small class="m11r-it"></small></label>
+        <input type="range" min="1" max="5" value="3" class="m11r-i" aria-label="Ta’sir">
+      </div>
+      <div>
+        <div class="m11r-mx" aria-label="5×5 risk matritsasi"></div>
+        <div style="text-align:center;font-size:.78rem;color:var(--muted);margin-top:4px">→ Ta’sir · ↑ Ehtimollik</div>
+      </div>
+    </div>
+    <div class="m11r-out"><span class="m11r-sc">9</span> <b class="m11r-lvl"></b><div class="m11r-rec" style="margin-top:6px"></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-risk'); if(!w) return;
+    var sel=w.querySelector('#m11r-a'), L=w.querySelector('.m11r-l'), I=w.querySelector('.m11r-i'), mx=w.querySelector('.m11r-mx');
+    var lt=['','juda kam','kam','o‘rtacha','yuqori','deyarli aniq'], it=['','arzimas','kichik','sezilarli','jiddiy','halokatli'];
+    var pre=[[4,4],[3,5],[3,4],[4,3],[2,3],[2,5]];
+    var chora=[
+      'SSH’ni faqat VPN/boshqaruv VLAN’idan ruxsat eting, parol o‘rniga kalit (PasswordAuthentication no), fail2ban, root’ga kirishni o‘chiring.',
+      'Xodimlarga fishing treningi, pochta filtri (ilova kengaytmalarini bloklash), EDR/antivirus, kassa PC’da administrator huquqisiz ishlash.',
+      'Provayder yoki CDN darajasidagi anti-DDoS, rate-limit, keshlash, zaxira hosting; hodisaga javob rejasini oldindan tuzing.',
+      'Mijozlar Wi-Fi’ini alohida VLAN’ga ajrating, WPA3/WPA2 + client isolation, kassa tarmog‘ini mijozlardan to‘liq ajrating.',
+      'Proshivkani yangilash jadvali, qurilmani alohida IoT VLAN’ga chiqarish, standart parollarni almashtirish.',
+      'Zaxira konditsioner (N+1), harorat datchigi va SMS-ogohlantirish, monitoringda harorat chegarasi.'];
+    function col(s){ return s>=15?'#FB7185':s>=10?'#F97316':s>=5?'#FBBF24':'#34D399'; }
+    function draw(){
+      var l=+L.value, i=+I.value, s=l*i, h='';
+      for(var r=5;r>=1;r--){ h+='<div class="h">'+r+'</div>'; for(var c=1;c<=5;c++){ var on=(r===l&&c===i); h+='<div class="'+(on?'on':'')+'" style="background:'+col(r*c)+';color:#0A0E14">'+(r*c)+'</div>'; } }
+      h+='<div class="h"></div>'; for(var c2=1;c2<=5;c2++) h+='<div class="h">'+c2+'</div>';
+      mx.innerHTML=h;
+      w.querySelector('.m11r-lv').textContent=l; w.querySelector('.m11r-iv').textContent=i;
+      w.querySelector('.m11r-lt').textContent='('+lt[l]+')'; w.querySelector('.m11r-it').textContent='('+it[i]+')';
+      var sc=w.querySelector('.m11r-sc'); sc.textContent=s; sc.style.color=col(s);
+      var lv, q;
+      if(s>=15){ lv='KRITIK risk'; q=':ik-ogoh: Darhol kamaytirish kerak (bugun-ertaga). '; }
+      else if(s>=10){ lv='YUQORI risk'; q='Yaqin haftalarda kamaytirish rejasini tuzing. '; }
+      else if(s>=5){ lv='O‘RTA risk'; q='Nazoratda saqlang, rejali choralar ko‘ring. '; }
+      else { lv='PAST risk'; q='Qabul qilish (accept) mumkin, lekin monitoringda qoldiring. '; }
+      w.querySelector('.m11r-lvl').textContent=lv;
+      w.querySelector('.m11r-rec').innerHTML=q+'<br><b>Tavsiya etilgan choralar:</b> '+chora[+sel.value];
+      w.querySelector('.m11r-out').style.borderLeftColor=col(s);
+    }
+    sel.addEventListener('change',function(){ var p=pre[+sel.value]; L.value=p[0]; I.value=p[1]; draw(); });
+    L.addEventListener('input',draw); I.addEventListener('input',draw);
+    var p0=pre[0]; L.value=p0[0]; I.value=p0[1]; draw();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Riskka 4 xil javob</span><p><b>Kamaytirish</b> (mitigate) — himoya chorasini qo‘yish; <b>o‘tkazish</b> (transfer) — sug‘urta yoki xizmatni provayderga berish; <b>qochish</b> (avoid) — xavfli xizmatni umuman o‘chirish (masalan, Telnet); <b>qabul qilish</b> (accept) — zarar kichik bo‘lsa, ongli ravishda hech narsa qilmaslik va buni hujjatlashtirish.</p></div>
+
+  <h3>Chuqur himoya (defense in depth)</h3>
+  <p>Bitta himoya vositasi har doim qachondir «teshiladi». Shuning uchun himoya piyoz kabi qatlamlarga bo‘linadi: hujumchi bitta qatlamdan o‘tsa ham, keyingisiga uriladi va bu vaqtda monitoring uni payqaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Chuqur himoya qatlamlari">
+      <g font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">
+        <rect x="20" y="15" width="680" height="270" rx="24" fill="#FB7185" fill-opacity=".06" stroke="#FB7185"/>
+        <rect x="70" y="50" width="580" height="215" rx="22" fill="#F97316" fill-opacity=".07" stroke="#F97316"/>
+        <rect x="120" y="85" width="480" height="160" rx="20" fill="#FBBF24" fill-opacity=".08" stroke="#FBBF24"/>
+        <rect x="170" y="118" width="380" height="108" rx="18" fill="#22D3EE" fill-opacity=".08" stroke="#22D3EE"/>
+        <rect x="225" y="150" width="270" height="56" rx="14" fill="#34D399" fill-opacity=".14" stroke="#34D399"/>
+        <text x="360" y="36" fill="#FB7185" font-weight="700">1. Siyosat va odamlar: qoidalar, trening, fizik kirish (server xonasi kaliti)</text>
+        <text x="360" y="72" fill="#F97316" font-weight="700">2. Perimetr: chegaraviy firewall, anti-DDoS, VPN shlyuzi</text>
+        <text x="360" y="106" fill="#FBBF24" font-weight="700">3. Ichki tarmoq: VLAN segmentlari, ACL, 802.1X, IDS/IPS</text>
+        <text x="360" y="140" fill="#22D3EE" font-weight="700">4. Xost: yangilanishlar, EDR/antivirus, host firewall</text>
+        <text x="360" y="174" fill="#34D399" font-weight="700">5. Ilova va ma’lumot</text>
+        <text x="360" y="194" fill="#AEB8C8">shifrlash, huquqlar, zaxira nusxa</text>
+      </g>
+    </svg>
+    <figcaption><b>11.2-rasm.</b> Qatlamli himoya: har bir qatlam — alohida to‘siq, hammasini monitoring va jurnallar bog‘laydi.</figcaption>
+  </figure>
+
+  <div class="callout note"><span class="ct">Qonunchilik</span><p>O‘zbekistonda 2022-yilda «Kiberxavfsizlik to‘g‘risida»gi Qonun qabul qilingan. U muhim axborot infratuzilmasi obyektlari, kiberxavfsizlik hodisalari haqida xabar berish va himoya talablarini belgilaydi. Kompyuter hodisalariga javob berish bilan milliy CERT (UZCERT) shug‘ullanadi. Davlat tashkiloti yoki bank ma’muri bo‘lsangiz, ichki siyosatingiz shu talablarga mos bo‘lishi kerak.</p></div>
+
+  <div class="w-match" data-title="Hodisa → qaysi CIA xususiyati buzildi?"><script type="application/json">
+  [["Hujumchi Wi-Fi’da talabaning HEMIS parolini ushlab oldi","Maxfiylik"],["Saytdagi kontrakt summasi ruxsatsiz o‘zgartirildi","Yaxlitlik"],["DDoS tufayli my.gov.uz’ga o‘xshash portal 3 soat ochilmadi","Foydalanuvchanlik"],["Ransomware fayl serverini shifrladi, zaxira yo‘q","Foydalanuvchanlik (va yaxlitlik)"],["Xodim maxfiy buyruqni shaxsiy Telegramiga yubordi","Maxfiylik (ichki tahdid)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy tahdidlar" data-sub="11.2-mavzu">
+  <h2>Asosiy tahdidlar (virus, fishing, hujumlar)</h2>
+  <p class="lead-p">Tahdidlarni uch katta guruhga ajratamiz: <b>zararli dasturlar</b> (kod qiladi), <b>ijtimoiy muhandislik</b> (odam aldanadi) va <b>tarmoq hujumlari</b> (protokol va sozlamalardagi kamchilik ishlatiladi). Ko‘p real hodisalar uchalasini birlashtiradi: fishing xat → troyan → tarmoq ichida tarqalish → ransomware.</p>
+
+  <h3>Zararli dasturlar (malware)</h3>
+  <div class="table-wrap"><div class="cap">11.2-jadval. Zararli dastur turlari</div>
+  <table><thead><tr><th>Turi</th><th>Qanday tarqaladi / ishlaydi</th><th>Ma’mur ko‘radigan belgilar</th></tr></thead><tbody>
+    <tr><td><b>Virus</b></td><td>Boshqa fayl yoki dasturga yopishadi, foydalanuvchi uni ishga tushirganda ko‘payadi</td><td>O‘zgargan .exe fayllar, antivirus ogohlantirishlari, fleshkadan tarqalish</td></tr>
+    <tr><td><b>Chuvalchang (worm)</b></td><td>Foydalanuvchisiz, tarmoq zaifligi orqali o‘zi tarqaladi (masalan, SMB zaifligi)</td><td>Bir vaqtda ko‘p xostdan 445-portga skanerlash, tarmoq yuklamasining keskin o‘sishi</td></tr>
+    <tr><td><b>Troyan</b></td><td>Foydali dastur niqobida keladi («bepul o‘yin chit», «buxgalteriya yangilanishi»)</td><td>Notanish jarayonlar, tashqi IP bilan doimiy ulanish (<code>netstat -ano</code>)</td></tr>
+    <tr><td><b>Ransomware</b></td><td>Fayllarni shifrlab, kalit evaziga to‘lov (ko‘pincha kriptovalyutada) talab qiladi</td><td>Fayl kengaytmalari ommaviy o‘zgarishi, disk faolligi, «README_DECRYPT.txt»</td></tr>
+    <tr><td><b>Spyware / keylogger</b></td><td>Yashirin holda klaviatura, ekran, parollarni yig‘adi</td><td>Kichik, lekin muntazam chiquvchi trafik; brauzer kengaytmalari</td></tr>
+    <tr><td><b>Botnet agenti</b></td><td>Qurilmani masofadan boshqariladigan «zombi»ga aylantiradi (DDoS, spam uchun)</td><td>C2 serverga davriy murojaat, IoT kameralardan g‘alati chiquvchi trafik</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">IoT — yangi «zombilar»</span><p>Standart paroli o‘zgartirilmagan IP-kameralar va routerlar botnetlarning eng sevimli manbai. Masalan, 2016-yildagi Mirai botneti asosan standart login-parolli IoT qurilmalardan yig‘ilgan va juda yirik DDoS hujumlarini uyushtirgan. Ombor yoki do‘konga kamera o‘rnatgan zahoti parolini almashtiring va uni alohida VLAN’ga chiqaring.</p></div>
+
+  <h3>Ijtimoiy muhandislik va fishing</h3>
+  <p>Eng kuchli firewall ham «menga SMS-kodni ayting» degan qo‘ng‘iroqni to‘xtata olmaydi. Fishing turlari:</p>
+  <ul>
+    <li><b>Ommaviy fishing</b> — minglab odamga bir xil xat: «Pochta qutingiz to‘ldi, parolni tasdiqlang».</li>
+    <li><b>Spear phishing (nishonli)</b> — aniq odamga moslashtirilgan xat: buxgalterga «direktor» nomidan «shoshilinch to‘lov».</li>
+    <li><b>Smishing / Telegram-fishing</b> — SMS yoki messenjer orqali: «Siz yutdingiz, karta raqami va kodni yuboring».</li>
+    <li><b>Vishing</b> — telefon qo‘ng‘irog‘i: «Bank xavfsizlik xizmatidanmiz, kartangiz bloklanyapti».</li>
+    <li><b>Qidiruv/QR-fishing</b> — soxta sayt reklamasi yoki stikerdagi QR-kod.</li>
+  </ul>
+
+  <h3>Laboratoriya: fishing detektori</h3>
+  <p>Universitet xodimlariga kelgan 6 ta xabarni tekshiring. Har biri uchun qaror qabul qiling, keyin «qizil bayroqlar» (red flags) ko‘rsatiladi.</p>
+  <div class="card" id="m11-fish">
+    <style>
+      #m11-fish .m11f-msg{border:1px solid var(--line-2);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--surface)}
+      #m11-fish .m11f-hd{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;font:600 .82rem var(--f-mono);color:var(--muted)}
+      #m11-fish .m11f-tx{margin:8px 0}
+      #m11-fish .m11f-ex{display:none;margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem}
+      #m11-fish .m11f-msg.done .m11f-ex{display:block}
+      #m11-fish .m11f-msg.ok{border-color:var(--ok)} #m11-fish .m11f-msg.no{border-color:var(--bad)}
+      #m11-fish .m11f-sc{font:700 1rem var(--f-mono);margin-top:8px}
+      #m11-fish code.lnk{word-break:break-all}
+    </style>
+    <h4 style="margin-top:0">:ik-xat: Kiruvchi xabarlar (6 ta)</h4>
+    <div class="m11f-list"></div>
+    <div class="m11f-sc">Natija: 0 / 6</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-fish'); if(!w) return;
+    var M=[
+      {f:'SMS · CLICK-BONUS',t:'Hisobingizga 500 000 so‘m bonus tushdi! 24 soat ichida oling: <code class="lnk">http://click-bonus-uz.top/olish</code>',p:true,e:'Rasmiy domen emas (.top), shoshiltirish («24 soat»), kutilmagan pul. To‘lov tizimlari bonusni havola orqali «olish»ni so‘ramaydi.'},
+      {f:'E-mail · my.gov.uz &lt;noreply@my.gov.uz&gt;',t:'Arizangiz ko‘rib chiqildi. Natijani Yagona interaktiv davlat xizmatlari portalidagi shaxsiy kabinetingizda ko‘ring.',p:false,e:'Havola yo‘q, hech narsa so‘ralmaydi, saytga o‘zingiz kirib tekshirishingiz taklif qilinyapti — bu xavfsiz xabar namunasi.'},
+      {f:'E-mail · IT bo‘limi &lt;it-support@adu-uz.com&gt;',t:'Pochta qutingiz 98% to‘ldi. Bloklanmasligi uchun parolni tasdiqlang: <code class="lnk">http://adu-uz.com.login-verify.ru/owa</code>',p:true,e:'Universitet domeni emas (adu-uz.com), havolaning haqiqiy domeni oxirida: <b>login-verify.ru</b>. IT bo‘limi hech qachon parolni xat orqali so‘ramaydi.'},
+      {f:'E-mail · kafedra mudiri (ichki manzil)',t:'Yangi dars jadvali ilova qilindi. Ilova: <code>Dars_jadvali_2026.pdf.exe</code>',p:true,e:'Ikki kengaytma: .pdf.exe — bu dastur! Hatto ichki manzildan kelsa ham, hisob buzilgan bo‘lishi mumkin. Ma’mur pochta shlyuzida .exe, .js, .scr ilovalarini bloklashi kerak.'},
+      {f:'Telegram · @uzum_market_sovga_bot',t:'Tabriklaymiz! Siz iPhone 16 yutdingiz. Yetkazib berish uchun karta raqami va SMS-kodni yuboring.',p:true,e:'Hech bir do‘kon SMS-kodni so‘ramaydi. SMS-kod — bu sizning to‘lovni tasdiqlashingiz. Rasmiy bo‘lmagan bot nomi, «yutuq» o‘lja sifatida.'},
+      {f:'SMS · 4417',t:'Payme: *4417 karta orqali 45 000 so‘m to‘lov — Korzinka. Balans: 312 400 so‘m.',p:false,e:'Faqat axborot: havola ham, so‘rov ham yo‘q. Agar to‘lovni siz qilmagan bo‘lsangiz, ilovaning o‘zidan yoki kartadagi rasmiy raqam orqali bog‘laning.'}
+    ];
+    var box=w.querySelector('.m11f-list'), sc=w.querySelector('.m11f-sc'), score=0, done=0;
+    M.forEach(function(m,i){
+      var d=document.createElement('div'); d.className='m11f-msg';
+      d.innerHTML='<div class="m11f-hd"><span>'+m.f+'</span><span>#'+(i+1)+'</span></div><div class="m11f-tx">'+m.t+'</div>'+
+        '<div class="row"><button class="btn sm" type="button" data-v="0">:ik-ok: Xavfsiz</button><button class="btn sm" type="button" data-v="1">:ik-ogoh: Fishing</button></div><div class="m11f-ex"></div>';
+      d.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){
+        if(d.classList.contains('done')) return;
+        var v=b.getAttribute('data-v')==='1', ok=(v===m.p); d.classList.add('done', ok?'ok':'no');
+        d.querySelector('.m11f-ex').innerHTML=(ok?'<b style="color:var(--ok)">✓ To‘g‘ri.</b> ':'<b style="color:var(--bad)">✗ Noto‘g‘ri.</b> ')+(m.p?'<b>Fishing.</b> ':'<b>Xavfsiz.</b> ')+m.e;
+        if(ok) score++; done++;
+        sc.textContent='Natija: '+score+' / 6'+(done===6?(score===6?' — a’lo, siz fishingga tushmaysiz!':' — xatolar izohini qayta o‘qing.'):'');
+      }); });
+      box.appendChild(d);
+    });
+  })();
+  </script>
+
+  <h3>Tarmoq hujumlari</h3>
+  <div class="table-wrap"><div class="cap">11.3-jadval. Eng ko‘p uchraydigan tarmoq hujumlari</div>
+  <table><thead><tr><th>Hujum</th><th>Mexanizm</th><th>OSI qatlami</th><th>Asosiy himoya</th></tr></thead><tbody>
+    <tr><td><b>Razvedka / port skanerlash</b></td><td>Nmap kabi vosita bilan ochiq port va xizmat versiyalari aniqlanadi</td><td>3–4</td><td>Keraksiz portlarni yopish, IDS, firewall’da skanerni bloklash</td></tr>
+    <tr><td><b>Parol tanlash (brute force)</b></td><td>SSH/RDP’ga minglab login-parol juftligi sinab ko‘riladi</td><td>7</td><td>Kalit bilan kirish, MFA, fail2ban, account lockout, RDP’ni internetga ochmaslik</td></tr>
+    <tr><td><b>DoS / DDoS</b></td><td>SYN flood, UDP flood, HTTP flood — resurslar tugaguncha so‘rov</td><td>3–7</td><td>Rate-limit, SYN cookies, provayder anti-DDoS, CDN</td></tr>
+    <tr><td><b>MITM (o‘rtadagi odam)</b></td><td>Hujumchi ikki tomon orasiga kirib, trafikni o‘qiydi yoki o‘zgartiradi</td><td>2–7</td><td>TLS/HTTPS, VPN, sertifikatni tekshirish, HSTS</td></tr>
+    <tr><td><b>ARP spoofing</b></td><td>Soxta ARP javobi: «shlyuzning MAC manzili — meniki»</td><td>2</td><td>Dynamic ARP Inspection, DHCP snooping, port security</td></tr>
+    <tr><td><b>Soxta DHCP (rogue DHCP)</b></td><td>Begona DHCP server mijozlarga o‘z shlyuzi va DNS’ini tarqatadi</td><td>2/7</td><td>DHCP snooping (faqat ishonchli portlar)</td></tr>
+    <tr><td><b>DNS spoofing</b></td><td>Soxta DNS javobi foydalanuvchini klon saytga olib boradi</td><td>7</td><td>DNSSEC, ishonchli rezolverlar, DoH/DoT</td></tr>
+    <tr><td><b>MAC flooding</b></td><td>Switch’ning MAC jadvalini to‘ldirib, uni «hub»ga aylantirish</td><td>2</td><td>Port security (maksimal MAC soni)</td></tr>
+  </tbody></table></div>
+
+  <p>Real hujum qanday ko‘rinishini ko‘ring — internetga ochiq Linux serverning <code>/var/log/auth.log</code> fayli. Bu o‘ylab topilgan emas: ochiq 22-portli istalgan server bir necha daqiqada shunday yozuvlarni ola boshlaydi.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@hemis-srv:~$ sudo tail -n 8 /var/log/auth.log (manzillar shartli)</span></div><pre>Nov 28 03:14:02 hemis-srv sshd[2201]: Failed password for root from 185.220.101.5 port 52811 ssh2
+Nov 28 03:14:03 hemis-srv sshd[2201]: Failed password for root from 185.220.101.5 port 52811 ssh2
+Nov 28 03:14:05 hemis-srv sshd[2207]: Invalid user oracle from 45.141.84.12 port 40122
+Nov 28 03:14:05 hemis-srv sshd[2207]: Failed password for invalid user oracle from 45.141.84.12 port 40122 ssh2
+Nov 28 03:14:07 hemis-srv sshd[2211]: Failed password for root from 185.220.101.5 port 52830 ssh2
+Nov 28 03:15:40 hemis-srv sshd[2230]: Accepted publickey for admin from 10.10.1.5 port 50514 ssh2
+Nov 28 03:16:11 hemis-srv sshd[2244]: Failed password for admin from 45.141.84.12 port 40190 ssh2
+Nov 28 03:16:12 hemis-srv sshd[2244]: Failed password for admin from 45.141.84.12 port 40190 ssh2</pre></div>
+
+  <p>fail2ban dasturi aynan shunday jurnalni o‘qiydi va ma’lum vaqtda N marta xato qilgan IP’ni firewall orqali bloklaydi. Uning «miyasini» o‘zingiz yozing:</p>
+  <div class="w-py" data-title="Mini-fail2ban: hujumchi IP’larni toping" data-desc="Birinchi qatorda jurnal qatorlari soni N, keyin N ta qator. «Failed password» bo‘lgan qatorlardan IP manzilni (from so‘zidan keyingi so‘z) ajrating. 3 va undan ko‘p xato qilgan IP’larni xatolar soni bo‘yicha kamayish tartibida (teng bo‘lsa — IP bo‘yicha alifbo tartibida) «IP: soni» ko‘rinishida chiqaring. Bunday IP bo‘lmasa — «Hujum yo‘q»." data-stdin="6\nsshd: Failed password for root from 185.220.101.5 port 1 ssh2\nsshd: Failed password for root from 185.220.101.5 port 2 ssh2\nsshd: Accepted publickey for admin from 10.10.1.5 port 3 ssh2\nsshd: Failed password for invalid user oracle from 45.141.84.12 port 4 ssh2\nsshd: Failed password for root from 185.220.101.5 port 5 ssh2\nsshd: Failed password for admin from 45.141.84.12 port 6 ssh2" data-rows="14">
+  <script type="text/plain" class="kod">
+n = int(input())
+qatorlar = [input() for _ in range(n)]
+# har bir IP uchun xatolar sonini hisoblang (lug‘at yoki Counter)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nsshd: Failed password for root from 185.220.101.5 port 1 ssh2\nsshd: Failed password for root from 185.220.101.5 port 2 ssh2\nsshd: Accepted publickey for admin from 10.10.1.5 port 3 ssh2\nsshd: Failed password for invalid user oracle from 45.141.84.12 port 4 ssh2\nsshd: Failed password for root from 185.220.101.5 port 5 ssh2\nsshd: Failed password for admin from 45.141.84.12 port 6 ssh2","out":"185.220.101.5: 3","nom":"bitta hujumchi"},{"in":"7\nFailed password for root from 10.0.0.9 port 1 ssh2\nFailed password for root from 10.0.0.8 port 2 ssh2\nFailed password for root from 10.0.0.9 port 3 ssh2\nFailed password for root from 10.0.0.8 port 4 ssh2\nFailed password for root from 10.0.0.9 port 5 ssh2\nFailed password for root from 10.0.0.8 port 6 ssh2\nFailed password for root from 10.0.0.9 port 7 ssh2","out":"10.0.0.9: 4\n10.0.0.8: 3","nom":"ikki hujumchi"},{"in":"6\nFailed password for a from 5.5.5.5 port 1 ssh2\nFailed password for a from 5.5.5.5 port 1 ssh2\nFailed password for a from 5.5.5.5 port 1 ssh2\nFailed password for b from 4.4.4.4 port 1 ssh2\nFailed password for b from 4.4.4.4 port 1 ssh2\nFailed password for b from 4.4.4.4 port 1 ssh2","out":"4.4.4.4: 3\n5.5.5.5: 3","nom":"teng sonlar — alifbo"},{"in":"2\nAccepted password for admin from 10.10.1.5 port 1 ssh2\nFailed password for admin from 10.10.1.7 port 2 ssh2","out":"Hujum yo‘q","nom":"hujum yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+qatorlar = [input() for _ in range(n)]
+soni = {}
+for q in qatorlar:
+    if "Failed password" in q:
+        ip = q.split(" from ")[1].split()[0]
+        soni[ip] = soni.get(ip, 0) + 1
+yomon = [(ip, k) for ip, k in soni.items() if k >= 3]
+yomon.sort(key=lambda x: (-x[1], x[0]))
+if not yomon:
+    print("Hujum yo‘q")
+for ip, k in yomon:
+    print(f"{ip}: {k}")
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 11.2-mavzu"><script type="application/json">
+  [{"s":"Chuvalchang (worm) tarqalishi uchun foydalanuvchi faylni ochishi shart.","a":false,"e":"Worm tarmoq zaifligi orqali o‘zi tarqaladi; foydalanuvchi harakatini kutadigan — virus."},
+   {"s":"Spear phishing — aniq bir shaxs yoki lavozimga moslashtirilgan fishing.","a":true,"e":"Masalan, buxgalterga direktor nomidan yuborilgan «shoshilinch to‘lov» xati."},
+   {"s":"ARP spoofing OSI modelining 2-qatlamidagi hujum.","a":true,"e":"ARP IP manzilni MAC manzilga bog‘laydi — kanal qatlami darajasida ishlaydi."},
+   {"s":"HTTPS ishlatilsa, MITM hujumchisi trafik mazmunini bemalol o‘qiy oladi.","a":false,"e":"TLS trafikni shifrlaydi va server sertifikatini tekshiradi. Foydalanuvchi sertifikat ogohlantirishini e’tiborsiz qoldirsa — ana shunda xavf bor."},
+   {"s":"DDoS hujumi asosan CIA’ning «foydalanuvchanlik» xususiyatini buzadi.","a":true,"e":"Maqsad — xizmatni ishlamaydigan holga keltirish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Himoya mexanizmlari" data-sub="11.3-mavzu">
+  <h2>Himoya mexanizmlari</h2>
+  <p class="lead-p">Endi «piyoz»ning har bir qatlamini real vosita va buyruqlar bilan to‘ldiramiz. Har bir mexanizm aniq tahdidga javob bo‘lishi kerak — «modada» bo‘lgani uchun emas.</p>
+
+  <div class="table-wrap"><div class="cap">11.4-jadval. Himoya mexanizmlari xaritasi</div>
+  <table><thead><tr><th>Mexanizm</th><th>Nimadan himoya qiladi</th><th>Real vosita / buyruq</th></tr></thead><tbody>
+    <tr><td><b>Firewall / ACL</b></td><td>Ruxsatsiz ulanishlar, port skanerlash</td><td>Cisco ACL, pfSense, FortiGate, Windows Defender Firewall, <code>ufw</code>, <code>nftables</code></td></tr>
+    <tr><td><b>IDS / IPS</b></td><td>Ma’lum hujum imzolari, anomal trafik</td><td>Snort, Suricata, Zeek; NGFW ichidagi IPS</td></tr>
+    <tr><td><b>VPN</b></td><td>Ochiq tarmoqda tinglash, MITM</td><td>IPsec site-to-site, WireGuard, OpenVPN</td></tr>
+    <tr><td><b>Segmentatsiya (VLAN)</b></td><td>Hujumchining tarmoq ichida erkin tarqalishi</td><td>Talabalar / xodimlar / kassa / IoT / boshqaruv VLAN’lari + ular orasida ACL</td></tr>
+    <tr><td><b>802.1X / NAC</b></td><td>Begona noutbukni rozetkaga ulash</td><td>RADIUS (Windows NPS, FreeRADIUS), <code>dot1x</code> portlarda</td></tr>
+    <tr><td><b>Port security, DHCP snooping, DAI</b></td><td>MAC flooding, rogue DHCP, ARP spoofing</td><td><code>switchport port-security</code>, <code>ip dhcp snooping</code>, <code>ip arp inspection</code></td></tr>
+    <tr><td><b>Kuchli autentifikatsiya, MFA</b></td><td>Parol tanlash, o‘g‘irlangan parollar</td><td>SSH kalitlari, Microsoft Authenticator/TOTP, parol siyosati (GPO)</td></tr>
+    <tr><td><b>Yangilash (patch management)</b></td><td>Ma’lum zaifliklardan (CVE) foydalanish</td><td>WSUS, <code>apt upgrade</code>, IOS yangilanishlari</td></tr>
+    <tr><td><b>Antivirus / EDR</b></td><td>Zararli dasturlar, shubhali xatti-harakat</td><td>Microsoft Defender, Kaspersky, ESET va b.</td></tr>
+    <tr><td><b>Zaxira nusxa (backup)</b></td><td>Ransomware, apparat nosozligi, xodim xatosi</td><td>3-2-1 qoidasi: 3 nusxa, 2 xil tashuvchi, 1 tasi tashqarida (offline)</td></tr>
+    <tr><td><b>Jurnallash va SIEM</b></td><td>Hujumni kech payqash</td><td>Syslog server, Wazuh, ELK, Splunk</td></tr>
+  </tbody></table></div>
+
+  <h3>Qurilmaning o‘zini himoyalash (hardening)</h3>
+  <p>Router va switch’lar — tarmoqning «kalitlari». Ularga Telnet orqali, <code>cisco/cisco</code> paroli bilan kirish mumkin bo‘lsa, qolgan barcha himoya ma’nosiz. Minimal majburiy sozlamalar:</p>
+  <pre class="code"><span class="code-cap">Cisco IOS — boshlang‘ich hardening</span>Switch(config)# <span class="tk">hostname</span> ADU-SW1
+ADU-SW1(config)# <span class="tk">enable secret</span> <span class="ts">Kuchli$Parol2026</span>           <span class="tc">! enable password emas — secret (hash)</span>
+ADU-SW1(config)# <span class="tk">service password-encryption</span>             <span class="tc">! konfigda ochiq parol qolmasin</span>
+ADU-SW1(config)# <span class="tk">username</span> netadmin <span class="tk">privilege</span> 15 <span class="tk">secret</span> <span class="ts">Adm!n#2026</span>
+ADU-SW1(config)# <span class="tk">ip domain-name</span> adu.uz
+ADU-SW1(config)# <span class="tk">crypto key generate rsa modulus</span> <span class="tn">2048</span>
+ADU-SW1(config)# <span class="tk">ip ssh version</span> <span class="tn">2</span>
+ADU-SW1(config)# <span class="tk">line vty</span> 0 15
+ADU-SW1(config-line)# <span class="tk">transport input ssh</span>                    <span class="tc">! Telnet o‘chirildi</span>
+ADU-SW1(config-line)# <span class="tk">login local</span>
+ADU-SW1(config-line)# <span class="tk">exec-timeout</span> 5 0
+ADU-SW1(config-line)# <span class="tk">exit</span>
+ADU-SW1(config)# <span class="tk">login block-for</span> 120 <span class="tk">attempts</span> 3 <span class="tk">within</span> 60  <span class="tc">! brute force’ga qarshi</span>
+ADU-SW1(config)# <span class="tk">banner motd</span> #Faqat vakolatli xodimlar uchun. Barcha harakatlar qayd etiladi.#</pre>
+
+  <h3>Switch portlarida himoya</h3>
+  <p>Kutubxonadagi rozetkaga talaba o‘z routerini ulab, «tekin Wi-Fi» tarqatsa yoki kimdir soxta DHCP server yoqsa nima bo‘ladi? 2-qatlam himoyasi buni to‘xtatadi:</p>
+  <pre class="code"><span class="code-cap">port security + DHCP snooping</span>ADU-SW1(config)# <span class="tk">interface range</span> fa0/1 - 20
+ADU-SW1(config-if-range)# <span class="tk">switchport mode access</span>
+ADU-SW1(config-if-range)# <span class="tk">switchport port-security</span>
+ADU-SW1(config-if-range)# <span class="tk">switchport port-security maximum</span> 2
+ADU-SW1(config-if-range)# <span class="tk">switchport port-security mac-address sticky</span>
+ADU-SW1(config-if-range)# <span class="tk">switchport port-security violation</span> shutdown
+ADU-SW1(config-if-range)# <span class="tk">exit</span>
+ADU-SW1(config)# <span class="tk">interface range</span> fa0/21 - 24
+ADU-SW1(config-if-range)# <span class="tk">shutdown</span>                              <span class="tc">! ishlatilmayotgan portlar o‘chiq</span>
+ADU-SW1(config)# <span class="tk">ip dhcp snooping</span>
+ADU-SW1(config)# <span class="tk">ip dhcp snooping vlan</span> 10,20
+ADU-SW1(config)# <span class="tk">interface</span> gi0/1
+ADU-SW1(config-if)# <span class="tk">ip dhcp snooping trust</span>                  <span class="tc">! faqat uplink — haqiqiy DHCP tomoni</span></pre>
+
+  <h3>ACL: paket filtrlash qanday ishlaydi</h3>
+  <p>Kengaytirilgan ACL (extended access list) har bir paketni <b>yuqoridan pastga</b> qatorlar bilan solishtiradi: protokol, manba IP, manzil IP, port. <b>Birinchi mos kelgan</b> qator qaror qiladi, qolganlari tekshirilmaydi. Hech biri mos kelmasa — ro‘yxat oxirida ko‘rinmas <code>deny ip any any</code> (implicit deny) ishlaydi. Wildcard maska — teskari maska: <code>0.0.0.255</code> «oxirgi oktet istalgan» degani.</p>
+
+  <h3>Laboratoriya: ACL tekshirgich</h3>
+  <p>Universitet ma’lumotlar markazi serverlari oldidagi ACL. Paket parametrlarini kiriting yoki tayyor ssenariyni tanlang — qaysi qator ishlaganini ko‘rasiz. ACL matnini o‘zingiz tahrirlashingiz ham mumkin.</p>
+  <div class="card" id="m11-acl">
+    <style>
+      #m11-acl textarea{width:100%;min-height:170px;box-sizing:border-box;background:#05080F;color:#CFFFE3;border:1px solid var(--code-line);border-radius:12px;padding:10px 12px;font:13px/1.6 var(--f-mono);resize:vertical}
+      #m11-acl .m11a-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+      #m11-acl .m11a-f label{font-size:.8rem;color:var(--muted);display:block}
+      #m11-acl .m11a-f input,#m11-acl .m11a-f select{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:13px var(--f-mono)}
+      #m11-acl .m11a-lines{font:13px/1.7 var(--f-mono);margin-top:10px;border-radius:12px;background:var(--surface-2);padding:8px 10px;overflow-x:auto}
+      #m11-acl .m11a-lines div{padding:0 6px;border-radius:6px;white-space:pre}
+      #m11-acl .m11a-lines div.chk{color:var(--muted)}
+      #m11-acl .m11a-lines div.hitp{background:rgba(52,211,153,.22)} #m11-acl .m11a-lines div.hitd{background:rgba(251,113,133,.25)}
+      #m11-acl .m11a-res{margin-top:10px;font:700 1rem var(--f-mono)}
+      #m11-acl .m11a-task{margin-top:14px;padding:12px 14px;border-radius:12px;border:1px dashed rgba(var(--accent-rgb),.6)}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: ACL 110 — «DATA-CENTER-IN» (Gi0/1 kirishda)</h4>
+    <textarea class="m11a-ta" spellcheck="false" aria-label="ACL matni">access-list 110 permit tcp 10.10.20.0 0.0.0.255 host 10.10.1.10 eq 443
+access-list 110 permit tcp 10.10.20.0 0.0.0.255 host 10.10.1.10 eq 80
+access-list 110 deny tcp any host 10.10.1.10 eq 22
+access-list 110 permit udp any host 10.10.1.53 eq 53
+access-list 110 permit icmp 10.10.0.0 0.0.255.255 any
+access-list 110 deny ip any any log</textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="btn sm" type="button" data-s="0">Talaba → portal (HTTPS)</button>
+      <button class="btn sm" type="button" data-s="1">Talaba → server SSH</button>
+      <button class="btn sm" type="button" data-s="2">Mehmon Wi-Fi → DNS</button>
+      <button class="btn sm" type="button" data-s="3">Internet → RDP</button>
+      <button class="btn sm" type="button" data-s="4">Ma’mur → ping</button>
+    </div>
+    <div class="m11a-f">
+      <div><label>Protokol</label><select class="m11a-p"><option>tcp</option><option>udp</option><option>icmp</option></select></div>
+      <div><label>Manba IP</label><input class="m11a-s" value="10.10.20.45"></div>
+      <div><label>Manzil IP</label><input class="m11a-d" value="10.10.1.10"></div>
+      <div><label>Manzil port</label><input class="m11a-o" value="443"></div>
+    </div>
+    <button class="btn sm primary m11a-go" type="button">▶ Paketni ACL’dan o‘tkazish</button>
+    <div class="m11a-lines"></div>
+    <div class="m11a-res"></div>
+    <div class="m11a-task"><b>:ik-maqsad: Mini-topshiriq.</b> Ma’mur kompyuteri <code>10.10.99.5</code> serverga (<code>10.10.1.10</code>) SSH orqali kira olsin, qolganlar uchun SSH avvalgidek yopiq qolsin. ACL’ga bitta qator qo‘shing (qayerga — o‘ylab ko‘ring!) va tekshiring.
+      <div class="row" style="margin-top:8px"><button class="btn sm m11a-chk" type="button">:ik-tekshir: Topshiriqni tekshirish</button><button class="btn sm m11a-rst" type="button">↺ Asl ACL</button></div>
+      <div class="m11a-tr" style="margin-top:8px"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-acl'); if(!w) return;
+    var ta=w.querySelector('.m11a-ta'), ORIG=ta.value, out=w.querySelector('.m11a-lines'), res=w.querySelector('.m11a-res');
+    var SC=[['tcp','10.10.20.45','10.10.1.10','443'],['tcp','10.10.20.45','10.10.1.10','22'],['udp','172.16.5.20','10.10.1.53','53'],['tcp','91.200.14.7','10.10.1.10','3389'],['icmp','10.10.99.5','10.10.1.10','']];
+    function ip2n(s){ var p=String(s).trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ var x=+p[i]; if(!/^\d+$/.test(p[i])||x>255) return null; n=n*256+x; } return n>>>0; }
+    function addr(t,i){ // returns [matcherFn, nextIndex] or null
+      if(t[i]==='any') return [function(){return true;},i+1];
+      if(t[i]==='host'){ var h=ip2n(t[i+1]); if(h===null) return null; return [function(x){return x===h;},i+2]; }
+      var a=ip2n(t[i]), m=ip2n(t[i+1]); if(a===null||m===null) return null;
+      var keep=(~m)>>>0; return [function(x){ return ((x&keep)>>>0)===((a&keep)>>>0); },i+2];
+    }
+    function port(t,i){ if(t[i]==='eq'){ var p=+t[i+1]; return [function(x){return x===p;},i+2]; }
+      if(t[i]==='range'){ var a=+t[i+1], b=+t[i+2]; return [function(x){return x>=a&&x<=b;},i+3]; }
+      if(t[i]==='gt'){ var g=+t[i+1]; return [function(x){return x>g;},i+2]; }
+      if(t[i]==='lt'){ var l=+t[i+1]; return [function(x){return x<l;},i+2]; }
+      return [null,i]; }
+    function parse(line){
+      var t=line.trim().split(/\s+/); if(t[0]!=='access-list') return {err:'«access-list» bilan boshlanishi kerak'};
+      var act=t[2], pr=t[3]; if(act!=='permit'&&act!=='deny') return {err:'permit yoki deny kutilgan'};
+      if(['ip','tcp','udp','icmp'].indexOf(pr)<0) return {err:'protokol: ip | tcp | udp | icmp'};
+      var s=addr(t,4); if(!s) return {err:'manba manzili noto‘g‘ri'}; var sp=port(t,s[1]);
+      var d=addr(t,sp[1]); if(!d) return {err:'manzil noto‘g‘ri'}; var dp=port(t,d[1]);
+      return {act:act,pr:pr,s:s[0],d:d[0],sp:sp[0],dp:dp[0]};
+    }
+    function rules(){ return ta.value.split('\n').map(function(l){return l.trim();}).filter(function(l){return l&&l.charAt(0)!=='!';}); }
+    function evalPkt(pk,R){
+      for(var i=0;i<R.length;i++){ var r=parse(R[i]); if(r.err) return {i:i,err:r.err};
+        if(r.pr!=='ip'&&r.pr!==pk.p) continue; if(!r.s(pk.s)||!r.d(pk.d)) continue;
+        if(r.dp){ if(pk.p==='icmp'||!r.dp(pk.o)) continue; }
+        return {i:i,act:r.act}; }
+      return {i:-1,act:'deny'};
+    }
+    function pkt(){ return {p:w.querySelector('.m11a-p').value,s:ip2n(w.querySelector('.m11a-s').value),d:ip2n(w.querySelector('.m11a-d').value),o:+w.querySelector('.m11a-o').value}; }
+    function run(){
+      var R=rules(), pk=pkt();
+      if(pk.s===null||pk.d===null){ res.textContent='✗ IP manzil noto‘g‘ri yozilgan'; return; }
+      var r=evalPkt(pk,R), h='';
+      R.forEach(function(l,i){ var c=(i===r.i)?(r.act==='permit'?'hitp':'hitd'):(r.i<0||i<r.i?'chk':''); h+='<div class="'+c+'">'+(i+1)+'  '+l.replace(/</g,'&lt;')+(i===r.i?'   ◀ MOS KELDI':'')+'</div>'; });
+      h+='<div class="'+(r.i<0?'hitd':'chk')+'">*  (implicit) deny ip any any'+(r.i<0?'   ◀ hech qaysi qator mos kelmadi':'')+'</div>';
+      out.innerHTML=h;
+      if(r.err){ res.innerHTML='<span style="color:var(--bad)">✗ '+(r.i+1)+'-qatorda sintaksis xatosi: '+r.err+'</span>'; return; }
+      res.innerHTML=r.act==='permit'?'<span style="color:var(--ok)">:ik-ok: PERMIT — paket o‘tkazildi</span>':'<span style="color:var(--bad)">:ik-taqiq: DENY — paket tashlandi</span>';
+    }
+    w.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ var s=SC[+b.getAttribute('data-s')];
+      w.querySelector('.m11a-p').value=s[0]; w.querySelector('.m11a-s').value=s[1]; w.querySelector('.m11a-d').value=s[2]; w.querySelector('.m11a-o').value=s[3]; run(); }); });
+    w.querySelector('.m11a-go').addEventListener('click',run);
+    w.querySelector('.m11a-rst').addEventListener('click',function(){ ta.value=ORIG; w.querySelector('.m11a-tr').textContent=''; run(); });
+    w.querySelector('.m11a-chk').addEventListener('click',function(){
+      var R=rules(), T=[
+        [{p:'tcp',s:ip2n('10.10.99.5'),d:ip2n('10.10.1.10'),o:22},'permit','Ma’mur 10.10.99.5 → SSH'],
+        [{p:'tcp',s:ip2n('10.10.20.45'),d:ip2n('10.10.1.10'),o:22},'deny','Talaba 10.10.20.45 → SSH'],
+        [{p:'tcp',s:ip2n('91.200.14.7'),d:ip2n('10.10.1.10'),o:22},'deny','Internet → SSH'],
+        [{p:'tcp',s:ip2n('10.10.20.45'),d:ip2n('10.10.1.10'),o:443},'permit','Talaba → HTTPS (buzilmagan)'],
+        [{p:'udp',s:ip2n('172.16.5.20'),d:ip2n('10.10.1.53'),o:53},'permit','DNS (buzilmagan)']], ok=0, h='';
+      T.forEach(function(t){ var r=evalPkt(t[0],R), g=(!r.err&&r.act===t[1]); if(g) ok++; h+=(g?'✓ ':'✗ ')+t[2]+' → kutilgan '+t[1].toUpperCase()+(r.err?' (sintaksis xatosi)':', natija '+r.act.toUpperCase())+'<br>'; });
+      h+=ok===T.length?'<b style="color:var(--ok)">:ik-kubok: Barakalla! Ruxsat beruvchi qator deny’dan YUQORIDA turishi kerak edi — siz buni to‘g‘ri qildingiz.</b>':'<b style="color:var(--warn)">Maslahat: «permit tcp host 10.10.99.5 host 10.10.1.10 eq 22» qatori 3-qatordagi deny’dan oldin turishi kerak.</b>';
+      w.querySelector('.m11a-tr').innerHTML=h;
+    });
+    run();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Bashorat qiling: ACL va himoya"><script type="application/json">
+  [{"t":"Tartib muhim","task":"<p>ACL tekshirgichda 3-qatorni (deny … eq 22) <b>1-qator</b> qilib ko‘chiring va «Talaba → portal (HTTPS)» ssenariysini ishga tushiring.</p>","predict":{"q":"Natija o‘zgaradimi?","o":["Ha, HTTPS ham bloklanadi","Yo‘q, PERMIT bo‘lib qoladi","Sintaksis xatosi chiqadi","Barcha paketlar o‘tadi"],"a":1},"result":"PERMIT — o‘zgarmaydi","why":"Ko‘chirilgan qator faqat 22-portga tegishli; 443-port paketiga mos kelmaydi, shuning uchun navbatdagi permit qatori ishlaydi.","more":"Tartib faqat bitta paketga bir nechta qator mos kelgandagina natijani o‘zgartiradi."},
+   {"t":"Implicit deny","task":"<p>ACL’dan oxirgi <code>deny ip any any log</code> qatorini o‘chiring va «Internet → RDP» ssenariysini ishga tushiring.</p>","predict":{"q":"Nima bo‘ladi?","o":["PERMIT — endi hammasi ochiq","DENY — baribir bloklanadi","Xato","Faqat log yoziladi"],"a":1},"result":"DENY (implicit)","why":"Har bir ACL oxirida ko‘rinmas <code>deny ip any any</code> bor. Aniq yozilgan qator faqat <code>log</code> qo‘shib, bloklangan urinishlarni jurnalga yozish uchun kerak.","more":"Shuning uchun bo‘sh bo‘lmagan ACL’ni interfeysga qo‘yganda kerakli trafikka ruxsat berishni unutmang — aks holda o‘zingizni ham bloklab qo‘yasiz."},
+   {"t":"Wildcard maska","task":"<p>Manba sifatida <code>10.10.20.0 0.0.0.255</code> yozilgan. Manba IP sifatida <code>10.10.21.7</code> kiritib, 443-portga yuboring.</p>","predict":{"q":"1-qator mos keladimi?","o":["Ha","Yo‘q"],"a":1},"result":"Yo‘q — 1–2-qatorlar o‘tkazib yuboriladi va oxirida DENY","why":"0.0.0.255 — faqat oxirgi oktet istalgan bo‘lishi mumkin; uchinchi oktet aynan 20 bo‘lishi shart.","more":"10.10.20.0 – 10.10.21.255 ni qamrash uchun wildcard <code>0.0.1.255</code> bo‘ladi (/23)."}]
+  </script></div>
+
+  <h3>Linux serverda: ufw va fail2ban</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@hemis-srv:~$</span></div><pre>$ sudo ufw default deny incoming
+$ sudo ufw default allow outgoing
+$ sudo ufw allow from 10.10.99.0/24 to any port 22 proto tcp   <span class="tc"># SSH faqat boshqaruv tarmog‘idan</span>
+$ sudo ufw allow 443/tcp
+$ sudo ufw enable
+$ sudo apt install fail2ban
+$ sudo fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed: 2
+|  `- Total failed:     1874
+`- Actions
+   |- Currently banned: 3
+   `- Banned IP list:   185.220.101.5 45.141.84.12 103.145.13.9</pre></div>
+
+  <div class="callout tip"><span class="ct">Eng kam imtiyoz tamoyili</span><p>Har bir foydalanuvchi, xizmat va qurilma ishini bajarish uchun <b>zarur bo‘lgan minimal huquq</b>ga ega bo‘lsin. Kassir — Domain Admin emas; veb-server — ma’lumotlar bazasiga faqat o‘z jadvali bo‘yicha; talabalar VLAN’i — server boshqaruv portlariga umuman yo‘l yo‘q. Bu tamoyil Zero Trust («hech kimga ishonma, har doim tekshir») yondashuvining ham asosi.</p></div>
+
+  <div class="w-order" data-title="Hodisaga javob berish bosqichlari (NIST SP 800-61)" data-desc="Ransomware topildi. Ma’mur harakatlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Tayyorgarlik: javob rejasi, kontaktlar, zaxira nusxalar oldindan tayyor","Aniqlash va tahlil: EDR ogohlantirishi, qaysi xostlar zararlangan — aniqlash","Cheklash: zararlangan kompyuterlarni tarmoqdan uzish, hisoblarni bloklash","Yo‘q qilish: zararli dasturni olib tashlash, zaiflikni yopish (patch)","Tiklash: tizimlarni toza zaxiradan tiklash va kuzatuv ostida ishga tushirish","Saboqlar: hisobot yozish, siyosat va sozlamalarni yangilash"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Ma’mur xatosi</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>enable password cisco</code></td><td>Parol konfiguratsiyada deyarli ochiq turadi</td><td><code>enable secret …</code> + <code>service password-encryption</code></td></tr>
+    <tr><td>VTY’da <code>transport input all</code> (Telnet ochiq)</td><td>Login-parol tarmoqda ochiq matnda uzatiladi</td><td><code>transport input ssh</code>, SSH v2</td></tr>
+    <tr><td>RDP (3389) internetga to‘g‘ridan-to‘g‘ri ochilgan</td><td>Brute force va ransomware uchun eng ko‘p ishlatiladigan kirish yo‘li</td><td>Faqat VPN orqali, MFA, account lockout</td></tr>
+    <tr><td>ACL’da permit qatori umumiy deny’dan <b>keyin</b></td><td>Permit hech qachon ishlamaydi</td><td>Xususiydan umumiyga: aniq qatorlar yuqorida</td></tr>
+    <tr><td>Zaxira nusxa o‘sha serverda yoki doim ulangan diskda</td><td>Ransomware zaxirani ham shifrlaydi</td><td>3-2-1, bitta nusxa offline/immutable</td></tr>
+    <tr><td>Hamma xodim lokal administrator</td><td>Bitta fishing — butun tarmoq zararlanadi</td><td>Eng kam imtiyoz, alohida admin hisoblar</td></tr>
+    <tr><td>Kamera/router standart paroli o‘zgartirilmagan</td><td>Qurilma botnetga qo‘shiladi</td><td>Birinchi yoqishda parolni almashtirish, IoT VLAN</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>CIA: maxfiylik, yaxlitlik, foydalanuvchanlik. AAA: autentifikatsiya, avtorizatsiya, hisob (accounting).</li>
+    <li>Risk = ehtimollik × ta’sir. Javoblar: kamaytirish, o‘tkazish, qochish, qabul qilish.</li>
+    <li>Tahdidlar: malware (virus, worm, troyan, ransomware, botnet), fishing, tarmoq hujumlari (DoS, MITM, spoofing, brute force).</li>
+    <li>Himoya — qatlamli: siyosat → perimetr → ichki tarmoq → xost → ma’lumot, hammasini monitoring bog‘laydi.</li>
+    <li>ACL: yuqoridan pastga, birinchi moslik qaror qiladi, oxirida implicit deny.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-telefon:</span><b>Sizning telefoningiz</b>Ikki bosqichli tekshiruv (Telegram’dagi «Cloud parol», Google’da 2FA) — MFA’ning eng oddiy ko‘rinishi.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank filiali</b>Kassa kompyuterlari alohida VLAN’da, internetga chiqmaydi, USB portlar bloklangan — segmentatsiya va eng kam imtiyoz.</div>
+    <div><span class="e">:ik-wifi:</span><b>Internet-kafe</b>Mijozlar Wi-Fi’ida «client isolation»: bir mijoz boshqasining noutbukini ko‘ra olmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"IDS hujumni aniqlab, uni avtomatik bloklaydi.","a":false,"e":"IDS faqat aniqlaydi va ogohlantiradi; bloklash — IPS ning vazifasi."},
+   {"s":"Zaiflikni yo‘qotsak, tahdid ham yo‘qoladi.","a":false,"e":"Tahdid (xaker, virus) baribir mavjud, lekin u shu zaiflikdan foydalana olmaydi — risk kamayadi."},
+   {"s":"<code>login block-for 120 attempts 3 within 60</code> parol tanlash hujumini sekinlashtiradi.","a":true,"e":"60 soniyada 3 ta muvaffaqiyatsiz urinishdan keyin 120 soniya login bloklanadi."},
+   {"s":"3-2-1 qoidasi bo‘yicha zaxiraning bitta nusxasi tashqarida (offline) saqlanadi.","a":true,"e":"3 nusxa, 2 xil tashuvchi, 1 tasi boshqa joyda — ransomware unga yeta olmaydi."},
+   {"s":"Wildcard maska <code>0.0.0.255</code> subnet maskasi <code>255.255.255.0</code> ga mos keladi.","a":true,"e":"Wildcard — teskari maska: /24 tarmoq uchun 0.0.0.255."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="11-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Hujumchi to‘lov summasini yo‘lda o‘zgartirdi. CIA’ning qaysi xususiyati buzildi?","o":["Yaxlitlik","Maxfiylik","Foydalanuvchanlik","Autentifikatsiya"],"a":0,"e":"Ma’lumot ruxsatsiz o‘zgardi — integrity."},
+   {"q":"«Tizimdagi standart parol» qaysi tushunchaga misol?","o":["Zaiflik","Tahdid","Risk","Eksployt"],"a":0,"e":"Kamchilik — zaiflik (vulnerability)."},
+   {"q":"Foydalanuvchi harakatisiz, tarmoq zaifligi orqali o‘zi tarqaladigan zararli dastur?","o":["Chuvalchang (worm)","Troyan","Virus","Spyware"],"a":0,"e":"Worm mustaqil ko‘payadi va tarqaladi."},
+   {"q":"Buxgalterga «direktor» nomidan yuborilgan shoshilinch to‘lov xati qanday hujum?","o":["Spear phishing","DDoS","ARP spoofing","Port skanerlash"],"a":0,"e":"Aniq shaxsga moslashtirilgan fishing."},
+   {"q":"Switch’dagi soxta DHCP serverga qarshi qaysi funksiya ishlatiladi?","o":["DHCP snooping","Port mirroring","STP","NAT"],"a":0,"e":"DHCP snooping DHCP javoblariga faqat ishonchli (trust) portlardan ruxsat beradi."},
+   {"q":"ACL’da paketga hech bir qator mos kelmasa nima bo‘ladi?","o":["Paket rad etiladi (implicit deny)","Paket o‘tkaziladi","Router qayta yuklanadi","Paket keyingi ACL’ga o‘tadi"],"a":0,"e":"Har bir ACL oxirida ko‘rinmas deny ip any any bor."},
+   {"q":"VTY liniyalarida Telnet’ni o‘chirib, faqat SSH qoldiruvchi buyruq?","o":["transport input ssh","ip ssh version 2","login local","no service telnet"],"a":0,"e":"transport input ssh — liniyaga faqat SSH ulanishini ruxsat etadi."},
+   {"q":"IDS va IPS farqi nimada?","o":["IDS faqat aniqlaydi, IPS trafik yo‘lida turib bloklaydi","IDS bloklaydi, IPS faqat ogohlantiradi","Ular bir xil","IDS faqat Windows’da ishlaydi"],"a":0,"e":"Prevention — oldini olish."},
+   {"q":"Ehtimollik 4, ta’sir 5. Risk balli va darajasi (5×5 matritsada)?","o":["20 — kritik","9 — o‘rta","20 — past","1 — past"],"a":0,"e":"4 × 5 = 20, 15 dan yuqori — kritik."},
+   {"q":"Ransomware’dan keyin tiklanish uchun eng muhim chora?","o":["Offline saqlangan zaxira nusxa (3-2-1)","Monitor yorqinligini kamaytirish","Wi-Fi parolini almashtirish","Brauzer keshini tozalash"],"a":0,"e":"Toza, shifrlanmagan zaxira bo‘lmasa, ma’lumotni tiklab bo‘lmasligi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tarmoq xavfsizligi tushunchasini ta’riflang.</summary><p>Tarmoq infratuzilmasi va undagi ma’lumotlarning maxfiyligi, yaxlitligi va foydalanuvchanligini ruxsatsiz kirish, o‘zgartirish va to‘xtatishdan himoya qiluvchi texnik, dasturiy va tashkiliy choralar majmui.</p></details>
+    <details class="qa"><summary>CIA triadasining har bir elementiga misol va himoya chorasini keltiring.</summary><p>Maxfiylik — parol ushlab olinishi (TLS, VPN); yaxlitlik — ma’lumot o‘zgartirilishi (hash, imzo); foydalanuvchanlik — DDoS yoki disk nosozligi (anti-DDoS, zaxira, redundancy).</p></details>
+    <details class="qa"><summary>Tahdid, zaiflik va risk o‘rtasidagi farq nimada?</summary><p>Tahdid — zarar manbai; zaiflik — u foydalanadigan kamchilik; risk — tahdid zaiflikdan foydalanib zarar yetkazish ehtimoli va oqibati (ehtimollik × ta’sir).</p></details>
+    <details class="qa"><summary>AAA nima va u qanday serverlar orqali amalga oshiriladi?</summary><p>Authentication, Authorization, Accounting. Markazlashgan holda RADIUS (masalan, Windows NPS, FreeRADIUS) yoki TACACS+ server orqali.</p></details>
+    <details class="qa"><summary>Virus, chuvalchang va troyanning farqini ayting.</summary><p>Virus fayllarga yopishib, foydalanuvchi ishga tushirganda ko‘payadi; worm tarmoq orqali o‘zi tarqaladi; troyan foydali dastur niqobida keladi va o‘zi ko‘paymaydi.</p></details>
+    <details class="qa"><summary>Fishing xatining qanday belgilarini bilasiz?</summary><p>Begona yoki o‘xshatma domen, shoshiltirish, kutilmagan yutuq, parol/karta/SMS-kod so‘rash, qo‘sh kengaytmali ilova (.pdf.exe), grammatik xatolar.</p></details>
+    <details class="qa"><summary>ARP spoofing qanday ishlaydi va unga qarshi qanday himoya bor?</summary><p>Hujumchi soxta ARP javoblari bilan o‘z MAC manzilini shlyuz IP’siga bog‘laydi va trafikni o‘zi orqali o‘tkazadi. Himoya: Dynamic ARP Inspection (DHCP snooping bilan), port security, shifrlash.</p></details>
+    <details class="qa"><summary>«Chuqur himoya» tamoyilini tushuntiring.</summary><p>Himoya bir nechta mustaqil qatlamdan iborat bo‘ladi (siyosat, perimetr, ichki tarmoq, xost, ma’lumot); bitta qatlam yorilsa, keyingisi hujumni to‘xtatadi yoki sekinlashtiradi.</p></details>
+    <details class="qa"><summary>Kengaytirilgan ACL paketni qanday tekshiradi?</summary><p>Qatorlarni yuqoridan pastga protokol, manba/manzil IP (wildcard bilan) va port bo‘yicha solishtiradi; birinchi moslik qaror qiladi; hech biri mos kelmasa — implicit deny.</p></details>
+    <details class="qa"><summary>Ransomware hodisasida ma’mur qanday bosqichlarda harakat qiladi?</summary><p>Tayyorgarlik → aniqlash va tahlil → cheklash (izolyatsiya) → yo‘q qilish → tiklash (zaxiradan) → saboqlar (NIST SP 800-61).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq xavfsizligi asoslarini o‘rganish va asosiy tahdidlar haqida tahliliy maqola tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun <b>aktivlar ro‘yxati</b>ni tuzing (kamida 6 ta: serverlar, tarmoq qurilmalari, ma’lumotlar bazalari, xodimlar kompyuterlari…).</li>
+    <li>Har bir aktiv uchun asosiy tahdid va zaiflikni aniqlab, <b>5×5 risk matritsasi</b>da baholang (darsdagi kalkulyatordan foydalaning).</li>
+    <li>Eng yuqori 3 ta risk uchun himoya choralarini «chuqur himoya» qatlamlari bo‘yicha taklif qiling (kamida bitta real buyruq yoki konfiguratsiya parchasi bilan).</li>
+    <li>3–5 sahifalik tahliliy maqola yozing: kirish, tahdidlar tahlili (so‘nggi yillardagi kamida 2 ta real ommaviy hodisa misolida), risk jadvali, tavsiyalar, xulosa, manbalar.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Andijon davlat universiteti talabalar turar joyi Wi-Fi tarmog‘i (600 foydalanuvchi)","Tijorat bankining tuman filiali (12 ta kassa, bankomatlar, videokuzatuv)","Tuman hokimiyati (devonxona, ijro intizomi tizimi, veb-sayt)","Internet-kafe va kiberklub (30 ta o‘yin kompyuteri, mehmon Wi-Fi)","Uzum Market ombori (skanerlar, IoT datchiklar, logistika serveri)","IT Park rezidenti — 40 kishilik dasturiy ta’minot kompaniyasi (Git server, bulut)","Ko‘p tarmoqli shifoxona (bemorlar bazasi, tibbiy uskunalar tarmog‘i)","Maktab (o‘quvchilar kompyuter sinfi, elektron jurnal)","Onlayn do‘kon (veb-sayt, to‘lov integratsiyasi, CRM)","Mehmonxona (mehmonlar Wi-Fi, bron qilish tizimi, IP-telefoniya)","Zavod (SCADA/ishlab chiqarish tarmog‘i va ofis tarmog‘i)","Notarius idorasi (3 xodim, maxfiy hujjatlar, masofaviy ish)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Aktivlar, tahdidlar va zaifliklar to‘liq va aniq ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Risk matritsasi to‘g‘ri tuzilgan, ustuvorliklar asoslangan</td><td>1</td></tr>
+    <tr><td>Himoya choralari qatlamlar bo‘yicha, real buyruq/konfiguratsiya bilan</td><td>1</td></tr>
+    <tr><td>Real hodisalar tahlili, manbalar ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Maqola tuzilishi, ilmiy uslub, imlo va mustaqillik</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>CIA</b>Maxfiylik, yaxlitlik, foydalanuvchanlik — har hodisani shu uch savol bilan tahlil qiling.</div>
+    <div><b>AAA</b>Kim (autentifikatsiya), nimaga (avtorizatsiya), nima qildi (accounting) — RADIUS/TACACS+.</div>
+    <div><b>Risk</b>Ehtimollik × ta’sir; eng yuqori risklardan boshlang.</div>
+    <div><b>Malware</b>Virus, worm, troyan, ransomware, spyware, botnet — belgilarini jurnal va netstat’da izlang.</div>
+    <div><b>Odamlar</b>Fishing — eng arzon va eng samarali hujum; trening va pochta filtri shart.</div>
+    <div><b>Tarmoq hujumlari</b>DoS/DDoS, MITM, ARP/DHCP/DNS spoofing, brute force, skanerlash.</div>
+    <div><b>Qatlamli himoya</b>Firewall/ACL, IDS/IPS, VPN, VLAN, 802.1X, MFA, patch, EDR, zaxira, SIEM.</div>
+    <div><b>ACL</b>Yuqoridan pastga, birinchi moslik, oxirida implicit deny — aniq qatorlar tepada.</div>
+  </div>
+</section>

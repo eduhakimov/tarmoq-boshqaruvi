@@ -1,0 +1,576 @@
+<!--meta
+{
+  "lead": "Telegram’da «Click’dan 500 000 so‘m bonus — havolani bosing!», tunda serverga 40 000 ta parol urinish, chegirmalar kuni do‘kon sayti «yiqildi» — bular Internet tahdidlarining kundalik yuzlari. Bugun ma’mur sifatida ularni <b>tanishni</b>, DDoS hujumini <b>simulyatorda ko‘rib turib qaytarishni</b> va antivirus hamda firewall siyosatini <b>to‘g‘ri tartibda</b> yozishni o‘rganasiz.",
+  "goals": [
+    "Internetdagi asosiy tahdidlarni (zararli dasturlar, fishing, parol terish, MITM, veb-hujumlar) tasniflab, jurnallardagi belgilarini ayta olasiz",
+    "DoS va DDoS farqini, hajmli, protokol va ilova darajasidagi hujumlar mexanizmini tushuntira olasiz",
+    "SYN flood, UDP flood, HTTP flood va Slowloris’ga qarshi mos chorani (SYN cookies, rate limiting, scrubbing, ACL) tanlay olasiz",
+    "antivirus aniqlash usullarini (signatura, evristika, xulq-atvor, sandbox, EDR) farqlay olasiz va Windows Defender’ni PowerShell bilan boshqara olasiz",
+    "firewall turlarini taqqoslab, qoidalar tartibi va «yashirin taqiq» tamoyiliga mos siyosat tuza olasiz",
+    "Python yordamida jurnallardan parol terish va SYN flood belgilarini avtomatik aniqlay olasiz"
+  ],
+  "z": "Tarmoq qal’asining himoyachisi",
+  "pyto": "Xavfsizlikda «kumush o‘q» yo‘q. Antivirus ham, firewall ham, DDoS himoyasi ham — qal’aning bitta devori. Ma’mur bir nechta qatlamni birga quradi: buni <b>chuqur himoya</b> (defense in depth) deyiladi."
+}
+-->
+<div class="hook"><b class="q">Nega «Yiliga bir marta» bo‘ladigan hujum har kuni bo‘ladi?</b><p>Kichik internet-do‘kon ochildi. Birinchi hafta jurnallarni ochgan ma’mur hayron qoldi: serverga har kuni <b>minglab</b> SSH parol urinishlari, sayt manziliga <code>/wp-admin</code>, <code>/.env</code>, <code>/phpmyadmin</code> so‘rovlari kelyapti, garchi do‘kon WordPress’da ham emas. Sababi oddiy: Internetda <b>avtomatik skanerlar va botnetlar</b> har bir IP manzilni tinmay «taqillatib» chiqadi. Siz kim ekaningiz ular uchun muhim emas — siz shunchaki navbatdagi manzilsiz. Shuning uchun himoya «keyin» emas, serverni Internetga chiqargan <b>birinchi daqiqadan</b> kerak.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Zararli dastur (malware)","d":"Ruxsatsiz zarar yetkazuvchi har qanday dastur: virus, chuvalchang, troyan, to‘lov talab qiluvchi (ransomware), josus dastur."},
+   {"t":"Fishing (phishing)","d":"Ishonchli tashkilot nomidan soxta xabar yoki sayt orqali parol, karta ma’lumoti yoki SMS kodni aldab olish."},
+   {"t":"Botnet","d":"Egasining xabarisiz boshqariladigan zararlangan qurilmalar (kompyuter, kamera, router) tarmog‘i. DDoS va spam uchun ishlatiladi."},
+   {"t":"DoS / DDoS","d":"Denial of Service — xizmatni foydalanuvchilar uchun ishlamaydigan qilish. DDoS — taqsimlangan: hujum ko‘plab manbalardan."},
+   {"t":"SYN flood","d":"Yarim ochiq TCP ulanishlar bilan serverning ulanishlar navbatini to‘ldirish hujumi."},
+   {"t":"Amplifikatsiya (kuchaytirish)","d":"Kichik so‘rovga katta javob beradigan xizmatlardan (DNS, NTP, memcached) manba manzili soxtalashtirilgan holda foydalanib, trafikni ko‘paytirish."},
+   {"t":"Rate limiting","d":"Bir manbadan vaqt birligida keladigan so‘rovlar yoki ulanishlar sonini cheklash."},
+   {"t":"Firewall (tarmoqlararo ekran)","d":"Trafikni qoidalar asosida o‘tkazuvchi yoki to‘xtatuvchi vosita: paket filtri, stateful, NGFW, WAF."},
+   {"t":"Yashirin taqiq (implicit deny)","d":"Hech bir qoidaga mos kelmagan trafik avtomatik ravishda taqiqlanadi. Ko‘p firewall’lar ro‘yxat oxirida shunday ishlaydi."},
+   {"t":"EDR","d":"Endpoint Detection and Response — kompyuterdagi jarayonlarni doimiy kuzatib, shubhali xulq-atvorni aniqlaydigan va javob qaytaradigan zamonaviy «antivirus»."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy tahdidlar" data-sub="15.1-mavzu">
+  <h2>Internetdagi asosiy tahdidlar</h2>
+  <p class="lead-p">Ma’mur uchun tahdid — bu nazariy atama emas, balki jurnaldagi aniq qatorlar, monitoringdagi g‘alati grafik yoki foydalanuvchining «kompyuterim sekinlashdi» degan shikoyati. Shuning uchun har bir tahdidni <b>qanday ko‘rinishi</b> bilan birga o‘rganamiz.</p>
+
+  <div class="table-wrap"><div class="cap">15.1-jadval. Asosiy tahdidlar: ma’mur nigohi bilan</div>
+  <table><thead><tr><th>Tahdid</th><th>Qanday kiradi</th><th>Jurnalda / monitoringda belgisi</th><th>Ma’murning asosiy chorasi</th></tr></thead><tbody>
+    <tr><td><b>Ransomware</b> (shifrlovchi)</td><td>fishing xati ilovasi, ochiq RDP, yangilanmagan VPN</td><td>fayl serverida minglab fayl qisqa vaqtda o‘zgaradi, kengaytmalar almashadi</td><td>oflayn/o‘zgarmas zaxira, RDP ni yopish, EDR, yangilanishlar</td></tr>
+    <tr><td><b>Chuvalchang</b> (worm)</td><td>tarmoqdagi zaiflik orqali o‘zi tarqaladi</td><td>bir xostdan ko‘plab xostlarning bir xil portiga ulanishlar</td><td>patchlar, segmentatsiya, keraksiz portlarni yopish</td></tr>
+    <tr><td><b>Troyan / josus dastur</b></td><td>«bepul» dastur, buzilgan (crack) dastur, soxta yangilanish</td><td>noma’lum tashqi manzilga davriy ulanishlar (beacon)</td><td>dastur o‘rnatishni cheklash, DNS/proksi filtri, EDR</td></tr>
+    <tr><td><b>Fishing</b></td><td>Telegram, SMS, e-pochta: «bonus», «akkaunt bloklandi», soxta my.gov.uz sahifasi</td><td>bir nechta xodimdan bir xil havola, yangi ro‘yxatdan o‘tgan domen</td><td>o‘qitish, pochta filtri, MFA, shubhali domenlarni bloklash</td></tr>
+    <tr><td><b>Parol terish</b> (brute force, credential stuffing)</td><td>Internetga ochiq SSH, RDP, veb-login</td><td><code>Failed password</code> / Windows 4625 hodisalari bitta IP dan yuzlab</td><td>kalit bilan kirish, MFA, fail2ban, hisobni vaqtincha bloklash</td></tr>
+    <tr><td><b>MITM</b> («o‘rtadagi odam»)</td><td>ochiq Wi-Fi (internet-kafe, vokzal), soxta kirish nuqtasi, ARP spoofing</td><td>bitta IP ga ikki xil MAC, sertifikat ogohlantirishlari</td><td>HTTPS/HSTS, VPN, Dynamic ARP Inspection, 802.1X</td></tr>
+    <tr><td><b>Veb-hujumlar</b> (SQL injection, XSS)</td><td>veb-ilova formalari va parametrlari</td><td>so‘rovlarda <code>' OR 1=1--</code>, <code>&lt;script&gt;</code> kabi qatorlar</td><td>xavfsiz kod, parametrlashgan so‘rovlar, WAF</td></tr>
+    <tr><td><b>DoS / DDoS</b></td><td>botnet, amplifikatsiya</td><td>kanal yoki ulanishlar jadvali keskin to‘lishi</td><td>15.2-mavzuda batafsil</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">O‘zbekiston konteksti</span><p>Mamlakatda kiberhodisalarga javob berish bilan milliy <b>UZCERT</b> (Kiberxavfsizlik markazi) shug‘ullanadi: u zaifliklar va fishing kampaniyalari haqida ogohlantirishlar e’lon qiladi. Ma’mur o‘z tashkilotidagi hodisa haqida xabar berish tartibini oldindan bilishi kerak. Fishingning eng ko‘p uchraydigan mahalliy ko‘rinishlari — to‘lov tizimlari, banklar, marketplace’lar va davlat xizmatlari nomidan «bonus» yoki «bloklash» haqidagi soxta xabarlar.</p></div>
+
+  <h3>Hujum qanday rivojlanadi: kill chain</h3>
+  <div class="w-order" data-title="Hujum bosqichlarini tartiblang" data-desc="Lockheed Martin’ning «Cyber Kill Chain» modeliga yaqin soddalashtirilgan ketma-ketlik."><script type="application/json">
+  ["Razvedka: hujumchi tashkilot xodimlari va ochiq portlarni o‘rganadi","Qurollantirish: zararli ilovali hujjat yoki soxta sayt tayyorlanadi","Yetkazish: fishing xati xodimga yuboriladi","Ekspluatatsiya: xodim faylni ochadi, zaiflik ishlaydi","O‘rnashish: kompyuterga troyan o‘rnatiladi","Boshqaruv: troyan hujumchi serveriga ulanadi (C2)","Maqsadga erishish: ma’lumot o‘g‘irlanadi yoki shifrlanadi"]
+  </script></div>
+  <p>Ma’mur uchun asosiy xulosa: zanjirni <b>istalgan bosqichda</b> uzish mumkin. Pochta filtri «yetkazish»ni, yangilanish «ekspluatatsiya»ni, EDR «o‘rnashish»ni, firewall va DNS filtri «boshqaruv»ni to‘xtatadi.</p>
+
+  <h3>Jurnaldan parol terishni aniqlash</h3>
+  <p>Linux serverlarda SSH urinishlari <code>/var/log/auth.log</code> (Debian/Ubuntu) faylida yoziladi:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@shop-web01:~# grep "Failed password" /var/log/auth.log | tail -4</span></div><pre>Nov 27 02:14:51 shop-web01 sshd[30112]: Failed password for root from 45.155.205.12 port 40812 ssh2
+Nov 27 02:14:53 shop-web01 sshd[30114]: Failed password for invalid user admin from 45.155.205.12 port 41022 ssh2
+Nov 27 02:14:55 shop-web01 sshd[30118]: Failed password for invalid user test from 45.155.205.12 port 41290 ssh2
+Nov 27 02:15:02 shop-web01 sshd[30121]: Failed password for root from 103.77.42.9 port 52211 ssh2
+
+root@shop-web01:~# grep "Failed password" /var/log/auth.log | grep -oE "from [0-9.]+" | sort | uniq -c | sort -rn | head -3
+   4187 from 45.155.205.12
+    912 from 103.77.42.9
+      3 from 10.10.5.20</pre></div>
+  <p>Oxirgi qatorga qarang: 10.10.5.20 — bu ichki ma’mur kompyuteri, u shunchaki parolni 3 marta adashtirgan. Tashqi ikki manzil esa aniq hujumchi. Endi xuddi shu tahlilni Python’da avtomatlashtiramiz.</p>
+  <div class="w-py" data-title="Parol terish detektori" data-desc="Birinchi qatorda — chegaraviy son, ikkinchisida — jurnal qatorlari soni n, keyin n ta qator. Kamida chegaraviy son marta «Failed password» bo‘lgan IP larni urinishlar soni kamayish tartibida «IP: son» ko‘rinishida chiqaring (teng bo‘lsa — IP bo‘yicha alifbo tartibida). Hech kim bo‘lmasa — «Hujum aniqlanmadi»." data-stdin="3\n6\nFailed password for root from 45.155.205.12 port 40812 ssh2\nAccepted publickey for admin from 10.10.5.20 port 50122 ssh2\nFailed password for invalid user test from 45.155.205.12 port 41290 ssh2\nFailed password for root from 103.77.42.9 port 52211 ssh2\nFailed password for invalid user pi from 45.155.205.12 port 41300 ssh2\nFailed password for admin from 10.10.5.20 port 50100 ssh2">
+  <script type="text/plain" class="kod">
+chegara = int(input())
+n = int(input())
+sanoq = {}
+for _ in range(n):
+    qator = input()
+    # «Failed password» bo‘lsa, «from» so‘zidan keyingi IP ni sanang
+</script>
+  <script type="application/json" class="testlar">[{"in":"3\n6\nFailed password for root from 45.155.205.12 port 40812 ssh2\nAccepted publickey for admin from 10.10.5.20 port 50122 ssh2\nFailed password for invalid user test from 45.155.205.12 port 41290 ssh2\nFailed password for root from 103.77.42.9 port 52211 ssh2\nFailed password for invalid user pi from 45.155.205.12 port 41300 ssh2\nFailed password for admin from 10.10.5.20 port 50100 ssh2","out":"45.155.205.12: 3","nom":"bitta hujumchi"},{"in":"2\n5\nFailed password for root from 5.5.5.5 port 1 ssh2\nFailed password for root from 9.9.9.9 port 2 ssh2\nFailed password for root from 5.5.5.5 port 3 ssh2\nFailed password for root from 9.9.9.9 port 4 ssh2\nFailed password for root from 9.9.9.9 port 5 ssh2","out":"9.9.9.9: 3\n5.5.5.5: 2","nom":"ikki hujumchi, saralash"},{"in":"5\n2\nFailed password for root from 1.2.3.4 port 1 ssh2\nAccepted password for ali from 1.2.3.4 port 2 ssh2","out":"Hujum aniqlanmadi","nom":"hujum yo‘q"},{"in":"2\n4\nFailed password for root from 8.8.1.1 port 1 ssh2\nFailed password for root from 7.7.1.1 port 2 ssh2\nFailed password for root from 8.8.1.1 port 3 ssh2\nFailed password for root from 7.7.1.1 port 4 ssh2","out":"7.7.1.1: 2\n8.8.1.1: 2","nom":"teng sonlar — alifbo tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+chegara = int(input())
+n = int(input())
+sanoq = {}
+for _ in range(n):
+    qator = input()
+    if "Failed password" in qator:
+        soz = qator.split()
+        ip = soz[soz.index("from") + 1]
+        sanoq[ip] = sanoq.get(ip, 0) + 1
+natija = [(ip, s) for ip, s in sanoq.items() if s >= chegara]
+natija.sort(key=lambda x: (-x[1], x[0]))
+if natija:
+    for ip, s in natija:
+        print(f"{ip}: {s}")
+else:
+    print("Hujum aniqlanmadi")
+  </script></div>
+  <div class="callout tip"><span class="ct">Amalda</span><p>Bu mantiqni tayyor vosita — <b>fail2ban</b> bajaradi: u jurnalni kuzatib, belgilangan vaqtda N marta xato qilgan IP ni firewall orqali vaqtincha bloklaydi (<code>/etc/fail2ban/jail.local</code> da <code>[sshd]</code>, <code>maxretry = 5</code>, <code>bantime = 1h</code>). Windows’da shunga o‘xshash nazorat — 4625 hodisalari va hisobni bloklash siyosati (Account lockout policy).</p></div>
+</section>
+
+<section class="sec" data-toc="DDoS va DoS" data-sub="15.2-mavzu">
+  <h2>DDoS va DoS hujumlari</h2>
+  <p class="lead-p">Tasavvur qiling: oshxonaga 50 ta haqiqiy mijoz keldi, lekin eshik oldida 5000 ta «soxta mijoz» navbatni egallab, hech narsa buyurtma qilmay turibdi. Oshpaz qanchalik tez ishlamasin, haqiqiy mijozlar ichkariga kira olmaydi. Bu — <b>xizmat ko‘rsatishdan bosh tortish</b> hujumi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>DoS</strong> (Denial of Service) — tizim resurslarini (kanal o‘tkazuvchanligi, CPU, xotira, ulanishlar jadvali) tugatib, xizmatni qonuniy foydalanuvchilar uchun ishlamaydigan holga keltirish. <strong>DDoS</strong> (Distributed DoS) — hujum minglab manbalardan (odatda botnetdan) bir vaqtda olib boriladi, shuning uchun bitta IP ni bloklash bilan to‘xtatib bo‘lmaydi.</p></div>
+
+  <h3>DDoS hujumlarining uch toifasi</h3>
+  <div class="table-wrap"><div class="cap">15.2-jadval. DDoS toifalari</div>
+  <table><thead><tr><th>Toifa</th><th>Nima tugaydi</th><th>Misollar</th><th>O‘lchov birligi</th></tr></thead><tbody>
+    <tr><td><b>Hajmli</b> (volumetric)</td><td>kanal o‘tkazuvchanligi</td><td>UDP flood, DNS/NTP/memcached amplifikatsiyasi</td><td>Gbit/s</td></tr>
+    <tr><td><b>Protokol</b> darajasidagi</td><td>ulanishlar jadvali, firewall/balanser holat jadvali</td><td>SYN flood, ACK flood, fragmentlangan paketlar</td><td>paket/s (pps)</td></tr>
+    <tr><td><b>Ilova</b> darajasidagi (L7)</td><td>veb-server CPU, baza, ishchi jarayonlar</td><td>HTTP GET/POST flood, Slowloris, og‘ir qidiruv so‘rovlari</td><td>so‘rov/s (rps)</td></tr>
+  </tbody></table></div>
+
+  <h3>SYN flood qanday ishlaydi?</h3>
+  <p>TCP ulanish «uch qadamli qo‘l siqish» bilan o‘rnatiladi: <code>SYN → SYN-ACK → ACK</code>. Server SYN olgach, ulanish yozuvini navbatga (backlog) qo‘yadi va ACK ni kutadi. Hujumchi soxta manbali millionlab SYN yuboradi va ACK ni hech qachon yubormaydi — navbat <b>yarim ochiq</b> ulanishlar bilan to‘ladi, haqiqiy mijozlarning SYN lari tashlab yuboriladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 220" role="img" aria-label="SYN flood">
+      <g font-family="IBM Plex Mono, monospace" font-size="12">
+        <rect x="20" y="20" width="130" height="40" rx="8" fill="#2A0E0E" stroke="#F87171"/><text x="85" y="45" fill="#F87171" text-anchor="middle">Botnet (soxta IP)</text>
+        <rect x="20" y="150" width="130" height="40" rx="8" fill="#0F1A12" stroke="#4ADE80"/><text x="85" y="175" fill="#4ADE80" text-anchor="middle">Haqiqiy mijoz</text>
+        <rect x="520" y="70" width="160" height="80" rx="10" fill="#1A1206" stroke="#F5A524"/><text x="600" y="95" fill="#F5A524" text-anchor="middle">Veb-server</text>
+        <text x="600" y="115" fill="#CBD5E1" text-anchor="middle">backlog: 1024/1024</text><text x="600" y="133" fill="#F87171" text-anchor="middle">SYN_RECV × 1024</text>
+        <g stroke="#F87171" stroke-width="2"><line x1="150" y1="35" x2="515" y2="85"/><line x1="150" y1="42" x2="515" y2="95"/><line x1="150" y1="49" x2="515" y2="105"/></g>
+        <text x="330" y="50" fill="#F87171">SYN, SYN, SYN… (ACK hech qachon kelmaydi)</text>
+        <line x1="150" y1="170" x2="460" y2="140" stroke="#4ADE80" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="470" y="140" fill="#F87171" font-size="16">✕</text>
+        <text x="200" y="200" fill="#4ADE80">SYN → navbatda joy yo‘q → tashlab yuborildi</text>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> SYN flood: yarim ochiq ulanishlar navbatni to‘ldiradi</figcaption>
+  </figure>
+  <p>Ma’mur buni qanday sezadi? Ulanish holatlarini sanab:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@shop-web01:~#</span></div><pre># ss -s
+Total: 18542
+TCP:   18210 (estab 312, closed 41, orphaned 0, timewait 102)
+
+# ss -tan state syn-recv | wc -l
+17311
+
+# sysctl net.ipv4.tcp_syncookies
+net.ipv4.tcp_syncookies = 1</pre></div>
+  <p>17 mingdan ortiq <code>SYN-RECV</code> holatidagi ulanish va atigi 312 ta o‘rnatilgan ulanish — SYN flood alomati. Windows’da: <code>netstat -an | find /c "SYN_RECEIVED"</code>.</p>
+
+  <h3>Amplifikatsiya: nega kichik so‘rov katta hujumga aylanadi?</h3>
+  <p>Hujumchi DNS, NTP yoki memcached kabi UDP xizmatlariga <b>manba manzili sifatida qurbonning IP sini</b> yozib kichik so‘rov yuboradi. Ochiq qoldirilgan server katta javobni qurbonga jo‘natadi. Javob so‘rovdan o‘nlab, yuzlab va ba’zi xizmatlarda hatto o‘n minglab marta katta bo‘lishi mumkin. Shuning uchun <b>ochiq DNS rezolver</b> yoki Internetga ochiq memcached qoldirgan ma’mur bexosdan boshqalarga hujum qilishda ishtirok etadi.</p>
+  <div class="callout warn"><span class="ct">Ma’mur majburiyati</span><p>O‘z tarmog‘ingizdan soxta manbali paketlar chiqmasligi kerak: chegara marshrutizatorda faqat o‘z prefikslaringizdan chiquvchi trafikni o‘tkazing (BCP 38 — ingress/egress filtrlash, Cisco’da <code>ip verify unicast source reachable-via rx</code>). DNS serverda rekursiyani faqat o‘z mijozlaringizga ruxsat bering.</p></div>
+
+  <h3>Simulyator: DDoS hujumini qaytaring</h3>
+  <p>Kichik internet-do‘kon: 1 Gbit/s kanal, server soniyasiga 5000 so‘rovgacha xizmat ko‘rsata oladi, ulanishlar navbati cheklangan. Doimiy ravishda 200 ta haqiqiy xaridor bor. Hujum turini tanlang, botlar sonini oshiring va <b>qaysi himoya choralari qaysi hujumga yordam berishini</b> toping. Grafik — haqiqiy xaridorlarning necha foizi saytga kira olayotgani.</p>
+  <div class="card" id="m15-ddos">
+    <style>
+      #m15-ddos .m15-at{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m15-ddos .m15-at button{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font:600 .85rem var(--f-body)}
+      #m15-ddos .m15-at button.on{background:var(--bad);border-color:var(--bad);color:#fff}
+      #m15-ddos .m15-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:6px 0}
+      #m15-ddos input[type=range]{flex:1;min-width:180px;accent-color:var(--bad)}
+      #m15-ddos .m15-mit{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin:10px 0}
+      #m15-ddos .m15-mit label{display:flex;gap:8px;align-items:flex-start;background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.88rem;cursor:pointer}
+      #m15-ddos .m15-m{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+      #m15-ddos .m15-m div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.85rem}
+      #m15-ddos .m15-m b{display:block;font:700 1.2rem var(--f-mono)}
+      #m15-ddos .m15-bar{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden;margin-top:4px}
+      #m15-ddos .m15-bar i{display:block;height:100%;transition:width .4s,background .4s}
+      #m15-ddos canvas{width:100%;height:150px;background:#05080F;border-radius:10px;border:1px solid var(--line-2);margin-top:10px}
+      #m15-ddos .m15-log{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem;min-height:48px}
+    </style>
+    <h4 style="margin-top:0">:ik-grafik: DDoS simulyatori — «shop.uz» serveri</h4>
+    <div class="m15-at" role="group" aria-label="Hujum turi"></div>
+    <div class="m15-row"><span>Botlar soni: <b class="m15-bv" style="font-family:var(--f-mono)">0</b></span><input type="range" class="m15-bots" min="0" max="2000" step="10" value="0" aria-label="Botlar soni"></div>
+    <div class="m15-mit">
+      <label><input type="checkbox" value="cookies"> <span><b>SYN cookies</b> — navbatga yozmasdan javob berish</span></label>
+      <label><input type="checkbox" value="rate"> <span><b>Rate limiting</b> — bir IP ga 20 so‘rov/s va 20 ulanish</span></label>
+      <label><input type="checkbox" value="timeout"> <span><b>Qisqa timeout</b> — sekin so‘rovlarni 10 s da uzish</span></label>
+      <label><input type="checkbox" value="acl"> <span><b>Provayderda ACL</b> — keraksiz UDP ni kanalga kirmasdan bloklash</span></label>
+      <label><input type="checkbox" value="scrub"> <span><b>Scrubbing / CDN</b> — trafik tozalash markazi orqali</span></label>
+    </div>
+    <div class="m15-m">
+      <div>Kanal (1 Gbit/s)<b class="m15-l">0%</b><div class="m15-bar"><i class="m15-lb"></i></div></div>
+      <div>Server CPU<b class="m15-c">0%</b><div class="m15-bar"><i class="m15-cb"></i></div></div>
+      <div>Ulanishlar jadvali<b class="m15-q">0%</b><div class="m15-bar"><i class="m15-qb"></i></div></div>
+      <div>Xaridorlar kira oladi<b class="m15-ok">100%</b><div class="m15-bar"><i class="m15-okb"></i></div></div>
+    </div>
+    <canvas class="m15-cv" width="700" height="150"></canvas>
+    <div class="m15-log"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-ddos'); if(!w) return;
+    var AT={none:'Hujumsiz',udp:'UDP flood',syn:'SYN flood',http:'HTTP flood',slow:'Slowloris'};
+    var cur='none', hist=[], sm=100;
+    var at=w.querySelector('.m15-at');
+    Object.keys(AT).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=AT[k];b.dataset.k=k;b.addEventListener('click',function(){cur=k;upd();});at.appendChild(b);});
+    var sl=w.querySelector('.m15-bots');
+    function on(v){var c=w.querySelector('.m15-mit input[value='+v+']');return c&&c.checked;}
+    function model(){
+      var B=cur==='none'?0:+sl.value, LBW=100, LRQ=400, LCN=200;
+      var bw=0,syn=0,rq=0,conns=0;
+      if(cur==='udp'){bw=B*10;}
+      if(cur==='syn'){syn=B*2000;bw=B*0.3;}
+      if(cur==='http'){rq=B*50;bw=B*0.5;}
+      if(cur==='slow'){conns=B*50;bw=B*0.05;}
+      if(on('acl')&&cur==='udp') bw*=0.02;
+      if(on('scrub')){ if(cur==='udp'){bw*=0.05;} if(cur==='syn'){syn*=0.1;bw*=0.1;} if(cur==='http'){rq*=0.05;bw*=0.2;} if(cur==='slow'){conns*=0.3;} }
+      if(on('rate')){ if(cur==='http'){rq=Math.min(rq,B*20);} if(cur==='slow'){conns=Math.min(conns,B*20);} }
+      if(on('timeout')&&cur==='slow'){conns*=0.05;}
+      var link=(LBW+bw)/1000, linkOk=link>1?1/link:1;
+      var QCAP=4096, qUse=0, synOk=1, cpu=(LRQ+rq)/5000;
+      if(cur==='syn'){ if(on('cookies')){qUse=LCN/QCAP;cpu+=syn/20000000;} else {var arrive=syn/40+LCN; qUse=Math.min(1,arrive/QCAP); synOk=arrive>QCAP?QCAP/arrive:1;} }
+      else if(cur==='slow'){ var MAXC=10000; qUse=Math.min(1,(conns+LCN)/MAXC); synOk=Math.max(0,Math.min(1,(MAXC-conns)/LCN)); }
+      else qUse=LCN/QCAP;
+      var cpuOk=cpu>1?1/cpu:1;
+      var ok=linkOk*synOk*cpuOk;
+      return {link:link,cpu:Math.min(cpu,1),q:qUse,ok:ok,B:B};
+    }
+    function setBar(cls,v,inv){var p=Math.round(v*100);var col=inv?(p<50?'var(--bad)':p<90?'var(--warn)':'var(--ok)'):(p>95?'var(--bad)':p>70?'var(--warn)':'var(--ok)');var b=w.querySelector('.'+cls+'b');b.style.width=Math.min(100,p)+'%';b.style.background=col;var t=w.querySelector('.'+cls);t.textContent=p+'%';t.style.color=col;}
+    function advice(r){
+      if(cur==='none'||r.B===0) return 'Hujum yo‘q. Hujum turini tanlang va botlar sonini oshiring.';
+      var h={udp:'Hajmli hujum: kanal to‘ladi. Serverning o‘zidagi himoya bu yerda yordam bermaydi — trafik serverga yetib kelguncha kanal allaqachon tiqilgan. Yechim kanalning «yuqorisida»: provayderdagi ACL yoki scrubbing.',
+        syn:'Protokol hujumi: ulanishlar jadvali to‘ladi, kanal esa deyarli bo‘sh. SYN cookies navbatni chetlab o‘tadi; katta hajmda — scrubbing.',
+        http:'Ilova darajasidagi hujum: har bir so‘rov «qonuniy» ko‘rinadi, server CPU tugaydi. Rate limiting va CDN/WAF (scrubbing) yordam beradi; ACL esa foydasiz — bu oddiy HTTPS trafik.',
+        slow:'Slowloris: kam trafik, lekin ulanishlarni sekin-asta ochiq ushlab turadi va ishchi jarayonlarni tugatadi. Qisqa timeout va bir IP ga ulanishlar chegarasi samarali.'};
+      var s=h[cur]+'<br>';
+      s+=r.ok>=0.95?':ik-qalqon: <b>Himoya ishlayapti</b>: xaridorlarning '+Math.round(r.ok*100)+'% i saytga kira olmoqda.':(r.ok>=0.5?':ik-ogoh: Sayt sekin ishlayapti — xaridorlarning '+Math.round(r.ok*100)+'% i kira oladi.':':ik-yoq: <b>Sayt amalda ishlamayapti</b> — xaridorlarning atigi '+Math.round(r.ok*100)+'% i kira oladi.');
+      return s;
+    }
+    function upd(){
+      at.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.k===cur&&cur!=='none');});
+      w.querySelector('.m15-bv').textContent=cur==='none'?0:sl.value;
+      var r=model(); setBar('m15-l',r.link); setBar('m15-c',r.cpu); setBar('m15-q',r.q); setBar('m15-ok',r.ok,true);
+      w.querySelector('.m15-log').innerHTML=advice(r);
+    }
+    var cv=w.querySelector('.m15-cv'), cx=cv.getContext('2d');
+    function tick(){
+      var r=model(); sm=sm*0.7+r.ok*100*0.3; hist.push(sm); if(hist.length>140) hist.shift();
+      var W=cv.width,H=cv.height; cx.clearRect(0,0,W,H);
+      cx.strokeStyle='rgba(148,163,184,.2)'; cx.lineWidth=1; [0.25,0.5,0.75].forEach(function(y){cx.beginPath();cx.moveTo(0,H*y);cx.lineTo(W,H*y);cx.stroke();});
+      cx.fillStyle='rgba(148,163,184,.8)'; cx.font='12px monospace'; cx.fillText('100%',4,14); cx.fillText('0%',4,H-4);
+      cx.beginPath(); hist.forEach(function(v,i){var x=W-(hist.length-1-i)*5, y=H-6-(H-12)*v/100; if(i===0)cx.moveTo(x,y); else cx.lineTo(x,y);});
+      cx.strokeStyle=sm>=95?'#4ADE80':sm>=50?'#FBBF24':'#F87171'; cx.lineWidth=2.5; cx.stroke();
+    }
+    sl.addEventListener('input',upd); w.querySelectorAll('.m15-mit input').forEach(function(c){c.addEventListener('change',upd);});
+    upd(); setInterval(tick,400);
+  })();
+  </script>
+  <div class="callout tip"><p><b>Simulyator bilan 4 ta mini-tadqiqot</b> <span class="xp">+20 XP</span>: (1) UDP flood, 1000 bot: SYN cookies va rate limiting yordam beradimi? Nega? (2) SYN flood, 2000 bot: faqat bitta belgi bilan saytni tiklang. (3) HTTP flood, 1000 bot: rate limiting yetarlimi yoki scrubbing ham kerakmi? (4) Slowloris: kanal yuklamasiga qarang — nega «kichik» trafik saytni o‘ldiradi?</p></div>
+
+  <h3>DDoS’ga qarshi ma’mur vositalari</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Linux yadro">
+  <pre class="code"><span class="code-cap">/etc/sysctl.d/90-ddos.conf</span>net.ipv4.tcp_syncookies = <span class="tn">1</span>            <span class="tc"># SYN cookies yoqilgan</span>
+net.ipv4.tcp_max_syn_backlog = <span class="tn">4096</span>      <span class="tc"># yarim ochiq ulanishlar navbati</span>
+net.ipv4.tcp_synack_retries = <span class="tn">2</span>          <span class="tc"># SYN-ACK ni kamroq qayta yuborish</span>
+net.ipv4.conf.all.rp_filter = <span class="tn">1</span>          <span class="tc"># soxta manbali paketlarni tashlash</span>
+<span class="tc"># qo‘llash: sysctl --system</span></pre>
+    </div>
+    <div class="tab" data-label="iptables">
+  <pre class="code"><span class="code-cap">bitta IP dan ulanishlar va yangi ulanishlar tezligini cheklash</span>iptables -A INPUT -p tcp --dport <span class="tn">443</span> -m connlimit --connlimit-above <span class="tn">50</span> -j REJECT
+iptables -A INPUT -p tcp --dport <span class="tn">443</span> --syn -m hashlimit --hashlimit-name https \
+  --hashlimit-mode srcip --hashlimit-above <span class="tn">30</span>/sec --hashlimit-burst <span class="tn">60</span> -j DROP
+iptables -A INPUT -p udp --dport <span class="tn">11211</span> -j DROP   <span class="tc"># memcached Internetga ochiq bo‘lmasin</span></pre>
+    </div>
+    <div class="tab" data-label="nginx">
+  <pre class="code"><span class="code-cap">/etc/nginx/conf.d/limits.conf</span>limit_req_zone  $binary_remote_addr zone=req_ip:<span class="tn">10m</span> rate=<span class="tn">20r/s</span>;
+limit_conn_zone $binary_remote_addr zone=conn_ip:<span class="tn">10m</span>;
+server {
+    client_header_timeout <span class="tn">10s</span>;   <span class="tc"># Slowloris’ga qarshi</span>
+    client_body_timeout   <span class="tn">10s</span>;
+    location / {
+        limit_req  zone=req_ip burst=<span class="tn">40</span> nodelay;
+        limit_conn conn_ip <span class="tn">20</span>;
+    }
+}</pre>
+    </div>
+    <div class="tab" data-label="Cisco (chegara router)">
+  <pre class="code"><span class="code-cap">soxta manbali (spoofed) trafikka qarshi</span>interface GigabitEthernet0/0
+ description ISP-uplink
+ ip verify unicast source reachable-via rx
+!
+ip access-list extended INET-IN
+ deny   ip 10.0.0.0 0.255.255.255 any
+ deny   ip 172.16.0.0 0.15.255.255 any
+ deny   ip 192.168.0.0 0.0.255.255 any
+ permit tcp any host 203.0.113.10 eq 443
+ deny   ip any any log</pre>
+    </div>
+  </div>
+
+  <div class="w-py" data-title="SYN flood detektori" data-desc="Kiritish: birinchi qatorda — chegara (foizda), keyin «ss -tan» ga o‘xshash qatorlar soni n va n ta qator: «HOLAT manba_ip». SYN-RECV ulanishlar ulushi (barcha ulanishlarga nisbatan) chegaradan katta bo‘lsa «SYN FLOOD: X%» va eng ko‘p SYN-RECV yuborgan IP ni «Eng faol: IP» ko‘rinishida chiqaring (teng bo‘lsa alifbo bo‘yicha birinchisi). Aks holda «Normal: X%». X — bir xona aniqlikda." data-stdin="50\n6\nESTAB 10.0.0.5\nSYN-RECV 45.1.1.1\nSYN-RECV 45.1.1.1\nSYN-RECV 77.2.2.2\nESTAB 10.0.0.9\nSYN-RECV 45.1.1.1">
+  <script type="text/plain" class="kod">
+chegara = float(input())
+n = int(input())
+for _ in range(n):
+    holat, ip = input().split()
+    # holatlarni sanang
+</script>
+  <script type="application/json" class="testlar">[{"in":"50\n6\nESTAB 10.0.0.5\nSYN-RECV 45.1.1.1\nSYN-RECV 45.1.1.1\nSYN-RECV 77.2.2.2\nESTAB 10.0.0.9\nSYN-RECV 45.1.1.1","out":"SYN FLOOD: 66.7%\nEng faol: 45.1.1.1"},{"in":"30\n4\nESTAB 1.1.1.1\nESTAB 1.1.1.2\nTIME-WAIT 1.1.1.3\nSYN-RECV 9.9.9.9","out":"Normal: 25.0%"},{"in":"10\n3\nSYN-RECV 8.8.8.8\nSYN-RECV 5.5.5.5\nESTAB 1.1.1.1","out":"SYN FLOOD: 66.7%\nEng faol: 5.5.5.5","nom":"teng — alifbo tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+chegara = float(input())
+n = int(input())
+syn = {}
+jami_syn = 0
+for _ in range(n):
+    holat, ip = input().split()
+    if holat == "SYN-RECV":
+        jami_syn += 1
+        syn[ip] = syn.get(ip, 0) + 1
+ulush = jami_syn / n * 100
+if ulush > chegara:
+    print(f"SYN FLOOD: {ulush:.1f}%")
+    eng = sorted(syn.items(), key=lambda x: (-x[1], x[0]))[0][0]
+    print("Eng faol:", eng)
+else:
+    print(f"Normal: {ulush:.1f}%")
+  </script></div>
+
+  <div class="w-match" data-title="Hujum va unga eng mos chora"><script type="application/json">
+  [["SYN flood","SYN cookies"],["UDP amplifikatsiya (100 Gbit/s)","Provayder/scrubbing markazida filtrlash"],["HTTP GET flood","Rate limiting + CDN/WAF"],["Slowloris","Qisqa timeout va bir IP ga ulanishlar chegarasi"],["Soxta manbali paketlar chiqishi","BCP 38 (uRPF, ingress filtrlash)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Antivirus va firewall" data-sub="15.3-mavzu">
+  <h2>Antivirüs va firewall vositalari</h2>
+  <p class="lead-p">Antivirus — bu xostning «immun tizimi», firewall esa tarmoqning «nazorat-o‘tkazish punkti». Biri ichkariga kirib qolgan zararni topadi, ikkinchisi keraksiz trafikni umuman kiritmaydi. Ma’mur ikkalasini ham markazlashgan holda boshqaradi.</p>
+
+  <h3>Antivirus qanday aniqlaydi?</h3>
+  <div class="table-wrap"><div class="cap">15.3-jadval. Aniqlash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Qanday ishlaydi</th><th>Kuchli tomoni</th><th>Zaif tomoni</th></tr></thead><tbody>
+    <tr><td><b>Signatura</b></td><td>fayl xeshi yoki bayt naqshlarini bazadagi ma’lum zararli dasturlar bilan solishtirish</td><td>aniq, kam soxta signal</td><td>yangi (0-kun) va o‘zgaruvchan zararli dasturlarni ko‘rmaydi</td></tr>
+    <tr><td><b>Evristika</b></td><td>kod tuzilishidagi shubhali belgilar (shifrlangan qism, g‘alati importlar)</td><td>noma’lum variantlarni ham topadi</td><td>soxta signallar ko‘proq</td></tr>
+    <tr><td><b>Xulq-atvor</b> tahlili</td><td>jarayon nima qilayotganini kuzatish: ommaviy shifrlash, avtoyuklashga yozilish</td><td>ransomware’ni harakat paytida to‘xtatadi</td><td>zarar qisman bo‘lib ulgurishi mumkin</td></tr>
+    <tr><td><b>Sandbox</b></td><td>shubhali faylni izolyatsiyalangan muhitda ishga tushirib ko‘rish</td><td>yashirin zararni ochadi</td><td>vaqt oladi; ba’zi zararlilar sandbox’ni sezadi</td></tr>
+    <tr><td><b>EDR / XDR</b></td><td>barcha xostlardan telemetriya yig‘ib, markazda tahlil va javob (izolyatsiya qilish)</td><td>hujum zanjirini ko‘radi</td><td>sozlash va kuzatish uchun malakali xodim kerak</td></tr>
+  </tbody></table></div>
+
+  <h3>Windows Defender’ni PowerShell bilan boshqarish</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: Windows PowerShell — buxgalteriya-PC07</span></div><pre>PS C:\&gt; Get-MpComputerStatus | Select-Object AMRunningMode, RealTimeProtectionEnabled, AntivirusSignatureLastUpdated
+
+AMRunningMode RealTimeProtectionEnabled AntivirusSignatureLastUpdated
+------------- ------------------------- -----------------------------
+Normal                             True 27.11.2026 06:12:40
+
+PS C:\&gt; Update-MpSignature
+PS C:\&gt; Start-MpScan -ScanType QuickScan
+PS C:\&gt; Get-MpThreatDetection | Select-Object ThreatID, InitialDetectionTime, Resources
+PS C:\&gt; Get-MpPreference | Select-Object ExclusionPath     # istisnolarni tekshiring!</pre></div>
+  <p>Linux fayl va pochta serverlarida ko‘pincha <b>ClamAV</b> ishlatiladi: <code>freshclam</code> — bazani yangilash, <code>clamscan -r --infected /srv/share</code> — umumiy papkani tekshirish. Korporativ tarmoqda esa antivirus markazlashgan konsoldan (Microsoft Defender for Endpoint, Kaspersky Security Center, ESET PROTECT va h.k.) boshqariladi: siyosatlar, yangilanishlar va hodisalar bitta ekranda.</p>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Hujumchilar ko‘pincha antivirusni o‘chirishga yoki <b>istisnolar</b> (ExclusionPath) qo‘shishga urinadi. Ma’mur istisnolar ro‘yxatini muntazam tekshiradi va himoyani o‘zgartirishdan himoyalaydi (Tamper Protection).</p></div>
+
+  <h3>Firewall turlari</h3>
+  <div class="table-wrap"><div class="cap">15.4-jadval. Firewall turlari</div>
+  <table><thead><tr><th>Tur</th><th>Nimaga qaraydi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Paket filtri</b> (stateless)</td><td>har bir paketning IP, port, protokolini alohida</td><td>Cisco standart/kengaytirilgan ACL</td></tr>
+    <tr><td><b>Stateful</b> (holatni kuzatuvchi)</td><td>ulanish holatini eslaydi: javob paketlarini avtomatik o‘tkazadi</td><td>iptables/nftables <code>conntrack</code>, Windows Defender Firewall</td></tr>
+    <tr><td><b>Proksi / ilova darajasidagi</b></td><td>protokol mazmunini (HTTP, DNS) tushunadi</td><td>Squid proksi</td></tr>
+    <tr><td><b>NGFW</b> (keyingi avlod)</td><td>ilovani taniydi (Telegram, YouTube), IPS, URL filtr, foydalanuvchi bo‘yicha qoidalar</td><td>Fortinet FortiGate, Palo Alto, Check Point</td></tr>
+    <tr><td><b>WAF</b></td><td>veb-ilovaga hujumlar: SQL injection, XSS</td><td>ModSecurity, bulut WAF</td></tr>
+  </tbody></table></div>
+  <p>Tarmoq firewall’i perimetrni, <b>xost firewall’i</b> esa har bir kompyuterni alohida himoyalaydi — ikkalasi ham kerak: ichkariga kirib olgan chuvalchang ichki tarmoqda xost firewall’iga urilib to‘xtaydi.</p>
+
+  <h3>Qoidalar qanday tekshiriladi?</h3>
+  <ol class="steps">
+    <li><div class="st-title">Yuqoridan pastga</div><p>Paket qoidalar bilan tartib bo‘yicha solishtiriladi.</p></li>
+    <li><div class="st-title">Birinchi mos kelish</div><p>Birinchi mos kelgan qoida qaror qabul qiladi, qolganlari ko‘rilmaydi (first match). Shu sababli <b>aniqroq qoida umumiyroq qoidadan yuqorida</b> turishi kerak.</p></li>
+    <li><div class="st-title">Yashirin taqiq</div><p>Hech qaysi qoida mos kelmasa — paket tashlanadi (Cisco ACL oxiridagi ko‘rinmas <code>deny any</code>, iptables’da <code>policy DROP</code>).</p></li>
+  </ol>
+
+  <h3>Laboratoriya: bank DMZ veb-serveri firewall siyosatini tuzating</h3>
+  <p>Stajyor ma’mur 203.0.113.10 veb-server uchun qoidalarni yozdi, lekin tartibni chalkashtirdi va «vaqtinchalik» xavfli qoidani qoldirib ketdi. Talablar: HTTPS hamma uchun ochiq; qora ro‘yxatdagi 185.220.101.0/24 tarmog‘i umuman kira olmasin; SSH faqat ma’murlar subnetidan (10.10.5.0/24); ichki tarmoqdan (10.10.0.0/16) ping ruxsat; qolgan hamma narsa — taqiq. Qoidalarni ↑ ↓ bilan suring, kerak bo‘lmaganini o‘chiring va <b>«Siyosatni tekshirish»</b> ni bosing. Pastda o‘z paketingizni ham sinashingiz mumkin.</p>
+  <div class="card" id="m15-fw">
+    <style>
+      #m15-fw .m15f-r{display:grid;grid-template-columns:34px 70px 1fr 60px 60px auto;gap:6px;align-items:center;padding:6px 8px;border-radius:8px;background:var(--surface-2);margin:4px 0;font:600 .82rem var(--f-mono)}
+      @media (max-width:640px){#m15-fw .m15f-r{grid-template-columns:28px 60px 1fr auto;}#m15-fw .m15f-r .m15f-h{display:none}}
+      #m15-fw .m15f-r.off{opacity:.4;text-decoration:line-through}
+      #m15-fw .m15f-r.hit{outline:2px solid var(--accent)}
+      #m15-fw .m15f-a{font-weight:700}
+      #m15-fw .m15f-r button{border:1px solid var(--line-2);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;cursor:pointer;margin-left:2px}
+      #m15-fw .m15f-imp{padding:6px 8px;font:600 .8rem var(--f-mono);color:var(--text-2)}
+      #m15-fw .m15f-pk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+      #m15-fw .m15f-pk input,#m15-fw .m15f-pk select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px;font:600 .85rem var(--f-mono)}
+      #m15-fw .m15f-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.9rem;font-family:var(--f-mono);white-space:pre-wrap;min-height:40px}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: Firewall qoidalari — 203.0.113.10 (bank DMZ)</h4>
+    <div class="m15f-list"></div>
+    <div class="m15f-imp">∞  DENY  any → any  (yashirin taqiq)</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary m15f-chk" type="button">:ik-tekshir: Siyosatni tekshirish</button> <button class="btn sm m15f-rst" type="button">↺ Boshlang‘ich holat</button></div>
+    <div class="m15f-pk">Paket: <input class="m15f-src" value="8.8.4.4" size="14" aria-label="Manba IP"> <select class="m15f-pr" aria-label="Protokol"><option>tcp</option><option>udp</option><option>icmp</option></select> port <input class="m15f-port" value="443" size="5" aria-label="Port"> <button class="btn sm m15f-go" type="button">▶ Yuborish</button></div>
+    <div class="m15f-out">Paket yuboring yoki siyosatni tekshiring.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-fw'); if(!w) return;
+    var START=[
+      {a:'ALLOW',p:'tcp',s:'0.0.0.0/0',d:'443',n:'HTTPS hamma uchun'},
+      {a:'DENY',p:'any',s:'185.220.101.0/24',d:'any',n:'qora ro‘yxat'},
+      {a:'DENY',p:'tcp',s:'0.0.0.0/0',d:'22',n:'SSH taqiq'},
+      {a:'ALLOW',p:'tcp',s:'10.10.5.0/24',d:'22',n:'SSH ma’murlardan'},
+      {a:'ALLOW',p:'tcp',s:'0.0.0.0/0',d:'any',n:'vaqtinchalik (test)'},
+      {a:'ALLOW',p:'icmp',s:'10.10.0.0/16',d:'any',n:'ichki ping'}
+    ];
+    var R;
+    var TESTS=[['8.8.4.4','tcp',443,'ALLOW'],['185.220.101.7','tcp',443,'DENY'],['10.10.5.20','tcp',22,'ALLOW'],['91.212.3.4','tcp',22,'DENY'],['91.212.3.4','tcp',3306,'DENY'],['10.10.7.8','icmp',0,'ALLOW'],['91.212.3.4','tcp',8080,'DENY'],['185.220.101.50','icmp',0,'DENY']];
+    function ip2n(s){var p=s.split('.');if(p.length!==4)return null;var n=0;for(var i=0;i<4;i++){var x=parseInt(p[i],10);if(isNaN(x)||x<0||x>255)return null;n=n*256+x;}return n;}
+    function inNet(ip,cidr){var c=cidr.split('/'),b=parseInt(c[1],10),a=ip2n(ip),net=ip2n(c[0]);if(a===null)return false;if(b===0)return true;var m=Math.pow(2,32)-Math.pow(2,32-b);return Math.floor(a/Math.pow(2,32-b))===Math.floor(net/Math.pow(2,32-b));}
+    function match(r,src,pr,port){if(r.off)return false;if(r.p!=='any'&&r.p!==pr)return false;if(!inNet(src,r.s))return false;if(r.d!=='any'&&(pr==='icmp'||String(port)!==r.d))return false;return true;}
+    function decide(src,pr,port){for(var i=0;i<R.length;i++){if(match(R[i],src,pr,port))return {a:R[i].a,i:i};}return {a:'DENY',i:-1};}
+    var list=w.querySelector('.m15f-list'), out=w.querySelector('.m15f-out');
+    function draw(hit){
+      list.innerHTML='';
+      R.forEach(function(r,i){var d=document.createElement('div');d.className='m15f-r'+(r.off?' off':'')+(hit===i?' hit':'');
+        d.innerHTML='<span>'+(i+1)+'</span><span class="m15f-a" style="color:'+(r.a==='ALLOW'?'var(--ok)':'var(--bad)')+'">'+r.a+'</span><span>'+r.s+' → :'+r.d+' <span style="color:var(--text-2)">('+r.n+')</span></span><span class="m15f-h">'+r.p+'</span><span class="m15f-h">'+(r.off?'o‘chiq':'faol')+'</span><span><button type="button" data-m="u" aria-label="Yuqoriga">↑</button><button type="button" data-m="d" aria-label="Pastga">↓</button><button type="button" data-m="t">'+(r.off?'Yoqish':'O‘chirish')+'</button></span>';
+        d.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var m=b.dataset.m;
+          if(m==='u'&&i>0){var t=R[i-1];R[i-1]=R[i];R[i]=t;} if(m==='d'&&i<R.length-1){var t2=R[i+1];R[i+1]=R[i];R[i]=t2;} if(m==='t'){r.off=!r.off;} draw();});});
+        list.appendChild(d);});
+    }
+    function reset(){R=START.map(function(r){return {a:r.a,p:r.p,s:r.s,d:r.d,n:r.n,off:false};});draw();out.textContent='Boshlang‘ich (xato) siyosat yuklandi.';}
+    w.querySelector('.m15f-rst').addEventListener('click',reset);
+    w.querySelector('.m15f-go').addEventListener('click',function(){
+      var s=w.querySelector('.m15f-src').value.trim(), pr=w.querySelector('.m15f-pr').value, pt=parseInt(w.querySelector('.m15f-port').value,10)||0;
+      if(ip2n(s)===null){out.textContent='IP manzil noto‘g‘ri.';return;}
+      var r=decide(s,pr,pt); draw(r.i);
+      out.innerHTML=(r.a==='ALLOW'?':ik-ok: ':':ik-taqiq: ')+s+' '+pr+(pr==='icmp'?'':' :'+pt)+' → <b>'+r.a+'</b> ('+(r.i<0?'hech bir qoida mos kelmadi — yashirin taqiq':(r.i+1)+'-qoida: '+R[r.i].n)+')';
+    });
+    w.querySelector('.m15f-chk').addEventListener('click',function(){
+      var ok=0, lines=[];
+      TESTS.forEach(function(t){var r=decide(t[0],t[1],t[2]);var g=r.a===t[3];if(g)ok++;
+        lines.push((g?'✓ ':'✗ ')+t[0]+' '+t[1]+(t[1]==='icmp'?'':' :'+t[2])+' → '+r.a+(g?'':'  (kerak: '+t[3]+')'));});
+      var on=R.filter(function(r){return !r.off;}).length;
+      var msg=lines.join('\n')+'\n\n'+ok+' / '+TESTS.length+' test o‘tdi.';
+      if(ok===TESTS.length) msg+=on<=5?'\n:ik-kubok: A’lo! Siyosat talablarga to‘liq mos. +30 XP':'\n:ik-ok: Testlar o‘tdi.';
+      else msg+='\n:ik-ogoh: Maslahat: qaysi qoida «juda erta» ishlayapti? Aniqroq qoida umumiyroqdan yuqorida bo‘lishi kerak; «vaqtinchalik» qoidaga ishonmang.';
+      out.innerHTML=msg; draw();
+    });
+    reset();
+  })();
+  </script>
+
+  <h3>Xuddi shu siyosat real sintaksisda</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Cisco ACL">
+  <pre class="code"><span class="code-cap">ip access-list extended DMZ-WEB-IN</span> 10 deny   ip 185.220.101.0 0.0.0.255 any
+ 20 permit tcp any host 203.0.113.10 eq 443
+ 30 permit tcp 10.10.5.0 0.0.0.255 host 203.0.113.10 eq 22
+ 40 permit icmp 10.10.0.0 0.0.255.255 host 203.0.113.10
+ 50 deny   ip any any log
+!
+interface GigabitEthernet0/2
+ ip access-group DMZ-WEB-IN out</pre>
+    </div>
+    <div class="tab" data-label="iptables">
+  <pre class="code"><span class="code-cap">veb-serverning o‘zida (xost firewall)</span>iptables -P INPUT DROP
+iptables -A INPUT -i lo -j ACCEPT
+iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A INPUT -s 185.220.101.0/24 -j DROP
+iptables -A INPUT -p tcp --dport 443 -j ACCEPT
+iptables -A INPUT -p tcp -s 10.10.5.0/24 --dport 22 -j ACCEPT
+iptables -A INPUT -p icmp -s 10.10.0.0/16 -j ACCEPT</pre>
+    </div>
+    <div class="tab" data-label="Windows (PowerShell)">
+  <pre class="code"><span class="code-cap">Windows Defender Firewall</span>New-NetFirewallRule -DisplayName <span class="ts">"Blok: qora ro‘yxat"</span> -Direction Inbound -RemoteAddress 185.220.101.0/24 -Action Block
+New-NetFirewallRule -DisplayName <span class="ts">"HTTPS"</span> -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow
+New-NetFirewallRule -DisplayName <span class="ts">"RDP faqat ma’murlardan"</span> -Direction Inbound -Protocol TCP -LocalPort 3389 -RemoteAddress 10.10.5.0/24 -Action Allow
+Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction</pre>
+    </div>
+  </div>
+  <div class="callout note"><span class="ct">E’tibor bering</span><p>Windows Defender Firewall’da <b>Block qoidasi Allow’dan ustun</b> turadi (tartibga emas, harakat turiga qarab), Cisco ACL va iptables’da esa <b>tartib</b> hal qiladi. Har bir platformaning qoidalarni qanday baholashini bilmasdan siyosat yozmang.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Umumiy <code>permit</code> qoidasi aniq <code>deny</code> dan yuqorida</td><td>taqiq hech qachon ishlamaydi</td><td>aniqroq qoidalar yuqorida</td></tr>
+    <tr><td>«Vaqtinchalik» <code>permit any any</code> qoldirildi</td><td>butun himoya bekor bo‘ladi</td><td>o‘zgarishlar jurnali, qoidalarga muddat va mas’ul shaxs</td></tr>
+    <tr><td>Volumetrik DDoS’ni server firewall’i bilan to‘xtatishga urinish</td><td>kanal baribir to‘lib qoladi</td><td>provayder ACL, scrubbing, CDN</td></tr>
+    <tr><td>Ochiq DNS rezolver, Internetga ochiq memcached/NTP</td><td>sizning serveringiz boshqalarga hujumda kuchaytirgich bo‘ladi</td><td>rekursiyani cheklash, keraksiz UDP xizmatlarni yopish</td></tr>
+    <tr><td>Antivirus istisnolariga butun <code>C:\</code> yoki yuklamalar papkasini qo‘shish</td><td>zararli dastur «qonuniy» yashaydi</td><td>istisnolar minimal, muntazam audit</td></tr>
+    <tr><td>RDP/SSH ni Internetga ochiq qoldirish</td><td>kuniga minglab parol urinishlari, ransomware xavfi</td><td>VPN, kalit bilan kirish, MFA, fail2ban</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Tahdidlar: ransomware, chuvalchang, troyan, fishing, parol terish, MITM, veb-hujumlar, DDoS — har birining jurnaldagi izi bor.</li>
+    <li>Kill chain: razvedkadan maqsadgacha — zanjirni istalgan bosqichda uzish mumkin.</li>
+    <li>DDoS: hajmli (Gbit/s), protokol (pps), ilova (rps) — har biriga o‘z chorasi.</li>
+    <li>SYN flood → SYN cookies; L7 flood → rate limit + CDN/WAF; volumetrik → provayder/scrubbing; Slowloris → timeout.</li>
+    <li>Antivirus: signatura, evristika, xulq-atvor, sandbox, EDR.</li>
+    <li>Firewall: birinchi mos kelish + yashirin taqiq; aniqroq qoida yuqorida.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-savat:</span><b>Internet-do‘kon</b>Chegirmalar kunidan oldin CDN va rate limiting yoqiladi — haqiqiy xaridorlar va botlar ajratiladi.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Internet-bank ommaviy hujumlarda provayderning trafik tozalash xizmatidan foydalanadi; DMZ qat’iy ACL bilan.</div>
+    <div><span class="e">:ik-telefon:</span><b>Telegram fishing</b>«Bonus» havolasi soxta to‘lov sahifasiga olib boradi — xodimlarni o‘qitish va MFA eng yaxshi himoya.</div>
+    <div><span class="e">:ik-wifi:</span><b>Internet-kafe</b>Ochiq Wi-Fi’da mijozlar bir-birini ko‘rmasligi uchun klientlar izolyatsiyasi va alohida VLAN.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"DDoS hujumini bitta IP manzilni bloklash bilan doim to‘xtatish mumkin.","a":false,"e":"DDoS minglab manbalardan keladi, ko‘pincha soxta manzillar bilan."},
+   {"s":"SYN cookies yoqilganda server SYN uchun navbatda yozuv saqlamaydi.","a":true,"e":"Ulanish ma’lumoti SYN-ACK ning ketma-ketlik raqamiga kodlanadi."},
+   {"s":"Signaturali antivirus yangi 0-kun zararli dasturini albatta aniqlaydi.","a":false,"e":"Signatura faqat ma’lum namunalarni taniydi; yangi tahdidlar uchun xulq-atvor tahlili va EDR kerak."},
+   {"s":"Cisco ACL da hech bir qoidaga mos kelmagan paket o‘tkaziladi.","a":false,"e":"Oxirida yashirin «deny any» bor."},
+   {"s":"Slowloris kam trafik bilan veb-serverni ishdan chiqarishi mumkin.","a":true,"e":"U ko‘p ulanishlarni sekin ochiq ushlab, ishchi jarayonlarni tugatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Fayl serverida bir necha daqiqada minglab fayllar o‘zgarib, kengaytmalari almashdi. Eng ehtimolli tahdid?","o":["Ransomware","DDoS","Fishing","MITM"],"a":0,"e":"Ommaviy shifrlash — to‘lov talab qiluvchi dastur belgisi."},
+   {"q":"DoS va DDoS ning asosiy farqi nimada?","o":["DDoS ko‘plab taqsimlangan manbalardan olib boriladi","DDoS faqat UDP orqali bo‘ladi","DoS faqat veb-saytlarga qarshi","Farqi yo‘q"],"a":0,"e":"Distributed — ko‘p manbali, odatda botnet."},
+   {"q":"Kanal 100% band, server CPU esa 10%. Bu qaysi toifadagi hujum?","o":["Hajmli (volumetric)","Ilova darajasidagi","Slowloris","Fishing"],"a":0,"e":"Kanal o‘tkazuvchanligi tugagan — hajmli hujum."},
+   {"q":"«ss -tan» da minglab SYN-RECV holat. Birinchi navbatdagi chora?","o":["SYN cookies ni yoqish","Antivirusni yangilash","Parollarni almashtirish","DNS ni qayta ishga tushirish"],"a":0,"e":"SYN flood belgisi — SYN cookies."},
+   {"q":"Amplifikatsiya hujumida qurbonga trafikni kim yuboradi?","o":["Ochiq qoldirilgan DNS/NTP/memcached serverlari","Faqat hujumchining kompyuteri","Qurbonning o‘z routeri","Antivirus serveri"],"a":0,"e":"Hujumchi so‘rovni qurbon IP si nomidan yuboradi, javobni esa ochiq serverlar qurbonga jo‘natadi."},
+   {"q":"Slowloris’ga qarshi eng samarali chora?","o":["Qisqa timeout va bir IP ga ulanishlar chegarasi","Kanalni kengaytirish","SYN cookies","Signatura bazasini yangilash"],"a":0,"e":"Slowloris kanalni emas, ulanishlarni egallaydi."},
+   {"q":"Jarayon nima qilayotganini kuzatib, ommaviy shifrlashni to‘xtatuvchi aniqlash usuli?","o":["Xulq-atvor tahlili","Signatura","Faqat xesh solishtirish","Port skanerlash"],"a":0,"e":"Behavioral detection."},
+   {"q":"Ilovani (masalan, Telegram yoki YouTube) taniy oladigan firewall turi?","o":["NGFW","Stateless paket filtri","Standart ACL","Hub"],"a":0,"e":"Next-Generation Firewall ilova darajasida ishlaydi."},
+   {"q":"ACL: 10 permit tcp any any; 20 deny tcp host 5.5.5.5 any. 5.5.5.5 dan TCP paket?","o":["O‘tadi — 10-qoida birinchi mos keldi","Bloklanadi","Avval 20-qoida tekshiriladi","Router xato beradi"],"a":0,"e":"Birinchi mos kelish tamoyili: aniq deny umumiy permit’dan yuqorida bo‘lishi kerak edi."},
+   {"q":"Windows Defender holatini tekshiruvchi PowerShell buyrug‘i?","o":["Get-MpComputerStatus","Get-NetIPAddress","Get-ADUser","Test-Connection"],"a":0,"e":"Get-MpComputerStatus — real vaqt himoyasi, bazalar sanasi va h.k."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Internetdagi asosiy tahdidlarni sanab, har biriga misol keltiring.</summary><p>Ransomware (fayllarni shifrlash), chuvalchang (tarmoq orqali o‘zi tarqaladi), troyan (soxta dastur ichida), fishing (soxta «bonus» xabari), parol terish (SSH/RDP), MITM (ochiq Wi-Fi), SQL injection/XSS (veb-ilova), DDoS.</p></details>
+    <details class="qa"><summary>Parol terish hujumini jurnallardan qanday aniqlaysiz?</summary><p>Linux’da <code>/var/log/auth.log</code> dagi «Failed password» qatorlarini IP bo‘yicha sanash, Windows’da 4625 hodisalari. Bitta IP dan qisqa vaqtda ko‘p urinish — hujum.</p></details>
+    <details class="qa"><summary>Cyber Kill Chain nima va ma’mur uchun foydasi?</summary><p>Hujum bosqichlari modeli (razvedka → … → maqsadga erishish). Har bir bosqichga mos himoya qo‘yib, zanjirni erta uzish mumkin.</p></details>
+    <details class="qa"><summary>DDoS hujumlarining uch toifasini tushuntiring.</summary><p>Hajmli — kanalni to‘ldiradi (UDP flood, amplifikatsiya); protokol — holat jadvallarini (SYN flood); ilova darajasidagi — server resurslarini (HTTP flood, Slowloris).</p></details>
+    <details class="qa"><summary>SYN flood mexanizmi va SYN cookies qanday himoya qiladi?</summary><p>Yarim ochiq ulanishlar navbatni to‘ldiradi. SYN cookies navbatga yozmasdan ulanish ma’lumotini SYN-ACK raqamiga kodlaydi va faqat to‘g‘ri ACK kelganda ulanishni yaratadi.</p></details>
+    <details class="qa"><summary>Nima uchun hajmli hujumni serverning o‘zida to‘xtatib bo‘lmaydi?</summary><p>Trafik serverga yetib kelishidan oldin provayder bilan bog‘lovchi kanal to‘ladi. Filtrlash kanalning yuqorisida — provayder yoki scrubbing markazida bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Antivirus aniqlash usullarini taqqoslang.</summary><p>Signatura — aniq, lekin faqat ma’lum zararli namunalarni taniydi; evristika — noma’lum variantlarni, ko‘proq soxta signal; xulq-atvor — harakat paytida; sandbox — izolyatsiyada sinash; EDR — markazlashgan telemetriya va javob.</p></details>
+    <details class="qa"><summary>Stateless va stateful firewall farqi?</summary><p>Stateless har bir paketni alohida tekshiradi; stateful ulanish holatini eslaydi va o‘rnatilgan ulanishlarga tegishli javob paketlarini avtomatik o‘tkazadi.</p></details>
+    <details class="qa"><summary>Firewall qoidalari tartibi nega muhim?</summary><p>Qoidalar yuqoridan pastga tekshiriladi va birinchi mos kelgani ishlaydi; umumiy qoida yuqorida tursa, pastdagi aniq qoidalar hech qachon ishlamaydi.</p></details>
+    <details class="qa"><summary>BCP 38 nima va u DDoS’ga qanday aloqador?</summary><p>Tarmoqdan soxta manbali paketlar chiqishini to‘xtatuvchi ingress/egress filtrlash tavsiyasi. U amplifikatsiya va soxta manbali DDoS imkoniyatini kamaytiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet xavfsizligi va DDoS hujumlarga qarshi himoya usullarini mustaqil o‘rganish va yozma ish tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun tahdidlar modeli tuzing: kamida 6 ta tahdid, ularning ehtimolligi va ta’siri (jadval).</li>
+    <li>Tashkilotga qarshi DDoS ssenariysini tavsiflang (toifa, belgilar, monitoringda qanday ko‘rinadi) va himoya rejasini yozing: tarmoq chegarasi, server, provayder darajasi.</li>
+    <li>Firewall siyosatini (kamida 8 ta qoida) Cisco ACL yoki iptables sintaksisida yozing va har bir qoidani izohlang.</li>
+    <li>Antivirus/EDR yechimini tanlab, markazlashgan boshqaruv va yangilanish tartibini tavsiflang.</li>
+    <li>Yozma ishni 6–8 bet hajmda, manbalar ro‘yxati bilan rasmiylashtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Internet-do‘kon: chegirmalar kunida HTTP flood xavfi.","Tijorat banki internet-banki: hajmli DDoS va fishing kampaniyalari.","Universitet: imtihon kunlari LMS ga hujum, talabalar yotoqxonasi Wi-Fi tarmog‘i.","Viloyat hokimligi: rasmiy sayt va elektron murojaatlar tizimi.","Internet-kafe: ochiq Wi-Fi, MITM va zararli dasturlar tarqalishi.","Onlayn o‘yin serveri: UDP flood va amplifikatsiya.","Taksi buyurtma xizmati: API ga ilova darajasidagi hujum.","Xususiy klinika: ransomware va bemor ma’lumotlari himoyasi.","IT Park startapi: bulutdagi xizmat, ochiq SSH va kalitlar sizishi.","Mahalliy internet-provayder: ochiq DNS rezolverlar va BCP 38.","Logistika ombori: IoT qurilmalari (kameralar) botnetga qo‘shilishi xavfi.","Yangiliklar sayti: muhim voqea kunida trafik cho‘qqisi va DDoS’ni farqlash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tahdidlar modeli to‘liq va asoslangan</td><td>1</td></tr>
+    <tr><td>DDoS ssenariysi va ko‘p qatlamli himoya rejasi</td><td>1</td></tr>
+    <tr><td>Firewall siyosati sintaksis va tartib jihatdan to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Antivirus/EDR tanlovi va boshqaruv tartibi</td><td>1</td></tr>
+    <tr><td>Rasmiylashtirish, manbalar, mustaqil xulosalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tahdidlar</b>Har bir tahdidning jurnal va monitoringda o‘z izi bor — ma’mur uni taniy bilishi kerak.</div>
+    <div><b>Avtomatlashtirish</b>Jurnallarni skript yoki fail2ban bilan tahlil qilish — qo‘lda kuzatishdan tezroq.</div>
+    <div><b>DDoS toifalari</b>Hajmli, protokol, ilova — har biri boshqa resursni tugatadi.</div>
+    <div><b>To‘g‘ri chora</b>SYN cookies, rate limiting, timeout, provayder ACL, scrubbing/CDN — hujum turiga qarab.</div>
+    <div><b>Mas’uliyat</b>Ochiq rezolver va soxta manbali trafik — boshqalarga hujumda ishtirok; BCP 38.</div>
+    <div><b>Antivirus</b>Signaturadan EDR gacha; istisnolar va Tamper Protection nazoratda.</div>
+    <div><b>Firewall</b>Birinchi mos kelish + yashirin taqiq; aniqroq qoida yuqorida, «vaqtinchalik» qoida yo‘q.</div>
+    <div><b>Chuqur himoya</b>Bir nechta qatlam birga ishlaganda tizim chidamli bo‘ladi.</div>
+  </div>
+</section>

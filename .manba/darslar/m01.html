@@ -1,0 +1,508 @@
+<!--meta
+{
+  "lead": "Ertalab soat 08:00. Universitetda 3000 ta talaba bir vaqtda HEMIS’ga kiradi, buxgalteriya to‘lov yuboradi, kutubxona elektron katalogi ishlaydi, kafedrada onlayn dars boshlanadi. Bularning barchasini bitta ko‘rinmas tizim — <b>kompyuter tarmog‘i</b> — ushlab turadi, uni esa <b>tarmoq ma’muri</b> (network administrator) boshqaradi. Bu darsda tarmoq nima ekanini ma’mur ko‘zi bilan ko‘rasiz, nima uchun tarmoqsiz zamonaviy tashkilot bir kun ham yashay olmasligini hisoblab chiqasiz va ARPANET’dan 5G va SDN’gacha bo‘lgan yo‘lni bosib o‘tasiz.",
+  "goals": [
+    "kompyuter tarmog‘ini tashkil etuvchi qismlarni (oxirgi qurilmalar, oraliq qurilmalar, uzatish muhiti, protokollar, xizmatlar) ajrata olasiz",
+    "tarmoqlarni ko‘lami (PAN, LAN, CAN, MAN, WAN) va arxitekturasi (mijoz-server, P2P) bo‘yicha tasniflay olasiz",
+    "tarmoq yaratish zaruratini resurslarni birgalikda ishlatish, xarajat va boshqaruv nuqtai nazaridan asoslab bera olasiz",
+    "tarmoqlar rivojining asosiy bosqichlarini va har bosqichda ma’mur ishining qanday o‘zgarganini tushuntira olasiz",
+    "SLA va mavjudlik (availability) foizidan yillik to‘xtash vaqtini hisoblay olasiz",
+    "zamonaviy tarmoqlarning bank, davlat boshqaruvi, ta’lim, logistika va IoT sohalaridagi qo‘llanishini misollar bilan ko‘rsata olasiz"
+  ],
+  "z": "Tarmoq — tashkilotning asab tizimi",
+  "pyto": "Magistr sifatida sizdan «tarmoq — bu kompyuterlar va kabellar» degan javob kutilmaydi. Har bir mavzuda o‘zingizga savol bering: <b>buni kim boshqaradi, qanday kuzatadi va ishdan chiqsa nima bo‘ladi?</b> Ma’murning fikrlash tarzi aynan shu uch savoldan boshlanadi."
+}
+-->
+<div class="hook"><b class="q">Tarmoq 1 soat to‘xtasa, kim qancha yo‘qotadi?</b><p>Bank filialida tarmoq o‘chdi: kassa ishlamaydi, bankomat naqd bermaydi, navbat ko‘chaga chiqdi. Uzum omborida skanerlar «oflayn» — minglab buyurtma yig‘ilmay turibdi. Hokimiyatda my.gov.uz orqali kelgan murojaatlar ochilmayapti. Bu darsda biz «tarmoq nima?» degan savolga darslik ta’rifi bilan emas, <b>ma’murning javobi</b> bilan javob beramiz: tarmoq — bu biznes jarayonlari yuradigan yo‘l, uning har daqiqalik to‘xtashi pul, vaqt va obro‘ bilan o‘lchanadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslang, keyin kartani bosib tekshiring. Bu atamalar butun kurs davomida ishlatiladi.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kompyuter tarmog‘i (computer network)","d":"Ma’lumot almashish va resurslarni birgalikda ishlatish uchun aloqa kanallari orqali bog‘langan, umumiy qoidalar (protokollar) bo‘yicha ishlaydigan qurilmalar majmui."},
+   {"t":"Tugun (node, host)","d":"Tarmoqqa ulangan va manzilga ega har qanday qurilma: kompyuter, server, printer, router, IP-kamera, smartfon."},
+   {"t":"Uzatish muhiti (medium)","d":"Signal o‘tadigan fizik yo‘l: o‘ralgan juftlik (UTP), optik tola, radio to‘lqin (Wi-Fi, LTE/5G)."},
+   {"t":"Protokol (protocol)","d":"Qurilmalar o‘zaro «gaplashish» qoidalari to‘plami: xabar formati, tartibi, xatoga munosabat. Masalan, TCP, IP, DNS, HTTP."},
+   {"t":"LAN / WAN","d":"LAN (Local Area Network) — bitta bino yoki xona ichidagi tarmoq; WAN (Wide Area Network) — shaharlar va mamlakatlarni bog‘lovchi keng hududiy tarmoq."},
+   {"t":"Mijoz-server (client-server)","d":"Xizmatni markaziy server beradi, mijozlar so‘rov yuboradi. Boshqaruv, zaxira va xavfsizlik markazlashgan."},
+   {"t":"Tarmoq ma’muri (network administrator)","d":"Tarmoqni loyihalash, sozlash, kuzatish, himoyalash, nosozliklarni bartaraf etish va hujjatlashtirish uchun mas’ul mutaxassis."},
+   {"t":"Mavjudlik (availability)","d":"Xizmatning ishlab turgan vaqti ulushi, foizda. 99,9% — yiliga taxminan 8 soat 46 daqiqa to‘xtashga ruxsat."},
+   {"t":"SLA (Service Level Agreement)","d":"Xizmat ko‘rsatish darajasi bo‘yicha kelishuv: mavjudlik, javob berish vaqti, nosozlikni tiklash muddati va jarimalar yozilgan hujjat."},
+   {"t":"NOC (Network Operations Center)","d":"Tarmoq monitoring markazi: ekranlar, ogohlantirishlar (alert) va navbatchi muhandislar 24/7 tarmoq holatini kuzatadigan joy."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tarmoq tushunchasi" data-sub="1.1-mavzu">
+  <h2>Kompyuter tarmoqlari tushunchasi</h2>
+  <p class="lead-p">Telegram’da do‘stingizga xabar yuborganingizda u telefoningizdan Wi-Fi nuqtasiga, undan provayder routeriga, so‘ng o‘nlab boshqa routerlar orqali serverga va yana do‘stingiz telefoniga yetib boradi — bir soniyadan kam vaqtda. Bu zanjirning har bir bo‘g‘ini — tarmoq qismi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Kompyuter tarmog‘i</strong> — ma’lumot almashish va umumiy resurslardan (fayllar, printerlar, internet kanali, ilovalar, ma’lumotlar bazalari) foydalanish maqsadida <b>aloqa kanallari</b> orqali bog‘langan hamda <b>umumiy protokollar</b> asosida ishlaydigan avtonom qurilmalar majmui.</p></div>
+
+  <p>Ta’rifdagi har bir so‘z muhim. «Avtonom» — har bir kompyuter o‘zi ham ishlay oladi (terminal emas). «Umumiy protokollar» — turli ishlab chiqaruvchining qurilmalari bir tilda gaplashadi. Ma’mur uchun esa tarmoq yana ikki qismdan iborat: <b>siyosat</b> (kim nimaga kira oladi) va <b>odamlar</b> (foydalanuvchilar, yordam xizmati, ma’murlar).</p>
+
+  <h3>Tarmoqning beshta tarkibiy qismi</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Oxirgi qurilmalar</h4><p>End devices: PC, noutbuk, smartfon, server, printer, IP-kamera, POS-terminal. Ma’lumot shu yerda paydo bo‘ladi va iste’mol qilinadi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Oraliq qurilmalar</h4><p>Intermediary devices: kommutator (switch), marshrutizator (router), tarmoqlararo ekran (firewall), simsiz kirish nuqtasi (access point).</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Uzatish muhiti</h4><p>Mis kabel (UTP Cat5e/Cat6), optik tola (single-mode, multi-mode), radio (Wi-Fi, LTE, 5G, radiorele).</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Protokollar</h4><p>Ethernet, IP, TCP/UDP, DNS, DHCP, HTTP(S) — qoidalar to‘plami. Keyingi ma’ruzada ular modellar bo‘yicha joylashtiriladi.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Xizmatlar</h4><p>Services: elektron pochta, fayl almashish, veb, DNS, Active Directory, VoIP, videokuzatuv — foydalanuvchi aynan shularni «tarmoq» deb biladi.</p></div>
+    <div class="feature"><div class="ic">+</div><h4>Siyosat va odamlar</h4><p>Kirish huquqlari, parol siyosati, zaxira jadvali, hujjatlar, yordam xizmati (helpdesk). Ma’murning asosiy ishi aynan shu qatlamda.</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 300" role="img" aria-label="Universitet tarmog‘ining soddalashtirilgan sxemasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="12">
+        <rect x="310" y="8" width="140" height="34" rx="8" fill="#111722" stroke="#22D3EE"/><text x="380" y="30" fill="#22D3EE" text-anchor="middle">Provayder (ISP)</text>
+        <line x1="380" y1="42" x2="380" y2="66" stroke="#22D3EE" stroke-width="2"/>
+        <rect x="300" y="66" width="160" height="34" rx="8" fill="#111722" stroke="#FB7185"/><text x="380" y="88" fill="#FB7185" text-anchor="middle">Router + Firewall</text>
+        <line x1="380" y1="100" x2="380" y2="124" stroke="#FBBF24" stroke-width="3"/>
+        <rect x="300" y="124" width="160" height="34" rx="8" fill="#111722" stroke="#FBBF24"/><text x="380" y="146" fill="#FBBF24" text-anchor="middle">Yadro kommutatori</text>
+        <line x1="330" y1="158" x2="110" y2="196" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="360" y1="158" x2="300" y2="196" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="400" y1="158" x2="470" y2="196" stroke="#FBBF24" stroke-width="2"/>
+        <line x1="430" y1="158" x2="660" y2="196" stroke="#FBBF24" stroke-width="2"/>
+        <rect x="40" y="196" width="140" height="30" rx="7" fill="#111722" stroke="#34D399"/><text x="110" y="216" fill="#34D399" text-anchor="middle">SW: 1-bino</text>
+        <rect x="230" y="196" width="140" height="30" rx="7" fill="#111722" stroke="#34D399"/><text x="300" y="216" fill="#34D399" text-anchor="middle">SW: kutubxona</text>
+        <rect x="400" y="196" width="140" height="30" rx="7" fill="#111722" stroke="#60A5FA"/><text x="470" y="216" fill="#60A5FA" text-anchor="middle">Server xonasi</text>
+        <rect x="590" y="196" width="140" height="30" rx="7" fill="#111722" stroke="#A78BFA"/><text x="660" y="216" fill="#A78BFA" text-anchor="middle">Wi-Fi kontroller</text>
+        <g fill="#AEB8C8" font-size="11">
+          <line x1="80" y1="226" x2="60" y2="256" stroke="#748094"/><line x1="140" y1="226" x2="160" y2="256" stroke="#748094"/>
+          <text x="60" y="272" text-anchor="middle">PC-101</text><text x="160" y="272" text-anchor="middle">Printer</text>
+          <line x1="270" y1="226" x2="250" y2="256" stroke="#748094"/><line x1="330" y1="226" x2="350" y2="256" stroke="#748094"/>
+          <text x="250" y="272" text-anchor="middle">Katalog PC</text><text x="350" y="272" text-anchor="middle">IP-kamera</text>
+          <line x1="440" y1="226" x2="430" y2="256" stroke="#748094"/><line x1="500" y1="226" x2="520" y2="256" stroke="#748094"/>
+          <text x="430" y="272" text-anchor="middle">AD / DNS</text><text x="520" y="272" text-anchor="middle">HEMIS, Moodle</text>
+          <line x1="630" y1="226" x2="610" y2="256" stroke="#748094" stroke-dasharray="3 3"/><line x1="690" y1="226" x2="710" y2="256" stroke="#748094" stroke-dasharray="3 3"/>
+          <text x="610" y="272" text-anchor="middle">AP-1</text><text x="710" y="272" text-anchor="middle">AP-2</text>
+        </g>
+        <text x="380" y="294" fill="#748094" text-anchor="middle" font-size="11">uzluksiz chiziq — kabel, punktir — radio; rang — qurilma turi</text>
+      </g>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Universitet tarmog‘ining soddalashtirilgan sxemasi: oxirgi qurilmalar, oraliq qurilmalar, muhit va xizmatlar bir rasmda</figcaption>
+  </figure>
+
+  <h3>Tarmoqlarning tasnifi</h3>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Ko‘lam (hudud) bo‘yicha tasniflash</div>
+  <table><thead><tr><th>Turi</th><th>Qamrovi</th><th>O‘zbekistondan misol</th><th>Ma’mur uchun asosiy masala</th></tr></thead><tbody>
+    <tr><td><b>PAN</b> (Personal)</td><td>1–10 m</td><td>Telefon + Bluetooth quloqchin + aqlli soat</td><td>Deyarli boshqarilmaydi; korporativ siyosatda Bluetooth cheklovlari</td></tr>
+    <tr><td><b>LAN</b> (Local)</td><td>xona, qavat, bino</td><td>Kafedra kompyuter sinfi, internet-kafe, bank filiali ofisi</td><td>Kommutatorlar, VLAN, IP rejasi, Wi-Fi qamrovi</td></tr>
+    <tr><td><b>CAN</b> (Campus)</td><td>bir nechta bino</td><td>ADU kampusi: o‘quv binolari, kutubxona, yotoqxona</td><td>Binolararo optik magistral, yadro kommutatori, ortiqchalik</td></tr>
+    <tr><td><b>MAN</b> (Metropolitan)</td><td>shahar</td><td>Andijon shahridagi hokimiyat bo‘limlari va maktablarni bog‘lovchi tarmoq</td><td>Provayder kanallari, marshrutlash, kanal monitoringi</td></tr>
+    <tr><td><b>WAN</b> (Wide)</td><td>viloyatlar, davlatlar</td><td>Bankning bosh ofisi va viloyat filiallari, Internet</td><td>VPN, SD-WAN, kanal zaxirasi, SLA nazorati</td></tr>
+  </tbody></table></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Mijoz-server arxitekturasi</h4><p>Universitetning HEMIS tizimi, bank ABS (avtomatlashtirilgan bank tizimi), Active Directory domeni. Ma’lumot va boshqaruv markazda: zaxira nusxa olish, huquq berish, yangilash bitta joydan. Kamchiligi: server — yagona nosozlik nuqtasi (single point of failure), shuning uchun klaster va zaxira kerak.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Peer-to-peer (P2P) arxitektura</h4><p>Uyda yoki kichik ofisda 3–5 ta kompyuter papkalarni bir-biriga ochadi (Windows «ishchi guruhi» — workgroup). Sozlash oson, server shart emas. Lekin 10 tadan ortiq kompyuterda huquqlar va parollar boshqarib bo‘lmas darajada chalkashadi.</p></div>
+  </div>
+
+  <h3>Ma’murning birinchi qadami: tarmoqni «ko‘rish»</h3>
+  <p>Yangi ish joyiga kelgan ma’mur birinchi kuni nima qiladi? Avvalo o‘z kompyuteri tarmoqni qanday «ko‘rayotganini» aniqlaydi. Windows’da <code>ipconfig /all</code>, Linux’da <code>ip a</code> va <code>ip route</code> — bu tarmoqning eng kichik «rentgeni».</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd.exe — kafedra kompyuteri</span></div><pre>C:\Users\admin&gt; ipconfig /all
+
+Ethernet adapter Ethernet:
+   Description . . . . . . . . . . . : Intel(R) Ethernet Connection I219-V
+   Physical Address. . . . . . . . . : 3C-52-82-1A-7F-07      ← MAC manzil (2-qatlam)
+   DHCP Enabled. . . . . . . . . . . : Yes                    ← manzil DHCP serverdan
+   IPv4 Address. . . . . . . . . . . : 10.20.5.37(Preferred)  ← IP manzil (3-qatlam)
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 10.20.5.1              ← tashqi dunyoga «eshik»
+   DHCP Server . . . . . . . . . . . : 10.20.0.10
+   DNS Servers . . . . . . . . . . . : 10.20.0.11             ← nomlarni IP ga aylantiradi
+   Connection-specific DNS Suffix  . : adu.local              ← domen nomi</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash — Linux server</span></div><pre>admin@srv-web:~$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+ens18            UP             10.20.0.25/24 fe80::be24:11ff:fe4a:2c01/64
+admin@srv-web:~$ ip route
+default via 10.20.0.1 dev ens18 proto static
+10.20.0.0/24 dev ens18 proto kernel scope link src 10.20.0.25</pre></div>
+  <p>Ikki ekrandan ma’mur bir zumda bilib oladi: kompyuter qaysi tarmoqda, kim unga manzil bergan, qaysi DNS va shlyuz orqali chiqadi. Bu ma’lumotlarning har biri keyingi darslarda alohida mavzu bo‘ladi.</p>
+
+  <div class="w-match" data-title="Vaziyatni tarmoq turiga moslang"><script type="application/json">
+  [["Telefon va aqlli soat Bluetooth orqali bog‘langan","PAN"],["Internet-kafedagi 20 ta kompyuter va bitta kommutator","LAN"],["Universitet kampusidagi 6 ta bino optik tola bilan bog‘langan","CAN"],["Shahar bo‘ylab maktablar va hokimiyat bo‘limlari tarmog‘i","MAN"],["Bankning Toshkentdagi bosh ofisi va 14 ta viloyat filiali","WAN"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"Kommutator (switch) — oxirgi qurilma.","a":false,"e":"Switch — oraliq qurilma: u ma’lumotni o‘zi yaratmaydi, faqat oxirgi qurilmalar orasida uzatadi."},
+   {"s":"Bitta xonadagi ikkita kompyuter umumiy protokolsiz ham tarmoq hosil qiladi.","a":false,"e":"Kabel ulangani yetarli emas: qurilmalar bir xil qoidalarda (protokollarda) ishlamasa, ma’lumot almashinmaydi."},
+   {"s":"Peer-to-peer tarmoqda markaziy server shart emas.","a":true,"e":"Har bir kompyuter ham mijoz, ham server rolini bajaradi."},
+   {"s":"<code>ipconfig /all</code> natijasidagi «Default Gateway» — kompyuter boshqa tarmoqlarga chiqish uchun murojaat qiladigan router manzili.","a":true,"e":"Shlyuz (gateway) — lokal tarmoqdan tashqariga yo‘l beruvchi «eshik»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tarmoq zarurati" data-sub="1.2-mavzu">
+  <h2>Tarmoqlarni yaratish zarurati</h2>
+  <p class="lead-p">Tasavvur qiling: 2026-yil, lekin universitetda tarmoq yo‘q. Dekanat buyrug‘i fleshkada xonama-xona tashiladi, har bir kafedra o‘z printerini va o‘z internet modemini sotib oladi, talabalar reytingi qog‘ozda. Bunday tashkilot raqobatda bir yil ham yashamaydi. Tarmoq yaratishning sabablari aynan shu manzaradan ko‘rinadi.</p>
+
+  <div class="table-wrap"><div class="cap">1.2-jadval. Tarmoq yaratishning asosiy sabablari</div>
+  <table><thead><tr><th>Zarurat</th><th>Tarmoqsiz</th><th>Tarmoq bilan</th></tr></thead><tbody>
+    <tr><td><b>Resurslarni birgalikda ishlatish</b></td><td>Har xonaga printer, skaner, alohida internet</td><td>Bitta tarmoq printeri, umumiy internet kanali, umumiy disk</td></tr>
+    <tr><td><b>Ma’lumot almashish tezligi</b></td><td>Fleshka, qog‘oz, kuryer («sneakernet»)</td><td>Soniyalarda: elektron pochta, umumiy papka, korporativ messenjer</td></tr>
+    <tr><td><b>Markazlashgan ma’lumot</b></td><td>Bir faylning 10 xil nusxasi, qaysi biri oxirgisi — noma’lum</td><td>Yagona baza (HEMIS, ABS, 1C), bitta haqiqat manbai</td></tr>
+    <tr><td><b>Markazlashgan boshqaruv</b></td><td>Har kompyuterga ma’mur borib, qo‘lda sozlaydi</td><td>Active Directory guruh siyosati (GPO) — 500 ta kompyuterga bitta sozlama</td></tr>
+    <tr><td><b>Xavfsizlik va zaxira</b></td><td>Har kim o‘z diskida, zaxira yo‘q</td><td>Markaziy zaxira, antivirus konsoli, kirish jurnallari (log)</td></tr>
+    <tr><td><b>Masofaviy ish va xizmat</b></td><td>Faqat joyida ishlash</td><td>VPN, onlayn dars, my.gov.uz orqali davlat xizmatlari</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Metkalf qonuni</span><p>Ethernet ixtirochisi Robert Metkalf (Robert Metcalfe) g‘oyasiga ko‘ra, tarmoqning «qiymati» foydalanuvchilar sonining kvadratiga mutanosib o‘sadi, chunki <i>n</i> ta qurilma orasida <b>n(n−1)/2</b> ta mumkin bo‘lgan juftlik bor. 10 ta kompyuter — 45 juftlik, 100 ta — 4950. Bu aniq iqtisodiy formula emas, balki tarmoq nega «o‘z-o‘zidan» kengayib borishini tushuntiruvchi qoida.</p></div>
+
+  <p>Quyidagi kalkulyatorda kichik tashkilot uchun tarmoqning iqtisodiy samarasini o‘zingiz hisoblang. Narxlar shartli (o‘quv maqsadida), lekin nisbatlar real hayotga yaqin. Kompyuterlar sonini oshirib, tejash qanday o‘sishini kuzating.</p>
+
+  <div class="card" id="m01-share">
+    <style>
+      #m01-share .m01s-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:720px){#m01-share .m01s-g{grid-template-columns:minmax(0,1fr)}}
+      #m01-share label{display:block;font-size:.9rem;color:var(--text-2);margin:8px 0 2px}
+      #m01-share input[type=range]{width:100%;accent-color:#FBBF24}
+      #m01-share .m01s-v{font:700 1rem var(--f-mono);color:var(--accent)}
+      #m01-share .m01s-t{width:100%;border-collapse:collapse;font-size:.88rem}
+      #m01-share .m01s-t td,#m01-share .m01s-t th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+      #m01-share .m01s-t td:first-child,#m01-share .m01s-t th:first-child{text-align:left}
+      #m01-share .m01s-big{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-family:var(--f-mono)}
+      #m01-share .m01s-big b{color:var(--ok)}
+      #m01-share .m01s-bar{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin:4px 0 8px}
+      #m01-share .m01s-bar i{display:block;height:100%;background:linear-gradient(90deg,#FBBF24,#FB7185)}
+      #m01-share .m01s-bar.n i{background:linear-gradient(90deg,#34D399,#22D3EE)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: Tarmoq bo‘lmasa qancha turadi? (3 yillik xarajat)</h4>
+    <div class="m01s-g">
+      <div>
+        <label>Kompyuterlar soni: <span class="m01s-v m01s-nv">30</span></label>
+        <input type="range" class="m01s-n" min="2" max="200" value="30" aria-label="Kompyuterlar soni">
+        <label>Xonalar (bo‘limlar) soni: <span class="m01s-v m01s-rv">6</span></label>
+        <input type="range" class="m01s-r" min="1" max="30" value="6" aria-label="Xonalar soni">
+        <label>Kunlik fayl almashishlar (har kompyuterdan): <span class="m01s-v m01s-fv">8</span></label>
+        <input type="range" class="m01s-f" min="0" max="40" value="8" aria-label="Kunlik fayl almashishlar">
+        <label>Xodim 1 soatining qiymati (ming so‘m): <span class="m01s-v m01s-hv">40</span></label>
+        <input type="range" class="m01s-h" min="10" max="200" step="5" value="40" aria-label="Xodim soati qiymati">
+      </div>
+      <div>
+        <table class="m01s-t"><thead><tr><th>Moddalar (mln so‘m)</th><th>Tarmoqsiz</th><th>Tarmoq</th></tr></thead><tbody class="m01s-tb"></tbody></table>
+        <div class="m01s-big"></div>
+      </div>
+    </div>
+    <p style="font-size:.85rem;color:var(--muted);margin:8px 0 0">Model: tarmoqsiz — har xonaga printer va 4G modem, fayl fleshka bilan (har almashish 4 daqiqa). Tarmoq bilan — 1 ta tarmoq printeri har 15 kishiga, bitta internet kanali, kommutatorlar va kabellar, har almashish 10 soniya. Ish kuni yiliga 250 ta.</p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-share'); if(!w) return;
+    function q(s){ return w.querySelector(s); }
+    function f1(x){ return (Math.round(x*10)/10).toLocaleString('ru-RU'); }
+    function upd(){
+      var n=+q('.m01s-n').value, r=+q('.m01s-r').value, fa=+q('.m01s-f').value, h=+q('.m01s-h').value;
+      if(r>n) r=n;
+      q('.m01s-nv').textContent=n; q('.m01s-rv').textContent=r; q('.m01s-fv').textContent=fa; q('.m01s-hv').textContent=h;
+      var Y=3, D=250;
+      var a={prn:r*3.5, inet:r*0.25*12*Y, time:n*fa*D*Y*(4/60)*h/1000, sw:0, adm:0};
+      var nPr=Math.max(1,Math.ceil(n/15)), ports=n+nPr+2, sw=Math.ceil(ports/24);
+      var b={prn:nPr*8, inet:(n<=30?0.9:(n<=100?1.8:3.2))*12*Y, time:n*fa*D*Y*(10/3600)*h/1000, sw:sw*4.5+n*0.35+1.2, adm:0};
+      var rows=[['Printerlar',a.prn,b.prn],['Internet (3 yil)',a.inet,b.inet],['Fayl almashishga sarflangan vaqt',a.time,b.time],['Kommutator, kabel, router',a.sw,b.sw]];
+      var ta=0,tb=0, html='';
+      rows.forEach(function(x){ ta+=x[1]; tb+=x[2]; html+='<tr><td>'+x[0]+'</td><td>'+f1(x[1])+'</td><td>'+f1(x[2])+'</td></tr>'; });
+      html+='<tr><th>Jami</th><th>'+f1(ta)+'</th><th>'+f1(tb)+'</th></tr>';
+      q('.m01s-tb').innerHTML=html;
+      var mx=Math.max(ta,tb,1), pairs=n*(n-1)/2;
+      q('.m01s-big').innerHTML='Tarmoqsiz<div class="m01s-bar"><i style="width:'+(ta/mx*100)+'%"></i></div>Tarmoq bilan<div class="m01s-bar n"><i style="width:'+(tb/mx*100)+'%"></i></div>'+
+        (ta>tb?':ik-osish: Tejash: <b>'+f1(ta-tb)+' mln so‘m</b> ('+Math.round((ta-tb)/ta*100)+'%)':':ik-ogoh: Bunday kichik hajmda tarmoq hali o‘zini oqlamaydi — lekin xavfsizlik va boshqaruv foydasini unutmang')+
+        '<br>Kompyuterlar orasidagi mumkin bo‘lgan juftliklar (Metkalf): <b>'+pairs.toLocaleString('ru-RU')+'</b><br>Kerakli 24 portli kommutatorlar: <b>'+sw+'</b> ta';
+    }
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); });
+    upd();
+  })();
+  </script>
+
+  <h3>Ma’mur nuqtai nazaridan: tarmoq — boshqaruv vositasi</h3>
+  <p>Iqtisodiy foydadan tashqari, tarmoq ma’murga <b>miqyosda boshqarish</b> imkonini beradi. Masalan, Active Directory domenidagi barcha kompyuterlarga bitta buyruq bilan yangilanish o‘rnatish, USB fleshkalarni taqiqlash yoki ekran qulfini 10 daqiqaga sozlash mumkin. Bu ishni tarmoqsiz 500 ta kompyuterda qo‘lda qilish uchun haftalar kerak bo‘lardi.</p>
+  <pre class="code"><span class="code-cap">PowerShell — domendagi barcha kompyuterlar holatini bitta skriptda tekshirish</span><span class="tc"># AD dagi «Kafedra» OU sidagi kompyuterlar ro‘yxatini olib, har biriga ping yuboramiz</span>
+<span class="tk">$pcs</span> = <span class="tb">Get-ADComputer</span> -Filter * -SearchBase <span class="ts">"OU=Kafedra,DC=adu,DC=local"</span>
+<span class="tk">foreach</span> (<span class="tk">$pc</span> <span class="tk">in</span> <span class="tk">$pcs</span>) {
+    <span class="tk">$ok</span> = <span class="tb">Test-Connection</span> -ComputerName <span class="tk">$pc</span>.Name -Count <span class="tn">1</span> -Quiet
+    <span class="tb">Write-Output</span> (<span class="ts">"{0,-12} {1}"</span> -f <span class="tk">$pc</span>.Name, $(<span class="tk">if</span> (<span class="tk">$ok</span>) {<span class="ts">"ONLINE"</span>} <span class="tk">else</span> {<span class="ts">"OFFLINE"</span>}))
+}</pre>
+  <div class="w-quiz" data-title="Zarurat qaysi?"><script type="application/json">
+  [{"q":"Buxgalteriyadagi 5 kishi bitta 1C bazasida ishlashi tarmoq yaratishning qaysi sababiga misol?","o":["Markazlashgan ma’lumot (yagona baza)","Masofaviy ish","Fizik xavfsizlik","Simsiz aloqa"],"a":0,"e":"Hamma bitta bazada ishlaydi — ma’lumotning yagona to‘g‘ri nusxasi."},
+   {"q":"Ma’mur GPO orqali 400 ta kompyuterda USB-fleshkalarni taqiqladi. Bu qaysi afzallik?","o":["Markazlashgan boshqaruv va xavfsizlik","Resurslarni birgalikda ishlatish","Ma’lumot almashish tezligi","Kanal o‘tkazuvchanligini oshirish"],"a":0,"e":"Bitta siyosat butun domenga tarqaladi."},
+   {"q":"20 ta kompyuter orasida nechta mumkin bo‘lgan juftlik bor?","o":["190","400","20","380"],"a":0,"e":"n(n−1)/2 = 20·19/2 = 190."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Rivojlanish bosqichlari" data-sub="1.3-mavzu">
+  <h2>Tarmoqlarning rivojlanish bosqichlari</h2>
+  <p class="lead-p">Bugungi Wi-Fi 6, 5G va bulutli serverlar bir kunda paydo bo‘lmagan. Har bir bosqich oldingisining muammosini hal qilgan — va har safar ma’murning ishi ham o‘zgargan: kabel ulovchidan avtomatlashtirish muhandisiga qadar.</p>
+
+  <div class="table-wrap"><div class="cap">1.3-jadval. Tarmoqlar rivojining yetti bosqichi</div>
+  <table><thead><tr><th>Bosqich</th><th>Davr</th><th>Asosiy texnologiyalar</th><th>Ma’murning ishi</th></tr></thead><tbody>
+    <tr><td>1. Terminal tizimlar</td><td>1950–60-yillar</td><td>Meynfreym va «soqov» terminallar, vaqtni taqsimlash</td><td>Bitta katta EHM operatori, terminallar navbati</td></tr>
+    <tr><td>2. Paket kommutatsiyasi</td><td>1969–1970-yillar</td><td>ARPANET (1969), elektron pochta (1971), TCP/IP g‘oyasi (1974)</td><td>Tugunlarni qo‘lda sozlash, kanal ijarasi</td></tr>
+    <tr><td>3. Lokal tarmoqlar</td><td>1970-yillar oxiri – 1980-yillar</td><td>Ethernet (1973, IEEE 802.3 — 1983), Token Ring, ARPANET’ning TCP/IP ga o‘tishi (1983), DNS</td><td>Koaksial kabel, NetWare serverlari, birinchi «sysadmin»lar</td></tr>
+    <tr><td>4. Internet va WWW</td><td>1990-yillar</td><td>WWW (1991), Cisco routerlari, SNMP monitoring, SSH (1995), kommutatorlar</td><td>Routerlarni CLI orqali sozlash, monitoring paydo bo‘ladi</td></tr>
+    <tr><td>5. Simsiz va korporativ</td><td>1997–2000-yillar</td><td>Wi-Fi (IEEE 802.11, 1997), Active Directory (Windows 2000), VPN, VLAN</td><td>Domen, foydalanuvchilar va siyosatlarni markazdan boshqarish</td></tr>
+    <tr><td>6. Virtualizatsiya va bulut</td><td>2000-yillar o‘rtasi – 2010-yillar</td><td>VMware, Hyper-V, AWS (2006), 4G LTE, ma’lumotlar markazlari</td><td>Virtual tarmoqlar, bulutli resurslarni ijaraga olish</td></tr>
+    <tr><td>7. Dasturiy boshqariladigan tarmoqlar</td><td>2010-yillar – hozir</td><td>SDN, OpenFlow, SD-WAN, IoT, 5G (2019-yildan tijoriy), Zero Trust, SI-monitoring</td><td>Avtomatlashtirish (Python, Ansible), «tarmoq — kod sifatida»</td></tr>
+  </tbody></table></div>
+
+  <p>Quyidagi interaktiv vaqt chizig‘ida har bir muhim nuqtani bosing: nima bo‘lgan, qanday muammo hal qilingan va o‘sha davr ma’muri qanday vosita bilan ishlagan.</p>
+  <div class="card" id="m01-tl">
+    <style>
+      #m01-tl .m01t-line{position:relative;display:flex;gap:6px;overflow-x:auto;padding:16px 2px 8px;scrollbar-width:thin}
+      #m01-tl .m01t-line:before{content:"";position:absolute;left:0;right:0;top:31px;height:2px;background:var(--line-2)}
+      #m01-tl button.m01t-p{position:relative;flex:0 0 auto;min-width:64px;background:transparent;border:0;color:var(--text-2);font:600 12px var(--f-mono);cursor:pointer;padding:24px 4px 2px}
+      #m01-tl button.m01t-p:before{content:"";position:absolute;left:50%;top:9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg-2);border:2px solid var(--line-2)}
+      #m01-tl button.m01t-p.on{color:var(--accent)}
+      #m01-tl button.m01t-p.on:before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(var(--accent-rgb),.7)}
+      #m01-tl button.m01t-p.seen:before{border-color:var(--accent)}
+      #m01-tl .m01t-box{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px;margin-top:6px}
+      @media (max-width:720px){#m01-tl .m01t-box{grid-template-columns:minmax(0,1fr)}}
+      #m01-tl .m01t-h{font:700 1.1rem var(--f-display);color:var(--accent);margin:0 0 6px}
+      #m01-tl .m01t-c{background:#05080F;color:#FDE68A;border-radius:10px;padding:10px 12px;font:12px/1.5 var(--f-mono);white-space:pre-wrap;margin:0;min-height:110px}
+      #m01-tl .m01t-k{font-size:.85rem;color:var(--muted);margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">:ik-vaqt: Tarmoqlar tarixi: ma’mur ko‘zi bilan</h4>
+    <div class="m01t-line"></div>
+    <div class="m01t-box"><div><p class="m01t-h"></p><p class="m01t-d" style="margin:0"></p><p class="m01t-a" style="margin:8px 0 0"></p></div><pre class="m01t-c"></pre></div>
+    <div class="m01t-k">Ko‘rilgan nuqtalar: <b class="m01t-n">0</b> / <span class="m01t-all"></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-tl'); if(!w) return;
+    var P=[
+      ['1969','ARPANET','AQSh Mudofaa vazirligining ARPA agentligi buyurtmasi bilan 4 ta universitet (UCLA, SRI, UCSB, Yuta) kompyuterlari paket kommutatsiyasi orqali bog‘landi. Birinchi xabar 1969-yil 29-oktabrda yuborildi.','Muammo: qimmat kompyuterlardan masofadan birgalikda foydalanish. Ma’mur — IMP (Interface Message Processor) uzellarini qo‘lda kuzatgan muhandis.','# 1969: buyruq satri yo‘q, IMP jurnali qog‘ozda\n# Birinchi urinish: "LOGIN" so‘zi\n# Yetib bordi: "LO" ... keyin tizim qotib qoldi'],
+      ['1973','Ethernet','Xerox PARC’da Robert Metkalf Ethernet g‘oyasini taklif qildi: umumiy kabelga ulangan kompyuterlar to‘qnashuvni sezib, qayta uzatadi (CSMA/CD). 1983-yilda IEEE 802.3 standarti bo‘ldi.','Muammo: bitta binodagi kompyuterlarni arzon va tez bog‘lash. Bugun ham LAN’larning deyarli hammasi Ethernet.','# Bugungi Cisco kommutatorida Ethernet porti:\nSW1# show interfaces gi0/1 | include line|duplex\nGigabitEthernet0/1 is up, line protocol is up\n  Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX'],
+      ['1983','TCP/IP va DNS','1-yanvarda ARPANET rasman TCP/IP protokollariga o‘tdi. Shu yili hosts.txt faylini almashtiruvchi DNS (domen nomlari tizimi) taklif qilindi.','Muammo: turli tarmoqlarni bitta «tarmoqlar tarmog‘i»ga birlashtirish va minglab nomlarni markaziy faylsiz boshqarish.','C:\\> nslookup adu.uz\nServer:  dns.adu.local\nAddress: 10.20.0.11\n\nNon-authoritative answer:\nName:    adu.uz\nAddress: ...'],
+      ['1984','Cisco va routerlar','Stenford universiteti xodimlari Cisco Systems kompaniyasini tuzdi. Ko‘p protokolli routerlar turli tarmoqlarni bog‘lash bozorini yaratdi.','Ma’mur endi routerni buyruq satri (CLI) orqali sozlaydi — bu ko‘nikma bugun ham asosiy.','Router> enable\nRouter# configure terminal\nRouter(config)# hostname ADU-EDGE\nADU-EDGE(config)# interface gi0/0\nADU-EDGE(config-if)# ip address 10.20.0.1 255.255.255.0\nADU-EDGE(config-if)# no shutdown'],
+      ['1990','SNMP monitoring','SNMP (Simple Network Management Protocol) standarti (RFC 1157) qabul qilindi: qurilmalardan holat va hisoblagichlarni markaziy stansiya so‘rab oladi.','Muammo: yuzlab qurilmani birma-bir tekshirib bo‘lmaydi. NOC va monitoring g‘oyasi shu yerdan boshlanadi.','$ snmpget -v2c -c public 10.20.0.2 sysUpTime.0\nDISMAN-EVENT-MIB::sysUpTimeInstance = Timeticks: (412356700) 47 days, 17:26:07.00'],
+      ['1991','World Wide Web','CERN’da Tim Berners-Li yaratgan veb (HTTP, HTML, URL) ommaga ochildi. Internet olimlar tarmog‘idan hammaning tarmog‘iga aylandi.','Ma’mur vazifasiga veb-serverlar, proksi va trafik hisobi qo‘shildi.','$ curl -I https://my.gov.uz\nHTTP/2 200\ncontent-type: text/html; charset=UTF-8\n...'],
+      ['1995','SSH','Telnet parollarni ochiq matnda uzatardi. SSH (Secure Shell) masofaviy boshqaruvni shifrladi.','Qoida bugun ham amal qiladi: qurilmalarni faqat SSH orqali boshqaring, Telnet’ni o‘chiring.','R1(config)# ip domain-name adu.local\nR1(config)# crypto key generate rsa modulus 2048\nR1(config)# line vty 0 4\nR1(config-line)# transport input ssh\nR1(config-line)# login local'],
+      ['1997','Wi-Fi','IEEE 802.11 standarti qabul qilindi (dastlab 2 Mbit/s). Bugungi Wi-Fi 6/6E/7 o‘nlab barobar tezroq.','Ma’murga radio qamrovi, kanal rejasi, mehmon tarmog‘i va WPA2/WPA3 shifrlash vazifasi qo‘shildi.','C:\\> netsh wlan show interfaces\n    SSID                   : ADU-Talaba\n    Radio type             : 802.11ax\n    Authentication         : WPA2-Enterprise\n    Signal                 : 86%'],
+      ['2000','Active Directory','Windows 2000 Server bilan Active Directory katalog xizmati paydo bo‘ldi: foydalanuvchilar, kompyuterlar va siyosatlar yagona domen bazasida.','Ma’mur endi minglab hisobni markazdan boshqaradi (10-ma’ruzada batafsil).','PS C:\\> New-ADUser -Name "Aziz Karimov" -SamAccountName akarimov `\n   -Path "OU=Talabalar,DC=adu,DC=local" -Enabled $true `\n   -AccountPassword (Read-Host -AsSecureString "Parol")'],
+      ['2006','Bulut','Amazon Web Services ommaviy bulut xizmatlarini (S3, EC2) taqdim etdi. Server sotib olish o‘rniga uni daqiqalab ijaraga olish mumkin bo‘ldi.','Ma’mur virtual tarmoqlar (VPC), xavfsizlik guruhlari va «to‘lov bo‘yicha» resurslar bilan ishlay boshladi.','$ aws ec2 describe-instances --query "Reservations[].Instances[].State.Name"\n[\n    "running",\n    "stopped"\n]'],
+      ['2011','SDN','Open Networking Foundation tashkil topdi; OpenFlow orqali boshqaruv tekisligi (control plane) uzatish tekisligidan (data plane) ajratildi.','Ma’mur yuzlab kommutatorni bitta kontroller va API orqali dasturlaydi.','# Ansible: barcha kommutatorlarga bir xil NTP sozlamasi\n- name: NTP sozlash\n  cisco.ios.ios_config:\n    lines:\n      - ntp server 10.20.0.11'],
+      ['2019','5G va IoT','5G tarmoqlarining tijoriy ishga tushirilishi boshlandi; milliardlab IoT qurilmalar (datchiklar, kameralar, aqlli hisoblagichlar) tarmoqqa ulanmoqda.','Ma’mur uchun yangi muammolar: qurilmalar soni keskin oshdi, ularning ko‘pi zaif himoyalangan — segmentatsiya va Zero Trust zarur.','# IoT kameralarni alohida VLAN ga ajratish\nSW1(config)# vlan 40\nSW1(config-vlan)# name IOT-KAMERA\nSW1(config)# interface range gi0/10 - 20\nSW1(config-if-range)# switchport access vlan 40']
+    ];
+    var line=w.querySelector('.m01t-line'), seen={};
+    w.querySelector('.m01t-all').textContent=P.length;
+    P.forEach(function(p,i){ var b=document.createElement('button'); b.type='button'; b.className='m01t-p'; b.textContent=p[0]; b.addEventListener('click',function(){ show(i); }); line.appendChild(b); });
+    function show(i){
+      var p=P[i]; seen[i]=1;
+      line.querySelectorAll('button').forEach(function(b,j){ b.className='m01t-p'+(j===i?' on':'')+(seen[j]?' seen':''); });
+      w.querySelector('.m01t-h').textContent=p[0]+' — '+p[1];
+      w.querySelector('.m01t-d').textContent=p[2];
+      w.querySelector('.m01t-a').innerHTML='<b>Ma’mur uchun:</b> '+p[3].replace(/</g,'&lt;');
+      w.querySelector('.m01t-c').textContent=p[4];
+      var n=Object.keys(seen).length; w.querySelector('.m01t-n').textContent=n;
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m01-tl',n,P.length,'Tarmoqlar tarixi');
+      if(n===P.length&&window.KG&&!w.dataset.t){ w.dataset.t=1; window.KG.toast(':ik-kubok: Barcha davrlarni ko‘rib chiqdingiz!'); }
+    }
+    show(0);
+  })();
+  </script>
+
+  <div class="callout note"><span class="ct">O‘zbekistonda</span><p>Respublikada Internet 1990-yillarning ikkinchi yarmidan keng tarqala boshladi, 2000–2010-yillarda optik magistral tarmoqlar va mobil internet rivojlandi. Bugun «Raqamli O‘zbekiston – 2030» strategiyasi doirasida davlat xizmatlari (my.gov.uz), ta’lim (HEMIS, onlayn platformalar) va to‘lov tizimlari (Payme, Click, Uzcard, Humo) to‘liq tarmoqqa tayanadi. Bu esa malakali tarmoq ma’murlariga talabni keskin oshirmoqda.</p></div>
+
+  <div class="w-order" data-title="Voqealarni xronologik tartibga keltiring"><script type="application/json">
+  ["ARPANET’da birinchi xabar uzatildi","Ethernet g‘oyasi taklif qilindi","ARPANET TCP/IP ga o‘tdi","SNMP monitoring standarti (RFC 1157)","World Wide Web ommaga ochildi","IEEE 802.11 (Wi-Fi) standarti","Active Directory paydo bo‘ldi","5G tarmoqlarining tijoriy ishga tushirilishi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qo‘llanish sohalari" data-sub="1.4-mavzu">
+  <h2>Zamonaviy tarmoqlarning qo‘llanish sohalari</h2>
+  <p class="lead-p">Har bir sohaning tarmoqqa qo‘yadigan talabi turlicha. Internet-kafeda 5 daqiqalik uzilish — biroz norozilik; bank protsessing markazida — millionlab so‘mlik tranzaksiyalar to‘xtashi; kasalxonada — inson hayoti. Ma’mur loyiha va byudjetni aynan shu talablarga qarab tuzadi.</p>
+
+  <div class="tabs">
+    <div class="tab" data-label="Bank">
+      <p><b>Tarmoq:</b> bosh ofis ↔ viloyat filiallari ↔ bankomatlar va POS-terminallar (WAN, VPN). Protsessing markazi Uzcard/Humo kabi to‘lov tizimlariga ulanadi.</p>
+      <p><b>Talablar:</b> juda yuqori mavjudlik (ikki provayder, zaxira kanal), qat’iy segmentatsiya (kassa tarmog‘i ofis Wi-Fi’sidan ajratilgan), barcha harakatlar jurnalga yoziladi, Markaziy bank talablariga muvofiqlik.</p>
+      <p><b>Ma’mur ishi:</b> filial routerlaridagi VPN tunnellarini kuzatish, kanal yuklanishi, firewall qoidalari auditi.</p>
+    </div>
+    <div class="tab" data-label="Davlat boshqaruvi">
+      <p><b>Tarmoq:</b> hokimiyatlar, vazirliklar, idoralar «Elektron hukumat» tizimiga ulanadi; fuqarolar murojaatlari my.gov.uz orqali keladi, idoralararo ma’lumot almashinuvi (masalan, pasport, soliq, kadastr ma’lumotlari) tarmoq orqali.</p>
+      <p><b>Talablar:</b> shaxsiy ma’lumotlar himoyasi, idoraviy tarmoqlarni Internetdan ajratish, kirishni qat’iy nazorat qilish.</p>
+      <p><b>Ma’mur ishi:</b> Active Directory, ish stantsiyalarini yangilash, ruxsatsiz qurilmalarni aniqlash, zaxira nusxalar.</p>
+    </div>
+    <div class="tab" data-label="Ta’lim">
+      <p><b>Tarmoq:</b> kampus tarmog‘i (CAN), yuzlab Wi-Fi nuqtalari, kompyuter sinflari, HEMIS, Moodle, elektron kutubxona, videokuzatuv.</p>
+      <p><b>Talablar:</b> semestr boshida va imtihon kunlari keskin yuklama, ming-minglab mobil qurilmalar, talabalar va xodimlar tarmoqlarini ajratish, kontent filtrlash.</p>
+      <p><b>Ma’mur ishi:</b> Wi-Fi kontrolleri, DHCP hovuzlari (pool) to‘lib qolmasligi, kompyuter sinflarini tez qayta tiklash (imaging).</p>
+    </div>
+    <div class="tab" data-label="Logistika (Uzum ombori)">
+      <p><b>Tarmoq:</b> omborda yuzlab qo‘l skanerlari va planshetlar Wi-Fi orqali omborni boshqarish tizimiga (WMS) ulanadi, kuryerlar mobil ilova orqali, buyurtmalar bulutli serverlarda.</p>
+      <p><b>Talablar:</b> metall javonlar orasida uzluksiz Wi-Fi qamrovi (roaming), past kechikish, 24/7 ish, «qora juma» kabi aksiyalarda yuklama bardoshliligi.</p>
+      <p><b>Ma’mur ishi:</b> radio qamrovi xaritasi, kirish nuqtalarini monitoring qilish, skanerlarni MDM orqali boshqarish.</p>
+    </div>
+    <div class="tab" data-label="IoT va aqlli shahar">
+      <p><b>Tarmoq:</b> IP-kameralar, svetoforlar, aqlli hisoblagichlar (gaz, elektr), datchiklar — LoRaWAN, NB-IoT, 4G/5G orqali.</p>
+      <p><b>Talablar:</b> juda ko‘p kam quvvatli qurilma, uzoq xizmat muddati, zaif qurilmalarni asosiy tarmoqdan ajratish.</p>
+      <p><b>Ma’mur ishi:</b> qurilmalar inventarizatsiyasi, alohida VLAN/VRF, standart parollarni o‘zgartirish, dasturiy ta’minotni yangilash.</p>
+    </div>
+    <div class="tab" data-label="IT Park va startaplar">
+      <p><b>Tarmoq:</b> ofis LAN + bulut (AWS, Azure, Yandex Cloud yoki mahalliy data-markazlar), CI/CD, masofaviy ishlovchilar VPN orqali.</p>
+      <p><b>Talablar:</b> moslashuvchanlik, tez kengayish, «infratuzilma — kod» (Terraform, Ansible), xavfsiz masofaviy kirish.</p>
+      <p><b>Ma’mur ishi:</b> DevOps/NetOps: tarmoq sozlamalarini Git’da saqlash, avtomatik tekshiruvlar.</p>
+    </div>
+  </div>
+
+  <h3>SLA: «qancha to‘xtashga ruxsat bor?»</h3>
+  <p>Har bir soha uchun xizmat mavjudligi kelishuvda (SLA) foizda yoziladi. «99,9%» chiroyli ko‘rinadi, lekin aslida bu yiliga deyarli 9 soat to‘xtash degani. Kalkulyatorda «to‘qqizlar» sonini o‘zgartiring va sohani tanlab, to‘xtash narxini ko‘ring.</p>
+  <div class="card" id="m01-sla">
+    <style>
+      #m01-sla .m01a-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+      #m01-sla .m01a-row button{font-family:var(--f-mono)}
+      #m01-sla .m01a-row button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #m01-sla .m01a-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+      @media (max-width:720px){#m01-sla .m01a-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+      #m01-sla .m01a-g div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.8rem;color:var(--muted)}
+      #m01-sla .m01a-g b{display:block;font:700 1.05rem var(--f-mono);color:var(--text)}
+      #m01-sla .m01a-out{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);font-family:var(--f-mono);font-size:.92rem}
+      #m01-sla .m01a-q{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-2)}
+      #m01-sla .m01a-q input{width:7em;font:700 1rem var(--f-mono);padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+    </style>
+    <h4 style="margin-top:0">:ik-soat: SLA va to‘xtash vaqti kalkulyatori</h4>
+    <div>Mavjudlik darajasi:</div>
+    <div class="m01a-row m01a-av"></div>
+    <div>Soha (1 soat to‘xtash zarari, shartli baho):</div>
+    <div class="m01a-row m01a-sec"></div>
+    <div class="m01a-g">
+      <div>Yiliga<b class="m01a-y"></b></div><div>Oyiga<b class="m01a-m"></b></div><div>Haftasiga<b class="m01a-w"></b></div><div>Kuniga<b class="m01a-d"></b></div>
+    </div>
+    <div class="m01a-out"></div>
+    <div class="m01a-q"><b>Mashq:</b> Provayder kanaliga SLA 99,95% deb yozilgan. Yiliga ruxsat etilgan maksimal to‘xtash necha <b>soat</b>? (1 xona aniqlikda, masalan 4.4) <input class="m01a-in" aria-label="Javob soatda"> <button class="btn sm primary m01a-ch" type="button">Tekshirish</button> <span class="m01a-r"></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-sla'); if(!w) return;
+    var AV=[99,99.5,99.9,99.95,99.99,99.999], SEC=[['Internet-kafe',0.3],['Universitet (HEMIS)',4],['Uzum ombori',60],['Bank filiali',25],['Protsessing markazi',900]];
+    var av=99.9, sec=1;
+    function fmt(min){ if(min>=1440) return (min/1440).toFixed(1)+' kun'; if(min>=60){ var h=Math.floor(min/60), m=Math.round(min%60); return h+' soat '+m+' daq'; } if(min>=1) return min.toFixed(1)+' daq'; return Math.round(min*60)+' soniya'; }
+    function btns(box,arr,lab,cb){ arr.forEach(function(x,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=lab(x); b.addEventListener('click',function(){ cb(i); upd(); }); box.appendChild(b); }); }
+    btns(w.querySelector('.m01a-av'),AV,function(x){return String(x).replace('.',',')+'%';},function(i){ av=AV[i]; });
+    btns(w.querySelector('.m01a-sec'),SEC,function(x){return x[0];},function(i){ sec=i; });
+    function upd(){
+      var down=(100-av)/100, Y=365*24*60;
+      w.querySelector('.m01a-y').textContent=fmt(Y*down); w.querySelector('.m01a-m').textContent=fmt(Y/12*down);
+      w.querySelector('.m01a-w').textContent=fmt(7*24*60*down); w.querySelector('.m01a-d').textContent=fmt(24*60*down);
+      w.querySelectorAll('.m01a-av button').forEach(function(b,i){ b.classList.toggle('on',AV[i]===av); });
+      w.querySelectorAll('.m01a-sec button').forEach(function(b,i){ b.classList.toggle('on',i===sec); });
+      var loss=Y*down/60*SEC[sec][1];
+      w.querySelector('.m01a-out').innerHTML=':ik-pul: <b>'+SEC[sec][0]+'</b>: '+String(av).replace('.',',')+'% mavjudlikda yillik to‘xtash zarari ≈ <b>'+(loss>=1000?(loss/1000).toFixed(2)+' mlrd':loss.toFixed(1)+' mln')+' so‘m</b>'+
+        (av>=99.99?'<br>:ik-info: Bunday darajaga faqat ortiqcha (redundant) qurilmalar, ikki provayder va avtomatik almashuv (failover) bilan erishiladi.':'');
+    }
+    w.querySelector('.m01a-ch').addEventListener('click',function(){
+      var v=parseFloat(String(w.querySelector('.m01a-in').value).replace(',','.')), r=w.querySelector('.m01a-r');
+      if(Math.abs(v-4.38)<=0.05){ r.innerHTML=':ik-ok: To‘g‘ri: 8760 × 0,0005 = 4,38 soat (≈ 4 soat 23 daqiqa)'; r.style.color='var(--ok)'; if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sla',1,1,'SLA hisobi'); }
+      else { r.innerHTML=':ik-xato: Yo‘q. Yildagi soatlar (365 × 24) ni to‘xtash ulushiga (100 − 99,95)% ko‘paytiring.'; r.style.color='var(--bad)'; if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sla',0,1,'SLA hisobi'); }
+    });
+    upd();
+  })();
+  </script>
+
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Payme / Click</b>Har bir to‘lov — telefon → mobil operator → Internet → to‘lov tizimi → bank. Zanjirdagi bitta bo‘g‘in ishlamasa, «to‘lov amalga oshmadi».</div>
+    <div><span class="e">:ik-talaba:</span><b>HEMIS va onlayn dars</b>Imtihon kuni ming-minglab talaba bir vaqtda kiradi — ma’mur oldindan kanal va server yuklamasini tekshiradi.</div>
+    <div><span class="e">:ik-kamera:</span><b>Xavfsiz shahar</b>Chorrahalardagi kameralar tasviri tarmoq orqali monitoring markaziga oqib keladi.</div>
+  </div>
+  <div class="w-quiz" data-title="Sohaga mos talab"><script type="application/json">
+  [{"q":"Uzum omborida qo‘l skanerlari javonlar orasida yurganda aloqa uziladi. Ma’mur birinchi navbatda nimani tekshiradi?","o":["Wi-Fi qamrovi va kirish nuqtalari orasida roaming","DNS serverning vaqt zonasi","Bankomatlar VPN tunneli","Printer drayverlari"],"a":0,"e":"Harakatlanuvchi qurilmalar uchun radio qamrovi va nuqtalararo uzluksiz o‘tish (roaming) hal qiluvchi."},
+   {"q":"Bank filialida kassa kompyuterlari va mijozlar uchun mehmon Wi-Fi bir tarmoqda. Asosiy xavf nima?","o":["Segmentatsiya yo‘qligi: mehmon qurilmasi kassa tizimiga yetib borishi mumkin","Kanal tezligi pasayadi, boshqa xavf yo‘q","DHCP manzillari tugaydi","Hech qanday xavf yo‘q"],"a":0,"e":"Turli ishonch darajasidagi qurilmalar alohida VLAN va firewall qoidalari bilan ajratilishi kerak."},
+   {"q":"IoT qurilmalar (kameralar, datchiklar) uchun eng muhim ma’muriy chora qaysi?","o":["Alohida tarmoq segmenti va standart parollarni almashtirish","Ularga ommaviy IP berish","Ularni server bilan bir VLAN ga qo‘yish","Yangilanishlarni o‘chirib qo‘yish"],"a":0,"e":"IoT qurilmalari ko‘pincha zaif — ularni ajratish va qattiqlashtirish (hardening) kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <p class="lead-p">Bu xatolar talabalar javoblarida ham, real loyihalarda ham uchraydi. Ma’mur sifatida ulardan ongli ravishda qoching.</p>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Nima uchun xato</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Internet va tarmoq — bir narsa»</td><td>Internet — tarmoqlarning global tarmog‘i, xolos</td><td>Tashkilot ichki tarmog‘i (LAN, intranet) Internetsiz ham ishlaydi</td></tr>
+    <tr><td>«Wi-Fi — bu internet»</td><td>Wi-Fi — faqat radio orqali LAN ga ulanish usuli</td><td>Wi-Fi’ga ulangan, lekin internet yo‘q holat — oddiy hodisa (shlyuz yoki DNS muammosi)</td></tr>
+    <tr><td>«99,9% — deyarli hech qachon to‘xtamaydi»</td><td>Yiliga ~8,8 soat to‘xtash</td><td>SLA raqamini doim soat/daqiqaga aylantirib baholang</td></tr>
+    <tr><td>«Kichik ofisga server va domen kerak emas, hammasi P2P»</td><td>15–20 kompyuterdan keyin huquq va parollar boshqarilmaydi</td><td>Kengayish rejasini boshidan o‘ylang</td></tr>
+    <tr><td>«Tarmoq qurildi — ish tugadi»</td><td>Tarmoq hayot sikli: loyiha → qurish → ekspluatatsiya → monitoring → modernizatsiya</td><td>Ma’mur ishining asosiy qismi — ekspluatatsiya va kuzatish</td></tr>
+    <tr><td>Hujjatlashtirmaslik</td><td>Ma’mur ketdi — tarmoq sxemasi, parollar, IP rejasi ham «ketdi»</td><td>Sxema, IP-reja, konfiguratsiya zaxirasi doim yangilanib turadi</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Tarmoq = oxirgi qurilmalar + oraliq qurilmalar + muhit + protokollar + xizmatlar (+ siyosat va odamlar).</li>
+    <li>Ko‘lam bo‘yicha: PAN → LAN → CAN → MAN → WAN; arxitektura bo‘yicha: mijoz-server va P2P.</li>
+    <li>Zarurat: resurslarni birgalikda ishlatish, tez almashish, yagona ma’lumot, markaziy boshqaruv, xavfsizlik, masofaviy ish.</li>
+    <li>Bosqichlar: terminallar → ARPANET → LAN/Ethernet → Internet/WWW → Wi-Fi va domenlar → virtualizatsiya/bulut → SDN, IoT, 5G.</li>
+    <li>Mavjudlik foizini doim vaqtga aylantiring: 99,9% ≈ 8,76 soat/yil, 99,99% ≈ 52,6 daqiqa/yil.</li>
+  </ol></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"ARPANET TCP/IP protokollariga 1983-yilda o‘tgan.","a":true,"e":"1983-yil 1-yanvar — TCP/IP ga rasmiy o‘tish kuni."},
+   {"s":"99,99% mavjudlik yiliga taxminan 52 daqiqa to‘xtashga ruxsat beradi.","a":true,"e":"525 600 daqiqa × 0,0001 ≈ 52,6 daqiqa."},
+   {"s":"SSH Telnet’dan farqli ravishda trafikni shifrlaydi.","a":true,"e":"Shu sababli qurilmalarni boshqarishda Telnet o‘chiriladi."},
+   {"s":"Kampus tarmog‘i (CAN) bir nechta shaharni qamraydi.","a":false,"e":"CAN — bir hududdagi binolar guruhi (kampus). Shaharlar — MAN/WAN."},
+   {"s":"SDN da boshqaruv tekisligi uzatish tekisligidan ajratiladi.","a":true,"e":"Kontroller qaror qabul qiladi, kommutatorlar esa faqat paketlarni uzatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Quyidagilardan qaysi biri oraliq (intermediary) qurilma?","o":["Marshrutizator (router)","Tarmoq printeri","IP-kamera","Fayl serveri"],"a":0,"e":"Router ma’lumotni yaratmaydi, uni tarmoqlar orasida uzatadi."},
+   {"q":"Bankning bosh ofisi va viloyat filiallarini bog‘lovchi tarmoq turi?","o":["WAN","LAN","PAN","CAN"],"a":0,"e":"Geografik jihatdan keng hudud — WAN."},
+   {"q":"Mijoz-server arxitekturasining asosiy afzalligi qaysi?","o":["Ma’lumot va boshqaruvning markazlashuvi","Server kerak emasligi","Har bir kompyuter teng huquqli","Arzonligi va sozlashsiz ishlashi"],"a":0,"e":"Zaxira, huquqlar va yangilanish markazdan boshqariladi."},
+   {"q":"30 ta qurilma orasida nechta mumkin bo‘lgan juftlik bor (Metkalf)?","o":["435","900","870","60"],"a":0,"e":"30·29/2 = 435."},
+   {"q":"Ethernet g‘oyasi qayerda va kim tomonidan taklif qilingan?","o":["Xerox PARC, Robert Metkalf","CERN, Tim Berners-Li","UCLA, Leonard Kleinrok","Cisco, Len Bosak"],"a":0,"e":"1973-yil, Xerox PARC."},
+   {"q":"Telnet o‘rniga SSH ishlatilishining asosiy sababi?","o":["SSH trafikni, jumladan parollarni shifrlaydi","SSH tezroq ishlaydi","Telnet faqat Linux’da ishlaydi","SSH uchun parol kerak emas"],"a":0,"e":"Telnet hamma narsani ochiq matnda uzatadi."},
+   {"q":"99,9% mavjudlikda yiliga ruxsat etilgan to‘xtash taxminan qancha?","o":["8,76 soat","52,6 daqiqa","5,26 daqiqa","3,65 kun"],"a":0,"e":"8760 soat × 0,001 = 8,76 soat."},
+   {"q":"SNMP protokoli asosan nima uchun ishlatiladi?","o":["Tarmoq qurilmalarini monitoring qilish va boshqarish","Veb-sahifalarni uzatish","Elektron pochta yuborish","IP manzil berish"],"a":0,"e":"Simple Network Management Protocol — holat va hisoblagichlarni so‘rash."},
+   {"q":"<code>ipconfig /all</code> natijasidagi «Default Gateway» nimani bildiradi?","o":["Boshqa tarmoqlarga chiqish uchun router manzili","DNS server manzili","Kompyuterning MAC manzili","DHCP serverning nomi"],"a":0,"e":"Shlyuz — lokal tarmoqdan tashqariga eshik."},
+   {"q":"SDN konsepsiyasining mohiyati nimada?","o":["Boshqaruv tekisligini uzatish tekisligidan ajratib, tarmoqni dasturiy boshqarish","Faqat optik kabel ishlatish","Barcha routerlarni Wi-Fi bilan almashtirish","Internetni o‘chirib, faqat LAN da ishlash"],"a":0,"e":"Markaziy kontroller tarmoqni API orqali dasturlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kompyuter tarmog‘iga ta’rif bering. Ta’rifdagi «avtonom» va «umumiy protokol» so‘zlari nimani anglatadi?</summary><p>Ma’lumot almashish va resurslardan birgalikda foydalanish uchun aloqa kanallari bilan bog‘langan, umumiy protokollar asosida ishlaydigan avtonom qurilmalar majmui. Avtonom — har bir qurilma mustaqil ishlay oladi; umumiy protokol — turli ishlab chiqaruvchi qurilmalari bir xil qoidalarda muloqot qiladi.</p></details>
+    <details class="qa"><summary>Tarmoqning tarkibiy qismlarini sanab, har biriga misol keltiring.</summary><p>Oxirgi qurilmalar (PC, server), oraliq qurilmalar (switch, router, firewall, AP), uzatish muhiti (UTP, optika, radio), protokollar (IP, TCP, DNS), xizmatlar (pochta, veb, AD). Ma’mur uchun yana — siyosat va odamlar.</p></details>
+    <details class="qa"><summary>PAN, LAN, CAN, MAN va WAN farqini misollar bilan tushuntiring.</summary><p>Qamrov bo‘yicha: PAN — shaxsiy (Bluetooth), LAN — bino/xona, CAN — kampus, MAN — shahar, WAN — viloyatlar va davlatlar (bank filiallari, Internet).</p></details>
+    <details class="qa"><summary>Mijoz-server va P2P arxitekturalarini ma’mur nuqtai nazaridan taqqoslang.</summary><p>Mijoz-server — markaziy boshqaruv, zaxira, xavfsizlik, lekin server ishonchliligiga bog‘liqlik va narx. P2P — oson va arzon, ammo kengayganda huquqlar va parollarni boshqarish imkonsiz bo‘ladi.</p></details>
+    <details class="qa"><summary>Tarmoq yaratishning kamida beshta sababini ayting.</summary><p>Resurslarni birgalikda ishlatish, ma’lumot almashish tezligi, yagona ma’lumot bazasi, markazlashgan boshqaruv (GPO), xavfsizlik va zaxira, masofaviy ish va elektron xizmatlar.</p></details>
+    <details class="qa"><summary>Metkalf qonuni nimani ifodalaydi?</summary><p>Tarmoq foydaliligi foydalanuvchilar sonining kvadratiga mutanosib o‘sadi, chunki n ta qurilma orasida n(n−1)/2 ta mumkin bo‘lgan aloqa bor.</p></details>
+    <details class="qa"><summary>Tarmoqlar rivojining asosiy bosqichlarini sanang.</summary><p>Terminal tizimlar; ARPANET va paket kommutatsiyasi; LAN va Ethernet; Internet va WWW; Wi-Fi va korporativ domenlar; virtualizatsiya va bulut; SDN, IoT, 5G va avtomatlashtirish.</p></details>
+    <details class="qa"><summary>Rivojlanish bosqichlari bilan birga tarmoq ma’murining ishi qanday o‘zgardi?</summary><p>Kabel va tugunlarni qo‘lda sozlashdan CLI orqali router boshqaruviga, SNMP monitoringga, domen va siyosatlarni markaziy boshqarishga, virtual va bulutli tarmoqlarga, hozir esa API va skriptlar orqali avtomatlashtirishga o‘tdi.</p></details>
+    <details class="qa"><summary>SLA nima? 99,95% mavjudlik yiliga qancha to‘xtashga teng?</summary><p>Xizmat darajasi bo‘yicha kelishuv. 8760 soat × 0,0005 = 4,38 soat (≈ 4 soat 23 daqiqa).</p></details>
+    <details class="qa"><summary>Bank va ta’lim muassasasi tarmoqlariga qo‘yiladigan talablar qanday farqlanadi?</summary><p>Bank — juda yuqori mavjudlik, qat’iy segmentatsiya, audit va regulyator talablari. Universitet — ko‘p sonli mobil foydalanuvchilar, mavsumiy yuklama, Wi-Fi qamrovi, talaba va xodim tarmoqlarini ajratish, kontent filtrlash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Kompyuter tarmoqlarining mohiyati va rivojlanish bosqichlari bo‘yicha adabiyotlarni o‘rganish va konspekt tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Asosiy adabiyotlardan kamida ikkitasining (Tanenbaum, Forouzan) kirish boblarini o‘qing va 3–4 betlik konspekt tayyorlang: ta’riflar, tasnif, rivojlanish bosqichlari.</li>
+    <li>Konspektga o‘zingiz tanlagan tashkilot tarmog‘ining soddalashtirilgan sxemasini (1.1-rasm kabi) qo‘shing va har bir qurilmaning rolini yozing.</li>
+    <li>Variantingiz bo‘yicha tashkilot uchun «tarmoq pasporti» tuzing: ko‘lami (LAN/CAN/WAN), arxitekturasi, asosiy xizmatlari, mavjudlik talabi (SLA foizi va unga mos yillik to‘xtash vaqti), 3 ta asosiy xavf.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: tarmoq pasporti"><script type="application/json">
+  ["Andijondagi 25 o‘rinli internet-kafe","Tijorat bankining viloyat filiali (12 ish o‘rni, 2 bankomat)","Tuman hokimiyati (60 xodim, 4 qavat)","Universitet kampusi (5 bino, yotoqxona, 300 Wi-Fi foydalanuvchi)","Uzum Market saralash ombori (150 qo‘l skaneri)","IT Park rezidenti — 40 kishilik dasturiy ta’minot kompaniyasi","Xususiy klinika (laboratoriya, rentgen, qabulxona)","Umumta’lim maktabi (2 kompyuter sinfi, interaktiv doskalar)","Mehmonxona (80 xona, mehmon Wi-Fi, IP-telefoniya)","Savdo markazi (do‘konlar, kassalar, videokuzatuv)","Avtosalon va servis markazi (diagnostika uskunalari, ofis)","Logistika kompaniyasi (3 viloyatda ombor, GPS-kuzatuv)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Konspekt to‘liq: ta’rif, tarkibiy qismlar, tasnif, rivojlanish bosqichlari, manbalar ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Tashkilot tarmog‘i sxemasi to‘g‘ri va qurilmalar roli izohlangan</td><td>1</td></tr>
+    <tr><td>Tarmoq pasporti: ko‘lam, arxitektura, xizmatlar, SLA hisobi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Xavflar va ma’muriy choralar asoslangan, o‘zbek tilida savodli yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tarmoq</b>Umumiy protokollar asosida bog‘langan avtonom qurilmalar; ma’mur uchun — siyosat va odamlar ham.</div>
+    <div><b>Tarkib</b>Oxirgi va oraliq qurilmalar, uzatish muhiti, protokollar, xizmatlar.</div>
+    <div><b>Tasnif</b>PAN, LAN, CAN, MAN, WAN; mijoz-server va P2P.</div>
+    <div><b>Zarurat</b>Umumiy resurslar, tez almashish, yagona ma’lumot, markaziy boshqaruv, xavfsizlik.</div>
+    <div><b>Tarix</b>ARPANET (1969) → Ethernet (1973) → TCP/IP (1983) → WWW (1991) → Wi-Fi (1997) → bulut → SDN, 5G.</div>
+    <div><b>Ma’mur evolyutsiyasi</b>Kabeldan CLI ga, CLI dan markaziy boshqaruvga, endi — avtomatlashtirishga.</div>
+    <div><b>SLA</b>Mavjudlik foizini doim vaqtga aylantiring: 99,9% ≈ 8,76 soat/yil.</div>
+    <div><b>Sohalar</b>Bank, davlat, ta’lim, logistika, IoT — har birining o‘z talabi va xavfi bor.</div>
+  </div>
+</section>

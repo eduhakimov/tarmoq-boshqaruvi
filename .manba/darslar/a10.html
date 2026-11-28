@@ -1,0 +1,603 @@
+<!--meta
+{
+  "lead": "Ma’ruzada VLAN nima ekanini ko‘rdingiz. Bugun — konsol kuni: universitet binosining ikki qavatidagi switchlarda VLAN’lar yaratasiz, portlarni biriktirasiz, trunk ko‘tarasiz va router-on-a-stick orqali VLAN’larni bir-biri bilan «gaplashtirasiz». Har bir qadamni <code>ping</code> bilan tekshirasiz, so‘ng Python’da ma’murning kundalik vositalarini — konfiguratsiya generatori, VLSM rejalovchisi va xavfsizlik auditorini yozasiz.",
+  "goals": [
+    "Cisco switchda VLAN yaratish va access portlarni biriktirishni buyruqlar bilan bajara olasiz",
+    "ikki switch o‘rtasida trunk sozlab, ruxsat etilgan va native VLAN’larni boshqara olasiz",
+    "router-on-a-stick usulida subinterfeyslarni sozlab, VLAN’lararo aloqani ta’minlay olasiz",
+    "show vlan brief, show interfaces trunk, show ip interface brief natijalarini o‘qib, xatoni topa olasiz",
+    "VLAN rejasini (VLSM bilan subnetlar) tuzib, konfiguratsiyani avtomatik generatsiya qila olasiz",
+    "switch konfiguratsiyasini xavfsizlik talablari bo‘yicha audit qila olasiz"
+  ],
+  "z": "Avval reja, keyin konsol",
+  "pyto": "Amaliyot qoidasi: <b>har bir qurilmadan keyin tekshiring</b>. SW1 ni to‘liq sozladingizmi — <code>show vlan brief</code> va <code>show interfaces trunk</code>. Keyin SW2. Oxirida router. Hammasini birdan yozib, keyin xato qidirish — eng uzun yo‘l."
+}
+-->
+<div class="hook"><b class="q">Nega 1-qavatdagi buxgalter 2-qavatdagi hamkasbini «ko‘rmaydi», garchi ikkalasi ham VLAN 10 da bo‘lsa?</b><p>Yangi ma’mur ikkala switchda VLAN 10 ni yaratdi, portlarni biriktirdi — lekin ping o‘tmaydi. Sabab bitta qatorda: switchlarni bog‘lovchi kabel <b>trunk</b> emas, yoki trunkda VLAN 10 ruxsat etilmagan, yoki native VLAN’lar har xil. Bugungi mashg‘ulotda aynan shunday «bitta qator» xatolarni yaratib ham, topib ham ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"vlan.dat","d":"Switch flash xotirasidagi VLAN bazasi (1–1005 VLAN’lar). <code>erase startup-config</code> uni o‘chirmaydi — <code>delete flash:vlan.dat</code> kerak."},
+   {"t":"interface range","d":"Bir nechta portni birdaniga sozlash: <code>interface range fa0/1 - 10</code>."},
+   {"t":"DTP","d":"Dynamic Trunking Protocol — Cisco portlari trunk haqida o‘zaro kelishadi. 2960 da sukut bo‘yicha <code>dynamic auto</code>: ikkala tomon auto bo‘lsa, trunk ko‘tarilmaydi."},
+   {"t":"Allowed VLAN","d":"Trunkdan o‘tishiga ruxsat berilgan VLAN’lar ro‘yxati. <code>add</code>/<code>remove</code> bilan o‘zgartiriladi."},
+   {"t":"Subinterfeys","d":"Router fizik portining mantiqiy bo‘lagi: <code>G0/0.20</code>. Har biri bitta VLAN uchun shlyuz."},
+   {"t":"encapsulation dot1Q","d":"Subinterfeysga qaysi VLAN tegini qabul qilishini aytadi: <code>encapsulation dot1Q 20</code>."},
+   {"t":"show interfaces trunk","d":"Trunk portlar, ularning native VLAN’i va ruxsat etilgan VLAN’lari ro‘yxati."},
+   {"t":"VLSM","d":"Variable Length Subnet Mask — har bir VLAN’ga hajmiga mos (turli uzunlikdagi) subnet berish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Mashg‘ulotda kerak bo‘ladigan buyruqlar</div>
+  <table><thead><tr><th>Vazifa</th><th>Switch (Cisco 2960)</th><th>Router (Cisco ISR)</th></tr></thead><tbody>
+    <tr><td>Rejimlar</td><td colspan="2"><code>enable</code> → <code>configure terminal</code> → <code>interface …</code> → <code>end</code></td></tr>
+    <tr><td>VLAN yaratish</td><td><code>vlan 10</code> → <code>name BUX</code></td><td>—</td></tr>
+    <tr><td>Access port</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td>—</td></tr>
+    <tr><td>Trunk</td><td><code>switchport mode trunk</code><br><code>switchport trunk native vlan 99</code><br><code>switchport trunk allowed vlan 10,20,30,99</code></td><td>—</td></tr>
+    <tr><td>VLAN shlyuzi</td><td>(L3 switchda <code>interface vlan 10</code>)</td><td><code>interface g0/0.10</code><br><code>encapsulation dot1Q 10</code><br><code>ip address 10.10.10.1 255.255.255.0</code></td></tr>
+    <tr><td>Tekshirish</td><td><code>show vlan brief</code>, <code>show interfaces trunk</code></td><td><code>show ip interface brief</code>, <code>show ip route</code></td></tr>
+    <tr><td>Saqlash</td><td colspan="2"><code>copy running-config startup-config</code> (yoki <code>write memory</code>)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="VLAN amalda" data-sub="10-amaliy">
+  <h2>Virtual LAN (VLAN) yaratish va sozlash</h2>
+  <p class="lead-p">Vaziyat: universitet o‘quv binosi. 1-qavatda <b>SW1</b> (buxgalteriya va dekanat), 2-qavatda <b>SW2</b> (buxgalteriyaning ikkinchi xonasi va talabalar kompyuter sinfi). SW1 ga router <b>R1</b> ulangan. VLAN rejasi va manzillar quyida.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 260" role="img" aria-label="Amaliy mashg‘ulot topologiyasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="11.5">
+        <rect x="270" y="14" width="140" height="40" rx="8" fill="#2A1B3D" stroke="#A78BFA" stroke-width="2"/><text x="340" y="38" fill="#EDF1F7" text-anchor="middle" font-weight="700">R1  G0/0</text>
+        <line x1="340" y1="54" x2="200" y2="104" stroke="#22D3EE" stroke-width="4"/><text x="235" y="72" fill="#22D3EE">Gi0/2 trunk</text>
+        <rect x="120" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="200" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW1 (1-qavat)</text>
+        <rect x="420" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="500" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW2 (2-qavat)</text>
+        <line x1="280" y1="124" x2="420" y2="124" stroke="#22D3EE" stroke-width="4"/><text x="350" y="116" fill="#22D3EE" text-anchor="middle">Gi0/1 ↔ Gi0/1 trunk</text><text x="350" y="140" fill="#AEB8C8" text-anchor="middle">native 99</text>
+        <line x1="160" y1="144" x2="110" y2="196" stroke="#34D399" stroke-width="2"/><line x1="240" y1="144" x2="260" y2="196" stroke="#60A5FA" stroke-width="2"/>
+        <line x1="460" y1="144" x2="440" y2="196" stroke="#34D399" stroke-width="2"/><line x1="540" y1="144" x2="590" y2="196" stroke="#FB7185" stroke-width="2"/>
+        <rect x="40" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="110" y="214" fill="#34D399" text-anchor="middle">PC-B1 · Fa0/1</text><text x="110" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.11/24</text><text x="110" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX</text>
+        <rect x="190" y="196" width="140" height="54" rx="8" fill="#0E1D33" stroke="#60A5FA"/><text x="260" y="214" fill="#60A5FA" text-anchor="middle">PC-D1 · Fa0/6</text><text x="260" y="230" fill="#EDF1F7" text-anchor="middle">10.10.20.11/24</text><text x="260" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 20 DEKANAT</text>
+        <rect x="370" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="440" y="214" fill="#34D399" text-anchor="middle">PC-B2 · Fa0/2</text><text x="440" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.12/24</text><text x="440" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX</text>
+        <rect x="520" y="196" width="140" height="54" rx="8" fill="#33121A" stroke="#FB7185"/><text x="590" y="214" fill="#FB7185" text-anchor="middle">PC-T1 · Fa0/11</text><text x="590" y="230" fill="#EDF1F7" text-anchor="middle">10.10.30.11/24</text><text x="590" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 30 TALABA</text>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Topologiya. Har bir VLAN’ning shlyuzi — R1 dagi subinterfeys: 10.10.10.1, 10.10.20.1, 10.10.30.1.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">10.2-jadval. VLAN va portlar rejasi</div>
+  <table><thead><tr><th>VLAN</th><th>Nomi</th><th>Subnet / shlyuz</th><th>SW1 portlari</th><th>SW2 portlari</th></tr></thead><tbody>
+    <tr><td>10</td><td>BUX</td><td>10.10.10.0/24 · .1</td><td>Fa0/1–5</td><td>Fa0/1–5</td></tr>
+    <tr><td>20</td><td>DEKANAT</td><td>10.10.20.0/24 · .1</td><td>Fa0/6–10</td><td>—</td></tr>
+    <tr><td>30</td><td>TALABA</td><td>10.10.30.0/24 · .1</td><td>—</td><td>Fa0/11–20</td></tr>
+    <tr><td>99</td><td>NATIVE</td><td>— (tegsiz trafik uchun)</td><td colspan="2">Gi0/1 (SW1↔SW2) native; SW1 Gi0/2 — R1 ga trunk</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 1. SW1 ni sozlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">VLAN bazasi</div><p><code>enable</code> → <code>conf t</code> → <code>vlan 10</code> / <code>name BUX</code>, shunday qilib 20 DEKANAT, 30 TALABA, 99 NATIVE. SW1 da VLAN 30 ga port yo‘q, lekin u <b>trunk orqali o‘tishi</b> uchun bazada bo‘lishi shart.</p></li>
+    <li><div class="st-title">Access portlar</div><p><code>interface range fa0/1 - 5</code> → <code>switchport mode access</code> → <code>switchport access vlan 10</code>; xuddi shunday <code>fa0/6 - 10</code> → VLAN 20.</p></li>
+    <li><div class="st-title">SW2 tomon trunk</div><p><code>interface gi0/1</code> → <code>switchport mode trunk</code> → <code>switchport trunk native vlan 99</code> → <code>switchport trunk allowed vlan 10,20,30,99</code>.</p></li>
+    <li><div class="st-title">Router tomon trunk</div><p><code>interface gi0/2</code> → <code>switchport mode trunk</code>. Router DTP bilan «gaplashmaydi», shuning uchun bu port albatta qo‘lda trunk qilinadi.</p></li>
+    <li><div class="st-title">Tekshirish va saqlash</div><p><code>do show vlan brief</code>, <code>do show interfaces trunk</code>, <code>end</code>, <code>wr</code>.</p></li>
+  </ol>
+  <h3>Namunaviy topshiriq 2. R1: router-on-a-stick</h3>
+  <ol class="steps">
+    <li><div class="st-title">Fizik port</div><p><code>interface g0/0</code> → <code>no shutdown</code> (IP manzil fizik portga berilmaydi).</p></li>
+    <li><div class="st-title">Subinterfeyslar</div><p><code>interface g0/0.10</code> → <code>encapsulation dot1Q 10</code> → <code>ip address 10.10.10.1 255.255.255.0</code>; xuddi shunday .20 va .30.</p></li>
+    <li><div class="st-title">Tekshirish</div><p><code>show ip interface brief</code> — subinterfeyslar <code>up/up</code>; <code>show ip route</code> — uchta <code>C</code> marshrut.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: uch qurilmali konsol</h3>
+  <p>Qurilmani yuqoridagi tugmalar bilan tanlang (har birining konsoli alohida). Qisqartmalar ishlaydi: <code>en</code>, <code>conf t</code>, <code>int range fa0/1 - 5</code>, <code>sw mode acc</code>, <code>sw acc vlan 10</code>, <code>sh vlan br</code>, <code>sh ip int br</code>, <code>do …</code>. <code>?</code> — yordam. Pastdagi «Ping sinovlari» tugmalari tarmoqning hozirgi holatini tekshiradi.</p>
+  <div class="card" id="a10-lab">
+    <style>
+      #a10-lab .a10-dv{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #a10-lab .a10-dv button{padding:6px 14px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:700 .85rem var(--f-mono);cursor:pointer}
+      #a10-lab .a10-dv button.on{background:var(--accent);color:#0A0E14;border-color:var(--accent)}
+      #a10-lab .a10-w{display:grid;grid-template-columns:1fr 260px;gap:12px}
+      @media (max-width:780px){#a10-lab .a10-w{grid-template-columns:1fr}}
+      #a10-lab .a10-t{background:#05080F;border:1px solid #1B2440;border-radius:12px;display:flex;flex-direction:column;height:400px}
+      #a10-lab .a10l-o{flex:1;overflow:auto;margin:0;padding:10px 12px;color:#CFFFE3;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #a10-lab .a10l-o .e{color:#FCA5A5} #a10-lab .a10l-o .c{color:#7A84A8}
+      #a10-lab .a10-in{display:flex;gap:4px;align-items:center;border-top:1px solid #1B2440;padding:7px 10px;color:#CFFFE3;font:12.5px var(--f-mono)}
+      #a10-lab .a10-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
+      #a10-lab .a10-ms ol{padding:0;margin:6px 0 0}
+      #a10-lab .a10-ms li{list-style:none;margin:5px 0;font-size:.86rem;line-height:1.35}
+      #a10-lab .a10-ms li:before{content:"○ ";color:var(--muted)} #a10-lab .a10-ms li.ok{color:var(--ok)} #a10-lab .a10-ms li.ok:before{content:"✓ ";color:var(--ok)}
+      #a10-lab .a10-pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      #a10-lab .a10-pg button{padding:6px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .8rem var(--f-mono);cursor:pointer}
+      #a10-lab .a10-pl{margin-top:8px;background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:10px 12px;color:#CFFFE3;font:12px/1.5 var(--f-mono);white-space:pre-wrap;min-height:70px}
+      #a10-lab .a10-pl .bad{color:#FCA5A5} #a10-lab .a10-pl .ok{color:#86EFAC} #a10-lab .a10-pl .c{color:#FDE68A}
+    </style>
+    <div class="a10-dv"><button type="button" data-d="SW1" class="on">SW1</button><button type="button" data-d="SW2">SW2</button><button type="button" data-d="R1">R1</button></div>
+    <div class="a10-w">
+      <div class="a10-t"><pre class="a10l-o"></pre><div class="a10-in"><span class="a10l-p">SW1&gt;</span><input aria-label="IOS buyrug‘i" autocomplete="off" spellcheck="false"></div></div>
+      <div class="a10-ms"><b>Topshiriqlar</b> <span class="a10-sc" style="float:right;font-family:var(--f-mono)">0 / 8</span><ol>
+        <li data-k="v1">SW1: VLAN 10, 20, 30, 99 mavjud</li>
+        <li data-k="a1">SW1: Fa0/1–5 → 10, Fa0/6–10 → 20 (mode access)</li>
+        <li data-k="t1">SW1: Gi0/1 trunk (native 99), Gi0/2 trunk</li>
+        <li data-k="s2">SW2: VLAN 10, 30, 99; Fa0/1–5 → 10; Fa0/11–20 → 30; Gi0/1 trunk native 99</li>
+        <li data-k="r1">R1: G0/0 yoqilgan, G0/0.10/.20/.30 sozlangan</li>
+        <li data-k="p1">Ping: PC-B1 → PC-B2 muvaffaqiyatli</li>
+        <li data-k="p2">Ping: PC-B1 → PC-D1 va PC-T1 → PC-D1 muvaffaqiyatli</li>
+        <li data-k="wr">Uchala qurilmada konfiguratsiya saqlangan</li>
+      </ol></div>
+    </div>
+    <div class="a10-pg"><b style="align-self:center;font-size:.85rem">Ping sinovlari:</b><button type="button" data-p="PC-B1,PC-B2">PC-B1 → PC-B2</button><button type="button" data-p="PC-B1,PC-D1">PC-B1 → PC-D1</button><button type="button" data-p="PC-T1,PC-D1">PC-T1 → PC-D1</button><button type="button" data-p="PC-B2,PC-T1">PC-B2 → PC-T1</button><button type="button" data-p="PC-D1,GW">PC-D1 → shlyuz</button></div>
+    <div class="a10-pl">Ping natijasi va tahlili shu yerda chiqadi.</div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a10-lab'); if(!W) return;
+    var o=W.querySelector('.a10l-o'), inp=W.querySelector('input'), pr=W.querySelector('.a10l-p'), DONE={}, hist=[], hi=0;
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    function port(){ return {mode:'dynamic',acc:1,nat:1,allow:'ALL',shut:false}; }
+    function mkSw(n){ var d={name:n,type:'sw',mode:'exec',cur:[],cv:null,V:{1:'default'},P:{},buf:'',saved:false}; for(var i=1;i<=24;i++) d.P['Fa0/'+i]=port(); d.P['Gi0/1']=port(); d.P['Gi0/2']=port(); return d; }
+    var D={SW1:mkSw('SW1'),SW2:mkSw('SW2'),R1:{name:'R1',type:'r',mode:'exec',cur:null,IF:{'G0/0':{up:false,ip:null,mask:null,enc:null,nat:false}},buf:'',saved:false}};
+    var A='SW1';
+    function d(){ return D[A]; }
+    function say(s,c){ var x=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; d().buf+=x; o.innerHTML=d().buf; o.scrollTop=o.scrollHeight; }
+    function prompt(){ var x=d(); pr.textContent=x.name+{exec:'>',priv:'#',conf:'(config)#',vlan:'(config-vlan)#',ifc:(x.type==='sw'&&x.cur.length>1?'(config-if-range)#':'(config-if)#'),sub:'(config-subif)#'}[x.mode]; }
+    function Wd(t,w,min){ return !!t&&w.indexOf(t)===0&&t.length>=(min||1); }
+    function pad(s,n){ s=String(s); while(s.length<n) s+=' '; return s; }
+    function ip2n(s){ var p=String(s||'').split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function n2ip(n){ return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
+    function maskOk(m){ if(m===null||m===0) return false; var inv=(~m)>>>0; return ((inv+1)&inv)===0; }
+    function pfx(m){ var c=0; for(var i=31;i>=0;i--){ if((m>>>i)&1) c++; else break; } return c; }
+    function ifs(str,range){ var s=str.toLowerCase().replace(/\s+/g,''); if(!s) return null; var out=[], parts=s.split(',');
+      for(var k=0;k<parts.length;k++){ var m=parts[k].match(/^(f|fa|fas|fast|fastethernet|g|gi|gig|giga|gigabitethernet)0\/(\d+)(?:-(?:[a-z]+0\/)?(\d+))?$/); if(!m) return null; var pre=m[1].charAt(0)==='f'?'Fa0/':'Gi0/', a=+m[2], b=m[3]?+m[3]:a, mx=pre==='Fa0/'?24:2; if(a<1||b<a||b>mx) return null; for(var x=a;x<=b;x++) out.push(pre+x); }
+      if(!range&&out.length>1) return null; return out; }
+    function vlist(s){ var r=[], bad=false; s.replace(/\s+/g,'').split(',').forEach(function(p){ var m=p.match(/^(\d+)(?:-(\d+))?$/); if(!m){ bad=true; return; } var a=+m[1], b=m[2]?+m[2]:a; if(a<1||b>4094||b<a){ bad=true; return; } for(var x=a;x<=b;x++) if(r.indexOf(x)<0) r.push(x); }); return bad||!r.length?null:r.sort(function(a,b){return a-b;}); }
+    function fl(a){ if(a==='ALL') return '1-4094'; if(!a.length) return 'none'; var out=[], s=a[0], p=a[0]; for(var i=1;i<=a.length;i++){ if(a[i]===p+1){ p=a[i]; continue; } out.push(s===p?''+s:s+'-'+p); s=p=a[i]; } return out.join(','); }
+    function has(p,v){ return p.allow==='ALL'||p.allow.indexOf(v)>=0; }
+    /* ---------- switch ---------- */
+    function swShow(x,t){
+      if(Wd(t[0],'vlan',1)&&(!t[1]||Wd(t[1],'brief',2))){ var L=['VLAN Name                             Status    Ports','---- -------------------------------- --------- -------------------------------'];
+        Object.keys(x.V).map(Number).sort(function(a,b){return a-b;}).forEach(function(v){ var ps=Object.keys(x.P).filter(function(n){ return x.P[n].mode!=='trunk'&&x.P[n].acc===v; }); var lines=[]; for(var i=0;i<ps.length;i+=4) lines.push(ps.slice(i,i+4).join(', ')+(i+4<ps.length?',':'')); L.push(pad(v,5)+pad(x.V[v],33)+pad('active',10)+(lines[0]||'')); for(var j=1;j<lines.length;j++) L.push(pad('',48)+lines[j]); });
+        L.push('1002 fddi-default                     act/unsup','1003 token-ring-default               act/unsup','1004 fddinet-default                  act/unsup','1005 trnet-default                    act/unsup'); say(L.join('\n')); return; }
+      if(Wd(t[0],'interfaces',2)&&Wd(t[1]||'','trunk',2)){ var tr=Object.keys(x.P).filter(function(n){ return trunkUp(x.name,n); }); if(!tr.length){ say(''); return; }
+        var L2=['Port        Mode         Encapsulation  Status        Native vlan']; tr.forEach(function(n){ L2.push(pad(n,12)+pad(x.P[n].mode==='trunk'?'on':'auto',13)+pad('802.1q',15)+pad('trunking',14)+x.P[n].nat); });
+        L2.push('','Port        Vlans allowed on trunk'); tr.forEach(function(n){ L2.push(pad(n,12)+fl(x.P[n].allow)); });
+        L2.push('','Port        Vlans allowed and active in management domain'); tr.forEach(function(n){ var a=x.P[n].allow==='ALL'?Object.keys(x.V).map(Number):x.P[n].allow.filter(function(v){return x.V[v];}); L2.push(pad(n,12)+fl(a.sort(function(p,q){return p-q;}))); }); say(L2.join('\n')); return; }
+      if(Wd(t[0],'running-config',3)){ var R=['hostname '+x.name,'!']; Object.keys(x.V).map(Number).filter(function(v){return v>1;}).forEach(function(v){ R.push('vlan '+v,' name '+x.V[v],'!'); });
+        Object.keys(x.P).forEach(function(n){ var p=x.P[n], y=['interface '+(n.charAt(0)==='F'?'FastEthernet':'GigabitEthernet')+n.slice(2)]; if(p.mode==='access'){ if(p.acc!==1) y.push(' switchport access vlan '+p.acc); y.push(' switchport mode access'); } if(p.mode==='trunk'){ if(p.nat!==1) y.push(' switchport trunk native vlan '+p.nat); if(p.allow!=='ALL') y.push(' switchport trunk allowed vlan '+fl(p.allow)); y.push(' switchport mode trunk'); } if(p.shut) y.push(' shutdown'); R=R.concat(y,'!'); }); R.push('end'); say(R.join('\n')); return; }
+      say("% Invalid input detected at '^' marker.",'e'); }
+    function swCmd(x,t,R,line){
+      if(x.mode==='vlan'&&Wd(t[0],'name',2)&&R[1]){ x.V[x.cv]=R.slice(1).join(' '); return true; }
+      if(x.mode==='ifc'){ var sp=Wd(t[0],'switchport',2);
+        if(sp&&Wd(t[1]||'','mode',2)&&t[2]){ var m=Wd(t[2],'access',2)?'access':Wd(t[2],'trunk',2)?'trunk':Wd(t[2],'dynamic',2)?'dynamic':null; if(!m){ say('% Invalid input','e'); return true; } x.cur.forEach(function(n){ x.P[n].mode=m; }); return true; }
+        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return true; } if(!x.V[a]){ x.V[a]='VLAN'+('000'+a).slice(-4); say('% Access VLAN does not exist. Creating vlan '+a,'e'); } x.cur.forEach(function(n){ x.P[n].acc=a; }); return true; }
+        if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','native',2)&&t[4]){ var nv=+t[4]; if(!(nv>=1&&nv<=4094)){ say('% Invalid VLAN','e'); return true; } x.cur.forEach(function(n){ x.P[n].nat=nv; }); return true; }
+        if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','allowed',2)&&t[4]){ var op=t[4];
+          if(op==='all'){ x.cur.forEach(function(n){ x.P[n].allow='ALL'; }); return true; }
+          if(op==='add'||op==='remove'){ var l2=vlist(t.slice(5).join('')); if(!l2){ say('% Bad VLAN list','e'); return true; } x.cur.forEach(function(n){ var p=x.P[n]; if(op==='add'){ if(p.allow==='ALL') return; l2.forEach(function(v){ if(p.allow.indexOf(v)<0) p.allow.push(v); }); p.allow.sort(function(a,b){return a-b;}); } else { if(p.allow==='ALL'){ p.allow=[]; for(var v=1;v<=4094;v++) if(l2.indexOf(v)<0) p.allow.push(v); } else p.allow=p.allow.filter(function(v){ return l2.indexOf(v)<0; }); } }); return true; }
+          var l=vlist(t.slice(4).join('')); if(!l){ say('% Bad VLAN list','e'); return true; } x.cur.forEach(function(n){ x.P[n].allow=l.slice(); }); return true; }
+        if(sp&&(Wd(t[1]||'','nonegotiate',2)||(Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','encapsulation',2)))) return true;
+        if(Wd(t[0],'shutdown',4)){ x.cur.forEach(function(n){ x.P[n].shut=true; }); say('%LINK-5-CHANGED: '+x.cur.join(', ')+' administratively down','c'); return true; }
+        if(Wd(t[0],'no')&&Wd(t[1]||'','shutdown',4)){ x.cur.forEach(function(n){ x.P[n].shut=false; }); return true; }
+        if(Wd(t[0],'description',4)||Wd(t[0],'spanning-tree',2)) return true; }
+      if(Wd(t[0],'vlan',2)&&t[1]&&/^\d+$/.test(t[1])){ var v=+t[1]; if(v<1||v>4094||(v>=1002&&v<=1005)){ say('% Bad VLAN','e'); return true; } if(!x.V[v]) x.V[v]='VLAN'+('000'+v).slice(-4); x.cv=v; x.mode='vlan'; return true; }
+      if(Wd(t[0],'no')&&Wd(t[1]||'','vlan',2)&&t[2]){ var w=+t[2]; if(w===1){ say('% Default VLAN 1 may not be deleted.','e'); return true; } delete x.V[w]; return true; }
+      if(Wd(t[0],'interface',3)){ var isR=Wd(t[1]||'','range',1); var lst=ifs(line.split(/\s+/).slice(isR?2:1).join(''),isR); if(!lst){ say('% Invalid interface type and number','e'); return true; } x.cur=lst; x.mode='ifc'; return true; }
+      return false; }
+    /* ---------- router ---------- */
+    function rIf(s){ var m=String(s||'').toLowerCase().replace(/\s+/g,'').match(/^(g|gi|gig|giga|gigabitethernet)0\/0(?:\.(\d+))?$/); if(!m) return null; return m[2]?'G0/0.'+m[2]:'G0/0'; }
+    function subUp(n){ var p=D.R1.IF['G0/0']; return p.up&&D.R1.IF[n]&&!D.R1.IF[n].down; }
+    function rShow(t){ var IF=D.R1.IF, ks=Object.keys(IF).sort();
+      if(Wd(t[0],'ip')&&Wd(t[1]||'','interface',3)&&Wd(t[2]||'','brief',2)){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; ks.forEach(function(k){ var i=IF[k], ph=k==='G0/0', up=ph?i.up:subUp(k); L.push(pad('GigabitEthernet'+k.slice(1),23)+pad(i.ip===null?'unassigned':n2ip(i.ip),16)+pad('YES',4)+pad(i.ip===null?'unset':'manual',7)+pad(up?'up':(ph?'administratively down':'down'),22)+(up?'up':'down')); }); L.push(pad('GigabitEthernet0/1',23)+pad('unassigned',16)+'YES unset  administratively down down'); say(L.join('\n')); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1]||'','route',2)){ var R=['Codes: L - local, C - connected, S - static','','Gateway of last resort is not set','']; ks.forEach(function(k){ var i=IF[k]; if(k!=='G0/0'&&subUp(k)&&i.ip!==null&&i.enc){ var net=(i.ip&i.mask)>>>0; R.push('C        '+n2ip(net)+'/'+pfx(i.mask)+' is directly connected, GigabitEthernet'+k.slice(1),'L        '+n2ip(i.ip)+'/32 is directly connected, GigabitEthernet'+k.slice(1)); } }); say(R.join('\n')); return; }
+      if(Wd(t[0],'running-config',3)){ var C=['hostname R1','!']; ks.forEach(function(k){ var i=IF[k]; C.push('interface GigabitEthernet'+k.slice(1)); if(i.enc) C.push(' encapsulation dot1Q '+i.enc+(i.nat?' native':'')); C.push(i.ip===null?' no ip address':' ip address '+n2ip(i.ip)+' '+n2ip(i.mask)); if(k==='G0/0'&&!i.up) C.push(' shutdown'); C.push('!'); }); C.push('end'); say(C.join('\n')); return; }
+      say("% Invalid input detected at '^' marker.",'e'); }
+    function rCmd(x,t,R,line){
+      if(Wd(t[0],'interface',3)){ var n=rIf(R.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return true; } if(!x.IF[n]){ x.IF[n]={up:true,ip:null,mask:null,enc:null,nat:false}; } x.cur=n; x.mode=n.indexOf('.')>0?'sub':'ifc'; return true; }
+      if(x.mode==='ifc'||x.mode==='sub'){ var i=x.IF[x.cur];
+        if(Wd(t[0],'encapsulation',3)){ if(x.mode!=='sub'){ say("% Invalid input detected at '^' marker.",'e'); return true; } if(!Wd(t[1]||'','dot1q',4)||!/^\d+$/.test(t[2]||'')){ say('% Incomplete command.','e'); return true; } i.enc=+t[2]; i.nat=t[3]==='native'; return true; }
+        if(Wd(t[0],'ip')&&Wd(t[1]||'','address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ say('% Incomplete command.','e'); return true; } if(!maskOk(m)){ say('Bad mask /'+t[3]+' for address '+t[2],'e'); return true; }
+          if(x.mode==='sub'&&!i.enc){ say('% Configuring IP routing on a LAN subinterface is only allowed if that subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q, or ISL vLAN.','e'); return true; }
+          for(var k in x.IF){ var j=x.IF[k]; if(k!==x.cur&&j.ip!==null&&((j.ip&j.mask)>>>0)===((a&m)>>>0)){ say('% '+n2ip((a&m)>>>0)+' overlaps with GigabitEthernet'+k.slice(1),'e'); return true; } }
+          i.ip=a; i.mask=m; return true; }
+        if(Wd(t[0],'no')&&Wd(t[1]||'','shutdown',4)){ if(x.cur==='G0/0'&&!i.up){ i.up=true; say('%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up','c'); } else i.down=false; return true; }
+        if(Wd(t[0],'shutdown',4)){ if(x.cur==='G0/0') i.up=false; else i.down=true; return true; }
+        if(Wd(t[0],'description',4)) return true; }
+      return false; }
+    /* ---------- tarmoq mantiqi ---------- */
+    var PC={'PC-B1':{sw:'SW1',p:'Fa0/1',ip:'10.10.10.11',gw:'10.10.10.1'},'PC-D1':{sw:'SW1',p:'Fa0/6',ip:'10.10.20.11',gw:'10.10.20.1'},'PC-B2':{sw:'SW2',p:'Fa0/2',ip:'10.10.10.12',gw:'10.10.10.1'},'PC-T1':{sw:'SW2',p:'Fa0/11',ip:'10.10.30.11',gw:'10.10.30.1'}};
+    function trunkUp(sw,n){ var p=D[sw].P[n]; if(p.shut) return false; if(sw==='SW1'&&n==='Gi0/2') return p.mode==='trunk'; if(n!=='Gi0/1') return false; var other=D[sw==='SW1'?'SW2':'SW1'].P['Gi0/1']; if(other.shut) return false; return (p.mode==='trunk'&&other.mode!=='access')||(other.mode==='trunk'&&p.mode!=='access'); }
+    function vOf(pc){ var p=D[pc.sw].P[pc.p]; if(p.shut) return {e:pc.sw+' '+pc.p+' o‘chirilgan (shutdown)'}; if(p.mode==='trunk') return {e:pc.sw+' '+pc.p+' trunk rejimida — kompyuter uchun access kerak'}; if(!D[pc.sw].V[p.acc]) return {e:pc.sw+' da VLAN '+p.acc+' mavjud emas (port inactive)'}; return {v:p.acc}; }
+    function l2(a,v,b,why){ if(a===b) return true; var p1=D.SW1.P['Gi0/1'], p2=D.SW2.P['Gi0/1'];
+      if(!trunkUp('SW1','Gi0/1')){ why.push('SW1–SW2 kabeli trunk emas'+(p1.mode!=='trunk'&&p2.mode!=='trunk'?' (ikkala tomon dynamic auto yoki access)':'')); return false; }
+      if(!D.SW1.V[v]||!D.SW2.V[v]){ why.push('VLAN '+v+' '+(!D.SW1.V[v]?'SW1':'SW2')+' bazasida yo‘q — trunk uni o‘tkazmaydi'); return false; }
+      if(!has(p1,v)||!has(p2,v)){ why.push('VLAN '+v+' trunkning allowed ro‘yxatida yo‘q ('+(!has(p1,v)?'SW1':'SW2')+')'); return false; }
+      if(p1.nat!==p2.nat&&(v===p1.nat||v===p2.nat)){ why.push('native VLAN mos emas ('+p1.nat+' / '+p2.nat+'): VLAN '+v+' kadrlari tegsiz ketib, boshqa VLAN’ga tushadi'); return false; }
+      return true; }
+    function toGw(pc,why){ var r=vOf(pc); if(r.e){ why.push(r.e); return false; } var v=r.v; if(!l2(pc.sw,v,'SW1',why)) return false;
+      if(!trunkUp('SW1','Gi0/2')){ why.push('SW1 Gi0/2 (routerga) trunk emas'); return false; } var p=D.SW1.P['Gi0/2']; if(!has(p,v)){ why.push('SW1 Gi0/2 trunkida VLAN '+v+' ruxsat etilmagan'); return false; }
+      if(!D.R1.IF['G0/0'].up){ why.push('R1 G0/0 o‘chiq (no shutdown kerak)'); return false; }
+      var sub=null; for(var k in D.R1.IF){ var i=D.R1.IF[k]; if(k!=='G0/0'&&i.enc===v&&!i.down) sub=k; } if(!sub){ why.push('R1 da VLAN '+v+' uchun subinterfeys (encapsulation dot1Q '+v+') yo‘q'); return false; }
+      var i2=D.R1.IF[sub]; if(i2.ip===null||n2ip(i2.ip)!==pc.gw){ why.push('R1 '+sub+' manzili '+(i2.ip===null?'yo‘q':n2ip(i2.ip))+', kompyuter shlyuzi esa '+pc.gw); return false; } return true; }
+    function ping(s,t){ var S=PC[s], why=[], ok=false, inter=false, dstIp;
+      if(t==='GW'){ dstIp=S.gw; ok=toGw(S,why); }
+      else { var T=PC[t]; dstIp=T.ip; var rs=vOf(S), rt=vOf(T);
+        if(S.ip.split('.').slice(0,3).join('.')===T.ip.split('.').slice(0,3).join('.')){ if(rs.e) why.push(rs.e); else if(rt.e) why.push(rt.e); else if(rs.v!==rt.v) why.push('ikki kompyuter bitta subnetda, lekin turli VLAN’da ('+rs.v+' va '+rt.v+')'); else ok=l2(S.sw,rs.v,T.sw,why); }
+        else { inter=true; ok=toGw(S,why)&&toGw(T,why); } }
+      var L=['C:\\> ping '+dstIp,'','Pinging '+dstIp+' with 32 bytes of data:'];
+      for(var i=0;i<4;i++) L.push(ok?'Reply from '+dstIp+': bytes=32 time<1ms TTL='+(inter?127:(t==='GW'?255:128)):'Request timed out.');
+      L.push('','Packets: Sent = 4, Received = '+(ok?4:0)+', Lost = '+(ok?0:4)+' ('+(ok?0:100)+'% loss)');
+      var html=esc(L.join('\n'))+'\n'+(ok?'<span class="ok">✓ '+(inter?'VLAN’lararo: '+s+' → R1 (subinterfeys) → '+t:'Bitta VLAN ichida, router ishtirokisiz')+'</span>':'<span class="bad">✗ Sabab: '+esc(why.join('; '))+'</span>');
+      W.querySelector('.a10-pl').innerHTML=html; return ok; }
+    var PASS={};
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a10-sc').textContent=n+' / 8'; if(window.KG&&window.KG.setScore) window.KG.setScore('a10-lab',n,8,'VLAN laboratoriyasi: SW1, SW2, R1'); if(n===8&&window.KG) window.KG.toast(':ik-kubok: Bino tarmog‘i tayyor: VLAN, trunk va VLAN’lararo marshrut!'); }
+    function acc(sw,a,b,v){ for(var i=a;i<=b;i++){ var p=D[sw].P['Fa0/'+i]; if(p.mode!=='access'||p.acc!==v) return false; } return true; }
+    function check(){ var s1=D.SW1, s2=D.SW2, R=D.R1.IF;
+      if(s1.V[10]&&s1.V[20]&&s1.V[30]&&s1.V[99]) done('v1');
+      if(acc('SW1',1,5,10)&&acc('SW1',6,10,20)) done('a1');
+      if(s1.P['Gi0/1'].mode==='trunk'&&s1.P['Gi0/1'].nat===99&&s1.P['Gi0/2'].mode==='trunk') done('t1');
+      if(s2.V[10]&&s2.V[30]&&s2.V[99]&&acc('SW2',1,5,10)&&acc('SW2',11,20,30)&&s2.P['Gi0/1'].mode==='trunk'&&s2.P['Gi0/1'].nat===99) done('s2');
+      var okR=R['G0/0'].up&&[10,20,30].every(function(v){ var k='G0/0.'+v; return R[k]&&R[k].enc===v&&R[k].ip!==null&&n2ip(R[k].ip)==='10.10.'+v+'.1'; }); if(okR) done('r1');
+      if(PASS['PC-B1,PC-B2']) done('p1'); if(PASS['PC-B1,PC-D1']&&PASS['PC-T1,PC-D1']) done('p2');
+      if(D.SW1.saved&&D.SW2.saved&&D.R1.saved&&DONE.v1&&DONE.a1&&DONE.t1&&DONE.s2&&DONE.r1) done('wr'); }
+    function help(x){ var m=x.mode; say(x.type==='sw'?{exec:'enable | show vlan brief | show interfaces trunk',priv:'configure terminal | show vlan brief | show interfaces trunk | show running-config | write memory | disable',conf:'vlan N | no vlan N | interface fa0/N | interface range fa0/A - B | interface gi0/N | end | do show ...',vlan:'name NOM | exit',ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan RO‘YXAT|add N|remove N|all | shutdown | no shutdown | exit | end'}[m]:{exec:'enable | show ip interface brief | show ip route',priv:'configure terminal | show ip interface brief | show ip route | show running-config | write memory',conf:'interface g0/0 | interface g0/0.N | end | do show ...',ifc:'no shutdown | shutdown | exit | end',sub:'encapsulation dot1Q N [native] | ip address IP NIQOB | exit | end'}[m],'c'); }
+    function run(raw){ var x=d(), line=raw.trim(); say(pr.textContent+raw); if(!line) return; hist.push(line); hi=hist.length; var t=line.toLowerCase().split(/\s+/), R=line.split(/\s+/);
+      if(line==='?'||t[t.length-1]==='?'){ help(x); return; }
+      if(x.mode!=='exec'&&x.mode!=='priv'&&t[0]==='do'){ t=t.slice(1); R=R.slice(1); if(Wd(t[0],'show',2)){ (x.type==='sw'?swShow:function(a,b){rShow(b);})(x,t.slice(1)); return; } if(Wd(t[0],'write',2)){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; } say("% Invalid input detected at '^' marker.",'e'); return; }
+      if(x.mode==='exec'||x.mode==='priv'){
+        if(x.mode==='exec'&&Wd(t[0],'enable',2)){ x.mode='priv'; prompt(); return; }
+        if(Wd(t[0],'show',2)){ if(x.mode==='exec'&&Wd(t[1]||'','running-config',3)){ say('% Invalid input (avval enable)','e'); return; } if(x.type==='sw') swShow(x,t.slice(1)); else rShow(t.slice(1)); return; }
+        if(x.mode==='priv'&&Wd(t[0],'configure',4)){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); x.mode='conf'; prompt(); return; }
+        if(x.mode==='priv'&&(Wd(t[0],'write',2)||(Wd(t[0],'copy',2)&&Wd(t[1]||'','running-config',3)))){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; }
+        if(x.mode==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ x.mode='exec'; prompt(); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
+      if(Wd(t[0],'end',3)){ x.mode='priv'; prompt(); check(); return; }
+      if(Wd(t[0],'exit',3)){ x.mode=x.mode==='conf'?'priv':'conf'; prompt(); check(); return; }
+      var hnd=x.type==='sw'?swCmd(x,t,R,line):rCmd(x,t,R,line);
+      if(!hnd) say("% Invalid input detected at '^' marker.",'e'); else { x.saved=false; }
+      prompt(); check(); }
+    W.querySelector('.a10-dv').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; A=b.getAttribute('data-d'); W.querySelectorAll('.a10-dv button').forEach(function(z){ z.classList.toggle('on',z===b); }); o.innerHTML=d().buf; o.scrollTop=o.scrollHeight; prompt(); inp.focus(); });
+    W.querySelector('.a10-pg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var p=b.getAttribute('data-p').split(','); if(ping(p[0],p[1])) PASS[p.join(',')]=1; check(); });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
+    ['SW1','SW2','R1'].forEach(function(n){ A=n; say(n+' con0 is now available\n# Konsol tayyor. «?» — yordam.','c'); }); A='SW1'; o.innerHTML=d().buf; prompt();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin laboratoriyada tekshiring</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikkala tomon «dynamic auto»","task":"<p>SW1 va SW2 ni to‘liq sozlang, faqat Gi0/1 portlarida <code>switchport mode trunk</code> yozmang. PC-B1 → PC-B2 ni yuboring.</p>","predict":{"q":"Natija?","o":["Ping o‘tadi — DTP o‘zi trunk qiladi","Ping o‘tmaydi — trunk ko‘tarilmagan","Ping o‘tadi, lekin sekin","Faqat yarim paketlar o‘tadi"],"a":1},"result":"<code>Request timed out</code> — «SW1–SW2 kabeli trunk emas»","why":"2960 portlari sukut bo‘yicha <code>dynamic auto</code>: har ikki tomon kutadi, hech biri taklif qilmaydi. Bir tomonda <code>mode trunk</code> yozilsa, ikkinchisi (auto) unga qo‘shiladi.","more":"Xavfsizlik nuqtayi nazaridan esa ikkala tomonda ham aniq <code>mode trunk</code> + <code>nonegotiate</code> yozish to‘g‘ri."},
+   {"t":"SW2 da VLAN 10 yo‘q","task":"<p>SW2 da <code>no vlan 10</code> buyrug‘ini bering va PC-B1 → PC-B2 ni yuboring. Keyin <code>show vlan brief</code> ni ko‘ring.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ping o‘tadi, VLAN trunkda bor","Ping o‘tmaydi: SW2 portlari inactive, VLAN bazada yo‘q","SW2 qayta yuklanadi","Portlar avtomatik VLAN 1 ga o‘tadi va ping o‘tadi"],"a":1},"result":"Ping o‘tmaydi; Fa0/1–5 <code>show vlan brief</code>da ko‘rinmaydi","why":"Port VLAN 10 ga biriktirilgan bo‘lib qoladi, lekin VLAN bazada yo‘q — port trafikni uzatmaydi (inactive). VLAN’ni qayta yaratish kifoya."},
+   {"t":"Subinterfeys raqami ≠ VLAN","task":"<p>R1 da <code>interface g0/0.20</code> ichida <code>encapsulation dot1Q 30</code> deb xato yozing (va .30 ni yaratmang). PC-T1 → PC-D1 ni yuboring.</p>","predict":{"q":"Natija?","o":["O‘tadi: subinterfeys raqami muhim, teg emas","O‘tmaydi: VLAN 20 uchun dot1Q 20 subinterfeysi yo‘q","O‘tadi, chunki ikkalasi ham routerda","Router xato bermaydi va hamma o‘tadi"],"a":1},"result":"O‘tmaydi","why":"Router kadrni <b>teg raqamiga</b> qarab subinterfeysga beradi. Subinterfeys nomidagi raqam (.20) — faqat qulaylik uchun yorliq; muhimi <code>encapsulation dot1Q N</code>.","more":"Shuning uchun amaliyotda subinterfeys raqami doim VLAN raqami bilan bir xil qilinadi — chalkashlik bo‘lmasin."},
+   {"t":"Native VLAN mos emas","task":"<p>SW2 Gi0/1 da <code>switchport trunk native vlan 10</code> qiling (SW1 da 99 qolsin) va PC-B1 → PC-B2 ni yuboring.</p>","predict":{"q":"Natija?","o":["O‘tadi","O‘tmaydi: VLAN 10 kadrlari SW2 dan tegsiz chiqib, SW1 da VLAN 99 ga tushadi","Faqat broadcastlar o‘tadi","Trunk o‘chadi"],"a":1},"result":"O‘tmaydi; haqiqiy switchda <code>%CDP-4-NATIVE_VLAN_MISMATCH</code> xabari","why":"SW2 VLAN 10 ni native deb tegsiz yuboradi, SW1 esa tegsiz kadrni o‘zining native VLAN’i (99) ga qo‘yadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Haqiqiy ma’mur 50 ta switch uchun konfiguratsiyani qo‘lda yozmaydi — uni rejadan generatsiya qiladi va natijani avtomatik tekshiradi. Quyidagi topshiriqlar oson → qiyin tartibda. Har birini yozib, tekshirish tugmasini bosing.</p>
+
+  <div class="w-py" data-title="1. Access portlar konfiguratsiyasi generatori" data-desc="1-qator: n. Keyin n qator «vid NOM a b» (Fa0/a dan Fa0/b gacha). Har bir qator uchun ketma-ket chiqaring: «vlan vid», « name NOM», «interface range fa0/a - b», « switchport mode access», « switchport access vlan vid» (ichki qatorlar bitta bo‘sh joy bilan boshlanadi)." data-stdin="2\n10 BUX 1 5\n20 DEKANAT 6 10">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    vid, nom, a, b = input().split()
+    print("vlan", vid)
+    # davom ettiring
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n10 BUX 1 5\n20 DEKANAT 6 10","out":"vlan 10\n name BUX\ninterface range fa0/1 - 5\n switchport mode access\n switchport access vlan 10\nvlan 20\n name DEKANAT\ninterface range fa0/6 - 10\n switchport mode access\n switchport access vlan 20"},{"in":"1\n30 TALABA 11 24","out":"vlan 30\n name TALABA\ninterface range fa0/11 - 24\n switchport mode access\n switchport access vlan 30"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+for _ in range(n):
+    vid, nom, a, b = input().split()
+    print("vlan", vid)
+    print(" name", nom)
+    print(f"interface range fa0/{a} - {b}")
+    print(" switchport mode access")
+    print(" switchport access vlan", vid)
+  </script></div>
+
+  <div class="w-py" data-title="2. show vlan brief’dan port VLAN’ini topish" data-desc="1-qator: k — jadval qatorlari soni, keyin k qator (sarlavhasiz) show vlan brief, oxirgi qatorda port nomi. «PORT → VLAN v (NOM)» yoki «PORT → ro‘yxatda yo‘q (trunk yoki xato nom)». Raqam bilan boshlanmagan qator — oldingi VLAN portlarining davomi." data-stdin="4\n1    default                          active    Fa0/21, Fa0/22\n10   BUX                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4,\n                                                Fa0/5\n20   DEKANAT                          active    Fa0/6, Fa0/7\nFa0/5">
+  <script type="text/plain" class="kod">
+k = int(input())
+joy = {}          # port -> (vid, nom)
+vid = nom = None
+for _ in range(k):
+    qator = input()
+    s = qator.split()
+    # raqam bilan boshlansa — yangi VLAN; portlarni joy ga yozing
+
+port = input().strip()
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n1    default                          active    Fa0/21, Fa0/22\n10   BUX                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4,\n                                                Fa0/5\n20   DEKANAT                          active    Fa0/6, Fa0/7\nFa0/5","out":"Fa0/5 → VLAN 10 (BUX)"},{"in":"2\n1    default                          active    Fa0/2\n30   TALABA                           active    Fa0/11\nFa0/11","out":"Fa0/11 → VLAN 30 (TALABA)"},{"in":"2\n1    default                          active    Fa0/2\n99   NATIVE                           active\nGi0/1","out":"Gi0/1 → ro‘yxatda yo‘q (trunk yoki xato nom)","nom":"trunk port"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+joy = {}
+vid = nom = None
+for _ in range(k):
+    qator = input()
+    s = qator.split()
+    if not s:
+        continue
+    if s[0].isdigit():
+        vid, nom = s[0], s[1]
+        s = s[3:]
+    for t in s:
+        t = t.rstrip(",")
+        if "/" in t:
+            joy[t] = (vid, nom)
+port = input().strip()
+if port in joy:
+    print(f"{port} → VLAN {joy[port][0]} ({joy[port][1]})")
+else:
+    print(f"{port} → ro‘yxatda yo‘q (trunk yoki xato nom)")
+  </script></div>
+
+  <div class="w-py" data-title="3. Trunk mosligini tekshirish" data-desc="Ikki qator — trunkning ikki uchi: «native allowed», bu yerda allowed = vergul bilan VLAN’lar yoki all. Chiqaring: «O‘tadigan VLAN’lar: …» (o‘sish tartibida, vergul bilan; ikkala tomon all bo‘lsa «hammasi»; bo‘sh bo‘lsa «yo‘q») va «Native: mos (N)» yoki «Native: MOS EMAS (N1 / N2)»." data-stdin="99 10,20,30,99\n99 10,30,99">
+  <script type="text/plain" class="kod">
+n1, a1 = input().split()
+n2, a2 = input().split()
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"99 10,20,30,99\n99 10,30,99","out":"O‘tadigan VLAN’lar: 10,30,99\nNative: mos (99)"},{"in":"1 all\n99 20,10","out":"O‘tadigan VLAN’lar: 10,20\nNative: MOS EMAS (1 / 99)","nom":"all va tartib"},{"in":"1 all\n1 all","out":"O‘tadigan VLAN’lar: hammasi\nNative: mos (1)"},{"in":"99 10\n99 20","out":"O‘tadigan VLAN’lar: yo‘q\nNative: mos (99)"}]</script>
+  <script type="text/plain" class="yechim">
+n1, a1 = input().split()
+n2, a2 = input().split()
+def toplam(a):
+    return None if a == "all" else {int(x) for x in a.split(",")}
+s1, s2 = toplam(a1), toplam(a2)
+if s1 is None and s2 is None:
+    natija = "hammasi"
+else:
+    if s1 is None:
+        kes = s2
+    elif s2 is None:
+        kes = s1
+    else:
+        kes = s1 & s2
+    natija = ",".join(str(v) for v in sorted(kes)) if kes else "yo‘q"
+print("O‘tadigan VLAN’lar:", natija)
+if n1 == n2:
+    print(f"Native: mos ({n1})")
+else:
+    print(f"Native: MOS EMAS ({n1} / {n2})")
+  </script></div>
+
+  <div class="w-py" data-title="4. VLAN subnet rejasi (VLSM)" data-desc="1-qator: ajratilgan blok (masalan 10.20.0.0/22). 2-qator: n. Keyin n qator «vid hostlar_soni». VLAN’larni hostlar soni kamayish tartibida (teng bo‘lsa vid o‘sish tartibida) blok boshidan ketma-ket joylang: har biriga hostlarga yetadigan eng kichik subnet. Chiqish: «VLAN vid: tarmoq/prefiks, shlyuz birinchi_host, sig‘im N». Sig‘masa — «VLAN vid: joy yetmadi»." data-stdin="10.20.0.0/22\n4\n10 100\n20 50\n30 300\n99 10">
+  <script type="text/plain" class="kod">
+import ipaddress
+blok = ipaddress.ip_network(input())
+n = int(input())
+talab = []
+for _ in range(n):
+    vid, h = map(int, input().split())
+    talab.append((vid, h))
+# saralang va ketma-ket joylang
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10.20.0.0/22\n4\n10 100\n20 50\n30 300\n99 10","out":"VLAN 30: 10.20.0.0/23, shlyuz 10.20.0.1, sig‘im 510\nVLAN 10: 10.20.2.0/25, shlyuz 10.20.2.1, sig‘im 126\nVLAN 20: 10.20.2.128/26, shlyuz 10.20.2.129, sig‘im 62\nVLAN 99: 10.20.2.192/28, shlyuz 10.20.2.193, sig‘im 14"},{"in":"192.168.5.0/24\n3\n20 120\n10 120\n30 10","out":"VLAN 10: 192.168.5.0/25, shlyuz 192.168.5.1, sig‘im 126\nVLAN 20: 192.168.5.128/25, shlyuz 192.168.5.129, sig‘im 126\nVLAN 30: joy yetmadi","nom":"tenglik va sig‘masligi"},{"in":"172.16.8.0/24\n1\n50 2","out":"VLAN 50: 172.16.8.0/30, shlyuz 172.16.8.1, sig‘im 2"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+blok = ipaddress.ip_network(input())
+n = int(input())
+talab = []
+for _ in range(n):
+    vid, h = map(int, input().split())
+    talab.append((vid, h))
+talab.sort(key=lambda x: (-x[1], x[0]))
+joriy = int(blok.network_address)
+oxir = int(blok.broadcast_address)
+for vid, h in talab:
+    p = 30
+    while 2 ** (32 - p) - 2 < h:
+        p -= 1
+    hajm = 2 ** (32 - p)
+    if joriy % hajm:
+        joriy += hajm - joriy % hajm
+    if joriy + hajm - 1 > oxir:
+        print(f"VLAN {vid}: joy yetmadi")
+        continue
+    net = ipaddress.ip_network((joriy, p))
+    print(f"VLAN {vid}: {net}, shlyuz {net.network_address + 1}, sig‘im {hajm - 2}")
+    joriy += hajm
+  </script></div>
+
+  <div class="w-py" data-title="5. Router-on-a-stick generatori" data-desc="1-qator: fizik interfeys (masalan g0/0). 2-qator: n. Keyin n qator «vid shlyuz/prefiks». Chiqaring: «interface X», « no shutdown», so‘ng har bir VLAN uchun «interface X.vid», « encapsulation dot1Q vid», « ip address SHLYUZ NIQOB» (niqob nuqtali ko‘rinishda)." data-stdin="g0/0\n2\n10 10.10.10.1/24\n20 10.10.20.1/26">
+  <script type="text/plain" class="kod">
+import ipaddress
+ifc = input().strip()
+n = int(input())
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"g0/0\n2\n10 10.10.10.1/24\n20 10.10.20.1/26","out":"interface g0/0\n no shutdown\ninterface g0/0.10\n encapsulation dot1Q 10\n ip address 10.10.10.1 255.255.255.0\ninterface g0/0.20\n encapsulation dot1Q 20\n ip address 10.10.20.1 255.255.255.192"},{"in":"g0/1\n1\n99 172.16.99.254/28","out":"interface g0/1\n no shutdown\ninterface g0/1.99\n encapsulation dot1Q 99\n ip address 172.16.99.254 255.255.255.240"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+ifc = input().strip()
+n = int(input())
+print("interface", ifc)
+print(" no shutdown")
+for _ in range(n):
+    vid, gw = input().split()
+    i = ipaddress.ip_interface(gw)
+    print(f"interface {ifc}.{vid}")
+    print(" encapsulation dot1Q", vid)
+    print(" ip address", i.ip, i.netmask)
+  </script></div>
+
+  <div class="w-py" data-title="6. Ping bashoratchisi (VLAN mantig‘i)" data-desc="1-qator: n. Keyin n qator «NOM vlan ip/prefiks». Keyingi qator: routerda subinterfeysi bor VLAN’lar (bo‘sh joy bilan, yoki «-»). So‘ng m va m qator «A B». Qoidalar: bir VLAN va bir subnet → «A → B: ok (bitta VLAN)»; bir VLAN, turli subnet → «A → B: yo‘q (bitta VLAN, subnet har xil)»; turli VLAN: ikkala VLAN routerda bo‘lsa «A → B: ok (router orqali)», aks holda «A → B: yo‘q (VLAN v uchun subinterfeys yo‘q)» — avval A ning VLAN’i tekshiriladi." data-stdin="3\nPC1 10 10.10.10.11/24\nPC2 10 10.10.10.12/24\nPC3 30 10.10.30.11/24\n10 20\n2\nPC1 PC2\nPC1 PC3">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+pc = {}
+for _ in range(n):
+    nom, vlan, ip = input().split()
+    pc[nom] = (int(vlan), ipaddress.ip_interface(ip))
+r = input().split()
+router = set() if r == ["-"] else {int(x) for x in r}
+m = int(input())
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nPC1 10 10.10.10.11/24\nPC2 10 10.10.10.12/24\nPC3 30 10.10.30.11/24\n10 20\n2\nPC1 PC2\nPC1 PC3","out":"PC1 → PC2: ok (bitta VLAN)\nPC1 → PC3: yo‘q (VLAN 30 uchun subinterfeys yo‘q)"},{"in":"3\nA 10 10.0.10.5/24\nB 20 10.0.20.5/24\nC 10 10.0.11.5/24\n-\n3\nA B\nA C\nB A","out":"A → B: yo‘q (VLAN 10 uchun subinterfeys yo‘q)\nA → C: yo‘q (bitta VLAN, subnet har xil)\nB → A: yo‘q (VLAN 20 uchun subinterfeys yo‘q)"},{"in":"2\nX 10 192.168.1.2/24\nY 20 192.168.2.2/24\n10 20 30\n1\nY X","out":"Y → X: ok (router orqali)"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+pc = {}
+for _ in range(n):
+    nom, vlan, ip = input().split()
+    pc[nom] = (int(vlan), ipaddress.ip_interface(ip))
+r = input().split()
+router = set() if r == ["-"] else {int(x) for x in r}
+m = int(input())
+for _ in range(m):
+    a, b = input().split()
+    va, ia = pc[a]
+    vb, ib = pc[b]
+    if va == vb:
+        if ia.network == ib.network:
+            print(f"{a} → {b}: ok (bitta VLAN)")
+        else:
+            print(f"{a} → {b}: yo‘q (bitta VLAN, subnet har xil)")
+    elif va not in router:
+        print(f"{a} → {b}: yo‘q (VLAN {va} uchun subinterfeys yo‘q)")
+    elif vb not in router:
+        print(f"{a} → {b}: yo‘q (VLAN {vb} uchun subinterfeys yo‘q)")
+    else:
+        print(f"{a} → {b}: ok (router orqali)")
+  </script></div>
+
+  <div class="w-order" data-title="7. Yangi qavatni ulash: qadamlar tartibi" data-desc="3-qavatga SW3 qo‘shilmoqda (VLAN 10 va 30 kerak). To‘g‘ri tartibni tuzing."><script type="application/json">
+  ["SW3 ga hostname, boshqaruv VLAN’i (99) va SSH sozlash","SW3 da VLAN 10, 30, 99 ni yaratish","SW3 access portlarini VLAN’larga biriktirish","SW2–SW3 kabelini ikkala tomonda trunk qilish (native 99)","SW2 dagi trunk allowed ro‘yxatini tekshirib, kerak bo‘lsa add bilan kengaytirish","show interfaces trunk va ping bilan tekshirish, konfiguratsiyani saqlash"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Simptom</th><th>Tekshiruv buyrug‘i</th><th>Sabab va tuzatish</th></tr></thead><tbody>
+    <tr><td>Bir VLAN, ikki switch — ping yo‘q</td><td><code>show interfaces trunk</code></td><td>Trunk yo‘q yoki VLAN allowed’da yo‘q → <code>mode trunk</code>, <code>allowed vlan add</code></td></tr>
+    <tr><td>Port <code>show vlan brief</code>da ko‘rinmaydi</td><td><code>show interfaces fa0/5 switchport</code></td><td>Port trunk bo‘lib qolgan yoki VLAN o‘chirilgan</td></tr>
+    <tr><td>VLAN’lararo ping yo‘q, VLAN ichida bor</td><td>R1: <code>show ip interface brief</code></td><td>Fizik G0/0 <code>shutdown</code> holatida, subinterfeys teg raqami xato yoki IP shlyuzga mos emas</td></tr>
+    <tr><td>Kompyuter 169.254.x.x oldi</td><td><code>ipconfig /all</code></td><td>VLAN’da DHCP server yo‘q yoki routerda <code>ip helper-address</code> yozilmagan</td></tr>
+    <tr><td>Hamma narsa ishlardi, qayta yuklagandan keyin yo‘qoldi</td><td><code>show startup-config</code></td><td><code>write memory</code> unutilgan</td></tr>
+    <tr><td><code>%CDP-4-NATIVE_VLAN_MISMATCH</code></td><td><code>show interfaces trunk</code> (ikkala switchda)</td><td>Native VLAN’ni ikkala uchida bir xil qiling</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: switch konfiguratsiyasi auditori</h3>
+    <p>Siz — bank IT-xavfsizlik bo‘limi auditori. Filial switchidan <code>show running-config</code>ning interfeyslar qismi olingan (oxirida <code>end</code>). Dastur har bir interfeysni tekshirib, muammolarni chiqarsin <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><b>Trunk</b> (<code>switchport mode trunk</code> bor): native VLAN yozilmagan yoki 1 bo‘lsa → <code>X: native VLAN 1</code>; <code>switchport trunk allowed vlan</code> yo‘q → <code>X: trunkda barcha VLAN ruxsat etilgan</code>; <code>switchport nonegotiate</code> yo‘q → <code>X: DTP yoqilgan</code>.</li>
+      <li><b>Trunk emas va</b> <code>shutdown</code> bor → tekshirilmaydi (ishlatilmayotgan port).</li>
+      <li><b>Boshqa portlar</b>: <code>switchport mode access</code> yo‘q → <code>X: rejim aniq emas</code>; <code>switchport access vlan</code> yo‘q yoki 1 → <code>X: VLAN 1 da</code>.</li>
+      <li>Muammolar interfeyslar tartibida, har bir interfeys ichida yuqoridagi tartibda. Oxirida <code>Jami: k ta muammo</code> yoki faqat <code>Muammo topilmadi</code>.</li>
+    </ul>
+    <div class="w-py" data-title="Konfiguratsiya auditori" data-stdin="interface FastEthernet0/1\n switchport access vlan 10\n switchport mode access\ninterface FastEthernet0/2\n switchport access vlan 10\ninterface FastEthernet0/24\n shutdown\ninterface GigabitEthernet0/1\n switchport mode trunk\nend" data-rows="20">
+    <script type="text/plain" class="kod">
+bloklar = []          # [(interfeys, [qatorlar])]
+while True:
+    q = input()
+    if q.strip() == "end":
+        break
+    # interface bilan boshlansa — yangi blok, aks holda oxirgi blokka qo‘shing
+
+muammolar = []
+# har bir blokni tekshiring
+
+  </script>
+    <script type="application/json" class="testlar">[{"in":"interface FastEthernet0/1\n switchport access vlan 10\n switchport mode access\ninterface FastEthernet0/2\n switchport access vlan 10\ninterface FastEthernet0/24\n shutdown\ninterface GigabitEthernet0/1\n switchport mode trunk\nend","out":"FastEthernet0/2: rejim aniq emas\nGigabitEthernet0/1: native VLAN 1\nGigabitEthernet0/1: trunkda barcha VLAN ruxsat etilgan\nGigabitEthernet0/1: DTP yoqilgan\nJami: 4 ta muammo"},{"in":"interface FastEthernet0/1\n switchport mode access\ninterface GigabitEthernet0/1\n switchport trunk native vlan 99\n switchport trunk allowed vlan 10,20,99\n switchport mode trunk\n switchport nonegotiate\nend","out":"FastEthernet0/1: VLAN 1 da\nJami: 1 ta muammo","nom":"access VLAN 1"},{"in":"interface FastEthernet0/1\n switchport access vlan 20\n switchport mode access\ninterface FastEthernet0/2\n switchport mode trunk\n switchport trunk native vlan 1\n switchport trunk allowed vlan 20\n switchport nonegotiate\n shutdown\nend","out":"FastEthernet0/2: native VLAN 1\nJami: 1 ta muammo","nom":"o‘chiq trunk ham tekshiriladi"},{"in":"interface FastEthernet0/3\n switchport access vlan 30\n switchport mode access\nend","out":"Muammo topilmadi"}]</script>
+    <script type="text/plain" class="yechim">
+bloklar = []
+while True:
+    q = input()
+    if q.strip() == "end":
+        break
+    if q.startswith("interface"):
+        bloklar.append((q.split()[1], []))
+    elif bloklar and q.strip():
+        bloklar[-1][1].append(q.strip())
+muammolar = []
+for nom, qatorlar in bloklar:
+    def bor(boshi):
+        return any(x.startswith(boshi) for x in qatorlar)
+    def qiymat(boshi):
+        for x in qatorlar:
+            if x.startswith(boshi):
+                return x.split()[-1]
+        return None
+    if "switchport mode trunk" in qatorlar:
+        if qiymat("switchport trunk native vlan") in (None, "1"):
+            muammolar.append(f"{nom}: native VLAN 1")
+        if not bor("switchport trunk allowed vlan"):
+            muammolar.append(f"{nom}: trunkda barcha VLAN ruxsat etilgan")
+        if "switchport nonegotiate" not in qatorlar:
+            muammolar.append(f"{nom}: DTP yoqilgan")
+    elif "shutdown" in qatorlar:
+        continue
+    else:
+        if "switchport mode access" not in qatorlar:
+            muammolar.append(f"{nom}: rejim aniq emas")
+        if qiymat("switchport access vlan") in (None, "1"):
+            muammolar.append(f"{nom}: VLAN 1 da")
+for m in muammolar:
+    print(m)
+if muammolar:
+    print(f"Jami: {len(muammolar)} ta muammo")
+else:
+    print("Muammo topilmadi")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Ikki 2960 switch orasidagi kabelning ikkala uchi sukut bo‘yicha qoldirildi. Trunk ko‘tariladimi?","o":["Yo‘q — ikkalasi ham dynamic auto","Ha — DTP avtomatik kelishadi","Ha, lekin faqat VLAN 1 uchun","Faqat ACL bo‘lsa"],"a":0,"e":"auto + auto = access. Kamida bir tomonda <code>mode trunk</code> (yoki desirable) kerak."},
+   {"q":"Mavjud trunkga VLAN 40 ni qo‘shishning to‘g‘ri buyrug‘i?","o":["switchport trunk allowed vlan add 40","switchport trunk allowed vlan 40","switchport access vlan 40","vlan 40 trunk"],"a":0,"e":"<code>add</code>siz ro‘yxat almashtiriladi."},
+   {"q":"Router subinterfeysi qaysi ma’lumotga qarab kadrni qabul qiladi?","o":["encapsulation dot1Q dagi VLAN raqamiga","Subinterfeys nomidagi raqamga","IP manzilga","MAC manzilga"],"a":0,"e":"Teg raqami muhim; nom — faqat yorliq."},
+   {"q":"VLAN 30 portlari yo‘q switchda VLAN 30 ni yaratish kerakmi, agar u trunk orqali o‘tishi kerak bo‘lsa?","o":["Ha — VLAN bazada bo‘lmasa trunk uni o‘tkazmaydi","Yo‘q — trunk hammasini o‘tkazadi","Faqat VTP bo‘lsa","Faqat L3 switchda"],"a":0,"e":"«Vlans allowed and active» ro‘yxatiga faqat mavjud VLAN’lar kiradi."},
+   {"q":"10.20.0.0/22 blokidan 300 hostli VLAN uchun eng kichik subnet?","o":["/23 (510 host)","/24 (254 host)","/22 (1022 host)","/25 (126 host)"],"a":0,"e":"/24 — 254 ta, yetmaydi; /23 — 510 ta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Switchda VLAN yaratish va unga 5 ta portni biriktirish buyruqlarini yozing.</summary><p><code>vlan 10</code>, <code>name BUX</code>, <code>interface range fa0/1 - 5</code>, <code>switchport mode access</code>, <code>switchport access vlan 10</code>.</p></details>
+    <details class="qa"><summary>Trunk portni sozlashda qaysi uch parametr muhim?</summary><p>Rejim (<code>mode trunk</code>), native VLAN (ikkala tomonda bir xil, VLAN 1 emas), ruxsat etilgan VLAN’lar ro‘yxati.</p></details>
+    <details class="qa"><summary>show vlan brief va show interfaces trunk ning farqi?</summary><p>Birinchisi VLAN’lar va ulardagi access portlarni, ikkinchisi trunk portlar, native va allowed VLAN’larni ko‘rsatadi.</p></details>
+    <details class="qa"><summary>Router-on-a-stick’ni sozlash qadamlarini ayting.</summary><p>Switchda routerga qaragan portni trunk qilish; routerda fizik portni yoqish; har bir VLAN uchun subinterfeys, <code>encapsulation dot1Q N</code> va shlyuz IP manzili.</p></details>
+    <details class="qa"><summary>Nega VLAN’lararo ping o‘tmasligi mumkin, garchi VLAN ichida hammasi ishlasa?</summary><p>Router porti o‘chiq, subinterfeys tegi xato, shlyuz manzili mos emas, trunkda VLAN ruxsat etilmagan yoki kompyuterda shlyuz yozilmagan.</p></details>
+    <details class="qa"><summary>DTP nima va nega uni o‘chirish tavsiya etiladi?</summary><p>Trunk haqida avtomatik kelishuv protokoli. Hujumchi o‘zini switch qilib ko‘rsatib trunk ochishi mumkin — shuning uchun access portlarda <code>mode access</code>, trunklarda <code>nonegotiate</code>.</p></details>
+    <details class="qa"><summary>VLSM VLAN rejalashda qanday foyda beradi?</summary><p>Har bir VLAN’ga hajmiga mos subnet beriladi, manzil maydoni tejaladi; katta VLAN’lar birinchi joylanadi.</p></details>
+    <details class="qa"><summary>Konfiguratsiyani avtomatik generatsiya qilish va audit qilishning afzalligi nimada?</summary><p>Xatolar kamayadi, barcha switchlar bir xil standartda bo‘ladi, xavfsizlik talablari avtomatik tekshiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«VLAN texnologiyasini o‘rganish va amaliy misollarda qo‘llash bo‘yicha tahlil yozish.»</b> (6 soat). Bu amaliy mashg‘ulot uchun: variantingizdagi topologiyani Cisco Packet Tracer’da yig‘ing, VLAN, trunk va VLAN’lararo marshrutlashni sozlang, so‘ng 4-topshiriqdagi VLSM dasturingiz bilan manzil rejasini hisoblang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","Internet-kafe: VLAN O‘YIN (60), KASSA (5), MEHMON (120), CCTV (12); blok 192.168.40.0/24.","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","Hokimlik: 5 bo‘lim VLAN’i (har biri 20–60 host) + MGMT 99; ikki qavat, ikki switch.","Maktab: o‘qituvchilar (40), kompyuter sinfi (35), ma’muriyat (15), Wi-Fi (200); blok 10.8.0.0/23.","Uzum ombori: skanerlar (150), kassalar (20), ofis (40), IoT sensorlar (60); L3 switch.","Shifoxona: qabulxona (25), laboratoriya (30), PACS (10), bemorlar Wi-Fi (250); native VLAN 999.","TTJ: 4 qavat, har qavat VLAN’i 60 talaba; MGMT; trunk allowed ro‘yxatlari aniq.","IT Park ofisi: DEV (50), QA (20), HR (5), VoIP (voice VLAN 150), MEHMON (30).","Zavod: ofis (40), sex PLC (25), kameralar (30), MGMT (10); trunkda faqat kerakli VLAN’lar.","Universitet kafedrasi: o‘qituvchilar (20), laboratoriya 1 va 2 (har biri 30), server (6); blok 10.10.40.0/24."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>VLSM manzil rejasi to‘g‘ri hisoblangan (dastur natijasi ilova qilingan)</td><td>1</td></tr>
+    <tr><td>VLAN’lar va access portlar to‘g‘ri, <code>show vlan brief</code> skrinshoti</td><td>1</td></tr>
+    <tr><td>Trunk(lar) xavfsiz sozlangan (native, allowed, nonegotiate)</td><td>1</td></tr>
+    <tr><td>VLAN’lararo ping va tracert muvaffaqiyatli, natijalar izohlangan</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tartib</b>VLAN bazasi → access portlar → trunk → router → tekshirish → saqlash.</div>
+    <div><b>VLAN bazasi</b>Trunk orqali o‘tadigan VLAN har bir switchda mavjud bo‘lishi shart.</div>
+    <div><b>Trunk</b><code>mode trunk</code> qo‘lda; native ikkala uchida bir xil; allowed — <code>add</code> bilan.</div>
+    <div><b>Router-on-a-stick</b>Fizik port <code>no shutdown</code>, subinterfeysda <code>dot1Q N</code> + shlyuz IP.</div>
+    <div><b>Diagnostika</b><code>show vlan brief</code>, <code>show interfaces trunk</code>, <code>show ip interface brief</code>, <code>ping</code>.</div>
+    <div><b>Avtomatlashtirish</b>Konfiguratsiya va VLSM rejasini dastur bilan generatsiya qilish xatolarni kamaytiradi.</div>
+    <div><b>Audit</b>VLAN 1, native 1, «allowed all», DTP — eng ko‘p uchraydigan xavfsizlik kamchiliklari.</div>
+  </div>
+</section>

@@ -1,0 +1,673 @@
+<!--meta
+{
+  "lead": "Bank tarmog‘i: Andijon filiali, Toshkentdagi markaziy ofis va ma’lumotlar markazi. Interfeyslar sozlangan, lekin routerlar bir-birining LAN’larini «bilmaydi». Bugun uchta router konsolida statik va standart marshrutlarni yozasiz, ping va traceroute bilan har ikki yo‘nalishni tekshirasiz, so‘ng 4G zaxira kanal uchun floating static sozlab, asosiy kanalni «uzib» ko‘rasiz. Oxirida — butun tarmoq uchun marshrutlarni avtomatik hisoblaydigan skript.",
+  "goals": [
+    "topologiya va manzil rejasidan har bir routerga qanday marshrutlar kerakligini aniqlay olasiz",
+    "Cisco IOS’da next-hop, chiqish interfeysi, standart va floating static marshrutlarni yoza va o‘chira olasiz",
+    "show ip route, show ip route &lt;manzil&gt;, show ip interface brief, ping (source bilan) va traceroute bilan konfiguratsiyani tekshira olasiz",
+    "«borish bor, qaytish yo‘q», marshrut halqasi va «qora tuynuk» xatolarini belgilariga qarab topa olasiz",
+    "asosiy kanal uzilganda zaxira kanalga avtomatik o‘tishni floating static bilan tashkil eta olasiz",
+    "Python’da eng uzun prefiks, AD tanlovi, marshrut jadvali tahlili va konfiguratsiya generatorini yoza olasiz"
+  ],
+  "z": "Borish ham, qaytish ham",
+  "pyto": "Statik marshrutlashdagi xatolarning yarmi bitta sababdan: ma’mur faqat «borish» yo‘lini yozadi. Ping — bu <b>ikki tomonlama</b> sinov: so‘rov manzilga yetishi va javob qaytishi kerak. Har bir marshrutni yozgach, o‘zingizdan so‘rang: «Qarshi tomondagi router javobni qayerga yuboradi?»"
+}
+-->
+<div class="hook"><b class="q">So‘rov yetib boradi, javob — yo‘q. Qanday qilib?</b><p>Filial ma’muri markaziy serverga yo‘l yozdi: <code>ip route 192.168.3.0 255.255.255.0 10.0.12.2</code>. Markazdagi routerda ham serverga yo‘l bor. Lekin ma’lumotlar markazidagi router filial tarmog‘i <code>192.168.1.0/24</code> haqida hech narsa bilmaydi. Natija: serverga so‘rov yetadi, server javob beradi, javob esa routerda «yo‘l topilmadi» deb tashlanadi. Filialda — <code>Request timed out</code>. Ma’mur o‘z routerini soatlab tekshiradi, holbuki muammo umuman boshqa joyda. Bugun aynan shunday holatlarni o‘z qo‘lingiz bilan yasab, tuzatasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Stub (tupik) tarmoq","d":"Tashqi dunyoga bitta yo‘l bilan ulangan tarmoq (masalan, filial). Unga bitta standart marshrut yetadi."},
+   {"t":"Next-hop marshrut","d":"<code>ip route TARMOQ MASKA 10.0.12.2</code> — paket qo‘shni routerning manziliga topshiriladi. Ethernet’da tavsiya etiladi."},
+   {"t":"Chiqish interfeysi marshruti","d":"<code>ip route TARMOQ MASKA Serial0/0/1</code> — paket interfeysga «tashlanadi». Faqat nuqta-nuqta kanallarda qulay."},
+   {"t":"Rekursiv qidiruv","d":"Next-hop manzilga qaysi interfeys orqali borishni router yana jadvaldan qidiradi. Next-hop yetib bo‘lmas bo‘lsa — statik marshrut jadvaldan chiqadi."},
+   {"t":"Floating static","d":"AD si katta (masalan, 200) zaxira marshrut. Asosiy yo‘l yo‘qolgandagina jadvalga tushadi."},
+   {"t":"Qaytish yo‘li (return path)","d":"Javob paketining yo‘li. U so‘rov yo‘lidan farq qilishi mumkin, lekin albatta mavjud bo‘lishi kerak."},
+   {"t":"Extended ping","d":"Manba interfeysini tanlab ping: <code>ping 192.168.3.10 source g0/0</code>. LAN’dan LAN’ga aloqani router’dan turib tekshiradi."},
+   {"t":"traceroute","d":"TTL ni 1, 2, 3… qilib yuborib, yo‘ldagi har bir routerni aniqlash. Windows’da <code>tracert</code>, Cisco va Linux’da <code>traceroute</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Statik marshrut buyruqlari</div>
+  <table><thead><tr><th>Maqsad</th><th>Cisco IOS</th></tr></thead><tbody>
+    <tr><td>Next-hop orqali</td><td><code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code></td></tr>
+    <tr><td>Chiqish interfeysi orqali</td><td><code>ip route 192.168.3.0 255.255.255.0 Serial0/0/1</code></td></tr>
+    <tr><td>Standart (default)</td><td><code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code></td></tr>
+    <tr><td>Floating (zaxira)</td><td><code>ip route 0.0.0.0 0.0.0.0 10.0.21.2 200</code></td></tr>
+    <tr><td>O‘chirish</td><td><code>no ip route 192.168.3.0 255.255.255.0 10.0.23.2</code></td></tr>
+    <tr><td>Tekshirish</td><td><code>show ip route static</code>, <code>show ip route 192.168.3.10</code>, <code>show running-config | include ip route</code></td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Linux</h4><pre class="code">sudo ip route add 192.168.3.0/24 via 10.0.23.2
+sudo ip route add default via 10.0.12.2
+ip route get 192.168.3.10      <span class="tc"># qaysi yozuv ishlaydi?</span>
+sudo sysctl -w net.ipv4.ip_forward=1   <span class="tc"># router bo‘lishi uchun</span></pre></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Windows</h4><pre class="code">route -p add 192.168.3.0 mask 255.255.255.0 10.0.23.2
+route print -4
+New-NetRoute -DestinationPrefix 192.168.3.0/24 `
+  -InterfaceAlias Ethernet -NextHop 10.0.23.2
+Find-NetRoute -RemoteIPAddress 192.168.3.10</pre></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Filial routeriga markazdagi har bir tarmoq uchun alohida marshrut yozish shart.","a":false,"e":"Filial — stub: bitta <code>ip route 0.0.0.0 0.0.0.0 &lt;markaz&gt;</code> yetarli."},
+   {"s":"Next-hop manzili router bilan bevosita ulangan tarmoqda bo‘lishi kerak.","a":true,"e":"Aks holda router unga qaysi interfeys orqali borishni bilmaydi va marshrut jadvalga tushmaydi."},
+   {"s":"Statik marshrutning next-hop’i ishlamay qolsa (kanal uzilsa), marshrut jadvaldan chiqadi.","a":true,"e":"Chiqish interfeysi down bo‘lsa, unga tayangan statik yozuvlar jadvaldan olib tashlanadi — floating static aynan shundan foydalanadi."},
+   {"s":"PC1 dan serverga ping o‘tmasa, xato albatta PC1 tomondagi routerda.","a":false,"e":"Javob yo‘li yo‘lning istalgan joyida uzilgan bo‘lishi mumkin. Traceroute va qarama-qarshi tomondan sinov kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Statik marshrutlash amalda" data-sub="9-amaliy">
+  <h2>Statik marshrutlashni sozlash va tekshirish</h2>
+  <p class="lead-p">Topologiya: <b>R1</b> — Andijon filiali (LAN1 <code>192.168.1.0/24</code>), <b>R2</b> — Toshkent markaziy ofisi (LAN2 <code>192.168.2.0/24</code>, Internet chiqishi; R2 da NAT oldindan sozlangan — provayder javoblarni R2 ga qaytaradi), <b>R3</b> — ma’lumotlar markazi (LAN3 <code>192.168.3.0/24</code>, baza serveri). R1–R2 orasida asosiy optik kanal va 4G zaxira kanal bor.</p>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Manzil rejasi (interfeyslar sozlangan va yoqilgan)</div>
+  <table><thead><tr><th>Router</th><th>Interfeys</th><th>Manzil</th><th>Qayerga</th></tr></thead><tbody>
+    <tr><td rowspan="3">R1 (Andijon)</td><td>G0/0</td><td><code>192.168.1.1/24</code></td><td>LAN1, PC1 = .10</td></tr>
+    <tr><td>S0/0/0</td><td><code>10.0.12.1/30</code></td><td>R2, asosiy optika</td></tr>
+    <tr><td>G0/1</td><td><code>10.0.21.1/30</code></td><td>R2, 4G zaxira</td></tr>
+    <tr><td rowspan="5">R2 (Toshkent)</td><td>G0/0</td><td><code>192.168.2.1/24</code></td><td>LAN2, SRV = .10</td></tr>
+    <tr><td>S0/0/0</td><td><code>10.0.12.2/30</code></td><td>R1, asosiy</td></tr>
+    <tr><td>G0/2</td><td><code>10.0.21.2/30</code></td><td>R1, zaxira</td></tr>
+    <tr><td>S0/0/1</td><td><code>10.0.23.1/30</code></td><td>R3</td></tr>
+    <tr><td>G0/1</td><td><code>203.0.113.2/30</code></td><td>Provayder (ISP 203.0.113.1)</td></tr>
+    <tr><td rowspan="2">R3 (Data-markaz)</td><td>G0/0</td><td><code>192.168.3.1/24</code></td><td>LAN3, DB = .10</td></tr>
+    <tr><td>S0/0/1</td><td><code>10.0.23.2/30</code></td><td>R2</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 1. Kimga qanday marshrut kerak?</h3>
+  <ol class="steps">
+    <li><div class="st-title">Har router uchun «bilmaydigan» tarmoqlarni sanang</div><p>Har bir router faqat o‘ziga ulangan (C) tarmoqlarni biladi. R1 bilmaydi: LAN2, LAN3, Internet. R2 bilmaydi: LAN1, LAN3, Internet. R3 bilmaydi: LAN1, LAN2, Internet.</p></li>
+    <li><div class="st-title">Stub’larni toping</div><p>R1 va R3 dan tashqariga faqat bitta yo‘l bor (R2 orqali) — ularga bittadan <b>default</b> yetadi: R1 → <code>10.0.12.2</code>, R3 → <code>10.0.23.1</code>.</p></li>
+    <li><div class="st-title">Markaz — aniq marshrutlar</div><p>R2 da default Internetga qaraydi, shuning uchun LAN1 va LAN3 ga <b>aniq</b> marshrutlar kerak: <code>192.168.1.0/24 → 10.0.12.1</code>, <code>192.168.3.0/24 → 10.0.23.2</code>, <code>0.0.0.0/0 → 203.0.113.1</code>.</p></li>
+    <li><div class="st-title">Qaytish yo‘lini tekshiring</div><p>PC1 → DB: R1 (default) → R2 (aniq) → R3 (C). DB → PC1: R3 (default) → R2 (aniq) → R1 (C). Ikkala yo‘nalish ham yopiq.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">to‘liq yechim (5 ta buyruq)</span>R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.12.2
+R2(config)# ip route 192.168.1.0 255.255.255.0 10.0.12.1
+R2(config)# ip route 192.168.3.0 255.255.255.0 10.0.23.2
+R2(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1
+R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
+
+  <h3>Namunaviy topshiriq 2. 4G zaxira kanal (floating static)</h3>
+  <ol class="steps">
+    <li><div class="st-title">R1: zaxira default</div><p><code>ip route 0.0.0.0 0.0.0.0 10.0.21.2 200</code>. Asosiy default (AD 1) bor ekan, bu yozuv jadvalga tushmaydi.</p></li>
+    <li><div class="st-title">R2: zaxira qaytish yo‘li</div><p><code>ip route 192.168.1.0 255.255.255.0 10.0.21.1 200</code>. Buni unutsangiz, kanal uzilganda so‘rov zaxira orqali boradi, javob esa uzilgan kanalga… yo‘q, hech qayerga ketmaydi.</p></li>
+    <li><div class="st-title">Sinov: kanalni uzing</div><p>R1 da <code>interface s0/0/0</code> → <code>shutdown</code> (yoki simulyatordagi «Optikani uzish» tugmasi). <code>show ip route</code> da <code>S* 0.0.0.0/0 [200/0] via 10.0.21.2</code> paydo bo‘ladi.</p></li>
+    <li><div class="st-title">Qaytaring</div><p><code>no shutdown</code> — asosiy marshrut (AD 1) qaytadi, zaxira yana «suzib» chetga chiqadi. <code>tracert</code> bilan tekshiring.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Real hayotda nozik joy</span><p>Floating static faqat <b>interfeys yoki next-hop yo‘qolganda</b> ishlaydi. Agar optika provayder tomonida «o‘lsa-yu», interfeys up bo‘lib qolsa (masalan, Ethernet orqali media-konverterga ulangan bo‘lsa), router buni sezmaydi. Bunday holatda Cisco’da <b>IP SLA + track</b> (masalan, uzoqdagi manzilni doimiy ping qilish) yoki dinamik protokol ishlatiladi.</p></div>
+
+  <h3>Laboratoriya: bank tarmog‘i — uch router konsoli</h3>
+  <p>Routerni tanlang va konsolda ishlang. Qisqartmalar ishlaydi: <code>en</code>, <code>conf t</code>, <code>sh ip ro</code>, <code>sh ip int br</code>, <code>int s0/0/0</code>, <code>no shut</code>, <code>do sh ip ro</code>. Extended ping: <code>ping 192.168.3.10 source g0/0</code>. Kompyuterlar orasidagi sinov — pastdagi «Xostlardan sinov» paneli orqali (Windows ping va tracert). Vazifalar o‘zgarishlarga qarab avtomatik belgilanadi.</p>
+  <div class="card" id="a09-lab">
+    <style>
+      #a09-lab svg{width:100%;height:auto;display:block}
+      #a09-lab .lk{stroke:#34D399;stroke-width:3}
+      #a09-lab .lk.dn{stroke:#F87171;stroke-dasharray:6 5}
+      #a09-lab .lk.bk{stroke-dasharray:3 4}
+      #a09-lab .nd rect{fill:#0F1522;stroke:#FBBF24;stroke-width:2}
+      #a09-lab .nd.h rect{stroke:#38BDF8}
+      #a09-lab .nd text{font:700 11.5px var(--f-mono);fill:#E5E7EB}
+      #a09-lab .nd .s{font:400 10px var(--f-mono);fill:#9CA3AF}
+      #a09-lab .lb{font:10px var(--f-mono);fill:#9CA3AF}
+      #a09-lab .a09-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:12px;margin-top:6px}
+      @media (max-width:800px){#a09-lab .a09-g{grid-template-columns:minmax(0,1fr)}}
+      #a09-lab .a09-dev{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+      #a09-lab .a09-dev button.on{background:var(--accent);color:#0A0E14;border-color:var(--accent)}
+      #a09-lab .a09-t{background:#05080F;border:1px solid #1B2440;border-radius:12px;display:flex;flex-direction:column;height:360px}
+      #a09-lab .a09-o{flex:1;overflow:auto;margin:0;padding:10px 12px;color:#D1FAE5;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word;display:none}
+      #a09-lab .a09-o.on{display:block}
+      #a09-lab .a09-o .e{color:#FCA5A5} #a09-lab .a09-o .c{color:#7A84A8} #a09-lab .a09-o .w{color:#FDE68A}
+      #a09-lab .a09-in{display:flex;gap:4px;align-items:center;border-top:1px solid #1B2440;padding:7px 10px;color:#D1FAE5;font:12.5px var(--f-mono)}
+      #a09-lab .a09-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
+      #a09-lab .a09-ms li{list-style:none;margin:4px 0;font-size:.88rem}
+      #a09-lab .a09-ms li:before{content:"○ "}
+      #a09-lab .a09-ms li.ok{color:var(--ok)} #a09-lab .a09-ms li.ok:before{content:"✓ "}
+      #a09-lab .a09-ms ol{padding:0;margin:6px 0 0}
+      #a09-lab .a09-ht{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:12px}
+      #a09-lab .a09-ht label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:2px}
+      #a09-lab select{font:12.5px var(--f-mono);padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a09-lab .a09-ho{margin-top:8px;font:12px/1.5 var(--f-mono);background:#05080F;color:#CFFFE3;border-radius:10px;padding:10px 12px;white-space:pre-wrap;min-height:90px;border:1px solid #1B2440}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Bank tarmog‘i: R1 — R2 — R3</h4>
+    <svg viewBox="0 0 700 250" role="img" aria-label="R1, R2, R3, ISP va uchta LAN sxemasi">
+      <line class="lk a09-L12" x1="175" y1="112" x2="295" y2="112"/>
+      <line class="lk bk a09-B12" x1="175" y1="136" x2="295" y2="136"/>
+      <line class="lk a09-L23" x1="405" y1="124" x2="525" y2="124"/>
+      <line class="lk a09-WAN" x1="350" y1="100" x2="350" y2="52"/>
+      <line class="lk" x1="120" y1="148" x2="120" y2="192"/><line class="lk" x1="350" y1="148" x2="350" y2="192"/><line class="lk" x1="580" y1="148" x2="580" y2="192"/>
+      <text class="lb" x="235" y="106" text-anchor="middle">optika 10.0.12.0/30</text>
+      <text class="lb" x="235" y="150" text-anchor="middle">4G 10.0.21.0/30</text>
+      <text class="lb" x="465" y="117" text-anchor="middle">10.0.23.0/30</text>
+      <text class="lb" x="356" y="80">203.0.113.0/30</text>
+      <g class="nd"><rect x="290" y="12" width="120" height="40" rx="8" style="stroke:#A78BFA"/><text x="350" y="29" text-anchor="middle">ISP</text><text class="s" x="350" y="44" text-anchor="middle">Internet 8.8.8.8</text></g>
+      <g class="nd"><rect x="65" y="100" width="110" height="48" rx="8"/><text x="120" y="120" text-anchor="middle">R1 Andijon</text><text class="s a09-sR1" x="120" y="138" text-anchor="middle">0 statik</text></g>
+      <g class="nd"><rect x="295" y="100" width="110" height="48" rx="8"/><text x="350" y="120" text-anchor="middle">R2 Toshkent</text><text class="s a09-sR2" x="350" y="138" text-anchor="middle">0 statik</text></g>
+      <g class="nd"><rect x="525" y="100" width="110" height="48" rx="8"/><text x="580" y="120" text-anchor="middle">R3 Data-markaz</text><text class="s a09-sR3" x="580" y="138" text-anchor="middle">0 statik</text></g>
+      <g class="nd h"><rect x="55" y="192" width="130" height="40" rx="8"/><text x="120" y="209" text-anchor="middle">LAN1 · PC1</text><text class="s" x="120" y="224" text-anchor="middle">192.168.1.10</text></g>
+      <g class="nd h"><rect x="285" y="192" width="130" height="40" rx="8"/><text x="350" y="209" text-anchor="middle">LAN2 · SRV</text><text class="s" x="350" y="224" text-anchor="middle">192.168.2.10</text></g>
+      <g class="nd h"><rect x="515" y="192" width="130" height="40" rx="8"/><text x="580" y="209" text-anchor="middle">LAN3 · DB</text><text class="s" x="580" y="224" text-anchor="middle">192.168.3.10</text></g>
+    </svg>
+    <div class="a09-g">
+      <div>
+        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">Optikani uzish</button></div>
+        <div class="a09-t"><pre class="a09-o on" data-d="R1"></pre><pre class="a09-o" data-d="R2"></pre><pre class="a09-o" data-d="R3"></pre>
+          <div class="a09-in"><span class="a09-p"></span><input aria-label="IOS buyrug‘i" autocomplete="off" spellcheck="false"></div></div>
+      </div>
+      <div class="a09-ms"><b>Vazifalar</b> <span class="a09-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span><ol>
+        <li data-k="o1">PC1 → SRV (192.168.2.10) ping muvaffaqiyatli</li>
+        <li data-k="o2">PC1 → DB (192.168.3.10) ping muvaffaqiyatli</li>
+        <li data-k="o3">DB → Internet (8.8.8.8) ping muvaffaqiyatli</li>
+        <li data-k="o4">Zaxira: R1 da 0.0.0.0/0 via 10.0.21.2 va R2 da 192.168.1.0/24 via 10.0.21.1, ikkalasi AD &gt; 1</li>
+        <li data-k="o5">Optika uzilgan holatda PC1 → DB ping ishlaydi</li>
+        <li data-k="o6">Optika tiklangach tracert PC1 → DB yana 10.0.12.2 orqali</li>
+      </ol></div>
+    </div>
+    <div class="a09-ht">
+      <b style="align-self:center">:ik-kompyuter: Xostlardan sinov</b>
+      <label>Manba<select class="a09-hs"><option value="PC1">PC1 192.168.1.10</option><option value="SRV">SRV 192.168.2.10</option><option value="DB">DB 192.168.3.10</option></select></label>
+      <label>Manzil<select class="a09-hd"><option value="192.168.2.10">SRV 192.168.2.10</option><option value="192.168.3.10" selected>DB 192.168.3.10</option><option value="192.168.1.10">PC1 192.168.1.10</option><option value="8.8.8.8">Internet 8.8.8.8</option><option value="10.0.23.2">R3 S0/0/1 10.0.23.2</option></select></label>
+      <button class="btn sm primary a09-hp" type="button">ping</button><button class="btn sm a09-hr" type="button">tracert</button>
+    </div>
+    <div class="a09-ho">Manba va manzilni tanlab, ping yoki tracert ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a09-lab'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function ip2n(s){ var p=String(s||'').trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
+    function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
+    function m2p(m){ var c=0; for(var i=31;i>=0;i--){ if((m>>>i)&1) c++; else break; } return c; }
+    function maskOk(m){ if(m===null) return false; if(m===0) return true; var inv=(~m)>>>0; return ((inv+1)&inv)===0; }
+    function inN(a,net,p){ return ((a&mk(p))>>>0)===net; }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    var DEF={R1:[['GigabitEthernet0/0','192.168.1.1',24,'LAN1'],['Serial0/0/0','10.0.12.1',30,'L12'],['GigabitEthernet0/1','10.0.21.1',30,'B12']],
+      R2:[['GigabitEthernet0/0','192.168.2.1',24,'LAN2'],['GigabitEthernet0/1','203.0.113.2',30,'WAN'],['GigabitEthernet0/2','10.0.21.2',30,'B12'],['Serial0/0/0','10.0.12.2',30,'L12'],['Serial0/0/1','10.0.23.1',30,'L23']],
+      R3:[['GigabitEthernet0/0','192.168.3.1',24,'LAN3'],['Serial0/0/1','10.0.23.2',30,'L23']],
+      ISP:[['GigabitEthernet0/0','203.0.113.1',30,'WAN'],['GigabitEthernet0/1','8.8.8.1',24,'NET']]};
+    var RT={}; Object.keys(DEF).forEach(function(r){ RT[r]=DEF[r].map(function(a){ return {n:a[0],ip:ip2n(a[1]),p:a[2],lk:a[3],up:true,r:r}; }); });
+    var HOST={PC1:{ip:ip2n('192.168.1.10'),p:24,gw:ip2n('192.168.1.1'),lk:'LAN1',ttl:128},SRV:{ip:ip2n('192.168.2.10'),p:24,gw:ip2n('192.168.2.1'),lk:'LAN2',ttl:128},DB:{ip:ip2n('192.168.3.10'),p:24,gw:ip2n('192.168.3.1'),lk:'LAN3',ttl:64},NET:{ip:ip2n('8.8.8.8'),p:24,gw:ip2n('8.8.8.1'),lk:'NET',ttl:117}};
+    var ST={R1:[],R2:[],R3:[],ISP:[]};
+    var CUT={};
+    function linkUp(lk){ if(CUT[lk]) return false; var ok=true; Object.keys(RT).forEach(function(r){ RT[r].forEach(function(i){ if(i.lk===lk&&!i.up) ok=false; }); }); return ok; }
+    function routes(r){ var C=[], S=[];
+      RT[r].forEach(function(i){ if(i.up&&linkUp(i.lk)) C.push({c:'C',net:(i.ip&mk(i.p))>>>0,p:i.p,ad:0,ifc:i,nh:null}); });
+      ST[r].forEach(function(s){ var ifc=null; if(s.nh!==null){ C.forEach(function(c){ if(!ifc&&inN(s.nh,c.net,c.p)) ifc=c.ifc; }); if(!ifc) return; } else { RT[r].forEach(function(i){ if(i.n===s.ifn) ifc=i; }); if(!ifc||!ifc.up||!linkUp(ifc.lk)) return; }
+        S.push({c:s.p===0?'S*':'S',net:s.net,p:s.p,ad:s.ad,ifc:ifc,nh:s.nh}); });
+      var best={}, order=[]; C.concat(S).forEach(function(x){ var k=x.net+'/'+x.p; if(!best[k]){ best[k]=[x]; order.push(k); } else if(x.ad<best[k][0].ad) best[k]=[x]; else if(x.ad===best[k][0].ad&&x.c!=='C') best[k].push(x); });
+      var out=[]; order.forEach(function(k){ out=out.concat(best[k]); }); return out; }
+    function lookup(r,d){ var b=null; routes(r).forEach(function(x){ if(inN(d,x.net,x.p)&&(!b||x.p>b.p)) b=x; }); return b; }
+    function owns(r,d){ for(var i=0;i<RT[r].length;i++){ var f=RT[r][i]; if(f.ip===d&&f.up&&linkUp(f.lk)) return f; } return null; }
+    function onLink(lk,d,ex){ for(var h in HOST){ if(HOST[h].lk===lk&&HOST[h].ip===d) return {kind:'host',host:h}; }
+      if(!linkUp(lk)) return null;
+      for(var r in RT){ if(r===ex) continue; for(var i=0;i<RT[r].length;i++){ var f=RT[r][i]; if(f.lk===lk&&f.ip===d) return {kind:'router',r:r,ifc:f}; } } return null; }
+    function peer(lk,ex){ if(!linkUp(lk)) return null; for(var r in RT){ if(r===ex) continue; for(var i=0;i<RT[r].length;i++){ if(RT[r][i].lk===lk) return {kind:'router',r:r,ifc:RT[r][i]}; } } return null; }
+    function walk(r,d){ var hops=[], cur=r;
+      for(var t=0;t<12;t++){ if(owns(cur,d)) return {ok:true,end:{kind:'router',r:cur},hops:hops};
+        var x=lookup(cur,d); if(!x) return {ok:false,why:'unr',at:cur,hops:hops};
+        if(x.c==='C'){ var o=onLink(x.ifc.lk,d,cur); if(!o) return {ok:false,why:'arp',at:cur,hops:hops}; if(o.kind==='router') hops.push({r:o.r,ip:o.ifc.ip}); return {ok:true,end:o.kind==='host'?o:{kind:'router',r:o.r},hops:hops}; }
+        var nx=x.nh!==null?onLink(x.ifc.lk,x.nh,cur):peer(x.ifc.lk,cur);
+        if(!nx||nx.kind!=='router') return {ok:false,why:'arp',at:cur,hops:hops};
+        hops.push({r:nx.r,ip:nx.ifc.ip}); cur=nx.r; }
+      return {ok:false,why:'ttl',at:cur,hops:hops}; }
+    function fromHost(hk,d){ var h=HOST[hk]; if(h.ip===d) return {ok:true,hops:[],end:{kind:'host',host:hk}};
+      if(inN(d,(h.ip&mk(h.p))>>>0,h.p)){ var o=onLink(h.lk,d,null); if(!o) return {ok:false,why:'arp0',hops:[]}; return {ok:true,hops:o.kind==='router'?[{r:o.r,ip:o.ifc.ip}]:[],end:o.kind==='host'?o:{kind:'router',r:o.r}}; }
+      var g=onLink(h.lk,h.gw,null); if(!g||g.kind!=='router') return {ok:false,why:'arp0',hops:[]};
+      var w=walk(g.r,d); w.hops=[{r:g.r,ip:h.gw}].concat(w.hops); return w; }
+    function ret(r,src){ return r==='ISP'?walk('R2',src):walk(r,src); }
+    function back(end,src){ if(end.kind==='host') return end.host==='NET'?walk('R2',src):fromHost(end.host,src); return ret(end.r,src); }
+    var DONE={};
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'Bank tarmog‘i: statik marshrutlash'); if(n===6&&window.KG) KG.toast(':ik-kubok: Bank tarmog‘i to‘liq va zaxiralangan!'); }
+    function hasSt(r,net,p,nh,minAd){ return ST[r].some(function(s){ return s.net===ip2n(net)&&s.p===p&&s.nh===ip2n(nh)&&s.ad>minAd; }); }
+    function sync(){
+      ['L12','B12','L23','WAN'].forEach(function(l){ var e=W.querySelector('.a09-'+l); if(e) e.setAttribute('class','lk a09-'+l+(l==='B12'?' bk':'')+(linkUp(l)?'':' dn')); });
+      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' jadvalda'; });
+      $('.a09-cut').textContent=CUT.L12?'Optikani tiklash':'Optikani uzish';
+      if(hasSt('R1','0.0.0.0',0,'10.0.21.2',1)&&hasSt('R2','192.168.1.0',24,'10.0.21.1',1)) done('o4'); }
+    /* ---- xostlar paneli ---- */
+    var HN={'192.168.1.10':'PC1','192.168.2.10':'SRV','192.168.3.10':'DB','8.8.8.8':'NET'};
+    function hostPing(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> ping '+ds,'','Pinging '+ds+' with 32 bytes of data:'], line, rec=4, ok=false, note='';
+      if(f.ok){ var b=back(f.end,h.ip); if(b.ok){ ok=true; var it=f.end.kind==='host'?HOST[f.end.host].ttl:255; line='Reply from '+ds+': bytes=32 time='+(2+f.hops.length*3)+'ms TTL='+(it-b.hops.length); }
+        else { line='Request timed out.'; rec=0; note='So‘rov '+ds+' ga yetdi, lekin JAVOB qaytmadi: '+(b.at==='ISP'?'javob R2 da default bo‘yicha provayderga ketib qoldi — R2 da '+n2ip(h.ip)+' ga aniq yo‘l yo‘q.':(b.at?b.at+' da '+n2ip(h.ip)+' ga yo‘l yo‘q.':'qaytish yo‘li uzilgan.')); } }
+      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' uchun marshrut yo‘q — router ICMP «unreachable» qaytardi.'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' uchun marshrut yo‘q, va u hatto xabar ham qaytara olmadi.'; } }
+      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='MARSHRUT HALQASI: paket routerlar orasida aylanib, TTL tugadi. tracert bilan qarang.'; }
+      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='Shlyuz javob bermadi (LAN interfeysi o‘chiqmi?).'; }
+      else { line='Request timed out.'; rec=0; note=(f.at||'')+' da keyingi sakrash topilmadi (kanal uzilgan yoki next-hop xato).'; }
+      for(var i=0;i<4;i++) L.push(line);
+      L.push('','Ping statistics for '+ds+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),');
+      $('.a09-ho').innerHTML=esc(L.join('\n'))+(note?'\n<span style="color:#FDE68A"># '+esc(note)+'</span>':'');
+      if(ok){ if(hk==='PC1'&&ds==='192.168.2.10') done('o1'); if(hk==='PC1'&&ds==='192.168.3.10'){ done('o2'); if(!linkUp('L12')) done('o5'); } if(hk==='DB'&&ds==='8.8.8.8') done('o3'); } }
+    function hostTr(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> tracert -d '+ds,'','Tracing route to '+ds+' over a maximum of 30 hops',''], k=0;
+      function row(ip){ k++; L.push(('  '+k).slice(-3)+'    1 ms     1 ms     1 ms  '+ip); }
+      function star(){ k++; L.push(('  '+k).slice(-3)+'     *        *        *     Request timed out.'); }
+      var hs=f.hops.slice(0,8);
+      hs.forEach(function(x){ if(ret(x.r,h.ip).ok) row(n2ip(x.ip)); else star(); });
+      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  … (javob qaytmaydi — qaytish yo‘lini tekshiring)'); } }
+      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  reports: Destination net unreachable.'); } else star(); }
+      else if(!f.ok&&f.why==='ttl') L.push('  … (bir xil manzillar takrorlanmoqda — MARSHRUT HALQASI)');
+      else if(!f.ok){ star(); star(); }
+      L.push('','Trace complete.'); $('.a09-ho').textContent=L.join('\n');
+      if(f.ok&&hk==='PC1'&&ds==='192.168.3.10'&&DONE.o5&&linkUp('L12')&&f.hops.some(function(x){return n2ip(x.ip)==='10.0.12.2';})) done('o6'); }
+    $('.a09-hp').addEventListener('click',function(){ hostPing($('.a09-hs').value,$('.a09-hd').value); });
+    $('.a09-hr').addEventListener('click',function(){ hostTr($('.a09-hs').value,$('.a09-hd').value); });
+    $('.a09-cut').addEventListener('click',function(){ CUT.L12=!CUT.L12; ['R1','R2'].forEach(function(r){ say(CUT.L12?'%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, changed state to down':'%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, changed state to up','c',r); }); sync(); });
+    /* ---- Cisco CLI ---- */
+    var cur='R1', MODE={R1:'exec',R2:'exec',R3:'exec'}, IFC={}, HIST={R1:[],R2:[],R3:[]}, hi=0;
+    function out(r){ return W.querySelector('.a09-o[data-d="'+r+'"]'); }
+    function say(s,c,r){ var o=out(r||cur); o.innerHTML+=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; o.scrollTop=o.scrollHeight; }
+    function prm(){ return cur+{exec:'>',priv:'#',conf:'(config)#',ifc:'(config-if)#'}[MODE[cur]]; }
+    function Wd(x,w,min){ return !!x&&w.indexOf(x)===0&&x.length>=(min||1); }
+    function ifName(s){ s=(s||'').toLowerCase().replace(/\s+/g,''); var m=s.match(/^(s|se|ser|seri|serial)(\d\/\d\/\d)$/); if(m) return 'Serial'+m[2]; m=s.match(/^(g|gi|gig|giga|gigabit|gigabitethernet)(\d\/\d)$/); if(m) return 'GigabitEthernet'+m[2]; return null; }
+    function findIf(r,n){ for(var i=0;i<RT[r].length;i++) if(RT[r][i].n===n) return RT[r][i]; return null; }
+    function showRoute(r,only){ var R=routes(r), dflt=R.filter(function(x){return x.p===0;})[0];
+      var L=['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP','       O - OSPF, * - candidate default','','Gateway of last resort is '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
+      R.slice().sort(function(a,b){ return a.p===0?-1:b.p===0?1:(a.net-b.net)||(a.p-b.p); }).forEach(function(x){
+        if(only&&x.c==='C') return;
+        if(x.c==='C'){ L.push('C        '+n2ip(x.net)+'/'+x.p+' is directly connected, '+x.ifc.n); L.push('L        '+n2ip(x.ifc.ip)+'/32 is directly connected, '+x.ifc.n); }
+        else L.push((x.c+'        ').slice(0,9)+n2ip(x.net)+'/'+x.p+(x.nh!==null?' ['+x.ad+'/0] via '+n2ip(x.nh):' is directly connected, '+x.ifc.n)); });
+      say(L.join('\n')); }
+    function showRouteFor(r,d){ var x=lookup(r,d); if(!x){ say('% Network not in table'); return; }
+      say('Routing entry for '+n2ip(x.net)+'/'+x.p+(x.p===0?', supernet':'')+'\n  Known via "'+(x.c==='C'?'connected':'static')+'", distance '+x.ad+', metric 0'+(x.c==='C'?' (connected, via interface)':'')+'\n  Routing Descriptor Blocks:\n  * '+(x.c==='C'?'directly connected, via '+x.ifc.n:(x.nh!==null?n2ip(x.nh):'directly connected, via '+x.ifc.n))+'\n      Route metric is 0, traffic share count is 1'); }
+    function brief(r){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; RT[r].forEach(function(i){ var st=!i.up?'administratively down down    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
+    function runCfg(r){ var L=['hostname '+r,'!']; RT[r].forEach(function(i){ L.push('interface '+i.n,' ip address '+n2ip(i.ip)+' '+n2ip(mk(i.p))+(i.up?'':'\n shutdown'),'!'); }); ST[r].forEach(function(s){ L.push('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); L.push('!','end'); say(L.join('\n')); }
+    function doShow(t,raw){ if(Wd(t[0],'ip')&&Wd(t[1],'route',2)){ if(t[2]&&Wd(t[2],'static',2)){ showRoute(cur,true); return; } if(t[2]&&ip2n(t[2])!==null){ showRouteFor(cur,ip2n(t[2])); return; } showRoute(cur,false); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1],'interface',3)&&Wd(t[2],'brief')){ brief(cur); return; }
+      if(Wd(t[0],'running-config',3)){ if(raw.indexOf('include')>=0||raw.indexOf('| i')>=0){ ST[cur].forEach(function(s){ say('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); return; } runCfg(cur); return; }
+      say("% Invalid input detected at '^' marker.",'e'); }
+    function rPing(d,srcIf){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; }
+      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('% Invalid source interface','e'); return; } src=fi.ip; }
+      else { var o=owns(cur,D); if(o) src=D; else { var x=lookup(cur,D); src=x?x.ifc.ip:null; } }
+      var f=walk(cur,D), ok=f.ok&&src!==null&&back(f.end,src).ok, res;
+      if(ok) res=f.end.kind==='host'&&f.hops.length===0?'.!!!!':'!!!!!'; else if(!f.ok&&f.why==='unr'&&f.at!==cur&&ret(f.at,src||0).ok) res='U.U.U'; else res='.....';
+      var okN=(res.match(/!/g)||[]).length;
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+', timeout is 2 seconds:'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
+      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' uchun marshrut yo‘q (show ip route).','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' da marshrut yo‘q — «U» = unreachable o‘sha router qaytardi.','c'); else if(f.ok) say('# So‘rov yetdi, javob qaytmadi: qarshi tomonda '+n2ip(src)+' ga yo‘l yo‘q.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
+    function rTrace(d){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['Type escape sequence to abort.','Tracing the route to '+d,'VRF info: (vrf in name/id, vrf out name/id)'], k=0;
+      f.hops.slice(0,8).forEach(function(h){ k++; L.push(('  '+k).slice(-3)+' '+(src!==null&&ret(h.r,src).ok?n2ip(h.ip)+' 2 msec 1 msec 2 msec':'*  *  *')); });
+      if(f.ok&&f.end.kind==='host'){ k++; L.push(('  '+k).slice(-3)+' '+(back(f.end,src).ok?d+' 2 msec 2 msec 3 msec':'*  *  *')); }
+      if(!f.ok){ k++; L.push(('  '+k).slice(-3)+' '+(f.why==='unr'&&f.at!==cur?n2ip(f.hops[f.hops.length-1].ip)+' !N  !N  !N':'*  *  *')); }
+      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# Manzillar takrorlanadi — marshrut halqasi.','c'); }
+    function ipRoute(t,neg){ var n=ip2n(t[0]), m=ip2n(t[1]); if(n===null||m===null){ say('% Incomplete command.','e'); return; }
+      if(!maskOk(m)){ say('%Inconsistent address and mask','e'); return; } var p=m2p(m);
+      if(((n&m)>>>0)!==n){ say('%Inconsistent address and mask','e'); return; }
+      var nh=null, ifn=null, ad=1, rest=t.slice(2);
+      if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); }
+      else if(rest[0]&&ifName(rest[0])){ ifn=ifName(rest[0]); if(!findIf(cur,ifn)){ say('% Invalid input detected at \'^\' marker.','e'); return; } rest=rest.slice(1); if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); } }
+      else if(!neg){ say('% Incomplete command.','e'); return; }
+      if(rest[0]&&/^\d+$/.test(rest[0])){ ad=+rest[0]; if(ad<1||ad>255){ say('% Invalid input detected at \'^\' marker.','e'); return; } }
+      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('%No matching route to delete','e'); sync(); return; }
+      if(nh!==null&&owns(cur,nh)){ say('%Invalid next hop address (it\'s this router)','e'); return; }
+      ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&s.nh===nh&&s.ifn===ifn); });
+      ST[cur].push({net:n,p:p,nh:nh,ifn:(nh!==null&&ifn)?null:ifn,ad:ad});
+      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# Diqqat: next-hop '+n2ip(nh)+' hozir bevosita ulangan tarmoqda emas — marshrut jadvalga tushmaydi.','w');
+      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# Ethernet interfeysiga next-hop siz marshrut — router har bir manzil uchun ARP so‘raydi. Next-hop qo‘shish tavsiya etiladi.','w');
+      sync(); }
+    function cmd(raw){ var line=raw.trim(); if(!line) return; var t=line.toLowerCase().split(/\s+/), md=MODE[cur];
+      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route TARMOQ MASKA NEXT-HOP|INTERFEYS [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'shutdown, no shutdown, exit, end, do show …'}[md],'c'); return; }
+      if((md==='conf'||md==='ifc')&&t[0]==='do'){ t=t.slice(1); line=line.replace(/^do\s+/i,''); if(Wd(t[0],'show',2)){ doShow(t.slice(1),line); return; } if(Wd(t[0],'ping')){ rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; } if(Wd(t[0],'traceroute',4)){ rTrace(t[1]); return; } }
+      if(md==='exec'||md==='priv'){
+        if(md==='exec'&&Wd(t[0],'enable',2)){ MODE[cur]='priv'; return; }
+        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker.",'e'); return; } doShow(t.slice(1),line); return; }
+        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('% Invalid source interface','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
+        if(Wd(t[0],'traceroute',4)||t[0]==='tracert'){ rTrace(t[1]); return; }
+        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); MODE[cur]='conf'; return; }
+        if(md==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ MODE[cur]='exec'; return; }
+        if(md==='priv'&&(Wd(t[0],'write',2)||Wd(t[0],'copy',2))){ say('Destination filename [startup-config]? \nBuilding configuration...\n[OK]'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
+      if(Wd(t[0],'end',3)){ MODE[cur]='priv'; return; }
+      if(Wd(t[0],'exit',3)){ MODE[cur]=md==='ifc'?'conf':'priv'; return; }
+      if(md==='conf'){
+        if(Wd(t[0],'ip')&&Wd(t[1],'route',3)){ ipRoute(t.slice(2),false); return; }
+        if(Wd(t[0],'no')&&Wd(t[1],'ip')&&Wd(t[2],'route',3)){ ipRoute(t.slice(3),true); return; }
+        if(Wd(t[0],'interface',3)){ var nm=ifName(t.slice(1).join('')); if(!nm||!findIf(cur,nm)){ say('% Invalid interface type and number','e'); return; } IFC[cur]=nm; MODE[cur]='ifc'; return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
+      if(md==='ifc'){ var fi=findIf(cur,IFC[cur]);
+        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to up','c'); if(linkUp(fi.lk)) say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to up','c'); } sync(); return; }
+        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to administratively down','c'); say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to down','c'); } sync(); return; }
+        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# Bu mashqda interfeys manzillari tayyor — faqat marshrutlar bilan ishlaymiz.','c'); return; }
+        if(Wd(t[0],'description',4)) return;
+        say("% Invalid input detected at '^' marker.",'e'); } }
+    var inp=$('.a09-in input');
+    function setP(){ $('.a09-p').textContent=prm()+' '; }
+    inp.addEventListener('keydown',function(e){ var H=HIST[cur];
+      if(e.key==='Enter'){ var v=inp.value; if(v.trim()) H.push(v); hi=H.length; inp.value=''; say(prm()+' '+v); cmd(v); setP(); }
+      else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=H[hi]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hi<H.length-1){ hi++; inp.value=H[hi]; } else { hi=H.length; inp.value=''; } e.preventDefault(); } });
+    W.querySelectorAll('.a09-dev button[data-d]').forEach(function(b){ b.addEventListener('click',function(){ cur=b.getAttribute('data-d'); hi=HIST[cur].length; W.querySelectorAll('.a09-dev button[data-d]').forEach(function(x){ x.classList.toggle('on',x===b); }); W.querySelectorAll('.a09-o').forEach(function(o){ o.classList.toggle('on',o.getAttribute('data-d')===cur); }); setP(); inp.focus(); }); });
+    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# Simulyator: «?» — joriy rejim buyruqlari. Interfeyslar sozlangan, marshrutlar yo‘q.','c',r); });
+    setP(); sync();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin laboratoriyada tekshiring</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Faqat borish yo‘li","task":"<p>Toza holatda faqat R1 ga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> va R2 ga <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code> yozing. PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out — javob R3 da yo‘qoladi","Destination host unreachable","Javob keladi","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov DB ga yetadi. DB javobni R3 ga beradi, R3 da 192.168.1.0/24 ga ham, default ga ham yozuv yo‘q — paket tashlanadi. R3 hatto xabar ham qaytara olmaydi (unga ham yo‘l yo‘q).","more":"tracert da ham 1–2 sakrash ko‘rinadi (R1, R2 javob beradimi — ularning PC1 ga yo‘li bormi, tekshiring), qolgani «*»."},
+   {"t":"Marshrut halqasi","task":"<p>R2 dagi default’ni o‘chirib, o‘rniga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> yozing (R1 ham R2 ga default qilgan). PC1 → 8.8.8.8 ping.</p>","predict":{"q":"Windows nima deydi?","o":["TTL expired in transit","Request timed out","Destination host unreachable","Javob keladi"],"a":0},"result":"<i>Reply from …: TTL expired in transit.</i>","why":"R1 paketni R2 ga, R2 esa R1 ga qaytaradi — har sakrashda TTL kamayadi va 0 bo‘lganda router «vaqt tugadi» xabarini yuboradi.","more":"tracert da ikki manzil navbatma-navbat takrorlanadi: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — halqaning klassik belgisi."},
+   {"t":"Floating siz uzilish","task":"<p>Asosiy 5 ta marshrut yozilgan, zaxira — yo‘q. «Optikani uzish» ni bosing va PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","Javob keladi — 4G bor-ku","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"Serial interfeys down — unga tayangan default (next-hop 10.0.12.2) jadvaldan chiqdi. R1 da DB uchun hech qanday yozuv qolmadi va R1 PC1 ga «yo‘l yo‘q» deb javob qaytaradi.","more":"Zaxira kanal jismonan ishlab turibdi, lekin router uni ishlatishni «bilmaydi» — floating static aynan shu uchun."},
+   {"t":"Yarim zaxira","task":"<p>Faqat R1 ga floating default (<code>… 10.0.21.2 200</code>) yozing, R2 ga zaxira qaytish marshrutini yozmang. Optikani uzib, PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out","Javob keladi","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov 4G orqali R2 ga, so‘ng R3 ga va DB ga yetadi. Javob R2 ga qaytadi, lekin R2 dagi 192.168.1.0/24 marshrutining next-hop’i (10.0.12.1) endi yetib bo‘lmaydi — marshrut yo‘qolgan, default esa Internetga qaraydi.","more":"Zaxira har doim <b>ikki tomonlama</b> sozlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin: 6 ta topshiriq. <code>import ipaddress</code> mumkin. <code>input()</code> — taklifsiz, chiqish namunadagidek.</p>
+
+  <div class="w-py" data-title="1. Uch platforma uchun buyruq" data-desc="Bir qator: «tarmoq/prefiks next-hop». Uch qator chiqaring: Cisco (ip route …), Linux (sudo ip route add … via …), Windows (route -p add … mask … …)." data-stdin="192.168.3.0/24 10.0.23.2">
+  <script type="text/plain" class="kod">
+import ipaddress
+cidr, nh = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"192.168.3.0/24 10.0.23.2","out":"ip route 192.168.3.0 255.255.255.0 10.0.23.2\nsudo ip route add 192.168.3.0/24 via 10.0.23.2\nroute -p add 192.168.3.0 mask 255.255.255.0 10.0.23.2"},{"in":"0.0.0.0/0 10.0.12.2","out":"ip route 0.0.0.0 0.0.0.0 10.0.12.2\nsudo ip route add 0.0.0.0/0 via 10.0.12.2\nroute -p add 0.0.0.0 mask 0.0.0.0 10.0.12.2"},{"in":"10.17.0.0/22 10.0.17.2","out":"ip route 10.17.0.0 255.255.252.0 10.0.17.2\nsudo ip route add 10.17.0.0/22 via 10.0.17.2\nroute -p add 10.17.0.0 mask 255.255.252.0 10.0.17.2"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+cidr, nh = input().split()
+net = ipaddress.ip_network(cidr)
+print(f"ip route {net.network_address} {net.netmask} {nh}")
+print(f"sudo ip route add {net} via {nh}")
+print(f"route -p add {net.network_address} mask {net.netmask} {nh}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Eng uzun prefiks" data-desc="n, keyin n qator «tarmoq/prefiks next-hop», oxirida manzil. Eng uzun mos prefiksli yozuvning next-hop’ini «manzil -> next-hop (tarmoq)» ko‘rinishida chiqaring. Mos yozuv yo‘q bo‘lsa — «Marshrut yo‘q: paket tashlanadi»." data-stdin="4\n0.0.0.0/0 203.0.113.1\n10.1.0.0/16 10.0.0.2\n10.1.20.0/24 10.0.1.2\n10.1.20.128/25 10.0.0.2\n10.1.20.200">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n0.0.0.0/0 203.0.113.1\n10.1.0.0/16 10.0.0.2\n10.1.20.0/24 10.0.1.2\n10.1.20.128/25 10.0.0.2\n10.1.20.200","out":"10.1.20.200 -> 10.0.0.2 (10.1.20.128/25)"},{"in":"4\n0.0.0.0/0 203.0.113.1\n10.1.0.0/16 10.0.0.2\n10.1.20.0/24 10.0.1.2\n10.1.20.128/25 10.0.0.2\n10.1.20.77","out":"10.1.20.77 -> 10.0.1.2 (10.1.20.0/24)"},{"in":"2\n0.0.0.0/0 203.0.113.1\n10.1.0.0/16 10.0.0.2\n8.8.8.8","out":"8.8.8.8 -> 203.0.113.1 (0.0.0.0/0)"},{"in":"1\n192.168.1.0/24 10.0.12.1\n192.168.2.5","out":"Marshrut yo‘q: paket tashlanadi"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+jadval = []
+for _ in range(n):
+    cidr, nh = input().split()
+    jadval.append((ipaddress.ip_network(cidr), nh))
+d = ipaddress.ip_address(input().strip())
+mos = [(net, nh) for net, nh in jadval if d in net]
+if not mos:
+    print("Marshrut yo‘q: paket tashlanadi")
+else:
+    net, nh = max(mos, key=lambda x: x[0].prefixlen)
+    print(f"{d} -> {nh} ({net})")
+  </script></div>
+
+  <div class="w-py" data-title="3. AD bo‘yicha tanlov" data-desc="n, keyin n qator «manba tarmoq/prefiks next-hop» (manba: connected, static, ebgp, eigrp, ospf, rip, ibgp). Har bir tarmoq uchun (birinchi uchragan tartibda) jadvalga tushadigan yozuvni chiqaring: «tarmoq -> next-hop (manba, AD X)». AD teng bo‘lsa — birinchisi." data-stdin="4\nrip 10.5.0.0/16 10.0.0.9\nospf 10.5.0.0/16 10.0.0.5\nstatic 192.168.3.0/24 10.0.23.2\nstatic 10.5.0.0/16 10.9.9.2">
+  <script type="text/plain" class="kod">
+AD = {"connected": 0, "static": 1, "ebgp": 20, "eigrp": 90,
+      "ospf": 110, "rip": 120, "ibgp": 200}
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nrip 10.5.0.0/16 10.0.0.9\nospf 10.5.0.0/16 10.0.0.5\nstatic 192.168.3.0/24 10.0.23.2\nstatic 10.5.0.0/16 10.9.9.2","out":"10.5.0.0/16 -> 10.9.9.2 (static, AD 1)\n192.168.3.0/24 -> 10.0.23.2 (static, AD 1)"},{"in":"3\nibgp 8.0.0.0/8 172.16.0.1\nebgp 8.0.0.0/8 203.0.113.1\nospf 8.0.0.0/8 10.0.0.1","out":"8.0.0.0/8 -> 203.0.113.1 (ebgp, AD 20)"},{"in":"2\nospf 10.1.0.0/16 10.0.0.2\nospf 10.1.0.0/16 10.0.0.6","out":"10.1.0.0/16 -> 10.0.0.2 (ospf, AD 110)","nom":"teng AD"}]</script>
+  <script type="text/plain" class="yechim">
+AD = {"connected": 0, "static": 1, "ebgp": 20, "eigrp": 90,
+      "ospf": 110, "rip": 120, "ibgp": 200}
+n = int(input())
+eng = {}
+tartib = []
+for _ in range(n):
+    manba, net, nh = input().split()
+    if net not in eng:
+        tartib.append(net)
+        eng[net] = (manba, nh)
+    elif AD[manba] < AD[eng[net][0]]:
+        eng[net] = (manba, nh)
+for net in tartib:
+    manba, nh = eng[net]
+    print(f"{net} -> {nh} ({manba}, AD {AD[manba]})")
+  </script></div>
+
+  <div class="w-py" data-title="4. show ip route tahlilchisi" data-desc="n, keyin show ip route chiqishining n qatori. Chiqaring: «Statik: K», keyin har statik yozuv uchun «tarmoq via next-hop» (jadvaldagi tartibda, default ham), oxirida «Default: next-hop» yoki «Default: yo‘q». Statik qatorlar «S» yoki «S*» bilan boshlanadi." data-stdin="6\nGateway of last resort is 10.0.12.2 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 10.0.12.2\nC        10.0.12.0/30 is directly connected, Serial0/0/0\nL        10.0.12.1/32 is directly connected, Serial0/0/0\nS        192.168.3.0/24 [1/0] via 10.0.12.2\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nGateway of last resort is 10.0.12.2 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 10.0.12.2\nC        10.0.12.0/30 is directly connected, Serial0/0/0\nL        10.0.12.1/32 is directly connected, Serial0/0/0\nS        192.168.3.0/24 [1/0] via 10.0.12.2\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0","out":"Statik: 2\n0.0.0.0/0 via 10.0.12.2\n192.168.3.0/24 via 10.0.12.2\nDefault: 10.0.12.2"},{"in":"3\nGateway of last resort is not set\nC        192.168.2.0/24 is directly connected, GigabitEthernet0/0\nS        192.168.1.0/24 [1/0] via 10.0.12.1","out":"Statik: 1\n192.168.1.0/24 via 10.0.12.1\nDefault: yo‘q"},{"in":"2\nS*    0.0.0.0/0 [200/0] via 10.0.21.2\nO        10.1.0.0/16 [110/65] via 10.0.0.2, 00:12:41, Serial0/0/0","out":"Statik: 1\n0.0.0.0/0 via 10.0.21.2\nDefault: 10.0.21.2","nom":"floating, OSPF hisoblanmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+statik = []
+default = "yo‘q"
+for _ in range(n):
+    q = input().split()
+    if q and q[0] in ("S", "S*"):
+        net, nh = q[1], q[q.index("via") + 1].rstrip(",")
+        statik.append(f"{net} via {nh}")
+        if net == "0.0.0.0/0":
+            default = nh
+print("Statik:", len(statik))
+for s in statik:
+    print(s)
+print("Default:", default)
+  </script></div>
+
+  <div class="w-py" data-title="5. Yo‘l kuzatuvchi va halqa detektori" data-desc="n, keyin n qator «router tarmoq keyingi» (keyingi — qo‘shni router nomi yoki «local»). Oxirgi qatorda «boshlang‘ich_router tarmoq». Har routerda avval aniq tarmoq, bo‘lmasa 0.0.0.0/0 qidiriladi. Chiqish: «Yo‘l: R1 -> R2 -> R3» (local ga yetganda), «Halqa: R1 -> R2 -> R1» (router takrorlansa, takrorlangan router bilan tugaydi) yoki «Marshrut yo‘q: RX»." data-stdin="4\nR1 0.0.0.0/0 R2\nR2 192.168.3.0/24 R3\nR2 192.168.1.0/24 R1\nR3 192.168.3.0/24 local\nR1 192.168.3.0/24">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nR1 0.0.0.0/0 R2\nR2 192.168.3.0/24 R3\nR2 192.168.1.0/24 R1\nR3 192.168.3.0/24 local\nR1 192.168.3.0/24","out":"Yo‘l: R1 -> R2 -> R3"},{"in":"2\nR1 0.0.0.0/0 R2\nR2 0.0.0.0/0 R1\nR1 8.8.8.0/24","out":"Halqa: R1 -> R2 -> R1"},{"in":"2\nR1 0.0.0.0/0 R2\nR2 192.168.2.0/24 local\nR1 192.168.3.0/24","out":"Marshrut yo‘q: R2"},{"in":"3\nR1 0.0.0.0/0 R2\nR2 0.0.0.0/0 R3\nR3 0.0.0.0/0 R2\nR1 10.0.0.0/8","out":"Halqa: R1 -> R2 -> R3 -> R2"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+jadval = {}
+for _ in range(n):
+    r, net, nxt = input().split()
+    jadval.setdefault(r, {})[net] = nxt
+cur, net = input().split()
+yol = [cur]
+while True:
+    t = jadval.get(cur, {})
+    nxt = t.get(net, t.get("0.0.0.0/0"))
+    if nxt is None:
+        print("Marshrut yo‘q:", cur)
+        break
+    if nxt == "local":
+        print("Yo‘l:", " -> ".join(yol))
+        break
+    if nxt in yol:
+        print("Halqa:", " -> ".join(yol + [nxt]))
+        break
+    yol.append(nxt)
+    cur = nxt
+  </script></div>
+
+  <div class="w-py" data-title="6. Yetishmayotgan marshrutlar" data-desc="n, keyin n qator «router LAN» (har router o‘z LAN’i bilan), m, keyin m qator «router tarmoq» (statik marshrutlar; 0.0.0.0/0 — default). Har router uchun boshqa routerlarning LAN’laridan qaysi biriga marshrut (aniq yoki default) yo‘qligini chiqaring: «R: OK» yoki «R: yo‘q — LAN1, LAN2» (LAN’lar kiritilish tartibida)." data-stdin="3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n3\nR1 0.0.0.0/0\nR2 192.168.3.0/24\nR3 0.0.0.0/0">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n3\nR1 0.0.0.0/0\nR2 192.168.3.0/24\nR3 0.0.0.0/0","out":"R1: OK\nR2: yo‘q — 192.168.1.0/24\nR3: OK"},{"in":"2\nA 10.1.0.0/24\nB 10.2.0.0/24\n0","out":"A: yo‘q — 10.2.0.0/24\nB: yo‘q — 10.1.0.0/24","nom":"marshrut umuman yo‘q"},{"in":"3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n4\nR1 192.168.2.0/24\nR2 192.168.1.0/24\nR2 192.168.3.0/24\nR3 0.0.0.0/0","out":"R1: yo‘q — 192.168.3.0/24\nR2: OK\nR3: OK"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+lan = []
+for _ in range(n):
+    r, net = input().split()
+    lan.append((r, net))
+m = int(input())
+st = {}
+for _ in range(m):
+    r, net = input().split()
+    st.setdefault(r, set()).add(net)
+for r, own in lan:
+    s = st.get(r, set())
+    yoq = [net for rr, net in lan if rr != r and net not in s and "0.0.0.0/0" not in s]
+    print(f"{r}: OK" if not yoq else f"{r}: yo‘q — {', '.join(yoq)}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>Tashxis va yechim</th></tr></thead><tbody>
+    <tr><td>Qaytish yo‘li yo‘q</td><td><code>Request timed out</code>; tracert oxiri «*»</td><td>Qarshi tomondagi routerlarda <code>show ip route &lt;manba&gt;</code></td></tr>
+    <tr><td>Next-hop sifatida uzoqdagi manzil</td><td>Marshrut <code>show run</code> da bor, <code>show ip route</code> da yo‘q</td><td>Next-hop — bevosita qo‘shni interfeysi</td></tr>
+    <tr><td>Maska va tarmoq mos emas: <code>ip route 192.168.3.10 255.255.255.0 …</code></td><td><code>%Inconsistent address and mask</code></td><td>Tarmoq manzilini yozing: <code>192.168.3.0</code></td></tr>
+    <tr><td>Ikki router bir-biriga default</td><td><code>TTL expired in transit</code>, tracert da takror</td><td>Markazdagi default faqat provayder tomonga</td></tr>
+    <tr><td>Floating faqat bir tomonda</td><td>Kanal uzilganda so‘rov ketadi, javob yo‘q</td><td>Zaxira — ikki tomonlama</td></tr>
+    <tr><td><code>copy run start</code> unutilgan</td><td>Router qayta yuklangach marshrutlar yo‘qoladi</td><td>Har o‘zgarishdan keyin saqlash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: eng uzun prefiks funksiyasi" data-desc="Dastur n ta «tarmoq/prefiks next-hop» va manzilni oladi, eng uzun mos prefiksning next-hop’ini chiqaradi (yo‘q bo‘lsa «drop»). 3 ta xato bor: biri — taqqoslashda, biri — tanlovda, biri — natija bo‘lmagan holatda." data-stdin="3\n0.0.0.0/0 ISP\n10.1.0.0/16 R2\n10.1.20.0/24 R3\n10.1.20.5">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+jadval = [input().split() for _ in range(n)]
+d = ipaddress.ip_address(input().strip())
+eng = None
+for cidr, nh in jadval:
+    net = ipaddress.ip_network(cidr)
+    if str(d) in cidr:
+        if eng is None or net.prefixlen < eng[0].prefixlen:
+            eng = (net, nh)
+print(eng[1])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n0.0.0.0/0 ISP\n10.1.0.0/16 R2\n10.1.20.0/24 R3\n10.1.20.5","out":"R3"},{"in":"3\n0.0.0.0/0 ISP\n10.1.0.0/16 R2\n10.1.20.0/24 R3\n10.1.99.5","out":"R2"},{"in":"2\n0.0.0.0/0 ISP\n10.1.0.0/16 R2\n8.8.8.8","out":"ISP"},{"in":"1\n10.1.0.0/16 R2\n172.16.0.1","out":"drop"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+jadval = [input().split() for _ in range(n)]
+d = ipaddress.ip_address(input().strip())
+eng = None
+for cidr, nh in jadval:
+    net = ipaddress.ip_network(cidr)
+    if d in net:
+        if eng is None or net.prefixlen > eng[0].prefixlen:
+            eng = (net, nh)
+print(eng[1] if eng else "drop")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: statik marshrutlar generatori</h3>
+    <p>Topologiyadan konfiguratsiyani avtomatik yasaydigan skript — kichik «SDN kontroller». Kiritish: n, keyin n qator <code>ROUTER ip/prefiks ip/prefiks …</code> (router interfeyslari). Ikki router umumiy tarmoqqa ega bo‘lsa — ular qo‘shni. Prefiksi 30 dan kichik (&lt; 30) tarmoqlar — LAN. Qoidalar: <span class="xp">+70 XP</span></p>
+    <ol class="num-list">
+      <li>Faqat bitta qo‘shnisi bor router (stub) — bitta qator: <code> ip route 0.0.0.0 0.0.0.0 QO‘SHNI_IP</code>.</li>
+      <li>Boshqalar — o‘zida yo‘q har bir LAN uchun (LAN tarmoq manzili bo‘yicha o‘sish tartibida) <code> ip route TARMOQ MASKA NH</code>, NH — LAN’ga eng kam sakrashli yo‘ldagi birinchi qo‘shnining umumiy tarmoqdagi IP si (teng bo‘lsa — kiritilgan tartibda oldin kelgan qo‘shni).</li>
+      <li>Har router bloki <code>NOM:</code> qatori bilan boshlanadi (kiritilgan tartibda), buyruqlar bitta bo‘sh joy bilan boshlanadi.</li>
+    </ol>
+    <div class="w-py" data-title="Konfiguratsiya generatori" data-stdin="3\nR1 192.168.1.1/24 10.0.12.1/30\nR2 192.168.2.1/24 10.0.12.2/30 10.0.23.1/30\nR3 192.168.3.1/24 10.0.23.2/30" data-rows="20">
+    <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+# generator mantiqini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nR1 192.168.1.1/24 10.0.12.1/30\nR2 192.168.2.1/24 10.0.12.2/30 10.0.23.1/30\nR3 192.168.3.1/24 10.0.23.2/30","out":"R1:\n ip route 0.0.0.0 0.0.0.0 10.0.12.2\nR2:\n ip route 192.168.1.0 255.255.255.0 10.0.12.1\n ip route 192.168.3.0 255.255.255.0 10.0.23.2\nR3:\n ip route 0.0.0.0 0.0.0.0 10.0.23.1"},{"in":"4\nA 10.1.0.1/24 10.0.0.1/30\nB 10.2.0.1/24 10.0.0.2/30 10.0.0.5/30\nC 10.3.0.1/24 10.0.0.6/30 10.0.0.9/30\nD 10.4.0.1/24 10.0.0.10/30","out":"A:\n ip route 0.0.0.0 0.0.0.0 10.0.0.2\nB:\n ip route 10.1.0.0 255.255.255.0 10.0.0.1\n ip route 10.3.0.0 255.255.255.0 10.0.0.6\n ip route 10.4.0.0 255.255.255.0 10.0.0.6\nC:\n ip route 10.1.0.0 255.255.255.0 10.0.0.5\n ip route 10.2.0.0 255.255.255.0 10.0.0.5\n ip route 10.4.0.0 255.255.255.0 10.0.0.10\nD:\n ip route 0.0.0.0 0.0.0.0 10.0.0.9","nom":"zanjir A-B-C-D"},{"in":"4\nHUB 172.16.0.1/24 10.9.1.1/30 10.9.2.1/30 10.9.3.1/30\nS1 172.16.1.1/24 10.9.1.2/30\nS2 172.16.2.1/24 10.9.2.2/30\nS3 172.16.3.1/24 10.9.3.2/30","out":"HUB:\n ip route 172.16.1.0 255.255.255.0 10.9.1.2\n ip route 172.16.2.0 255.255.255.0 10.9.2.2\n ip route 172.16.3.0 255.255.255.0 10.9.3.2\nS1:\n ip route 0.0.0.0 0.0.0.0 10.9.1.1\nS2:\n ip route 0.0.0.0 0.0.0.0 10.9.2.1\nS3:\n ip route 0.0.0.0 0.0.0.0 10.9.3.1","nom":"yulduz"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+from collections import deque
+n = int(input())
+R = []
+for _ in range(n):
+    q = input().split()
+    R.append((q[0], [ipaddress.ip_interface(x) for x in q[1:]]))
+nomlar = [r for r, _ in R]
+ifs = dict(R)
+qoshni = {r: [] for r in nomlar}          # (qo‘shni, qo‘shnining IP si)
+for a in nomlar:
+    for b in nomlar:
+        if a == b:
+            continue
+        for ia in ifs[a]:
+            for ib in ifs[b]:
+                if ia.network == ib.network:
+                    qoshni[a].append((b, ib.ip))
+lan = sorted({i.network for r in nomlar for i in ifs[r] if i.network.prefixlen < 30},
+             key=lambda x: int(x.network_address))
+egasi = {i.network: r for r in nomlar for i in ifs[r] if i.network.prefixlen < 30}
+
+def birinchi_qadam(src, dst):
+    oldingi = {src: None}
+    q = deque([src])
+    while q:
+        u = q.popleft()
+        for v, _ in qoshni[u]:
+            if v not in oldingi:
+                oldingi[v] = u
+                q.append(v)
+    t = dst
+    while oldingi[t] != src:
+        t = oldingi[t]
+    return t
+
+for r in nomlar:
+    print(f"{r}:")
+    if len(qoshni[r]) == 1:
+        print(f" ip route 0.0.0.0 0.0.0.0 {qoshni[r][0][1]}")
+        continue
+    ozida = {i.network for i in ifs[r]}
+    for net in lan:
+        if net in ozida:
+            continue
+        hop = birinchi_qadam(r, egasi[net])
+        nh = [ip for v, ip in qoshni[r] if v == hop][0]
+        print(f" ip route {net.network_address} {net.netmask} {nh}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Filial routeri faqat markaz orqali tashqariga chiqadi. Eng to‘g‘ri sozlama?","o":["Bitta default marshrut markazga","Markazdagi har bir tarmoq uchun alohida marshrut","Hech narsa — connected yetadi","Floating static"],"a":0,"e":"Stub tarmoq uchun bitta default yetarli va boshqaruvi oson."},
+   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["%Inconsistent address and mask","Marshrut qo‘shiladi","Next-hop xatosi","Interfeys o‘chadi"],"a":0,"e":"Tarmoq manzili maskaga mos emas (xost bitlari bor)."},
+   {"q":"tracert natijasida <code>10.0.12.1</code> va <code>10.0.12.2</code> navbatma-navbat takrorlanmoqda. Bu nima?","o":["Marshrut halqasi","Qaytish yo‘li yo‘q","Kanal yuklangan","DNS xatosi"],"a":0,"e":"Ikki router bir-biriga yo‘naltiryapti — TTL tugaguncha aylanadi."},
+   {"q":"Zaxira kanal uchun R1 da floating default yozildi. Yana nima shart?","o":["Qarshi routerda zaxira qaytish marshruti","R1 da ikkinchi default AD 1 bilan","Hech narsa","OSPF yoqish"],"a":0,"e":"Javob paketlari ham zaxira kanal orqali qaytishi kerak."},
+   {"q":"Router’dan LAN’dan-LAN’ga aloqani tekshirish uchun qaysi buyruq?","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"Manba sifatida LAN interfeysi olinadi — javob LAN1 manziliga qaytishi kerak bo‘ladi, ya’ni qaytish yo‘li ham sinaladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Topologiya bo‘yicha qaysi routerlarga qanday statik marshrutlar kerakligini qanday aniqlaysiz?</summary><p>Har router bilmaydigan (ulangan bo‘lmagan) tarmoqlarni sanash; stub routerlarga default; tranzit routerlarga aniq marshrutlar; har yo‘nalish uchun qaytish yo‘lini tekshirish.</p></details>
+    <details class="qa"><summary>Next-hop va chiqish interfeysi orqali marshrutning farqi?</summary><p>Next-hop — qo‘shni IP manzil, rekursiv qidiruv bilan interfeys topiladi; chiqish interfeysi — paket to‘g‘ridan-to‘g‘ri interfeysga, nuqta-nuqta kanallar uchun qulay, Ethernet’da ARP muammolari tug‘diradi.</p></details>
+    <details class="qa"><summary>Statik marshrut qachon jadvaldan chiqadi?</summary><p>Chiqish interfeysi down bo‘lsa yoki next-hop endi bevosita ulangan tarmoqda bo‘lmasa (rekursiv qidiruv muvaffaqiyatsiz).</p></details>
+    <details class="qa"><summary>Floating static qanday ishlaydi va qanday cheklovi bor?</summary><p>AD katta bo‘lgani uchun asosiy marshrut bor ekan jadvalga tushmaydi; asosiy yo‘qolsa tushadi. Faqat interfeys/next-hop yo‘qolishini sezadi — oxirigacha aloqa uchun IP SLA kerak.</p></details>
+    <details class="qa"><summary>«Request timed out», «Destination host unreachable» va «TTL expired in transit» qanday sabablarni ko‘rsatadi?</summary><p>Timed out — javob qaytmadi (ko‘pincha qaytish yo‘li yo‘q); unreachable — biror router «marshrut yo‘q» dedi; TTL expired — marshrut halqasi.</p></details>
+    <details class="qa"><summary>Extended ping nima uchun kerak?</summary><p>Router’ning LAN interfeysini manba qilib, foydalanuvchilar trafigi kabi sinov o‘tkazish — qaytish yo‘li ham LAN manziliga tekshiriladi.</p></details>
+    <details class="qa"><summary>show ip route va show running-config dagi marshrutlar nega farq qilishi mumkin?</summary><p>running-config — yozilgan barcha buyruqlar; ip route — hozir faol, next-hop’i yetib boriladigan va AD bo‘yicha g‘olib yozuvlar.</p></details>
+    <details class="qa"><summary>Linux’ni router sifatida ishlatish uchun nima kerak?</summary><p>IP forwarding’ni yoqish (<code>net.ipv4.ip_forward=1</code>), marshrutlar (<code>ip route add</code>), firewall qoidalari va ularni doimiy qilish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Marshrutlash usullarini o‘rganish va statik/dinamik marshrutlash sxemalarini chizish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi topologiyani Cisco Packet Tracer’da yig‘ing (yoki draw.io da chizing) va manzil rejasini tuzing.</li>
+    <li>Har bir router uchun statik marshrutlarni yozing; barcha LAN’lar orasida ping va tracert natijalarini ilova qiling.</li>
+    <li>Zaxira kanal uchun floating static sozlang, asosiy kanalni uzib, natijani <code>show ip route</code> va <code>tracert</code> bilan isbotlang.</li>
+    <li>Konfiguratsiyani Boss level skriptingiz chiqargani bilan solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Zanjir: Andijon — Namangan — Toshkent, har birida LAN; Toshkentda Internet; Andijon–Toshkent zaxira kanal.",
+   "Yulduz: markaz va 3 filial (Farg‘ona, Qo‘qon, Marg‘ilon); filiallar faqat markaz orqali.",
+   "Uchburchak: 3 ta ombor routeri o‘zaro to‘liq bog‘langan; har bir LAN ga eng qisqa yo‘l va bitta zaxira.",
+   "Zanjir 4 router: A — B — C — D; A va D da LAN, B da server farmi, C da Internet.",
+   "Universitet: yadro router va 3 ta bino routeri (yulduz), bino 1 va bino 2 o‘rtasida zaxira kanal.",
+   "Bank: bosh ofis, ma’lumotlar markazi va 2 filial; har filialda optika + 4G zaxira.",
+   "Hokimiyat: viloyat markazi va 4 tuman; ikki tuman o‘zaro ham ulangan.",
+   "Internet-kafelar tarmog‘i: 3 zal routeri bosh ofisga ulangan, bosh ofisda provayder.",
+   "Klinikalar: bosh klinika, laboratoriya va 2 filial; laboratoriyaga ikki yo‘l.",
+   "IT Park: 2 bino (har birida 2 LAN), ikki provayder (biri asosiy, biri zaxira).",
+   "Logistika: Toshkent — Samarqand — Buxoro zanjiri va Toshkent — Buxoro zaxira kanal.",
+   "Kollej: 2 korpus va yotoqxona, Internet korpus 1 da; yotoqxonadan korpus 2 ga zaxira."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Topologiya va manzil rejasi to‘g‘ri, sxema aniq</td><td>1</td></tr>
+    <tr><td>Statik marshrutlar to‘liq: barcha LAN’lar orasida ping ikki tomonlama ishlaydi</td><td>2</td></tr>
+    <tr><td>Floating static ikki tomonlama, kanal uzilishi sinovi isbotlangan</td><td>1</td></tr>
+    <tr><td>Hisobot: show ip route, tracert natijalari, skript bilan solishtirish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Reja</b>Har router bilmaydigan tarmoqlar ro‘yxati → stub’ga default, tranzitga aniq marshrutlar.</div>
+    <div><b>Ikki tomon</b>Ping — borish va qaytish; har marshrutdan keyin qarshi tomonni tekshiring.</div>
+    <div><b>Sintaksis</b>ip route TARMOQ MASKA NEXT-HOP [AD]; tarmoq manzili maskaga mos bo‘lsin.</div>
+    <div><b>Tekshiruv</b>show ip route [static | IP], show ip int brief, ping … source, traceroute.</div>
+    <div><b>Belgilar</b>Timed out — qaytish yo‘q; unreachable — marshrut yo‘q; TTL expired — halqa.</div>
+    <div><b>Zaxira</b>Floating static (AD 200) — ikki tomonlama; murakkab holatlarda IP SLA yoki dinamik protokol.</div>
+    <div><b>Avtomatlashtirish</b>LPM, AD, jadval tahlili va konfiguratsiya generatori — ma’mur xatosini kamaytiradi.</div>
+  </div>
+</section>

@@ -1,0 +1,545 @@
+<!--meta
+{
+  "lead": "Payme orqali to‘lov qilasiz, my.gov.uz’da ariza yuborasiz, Uzum’da buyurtma berasiz — bularning barchasi qayerdadir, sovuq zalda, ming-minglab serverlar ichida ishlaydi. Bu zal — <b>ma’lumotlar markazi</b> (Data Center). Bugun uning ichiga administrator ko‘zi bilan kiramiz: stoykalar, quvvat zanjiri, sovutish, spine-leaf tarmog‘i, PUE va Tier darajalari. Stoyka quruvchi va PUE kalkulyatorida o‘z ma’lumotlar markazingizni «yig‘asiz».",
+  "goals": [
+    "ma’lumotlar markazi tushunchasini, uning turlarini (korporativ, colocation, hyperscale, edge) va server xonasidan farqini tushuntira olasiz",
+    "Uptime Institute Tier darajalarini va ularning yillik to‘xtash vaqtini hisoblay olasiz",
+    "DC arxitekturasining qatlamlarini — quvvat, sovutish, IT, kabel tizimi va tarmoqni (three-tier, spine-leaf) farqlay olasiz",
+    "42U stoykani loyihalab, quvvat va issiqlik byudjetini (W, BTU/soat) hisoblay olasiz",
+    "PUE va DCiE ko‘rsatkichlarini hisoblab, energiya samaradorligini baholay olasiz",
+    "N, N+1, 2N zaxiralash sxemalarini hamda jismoniy va kiberxavfsizlik talablarini qo‘llay olasiz"
+  ],
+  "z": "Internetning yuragi",
+  "pyto": "Ma’murning oltin qoidasi: ma’lumotlar markazida <b>har bir narsaning ikkinchisi</b> bo‘lishi kerak — ikkita quvvat manbai, ikkita kommutator, ikkita yo‘l. «Bitta» degan so‘z — bu «bir kun albatta ishdan chiqadi» degani."
+}
+-->
+<div class="hook"><b class="q">Agar bank serverlari bir soatga o‘chib qolsa nima bo‘ladi?</b><p>Kechasi soat 02:00. Viloyatdagi bank filiallarining bankomatlari birdaniga «Xizmat vaqtincha mavjud emas» deb yoza boshladi, ilovada to‘lovlar o‘tmayapti. Sabab — markaziy serverlar joylashgan zalda konditsioner ishdan chiqqan, harorat 40 °C ga yetgan va serverlar o‘zini himoya qilib o‘chgan. Bunday ssenariyning oldini olish uchun <b>ma’lumotlar markazi</b> quriladi: u yerda sovutish ham, elektr ham, tarmoq ham kamida ikki nusxada. Bugun shunday markaz qanday tuzilishini ma’mur nigohi bilan ko‘rib chiqamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Ma’lumotlar markazi (Data Center, ЦОД)","d":"Serverlar, saqlash tizimlari va tarmoq uskunalarini uzluksiz quvvat, sovutish va himoya bilan ta’minlaydigan maxsus bino yoki zal."},
+   {"t":"Stoyka (rack, стойка)","d":"Uskunalar o‘rnatiladigan standart 19 dyuymli shkaf. Eng ko‘p tarqalgan balandligi — 42U."},
+   {"t":"U (unit, юнит)","d":"Stoykadagi balandlik birligi: 1U = 1,75 dyuym = 44,45 mm. «1U server» — bitta katakni egallaydigan server."},
+   {"t":"UPS (ИБП)","d":"Uzluksiz quvvat manbai: elektr uzilganda generator ishga tushguncha akkumulyatorlardan uskunani ta’minlaydi."},
+   {"t":"PDU","d":"Power Distribution Unit — stoyka ichida quvvatni serverlarga taqsimlaydigan «aqlli uzaytirgich». Odatda A va B — ikkita."},
+   {"t":"PUE","d":"Power Usage Effectiveness: markazning umumiy iste’moli / IT uskunalar iste’moli. 1,0 — ideal; qancha kichik, shuncha samarali."},
+   {"t":"Issiq / sovuq yo‘lak (hot/cold aisle)","d":"Stoykalarni old tomoni bir-biriga qaratib joylash: sovuq havo old tomondan kiradi, issiq havo orqadan chiqadi va aralashmaydi."},
+   {"t":"Tier (Uptime Institute)","d":"Ma’lumotlar markazining ishonchlilik darajasi: Tier I (oddiy) dan Tier IV (nosozlikka chidamli) gacha."},
+   {"t":"Spine-leaf","d":"Zamonaviy DC tarmoq arxitekturasi: har bir leaf (stoyka kommutatori) har bir spine (magistral kommutator) bilan ulangan."},
+   {"t":"N+1 / 2N","d":"Zaxiralash sxemalari: N+1 — kerakli N ta qurilma + 1 ta zaxira; 2N — butun tizim to‘liq ikki nusxada."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Data Center tushunchasi" data-sub="13.1-mavzu">
+  <h2>Data Center tushunchasi</h2>
+  <p class="lead-p">Universitetdagi kichik «server xonasi» bilan bank yoki provayderning ma’lumotlar markazi o‘rtasidagi farq — xuddi uydagi oshxona bilan restoran oshxonasi orasidagi farq kabi: vazifa bir xil, lekin miqyos, standartlar va mas’uliyat butunlay boshqa.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ma’lumotlar markazi</strong> (data center, rus. ЦОД — центр обработки данных) — hisoblash, saqlash va tarmoq resurslarini joylashtirish uchun mo‘ljallangan, <b>uzluksiz elektr ta’minoti, sovutish, jismoniy himoya va monitoring</b> tizimlari bilan jihozlangan maxsus inshoot. Uning asosiy vazifasi — xizmatlarning <b>yuqori darajada mavjudligi</b> (high availability).</p></div>
+
+  <h3>Server xonasi va ma’lumotlar markazi</h3>
+  <div class="table-wrap"><div class="cap">13.1-jadval. Server xonasi va ma’lumotlar markazining farqi</div>
+  <table><thead><tr><th>Mezon</th><th>Server xonasi (hokimiyat, maktab, kichik ofis)</th><th>Ma’lumotlar markazi (bank, provayder, bulut)</th></tr></thead><tbody>
+    <tr><td>Hajm</td><td>1–3 ta stoyka</td><td>o‘nlab – minglab stoykalar</td></tr>
+    <tr><td>Elektr</td><td>bitta UPS, ko‘pincha generatorsiz</td><td>ikki kiritish (A/B), UPS + dizel generator, ATS</td></tr>
+    <tr><td>Sovutish</td><td>oddiy maishiy konditsioner</td><td>prezission konditsionerlar (CRAC/CRAH), issiq/sovuq yo‘laklar</td></tr>
+    <tr><td>Himoya</td><td>oddiy qulf</td><td>ko‘p bosqichli kirish nazorati, biometrika, videokuzatuv, gaz bilan o‘t o‘chirish</td></tr>
+    <tr><td>Monitoring</td><td>«kimdir kirib qaraydi»</td><td>24/7 NOC, harorat/namlik/suv sizish datchiklari, SNMP ogohlantirishlari</td></tr>
+    <tr><td>Standart</td><td>yo‘q</td><td>TIA-942, Uptime Institute Tier, ISO/IEC 27001</td></tr>
+  </tbody></table></div>
+
+  <h3>Ma’lumotlar markazi turlari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-bino: Korporativ (enterprise)</h4><p>Tashkilot o‘zi uchun quradi va o‘zi boshqaradi. Masalan, bank asosiy markazini bosh ofisda, <b>zaxira markazini</b> (DR — disaster recovery) esa boshqa shaharda saqlaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-kalit: Colocation (ijaraga joy)</h4><p>Provayder bino, elektr, sovutish va kanallarni beradi; mijoz o‘z serverlarini ijaraga olingan stoykaga qo‘yadi. Kichik kompaniyalar uchun o‘z DC qurishdan arzon.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-bulut: Hyperscale (bulut)</h4><p>Bulut provayderlarining (AWS, Microsoft Azure, Google Cloud, Yandex Cloud) ulkan markazlari: yuz minglab serverlar, avtomatlashtirilgan boshqaruv.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-joy: Edge (chekka) va modulli</h4><p>Foydalanuvchiga yaqin kichik markaz: mobil operator bazaviy stansiyasi yonida, Uzum ombori yoki zavod sexida. Konteyner ko‘rinishidagi modulli DC ham shu toifaga kiradi.</p></div>
+  </div>
+
+  <div class="callout info"><span class="ct">O‘zbekiston konteksti</span><p>O‘zbekistonda «Shaxsga doir ma’lumotlar to‘g‘risida»gi qonunga kiritilgan o‘zgartishlarga ko‘ra, fuqarolarning shaxsga doir ma’lumotlari <b>mamlakat hududidagi</b> serverlarda qayta ishlanishi va saqlanishi talab etiladi (2021-yildan amalda). Shu sabab banklar, operatorlar va davlat tizimlari mahalliy ma’lumotlar markazlaridan foydalanadi — bu sohada ishlaydigan ma’murga talab katta.</p></div>
+
+  <h3>Ishonchlilik darajalari: Tier I – IV</h3>
+  <p>Uptime Institute tashkiloti ma’lumotlar markazlarini to‘rt darajaga ajratadi. Quyidagi foizlar soha adabiyotida keng keltiriladigan ko‘rsatkichlardir (rasmiy sertifikatlashda asosiy mezon — foiz emas, balki zaxiralash va texnik xizmat ko‘rsatish imkoniyati).</p>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Tier darajalari</div>
+  <table><thead><tr><th>Daraja</th><th>Asosiy talab</th><th>Mavjudlik</th><th>Yiliga to‘xtash</th></tr></thead><tbody>
+    <tr><td><b>Tier I</b> — asosiy</td><td>yagona yo‘l, zaxira komponentlarsiz</td><td>99,671%</td><td>≈ 28,8 soat</td></tr>
+    <tr><td><b>Tier II</b> — zaxira komponentli</td><td>UPS, generator, sovutishda N+1</td><td>99,741%</td><td>≈ 22,7 soat</td></tr>
+    <tr><td><b>Tier III</b> — to‘xtatmasdan ta’mirlanadigan</td><td>ikki yo‘l (biri faol), istalgan qismni o‘chirmasdan almashtirish mumkin</td><td>99,982%</td><td>≈ 1,6 soat</td></tr>
+    <tr><td><b>Tier IV</b> — nosozlikka chidamli</td><td>ikki faol yo‘l, 2N, istalgan bitta nosozlik xizmatga ta’sir qilmaydi</td><td>99,995%</td><td>≈ 26 daqiqa</td></tr>
+  </tbody></table></div>
+  <p>Hisoblash oddiy: yilda 365 × 24 = <b>8760 soat</b>. To‘xtash vaqti = 8760 × (100 − mavjudlik) / 100. Masalan, Tier III uchun 8760 × 0,018 / 100 ≈ 1,58 soat ≈ 95 daqiqa.</p>
+
+  <div class="w-py" data-title="Mavjudlik → yillik to‘xtash vaqti" data-desc="Mavjudlik foizini kiriting (masalan, 99.982). Dastur yiliga necha daqiqa to‘xtash ruxsat etilishini chiqaradi. «To‘qqizlar soni» (99.9, 99.99, 99.999) bilan ham sinab ko‘ring." data-stdin="99.982">
+  <script type="text/plain" class="kod">
+mavjudlik = float(input("Mavjudlik, %: "))
+soat_yil = 365 * 24
+toxtash_soat = soat_yil * (100 - mavjudlik) / 100
+print(f"Yillik to‘xtash: {toxtash_soat:.2f} soat = {toxtash_soat * 60:.0f} daqiqa")
+print(f"Oylik (o‘rtacha): {toxtash_soat * 60 / 12:.1f} daqiqa")
+  </script></div>
+
+  <h3>Ma’murning DC dagi ishi: masofadan boshqarish</h3>
+  <p>Ma’mur har safar zalga kirmaydi. Har bir serverda <b>BMC</b> (Baseboard Management Controller) bor: Dell’da iDRAC, HPE’da iLO, boshqalarda IPMI. U alohida <b>boshqaruv tarmog‘i</b> (out-of-band, OOB) orqali server o‘chiq bo‘lsa ham uni yoqish, haroratni ko‘rish va konsolga kirish imkonini beradi.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@jump-host: ~ (OOB tarmog‘i 10.250.0.0/24)</span></div><pre>$ ipmitool -I lanplus -H 10.250.0.21 -U admin -P '********' chassis status
+System Power         : on
+Power Overload       : false
+Main Power Fault     : false
+Cooling/Fan Fault    : false
+Drive Fault          : false
+
+$ ipmitool -I lanplus -H 10.250.0.21 -U admin -P '********' sdr type Temperature
+Inlet Temp       | 04h | ok  |  7.1 | 24 degrees C
+Exhaust Temp     | 01h | ok  |  7.1 | 37 degrees C
+CPU1 Temp        | 0Eh | ok  |  3.1 | 58 degrees C
+
+$ ipmitool -I lanplus -H 10.250.0.21 -U admin -P '********' chassis power cycle
+Chassis Power Control: Cycle</pre></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>BMC/IPMI interfeyslari <b>hech qachon Internetga ochilmasligi</b> kerak va zavod parollari darhol almashtiriladi. OOB tarmog‘i alohida VLAN/kommutatorlarda, faqat jump-host yoki VPN orqali ochiladi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 13.1-mavzu"><script type="application/json">
+  [{"s":"Colocation — mijoz bino va elektrni ijaraga olib, o‘z serverlarini joylashtiradigan model.","a":true,"e":"Provayder infratuzilmani beradi, uskunalar mijozniki."},
+   {"s":"Tier IV darajadagi markaz yiliga taxminan 28,8 soat to‘xtashi mumkin.","a":false,"e":"28,8 soat — Tier I. Tier IV uchun keng keltiriladigan ko‘rsatkich — taxminan 26 daqiqa."},
+   {"s":"1U balandlik 44,45 mm ga teng.","a":true,"e":"1U = 1,75 dyuym = 44,45 mm; 42U stoyka ichki balandligi ≈ 1,87 m."},
+   {"s":"iDRAC/iLO interfeysiga Internetdan to‘g‘ridan-to‘g‘ri kirish qulay va xavfsiz.","a":false,"e":"BMC — serverni to‘liq boshqarish imkoni. U faqat izolyatsiyalangan OOB tarmog‘ida bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Arxitektura va tarkib" data-sub="13.2-mavzu">
+  <h2>Arxitektura va tarkibiy qismlar</h2>
+  <p class="lead-p">Ma’lumotlar markazini qatlamli tort deb tasavvur qiling: eng pastda bino va elektr, keyin sovutish, so‘ng stoykalar va kabellar, ularning ichida serverlar va tarmoq. Har bir qatlam o‘zidan yuqoridagisini «ushlab turadi».</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 700 300" role="img" aria-label="Ma’lumotlar markazi qatlamlari">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <rect x="20" y="20" width="660" height="44" rx="10" fill="#F5A524" fill-opacity=".18" stroke="#F5A524"/>
+        <text x="40" y="47" fill="#F5A524">IT qatlami: serverlar · saqlash tizimlari (SAN/NAS) · kommutatorlar · marshrutizatorlar · firewall</text>
+        <rect x="20" y="74" width="660" height="44" rx="10" fill="#38BDF8" fill-opacity=".15" stroke="#38BDF8"/>
+        <text x="40" y="101" fill="#38BDF8">Kabel tizimi: strukturalangan kabellar · optika · patch-panellar · MDA / HDA / EDA zonalari</text>
+        <rect x="20" y="128" width="660" height="44" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/>
+        <text x="40" y="155" fill="#22D3EE">Sovutish: CRAC/CRAH · chiller · issiq/sovuq yo‘laklar · in-row sovutgichlar</text>
+        <rect x="20" y="182" width="660" height="44" rx="10" fill="#F87171" fill-opacity=".14" stroke="#F87171"/>
+        <text x="40" y="209" fill="#F87171">Elektr: 2 ta kiritish · transformator · ATS · dizel generator · UPS · PDU (A/B)</text>
+        <rect x="20" y="236" width="660" height="44" rx="10" fill="#94A3B8" fill-opacity=".14" stroke="#94A3B8"/>
+        <text x="40" y="263" fill="#CBD5E1">Bino va xavfsizlik: ko‘tarilgan pol · yong‘in o‘chirish · kirish nazorati · videokuzatuv</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> Ma’lumotlar markazining asosiy qatlamlari</figcaption>
+  </figure>
+
+  <h3>1. Elektr ta’minoti zanjiri</h3>
+  <p>Server bir soniya ham elektrsiz qolmasligi kerak. Shuning uchun quvvat bir necha «sug‘urta» orqali keladi: shahar tarmog‘i uzilsa, UPS akkumulyatorlari bir necha daqiqa ushlab turadi, shu vaqt ichida <b>ATS</b> (Automatic Transfer Switch — avtomatik o‘tkazgich) dizel generatorni ulaydi. Har bir serverda ikkita quvvat bloki (PSU) bo‘lib, biri <b>A</b>, ikkinchisi <b>B</b> PDU ga ulanadi.</p>
+  <div class="w-order" data-title="Quvvat yo‘lini tartiblang" data-desc="Elektr energiyasi shahar tarmog‘idan server protsessorigacha qanday yo‘l bosadi?"><script type="application/json">
+  ["Shahar elektr tarmog‘i (ikki mustaqil kiritish)","Transformator podstansiyasi","ATS — tarmoq va dizel generator o‘rtasida avtomatik o‘tkazgich","UPS — akkumulyatorli uzluksiz quvvat manbai","Stoyka PDU (A va B)","Serverning ikki quvvat bloki (PSU1, PSU2)"]
+  </script></div>
+
+  <h3>2. Sovutish</h3>
+  <p>Serverga berilgan deyarli <b>har bir vatt issiqlikka aylanadi</b>. 1 W ≈ 3,412 BTU/soat. 5 kW yuklamali stoyka soatiga ≈ 17 060 BTU issiqlik chiqaradi — bu bir nechta maishiy konditsioner quvvatiga teng. Asosiy usullar:</p>
+  <ul>
+    <li><b>Issiq/sovuq yo‘lak</b>: stoykalar qatorlari «yuzma-yuz» va «orqama-orqa» joylashadi; yo‘laklardan biri yopiladi (containment).</li>
+    <li><b>CRAC/CRAH</b>: zal havosini sovutadigan prezission konditsionerlar; ko‘tarilgan pol ostidan sovuq havo beriladi.</li>
+    <li><b>In-row</b> sovutgichlar: stoykalar orasiga qo‘yiladi, yuqori zichlikdagi (15+ kW) stoykalar uchun.</li>
+    <li><b>Free cooling</b>: qishda tashqi sovuq havodan foydalanish — energiyani sezilarli tejaydi.</li>
+  </ul>
+  <div class="callout tip"><span class="ct">Ma’mur maslahati</span><p>Stoykadagi bo‘sh U joylariga <b>zaglushka</b> (blanking panel) qo‘ying. Aks holda orqadagi issiq havo bo‘sh teshikdan old tomonga qaytib, serverlar o‘z chiqindi havosini qayta so‘radi — harorat sababsiz ko‘tariladi.</p></div>
+
+  <h3>3. Kabel tizimi (TIA-942 zonalari)</h3>
+  <div class="table-wrap"><div class="cap">13.3-jadval. TIA-942 bo‘yicha asosiy zonalar</div>
+  <table><thead><tr><th>Zona</th><th>Vazifasi</th></tr></thead><tbody>
+    <tr><td>Entrance Room (kirish xonasi)</td><td>Provayderlar kabellari binoga kiradigan joy</td></tr>
+    <tr><td>MDA — Main Distribution Area</td><td>Asosiy kross, yadro marshrutizatorlari va kommutatorlari</td></tr>
+    <tr><td>HDA — Horizontal Distribution Area</td><td>Qator darajasidagi taqsimlash (EoR kommutatorlari)</td></tr>
+    <tr><td>EDA — Equipment Distribution Area</td><td>Serverlar joylashgan stoykalar</td></tr>
+  </tbody></table></div>
+
+  <h3>4. Tarmoq arxitekturasi: three-tier va spine-leaf</h3>
+  <p>An’anaviy <b>uch qatlamli</b> (core – aggregation – access) model «shimol–janub» (foydalanuvchi ↔ server) trafigi uchun yaratilgan. Bugungi DC’da esa trafikning katta qismi serverlar o‘rtasida (<b>«sharq–g‘arb»</b>: mikroservislar, baza replikatsiyasi, virtual mashinalar ko‘chishi). Buning uchun <b>spine-leaf</b> qo‘llanadi: har bir leaf har bir spine bilan ulangan, shu sabab istalgan ikki server orasida doim <b>bir xil masofa</b> — leaf → spine → leaf.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 250" role="img" aria-label="Spine-leaf arxitekturasi">
+      <g stroke="#F5A524" stroke-opacity=".55" stroke-width="1.6">
+        <line x1="230" y1="55" x2="90" y2="150"/><line x1="230" y1="55" x2="263" y2="150"/><line x1="230" y1="55" x2="436" y2="150"/><line x1="230" y1="55" x2="610" y2="150"/>
+        <line x1="470" y1="55" x2="90" y2="150"/><line x1="470" y1="55" x2="263" y2="150"/><line x1="470" y1="55" x2="436" y2="150"/><line x1="470" y1="55" x2="610" y2="150"/>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <rect x="170" y="25" width="120" height="34" rx="8" fill="#1A1206" stroke="#F5A524"/><text x="230" y="47" fill="#F5A524">spine1</text>
+        <rect x="410" y="25" width="120" height="34" rx="8" fill="#1A1206" stroke="#F5A524"/><text x="470" y="47" fill="#F5A524">spine2</text>
+        <rect x="40" y="150" width="100" height="32" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="90" y="171" fill="#38BDF8">leaf1</text>
+        <rect x="213" y="150" width="100" height="32" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="263" y="171" fill="#38BDF8">leaf2</text>
+        <rect x="386" y="150" width="100" height="32" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="436" y="171" fill="#38BDF8">leaf3</text>
+        <rect x="560" y="150" width="100" height="32" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="610" y="171" fill="#38BDF8">leaf4</text>
+        <text x="90" y="215" fill="#94A3B8">stoyka 1</text><text x="263" y="215" fill="#94A3B8">stoyka 2</text><text x="436" y="215" fill="#94A3B8">stoyka 3</text><text x="610" y="215" fill="#94A3B8">stoyka 4</text>
+        <text x="350" y="240" fill="#CBD5E1" font-size="12">istalgan server → boshqa server: leaf → spine → leaf (ECMP bilan ikkala spine bir vaqtda ishlaydi)</text>
+      </g>
+    </svg>
+    <figcaption><b>13.2-rasm.</b> Ikki spine va to‘rt leaf’dan iborat tarmoq. Har bir leaf — stoyka tepasidagi (ToR) kommutator.</figcaption>
+  </figure>
+  <p><b>Oversubscription</b> (ortiqcha obuna) — leaf’ning pastga (serverlarga) va yuqoriga (spine’ga) qaragan o‘tkazish qobiliyati nisbati. Masalan, 48 × 25 Gbit/s server porti = 1200 Gbit/s, yuqoriga 6 × 100 Gbit/s = 600 Gbit/s → nisbat <b>2:1</b>. Qancha 1:1 ga yaqin, shuncha qimmat, lekin «tiqilinsiz».</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>leaf1# (NX-OS uslubidagi CLI)</span></div><pre>leaf1# show lldp neighbors
+Device ID      Local Intf    Hold-time  Capability  Port ID
+spine1         Eth1/49       120        BR          Eth1/1
+spine2         Eth1/50       120        BR          Eth1/1
+srv-db-01      Eth1/1        120        S           ens1f0
+
+leaf1# show ip route 10.20.4.0/24
+10.20.4.0/24, ubest/mbest: 2/0
+    *via 10.0.0.1, Eth1/49, [110/41], 3d02h, ospf-UNDERLAY, intra
+    *via 10.0.0.3, Eth1/50, [110/41], 3d02h, ospf-UNDERLAY, intra</pre></div>
+  <p>Oxirgi chiqishga e’tibor bering: bitta tarmoqqa <b>ikkita teng narxli yo‘l</b> (ECMP) bor — ikkala spine orqali. Spine’lardan biri o‘chsa, trafik ikkinchisi orqali davom etadi.</p>
+
+  <h3>Laboratoriya: 42U stoykani yig‘ing</h3>
+  <p>Quyidagi quruvchida uskunalarni stoykaga qo‘shing (tugmani bosing), o‘chirish uchun stoykadagi qurilmaning ustiga bosing. Panel <b>band U</b>, <b>quvvat</b>, <b>issiqlik</b> va PDU yuklamasini hisoblaydi. A/B PDU rejimida bitta PDU uzilsa, <b>butun yuk ikkinchisiga o‘tadi</b> — shuning uchun byudjet bitta PDU sig‘imining 80 foizi bilan cheklanadi (elektr qoidalaridagi uzoq muddatli yuk zaxirasi).</p>
+  <div class="card" id="m13-rack">
+    <style>
+      #m13-rack .m13-g{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:16px}
+      @media (max-width:700px){#m13-rack .m13-g{grid-template-columns:1fr}}
+      #m13-rack .m13-cab{background:#06090F;border:2px solid var(--line-2);border-radius:10px;padding:6px;font:600 .72rem var(--f-mono)}
+      #m13-rack .m13-u{display:flex;align-items:center;height:13px;border-bottom:1px dashed rgba(148,163,184,.12);color:#475569;padding-left:4px}
+      #m13-rack .m13-dev{display:flex;align-items:center;justify-content:space-between;border-radius:4px;margin:1px 0;padding:0 6px;color:#0B0F14;cursor:pointer;overflow:hidden;white-space:nowrap}
+      #m13-rack .m13-dev:hover{outline:2px solid #fff}
+      #m13-rack .m13-pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m13-rack .m13-pal button{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;font:600 .82rem var(--f-body)}
+      #m13-rack .m13-pal button:hover{border-color:var(--accent)}
+      #m13-rack .m13-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+      #m13-rack .m13-st div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.85rem}
+      #m13-rack .m13-st b{display:block;font:700 1.15rem var(--f-mono);color:var(--accent)}
+      #m13-rack .m13-bar{height:10px;border-radius:5px;background:var(--line-2);overflow:hidden;margin-top:4px}
+      #m13-rack .m13-bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+      #m13-rack .m13-log{padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem;min-height:48px}
+      #m13-rack select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+    </style>
+    <h4 style="margin-top:0">:ik-server: Stoyka quruvchi (42U)</h4>
+    <div class="m13-pal"></div>
+    <div class="row" style="margin-bottom:8px"><label>PDU: <select class="m13-pdu">
+      <option value="16">2 × 16 A, 230 V (A/B)</option><option value="32" selected>2 × 32 A, 230 V (A/B)</option><option value="63">2 × 3-fazali 16 A (A/B)</option></select></label>
+      <button class="btn sm m13-clr" type="button">↺ Tozalash</button> <button class="btn sm primary m13-demo" type="button">Namuna: bank ilovasi stoykasi</button></div>
+    <div class="m13-g">
+      <div class="m13-cab"></div>
+      <div>
+        <div class="m13-st">
+          <div>Band joy<b class="m13-uu">0 / 42U</b><div class="m13-bar"><i class="m13-ub"></i></div></div>
+          <div>Quvvat<b class="m13-w">0 W</b><div class="m13-bar"><i class="m13-wb"></i></div></div>
+          <div>Issiqlik<b class="m13-btu">0 BTU/soat</b></div>
+          <div>Og‘irlik<b class="m13-kg">0 kg</b></div>
+        </div>
+        <div class="m13-log">Uskunani tanlang. Pastdan yuqoriga joylanadi: og‘ir qurilmalar (UPS, saqlash tizimi) pastda bo‘lishi kerak.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-rack'); if(!w) return;
+    var T={
+      sw:{n:'ToR kommutator',u:1,w:350,kg:9,c:'#38BDF8'},
+      pp:{n:'Patch-panel',u:1,w:0,kg:2,c:'#94A3B8'},
+      s1:{n:'1U server',u:1,w:450,kg:18,c:'#F5A524'},
+      s2:{n:'2U server',u:2,w:750,kg:28,c:'#FBBF24'},
+      st:{n:'Saqlash tizimi',u:2,w:600,kg:32,c:'#A78BFA'},
+      gpu:{n:'GPU server',u:4,w:2400,kg:45,c:'#F472B6'},
+      kvm:{n:'KVM/konsol',u:1,w:30,kg:8,c:'#64748B'},
+      fw:{n:'Firewall',u:1,w:200,kg:7,c:'#F87171'}
+    };
+    var items=[], cab=w.querySelector('.m13-cab'), log=w.querySelector('.m13-log'), pdu=w.querySelector('.m13-pdu');
+    var pal=w.querySelector('.m13-pal');
+    Object.keys(T).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+T[k].n+' ('+T[k].u+'U, '+T[k].w+' W)';
+      b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
+    function used(){return items.reduce(function(s,k){return s+T[k].u;},0);}
+    function add(k){
+      if(used()+T[k].u>42){log.innerHTML=':ik-yoq: Joy yetmaydi: '+T[k].n+' uchun '+T[k].u+'U kerak, bo‘sh joy '+(42-used())+'U.';return;}
+      items.push(k);draw();
+    }
+    function budget(){var a=parseInt(pdu.value,10);return a===63?Math.round(3*16*230*0.8):Math.round(a*230*0.8);}
+    function draw(){
+      cab.innerHTML='';
+      var slots=[],u=0; items.forEach(function(k,i){slots.push({k:k,i:i,from:u+1});u+=T[k].u;});
+      var html='', top=42;
+      var byStart={}; slots.forEach(function(s){byStart[s.from+T[s.k].u-1]=s;});
+      while(top>=1){
+        var s=byStart[top];
+        if(s){var h=T[s.k].u*13-2;
+          html+='<div class="m13-dev" data-i="'+s.i+'" style="height:'+h+'px;background:'+T[s.k].c+'" title="O‘chirish uchun bosing"><span>U'+s.from+(T[s.k].u>1?'–'+(s.from+T[s.k].u-1):'')+' '+T[s.k].n+'</span><span>'+T[s.k].w+'W</span></div>';
+          top-=T[s.k].u;}
+        else {html+='<div class="m13-u">U'+top+'</div>';top--;}
+      }
+      cab.innerHTML=html;
+      cab.querySelectorAll('.m13-dev').forEach(function(d){d.addEventListener('click',function(){items.splice(parseInt(d.dataset.i,10),1);draw();});});
+      var W=items.reduce(function(s,k){return s+T[k].w;},0), kg=items.reduce(function(s,k){return s+T[k].kg;},0), B=budget(), U=used();
+      w.querySelector('.m13-uu').textContent=U+' / 42U';
+      w.querySelector('.m13-ub').style.width=(U/42*100)+'%';
+      w.querySelector('.m13-w').textContent=W+' W';
+      var wb=w.querySelector('.m13-wb'); wb.style.width=Math.min(100,W/B*100)+'%'; wb.style.background=W>B?'var(--bad)':(W>B*0.85?'var(--warn)':'var(--ok)');
+      w.querySelector('.m13-btu').textContent=Math.round(W*3.412).toLocaleString('ru-RU')+' BTU/soat';
+      w.querySelector('.m13-kg').textContent=kg+' kg';
+      var m=[];
+      if(!items.length){log.innerHTML='Stoyka bo‘sh. Uskuna qo‘shing.';return;}
+      m.push('PDU byudjeti (bitta PDU yiqilganda ham): <b>'+B+' W</b>. Joriy yuk: <b>'+W+' W</b> ('+Math.round(W/B*100)+'%).');
+      if(W>B) m.push(':ik-yoq: <b>Ortiqcha yuk!</b> A yoki B PDU o‘chsa, qolgan PDU avtomati o‘chib, butun stoyka «yiqiladi». Yuklamani boshqa stoykaga bo‘ling yoki kuchliroq PDU tanlang.');
+      else if(W>B*0.85) m.push(':ik-ogoh: Byudjet chegarasiga yaqin — yangi server qo‘shishdan oldin o‘ylab ko‘ring.');
+      else m.push(':ik-ok: Quvvat byudjeti me’yorida.');
+      if(items.indexOf('sw')<0) m.push(':ik-ogoh: Stoykada ToR kommutator yo‘q — serverlar qanday ulanadi?');
+      var heavyHigh=slots.some(function(s){return (s.k==='st'||s.k==='gpu')&&s.from>21;});
+      if(heavyHigh) m.push(':ik-ogoh: Og‘ir uskuna (saqlash tizimi / GPU server) stoykaning yuqori yarmida — ag‘darilish xavfi, ularni pastroqqa qo‘ying.');
+      m.push('Sovutish talabi: ≈ '+(W*3.412/12000).toFixed(2)+' «tonna» (1 tonna = 12 000 BTU/soat).');
+      log.innerHTML=m.join('<br>');
+    }
+    pdu.addEventListener('change',draw);
+    w.querySelector('.m13-clr').addEventListener('click',function(){items=[];draw();});
+    w.querySelector('.m13-demo').addEventListener('click',function(){items=['st','st','s2','s2','s1','s1','s1','kvm','fw','pp','sw','sw'];draw();});
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><p><b>Mini-tadqiqot</b> <span class="xp">+15 XP</span>: (1) «Namuna» tugmasini bosing va PDU ni 2 × 16 A ga almashtiring — nima bo‘ldi? (2) 32 A PDU bilan nechta GPU server sig‘adi? (3) Saqlash tizimini stoyka tepasiga qo‘ying va ogohlantirishni o‘qing.</p></div>
+
+  <div class="w-match" data-title="Komponent va vazifasi"><script type="application/json">
+  [["ATS","Shahar tarmog‘i va generator o‘rtasida avtomatik o‘tish"],["UPS","Generator ishga tushguncha akkumulyatordan quvvat"],["CRAH","Zal havosini sovutuvchi prezission qurilma"],["ToR kommutator","Stoyka serverlarini tarmoqqa ulaydi (leaf)"],["Spine","Barcha leaf’larni bog‘lovchi magistral kommutator"],["BMC (iDRAC/iLO)","Serverni tarmoq orqali «tashqaridan» boshqarish"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Energiya va xavfsizlik" data-sub="13.3-mavzu">
+  <h2>Energiya va xavfsizlik talablari</h2>
+  <p class="lead-p">Ma’lumotlar markazi — elektr energiyasining katta iste’molchisi. Har bir ortiqcha vatt — oylik hisobda ortiqcha so‘m. Shu bilan birga, u tashkilotning eng qimmatli boyligi — ma’lumotni saqlaydi. Shuning uchun ikki talab yonma-yon turadi: <b>samaradorlik</b> va <b>xavfsizlik</b>.</p>
+
+  <h3>PUE va DCiE</h3>
+  <div class="callout def"><span class="ct">Formula</span><p><b>PUE</b> = Markazning umumiy iste’moli / IT uskunalar iste’moli.  <b>DCiE</b> = 1 / PUE × 100%.<br>Masalan: umumiy 1500 kW, IT 1000 kW → PUE = 1,5, DCiE ≈ 66,7%. Ya’ni har 1 kW IT yukiga 0,5 kW sovutish, yoritish va UPS yo‘qotishlariga sarflanadi.</p></div>
+  <div class="table-wrap"><div class="cap">13.4-jadval. PUE ni baholash (taxminiy)</div>
+  <table><thead><tr><th>PUE</th><th>Baho</th><th>Odatda qayerda</th></tr></thead><tbody>
+    <tr><td>2,0 va undan yuqori</td><td>past samaradorlik</td><td>eski server xonalari, maishiy konditsionerlar</td></tr>
+    <tr><td>1,5 – 2,0</td><td>o‘rtacha</td><td>soha bo‘yicha o‘rtacha ko‘rsatkich shu atrofda</td></tr>
+    <tr><td>1,2 – 1,4</td><td>yaxshi</td><td>zamonaviy markazlar, yo‘lak izolyatsiyasi, free cooling</td></tr>
+    <tr><td>≈ 1,1</td><td>a’lo</td><td>yirik bulut provayderlarining eng samarali markazlari</td></tr>
+  </tbody></table></div>
+
+  <div class="card" id="m13-pue">
+    <style>
+      #m13-pue .m13p-r{display:grid;grid-template-columns:170px 1fr 90px;gap:10px;align-items:center;margin:6px 0}
+      @media (max-width:560px){#m13-pue .m13p-r{grid-template-columns:1fr 70px}#m13-pue .m13p-r span:first-child{grid-column:1/3}}
+      #m13-pue input[type=range]{width:100%;accent-color:var(--accent)}
+      #m13-pue .m13p-v{font:700 1rem var(--f-mono);text-align:right}
+      #m13-pue .m13p-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+      #m13-pue .m13p-big div{background:var(--surface-2);border-radius:10px;padding:10px}
+      #m13-pue .m13p-big b{display:block;font:700 1.4rem var(--f-mono);color:var(--accent)}
+      #m13-pue .m13p-msg{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2)}
+      #m13-pue input[type=number]{width:110px;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 8px}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: PUE kalkulyatori</h4>
+    <div class="m13p-r"><span>IT yuk (serverlar, tarmoq)</span><input type="range" class="m13p-it" min="50" max="2000" step="10" value="500"><span class="m13p-v m13p-itv"></span></div>
+    <div class="m13p-r"><span>Sovutish</span><input type="range" class="m13p-co" min="0" max="2000" step="10" value="300"><span class="m13p-v m13p-cov"></span></div>
+    <div class="m13p-r"><span>UPS va taqsimlash yo‘qotishlari</span><input type="range" class="m13p-ups" min="0" max="300" step="5" value="45"><span class="m13p-v m13p-upsv"></span></div>
+    <div class="m13p-r"><span>Yoritish, ofis, boshqa</span><input type="range" class="m13p-ot" min="0" max="200" step="5" value="20"><span class="m13p-v m13p-otv"></span></div>
+    <div class="row">Tarif: <input type="number" class="m13p-tar" value="1000" min="0" step="50"> so‘m / kVt·soat <span style="color:var(--text-2);font-size:.85rem">(misol uchun qiymat, o‘zgartiring)</span></div>
+    <div class="m13p-big">
+      <div>PUE<b class="m13p-pue">—</b></div><div>DCiE<b class="m13p-dcie">—</b></div><div>Yillik iste’mol<b class="m13p-mwh">—</b></div><div>«Ortiqcha» xarajat / yil<b class="m13p-loss">—</b></div>
+    </div>
+    <div class="m13p-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-pue'); if(!w) return;
+    function q(c){return w.querySelector(c);}
+    function fmt(n){return Math.round(n).toLocaleString('ru-RU');}
+    function upd(){
+      var it=+q('.m13p-it').value, co=+q('.m13p-co').value, ups=+q('.m13p-ups').value, ot=+q('.m13p-ot').value, tar=+q('.m13p-tar').value||0;
+      q('.m13p-itv').textContent=it+' kW'; q('.m13p-cov').textContent=co+' kW'; q('.m13p-upsv').textContent=ups+' kW'; q('.m13p-otv').textContent=ot+' kW';
+      var tot=it+co+ups+ot, pue=tot/it, yil=tot*8760/1000, over=(tot-it)*8760*tar;
+      q('.m13p-pue').textContent=pue.toFixed(2);
+      q('.m13p-dcie').textContent=(100/pue).toFixed(1)+'%';
+      q('.m13p-mwh').textContent=fmt(yil)+' MVt·soat';
+      q('.m13p-loss').textContent=fmt(over/1e6)+' mln so‘m';
+      var m;
+      if(pue>=2) m=':ik-pasayish: Past samaradorlik: har 1 kW IT yukiga '+(pue-1).toFixed(2)+' kW «xizmat» sarfi. Sovutishni tekshiring: issiq/sovuq yo‘laklar, zaglushkalar, harorat sozlamasi.';
+      else if(pue>=1.5) m=':ik-ogoh: O‘rtacha ko‘rsatkich. Yo‘lak izolyatsiyasi va kirish havosi haroratini ASHRAE tavsiyasi (18–27 °C) ning yuqoriroq qismiga ko‘tarish iste’molni kamaytiradi.';
+      else if(pue>=1.2) m=':ik-ok: Yaxshi — zamonaviy markaz darajasi.';
+      else m=':ik-kubok: A’lo! Bunday PUE ga odatda free cooling va yuqori samarali UPS bilan erishiladi.';
+      q('.m13p-msg').innerHTML=m+'<br>PUE ni 0,1 ga kamaytirish yiliga ≈ <b>'+fmt(it*0.1*8760*tar/1e6)+' mln so‘m</b> tejaydi (shu tarifda).';
+    }
+    w.querySelectorAll('input').forEach(function(i){i.addEventListener('input',upd);});
+    upd();
+  })();
+  </script>
+
+  <h3>Zaxiralash (redundancy) sxemalari</h3>
+  <div class="table-wrap"><div class="cap">13.5-jadval. N, N+1, 2N, 2N+1</div>
+  <table><thead><tr><th>Sxema</th><th>Ma’nosi</th><th>Misol (4 ta UPS moduli kerak)</th></tr></thead><tbody>
+    <tr><td><b>N</b></td><td>faqat kerakli miqdor, zaxira yo‘q</td><td>4 ta modul — bittasi buzilsa, yuk ko‘tarilmaydi</td></tr>
+    <tr><td><b>N+1</b></td><td>bitta qo‘shimcha komponent</td><td>5 ta modul — bitta nosozlikka chidaydi</td></tr>
+    <tr><td><b>2N</b></td><td>to‘liq ikki mustaqil tizim (A va B)</td><td>2 × 4 = 8 ta modul, ikki alohida zanjirda</td></tr>
+    <tr><td><b>2N+1</b></td><td>ikki tizim + yana bitta zaxira</td><td>9 ta modul — eng yuqori ishonchlilik</td></tr>
+  </tbody></table></div>
+
+  <h3>Jismoniy xavfsizlik — qatlamli himoya</h3>
+  <ol class="steps">
+    <li><div class="st-title">Perimetr</div><p>To‘siq, qo‘riqlash posti, transport to‘siqlari, perimetr videokuzatuvi.</p></li>
+    <li><div class="st-title">Bino kirishi</div><p>Kartali kirish, mehmonlar ro‘yxati, ID tekshiruvi, hamroh bilan yurish.</p></li>
+    <li><div class="st-title">Shlyuz (mantrap)</div><p>Ikki eshikli kabina: ikkinchi eshik birinchisi yopilgandan keyingina ochiladi — «orqasidan kirib olish» (tailgating) imkonsiz.</p></li>
+    <li><div class="st-title">Mashina zali</div><p>Biometrik kirish (barmoq izi, kaft venasi), ichki kameralar, harakat datchiklari.</p></li>
+    <li><div class="st-title">Stoyka / qafas (cage)</div><p>Colocation mijozlari uchun qulflangan stoykalar; elektron qulflar har bir ochilishni jurnalga yozadi.</p></li>
+  </ol>
+
+  <h3>Yong‘in va atrof-muhit himoyasi</h3>
+  <ul>
+    <li><b>VESDA</b> (Very Early Smoke Detection Apparatus) — havodan namuna olib, tutunni olov ko‘rinmasdan oldin sezadi.</li>
+    <li><b>Gazli o‘t o‘chirish</b> (FM-200, Novec 1230, inert gazlar) — suv uskunani buzadi, gaz esa uskunaga zarar yetkazmay yonishni to‘xtatadi.</li>
+    <li><b>Suv sizish datchiklari</b> ko‘tarilgan pol ostida, <b>harorat va namlik</b> datchiklari har bir qatorda.</li>
+  </ul>
+
+  <h3>Monitoring: ma’mur ekranidagi DC</h3>
+  <p>UPS, PDU va konditsionerlar SNMP orqali kuzatiladi (SNMP ni 5-ma’ruzada o‘rgangansiz). Masalan, UPS uchun standart <b>UPS-MIB</b> (RFC 1628) daraxti <code>1.3.6.1.2.1.33</code>:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>noc@zabbix: ~</span></div><pre>$ snmpwalk -v2c -c monitoring 10.250.0.5 1.3.6.1.2.1.33.1.2
+UPS-MIB::upsBatteryStatus.0 = INTEGER: batteryNormal(2)
+UPS-MIB::upsSecondsOnBattery.0 = INTEGER: 0 seconds
+UPS-MIB::upsEstimatedMinutesRemaining.0 = INTEGER: 18 minutes
+UPS-MIB::upsEstimatedChargeRemaining.0 = INTEGER: 100 percent
+UPS-MIB::upsBatteryVoltage.0 = INTEGER: 5460 0.1 Volt DC
+UPS-MIB::upsBatteryTemperature.0 = INTEGER: 24 degrees Centigrade</pre></div>
+  <p>Monitoring tizimida (Zabbix, PRTG) shunday trigger yoziladi: «<code>upsSecondsOnBattery &gt; 0</code> bo‘lsa — <b>Ogohlantirish</b>: markaz akkumulyatorda ishlayapti, generatorni tekshiring».</p>
+
+  <div class="w-py" data-title="UPS zaxira vaqtini baholash" data-desc="Akkumulyator sig‘imi (Vt·soat), UPS FIK (foizda) va yuk (Vt) kiritiladi. Taxminiy zaxira vaqti = sig‘im × FIK / yuk. Haqiqiy vaqt akkumulyator yoshi va haroratiga ham bog‘liq." data-stdin="9600\n92\n5000">
+  <script type="text/plain" class="kod">
+sigim = float(input("Akkumulyator sig‘imi, Wh: "))
+fik = float(input("UPS FIK, %: "))
+yuk = float(input("Yuk, W: "))
+daqiqa = sigim * fik / 100 / yuk * 60
+print(f"Taxminiy zaxira vaqti: {daqiqa:.1f} daqiqa")
+if daqiqa < 10:
+    print("Generator ishga tushishiga vaqt yetmasligi mumkin!")
+  </script></div>
+
+  <h3>Kiberxavfsizlik talablari</h3>
+  <ul>
+    <li><b>Segmentatsiya</b>: boshqaruv (OOB), ishlab chiqarish (production), zaxira nusxa (backup) va mijozlar tarmoqlari alohida VLAN/VRF va firewall bilan ajratilgan.</li>
+    <li><b>Kirishni boshqarish</b>: jump-host, ko‘p faktorli autentifikatsiya (MFA), har bir ma’murning shaxsiy hisobi, umumiy «admin» hisobi yo‘q.</li>
+    <li><b>Jurnallar</b>: barcha kirishlar markazlashgan syslog/SIEM ga yuboriladi.</li>
+    <li><b>Standartlar</b>: ISO/IEC 27001 (axborot xavfsizligini boshqarish), to‘lov kartalari bilan ishlovchilar uchun PCI DSS.</li>
+  </ul>
+  <div class="w-quiz" data-title="Vaziyatli savollar"><script type="application/json">
+  [{"q":"Markazda 1000 kW IT yuk, umumiy iste’mol 1300 kW. PUE nechaga teng?","o":["1,3","0,77","1,0","300"],"a":0,"e":"PUE = 1300 / 1000 = 1,3."},
+   {"q":"Konditsionerlar 5 ta kerak, 6 ta o‘rnatilgan. Bu qaysi sxema?","o":["N+1","2N","N","2N+1"],"a":0,"e":"Kerakli N=5, qo‘shimcha bitta — N+1."},
+   {"q":"Mashina zalida yong‘in o‘chirish uchun nima afzal?","o":["Gazli tizim (masalan, Novec 1230)","Oddiy suv purkagichlar","Qum chelaklari","Faqat qo‘l o‘t o‘chirgichlari"],"a":0,"e":"Gaz uskunaga zarar yetkazmay yonishni to‘xtatadi."},
+   {"q":"Monitoringda «upsSecondsOnBattery» 120 ga oshdi. Bu nimani bildiradi?","o":["Markaz 2 daqiqadan beri akkumulyatorda ishlayapti — elektr yoki generatorni tekshirish kerak","Akkumulyator to‘liq zaryadlangan","UPS o‘chirilgan","Harorat 120 °C"],"a":0,"e":"Bu shahar tarmog‘i uzilganini va UPS akkumulyatordan ishlayotganini ko‘rsatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Quvvatni serverlar yorlig‘idagi «nameplate» qiymat bo‘yicha emas, «taxminan» hisoblash</td><td>PDU avtomati kutilmaganda o‘chadi</td><td>Pasport/haqiqiy o‘lchov (PDU ko‘rsatkichi) va 80% zaxira bilan hisoblang</td></tr>
+    <tr><td>Ikkala PSU ni bitta PDU ga ulash</td><td>PDU o‘chsa — server ham o‘chadi; 2N ma’nosiz</td><td>PSU1 → A PDU, PSU2 → B PDU</td></tr>
+    <tr><td>Stoykadagi bo‘sh U lar ochiq qoldirilgan</td><td>Issiq havo qaytib, serverlar qiziydi</td><td>Zaglushka (blanking panel) qo‘ying</td></tr>
+    <tr><td>PUE ni teskari hisoblash (IT / umumiy)</td><td>«PUE = 0,7» kabi ma’nosiz natija</td><td>PUE ≥ 1: umumiy / IT; teskarisi — DCiE</td></tr>
+    <tr><td>Snapshot yoki RAID ni zaxira nusxa deb hisoblash</td><td>Markaz yong‘inida hammasi yo‘qoladi</td><td>Boshqa joydagi zaxira markaz (DR) va 3-2-1 qoidasi</td></tr>
+    <tr><td>BMC/IPMI zavod paroli va Internetga ochiq</td><td>Serverni begona boshqaradi</td><td>Alohida OOB tarmoq, kuchli parol, yangilangan proshivka</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: PUE hisoblagich" data-desc="Dastur IT yuk va umumiy iste’molni (kW) olib, PUE va DCiE ni chiqarishi kerak. Natija: «PUE: 1.50» va «DCiE: 66.7%». Dasturda 3 ta xato bor." data-stdin="1000\n1500">
+  <script type="text/plain" class="kod">
+it = input()
+umumiy = float(input())
+pue = it / umumiy
+dcie = pue * 100
+print(f"PUE: {pue:.2f}")
+print(f"DCiE: {dcie:.1f}%")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000\n1500","out":"PUE: 1.50\nDCiE: 66.7%"},{"in":"800\n1000","out":"PUE: 1.25\nDCiE: 80.0%"},{"in":"500\n1100","out":"PUE: 2.20\nDCiE: 45.5%"}]</script>
+  <script type="text/plain" class="yechim">
+it = float(input())
+umumiy = float(input())
+pue = umumiy / it
+dcie = 1 / pue * 100
+print(f"PUE: {pue:.2f}")
+print(f"DCiE: {dcie:.1f}%")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>DC = uzluksiz <b>quvvat + sovutish + himoya + monitoring</b> bilan ta’minlangan hisoblash markazi.</li>
+    <li>Turlar: korporativ, colocation, hyperscale, edge. Tier I–IV — ishonchlilik darajasi.</li>
+    <li>Quvvat zanjiri: tarmoq → ATS/generator → UPS → PDU A/B → server PSU1/PSU2.</li>
+    <li>1 W ≈ 3,412 BTU/soat; issiq/sovuq yo‘lak, zaglushkalar, ASHRAE 18–27 °C.</li>
+    <li>Spine-leaf: har bir leaf har bir spine’ga ulanadi; ECMP; oversubscription nisbati.</li>
+    <li>PUE = umumiy / IT; DCiE = 1/PUE. Zaxira: N, N+1, 2N, 2N+1.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Asosiy markaz Toshkentda, zaxira (DR) markazi boshqa viloyatda; ma’lumotlar real vaqtda replikatsiya qilinadi.</div>
+    <div><span class="e">:ik-savat:</span><b>Uzum</b>Chegirmalar kunida yuklama keskin oshadi — spine-leaf va qo‘shimcha serverlar shuni ko‘tara olishi kerak.</div>
+    <div><span class="e">:ik-bino:</span><b>Hokimiyat</b>Kichik server xonasi: 1 stoyka, UPS va konditsioner — lekin u ham harorat datchigi va SNMP monitoringiga muhtoj.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>HEMIS, LMS va elektron kutubxona serverlari bitta stoykada: A/B PDU va zaglushkalar — ma’murning birinchi tekshiradigan narsasi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"PUE = 1,0 bo‘lsa, barcha energiya faqat IT uskunalarga sarflanadi.","a":true,"e":"Bu nazariy ideal: sovutish va yo‘qotishlar nolga teng."},
+   {"s":"Spine-leaf’da leaf kommutatorlar bir-biriga to‘g‘ridan-to‘g‘ri ulanadi.","a":false,"e":"Leaf’lar faqat spine’larga ulanadi; leaf–leaf aloqasi doim spine orqali."},
+   {"s":"2N sxemada har bir server ikki mustaqil quvvat zanjiriga ulangan bo‘ladi.","a":true,"e":"A va B zanjirlar — biri to‘liq ishdan chiqsa ham ikkinchisi butun yukni ko‘taradi."},
+   {"s":"Mantrap tailgating (orqasidan ergashib kirish)ning oldini oladi.","a":true,"e":"Ikki eshik bir vaqtda ochilmaydi, kabinaga faqat bitta shaxs kiradi."},
+   {"s":"Stoykadagi bo‘sh joylarni ochiq qoldirish sovutishni yaxshilaydi.","a":false,"e":"Aksincha — issiq havo old tomonga qaytadi. Zaglushka qo‘yiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Ma’lumotlar markazining asosiy vazifasi nima?","o":["Hisoblash, saqlash va tarmoq resurslarini uzluksiz va xavfsiz ishlashini ta’minlash","Faqat fayllarni arxivlash","Foydalanuvchilarga Wi-Fi tarqatish","Faqat veb-saytlarni ishlab chiqish"],"a":0,"e":"DC — uzluksiz quvvat, sovutish, himoya va monitoringli infratuzilma."},
+   {"q":"Mijoz o‘z serverlarini provayderning binosi, elektri va kanallaridan foydalangan holda joylashtiradigan model qanday ataladi?","o":["Colocation","Hyperscale","Edge","Korporativ"],"a":0,"e":"Colocation — joy, quvvat va sovutishni ijaraga olish."},
+   {"q":"99,982% mavjudlik qaysi Tier darajasiga mos keladi (keng tarqalgan ko‘rsatkich)?","o":["Tier III","Tier I","Tier II","Tier IV"],"a":0,"e":"Tier III ≈ 99,982% — yiliga ≈ 1,6 soat."},
+   {"q":"1U balandlik nechaga teng?","o":["44,45 mm (1,75 dyuym)","19 dyuym","10 sm","1 dyuym"],"a":0,"e":"19 dyuym — stoyka kengligi, 1U = 1,75 dyuym."},
+   {"q":"ATS ning vazifasi nima?","o":["Shahar tarmog‘i va generator o‘rtasida avtomatik o‘tkazish","Havoni sovutish","Serverlarni masofadan yoqish","Paketlarni marshrutlash"],"a":0,"e":"Automatic Transfer Switch."},
+   {"q":"Spine-leaf arxitekturasining asosiy afzalligi nima?","o":["Istalgan ikki server orasida bir xil va qisqa yo‘l, sharq–g‘arb trafigi uchun qulay","Kabellar soni minimal","Faqat bitta kommutator kerak","STP blokirovkasi ko‘p bo‘ladi"],"a":0,"e":"leaf → spine → leaf, ECMP bilan barcha yo‘llar faol."},
+   {"q":"Leaf’da 48 × 25G server porti va 4 × 100G uplink bor. Oversubscription nisbati?","o":["3:1","2:1","1:1","12:1"],"a":0,"e":"1200 / 400 = 3:1."},
+   {"q":"IT yuk 400 kW, umumiy iste’mol 720 kW. PUE?","o":["1,8","0,56","1,6","2,8"],"a":0,"e":"720 / 400 = 1,8."},
+   {"q":"Stoyka 6 kW iste’mol qilsa, taxminan qancha issiqlik chiqaradi?","o":["≈ 20 470 BTU/soat","≈ 6 000 BTU/soat","≈ 1 760 BTU/soat","≈ 72 000 BTU/soat"],"a":0,"e":"6000 × 3,412 ≈ 20 472."},
+   {"q":"Server ikkala quvvat blokini bitta PDU ga ulagan ma’murning xatosi nimada?","o":["PDU ishdan chiqsa, server ham o‘chadi — ikkinchi PSU foydasiz","Hech qanday xato yo‘q","Quvvat ikki barobar ko‘payadi","Server tezroq ishlaydi"],"a":0,"e":"PSU1 → A, PSU2 → B bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ma’lumotlar markazi nima va u server xonasidan nimasi bilan farq qiladi?</summary><p>Uzluksiz quvvat (UPS, generator, A/B), prezission sovutish, qatlamli jismoniy himoya, 24/7 monitoring va standartlarga (TIA-942, Tier) muvofiqlik bilan jihozlangan inshoot. Server xonasida bular odatda bo‘lmaydi yoki qisman bo‘ladi.</p></details>
+    <details class="qa"><summary>Ma’lumotlar markazlarining qanday turlari bor?</summary><p>Korporativ (o‘zi uchun), colocation (joy ijarasi), hyperscale (bulut provayderlari), edge (foydalanuvchiga yaqin kichik markazlar), modulli/konteyner markazlar.</p></details>
+    <details class="qa"><summary>Tier I va Tier IV ning asosiy farqi nimada?</summary><p>Tier I — zaxirasiz yagona yo‘l; Tier IV — ikki faol yo‘l va to‘liq zaxira (2N), istalgan bitta nosozlik xizmatga ta’sir qilmaydi.</p></details>
+    <details class="qa"><summary>Elektr ta’minoti zanjirini tushuntiring.</summary><p>Shahar tarmog‘i → transformator → ATS (generator bilan) → UPS → PDU A/B → server PSU1/PSU2. Har bir bosqich keyingi uzilishni «yopadi».</p></details>
+    <details class="qa"><summary>Issiq/sovuq yo‘lak usuli qanday ishlaydi?</summary><p>Stoykalar old tomonlari bir yo‘lakka (sovuq), orqa tomonlari boshqa yo‘lakka (issiq) qaratiladi; havo oqimlari aralashmaydi, sovutish samaradorligi oshadi.</p></details>
+    <details class="qa"><summary>Nega DC’da spine-leaf ko‘proq qo‘llanadi?</summary><p>Zamonaviy trafik asosan serverlar orasida (sharq–g‘arb). Spine-leaf bir xil kechikish, ECMP orqali barcha yo‘llardan foydalanish va gorizontal kengaytirish imkonini beradi.</p></details>
+    <details class="qa"><summary>PUE va DCiE qanday hisoblanadi?</summary><p>PUE = umumiy iste’mol / IT iste’moli; DCiE = IT / umumiy × 100% = 1/PUE × 100%.</p></details>
+    <details class="qa"><summary>N+1 va 2N ning farqi nimada?</summary><p>N+1 — kerakli miqdor ustiga bitta zaxira qurilma; 2N — butun tizimning ikkinchi to‘liq mustaqil nusxasi.</p></details>
+    <details class="qa"><summary>Jismoniy xavfsizlikning qatlamlarini sanang.</summary><p>Perimetr, bino kirishi, mantrap, biometrik zal kirishi, qulflangan stoyka/qafas; videokuzatuv va kirish jurnallari.</p></details>
+    <details class="qa"><summary>BMC/IPMI interfeyslarini qanday himoyalash kerak?</summary><p>Alohida OOB tarmog‘i, Internetdan yopiq, faqat jump-host/VPN orqali kirish, zavod parolini almashtirish, proshivkani yangilash, jurnallarni yig‘ish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ma’lumotlar markazi (Data Center) arxitekturasi bo‘yicha referat tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun ma’lumotlar markazi (yoki server xonasi) loyihasini referat ko‘rinishida tayyorlang: turi, Tier darajasi va uni tanlash sababi.</li>
+    <li>Arxitektura sxemasini chizing: quvvat zanjiri (A/B), sovutish usuli, stoykalar joylashuvi (issiq/sovuq yo‘lak), tarmoq (spine-leaf yoki uch qatlamli).</li>
+    <li>Kamida bitta stoykaning to‘liq tarkibini jadvalda bering: U, W, BTU/soat; PDU tanlovini asoslang.</li>
+    <li>PUE ni taxminiy hisoblang va uni kamaytirish bo‘yicha 3 ta taklif yozing.</li>
+    <li>Jismoniy va kiberxavfsizlik choralari ro‘yxatini tuzing (kamida 8 ta band).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Tijorat banki: asosiy va zaxira (DR) markaz, Tier III, 12 ta stoyka.","Viloyat hokimligi: server xonasi, 2 ta stoyka, elektron hujjat aylanishi tizimi.","Universitet: HEMIS, LMS, elektron kutubxona — 4 ta stoyka, talabalar yotoqxonasi Wi-Fi tizimi bilan.","Internet-provayder: colocation zali, 40 ta stoyka, mijozlar uchun qafaslar.","Uzum kabi marketpleys: chegirma kunlaridagi yuklamani hisobga olgan holda 20 ta stoyka, spine-leaf.","Mobil operator: edge markaz (bazaviy stansiya yonida, konteyner ko‘rinishida).","Klinika tarmog‘i: tibbiy tasvirlar arxivi (PACS) uchun saqlash tizimlari ustun bo‘lgan 6 ta stoyka.","IT Park rezidentlari uchun umumiy colocation: 10 ta stoyka, turli mijozlar segmentatsiyasi.","Logistika ombori: avtomatlashtirilgan ombor boshqaruvi uchun edge server xonasi.","Davlat xizmatlari portali uchun Tier IV darajasiga intiluvchi markaz konsepsiyasi.","Sun’iy intellekt laboratoriyasi: GPU serverli yuqori zichlikdagi (20+ kW) stoykalar va suyuqlik bilan sovutish.","Televideniye kompaniyasi: video arxiv va efir serverlari, 8 ta stoyka."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>DC turi va Tier darajasi asoslab tanlangan</td><td>1</td></tr>
+    <tr><td>Arxitektura sxemasi (quvvat, sovutish, tarmoq) to‘g‘ri va tushunarli</td><td>1</td></tr>
+    <tr><td>Stoyka tarkibi va quvvat/issiqlik hisobi xatosiz</td><td>1</td></tr>
+    <tr><td>PUE hisobi va energiya tejash takliflari</td><td>1</td></tr>
+    <tr><td>Xavfsizlik choralari to‘liq, referat rasmiylashtirilgan va manbalar keltirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>DC nima</b>Uzluksiz quvvat, sovutish, himoya va monitoringli hisoblash markazi.</div>
+    <div><b>Turlari</b>Korporativ, colocation, hyperscale, edge; mahalliy saqlash talabi ularning ahamiyatini oshiradi.</div>
+    <div><b>Tier I–IV</b>Zaxiralash darajasi: 28,8 soatdan ≈ 26 daqiqagacha yillik to‘xtash.</div>
+    <div><b>Quvvat</b>Tarmoq → ATS/generator → UPS → PDU A/B → PSU1/PSU2.</div>
+    <div><b>Sovutish</b>1 W ≈ 3,412 BTU/soat; issiq/sovuq yo‘lak, zaglushkalar, free cooling.</div>
+    <div><b>Tarmoq</b>Spine-leaf: bir xil yo‘l, ECMP, oversubscription nisbati.</div>
+    <div><b>Samaradorlik</b>PUE = umumiy / IT; 0,1 ga kamaytirish — katta tejam.</div>
+    <div><b>Xavfsizlik</b>Qatlamli jismoniy himoya, gazli o‘t o‘chirish, OOB tarmog‘i, MFA va jurnallar.</div>
+  </div>
+</section>

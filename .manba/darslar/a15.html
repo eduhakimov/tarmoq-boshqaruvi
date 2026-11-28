@@ -1,0 +1,451 @@
+<!--meta
+{
+  "lead": "Bank filialidagi <code>BANK-APP01</code> serveri: unga kassalar 443-port orqali ulanadi, ma’murlar RDP bilan kiradi, qolgan hamma narsa yopiq bo‘lishi kerak. Bu darsda Windows Defender Firewall’ni grafik konsol (<code>wf.msc</code>), <b>PowerShell</b> va <code>netsh</code> orqali boshqarasiz: profillar, kiruvchi/chiquvchi qoidalar, IP va dastur bo‘yicha cheklash, jurnallash va qoidalarni sinash — barchasi brauzerdagi firewall simulyatorida avtomatik tekshiriladi.",
+  "goals": [
+    "Windows Firewall profillari (Domain, Private, Public) va standart harakatlarni (kiruvchi — blok, chiquvchi — ruxsat) tushuntira olasiz",
+    "qoidalar qanday tartibda baholanishini (aniq block → aniq allow → standart harakat) bilib, paket taqdirini oldindan ayta olasiz",
+    "New-NetFirewallRule va netsh advfirewall yordamida port, protokol, IP manzil, profil va dastur bo‘yicha qoidalar yarata olasiz",
+    "profillarni Set-NetFirewallProfile bilan boshqarib, bloklangan ulanishlar jurnalini yoqa olasiz",
+    "pfirewall.log jurnalini tahlil qilib, hujum belgilarini aniqlay olasiz",
+    "qoidalarni Test-NetConnection va simulyator bilan tekshira olasiz"
+  ],
+  "z": "Yopiq eshik, aniq kalitlar",
+  "pyto": "Firewall qoidasini yozishdan oldin uch savolga javob bering: <b>kim</b> (qaysi manbadan), <b>nimaga</b> (qaysi port/dastur), <b>qaysi tarmoqda</b> (profil). «Hammaga, hamma portlar» degan qoida — qoida emas, teshik."
+}
+-->
+<div class="hook"><b class="q">Nega «firewall’ni o‘chirib qo‘ydim — ishladi» eng xavfli yechim?</b><p>Yangi dastur ishlamay qolsa, ko‘p xodim birinchi bo‘lib firewall’ni o‘chiradi. Dastur ishlaydi — va kompyuter endi 445, 3389, 5985 kabi barcha portlari ochiq holda tarmoqda turadi. Ma’murning vazifasi — firewall’ni o‘chirish emas, aynan kerakli <b>bitta eshikni</b>, aynan kerakli <b>odamlar uchun</b> ochish. Bugun buni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Windows Defender Firewall","d":"Windows’ga o‘rnatilgan holatni kuzatuvchi (stateful) xost firewall’i. Grafik konsol — <code>wf.msc</code> (Advanced Security)."},
+   {"t":"Profil","d":"Tarmoq turiga qarab qo‘llanadigan qoidalar to‘plami: <b>Domain</b> (domen tarmog‘i), <b>Private</b> (uy/ishonchli), <b>Public</b> (kafe, aeroport)."},
+   {"t":"Kiruvchi qoida (Inbound)","d":"Kompyuterga tashqaridan kelayotgan yangi ulanishlarga ruxsat beradi yoki bloklaydi. Standart: blok."},
+   {"t":"Chiquvchi qoida (Outbound)","d":"Kompyuterdan chiqayotgan ulanishlar uchun. Standart: ruxsat (lekin dastur bo‘yicha bloklash mumkin)."},
+   {"t":"Stateful filtrlash","d":"Ruxsat etilgan chiquvchi ulanishga kelgan javob paketlari avtomatik o‘tkaziladi — ular uchun alohida kiruvchi qoida kerak emas."},
+   {"t":"New-NetFirewallRule","d":"PowerShell’da yangi firewall qoidasini yaratuvchi cmdlet (NetSecurity moduli)."},
+   {"t":"netsh advfirewall","d":"Firewall’ni boshqarishning eski, lekin hali ham ishlaydigan buyruq qatori vositasi."},
+   {"t":"pfirewall.log","d":"Firewall jurnali: <code>%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log</code>. Standart holatda o‘chiq — yoqish kerak."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">15.1-jadval. Profillar</div>
+  <table><thead><tr><th>Profil</th><th>Qachon faollashadi</th><th>Tavsiya</th></tr></thead><tbody>
+    <tr><td><b>Domain</b></td><td>Kompyuter domen kontrolleriga (AD) ulana oladigan tarmoqda</td><td>Korporativ xizmatlar uchun qoidalar shu yerda</td></tr>
+    <tr><td><b>Private</b></td><td>Foydalanuvchi tarmoqni «xususiy» deb belgilaganda</td><td>Uy/kichik ofis; fayl almashish mumkin</td></tr>
+    <tr><td><b>Public</b></td><td>Yangi va noma’lum tarmoqlar (standart)</td><td>Eng qattiq: kiruvchi deyarli hammasi yopiq</td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg viewBox="0 0 720 210" role="img" aria-label="Qoidalarni baholash tartibi">
+      <g font-family="IBM Plex Sans, sans-serif" font-size="13" text-anchor="middle">
+        <rect x="10" y="80" width="120" height="50" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="70" y="102" fill="#22D3EE" font-weight="700">Yangi ulanish</text><text x="70" y="120" fill="#AEB8C8" font-size="11">TCP 3389 kirish</text>
+        <path d="M130 105 H165" stroke="#AEB8C8" stroke-width="2"/>
+        <rect x="165" y="70" width="150" height="70" rx="10" fill="#FB7185" fill-opacity=".12" stroke="#FB7185"/><text x="240" y="98" fill="#FB7185" font-weight="700">1. Block qoida</text><text x="240" y="116" fill="#AEB8C8" font-size="11">mos keldimi?</text>
+        <text x="240" y="168" fill="#FB7185" font-weight="700">ha → BLOK</text><path d="M240 140 V152" stroke="#FB7185" stroke-width="2"/>
+        <path d="M315 105 H350" stroke="#AEB8C8" stroke-width="2"/><text x="332" y="96" fill="#AEB8C8" font-size="11">yo‘q</text>
+        <rect x="350" y="70" width="150" height="70" rx="10" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="98" fill="#34D399" font-weight="700">2. Allow qoida</text><text x="425" y="116" fill="#AEB8C8" font-size="11">mos keldimi?</text>
+        <text x="425" y="168" fill="#34D399" font-weight="700">ha → RUXSAT</text><path d="M425 140 V152" stroke="#34D399" stroke-width="2"/>
+        <path d="M500 105 H535" stroke="#AEB8C8" stroke-width="2"/><text x="517" y="96" fill="#AEB8C8" font-size="11">yo‘q</text>
+        <rect x="535" y="70" width="175" height="70" rx="10" fill="#FBBF24" fill-opacity=".12" stroke="#FBBF24"/><text x="622" y="96" fill="#FBBF24" font-weight="700">3. Profil standarti</text><text x="622" y="114" fill="#AEB8C8" font-size="11">Inbound: Block</text><text x="622" y="130" fill="#AEB8C8" font-size="11">Outbound: Allow</text>
+        <text x="360" y="30" fill="#EDF1F7" font-weight="700" font-size="14">Qoidalar ro‘yxatdagi tartib bo‘yicha emas, TUR bo‘yicha baholanadi</text>
+        <text x="360" y="50" fill="#748094" font-size="12">(IPsec bilan autentifikatsiyalangan «bypass» qoidalari bundan ham oldin — kamdan-kam ishlatiladi)</text>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> Windows Firewall’da Cisco ACL’dan farqli ravishda «birinchi moslik» emas, balki «block har doim yutadi» tamoyili ishlaydi.</figcaption>
+  </figure>
+  <div class="callout warn"><span class="ct">ACL bilan adashtirmang</span><p>Cisco ACL’da qatorlar tartibi muhim (birinchi moslik). Windows Firewall’da esa mos kelgan <b>bitta block qoida</b> barcha allow qoidalarni bekor qiladi. Shuning uchun «hammani blokla, admin’ga ruxsat ber» mantiqini ikki qoida (Block Any + Allow admin) bilan qurib bo‘lmaydi — admin ham bloklanadi. To‘g‘ri yo‘l: bloklamang, faqat kerakli manbaga <b>allow</b> yozing; qolganini standart harakat bloklaydi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Windows Firewall’da standart holatda chiquvchi ulanishlar ruxsat etilgan.","a":true,"e":"Har uchala profilda DefaultOutboundAction — Allow (agar GPO o‘zgartirmagan bo‘lsa)."},
+   {"s":"Sayt ochish uchun brauzerga 443-portga kiruvchi qoida kerak.","a":false,"e":"Brauzer chiquvchi ulanish ochadi; javob paketlarini stateful firewall o‘zi o‘tkazadi."},
+   {"s":"Bir xil trafikka mos block va allow qoida bo‘lsa, ro‘yxatda yuqoridagisi ishlaydi.","a":false,"e":"Tartibdan qat’i nazar block yutadi."},
+   {"s":"Public profil — eng qattiq sozlanishi kerak bo‘lgan profil.","a":true,"e":"Noma’lum tarmoqlar uchun: kafe, aeroport, mehmonxona Wi-Fi’i."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Windows Firewall amaliyoti" data-sub="15-amaliy">
+  <h2>Windows Firewall yordamida tarmoq ulanishlarini boshqarish</h2>
+  <p class="lead-p">Server: <code>BANK-APP01</code>, IP <code>10.40.1.10/24</code>, domen <code>bank.local</code>. Kassalar tarmog‘i — <code>10.40.3.0/24</code>, ma’murlar — <code>10.40.99.0/24</code>, filiallar umumiy diapazoni — <code>10.40.0.0/16</code>.</p>
+
+  <h3>Namunaviy topshiriq 1. Grafik konsolda ping’ga ruxsat berish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Konsolni ochish</div><p><kbd>Win</kbd>+<kbd>R</kbd> → <code>wf.msc</code>. Chap panelda: <b>Inbound Rules</b>, <b>Outbound Rules</b>, <b>Monitoring</b>.</p></li>
+    <li><div class="st-title">Yangi qoida</div><p>Inbound Rules → <b>New Rule…</b> → <b>Custom</b> → All programs → Protocol type: <b>ICMPv4</b> → Customize → <b>Echo Request</b>.</p></li>
+    <li><div class="st-title">Kimga?</div><p>Scope → Remote IP: <b>These IP addresses</b> → <code>10.40.0.0/16</code>. Faqat filial tarmoqlari ping qila oladi.</p></li>
+    <li><div class="st-title">Harakat va profil</div><p>Allow the connection → faqat <b>Domain</b> profili → nom: <code>ICMP Echo filiallar</code>.</p></li>
+    <li><div class="st-title">Tekshirish</div><p>Kassa kompyuteridan: <code>ping 10.40.1.10</code> — javob bor; boshqa tarmoqdan — «Request timed out».</p></li>
+  </ol>
+
+  <h3>Namunaviy topshiriq 2. Xuddi shuni PowerShell va netsh bilan</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt; (administrator sifatida)</span></div><pre>PS C:\&gt; New-NetFirewallRule -DisplayName "ICMP Echo filiallar" -Direction Inbound `
+          -Protocol ICMPv4 -IcmpType 8 -RemoteAddress 10.40.0.0/16 -Profile Domain -Action Allow
+
+PS C:\&gt; New-NetFirewallRule -DisplayName "RDP adminlar" -Direction Inbound -Protocol TCP `
+          -LocalPort 3389 -RemoteAddress 10.40.99.0/24 -Profile Domain -Action Allow
+
+PS C:\&gt; New-NetFirewallRule -DisplayName "Bank ilovasi HTTPS" -Direction Inbound -Protocol TCP `
+          -LocalPort 443 -Profile Domain -Action Allow
+
+PS C:\&gt; Get-NetFirewallRule -DisplayName "RDP*" | Get-NetFirewallAddressFilter
+
+RemoteAddress : 10.40.99.0/255.255.255.0
+LocalAddress  : Any
+
+PS C:\&gt; Test-NetConnection 10.40.1.10 -Port 3389     <span class="tc"># admin kompyuteridan</span>
+ComputerName     : 10.40.1.10
+RemotePort       : 3389
+TcpTestSucceeded : True</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; netsh (eski skriptlarda uchraydi)</span></div><pre>C:\&gt; netsh advfirewall firewall add rule name="RDP adminlar" dir=in action=allow protocol=TCP localport=3389 remoteip=10.40.99.0/24 profile=domain
+Ok.
+C:\&gt; netsh advfirewall firewall add rule name="ICMP Echo" dir=in action=allow protocol=icmpv4:8,any remoteip=10.40.0.0/16
+Ok.
+C:\&gt; netsh advfirewall set publicprofile state on
+C:\&gt; netsh advfirewall show allprofiles state</pre></div>
+
+  <h3>Namunaviy topshiriq 3. Profil va jurnal</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt;</span></div><pre>PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True `
+          -DefaultInboundAction Block -DefaultOutboundAction Allow
+PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True -LogMaxSizeKilobytes 16384 `
+          -LogFileName "%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log"
+PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail 3
+2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52 S 1882374 0 64240 - - - RECEIVE
+2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52 S 1882391 0 64240 - - - RECEIVE
+2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78 - - - - - - - RECEIVE</pre></div>
+  <div class="callout tip"><span class="ct">Ko‘p kompyuter — bitta GPO</span><p>50 ta kassa kompyuterida qoidani qo‘lda yaratmang. Group Policy: <b>Computer Configuration → Policies → Windows Settings → Security Settings → Windows Defender Firewall with Advanced Security</b>. Shu yerda yaratilgan qoidalar domendagi barcha kompyuterlarga tarqaladi va foydalanuvchi ularni o‘chira olmaydi.</p></div>
+
+  <h3>Laboratoriya: Windows Firewall simulyatori</h3>
+  <p>Chapda — <code>BANK-APP01</code> serverining PowerShell konsoli (administrator). Qoidalar va profillarni buyruqlar bilan sozlang: <code>New-NetFirewallRule</code>, <code>Remove-NetFirewallRule</code>, <code>Enable-/Disable-NetFirewallRule</code>, <code>Get-NetFirewallRule</code>, <code>Set-/Get-NetFirewallProfile</code>, shuningdek <code>netsh advfirewall firewall add rule …</code>. O‘ngda — paket sinovchisi. Pastdagi 6 ta topshiriq har buyruqdan keyin avtomatik tekshiriladi.</p>
+  <div class="card" id="a15-fw">
+    <style>
+      #a15-fw .a15-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:14px}
+      @media (max-width:860px){#a15-fw .a15-g{grid-template-columns:1fr}}
+      #a15-fw .a15-term{background:#012456;border:1px solid var(--code-line);border-radius:12px;padding:10px 12px;font:12.5px/1.5 var(--f-mono);color:#EEEDF0;height:340px;overflow:auto;cursor:text}
+      #a15-fw .a15-out div{white-space:pre-wrap;word-break:break-word}
+      #a15-fw .a15-out .e{color:#FF8A8A} #a15-fw .a15-out .h{color:#FDE68A} #a15-fw .a15-out .g{color:#9AE6B4}
+      #a15-fw .a15-line{display:flex;gap:6px} #a15-fw .a15-in{flex:1;min-width:40px;background:transparent;border:0;outline:0;color:#FDE68A;font:12.5px var(--f-mono)}
+      #a15-fw .a15-pk label{display:block;font-size:.78rem;color:var(--muted);margin-top:6px}
+      #a15-fw .a15-pk select,#a15-fw .a15-pk input{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:12.5px var(--f-mono)}
+      #a15-fw .a15-res{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.88rem}
+      #a15-fw .a15-tasks{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+      #a15-fw .a15-tasks li{padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:.9rem}
+      #a15-fw .a15-tasks li.ok{border-color:var(--ok);background:rgba(52,211,153,.08)}
+      #a15-fw .a15-tasks li b{font-family:var(--f-mono)}
+    </style>
+    <div class="a15-g">
+      <div>
+        <div class="a15-term"><div class="a15-out"></div><div class="a15-line"><span class="a15-pr">PS C:\&gt;</span><input class="a15-in" spellcheck="false" autocomplete="off" aria-label="PowerShell buyrug‘i"></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm a15-rst" type="button">↺ Boshlang‘ich holat</button><button class="btn sm a15-ex" type="button">:ik-yechim: Namuna buyruq</button></div>
+      </div>
+      <div class="a15-pk">
+        <h4 style="margin:0">:ik-qalqon: Paket sinovchisi</h4>
+        <label>Profil</label><select class="a15-p"><option>Domain</option><option>Private</option><option>Public</option></select>
+        <label>Yo‘nalish</label><select class="a15-d"><option value="Inbound">Inbound (serverga)</option><option value="Outbound">Outbound (serverdan)</option></select>
+        <label>Protokol</label><select class="a15-pr2"><option>TCP</option><option>UDP</option><option>ICMPv4</option></select>
+        <label>Port (inbound — mahalliy, outbound — masofaviy)</label><input class="a15-po" value="3389">
+        <label>Masofaviy IP</label><input class="a15-ip" value="10.40.99.10">
+        <label>Dastur</label><select class="a15-pg"><option value="System">System</option><option>C:\Program Files\Google\Chrome\Application\chrome.exe</option><option>C:\Program Files\qBittorrent\qbittorrent.exe</option><option>C:\Windows\System32\svchost.exe</option></select>
+        <button class="btn sm primary a15-go" type="button" style="margin-top:10px">▶ Sinash</button>
+        <div class="a15-res">Paket parametrlarini tanlang va «Sinash»ni bosing.</div>
+      </div>
+    </div>
+    <ul class="a15-tasks"></ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a15-fw'); if(!w) return;
+    var out=w.querySelector('.a15-out'), inp=w.querySelector('.a15-in'), term=w.querySelector('.a15-term'), R, PF, hist=[], hi=0;
+    var PROFS=['Domain','Private','Public'], LOCALNET='10.40.1.0/24';
+    function fresh(){
+      R=[{n:'Remote Desktop - User Mode (TCP-In)',dir:'Inbound',act:'Allow',pr:'TCP',lp:['3389'],rp:['Any'],ra:['Any'],pf:['Any'],pg:'Any',ic:null,en:false,sys:true},
+         {n:'File and Printer Sharing (Echo Request - ICMPv4-In)',dir:'Inbound',act:'Allow',pr:'ICMPv4',lp:['Any'],rp:['Any'],ra:['LocalSubnet'],pf:['Any'],pg:'Any',ic:'8',en:false,sys:true},
+         {n:'Core Networking - DNS (UDP-Out)',dir:'Outbound',act:'Allow',pr:'UDP',lp:['Any'],rp:['53'],ra:['Any'],pf:['Any'],pg:'Any',ic:null,en:true,sys:true}];
+      PF={Domain:{en:true,inb:'Block',outb:'Allow',log:false},Private:{en:true,inb:'Block',outb:'Allow',log:false},Public:{en:false,inb:'Allow',outb:'Allow',log:false}};
+      out.innerHTML=''; say('Windows PowerShell — BANK-APP01 (o‘quv simulyatori)','g'); say('Diqqat: kimdir Public profilini o‘chirib, standart kiruvchi harakatni Allow qilib qo‘ygan. Tekshiring: Get-NetFirewallProfile','h'); tasks();
+    }
+    function say(t,c){ var d=document.createElement('div'); d.className=c||''; d.textContent=t; out.appendChild(d); term.scrollTop=term.scrollHeight; }
+    function ip2n(s){ var p=String(s).split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d+$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n>>>0; }
+    function inAddr(ip,spec){ var x=ip2n(ip); if(x===null) return false;
+      for(var i=0;i<spec.length;i++){ var s=spec[i]; if(/^any$/i.test(s)) return true; if(/^localsubnet$/i.test(s)) s=LOCALNET;
+        if(s.indexOf('-')>0){ var ab=s.split('-'), a=ip2n(ab[0]), b=ip2n(ab[1]); if(a!==null&&b!==null&&x>=a&&x<=b) return true; continue; }
+        var c=s.split('/'), base=ip2n(c[0]); if(base===null) continue; var bits=c.length>1?+c[1]:32;
+        if(c.length>1&&c[1].indexOf('.')>0){ var mm=ip2n(c[1]); if(mm===null) continue; if(((x&mm)>>>0)===((base&mm)>>>0)) return true; continue; }
+        var m=bits===0?0:(0xFFFFFFFF<<(32-bits))>>>0; if(((x&m)>>>0)===((base&m)>>>0)) return true; }
+      return false; }
+    function inPort(p,spec){ for(var i=0;i<spec.length;i++){ var s=spec[i]; if(/^any$/i.test(s)) return true; if(s.indexOf('-')>0){ var ab=s.split('-'); if(p>=+ab[0]&&p<=+ab[1]) return true; } else if(+s===p) return true; } return false; }
+    function anyP(spec){ return spec.length===1&&/^any$/i.test(spec[0]); }
+    function match(r,k){
+      if(!r.en||r.dir!==k.dir) return false;
+      if(!(r.pf.indexOf('Any')>=0||r.pf.indexOf(k.pf)>=0)) return false;
+      if(r.pr!=='Any'&&r.pr!==k.pr) return false;
+      if(k.pr==='ICMPv4'){ if(r.ic&&r.ic!=='8'&&r.ic!=='Any') return false; if(!anyP(r.lp)||!anyP(r.rp)) return false; }
+      else if(k.dir==='Inbound'){ if(!inPort(k.po,r.lp)||!anyP(r.rp)) return false; }
+      else { if(!inPort(k.po,r.rp)||!anyP(r.lp)) return false; }
+      if(!inAddr(k.ip,r.ra)) return false;
+      if(r.pg!=='Any'&&r.pg.toLowerCase()!==k.pg.toLowerCase()) return false;
+      return true; }
+    function decide(k){
+      var P=PF[k.pf]; if(!P.en) return {a:'Allow',why:k.pf+' profili o‘chirilgan — firewall hech narsani filtrlamaydi!'};
+      var b=R.filter(function(r){return r.act==='Block'&&match(r,k);}); if(b.length) return {a:'Block',why:'Block qoida: «'+b[0].n+'» (block har doim yutadi)'};
+      var a=R.filter(function(r){return r.act==='Allow'&&match(r,k);}); if(a.length) return {a:'Allow',why:'Allow qoida: «'+a[0].n+'»'};
+      var d=k.dir==='Inbound'?P.inb:P.outb; return {a:d,why:'Mos qoida yo‘q → '+k.pf+' profilining standart harakati ('+(k.dir==='Inbound'?'DefaultInboundAction':'DefaultOutboundAction')+' = '+d+')'}; }
+    function pkt(pf,dir,pr,po,ip,pg){ return {pf:pf,dir:dir,pr:pr,po:+po,ip:ip,pg:pg||'System'}; }
+    var QB='C:\\Program Files\\qBittorrent\\qbittorrent.exe', CH='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+    var T=[
+      ['<b>1.</b> Public profilini yoqing va undagi standart kiruvchi harakatni <b>Block</b> qiling.',[[pkt('Public','Inbound','TCP',445,'91.200.14.7'),'Block'],[pkt('Public','Inbound','TCP',3389,'10.40.99.10'),'Block']],function(){return PF.Public.en&&PF.Public.inb==='Block';}],
+      ['<b>2.</b> Ping (ICMPv4 echo, type 8) faqat <code>10.40.0.0/16</code> dan, Domain profilida.',[[pkt('Domain','Inbound','ICMPv4',0,'10.40.3.23'),'Allow'],[pkt('Domain','Inbound','ICMPv4',0,'91.200.14.7'),'Block']]],
+      ['<b>3.</b> RDP (TCP 3389) faqat ma’murlar tarmog‘idan <code>10.40.99.0/24</code>, faqat Domain profilida.',[[pkt('Domain','Inbound','TCP',3389,'10.40.99.10'),'Allow'],[pkt('Domain','Inbound','TCP',3389,'10.40.3.23'),'Block'],[pkt('Private','Inbound','TCP',3389,'10.40.99.10'),'Block']]],
+      ['<b>4.</b> Bank ilovasi: TCP 443 hamma uchun ochiq (Domain profili), 80-port yopiq qolsin.',[[pkt('Domain','Inbound','TCP',443,'10.40.3.23'),'Allow'],[pkt('Domain','Inbound','TCP',443,'10.40.7.5'),'Allow'],[pkt('Domain','Inbound','TCP',80,'10.40.3.23'),'Block']]],
+      ['<b>5.</b> Serverdan tashqariga Telnet (TCP 23) ulanishlarini bloklang (barcha profillar).',[[pkt('Domain','Outbound','TCP',23,'10.40.0.1'),'Block'],[pkt('Public','Outbound','TCP',23,'8.8.8.8'),'Block'],[pkt('Domain','Outbound','TCP',443,'10.40.0.1',CH),'Allow']]],
+      ['<b>6.</b> qBittorrent dasturining barcha chiquvchi ulanishlarini bloklang (Chrome ishlashda davom etsin).',[[pkt('Domain','Outbound','TCP',443,'93.184.216.34',QB),'Block'],[pkt('Domain','Outbound','UDP',6881,'93.184.216.34',QB),'Block'],[pkt('Domain','Outbound','TCP',443,'93.184.216.34',CH),'Allow']]]];
+    function tasks(){ var h='', n=0; T.forEach(function(t){ var ok=t[1].every(function(c){ return decide(c[0]).a===c[1]; })&&(!t[2]||t[2]()); if(ok) n++; h+='<li class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'• ')+t[0]+'</li>'; });
+      w.querySelector('.a15-tasks').innerHTML='<li style="border:0;padding:0"><b>Topshiriqlar: '+n+' / 6</b>'+(n===6?' — server siyosatga mos!':'')+'</li>'+h; }
+    function toks(s){ var re=/([^\s"']*)"([^"]*)"|([^\s"']*)'([^']*)'|(\S+)/g, m, a=[]; while((m=re.exec(s))){ a.push(m[2]!==undefined?m[1]+m[2]:m[4]!==undefined?m[3]+m[4]:m[5]); } return a; }
+    var PRM=['displayname','name','direction','protocol','localport','remoteport','remoteaddress','action','profile','program','icmptype','enabled','defaultinboundaction','defaultoutboundaction','logblocked','logfilename','logmaxsizekilobytes','all'];
+    function params(a){ var o={}, cur=null; for(var i=1;i<a.length;i++){ var t=a[i]; if(/^-[A-Za-z]/.test(t)&&!/^-\d/.test(t)){ var key=t.slice(1).toLowerCase(), c=PRM.filter(function(p){return p.indexOf(key)===0;});
+        if(c.indexOf(key)>=0) c=[key]; if(c.length!==1) return {err:'A parameter cannot be found that matches parameter name \''+t.slice(1)+'\'.'}; cur=c[0]; o[cur]=o[cur]||''; }
+        else if(cur!==null){ o[cur]=(o[cur]?o[cur]+',':'')+t.replace(/,$/,''); } else return {err:'Positional parameter cannot be found that accepts argument \''+t+'\'.'}; }
+      return o; }
+    function list(v){ return String(v).split(',').map(function(x){return x.trim();}).filter(Boolean); }
+    function norm(v,opts){ var l=String(v).toLowerCase(); for(var i=0;i<opts.length;i++){ if(opts[i].toLowerCase()===l) return opts[i]; } return null; }
+    function mkRule(o){
+      var n=o.displayname||o.name; if(!n) return {err:'Rule name required: -DisplayName "…"'};
+      var dir=norm(o.direction||'Inbound',['Inbound','Outbound']); if(!dir) return {err:'Cannot validate argument on parameter \'Direction\'. Inbound | Outbound'};
+      var act=norm(o.action||'Allow',['Allow','Block']); if(!act) return {err:'Cannot validate argument on parameter \'Action\'. Allow | Block'};
+      var pr=o.protocol?norm(o.protocol,['TCP','UDP','ICMPv4','Any']):'Any'; if(!pr) return {err:'Protokol: TCP | UDP | ICMPv4 | Any'};
+      var lp=o.localport?list(o.localport):['Any'], rp=o.remoteport?list(o.remoteport):['Any'];
+      if((!anyP(lp)||!anyP(rp))&&pr!=='TCP'&&pr!=='UDP') return {err:'The port is only valid for TCP or UDP protocol. (-Protocol TCP yoki UDP kerak)'};
+      var bad=lp.concat(rp).filter(function(p){ return !/^any$/i.test(p)&&!/^\d{1,5}(-\d{1,5})?$/.test(p); }); if(bad.length) return {err:'Noto‘g‘ri port: '+bad[0]};
+      var ra=o.remoteaddress?list(o.remoteaddress):['Any']; var badA=ra.filter(function(a){ return !/^(any|localsubnet)$/i.test(a)&&ip2n(a.split('/')[0].split('-')[0])===null; }); if(badA.length) return {err:'Noto‘g‘ri manzil: '+badA[0]};
+      var pf=o.profile?list(o.profile).map(function(p){ return norm(p,['Domain','Private','Public','Any']); }):['Any']; if(pf.indexOf(null)>=0) return {err:'Profile: Domain | Private | Public | Any'};
+      var en=o.enabled===undefined?true:/^true$/i.test(o.enabled);
+      return {n:n,dir:dir,act:act,pr:pr,lp:lp,rp:rp,ra:ra,pf:pf,pg:o.program||'Any',ic:o.icmptype||null,en:en};
+    }
+    function show(r){ return ['','Name                  : {'+Math.abs(r.n.split('').reduce(function(a,c){return a*31+c.charCodeAt(0)|0;},7)).toString(16)+'-…}','DisplayName           : '+r.n,'Enabled               : '+(r.en?'True':'False'),'Profile               : '+r.pf.join(', '),'Direction             : '+r.dir,'Action                : '+r.act,'Protocol/Ports        : '+r.pr+(anyP(r.lp)?'':' local '+r.lp.join(','))+(anyP(r.rp)?'':' remote '+r.rp.join(','))+(r.ic?' icmp-type '+r.ic:''),'RemoteAddress         : '+r.ra.join(','),'Program               : '+r.pg].join('\n'); }
+    function find(n){ var re=new RegExp('^'+n.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','i'); return R.filter(function(r){ return re.test(r.n); }); }
+    function exec(raw){
+      say('PS C:\\> '+raw); var s=raw.trim(); if(!s) return; var a=toks(s), c=a[0].toLowerCase();
+      if(c==='cls'||c==='clear'||c==='clear-host'){ out.innerHTML=''; return; }
+      if(c==='netsh'){ return netsh(a); }
+      var o=params(a); if(o.err){ say(o.err,'e'); return; }
+      if(c==='new-netfirewallrule'){ var r=mkRule(o); if(r.err){ say('New-NetFirewallRule : '+r.err,'e'); return; } R.push(r); say(show(r)); say('PrimaryStatus         : OK','g'); return; }
+      if(c==='get-netfirewallrule'){ var L=o.displayname||o.name?find(o.displayname||o.name):R; if(!L.length){ say('Get-NetFirewallRule : No MSFT_NetFirewallRule objects found with property \'DisplayName\' equal to \''+(o.displayname||o.name)+'\'.','e'); return; } L.forEach(function(r){ say(show(r)); }); return; }
+      if(c==='remove-netfirewallrule'||c==='enable-netfirewallrule'||c==='disable-netfirewallrule'){ var M=find(o.displayname||o.name||'§'); if(!M.length){ say(a[0]+' : No MSFT_NetFirewallRule objects found. (-DisplayName "…" kerak)','e'); return; }
+        M.forEach(function(r){ if(c.indexOf('remove')===0) R.splice(R.indexOf(r),1); else r.en=(c.indexOf('enable')===0); }); say(M.length+' ta qoida: '+(c.indexOf('remove')===0?'o‘chirildi':c.indexOf('enable')===0?'yoqildi':'o‘chirib qo‘yildi'),'g'); return; }
+      if(c==='set-netfirewallprofile'){ var P=o.all!==undefined?PROFS:(o.profile?list(o.profile).map(function(p){return norm(p,PROFS);}):PROFS); if(P.indexOf(null)>=0){ say('Profile: Domain | Private | Public','e'); return; }
+        var en=o.enabled, di=o.defaultinboundaction, dout=o.defaultoutboundaction, lb=o.logblocked;
+        if(en!==undefined&&!/^(true|false)$/i.test(en)){ say('-Enabled True | False','e'); return; }
+        if(di!==undefined&&!norm(di,['Allow','Block'])){ say('-DefaultInboundAction Allow | Block','e'); return; }
+        P.forEach(function(p){ if(en!==undefined) PF[p].en=/^true$/i.test(en); if(di!==undefined) PF[p].inb=norm(di,['Allow','Block']); if(dout!==undefined&&norm(dout,['Allow','Block'])) PF[p].outb=norm(dout,['Allow','Block']); if(lb!==undefined) PF[p].log=/^true$/i.test(lb); });
+        if(di&&norm(di,['Allow','Block'])==='Allow') say('Simulyator: kiruvchi standart Allow — bu firewall’ni deyarli o‘chirish degani!','h'); return; }
+      if(c==='get-netfirewallprofile'){ var Q=o.profile?list(o.profile).map(function(p){return norm(p,PROFS);}).filter(Boolean):PROFS; Q.forEach(function(p){ say(['','Name                    : '+p,'Enabled                 : '+(PF[p].en?'True':'False'),'DefaultInboundAction    : '+PF[p].inb,'DefaultOutboundAction   : '+PF[p].outb,'LogBlocked              : '+(PF[p].log?'True':'False'),'LogFileName             : %SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log'].join('\n')); }); return; }
+      say(a[0]+' : The term \''+a[0]+'\' is not recognized as the name of a cmdlet. (Simulyatorda: New-/Get-/Remove-/Enable-/Disable-NetFirewallRule, Set-/Get-NetFirewallProfile, netsh advfirewall …)','e');
+    }
+    function netsh(a){
+      var low=a.map(function(x){return x.toLowerCase();});
+      if(low[1]==='advfirewall'&&low[2]==='set'&&/profile$/.test(low[3])&&low[4]==='state'){ var map={allprofiles:PROFS,domainprofile:['Domain'],privateprofile:['Private'],publicprofile:['Public'],currentprofile:['Domain']}; var P=map[low[3]]; if(!P){ say('The following command was not found.','e'); return; } P.forEach(function(p){ PF[p].en=(low[5]==='on'); }); say('Ok.'); return; }
+      if(low[1]==='advfirewall'&&low[2]==='set'&&/profile$/.test(low[3])&&low[4]==='firewallpolicy'){ var mp={allprofiles:PROFS,domainprofile:['Domain'],privateprofile:['Private'],publicprofile:['Public']}[low[3]]||[]; var pol=(low[5]||'').split(','); mp.forEach(function(p){ if(pol[0]==='blockinbound'||pol[0]==='blockinboundalways') PF[p].inb='Block'; if(pol[0]==='allowinbound') PF[p].inb='Allow'; if(pol[1]==='allowoutbound') PF[p].outb='Allow'; if(pol[1]==='blockoutbound') PF[p].outb='Block'; }); say('Ok.'); return; }
+      if(low[1]==='advfirewall'&&low[2]==='show'){ PROFS.forEach(function(p){ say(p+' Profile Settings:\n----------------------------------------------------------------------\nState                                 '+(PF[p].en?'ON':'OFF')+'\nFirewall Policy                       '+PF[p].inb+'Inbound,'+PF[p].outb+'Outbound\n'); }); return; }
+      if(low[1]==='advfirewall'&&low[2]==='firewall'&&(low[3]==='add'||low[3]==='delete')&&low[4]==='rule'){
+        var o={}; a.slice(5).forEach(function(t){ var i=t.indexOf('='); if(i>0) o[t.slice(0,i).toLowerCase()]=t.slice(i+1); });
+        if(low[3]==='delete'){ var M=find(o.name||'§'); M.forEach(function(r){ R.splice(R.indexOf(r),1); }); say(M.length?'Deleted '+M.length+' rule(s).\nOk.':'No rules match the specified criteria.',M.length?'':'e'); return; }
+        var pr=o.protocol||'any', ic=null; if(/^icmpv4/i.test(pr)){ var pp=pr.split(':'); pr='ICMPv4'; if(pp[1]) ic=pp[1].split(',')[0]; }
+        var r=mkRule({displayname:o.name,direction:(o.dir||'').toLowerCase()==='out'?'Outbound':((o.dir||'').toLowerCase()==='in'?'Inbound':'?'),action:o.action,protocol:pr,localport:o.localport,remoteport:o.remoteport,remoteaddress:o.remoteip,profile:o.profile==='any'?undefined:o.profile,program:o.program,icmptype:ic});
+        if(!o.dir||!o.action){ say('A specified value is not valid. (name=, dir=in|out, action=allow|block majburiy)','e'); return; }
+        if(r.err){ say(r.err,'e'); return; } R.push(r); say('Ok.'); return; }
+      say('The following command was not found: '+a.slice(1).join(' '),'e');
+    }
+    function test(){
+      var k=pkt(w.querySelector('.a15-p').value,w.querySelector('.a15-d').value,w.querySelector('.a15-pr2').value,w.querySelector('.a15-po').value,w.querySelector('.a15-ip').value.trim(),w.querySelector('.a15-pg').value);
+      if(ip2n(k.ip)===null){ w.querySelector('.a15-res').innerHTML='✗ IP manzil noto‘g‘ri'; return; }
+      var d=decide(k); w.querySelector('.a15-res').innerHTML=(d.a==='Allow'?'<b style="color:var(--ok)">:ik-ok: ALLOW</b>':'<b style="color:var(--bad)">:ik-taqiq: BLOCK</b>')+'<br>'+d.why; }
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ var v=inp.value; inp.value=''; if(v.trim()) hist.push(v); hi=hist.length; exec(v); tasks(); }
+      else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
+    term.addEventListener('click',function(){ inp.focus(); });
+    w.querySelector('.a15-go').addEventListener('click',test);
+    w.querySelector('.a15-rst').addEventListener('click',function(){ fresh(); });
+    w.querySelector('.a15-ex').addEventListener('click',function(){ say('Namuna (3-topshiriq uchun emas!): New-NetFirewallRule -DisplayName "SNMP monitoring" -Direction Inbound -Protocol UDP -LocalPort 161 -RemoteAddress 10.40.99.5 -Profile Domain -Action Allow','h'); });
+    fresh();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Simulyator va haqiqiy Windows</span><p>Simulyatordagi buyruqlar sintaksisi haqiqiy PowerShell bilan bir xil — ularni virtual mashinadagi Windows Server’da ham bajarib ko‘ring. Soddalashtirish: dastur faqat to‘liq yo‘l bo‘yicha taqqoslanadi, ICMP sinovi doim «echo request» (type 8), outbound qoidalarda port <code>-RemotePort</code> bilan beriladi.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Paket taqdiri"><script type="application/json">
+  [{"t":"Block hamma narsani yutadi","task":"<p>Simulyatorda: <code>New-NetFirewallRule -DisplayName \"RDP hamma\" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Block</code>, keyin 3-topshiriqdagi admin RDP qoidasini ham yarating. Paket: Domain, Inbound, TCP 3389, 10.40.99.10.</p>","predict":{"q":"Natija?","o":["Allow — admin qoidasi aniqroq","Block — block qoida yutadi","Qaysi qoida birinchi yaratilgan bo‘lsa","Xato"],"a":1},"result":"BLOCK","why":"Windows Firewall’da block qoidalar allow’lardan oldin baholanadi; «aniqroq» qoida tushunchasi yo‘q.","more":"Bloklovchi qoidani o‘chiring: <code>Remove-NetFirewallRule -DisplayName \"RDP hamma\"</code> — standart Inbound Block baribir qolganlarni yopadi."},
+   {"t":"Profil o‘chiq","task":"<p>Boshlang‘ich holatda (Public profili o‘chiq) paket: Public, Inbound, TCP 445, 91.200.14.7.</p>","predict":{"q":"Natija?","o":["Block","Allow"],"a":1},"result":"ALLOW","why":"Profil o‘chirilgan bo‘lsa, firewall shu tarmoqda umuman ishlamaydi — SMB internetga ochiq qoladi.","more":"Shuning uchun 1-topshiriq birinchi turadi."},
+   {"t":"Chiquvchi standart","task":"<p>Hech qanday chiquvchi qoida yozmasdan: Domain, Outbound, TCP 443, 93.184.216.34, chrome.exe.</p>","predict":{"q":"Natija?","o":["Allow","Block"],"a":0},"result":"ALLOW","why":"DefaultOutboundAction = Allow. Chiquvchi trafikni cheklash uchun aniq block qoidalar yoziladi yoki (qattiq muhitda) standart Block qilinib, ruxsatlar oq ro‘yxat bilan beriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–6-topshiriqlar yuqoridagi simulyatorda bajariladi va avtomatik tekshiriladi (ro‘yxat yashil bo‘lishi kerak). Quyidagi 7–9-topshiriqlar ham avtomatik tekshiriladi.</p>
+
+  <div class="w-py" data-title="7. pfirewall.log tahlili" data-desc="Birinchi qatorda N, keyin jurnalning N ta qatori. # bilan boshlanuvchi qatorlar — sarlavha, ularni o‘tkazib yuboring. Maydonlar bo‘sh joy bilan ajratilgan: sana vaqt harakat protokol manba_ip manzil_ip manba_port manzil_port … Faqat DROP qatorlarini hisoblang. Avval eng ko‘p bloklangan 3 ta manzil portni «port: soni» ko‘rinishida (soni kamayish, teng bo‘lsa port o‘sish tartibida; 3 tadan kam bo‘lsa — borlarini), keyin «Noyob manbalar: K» chiqaring." data-stdin="7\n#Version: 1.5\n#Fields: date time action protocol src-ip dst-ip src-port dst-port size\n2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52\n2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52\n2026-11-28 10:15:05 ALLOW TCP 10.40.3.23 10.40.1.10 50110 443 60\n2026-11-28 10:15:07 DROP TCP 45.141.84.12 10.40.1.10 40122 3389 52\n2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78" data-rows="14">
+  <script type="text/plain" class="kod">
+n = int(input())
+qatorlar = [input() for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\n#Version: 1.5\n#Fields: date time action protocol src-ip dst-ip src-port dst-port size\n2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52\n2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52\n2026-11-28 10:15:05 ALLOW TCP 10.40.3.23 10.40.1.10 50110 443 60\n2026-11-28 10:15:07 DROP TCP 45.141.84.12 10.40.1.10 40122 3389 52\n2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78","out":"3389: 2\n161: 1\n445: 1\nNoyob manbalar: 3","nom":"namuna"},{"in":"3\n2026-11-28 01:00:00 DROP TCP 1.1.1.1 10.0.0.5 1000 22 40\n2026-11-28 01:00:01 DROP TCP 1.1.1.1 10.0.0.5 1001 22 40\n2026-11-28 01:00:02 ALLOW TCP 2.2.2.2 10.0.0.5 1002 443 40","out":"22: 2\nNoyob manbalar: 1","nom":"bitta port"},{"in":"6\n2026-11-28 02:00:00 DROP TCP 5.5.5.1 10.0.0.5 1 3389 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.2 10.0.0.5 1 3389 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.3 10.0.0.5 1 445 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.4 10.0.0.5 1 445 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.5 10.0.0.5 1 23 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.5 10.0.0.5 1 1433 40","out":"445: 2\n3389: 2\n23: 1\nNoyob manbalar: 5","nom":"tenglik — port tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+qatorlar = [input() for _ in range(n)]
+portlar = {}
+manbalar = set()
+for q in qatorlar:
+    if q.startswith("#") or not q.strip():
+        continue
+    m = q.split()
+    if m[2] != "DROP":
+        continue
+    port = int(m[7])
+    portlar[port] = portlar.get(port, 0) + 1
+    manbalar.add(m[4])
+top = sorted(portlar.items(), key=lambda x: (-x[1], x[0]))[:3]
+for port, soni in top:
+    print(f"{port}: {soni}")
+print(f"Noyob manbalar: {len(manbalar)}")
+  </script></div>
+
+  <div class="w-match" data-title="8. netsh ↔ PowerShell"><script type="application/json">
+  [["netsh advfirewall set allprofiles state on","Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True"],["netsh advfirewall firewall add rule name=\"Web\" dir=in action=allow protocol=TCP localport=443","New-NetFirewallRule -DisplayName \"Web\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow"],["netsh advfirewall firewall delete rule name=\"Web\"","Remove-NetFirewallRule -DisplayName \"Web\""],["netsh advfirewall show allprofiles","Get-NetFirewallProfile"],["netsh advfirewall set publicprofile firewallpolicy blockinbound,allowoutbound","Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block -DefaultOutboundAction Allow"]]
+  </script></div>
+
+  <div class="w-quiz" data-title="9. To‘g‘ri buyruqni tanlang"><script type="application/json">
+  [{"q":"SQL Server (TCP 1433) ga faqat ilova serveri 10.40.1.20 ulanishi kerak. Qaysi qoida?","o":["New-NetFirewallRule -DisplayName \"SQL app\" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress 10.40.1.20 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Outbound -Protocol TCP -RemotePort 1433 -Action Allow","Set-NetFirewallProfile -Enabled False"],"a":0,"e":"Manba bilan cheklangan kiruvchi allow; qolganlarini standart Block yopadi."},
+   {"q":"Bloklangan ulanishlarni jurnalga yozishni yoqish:","o":["Set-NetFirewallProfile -Profile Domain -LogBlocked True","Get-NetFirewallRule -Log","Enable-NetFirewallRule -DisplayName Log","netsh advfirewall reset"],"a":0,"e":"LogBlocked (va kerak bo‘lsa LogAllowed) profil parametri."},
+   {"q":"«Remote Desktop» guruhidagi tayyor qoidalarni bir buyruq bilan yoqish:","o":["Enable-NetFirewallRule -DisplayGroup \"Remote Desktop\"","New-NetFirewallRule -Group RDP","Set-NetFirewallProfile -RDP On","netsh rdp enable"],"a":0,"e":"Oldindan belgilangan (predefined) qoidalar guruhlarga birlashtirilgan."},
+   {"q":"Server porti ochiqligini mijoz tomondan tekshirish:","o":["Test-NetConnection 10.40.1.10 -Port 443","ping -p 443 10.40.1.10","Get-NetFirewallProfile -Port 443","ipconfig /port 443"],"a":0,"e":"TcpTestSucceeded : True/False."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Muammo chiqsa firewall butunlay o‘chiriladi</td><td>Barcha xizmatlar ochiq qoladi, kim o‘chirganini hech kim eslamaydi</td><td>Jurnalni yoqib, bloklanayotgan portni topish va aniq qoida yozish</td></tr>
+    <tr><td>«Block Any» + «Allow admin» juftligi</td><td>Admin ham bloklanadi</td><td>Faqat allow qoidalar, standart Block qolganini yopadi</td></tr>
+    <tr><td>Qoida <code>-Profile Any</code> bilan, <code>-RemoteAddress</code>siz</td><td>Kafe Wi-Fi’idagi begonalar ham ulanadi</td><td>Profil va manbani aniq cheklash</td></tr>
+    <tr><td>Port berildi, protokol berilmadi</td><td>«The port is only valid for TCP or UDP» xatosi</td><td><code>-Protocol TCP</code> yoki <code>UDP</code></td></tr>
+    <tr><td>Outbound qoidada <code>-LocalPort</code> ishlatildi</td><td>Qoida ishlamaydi (mahalliy port tasodifiy)</td><td>Chiquvchi ulanish uchun <code>-RemotePort</code></td></tr>
+    <tr><td>Qoidalar har bir kompyuterda qo‘lda</td><td>Kompyuterlar orasida farq, nazorat yo‘q</td><td>GPO orqali markazlashgan boshqaruv</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: o‘z firewall dvigatelingiz</h3>
+    <p>Windows Firewall mantiqini Python’da yozing. Avval qoidalar soni R va R ta qoida: <code>nom;harakat;yo‘nalish;protokol;port;manzil</code> (harakat: Allow/Block; yo‘nalish: In/Out; protokol: TCP/UDP/Any; port: son yoki Any; manzil: CIDR yoki Any). Keyin paketlar soni P va P ta paket: <code>yo‘nalish;protokol;port;ip</code>. Har bir paket uchun <code>Block (qoida nomi)</code>, <code>Allow (qoida nomi)</code> yoki <code>Block (standart)</code> / <code>Allow (standart)</code> chiqaring. Tartib: mos block → mos allow (ro‘yxatdagi birinchisi) → standart (In — Block, Out — Allow). <code>ipaddress</code> modulidan foydalaning. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Firewall dvigateli" data-stdin="3\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nTelnet out;Block;Out;TCP;23;Any\nWeb;Allow;In;TCP;443;Any\n4\nIn;TCP;3389;10.40.99.10\nIn;TCP;3389;10.40.3.23\nOut;TCP;23;8.8.8.8\nOut;UDP;53;10.40.1.53" data-rows="16">
+    <script type="text/plain" class="kod">
+import ipaddress
+r = int(input())
+qoidalar = [input().split(";") for _ in range(r)]
+p = int(input())
+paketlar = [input().split(";") for _ in range(p)]
+# mos(qoida, paket) funksiyasini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nTelnet out;Block;Out;TCP;23;Any\nWeb;Allow;In;TCP;443;Any\n4\nIn;TCP;3389;10.40.99.10\nIn;TCP;3389;10.40.3.23\nOut;TCP;23;8.8.8.8\nOut;UDP;53;10.40.1.53","out":"Allow (RDP admin)\nBlock (standart)\nBlock (Telnet out)\nAllow (standart)","nom":"namuna"},{"in":"2\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nRDP hamma;Block;In;TCP;3389;Any\n1\nIn;TCP;3389;10.40.99.10","out":"Block (RDP hamma)","nom":"block yutadi"},{"in":"2\nHamma TCP;Allow;In;TCP;Any;10.0.0.0/8\nDNS;Allow;In;UDP;53;Any\n3\nIn;TCP;8080;10.1.2.3\nIn;UDP;53;91.1.1.1\nIn;UDP;123;10.1.2.3","out":"Allow (Hamma TCP)\nAllow (DNS)\nBlock (standart)","nom":"Any port va protokol"},{"in":"1\nHech;Block;Out;Any;Any;192.168.0.0/16\n2\nOut;UDP;53;192.168.1.1\nOut;TCP;443;8.8.4.4","out":"Block (Hech)\nAllow (standart)","nom":"Any protokol"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+r = int(input())
+qoidalar = [input().split(";") for _ in range(r)]
+p = int(input())
+paketlar = [input().split(";") for _ in range(p)]
+
+def mos(q, pk):
+    nom, harakat, yon, prot, port, manzil = q
+    pyon, pprot, pport, pip = pk
+    if yon != pyon:
+        return False
+    if prot != "Any" and prot != pprot:
+        return False
+    if port != "Any" and int(port) != int(pport):
+        return False
+    if manzil != "Any" and ipaddress.ip_address(pip) not in ipaddress.ip_network(manzil, strict=False):
+        return False
+    return True
+
+for pk in paketlar:
+    natija = None
+    for q in qoidalar:
+        if q[1] == "Block" and mos(q, pk):
+            natija = f"Block ({q[0]})"
+            break
+    if natija is None:
+        for q in qoidalar:
+            if q[1] == "Allow" and mos(q, pk):
+                natija = f"Allow ({q[0]})"
+                break
+    if natija is None:
+        natija = "Block (standart)" if pk[0] == "In" else "Allow (standart)"
+    print(natija)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Windows Firewall’ning standart kiruvchi va chiquvchi harakatlari?","o":["Kiruvchi — Block, chiquvchi — Allow","Ikkalasi ham Allow","Ikkalasi ham Block","Kiruvchi — Allow, chiquvchi — Block"],"a":0,"e":"Har uchala profilda shunday (GPO o‘zgartirmagan bo‘lsa)."},
+   {"q":"Bir paketga allow va block qoidalar mos kelsa?","o":["Block ishlaydi","Allow ishlaydi","Birinchi yaratilgani","Yangi yaratilgani"],"a":0,"e":"Aniq block qoida allow’dan ustun."},
+   {"q":"Kafe Wi-Fi’iga ulangan noutbukda qaysi profil faol bo‘ladi?","o":["Public","Domain","Private","Hech qaysi"],"a":0,"e":"Noma’lum tarmoq — Public."},
+   {"q":"RDP’ni faqat 10.40.99.0/24 dan ruxsat etish uchun qaysi parametr kerak?","o":["-RemoteAddress 10.40.99.0/24","-LocalAddress 10.40.99.0/24","-Program mstsc.exe","-Profile Public"],"a":0,"e":"Masofaviy (manba) manzil bo‘yicha cheklash."},
+   {"q":"Firewall jurnali standart bo‘yicha qayerda saqlanadi?","o":["%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log","C:\\firewall.txt","Event Viewer’da faqat","Registrda"],"a":0,"e":"Jurnal standart holatda o‘chiq — LogBlocked True bilan yoqiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Windows Firewall profillari nima va qachon qo‘llanadi?</summary><p>Domain — domen kontrolleri mavjud tarmoqda; Private — foydalanuvchi ishonchli deb belgilagan tarmoqda; Public — noma’lum/ommaviy tarmoqda (eng qattiq).</p></details>
+    <details class="qa"><summary>Qoidalar qanday tartibda baholanadi?</summary><p>Autentifikatsiyalangan bypass qoidalari → aniq block → aniq allow → profilning standart harakati.</p></details>
+    <details class="qa"><summary>Nega brauzer uchun kiruvchi 443-port qoidasi kerak emas?</summary><p>Firewall stateful: ruxsat etilgan chiquvchi ulanishga kelgan javob paketlari avtomatik o‘tkaziladi.</p></details>
+    <details class="qa"><summary>New-NetFirewallRule’ning asosiy parametrlarini sanang.</summary><p>-DisplayName, -Direction, -Protocol, -LocalPort/-RemotePort, -RemoteAddress, -Program, -Profile, -Action, -Enabled, -IcmpType.</p></details>
+    <details class="qa"><summary>Dastur bo‘yicha chiquvchi trafikni qanday bloklaysiz?</summary><p><code>New-NetFirewallRule -DisplayName "…" -Direction Outbound -Program "C:\…\app.exe" -Action Block</code>.</p></details>
+    <details class="qa"><summary>Firewall jurnalini qanday yoqasiz va undan nimani bilib olasiz?</summary><p><code>Set-NetFirewallProfile -LogBlocked True</code>. Jurnalda bloklangan ulanishlarning vaqti, manba/manzil IP va portlari — skanerlash yoki brute force belgilari ko‘rinadi.</p></details>
+    <details class="qa"><summary>Ko‘p kompyuterda bir xil qoidalarni qanday joriy qilasiz?</summary><p>Group Policy (Windows Defender Firewall with Advanced Security bo‘limi) yoki PowerShell skript/Intune orqali.</p></details>
+    <details class="qa"><summary>netsh va PowerShell usullarining farqi?</summary><p>Ikkalasi bir xil firewall’ni boshqaradi; netsh — eski, matnli; PowerShell (NetSecurity moduli) — obyektli, filtrlash va avtomatlashtirish uchun qulay, Microsoft tavsiya etadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq xavfsizligi asoslarini o‘rganish va asosiy tahdidlar haqida tahliliy maqola tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi kompyuter yoki server uchun tahdidlar ro‘yxatini tuzing (qaysi portlar va dasturlar hujum yuzasi).</li>
+    <li>Virtual mashinadagi Windows’da firewall qoidalarini PowerShell skripti (<code>.ps1</code>) sifatida yozing va bajaring; <code>Get-NetFirewallRule</code> va <code>Test-NetConnection</code> natijalarini rasmga oling.</li>
+    <li>Jurnalni yoqing, boshqa VM’dan port skanerlash (masalan, <code>Test-NetConnection</code> sikli) qiling va <code>pfirewall.log</code> dagi yozuvlarni tahlil qiling.</li>
+    <li>2–3 sahifalik tahliliy yozuv: qaysi tahdidlarga qarshi qaysi qoidalar qo‘yildi, qaysilari xost firewall’i bilan yopilmaydi va nima uchun.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank filiali kassa kompyuteri: faqat bank ilovasi (443) va DNS, internet brauzerlari bloklangan","Universitet HEMIS veb-serveri: 443 hamma uchun, RDP faqat 10.10.99.0/24, SQL faqat ichki ilova serveridan","Hokimiyat fayl serveri: SMB (445) faqat 192.168.10.0/24 dan, ping faqat ma’murdan","Internet-kafe o‘yin kompyuteri: torrent va VPN dasturlari bloklangan, o‘yin serveri porti ochiq","Maktab o‘qituvchi noutbuki: Public profilda hamma kiruvchi yopiq, Domain’da proyektor xizmati","Shifoxona rentgen ish stansiyasi: faqat PACS serveri bilan aloqa (port 104), internet yopiq","IT Park ishlab chiquvchi kompyuteri: Docker/WSL portlari faqat localhost’dan","Onlayn do‘kon ma’lumotlar bazasi serveri: 3306/1433 faqat veb-serverdan","Mehmonxona administrator kompyuteri: bron tizimi, printer, RDP faqat VPN manzilidan","Ombor skaner-terminallari serveri: UDP 9100–9110 faqat 10.60.5.0/24 dan","Notarius kompyuteri: chiquvchi ulanishlar faqat ruxsat etilgan dasturlarga (oq ro‘yxat)","Zavod SCADA operator stansiyasi: Modbus TCP (502) faqat kontrollerlar tarmog‘idan"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tahdidlar va hujum yuzasi to‘g‘ri aniqlangan</td><td>1</td></tr>
+    <tr><td>PowerShell skripti ishlaydi, qoidalar eng kam imtiyoz tamoyiliga mos</td><td>1</td></tr>
+    <tr><td>Test-NetConnection bilan ruxsat va blok holatlari isbotlangan</td><td>1</td></tr>
+    <tr><td>pfirewall.log tahlili</td><td>1</td></tr>
+    <tr><td>Tahliliy yozuv va xulosalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Profillar</b>Domain, Private, Public — har biriga alohida qoidalar; Public eng qattiq.</div>
+    <div><b>Standart</b>Kiruvchi — Block, chiquvchi — Allow; stateful javoblar avtomatik o‘tadi.</div>
+    <div><b>Tartib</b>Block → Allow → standart. Block har doim yutadi.</div>
+    <div><b>Aniq qoidalar</b>Port + protokol + manba IP + profil (+ dastur) — «hammaga» emas.</div>
+    <div><b>PowerShell</b>New-/Get-/Remove-NetFirewallRule, Set-/Get-NetFirewallProfile.</div>
+    <div><b>netsh</b>netsh advfirewall firewall add rule … — eski skriptlarda.</div>
+    <div><b>Jurnal</b>LogBlocked True → pfirewall.log: skanerlash va hujum izlari.</div>
+    <div><b>Markazlashtirish</b>GPO bilan bir xil siyosat yuzlab kompyuterga.</div>
+  </div>
+</section>

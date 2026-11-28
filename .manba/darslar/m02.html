@@ -1,0 +1,445 @@
+<!--meta
+{
+  "lead": "Talaba qo‘ng‘iroq qiladi: «HEMIS ochilmayapti!» Yangi ma’mur hamma narsani tasodifiy tekshirib, bir soat yo‘qotadi. Tajribali ma’mur esa 3 daqiqada aniqlaydi: kabel joyida, IP bor, shlyuzga ping o‘tyapti, lekin nom IP ga aylanmayapti — demak, DNS. Bu tezlik sirining nomi — <b>qatlamli model</b>. Bu darsda OSI va TCP/IP modellarini «yodlash uchun jadval» sifatida emas, <b>nosozlik izlash xaritasi</b> sifatida o‘rganasiz.",
+  "goals": [
+    "OSI modelining 7 qatlamini, har birining vazifasi, PDU nomi, protokollari va qurilmalarini aytib bera olasiz",
+    "inkapsulyatsiya va dekapsulyatsiya jarayonini sarlavhalar (header) darajasida tushuntira olasiz",
+    "TCP/IP modelini OSI bilan taqqoslab, qatlamlar mosligini va asosiy farqlarni ko‘rsata olasiz",
+    "asosiy protokollarni (Ethernet, ARP, IP, ICMP, TCP, UDP, DNS, DHCP, HTTP/HTTPS, SSH, SNMP) qatlam va port bo‘yicha joylashtira olasiz",
+    "har bir qatlamni tekshiruvchi Windows, Linux va Cisco IOS buyruqlarini qo‘llay olasiz",
+    "nosozlikni «pastdan yuqoriga» usulida qatlamlar bo‘yicha lokalizatsiya qila olasiz"
+  ],
+  "z": "Qatlamlar — ma’murning xaritasi",
+  "pyto": "Har bir qatlamga bittadan «tekshiruv buyrug‘i»ni bog‘lab eslang: kabel chirog‘i → <code>show interfaces</code> → <code>arp -a</code> → <code>ping</code> → <code>Test-NetConnection -Port</code> → <code>nslookup</code> → brauzer. Shunda model jadval emas, ish quroliga aylanadi."
+}
+-->
+<div class="hook"><b class="q">Nega turli ishlab chiqaruvchilarning qurilmalari bir-birini «tushunadi»?</b><p>Kafedrada Lenovo noutbuk, Cisco kommutator, MikroTik router, Huawei Wi-Fi nuqtasi va Linux server bor. Ularni boshqa-boshqa kompaniyalar, turli mamlakatlarda yaratgan. Shunga qaramay, noutbukdan yuborilgan bitta so‘rov ularning hammasidan o‘tib, serverga yetib boradi. Sir — <b>qatlamli arxitektura</b>: har bir qurilma faqat o‘z qatlamining qoidalariga amal qiladi, qolgan qatlamlar uning uchun «qora quti».</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kartalarni bosib tekshiring. Ayniqsa PDU nomlarini yaxshi eslab qoling — ular Wireshark va Cisco hujjatlarida doim uchraydi.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"OSI modeli (Open Systems Interconnection)","d":"ISO tomonidan 1984-yilda standartlashtirilgan (ISO 7498) 7 qatlamli etalon model. Tarmoq funksiyalarini tushuntirish va nosozlik izlash uchun «umumiy til»."},
+   {"t":"TCP/IP modeli","d":"Internetning amaldagi protokollar steki. Klassik ko‘rinishda 4 qatlam: kanal (link), internet, transport, ilova (RFC 1122)."},
+   {"t":"Qatlam (layer)","d":"Aniq vazifalar to‘plami. Har bir qatlam pastdagi qatlam xizmatidan foydalanadi va yuqoridagiga xizmat ko‘rsatadi."},
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"Ma’lumot yuqoridan pastga tushganda har bir qatlam unga o‘z sarlavhasini (header) qo‘shishi."},
+   {"t":"PDU (Protocol Data Unit)","d":"Qatlamdagi ma’lumot birligi nomi: ma’lumot (data) → segment/datagramma → paket → kadr (frame) → bitlar."},
+   {"t":"Sarlavha (header)","d":"Qatlam qo‘shadigan xizmat ma’lumoti: manzillar, portlar, tartib raqamlari, nazorat yig‘indisi."},
+   {"t":"MAC manzil","d":"2-qatlam (kanal) manzili, 48 bit: <code>3C-52-82-1A-7F-07</code>. Faqat lokal segment ichida ishlatiladi."},
+   {"t":"IP manzil","d":"3-qatlam (tarmoq) manzili: <code>10.20.5.37</code>. Paketni tarmoqlar orasida yetkazish uchun."},
+   {"t":"Port","d":"4-qatlam (transport) raqami, 0–65535: qaysi ilova yoki xizmatga tegishli ekanini bildiradi (443 — HTTPS, 22 — SSH)."},
+   {"t":"Soket (socket)","d":"IP manzil + port + protokol juftligi: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Bitta ulanishni aniq belgilaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="OSI qatlamlari" data-sub="2.1-mavzu">
+  <h2>OSI modeli qatlamlari va ularning vazifalari</h2>
+  <p class="lead-p">Pochta orqali xat yuborishni eslang: siz xat yozasiz (mazmun), konvertga solasiz, manzil yozasiz, pochta saralaydi, mashina tashiydi. Har bir bosqichdagi xodim faqat o‘z ishini biladi. OSI modeli ham tarmoq ishini xuddi shunday 7 ta «bo‘limga» ajratadi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>OSI etalon modeli</strong> — ochiq tizimlarning o‘zaro bog‘lanishi uchun tarmoq funksiyalarini 7 ta mantiqiy qatlamga ajratuvchi xalqaro standart (ISO/IEC 7498-1). Model aniq protokollarni emas, <b>har bir qatlam nima qilishi kerakligini</b> belgilaydi.</p></div>
+
+  <div class="table-wrap"><div class="cap">2.1-jadval. OSI qatlamlari: ma’mur uchun to‘liq xarita</div>
+  <table><thead><tr><th>№</th><th>Qatlam</th><th>Vazifasi</th><th>PDU</th><th>Protokol / standart</th><th>Qurilma</th><th>Tekshiruv buyrug‘i</th></tr></thead><tbody>
+    <tr><td>7</td><td><b>Ilova</b> (Application)</td><td>Foydalanuvchi ilovalariga tarmoq xizmatlarini berish</td><td>Ma’lumot</td><td>HTTP, DNS, DHCP, SMTP, FTP, SSH, SNMP, LDAP</td><td>Server, proksi, L7-firewall</td><td><code>nslookup</code>, <code>curl -I</code></td></tr>
+    <tr><td>6</td><td><b>Taqdimot</b> (Presentation)</td><td>Kodlash, siqish, shifrlash (formatni «tarjima» qilish)</td><td>Ma’lumot</td><td>TLS/SSL, UTF-8, JPEG, MPEG</td><td>—</td><td>Sertifikatni ko‘rish: <code>openssl s_client</code></td></tr>
+    <tr><td>5</td><td><b>Seans</b> (Session)</td><td>Seansni ochish, saqlash, yopish; sinxronlash</td><td>Ma’lumot</td><td>NetBIOS, RPC, SMB seanslari</td><td>—</td><td><code>net session</code>, <code>Get-SmbSession</code></td></tr>
+    <tr><td>4</td><td><b>Transport</b></td><td>Jarayonlararo yetkazish, portlar, ishonchlilik, oqim nazorati</td><td>Segment (TCP) / datagramma (UDP)</td><td>TCP, UDP</td><td>L4-firewall, yuklama balanslagich</td><td><code>netstat -ano</code>, <code>Test-NetConnection -Port</code></td></tr>
+    <tr><td>3</td><td><b>Tarmoq</b> (Network)</td><td>Mantiqiy manzillash (IP), marshrutlash</td><td>Paket</td><td>IPv4, IPv6, ICMP, OSPF, BGP</td><td>Router, L3-switch</td><td><code>ping</code>, <code>tracert</code>, <code>show ip route</code></td></tr>
+    <tr><td>2</td><td><b>Kanal</b> (Data Link)</td><td>Fizik manzillash (MAC), kadrlash, xatolarni aniqlash (FCS), VLAN</td><td>Kadr (frame)</td><td>Ethernet 802.3, Wi-Fi 802.11, ARP*, 802.1Q, STP</td><td>Kommutator, AP, tarmoq kartasi</td><td><code>arp -a</code>, <code>show mac address-table</code></td></tr>
+    <tr><td>1</td><td><b>Fizik</b> (Physical)</td><td>Bitlarni signal sifatida uzatish: kuchlanish, yorug‘lik, radio</td><td>Bit</td><td>UTP Cat6, optika, RJ-45, 1000BASE-T</td><td>Kabel, konnektor, hub, media-konverter</td><td>Port chirog‘i, <code>show interfaces</code>, kabel testeri</td></tr>
+  </tbody></table></div>
+  <p style="font-size:.88rem;color:var(--muted)">* ARP IP manzilni MAC ga bog‘laydi, shuning uchun ko‘p manbalarda «2,5-qatlam» deb ataladi.</p>
+
+  <div class="callout tip"><span class="ct">Eslab qolish usuli</span><p>Pastdan yuqoriga inglizcha: «<b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way» (Physical, Data link, Network, Transport, Session, Presentation, Application). O‘zbekcha: «<b>F</b>arg‘ona <b>K</b>arvoni <b>T</b>oshkentga <b>T</b>ez <b>S</b>afar <b>T</b>ayyorlab <b>I</b>sh qildi» — Fizik, Kanal, Tarmoq, Transport, Seans, Taqdimot, Ilova.</p></div>
+
+  <h3>Inkapsulyatsiya: konvert ichida konvert</h3>
+  <p>Siz brauzerda uzum.uz’ni ochdingiz. So‘rov 7-qatlamdan 1-qatlamga tushar ekan, har bir qatlam unga o‘z «konverti»ni — sarlavhasini qo‘shadi. Qabul qiluvchi tomonda esa teskari jarayon — <b>dekapsulyatsiya</b>: har bir qatlam o‘z sarlavhasini o‘qib, olib tashlaydi va qolganini yuqoriga uzatadi. Simulyatorda qadamma-qadam kuzating.</p>
+
+  <div class="card" id="m02-enc">
+    <style>
+      #m02-enc .m02e-stack{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+      #m02-enc .m02e-row{display:flex;align-items:center;gap:8px;opacity:.35;transition:opacity .25s}
+      #m02-enc .m02e-row.on{opacity:1}
+      #m02-enc .m02e-row.cur .m02e-ln{background:var(--accent);color:var(--bg)}
+      #m02-enc .m02e-ln{flex:0 0 150px;font:600 12px var(--f-mono);padding:5px 8px;border-radius:8px;background:var(--surface-2)}
+      @media (max-width:640px){#m02-enc .m02e-ln{flex-basis:96px;font-size:11px}}
+      #m02-enc .m02e-pdu{flex:1;display:flex;min-width:0;overflow:hidden;border-radius:8px;font:11px var(--f-mono)}
+      #m02-enc .m02e-pdu span{padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0A0E14;font-weight:600}
+      #m02-enc .m02e-msg{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-height:72px}
+      #m02-enc .m02e-hex{background:#05080F;color:#A7F3D0;border-radius:10px;padding:8px 10px;font:11.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;margin:8px 0 0;max-height:150px;overflow:auto}
+      #m02-enc .m02e-st{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-quti: Inkapsulyatsiya simulyatori: noutbuk → uzum.uz</h4>
+    <div class="row"><button class="btn sm m02e-back" type="button">◀ Orqaga</button><button class="btn sm primary m02e-next" type="button">Keyingi qadam ▶</button><button class="btn sm m02e-reset" type="button">Boshidan</button><span class="m02e-side" style="font-family:var(--f-mono);margin-left:auto"></span></div>
+    <div class="m02e-stack"></div>
+    <div class="m02e-msg"></div>
+    <pre class="m02e-hex"></pre>
+    <div class="m02e-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-enc'); if(!w) return;
+    var C={d:'#FDE68A',t:'#C4B5FD',s:'#A5B4FC',tcp:'#5EEAD4',ip:'#93C5FD',eth:'#FDBA74',fcs:'#FCA5A5',bit:'#86EFAC'};
+    var L=['7 Ilova','6 Taqdimot','5 Seans','4 Transport','3 Tarmoq','2 Kanal','1 Fizik'];
+    var PDU=[
+      [['d','HTTP: GET / Host: uzum.uz',420]],
+      [['t','TLS yozuv sarlavhasi',5],['d','shifrlangan HTTP (o‘qib bo‘lmaydi)',444]],
+      [['s','TLS seansi #a91f',0],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
+      [['tcp','TCP 51544→443',20],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
+      [['ip','IP 10.20.5.37→203.0.113.10',20],['tcp','TCP',20],['d','TLS + ma’lumot',449]],
+      [['eth','Eth 3C:52..→00:1A:2B..',14],['ip','IP',20],['tcp','TCP',20],['d','TLS + ma’lumot',449],['fcs','FCS',4]],
+      [['bit','01010101 … preambula + kadr bitlari … 1011',0]]
+    ];
+    var TXT=[
+      ['<b>7 — Ilova.</b> Brauzer HTTP so‘rovini tuzadi: <code>GET / HTTP/1.1</code>, <code>Host: uzum.uz</code>. Undan oldin DNS ham ishlagan: «uzum.uz» nomi IP manzilga aylantirilgan.','GET / HTTP/1.1\r\nHost: uzum.uz\r\nUser-Agent: Mozilla/5.0 ...\r\nAccept: text/html'],
+      ['<b>6 — Taqdimot.</b> HTTPS bo‘lgani uchun TLS ma’lumotni shifrlaydi. Endi yo‘ldagi hech kim (Wi-Fi egasi ham, provayder ham) so‘rov mazmunini o‘qiy olmaydi. Kodlash (UTF-8) va siqish ham shu qatlam vazifasi.','17 03 03 01 bc   ← TLS: 0x17 = ilova ma’lumoti, 0x0303 = TLS 1.2/1.3 yozuv formati\n8f 2a c1 9e 44 07 b3 ... (shifrlangan baytlar)'],
+      ['<b>5 — Seans.</b> Brauzer va server o‘rtasidagi seans saqlanadi: TLS seansi kalitlari qayta ishlatiladi, bitta TCP ulanishda ko‘p so‘rov yuboriladi. Amalda TCP/IP da bu vazifani ilova va TLS bajaradi.','Seans: client_random=5f1c..., kalitlar kelishilgan\nKeep-Alive: bitta ulanishda bir nechta so‘rov'],
+      ['<b>4 — Transport.</b> TCP sarlavhasi qo‘shiladi: manba porti tasodifiy (51544), manzil porti 443 (HTTPS). Tartib raqami (seq), tasdiq (ack), oyna (window) — ishonchli yetkazish uchun. Endi bu <b>segment</b>.','c9 58  01 bb   ← manba port 51544, manzil port 443\n6b 3f 10 a2   ← seq\n00 00 a8 11   ← ack\n50 18 01 f6   ← sarlavha uzunligi=20, bayroqlar PSH+ACK, oyna=502'],
+      ['<b>3 — Tarmoq.</b> IP sarlavhasi: manba 10.20.5.37 (noutbuk), manzil 203.0.113.10 (server; hujjatlar uchun ajratilgan misol manzil). TTL=128, protokol=6 (TCP). Endi bu <b>paket</b> — routerlar faqat shu sarlavhaga qaraydi.','45 00 01 e9   ← versiya 4, sarlavha 20 bayt, umumiy uzunlik 489\n1c 46 40 00   ← identifikator, DF bayrog‘i\n80 06 .. ..   ← TTL=128, protokol=6 (TCP), nazorat yig‘indisi\n0a 14 05 25   ← manba 10.20.5.37\ncb 00 71 0a   ← manzil 203.0.113.10'],
+      ['<b>2 — Kanal.</b> Ethernet sarlavhasi: manzil MAC — <b>serverniki emas, shlyuz (router)niki</b>! Server boshqa tarmoqda, kadr faqat keyingi «sakrash»gacha boradi. EtherType 0x0800 = IPv4. Oxiriga FCS (CRC-32) qo‘shiladi. Endi bu <b>kadr</b>.','00 1a 2b 3c 4d 01   ← manzil MAC (shlyuz 10.20.5.1)\n3c 52 82 1a 7f 07   ← manba MAC (noutbuk)\n08 00              ← EtherType: IPv4\n... IP paket ...\nd4 1e 7a 0c        ← FCS (CRC-32)'],
+      ['<b>1 — Fizik.</b> Kadr bitlarga aylanadi va kabelda elektr signal, optikada yorug‘lik, Wi-Fi’da radio to‘lqin sifatida uzatiladi. Oldiga 7 bayt preambula va 1 bayt SFD qo‘shiladi — qabul qiluvchi sinxronlanishi uchun.','10101010 10101010 ... 10101011   ← preambula + SFD\n00000000 00011010 00101011 ...   ← kadr bitlari\n1000BASE-T: 4 juft sim, 125 Mbod har juftda']
+    ];
+    var step=0, recv=false, stack=w.querySelector('.m02e-stack');
+    L.forEach(function(n,i){ var r=document.createElement('div'); r.className='m02e-row'; r.innerHTML='<div class="m02e-ln">'+n+'</div><div class="m02e-pdu"></div>'; stack.appendChild(r); });
+    function render(){
+      var rows=stack.querySelectorAll('.m02e-row'), idx=recv?6-step:step;
+      rows.forEach(function(r,i){
+        var vis=recv?(i>=idx):(i<=idx);
+        r.className='m02e-row'+(vis?' on':'')+(i===idx?' cur':'');
+        var p=r.querySelector('.m02e-pdu'); p.innerHTML='';
+        if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bayt)':''); p.appendChild(s); }); }
+      });
+      var t=TXT[idx];
+      w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Qabul qiluvchi:</b> '+['Server veb-ilovasi so‘rovni oldi va javob tayyorlaydi.','TLS shifrni ochadi — endi HTTP matni ko‘rinadi.','Seans konteksti tiklanadi.','TCP portni (443) ko‘rib, segmentni veb-server jarayoniga beradi, ACK yuboradi.','IP manzil serverga tegishli — paket yuqoriga uzatiladi.','Server tarmoq kartasi FCS ni tekshiradi, MAC o‘ziniki — sarlavha olib tashlanadi.','Signal qabul qilinib bitlarga aylantirildi.'][idx]+'<br><span style="color:var(--muted)">Yuborishda shu qatlamda:</span> ':'')+t[0];
+      w.querySelector('.m02e-hex').textContent=t[1];
+      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Yuborish: inkapsulyatsiya';
+      var over=14+4+20+20+5;
+      w.querySelector('.m02e-st').textContent=(!recv&&step===6)?'Jami kadr: 420 bayt foydali ma’lumot + '+over+' bayt sarlavhalar (TLS+TCP+IP+Ethernet+FCS) + 24 bayt shifrlash qo‘shimchasi. Samaradorlik ≈ '+Math.round(420/(420+over+24)*100)+'%':'Qadam '+(step+1)+' / 7';
+      if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Inkapsulyatsiya simulyatori');
+    }
+    w.querySelector('.m02e-next').addEventListener('click',function(){ if(step<6) step++; else if(!recv){ recv=true; step=0; } render(); });
+    w.querySelector('.m02e-back').addEventListener('click',function(){ if(step>0) step--; else if(recv){ recv=false; step=6; } render(); });
+    w.querySelector('.m02e-reset').addEventListener('click',function(){ step=0; recv=false; render(); });
+    render();
+  })();
+  </script>
+
+  <div class="callout warn"><span class="ct">Muhim nuqta</span><p>Kadr yo‘l davomida har bir routerda <b>qayta yaratiladi</b>: MAC manzillar har «sakrash»da (hop) almashadi, IP manzillar esa (NAT bo‘lmasa) oxirigacha o‘zgarmaydi. Wireshark’da server MAC manzilini qidirib topa olmasangiz, xato emas — kadrda shlyuz MAC manzili turadi.</p></div>
+
+  <div class="w-order" data-title="OSI qatlamlarini pastdan yuqoriga tartiblang"><script type="application/json">
+  ["Fizik (Physical)","Kanal (Data Link)","Tarmoq (Network)","Transport","Seans (Session)","Taqdimot (Presentation)","Ilova (Application)"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="TCP/IP va OSI farqi" data-sub="2.2-mavzu">
+  <h2>TCP/IP modeli va OSI modeli o‘rtasidagi farqlar</h2>
+  <p class="lead-p">OSI — «qanday bo‘lishi kerak» degan ideal xarita. TCP/IP — «Internet amalda qanday ishlaydi» degan real yo‘l. Ma’mur ikkalasini ham biladi: nosozlikni OSI tilida tasvirlaydi, sozlashni esa TCP/IP protokollarida bajaradi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 300" role="img" aria-label="OSI va TCP/IP qatlamlarining mosligi">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <text x="120" y="20" fill="#FBBF24" text-anchor="middle" font-weight="700">OSI (7)</text>
+        <text x="520" y="20" fill="#22D3EE" text-anchor="middle" font-weight="700">TCP/IP (4)</text>
+        <g fill="#111722" stroke="#FBBF24">
+          <rect x="30" y="32" width="180" height="32" rx="6"/><rect x="30" y="68" width="180" height="32" rx="6"/><rect x="30" y="104" width="180" height="32" rx="6"/>
+          <rect x="30" y="140" width="180" height="32" rx="6"/><rect x="30" y="176" width="180" height="32" rx="6"/><rect x="30" y="212" width="180" height="32" rx="6"/><rect x="30" y="248" width="180" height="32" rx="6"/>
+        </g>
+        <g fill="#EDF1F7" text-anchor="middle">
+          <text x="120" y="53">7 Ilova</text><text x="120" y="89">6 Taqdimot</text><text x="120" y="125">5 Seans</text><text x="120" y="161">4 Transport</text><text x="120" y="197">3 Tarmoq</text><text x="120" y="233">2 Kanal</text><text x="120" y="269">1 Fizik</text>
+        </g>
+        <g fill="#111722" stroke="#22D3EE">
+          <rect x="430" y="32" width="180" height="104" rx="6"/><rect x="430" y="140" width="180" height="32" rx="6"/><rect x="430" y="176" width="180" height="32" rx="6"/><rect x="430" y="212" width="180" height="68" rx="6"/>
+        </g>
+        <g fill="#EDF1F7" text-anchor="middle">
+          <text x="520" y="80">Ilova</text><text x="520" y="98" font-size="11" fill="#AEB8C8">HTTP DNS DHCP SSH TLS</text>
+          <text x="520" y="161">Transport</text><text x="520" y="197">Internet</text>
+          <text x="520" y="242">Kanal (Link)</text><text x="520" y="260" font-size="11" fill="#AEB8C8">Ethernet, Wi-Fi, ARP</text>
+        </g>
+        <g stroke="#748094" stroke-dasharray="4 4"><line x1="210" y1="84" x2="430" y2="84"/><line x1="210" y1="156" x2="430" y2="156"/><line x1="210" y1="192" x2="430" y2="192"/><line x1="210" y1="246" x2="430" y2="246"/></g>
+        <text x="320" y="78" fill="#748094" text-anchor="middle" font-size="11">7+6+5 → 1</text>
+        <text x="320" y="240" fill="#748094" text-anchor="middle" font-size="11">2+1 → 1</text>
+        <text x="320" y="296" fill="#748094" text-anchor="middle" font-size="11">Ko‘p darsliklarda 5 qatlamli «gibrid» model: Fizik va Kanal alohida</text>
+      </g>
+    </svg>
+    <figcaption><b>2.1-rasm.</b> OSI va TCP/IP qatlamlarining mosligi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">2.2-jadval. OSI va TCP/IP: asosiy farqlar</div>
+  <table><thead><tr><th>Mezon</th><th>OSI</th><th>TCP/IP</th></tr></thead><tbody>
+    <tr><td>Qatlamlar soni</td><td>7</td><td>4 (yoki o‘quv adabiyotida 5)</td></tr>
+    <tr><td>Kelib chiqishi</td><td>ISO, avval model ishlab chiqilgan, keyin protokollar</td><td>ARPANET/DARPA, avval protokollar ishlagan, model keyin tasvirlangan</td></tr>
+    <tr><td>Maqomi</td><td>De-yure standart, o‘quv va diagnostika «tili»</td><td>De-fakto standart — Internet shu asosda ishlaydi</td></tr>
+    <tr><td>Seans va taqdimot</td><td>Alohida qatlamlar</td><td>Ilova qatlamiga kiritilgan (TLS, kodlash, seans — ilova ishi)</td></tr>
+    <tr><td>Transport</td><td>Ulanishli va ulanishsiz xizmatlar nazariy tasvirlangan</td><td>Aniq: TCP (ishonchli, ulanishli) va UDP (tez, ulanishsiz)</td></tr>
+    <tr><td>Tarmoq qatlami</td><td>Ulanishli va ulanishsiz rejim</td><td>Faqat ulanishsiz IP («eng yaxshi urinish» — best effort)</td></tr>
+    <tr><td>Ma’mur uchun</td><td>Nosozlikni tasvirlash: «muammo 2-qatlamda»</td><td>Amaliy sozlash: IP, TCP portlari, DNS, DHCP</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>1980-yillarda bir qancha davlatlar va kompaniyalar OSI protokollarini (masalan, X.400 pochta, CLNP) rasmiy standart sifatida joriy etishga harakat qildi. Ammo TCP/IP bepul, ishlaydigan va allaqachon tarqalgan edi — natijada «modellar urushi»da TCP/IP g‘olib chiqdi, OSI esa o‘quv va diagnostika modeli sifatida qoldi. Lekin «L2-switch», «L3-switch», «L7-firewall» kabi atamalarda OSI raqamlari hamon yashaydi.</p></div>
+
+  <div class="w-match" data-title="OSI qatlamini TCP/IP qatlamiga moslang"><script type="application/json">
+  [["OSI 7, 6, 5 (Ilova, Taqdimot, Seans)","TCP/IP Ilova qatlami"],["OSI 4 (Transport)","TCP/IP Transport qatlami"],["OSI 3 (Tarmoq)","TCP/IP Internet qatlami"],["OSI 2 va 1 (Kanal, Fizik)","TCP/IP Kanal (Link) qatlami"]]
+  </script></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 2.2-mavzu"><script type="application/json">
+  [{"s":"TCP/IP modelida alohida taqdimot qatlami bor.","a":false,"e":"Taqdimot va seans vazifalari TCP/IP da ilova qatlamiga kiradi."},
+   {"s":"IP protokoli paket yetkazilishini kafolatlaydi.","a":false,"e":"IP — «best effort». Kafolatni yuqoridagi TCP beradi (tasdiq va qayta uzatish orqali)."},
+   {"s":"OSI modeli avval nazariy model sifatida, keyin protokollar uchun ishlab chiqilgan.","a":true,"e":"TCP/IP da esa aksincha: protokollar ishlagan, model keyin rasmiylashtirilgan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy protokollar" data-sub="2.3-mavzu">
+  <h2>Asosiy protokollar va ularning funksiyalari</h2>
+  <p class="lead-p">Ma’mur protokollarni nafaqat nomi, balki <b>porti</b> va <b>tekshirish usuli</b> bilan biladi. Firewall qoidasi yozish, monitoring sozlash yoki port ochiqmi-yo‘qmi aniqlash — barchasi shu jadvalga tayanadi.</p>
+
+  <div class="table-wrap"><div class="cap">2.3-jadval. Har bir ma’mur yoddan biladigan protokollar</div>
+  <table><thead><tr><th>Protokol</th><th>Qatlam</th><th>Transport / port</th><th>Vazifasi</th><th>Tekshirish</th></tr></thead><tbody>
+    <tr><td>Ethernet (802.3)</td><td>2</td><td>EtherType</td><td>LAN da kadr uzatish, MAC manzillash</td><td><code>show interfaces</code></td></tr>
+    <tr><td>ARP</td><td>2–3</td><td>EtherType 0x0806</td><td>IP → MAC moslashtirish</td><td><code>arp -a</code>, <code>ip neigh</code></td></tr>
+    <tr><td>IPv4 / IPv6</td><td>3</td><td>EtherType 0x0800 / 0x86DD</td><td>Mantiqiy manzil, marshrutlash</td><td><code>ipconfig</code>, <code>ip a</code></td></tr>
+    <tr><td>ICMP</td><td>3</td><td>IP protokol 1</td><td>Xato xabarlari, ping, traceroute</td><td><code>ping</code>, <code>tracert</code></td></tr>
+    <tr><td>TCP</td><td>4</td><td>IP protokol 6</td><td>Ishonchli, tartibli yetkazish</td><td><code>netstat -ano</code></td></tr>
+    <tr><td>UDP</td><td>4</td><td>IP protokol 17</td><td>Tez, ulanishsiz (DNS, VoIP, video)</td><td><code>netstat -ano -p udp</code></td></tr>
+    <tr><td>DNS</td><td>7</td><td>UDP/TCP 53</td><td>Nom → IP</td><td><code>nslookup</code>, <code>Resolve-DnsName</code></td></tr>
+    <tr><td>DHCP</td><td>7</td><td>UDP 67 (server), 68 (mijoz)</td><td>IP sozlamalarini avtomatik berish</td><td><code>ipconfig /renew</code></td></tr>
+    <tr><td>HTTP / HTTPS</td><td>7</td><td>TCP 80 / 443</td><td>Veb</td><td><code>curl -I</code></td></tr>
+    <tr><td>SSH</td><td>7</td><td>TCP 22</td><td>Xavfsiz masofaviy boshqaruv</td><td><code>ssh admin@10.20.0.2</code></td></tr>
+    <tr><td>SMTP / IMAP</td><td>7</td><td>TCP 25, 587 / 143, 993</td><td>Pochta yuborish / o‘qish</td><td><code>Test-NetConnection -Port 587</code></td></tr>
+    <tr><td>SNMP</td><td>7</td><td>UDP 161, trap — 162</td><td>Qurilmalarni monitoring qilish</td><td><code>snmpwalk</code></td></tr>
+    <tr><td>RDP / SMB</td><td>7</td><td>TCP 3389 / 445</td><td>Masofaviy ish stoli / fayl almashish</td><td><code>mstsc</code>, <code>net use</code></td></tr>
+  </tbody></table></div>
+
+  <p>Server qaysi portlarda «tinglayotganini» (LISTENING) va kim bilan ulanganini (ESTABLISHED) ko‘rish — ma’murning kundalik ishi:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: cmd.exe — SRV-DC01</span></div><pre>C:\&gt; netstat -ano | findstr /i "listening established"
+  TCP    0.0.0.0:53             0.0.0.0:0              LISTENING       2716   ← DNS
+  TCP    0.0.0.0:88             0.0.0.0:0              LISTENING       812    ← Kerberos
+  TCP    0.0.0.0:389            0.0.0.0:0              LISTENING       812    ← LDAP (Active Directory)
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4      ← SMB
+  TCP    0.0.0.0:3389           0.0.0.0:0              LISTENING       1104   ← RDP
+  TCP    10.20.0.11:389         10.20.5.37:51822       ESTABLISHED     812
+  TCP    10.20.0.11:3389        10.20.1.15:50110       ESTABLISHED     1104
+
+C:\&gt; tasklist /fi "PID eq 2716"
+Image Name                     PID Session Name        Session#    Mem Usage
+dns.exe                       2716 Services                   0     98,412 K</pre></div>
+
+  <div class="w-match" data-title="Xizmatni portiga moslang"><script type="application/json">
+  [["SSH","TCP 22"],["DNS","UDP/TCP 53"],["DHCP server","UDP 67"],["HTTPS","TCP 443"],["SNMP so‘rovlari","UDP 161"],["RDP","TCP 3389"],["SMB (umumiy papkalar)","TCP 445"]]
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: qaysi protokol ishladi?"><script type="application/json">
+  [{"t":"Yangi kompyuter tarmoqqa ulandi","task":"<p>Kompyuter tarmoq kabeli ulangan zahoti, hech narsa sozlanmasdan <code>10.20.5.41</code> manzilini, shlyuz va DNS ni oldi.</p>","predict":{"q":"Qaysi protokol ishladi?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP UDP 67/68 orqali IP sozlamalarini avtomatik beradi. Agar DHCP server javob bermasa, Windows 169.254.x.x (APIPA) manzil oladi."},
+   {"t":"Birinchi ping","task":"<p>Ma’mur <code>arp -d *</code> bilan ARP keshini tozalab, <code>ping 10.20.5.1</code> yubordi. Wireshark’da ICMP dan oldin yana bitta so‘rov ko‘rindi.</p>","predict":{"q":"ICMP dan oldin qaysi so‘rov yuborilgan?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS so‘rovi","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"Kadr yuborish uchun shlyuzning MAC manzili kerak. Kesh bo‘sh — avval ARP so‘raladi."},
+   {"t":"Sayt nomi va IP","task":"<p><code>ping 8.8.8.8</code> javob beradi, lekin <code>ping google.com</code> — «Ping request could not find host».</p>","predict":{"q":"Qaysi protokol (xizmat) ishlamayapti?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — nom IP ga aylanmayapti","why":"IP darajasida aloqa bor (8.8.8.8 ga ping o‘tyapti). Muammo — nomlarni hal qilishda: DNS server manzili noto‘g‘ri yoki DNS server ishlamayapti."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Amaliy qo‘llanilishi" data-sub="2.4-mavzu">
+  <h2>Modellarning amaliy qo‘llanilishi</h2>
+  <p class="lead-p">Model ma’murga uchta amaliy foyda beradi: <b>nosozlikni izlash</b> (troubleshooting), <b>qurilma va xavfsizlik vositalarini tanlash</b> (L2/L3/L7) va hamkasblar bilan <b>umumiy tilda gaplashish</b> («muammo 1-qatlamda, kabelni almashtiring»).</p>
+
+  <h3>Nosozlik izlashning uch usuli</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">↑</div><h4>Pastdan yuqoriga</h4><p>Bottom-up: kabel → port → MAC → IP → port → ilova. Muammo fizik bo‘lishi ehtimoli katta bo‘lganda (yangi o‘rnatish, «hech narsa ishlamayapti»).</p></div>
+    <div class="feature"><div class="ic">↓</div><h4>Yuqoridan pastga</h4><p>Top-down: ilovadan boshlanadi. Faqat bitta xizmat ishlamay, qolgani ishlayotganda («pochta ochilmaydi, internet bor»).</p></div>
+    <div class="feature"><div class="ic">↔</div><h4>Bo‘l va hukmronlik qil</h4><p>Divide and conquer: o‘rtadan, odatda <code>ping</code> (3-qatlam) bilan boshlanadi. Javobga qarab yuqoriga yoki pastga o‘tiladi. Tajribali ma’murlar ko‘pincha shundan boshlaydi.</p></div>
+  </div>
+
+  <h3>Real holat: «HEMIS ochilmayapti»</h3>
+  <ol class="steps">
+    <li><div class="st-title">1-qatlam: fizik aloqa bormi?</div><p>Kompyuterdagi port chirog‘i yonyaptimi? Windows’da: <code>Get-NetAdapter</code> → <code>Status: Up</code>, <code>LinkSpeed: 1 Gbps</code>. Kommutatorda: <code>show interfaces gi0/14 status</code> → <code>connected</code>.</p></li>
+    <li><div class="st-title">2-qatlam: kommutator MAC ni ko‘ryaptimi?</div><p><code>show mac address-table interface gi0/14</code> — kompyuter MAC manzili to‘g‘ri VLAN da turibdimi? Kompyuterda <code>arp -a</code> — shlyuz MAC manzili bormi?</p></li>
+    <li><div class="st-title">3-qatlam: IP va marshrut</div><p><code>ipconfig</code> — manzil 169.254.x.x emasmi? <code>ping 10.20.5.1</code> (shlyuz) → <code>ping 10.20.0.30</code> (HEMIS server) → <code>tracert</code> qayerda uziladi?</p></li>
+    <li><div class="st-title">4-qatlam: port ochiqmi?</div><p><code>Test-NetConnection 10.20.0.30 -Port 443</code> → <code>TcpTestSucceeded : True</code>? False bo‘lsa — firewall yoki xizmat to‘xtagan.</p></li>
+    <li><div class="st-title">5–7-qatlamlar: nom, sertifikat, ilova</div><p><code>nslookup hemis.adu.local</code> to‘g‘ri IP qaytaryaptimi? Brauzer sertifikat xatosini ko‘rsatyaptimi (muddati, tizim vaqti)? Server 500/503 qaytaryaptimi?</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — diagnostika</span></div><pre>PS C:\&gt; Test-NetConnection hemis.adu.local -Port 443
+
+ComputerName     : hemis.adu.local
+RemoteAddress    : 10.20.0.30
+RemotePort       : 443
+InterfaceAlias   : Ethernet
+SourceAddress    : 10.20.5.37
+PingSucceeded    : True        ← 3-qatlam joyida
+TcpTestSucceeded : False       ← 4-qatlam: port yopiq yoki xizmat ishlamayapti</pre></div>
+
+  <h3>Trenajor: muammo qaysi qatlamda?</h3>
+  <p>Quyida NOC navbatchisiga kelgan 12 ta real ko‘rinishdagi murojaat (ticket). Har biri uchun nosozlik qaysi OSI qatlamida ekanini tanlang. Javobdan so‘ng izoh chiqadi.</p>
+  <div class="card" id="m02-tri">
+    <style>
+      #m02-tri .m02t-tk{background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:12px 14px;font:13px/1.55 var(--f-mono);color:#E5E7EB;min-height:90px}
+      #m02-tri .m02t-tk .h{color:#FBBF24;font-weight:600;display:block;margin-bottom:4px}
+      #m02-tri .m02t-bt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+      @media (max-width:640px){#m02-tri .m02t-bt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      #m02-tri .m02t-bt button{padding:8px 2px;font:600 12px var(--f-mono)}
+      #m02-tri .m02t-bt button.ok{background:var(--ok);color:#0A0E14;border-color:var(--ok)}
+      #m02-tri .m02t-bt button.no{background:var(--bad);color:#0A0E14;border-color:var(--bad)}
+      #m02-tri .m02t-ex{min-height:44px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+      #m02-tri .m02t-pr{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+      #m02-tri .m02t-pr i{width:18px;height:6px;border-radius:3px;background:var(--line-2)}
+      #m02-tri .m02t-pr i.ok{background:var(--ok)} #m02-tri .m02t-pr i.no{background:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-qongiroq: NOC navbatchisi: tiketlar navbati</h4>
+    <div class="m02t-tk"></div>
+    <div class="m02t-bt"></div>
+    <div class="m02t-ex">Qatlamni tanlang.</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary m02t-nx" type="button" disabled>Keyingi tiket ▶</button><span class="m02t-sc" style="margin-left:auto;font-family:var(--f-mono)"></span></div>
+    <div class="m02t-pr"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-tri'); if(!w) return;
+    var N=['L1 Fizik','L2 Kanal','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Taqdim.','L7 Ilova'];
+    var T=[
+      ['#4102 · 214-xona','Kompyuter «Tarmoq kabeli ulanmagan» deydi. Kabel rozetkaga ulangan, lekin tarmoq kartasidagi chiroq umuman yonmaydi.',1,'Signal yo‘q — kabel, konnektor, rozetka yoki kommutator porti. Kabel testeri va <code>show interfaces status</code> (notconnect).'],
+      ['#4103 · Kommutator jurnali','%SW_MATM-4-MACFLAP_NOTIF: Host 3c52.821a.7f07 in vlan 10 is flapping between port Gi0/5 and port Gi0/6',2,'Bitta MAC ikki port orasida «sakrayapti» — 2-qatlamdagi halqa (loop) belgisi. STP holatini va kabel ulanishlarini tekshiring.'],
+      ['#4104 · Buxgalteriya','Windows xabari: «Windows has detected an IP address conflict». Ikki kompyuterda ham 10.20.5.37 manzili.',3,'IP manzil — 3-qatlam. Kimdir statik manzilni DHCP hovuzidagi manzilga qo‘ygan. DHCP’da istisno (exclusion) yoki rezervatsiya qiling.'],
+      ['#4105 · Masofaviy ish','<code>ping 10.20.0.25</code> javob beradi, lekin <code>Test-NetConnection 10.20.0.25 -Port 3389</code> → TcpTestSucceeded: False',4,'3-qatlam joyida, TCP porti yopiq: Windows Firewall qoidasi yoki RDP xizmati o‘chiq. Bu 4-qatlam belgisi.'],
+      ['#4106 · Kutubxona sayti','Brauzer: NET::ERR_CERT_DATE_INVALID. Boshqa saytlar ishlaydi.',6,'Sertifikat va TLS shifrlash — OSI bo‘yicha taqdimot qatlami. Server sertifikati muddati tugagan yoki kompyuter soati noto‘g‘ri.'],
+      ['#4107 · Dekanat','<code>ping 8.8.8.8</code> ishlaydi, <code>ping hemis.adu.local</code> → «could not find host».',7,'Nomni IP ga aylantirish — DNS, ilova qatlami xizmati. <code>ipconfig /all</code> dagi DNS server manzilini tekshiring.'],
+      ['#4108 · Server xonasi','Optik modul: <code>Rx power: -32.5 dBm</code> (me’yor −1 … −14 dBm). Port tez-tez down/up bo‘lyapti.',1,'Yorug‘lik signali juda kuchsiz — ifloslangan konnektor yoki shikastlangan tola. Sof 1-qatlam muammosi.'],
+      ['#4109 · 3-qavat','Port <code>err-disabled</code> holatida. Jurnal: %PORT_SECURITY-2-PSECURE_VIOLATION … caused by MAC address a8db.0326.5e90',2,'Port xavfsizligi (port-security) ruxsat etilmagan MAC manzilni ushladi — kanal qatlami mexanizmi.'],
+      ['#4110 · Filial routeri','<code>show ip route</code> da 10.30.0.0/16 (Asaka filiali) tarmog‘iga yozuv yo‘q. Filialga ping — «Destination host unreachable».',3,'Marshrut yo‘qligi — tarmoq qatlami. Statik marshrut qo‘shing yoki dinamik marshrutlash qo‘shnisini tekshiring.'],
+      ['#4111 · 1C foydalanuvchilari','Dastur 30 daqiqa harakatsizlikdan so‘ng serverdan «seans tugadi» deb qayta login so‘raydi. Tarmoq uzilmagan.',5,'Seansni saqlash va tugatish — seans qatlami vazifasi (sessiya taymauti sozlamasi).'],
+      ['#4112 · Pochta','Xatlarda matn o‘rniga «Ð¡Ð°Ð»Ð¾Ð¼» kabi belgilar ko‘rinadi.',6,'Belgilar kodlashi (UTF-8 va boshqa kodirovka nomuvofiqligi) — taqdimot qatlami.'],
+      ['#4113 · Veb-portal','Sahifa o‘rniga «503 Service Unavailable» chiqadi. Portga ulanish bor, TLS sertifikati to‘g‘ri.',7,'Ulanish va shifrlash ishlayapti, javobni ilovaning o‘zi qaytaryapti — veb-ilova yoki uning orqasidagi xizmat to‘xtagan.']
+    ];
+    var i=0, sc=0, ans=[], bt=w.querySelector('.m02t-bt'), pr=w.querySelector('.m02t-pr');
+    N.forEach(function(n,k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=n; b.addEventListener('click',function(){ pick(k+1,b); }); bt.appendChild(b); });
+    T.forEach(function(){ pr.appendChild(document.createElement('i')); });
+    function show(){
+      var t=T[i]; w.querySelector('.m02t-tk').innerHTML='<span class="h">Tiket '+t[0]+' ('+(i+1)+'/'+T.length+')</span>'+t[1];
+      bt.querySelectorAll('button').forEach(function(b){ b.disabled=false; b.className='btn sm'; });
+      w.querySelector('.m02t-ex').textContent='Qatlamni tanlang.'; w.querySelector('.m02t-nx').disabled=true;
+      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+    }
+    function pick(k,b){
+      var t=T[i], ok=(k===t[2]); if(ok) sc++; ans[i]=ok;
+      bt.querySelectorAll('button').forEach(function(x,j){ x.disabled=true; if(j+1===t[2]) x.className='btn sm ok'; });
+      if(!ok) b.className='btn sm no';
+      pr.children[i].className=ok?'ok':'no';
+      w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>To‘g‘ri.</b> ':':ik-xato: <b>To‘g‘ri javob: '+N[t[2]-1]+'.</b> ')+t[3];
+      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+      var nx=w.querySelector('.m02t-nx'); nx.disabled=false;
+      if(i===T.length-1){ nx.textContent='Qaytadan boshlash'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Qatlam bo‘yicha tiketlar'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: Siz tayyor NOC navbatchisisiz!'); }
+    }
+    w.querySelector('.m02t-nx').addEventListener('click',function(){ if(i<T.length-1){ i++; } else { i=0; sc=0; pr.querySelectorAll('i').forEach(function(x){ x.className=''; }); this.textContent='Keyingi tiket ▶'; } show(); });
+    show();
+  })();
+  </script>
+
+  <h3>Qurilma va xavfsizlik vositalarini tanlash</h3>
+  <div class="table-wrap"><div class="cap">2.4-jadval. «L» raqami qurilma imkoniyatini bildiradi</div>
+  <table><thead><tr><th>Atama</th><th>Nimaga qaraydi</th><th>Misol vazifa</th></tr></thead><tbody>
+    <tr><td>L2 switch</td><td>MAC manzil, VLAN tegi</td><td>Kafedra kompyuterlarini bitta segmentda ulash</td></tr>
+    <tr><td>L3 switch / router</td><td>IP manzil, marshrut jadvali</td><td>Talabalar va xodimlar VLAN’lari orasida marshrutlash</td></tr>
+    <tr><td>L4 firewall (ACL)</td><td>IP + port + protokol</td><td>Talabalar tarmog‘idan serverlarning faqat 443-portiga ruxsat</td></tr>
+    <tr><td>L7 firewall (NGFW), WAF</td><td>Ilova mazmuni: URL, ilova turi, SQL so‘rov</td><td>Ijtimoiy tarmoqlarni dars vaqtida cheklash, SQL-in’ektsiyani to‘sish</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">Cisco IOS — 4-qatlam ACL: talabalar (10.30.0.0/16) faqat HEMIS ga HTTPS orqali</span>ip access-list extended TALABA-SERVER
+ <span class="tc">! ruxsat: talabalar → HEMIS serveri, faqat TCP 443</span>
+ permit tcp 10.30.0.0 0.0.255.255 host 10.20.0.30 eq 443
+ <span class="tc">! taqiq: talabalar → server tarmog‘iga boshqa barcha trafik</span>
+ deny   ip  10.30.0.0 0.0.255.255 10.20.0.0 0.0.0.255
+ permit ip  any any
+<span class="tk">interface</span> Vlan30
+ ip access-group TALABA-SERVER in</pre>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima uchun noto‘g‘ri</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Router — 2-qatlam qurilmasi»</td><td>Router IP manzilga qarab marshrutlaydi</td><td>Router — 3-qatlam; oddiy switch — 2-qatlam</td></tr>
+    <tr><td>«Kadrdagi manzil MAC — har doim server MAC manzili»</td><td>Boshqa tarmoqqa ketayotgan kadrda shlyuz MAC manzili turadi</td><td>MAC har sakrashda almashadi, IP (NATsiz) — yo‘q</td></tr>
+    <tr><td>«Ping o‘tyapti — demak, xizmat ishlayapti»</td><td>Ping faqat 3-qatlamni (ICMP) tekshiradi</td><td>Portni alohida tekshiring: <code>Test-NetConnection -Port</code></td></tr>
+    <tr><td>«Ping o‘tmayapti — demak, server o‘chiq»</td><td>Ko‘p serverlarda firewall ICMP ni to‘sadi</td><td>Port bo‘yicha tekshiring yoki ARP jadvaliga qarang</td></tr>
+    <tr><td>DNS ni 4-qatlam protokoli deb hisoblash</td><td>DNS port 53 ishlatadi, lekin u — ilova protokoli</td><td>Port raqami qatlamni emas, transportdagi «manzil»ni bildiradi</td></tr>
+    <tr><td>Har doim 7-qatlamdan boshlab qidirish</td><td>Kabel uzilganda ilova sozlamalarini titkilash — vaqt isrofi</td><td>Belgilarga qarab usul tanlang; ko‘pincha <code>ping</code> dan boshlang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>OSI: 1 Fizik, 2 Kanal, 3 Tarmoq, 4 Transport, 5 Seans, 6 Taqdimot, 7 Ilova.</li>
+    <li>PDU: bit → kadr → paket → segment/datagramma → ma’lumot.</li>
+    <li>TCP/IP: Kanal, Internet, Transport, Ilova; OSI 5–7 → Ilova, OSI 1–2 → Kanal.</li>
+    <li>Portlar: 22 SSH, 53 DNS, 67/68 DHCP, 80/443 veb, 161 SNMP, 445 SMB, 3389 RDP.</li>
+    <li>Diagnostika: chiroq → <code>arp -a</code> → <code>ping</code>/<code>tracert</code> → <code>Test-NetConnection -Port</code> → <code>nslookup</code> → ilova.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-xat:</span><b>Pochta konverti</b>Xat — ma’lumot, konvert — sarlavhalar, pochtachi faqat konvertdagi manzilni o‘qiydi (router — faqat IP sarlavhani).</div>
+    <div><span class="e">:ik-mashina:</span><b>Yandex Go</b>Ilova buyurtma beradi (L7), GPS va internet aloqasi (L3–L1) uning uchun ko‘rinmas «quvur».</div>
+    <div><span class="e">:ik-qulf:</span><b>Payme’da to‘lov</b>Karta ma’lumotlari TLS bilan shifrlanadi (L6) — Wi-Fi egasi trafikni ko‘rsa ham o‘qiy olmaydi.</div>
+  </div>
+  <div class="w-match" data-title="Qurilmani OSI qatlamiga moslang"><script type="application/json">
+  [["Hub (konsentrator)","1 — Fizik"],["Kommutator (L2 switch)","2 — Kanal"],["Marshrutizator (router)","3 — Tarmoq"],["Port bo‘yicha filtrlaydigan firewall (ACL)","4 — Transport"],["Veb-ilova firewalli (WAF)","7 — Ilova"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="2-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"OSI modelining qaysi qatlami marshrutlash va mantiqiy (IP) manzillash uchun javob beradi?","o":["3 — Tarmoq","2 — Kanal","4 — Transport","5 — Seans"],"a":0,"e":"Router aynan 3-qatlamda ishlaydi."},
+   {"q":"2-qatlamdagi PDU qanday ataladi?","o":["Kadr (frame)","Paket","Segment","Bit"],"a":0,"e":"Kanal qatlami ma’lumotni kadrlarga joylaydi."},
+   {"q":"TCP/IP modelining Ilova qatlami OSI ning qaysi qatlamlariga mos keladi?","o":["5, 6 va 7","faqat 7","4 va 7","6 va 7"],"a":0,"e":"Seans, taqdimot va ilova vazifalari bitta qatlamga birlashgan."},
+   {"q":"Boshqa tarmoqdagi serverga ketayotgan kadrda manzil MAC kimniki bo‘ladi?","o":["Shlyuz (router) interfeysiniki","Serverniki","Broadcast ff:ff:ff:ff:ff:ff","DNS serverniki"],"a":0,"e":"Kadr faqat keyingi sakrashgacha boradi."},
+   {"q":"DHCP server qaysi port va transportdan foydalanadi?","o":["UDP 67","TCP 67","UDP 53","TCP 443"],"a":0,"e":"Server UDP 67, mijoz UDP 68."},
+   {"q":"<code>ping</code> javob beradi, lekin <code>Test-NetConnection -Port 443</code> False. Muammo qaysi qatlamda ehtimoli katta?","o":["4 — Transport (port yopiq / xizmat ishlamayapti)","1 — Fizik","2 — Kanal","3 — Tarmoq"],"a":0,"e":"IP aloqa bor, TCP port javob bermayapti."},
+   {"q":"TLS shifrlash OSI modelida odatda qaysi qatlamga kiritiladi?","o":["6 — Taqdimot","3 — Tarmoq","2 — Kanal","1 — Fizik"],"a":0,"e":"Shifrlash, kodlash va siqish — taqdimot qatlami vazifasi."},
+   {"q":"IP sarlavhasidagi «protokol=6» nimani bildiradi?","o":["Ichida TCP segmenti bor","Ichida UDP datagramma bor","Ichida ICMP xabari bor","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
+   {"q":"Port-security buzilishi tufayli port err-disabled bo‘ldi. Bu qaysi qatlam mexanizmi?","o":["2 — Kanal (MAC manzil bo‘yicha)","3 — Tarmoq","4 — Transport","7 — Ilova"],"a":0,"e":"Port-security MAC manzillarni nazorat qiladi."},
+   {"q":"«Bo‘l va hukmronlik qil» usulida diagnostika odatda nimadan boshlanadi?","o":["3-qatlamdan — ping bilan","Kabelni almashtirishdan","Brauzer keshini tozalashdan","Serverni qayta yuklashdan"],"a":0,"e":"Ping natijasiga qarab yuqoriga yoki pastga o‘tiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>OSI modeli nima va u nima uchun kerak?</summary><p>ISO tomonidan standartlashtirilgan 7 qatlamli etalon model. Tarmoq funksiyalarini tavsiflash, turli ishlab chiqaruvchilar mahsulotlarining moslashuvi va nosozliklarni tizimli izlash uchun umumiy til beradi.</p></details>
+    <details class="qa"><summary>OSI qatlamlarini sanab, har birining vazifasini bir gapda ayting.</summary><p>Fizik — bitlarni signal sifatida uzatadi; kanal — kadrlar va MAC manzillash; tarmoq — IP manzillash va marshrutlash; transport — portlar, ishonchli yetkazish; seans — seansni boshqarish; taqdimot — kodlash, shifrlash; ilova — foydalanuvchi ilovalariga xizmat.</p></details>
+    <details class="qa"><summary>Inkapsulyatsiya va dekapsulyatsiya jarayonini tushuntiring.</summary><p>Yuborishda har bir qatlam yuqoridan kelgan ma’lumotga o‘z sarlavhasini qo‘shadi (ma’lumot → segment → paket → kadr → bitlar). Qabul qilishda har bir qatlam o‘z sarlavhasini o‘qib olib tashlaydi va qolganini yuqoriga uzatadi.</p></details>
+    <details class="qa"><summary>Har bir qatlamdagi PDU nomlarini ayting.</summary><p>1 — bit, 2 — kadr, 3 — paket, 4 — segment (TCP) yoki datagramma (UDP), 5–7 — ma’lumot.</p></details>
+    <details class="qa"><summary>TCP/IP modeli OSI dan qanday farq qiladi?</summary><p>4 qatlam (OSI da 7); seans va taqdimot ilova qatlamiga kiritilgan; avval protokollar yaratilib, model keyin tasvirlangan; Internetning de-fakto standarti; tarmoq qatlami faqat ulanishsiz IP.</p></details>
+    <details class="qa"><summary>Nima uchun kadrdagi MAC manzillar har bir routerda almashadi, IP manzillar esa yo‘q?</summary><p>MAC — faqat lokal segmentdagi yetkazish uchun; router kadrni ochib, IP paketni yangi kadrga joylab keyingi segmentga yuboradi. IP manzil oxirgi manzilni bildiradi va (NAT bo‘lmasa) o‘zgarmaydi.</p></details>
+    <details class="qa"><summary>DNS, DHCP, HTTPS, SSH, SNMP, RDP portlarini ayting.</summary><p>DNS — 53 (UDP/TCP), DHCP — UDP 67/68, HTTPS — TCP 443, SSH — TCP 22, SNMP — UDP 161 (trap 162), RDP — TCP 3389.</p></details>
+    <details class="qa"><summary>Ping muvaffaqiyatli bo‘lsa ham xizmat ishlamasligi mumkinmi? Nima uchun?</summary><p>Ha. Ping faqat 3-qatlamni (ICMP) tekshiradi. Xizmat porti firewall bilan yopilgan yoki xizmat to‘xtagan bo‘lishi mumkin — buni port testi aniqlaydi.</p></details>
+    <details class="qa"><summary>Nosozlik izlashning uch usulini va qachon qaysi biri qulayligini tushuntiring.</summary><p>Pastdan yuqoriga — fizik muammo ehtimoli yuqori bo‘lsa; yuqoridan pastga — faqat bitta ilova ishlamasa; bo‘l va hukmronlik qil — ping bilan o‘rtadan boshlab, javobga qarab yo‘nalish tanlanadi.</p></details>
+    <details class="qa"><summary>L2 switch, L3 switch, L4 va L7 firewall farqini misol bilan ayting.</summary><p>L2 — MAC/VLAN bo‘yicha uzatadi; L3 — IP bo‘yicha marshrutlaydi; L4 firewall — IP, port, protokol bo‘yicha filtrlaydi (ACL); L7 — ilova mazmunini (URL, ilova turi) tahlil qiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«OSI va TCP/IP modellari qatlamlari, ularning funksiyalarini taqqoslab jadval tuzish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Taqqoslash jadvalini tuzing: OSI qatlami → TCP/IP qatlami → vazifasi → PDU → 2 ta protokol → qurilma → tekshiruv buyrug‘i (Windows, Linux, Cisco IOS).</li>
+    <li>O‘z kompyuteringizda variantingizdagi xizmatga murojaat qilib, har bir qatlamni tekshiruvchi buyruqlar natijasining ekran rasmini jadvalga qo‘shing (<code>Get-NetAdapter</code>, <code>arp -a</code>, <code>ping</code>, <code>tracert</code>, <code>Test-NetConnection -Port</code>, <code>nslookup</code>).</li>
+    <li>Variantingizdagi xizmat ishlamay qolgan deb faraz qilib, 5 qadamli «pastdan yuqoriga» diagnostika rejasini yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: tekshiriladigan xizmat"><script type="application/json">
+  ["my.gov.uz portali (HTTPS)","Universitet HEMIS tizimi","Telegram veb-versiyasi","Universitet Wi-Fi tarmog‘i va DHCP","Korporativ pochta (SMTP 587 / IMAP 993)","Masofaviy ish stoli (RDP 3389) bilan serverga ulanish","Umumiy papka (SMB 445) — \\\\srv-files\\kafedra","Uzum Market veb-sayti","Payme veb-kabineti","Kutubxona elektron katalogi (veb)","Tarmoq printeri (IPP 631 / RAW 9100)","SSH orqali Linux serverga ulanish (TCP 22)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Taqqoslash jadvali to‘liq va xatosiz (barcha 7 qatlam, PDU, protokollar, qurilmalar)</td><td>2</td></tr>
+    <tr><td>Har bir qatlam uchun real buyruq natijasi (ekran rasmi) keltirilgan</td><td>1</td></tr>
+    <tr><td>Diagnostika rejasi mantiqiy, qatlamlar ketma-ketligi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Xulosa va manbalar; ish o‘z vaqtida topshirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>OSI — 7 qatlam</b>Fizik, Kanal, Tarmoq, Transport, Seans, Taqdimot, Ilova.</div>
+    <div><b>Inkapsulyatsiya</b>Har bir qatlam o‘z sarlavhasini qo‘shadi; qabul qiluvchi teskari tartibda olib tashlaydi.</div>
+    <div><b>PDU</b>Bit, kadr, paket, segment/datagramma, ma’lumot.</div>
+    <div><b>TCP/IP — 4 qatlam</b>Kanal, Internet, Transport, Ilova — Internetning amaldagi steki.</div>
+    <div><b>Manzillar</b>MAC — har sakrashda almashadi; IP — oxirigacha; port — ilovani belgilaydi.</div>
+    <div><b>Portlar</b>22, 53, 67/68, 80, 443, 161, 445, 3389 — ma’mur yoddan biladi.</div>
+    <div><b>Diagnostika</b>Qatlamlar bo‘yicha tekshirish: belgiga qarab pastdan yuqoriga, yuqoridan pastga yoki ping’dan.</div>
+    <div><b>L2–L7</b>Qurilma va himoya vositasining «L» raqami u nimaga qarashini bildiradi.</div>
+  </div>
+</section>

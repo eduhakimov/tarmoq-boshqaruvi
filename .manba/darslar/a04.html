@@ -1,0 +1,495 @@
+<!--meta
+{
+  "lead": "Bugun siz — loyihachi-ma’mursiz. Topologiya quruvchida yulduz, shina, halqa, to‘liq bog‘langan va aralash tarmoqlarni o‘z qo‘lingiz bilan chizasiz, dastur esa ularni darhol tahlil qiladi: qaysi tur, nechta kabel, eng ko‘p yuklangan qurilma va eng muhimi — <b>yagona nosozlik nuqtalari</b> qayerda. So‘ng kabel uzunligi, port byudjeti va «zaif bo‘g‘in»larni Python’da hisoblaysiz. Oxirida — Uzum omborining nosozlikka chidamli tarmog‘i.",
+  "goals": [
+    "yulduz, shina, halqa, to‘liq bog‘langan va aralash topologiyalarni loyihalab, ularning kabel va port sonini hisoblay olasiz",
+    "topologiyani qirralar ro‘yxatidan avtomatik aniqlaydigan dastur yoza olasiz",
+    "yagona nosozlik nuqtalarini (SPOF) va «ko‘prik» kabellarni topa olasiz",
+    "kabel uzunligini 90 metr me’yori bilan tekshirib, material sarfini hisoblay olasiz",
+    "ierarxik (yadro–kirish) aralash topologiya uchun switch va port byudjetini tuza olasiz",
+    "ortiqcha (redundant) yadroli, SPOF’siz tarmoq loyihasini qura olasiz va asoslay olasiz"
+  ],
+  "z": "Chiz, hisobla, sindir",
+  "pyto": "Loyiha qoidasi: har bir sxemaga qarab o‘zingizdan so‘rang — <b>«Qaysi bitta kabel yoki quti o‘chsa, kim ishsiz qoladi?»</b> Agar javob «butun bo‘lim» bo‘lsa, u yerga ortiqchalik (ikkinchi yo‘l) kerak. Quruvchi bu savolga avtomatik javob beradi — undan foydalaning."
+}
+-->
+<div class="hook"><b class="q">Uzum ombori: bitta patch-kord uchun 400 ta buyurtma kechikdi. Qanday qilib?</b><p>Omborning skaner-terminallari Wi-Fi orqali ishlaydi, barcha AP’lar esa bitta switch’ga, u esa bitta kabel orqali server xonasiga ulangan. Yuk ortuvchi texnika shkaf yonidagi kabelni ilib ketdi — va butun saralash zali bir soat «ko‘r» bo‘lib qoldi. Topologiya chizilganda bu kabel aniq ko‘rinib turardi: u <b>yagona nosozlik nuqtasi</b> edi. Bugun bunday nuqtalarni loyiha bosqichidayoq topishni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Fizik va mantiqiy topologiya","d":"Fizik — kabellar va qurilmalar haqiqatda qanday ulangan; mantiqiy — ma’lumot qanday oqadi. Masalan, Wi-Fi fizik jihatdan «yulduz», lekin muhit umumiy (shinaga o‘xshash)."},
+   {"t":"Yulduz (star)","d":"Barcha qurilmalar bitta markaziy qurilmaga (switch) ulanadi. n ta qurilma — n ta kabel. Markaz — yagona nosozlik nuqtasi."},
+   {"t":"Shina (bus)","d":"Barcha qurilmalar bitta umumiy kabelga (magistralga) ulanadi, uchlarida terminatorlar. Eski koaksial Ethernet (10BASE2/10BASE5)."},
+   {"t":"Halqa (ring)","d":"Har qurilma ikki qo‘shnisiga ulanadi, yopiq aylana hosil bo‘ladi. n ta qurilma — n ta kabel. Ikki tomonlama halqa bitta uzilishga chidaydi."},
+   {"t":"To‘liq bog‘langan (full mesh)","d":"Har qurilma har biri bilan to‘g‘ridan-to‘g‘ri ulangan: n(n−1)/2 kabel, har qurilmada n−1 port. Eng ishonchli va eng qimmat."},
+   {"t":"Aralash (gibrid) topologiya","d":"Bir nechta topologiyaning birikmasi, masalan, «yulduzlar yulduzi» (daraxt) yoki yadroda mesh, kirish qatlamida yulduz. Zamonaviy tarmoqlarning aksariyati."},
+   {"t":"Yagona nosozlik nuqtasi (SPOF)","d":"Single Point of Failure: ishdan chiqsa, tarmoqning bir qismi boshqasidan uzilib qoladigan qurilma. Graflar nazariyasida — artikulyatsiya nuqtasi."},
+   {"t":"Ortiqchalik (redundancy)","d":"Muhim qismlarni zaxiralash: ikkinchi kabel, ikkinchi yadro switch, ikkinchi provayder. Halqalar paydo bo‘lgani uchun STP yoki marshrutlash bilan boshqariladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Topologiyalar «raqamlarda» (n — qurilmalar soni)</div>
+  <table><thead><tr><th>Topologiya</th><th>Kabellar soni</th><th>Bitta kabel uzilsa</th><th>Bitta qurilma o‘chsa</th><th>Bugun qayerda</th></tr></thead><tbody>
+    <tr><td>Yulduz</td><td>n</td><td>faqat o‘sha qurilma uziladi</td><td>markaz o‘chsa — hamma</td><td>har bir ofis, sinf, qavat</td></tr>
+    <tr><td>Shina</td><td>1 magistral + n ulanish</td><td>magistral uzilsa — hamma (aks sado, terminator yo‘q)</td><td>faqat o‘zi</td><td>eski tarmoqlar; mantiqan — Wi-Fi, CAN-shina avtomobilda</td></tr>
+    <tr><td>Halqa</td><td>n</td><td>bir tomonlamada — hamma; ikki tomonlamada — hech kim</td><td>ikki tomonlamada — qolganlar ishlaydi</td><td>metro/shahar optik halqalari (provayderlar), sanoat Ethernet halqalari</td></tr>
+    <tr><td>To‘liq bog‘langan</td><td>n(n−1)/2</td><td>hech kim uzilmaydi</td><td>qolganlar ishlaydi</td><td>yadro routerlari, ma’lumotlar markazi, WAN filiallar (qisman mesh)</td></tr>
+    <tr><td>Aralash (daraxt, ierarxik)</td><td>n − 1 dan ko‘proq</td><td>ortiqchalikka bog‘liq</td><td>ortiqchalikka bog‘liq</td><td>kampus: yadro–taqsimlash–kirish qatlamlari</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Ma’mur nigohi</span><p>Amalda «sof» topologiya kam uchraydi. Universitet tarmog‘i odatda shunday: qavatlarda <b>yulduz</b> (kirish switch’lari), korpuslar orasida — yadro switch’larga ikki tomonlama ulanish (<b>qisman mesh</b>), yadroning o‘zi — ikki switch o‘zaro bog‘langan. Bu <b>ierarxik aralash</b> topologiya.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"6 ta routerni to‘liq bog‘lash uchun 15 ta kabel kerak.","a":true,"e":"6 × 5 / 2 = 15."},
+   {"s":"Yulduz topologiyasida istalgan kabel uzilsa, butun tarmoq ishlamay qoladi.","a":false,"e":"Faqat o‘sha kabeldagi qurilma uziladi. Markaziy qurilma o‘chsa — hamma."},
+   {"s":"Ikki tomonlama halqa bitta kabel uzilishiga chidaydi.","a":true,"e":"Trafik qarama-qarshi yo‘nalish bo‘yicha aylanib o‘tadi."},
+   {"s":"Switch’lar orasidagi ortiqcha kabellar hech qanday qo‘shimcha sozlashsiz xavfsiz.","a":false,"e":"2-qatlamdagi halqa broadcast bo‘roniga olib keladi — STP/RSTP yoki agregatsiya (LACP) kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Topologiyalarni loyihalash" data-sub="4-amaliy">
+  <h2>Yulduz, shina, halqa va aralash tarmoq topologiyalarini loyihalash</h2>
+  <p class="lead-p">Avval bitta loyihani qadamma-qadam bajaramiz, so‘ng quruvchida har bir topologiyani chizib, uning kuchli va zaif tomonlarini o‘lchaymiz. Oxirida mustaqil hisob-kitob topshiriqlari.</p>
+
+  <h3>Namunaviy topshiriq. IT Park rezidenti — yangi ofis</h3>
+  <p><b>Shart:</b> startap 2 qavatli ofisga ko‘chmoqda: 1-qavatda 18 dasturchi, 2-qavatda 9 xodim va server xonasi (2 server, NAS). Wi-Fi har qavatda. Internet — bitta provayder, zaxira sifatida LTE. Talab: bitta switch ishdan chiqsa ham serverlar va kamida bitta qavat ishlashi kerak.</p>
+  <ol class="steps">
+    <li><div class="st-title">Talablarni ro‘yxatga oling</div><p>Foydalanuvchilar: 18 + 9 = 27 ta simli ish joyi, + 2 ta AP, + 2 server, NAS, printer → kamida 33 port. Ishonchlilik: serverlar va yadro uchun ortiqchalik kerak, oddiy ish joylari uchun — yo‘q.</p></li>
+    <li><div class="st-title">Topologiyani tanlang</div><p>Har qavatda <b>yulduz</b> (kirish switch’i), server xonasida ikkita yadro switch o‘zaro va har qavat switch’i bilan <b>ikki kabel</b> orqali bog‘langan — ierarxik aralash topologiya. Shina va halqa ofis uchun mos emas.</p></li>
+    <li><div class="st-title">Portlar va qurilmalar</div><p>1-qavat: 18 + 1 AP + 2 uplink = 21 → 24 portli PoE switch. 2-qavat: 9 + 1 AP + printer + 2 uplink = 13 → 24 portli. Yadro: 2 × (2 qavat uplink + 2 server + NAS + router + o‘zaro 2) — 12 portli switch’lar yetadi.</p></li>
+    <li><div class="st-title">Yagona nosozlik nuqtalarini tekshiring</div><p>Yadro switch’lardan biri o‘chsa — qavatlar ikkinchisi orqali ishlaydi. Qavat switch’i o‘chsa — faqat o‘sha qavat (qabul qilingan risk). Router — SPOF: LTE zaxira bilan qisman yopiladi.</p></li>
+    <li><div class="st-title">Hujjatlashtiring</div><p>Sxema (draw.io), port jadvali («SW-1Q Gi1/0/5 → 105-xona, PC-12»), IP reja, kabel jurnali. Hujjatsiz tarmoq — keyingi ma’mur uchun «qora quti».</p></li>
+  </ol>
+
+  <h3>Laboratoriya: topologiya quruvchi</h3>
+  <p>Tugmalar bilan qurilma qo‘shing. <b>Ulash:</b> bitta qurilmani, so‘ng ikkinchisini bosing (mavjud kabelni olib tashlash uchun ham xuddi shunday). Qurilmalarni sichqoncha bilan suring. <b>O‘chirish rejimi</b>da qurilma yoki kabelni bosing. Pastdagi tahlil sxemani har o‘zgarishda qayta hisoblaydi. 5 ta topshiriqni bajaring (har birini alohida chizish uchun <b>Tozalash</b> dan foydalaning).</p>
+  <div class="card" id="a04-tb">
+    <style>
+      #a04-tb .tb-bar,#a04-boss .tb-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+      #a04-tb svg,#a04-boss svg{width:100%;height:auto;display:block;margin-top:10px;background:#05080F;border:1px solid #1F2937;border-radius:12px;touch-action:none;user-select:none}
+      #a04-tb .tb-g,#a04-boss .tb-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px}
+      @media (max-width:780px){#a04-tb .tb-g,#a04-boss .tb-g{grid-template-columns:minmax(0,1fr)}}
+      #a04-tb .tb-an,#a04-boss .tb-an{font:12px/1.55 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:10px 12px;white-space:pre-wrap;margin-top:10px}
+      #a04-tb .tb-ms li,#a04-boss .tb-ms li{list-style:none;margin:4px 0;font-size:.92rem}
+      #a04-tb .tb-ms li:before,#a04-boss .tb-ms li:before{content:"○ "}
+      #a04-tb .tb-ms li.ok,#a04-boss .tb-ms li.ok{color:var(--ok)}
+      #a04-tb .tb-ms li.ok:before,#a04-boss .tb-ms li.ok:before{content:"✓ "}
+      #a04-tb .tb-ms ol,#a04-boss .tb-ms ol{padding:0;margin:6px 0 0}
+      #a04-tb .btn.on,#a04-boss .btn.on{outline:2px solid var(--bad)}
+      .a04-n{cursor:grab}
+      .a04-n text{font:700 11px var(--f-mono);fill:#E5E7EB;pointer-events:none}
+      .a04-e{stroke:#64748B;stroke-width:2.5}
+      .a04-e.br{stroke:#F59E0B;stroke-dasharray:6 4}
+      .a04-eh{stroke:transparent;stroke-width:14;cursor:pointer}
+    </style>
+    <div class="tb-bar">
+      <button class="btn sm" type="button" data-add="pc">+ PC</button>
+      <button class="btn sm" type="button" data-add="sw">+ Switch</button>
+      <button class="btn sm" type="button" data-add="r">+ Router</button>
+      <button class="btn sm" type="button" data-add="srv">+ Server</button>
+      <button class="btn sm" type="button" data-add="bus">+ Shina</button>
+      <button class="btn sm tb-del" type="button">:ik-axlat: O‘chirish rejimi</button>
+      <button class="btn sm tb-clr" type="button">:ik-takror: Tozalash</button>
+    </div>
+    <div class="tb-g">
+      <div><svg viewBox="0 0 640 400" aria-label="Topologiya chizish maydoni"></svg><div class="tb-an">Qurilma qo‘shing.</div></div>
+      <div class="tb-ms"><b>Topshiriqlar</b> <span class="tb-sc" style="float:right;font-family:var(--f-mono)">0 / 5</span><ol class="tb-ol"></ol>
+        <p style="font-size:.85rem;margin-top:10px">Belgilar: <span style="color:#F59E0B">sariq uzuq chiziq</span> — «ko‘prik» kabel (uzilsa, tarmoq ikkiga bo‘linadi); <span style="color:#F87171">qizil hoshiya</span> — yagona nosozlik nuqtasi (SPOF).</p></div>
+    </div>
+  </div>
+
+  <div class="w-trials" data-title="Quruvchida tekshiring: avval bashorat"><script type="application/json">
+  [{"t":"Yulduz markazi","task":"<p>Quruvchida 1 switch va unga ulangan 5 ta PC chizing. Tahlilda SPOF ro‘yxatiga qarang.</p>","predict":{"q":"Nechta SPOF ko‘rsatiladi?","o":["0","1 — switch","5 — har bir PC","6"],"a":1},"result":"1 ta: markaziy switch","why":"Switch olib tashlansa, PC’lar bir-biridan uziladi. PC’ning o‘zi esa hech kimni ajratmaydi.","more":"Ofisda bu qabul qilinadigan risk: switch arzon, zaxira switch omborda turadi."},
+   {"t":"Halqadagi ko‘priklar","task":"<p>5 ta switch’dan halqa chizing va sariq «ko‘prik» kabellarni sanang.</p>","predict":{"q":"Nechta ko‘prik kabel bo‘ladi?","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"Halqada har ikki switch orasida ikki yo‘l bor — bitta kabel uzilsa, trafik aylanib o‘tadi.","more":"Lekin 2-qatlam halqasi uchun STP yoki halqa protokoli (masalan, ERPS) majburiy, aks holda broadcast bo‘roni."},
+   {"t":"To‘liq bog‘langan 4 router","task":"<p>4 ta routerni to‘liq bog‘lang.</p>","predict":{"q":"Nechta kabel kerak va har routerda nechta port band?","o":["6 kabel, 3 port","4 kabel, 2 port","8 kabel, 4 port","12 kabel, 3 port"],"a":0},"result":"6 kabel, har birida 3 port","why":"n(n−1)/2 = 4·3/2 = 6; har qurilma qolgan n−1 = 3 tasiga ulangan.","more":"10 ta router uchun allaqachon 45 kabel — shuning uchun katta tarmoqlarda qisman mesh."},
+   {"t":"Shina va uning magistrali","task":"<p>Shina va unga ulangan 4 ta PC chizing. SPOF’ga qarang.</p>","predict":{"q":"Qaysi element SPOF?","o":["Shinaning o‘zi (magistral)","Birinchi PC","Hech biri","Har bir PC"],"a":0},"result":"Shina (magistral kabel)","why":"Barcha PC’lar faqat shina orqali bog‘langan — uning uzilishi hammasini ajratadi.","more":"Koaksial shinada qo‘shimcha muammo: uchlarida terminator bo‘lmasa, signal aks sado beradi va butun segment ishlamaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 6 ta hisob-kitob topshirig‘i. Har birida <b>Tekshirish</b> tugmasi dasturingizni bir nechta test bilan sinaydi. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. To‘liq bog‘langan tarmoq narxi" data-desc="Routerlar soni n kiritiladi. «Kabellar: X» va «Har bir qurilmada port: Y» ni chiqaring." data-stdin="4">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4","out":"Kabellar: 6\nHar bir qurilmada port: 3"},{"in":"5","out":"Kabellar: 10\nHar bir qurilmada port: 4"},{"in":"10","out":"Kabellar: 45\nHar bir qurilmada port: 9"},{"in":"1","out":"Kabellar: 0\nHar bir qurilmada port: 0","nom":"bitta router"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+print(f"Kabellar: {n * (n - 1) // 2}")
+print(f"Har bir qurilmada port: {n - 1}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Yulduz: kabel uzunligi va 90 m me’yori" data-desc="1-qatorda switch koordinatalari «x y» (metr), 2-qatorda PC’lar soni n, keyin n qator «nom x y». Kabel devor bo‘ylab yotqiziladi: uzunlik = |dx| + |dy| + 3 m zaxira. Har PC uchun «nom: L m» (L > 90 bo‘lsa oxiriga « — 90 m dan uzun!»), so‘ng «Jami: T m» va «Qutilar (305 m): K» (yuqoriga yaxlitlang)." data-stdin="0 0\n3\nPC-1 10 5\nPC-2 40 30\nPC-3 60 35">
+  <script type="text/plain" class="kod">
+sx, sy = map(int, input().split())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3\nPC-1 10 5\nPC-2 40 30\nPC-3 60 35","out":"PC-1: 18 m\nPC-2: 73 m\nPC-3: 98 m — 90 m dan uzun!\nJami: 189 m\nQutilar (305 m): 1"},{"in":"0 0\n4\nA 77 0\nB 0 77\nC 40 37\nD 70 7","out":"A: 80 m\nB: 80 m\nC: 80 m\nD: 80 m\nJami: 320 m\nQutilar (305 m): 2","nom":"bitta qutiga sig‘maydi"},{"in":"50 50\n2\nX 50 50\nY 20 140","out":"X: 3 m\nY: 123 m — 90 m dan uzun!\nJami: 126 m\nQutilar (305 m): 1","nom":"manfiy farqlar"},{"in":"10 10\n1\nZ 97 10","out":"Z: 90 m\nJami: 90 m\nQutilar (305 m): 1","nom":"aynan 90 m — me’yorda"}]</script>
+  <script type="text/plain" class="yechim">
+sx, sy = map(int, input().split())
+n = int(input())
+jami = 0
+for _ in range(n):
+    nom, x, y = input().split()
+    L = abs(int(x) - sx) + abs(int(y) - sy) + 3
+    jami += L
+    if L > 90:
+        print(f"{nom}: {L} m — 90 m dan uzun!")
+    else:
+        print(f"{nom}: {L} m")
+print(f"Jami: {jami} m")
+print(f"Qutilar (305 m): {(jami + 304) // 305}")
+  </script></div>
+  <div class="callout info"><span class="ct">Nega 90 metr?</span><p>TIA/EIA-568 va ISO/IEC 11801 standartlari bo‘yicha mis juftlik kabeldagi Ethernet kanali — 100 m gacha: devordagi statsionar kabel <b>90 m</b> gacha + ikki uchidagi patch-kordlar 10 m gacha. Undan uzoqqa — qavat oralig‘ida qo‘shimcha switch yoki optik kabel.</p></div>
+
+  <div class="w-py" data-title="3. Topologiyani avtomatik aniqlash" data-desc="1-qatorda «n m» (qurilmalar 1..n, kabellar m), keyin m qator «a b». Tekshiruv tartibi: bog‘lanmagan → «Bog‘lanmagan»; n ≥ 3 va m = n(n−1)/2 → «To‘liq bog‘langan»; n ≥ 3, m = n−1 va darajasi n−1 bo‘lgan qurilma bor → «Yulduz»; m = n va hamma darajasi 2 → «Halqa»; m = n−1 va eng katta daraja ≤ 2 → «Chiziqli»; m = n−1 → «Daraxt»; aks holda → «Aralash»." data-stdin="5 4\n1 2\n1 3\n1 4\n1 5">
+  <script type="text/plain" class="kod">
+n, m = map(int, input().split())
+qo = {i: set() for i in range(1, n + 1)}
+for _ in range(m):
+    a, b = map(int, input().split())
+    qo[a].add(b)
+    qo[b].add(a)
+# 1) bog‘langanlikni tekshiring (BFS yoki DFS)
+# 2) shartlarni tartib bilan tekshiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5 4\n1 2\n1 3\n1 4\n1 5","out":"Yulduz"},{"in":"5 5\n1 2\n2 3\n3 4\n4 5\n5 1","out":"Halqa"},{"in":"4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4","out":"To‘liq bog‘langan"},{"in":"4 3\n1 2\n2 3\n3 4","out":"Chiziqli"},{"in":"7 6\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7","out":"Daraxt","nom":"yulduzlar yulduzi"},{"in":"5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 3","out":"Aralash"},{"in":"4 2\n1 2\n3 4","out":"Bog‘lanmagan"},{"in":"3 3\n1 2\n2 3\n1 3","out":"To‘liq bog‘langan","nom":"uchburchak: mesh tekshiruvi birinchi"}]</script>
+  <script type="text/plain" class="yechim">
+n, m = map(int, input().split())
+qo = {i: set() for i in range(1, n + 1)}
+for _ in range(m):
+    a, b = map(int, input().split())
+    qo[a].add(b)
+    qo[b].add(a)
+korildi = {1}
+navbat = [1]
+while navbat:
+    v = navbat.pop()
+    for u in qo[v]:
+        if u not in korildi:
+            korildi.add(u)
+            navbat.append(u)
+d = [len(qo[i]) for i in qo]
+if len(korildi) < n:
+    print("Bog‘lanmagan")
+elif n >= 3 and m == n * (n - 1) // 2:
+    print("To‘liq bog‘langan")
+elif n >= 3 and m == n - 1 and max(d) == n - 1:
+    print("Yulduz")
+elif m == n and all(x == 2 for x in d):
+    print("Halqa")
+elif m == n - 1 and max(d) <= 2:
+    print("Chiziqli")
+elif m == n - 1:
+    print("Daraxt")
+else:
+    print("Aralash")
+  </script></div>
+
+  <div class="w-py" data-title="4. Yagona nosozlik nuqtalari va ko‘priklar" data-desc="1-qatorda kabellar soni m, keyin m qator «A B» (qurilma nomlari). Graf bog‘langan. Olib tashlansa qolgan qurilmalar bo‘linib qoladigan qurilmalarni (SPOF) alifbo tartibida «SPOF: A, B» ko‘rinishida chiqaring (yo‘q bo‘lsa «SPOF: yo‘q»), so‘ng «Ko‘priklar: K» — uzilsa graf bo‘linadigan kabellar soni." data-stdin="5\nSW1 SW2\nSW1 SW3\nSW2 SW3\nSW3 PC1\nSW3 PC2">
+  <script type="text/plain" class="kod">
+m = int(input())
+qirralar = [tuple(input().split()) for _ in range(m)]
+tugunlar = sorted({x for q in qirralar for x in q})
+
+def boglanganmi(tug, qir):
+    # tug — tugunlar to‘plami, qir — qirralar ro‘yxati
+    pass
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nSW1 SW2\nSW1 SW3\nSW2 SW3\nSW3 PC1\nSW3 PC2","out":"SPOF: SW3\nKo‘priklar: 2","nom":"uchburchak yadro + kirish"},{"in":"4\nA B\nB C\nC D\nD A","out":"SPOF: yo‘q\nKo‘priklar: 0","nom":"halqa"},{"in":"3\nR1 SW1\nSW1 SW2\nSW2 PC1","out":"SPOF: SW1, SW2\nKo‘priklar: 3","nom":"zanjir"},{"in":"6\nCORE1 CORE2\nCORE1 ACC1\nCORE2 ACC1\nCORE1 ACC2\nCORE2 ACC2\nACC2 PC7","out":"SPOF: ACC2\nKo‘priklar: 1","nom":"ikki yadroli kampus"}]</script>
+  <script type="text/plain" class="yechim">
+m = int(input())
+qirralar = [tuple(input().split()) for _ in range(m)]
+tugunlar = sorted({x for q in qirralar for x in q})
+
+def boglanganmi(tug, qir):
+    if not tug:
+        return True
+    qo = {t: [] for t in tug}
+    for a, b in qir:
+        if a in qo and b in qo:
+            qo[a].append(b)
+            qo[b].append(a)
+    bosh = next(iter(tug))
+    kor = {bosh}
+    nav = [bosh]
+    while nav:
+        v = nav.pop()
+        for u in qo[v]:
+            if u not in kor:
+                kor.add(u)
+                nav.append(u)
+    return len(kor) == len(tug)
+
+spof = []
+for t in tugunlar:
+    qolgan = set(tugunlar) - {t}
+    if not boglanganmi(qolgan, qirralar):
+        spof.append(t)
+kopr = 0
+for i in range(m):
+    if not boglanganmi(set(tugunlar), qirralar[:i] + qirralar[i + 1:]):
+        kopr += 1
+print("SPOF: " + (", ".join(spof) if spof else "yo‘q"))
+print(f"Ko‘priklar: {kopr}")
+  </script></div>
+
+  <div class="w-py" data-title="5. Halqada uzilish: yo‘l qancha uzayadi?" data-desc="Ikki tomonlama halqada n ta switch (1..n, qo‘shnilar i—i+1 va n—1). 2-qatorda uzilgan kabel «u v» («0 0» — uzilish yo‘q), 3-qatorda «a b». Eng qisqa yo‘ldagi sakrashlar sonini «Oldin: X» va «Keyin: Y» ko‘rinishida chiqaring." data-stdin="6\n1 2\n1 2">
+  <script type="text/plain" class="kod">
+n = int(input())
+u, v = map(int, input().split())
+a, b = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n1 2\n1 2","out":"Oldin: 1\nKeyin: 5","nom":"aynan ular orasidagi kabel uzildi"},{"in":"8\n3 4\n2 6","out":"Oldin: 4\nKeyin: 4"},{"in":"10\n2 3\n1 4","out":"Oldin: 3\nKeyin: 7"},{"in":"5\n0 0\n1 3","out":"Oldin: 2\nKeyin: 2","nom":"uzilish yo‘q"},{"in":"7\n7 1\n6 2","out":"Oldin: 3\nKeyin: 4","nom":"halqani yopuvchi kabel"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+u, v = map(int, input().split())
+a, b = map(int, input().split())
+
+def yol(uzilgan):
+    qo = {i: [] for i in range(1, n + 1)}
+    for i in range(1, n + 1):
+        j = i % n + 1
+        if {i, j} == uzilgan:
+            continue
+        qo[i].append(j)
+        qo[j].append(i)
+    mas = {a: 0}
+    nav = [a]
+    while nav:
+        x = nav.pop(0)
+        for y in qo[x]:
+            if y not in mas:
+                mas[y] = mas[x] + 1
+                nav.append(y)
+    return mas[b]
+
+print(f"Oldin: {yol(set())}")
+print(f"Keyin: {yol({u, v})}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Ierarxik tarmoq: switch va port byudjeti" data-desc="Kirish switch’i 48 portli, ulardan 2 tasi yadroga uplink (ikki yadroga bittadan) — foydalanuvchilarga 46 port. 1-qatorda qavatlar soni k, keyin k qatorda har qavatdagi foydalanuvchilar. Har qavat uchun «i-qavat: S ta switch», so‘ng «Jami: N ta switch, yadroda P port» (P = har kirish switch’i uchun 2 port)." data-stdin="4\n40\n46\n47\n120">
+  <script type="text/plain" class="kod">
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n40\n46\n47\n120","out":"1-qavat: 1 ta switch\n2-qavat: 1 ta switch\n3-qavat: 2 ta switch\n4-qavat: 3 ta switch\nJami: 7 ta switch, yadroda 14 port"},{"in":"2\n0\n92","out":"1-qavat: 0 ta switch\n2-qavat: 2 ta switch\nJami: 2 ta switch, yadroda 4 port","nom":"bo‘sh qavat"},{"in":"1\n1","out":"1-qavat: 1 ta switch\nJami: 1 ta switch, yadroda 2 port"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+jami = 0
+for i in range(1, k + 1):
+    f = int(input())
+    s = (f + 45) // 46
+    jami += s
+    print(f"{i}-qavat: {s} ta switch")
+print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Hamma narsani bitta switch’ga «yig‘ish»</td><td>switch o‘chsa — butun ofis to‘xtaydi</td><td>yadro va kirish qatlamlarini ajratish, yadroda ortiqchalik</td></tr>
+    <tr><td>Switch’lar orasida ortiqcha kabel, STP o‘chiq</td><td>broadcast bo‘roni — tarmoq «muzlaydi»</td><td>RSTP yoqilgan, yoki LACP bilan agregatsiya</td></tr>
+    <tr><td>Ortiqcha ikkala kabel bitta kanal (lotok) orqali o‘tadi</td><td>bitta ta’mir ishida ikkalasi ham uziladi</td><td>zaxira yo‘l — boshqa trassa bo‘ylab (fizik xilma-xillik)</td></tr>
+    <tr><td>90 m dan uzun mis kabel</td><td>xatolar, tezlik pasayishi, ulanish uzilib-ulanadi</td><td>oraliq switch yoki optika</td></tr>
+    <tr><td>Kichik ofis uchun to‘liq mesh</td><td>keraksiz xarajat, boshqarish qiyin</td><td>yulduz + yadroda qisman mesh</td></tr>
+    <tr><td>Sxema va port jurnali yo‘q</td><td>nosozlikni topish soatlab davom etadi</td><td>har o‘zgarishdan keyin hujjatni yangilash</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: Uzum ombori — SPOF’siz yadro</h3>
+    <p>Hook’dagi muammo takrorlanmasligi kerak. Quruvchida ombor tarmog‘ini loyihalang: kamida <b>5 ta switch</b> (yadro va kirish), kamida <b>6 ta qurilma</b> (PC yoki Server), kamida <b>1 ta router</b> (Internet chiqishi). Talab: <b>switch’lar va router</b> o‘zaro shunday bog‘lansinki, ulardan <b>istalgan bittasi</b> yoki ular orasidagi <b>istalgan bitta kabel</b> uzilsa, qolgan switch’lar va router bog‘langanligicha qolsin. PC va serverlar bittadan kabel bilan kirish switch’lariga ulanishi mumkin (ular uchun risk qabul qilingan). <span class="xp">+60 XP</span></p>
+    <p><b>Maslahat:</b> ikkita yadro switch’ni o‘zaro ulang, har bir kirish switch’ini ikkala yadroga ulang, routerni ham ikkala yadroga. Bu «ikki yadroli yulduz» — kampus va omborlarning klassik sxemasi.</p>
+    <div class="card" id="a04-boss">
+      <div class="tb-bar">
+        <button class="btn sm" type="button" data-add="pc">+ PC</button>
+        <button class="btn sm" type="button" data-add="sw">+ Switch</button>
+        <button class="btn sm" type="button" data-add="r">+ Router</button>
+        <button class="btn sm" type="button" data-add="srv">+ Server</button>
+        <button class="btn sm tb-del" type="button">:ik-axlat: O‘chirish rejimi</button>
+        <button class="btn sm tb-clr" type="button">:ik-takror: Tozalash</button>
+      </div>
+      <div class="tb-g">
+        <div><svg viewBox="0 0 640 400" aria-label="Boss loyiha maydoni"></svg><div class="tb-an">Qurilma qo‘shing.</div></div>
+        <div class="tb-ms"><b>Talablar</b> <span class="tb-sc" style="float:right;font-family:var(--f-mono)">0 / 1</span><ol class="tb-ol"></ol><div class="tb-why" style="font-size:.88rem;margin-top:8px"></div></div>
+      </div>
+    </div>
+  </div>
+<script>
+(function(){
+  var COL={pc:'#94A3B8',sw:'#38BDF8',r:'#34D399',srv:'#F59E0B',bus:'#A78BFA'}, PRE={pc:'PC',sw:'SW',r:'R',srv:'SRV',bus:'SHINA'};
+  function TB(root,missions,scoreId,scoreName){
+    var svg=root.querySelector('svg'), an=root.querySelector('.tb-an'), ol=root.querySelector('.tb-ol');
+    var N=[], E=[], cnt={}, sel=null, del=false, drag=null, DONE={};
+    ol.innerHTML=missions.map(function(m){ return '<li data-k="'+m.k+'">'+m.l+'</li>'; }).join('');
+    function nid(){ return 'n'+Math.random().toString(36).slice(2,8); }
+    function add(t){
+      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='Bitta shina yetarli: unga istalgancha PC ulang.'; return; }
+      cnt[t]=(cnt[t]||0)+1; var k=N.length, x=70+(k%6)*100, y=50+Math.floor(k/6)*80;
+      if(t==='bus'){ x=320; y=360; }
+      if(y>370) y=370;
+      N.push({id:nid(),t:t,x:x,y:y,name:PRE[t]+(t==='bus'?'':cnt[t])}); draw();
+    }
+    function byId(id){ for(var i=0;i<N.length;i++) if(N[i].id===id) return N[i]; }
+    function hasE(a,b){ for(var i=0;i<E.length;i++){ if((E[i][0]===a&&E[i][1]===b)||(E[i][0]===b&&E[i][1]===a)) return i; } return -1; }
+    function anchor(n,o){ if(n.t==='bus'){ return [Math.max(n.x-150,Math.min(n.x+150,o.x)),n.y]; } return [n.x,n.y]; }
+    function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
+    function analyze(){
+      var ids=N.map(function(n){return n.id;}), deg={}; ids.forEach(function(i){deg[i]=0;}); E.forEach(function(e){deg[e[0]]++; deg[e[1]]++;});
+      var n=N.length, m=E.length, conn=connected(ids,E), spof=[], br=[];
+      if(conn&&n>2){ ids.forEach(function(i){ var rest=ids.filter(function(x){return x!==i;}); if(!connected(rest,E)) spof.push(i); });
+        E.forEach(function(e,k){ if(!connected(ids,E.filter(function(_,j){return j!==k;}))) br.push(k); }); }
+      var bus=N.filter(function(x){return x.t==='bus';})[0], type='—', maxd=0, center=null;
+      ids.forEach(function(i){ if(deg[i]>maxd){ maxd=deg[i]; center=i; } });
+      if(n<2) type='—';
+      else if(!conn) type='Bog‘lanmagan qismlar bor';
+      else if(bus&&n>=3&&N.every(function(x){ return x.t==='bus'||(deg[x.id]===1&&hasE(x.id,bus.id)>=0); })) type='Shina';
+      else if(n>=4&&m===n*(n-1)/2) type='To‘liq bog‘langan';
+      else if(n>=3&&m===n-1&&maxd===n-1) type='Yulduz';
+      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'Halqa (= to‘liq bog‘langan)':'Halqa');
+      else if(m===n-1) type='Daraxt (yulduzlar yulduzi)';
+      else type='Aralash';
+      return {n:n,m:m,conn:conn,spof:spof,br:br,type:type,deg:deg,maxd:maxd,center:center,bus:bus};
+    }
+    function draw(){
+      var A=analyze(), h='';
+      E.forEach(function(e,k){ var a=byId(e[0]), b=byId(e[1]), pa=anchor(a,b), pb=anchor(b,a);
+        h+='<line class="a04-e'+(A.br.indexOf(k)>=0?' br':'')+'" x1="'+pa[0]+'" y1="'+pa[1]+'" x2="'+pb[0]+'" y2="'+pb[1]+'"/>';
+        h+='<line class="a04-eh" data-e="'+k+'" x1="'+pa[0]+'" y1="'+pa[1]+'" x2="'+pb[0]+'" y2="'+pb[1]+'"/>'; });
+      N.forEach(function(nd){ var c=COL[nd.t], sp=A.spof.indexOf(nd.id)>=0, s=(sel===nd.id);
+        h+='<g class="a04-n" data-n="'+nd.id+'" transform="translate('+nd.x+','+nd.y+')">';
+        if(nd.t==='bus') h+='<rect x="-150" y="-7" width="300" height="14" rx="4" fill="'+c+'" fill-opacity=".35" stroke="'+(sp?'#F87171':c)+'" stroke-width="'+(sp||s?3:2)+'"/><rect x="-156" y="-10" width="6" height="20" fill="#E5E7EB"/><rect x="150" y="-10" width="6" height="20" fill="#E5E7EB"/><text x="0" y="-12" text-anchor="middle">SHINA (magistral)</text>';
+        else h+='<rect x="-30" y="-16" width="60" height="32" rx="'+(nd.t==='r'?16:7)+'" fill="#0B1220" stroke="'+(sp?'#F87171':c)+'" stroke-width="'+(sp||s?3.5:2)+'"'+(s?' stroke-dasharray="4 3"':'')+'/><text x="0" y="4" text-anchor="middle">'+nd.name+'</text>';
+        h+='</g>'; });
+      svg.innerHTML=h;
+      var names=function(arr){ return arr.map(function(i){return byId(i).name;}).join(', '); };
+      if(!N.length){ an.textContent='Qurilma qo‘shing.'; }
+      else an.textContent='Topologiya: '+A.type+'\nQurilmalar: '+A.n+'   Kabellar: '+A.m+(A.maxd?'   Eng band qurilma: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
+        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'yo‘q'):'—')+'\nKo‘prik kabellar: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' — ulash uchun ikkinchi qurilmani bosing':'')+(del?'\n[O‘CHIRISH REJIMI]':'');
+      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Topshiriq bajarildi: '+ms.l.replace(/<[^>]+>/g,'')); } });
+      if(root.querySelector('.tb-why')&&missions[0].why){ root.querySelector('.tb-why').innerHTML=missions[0].why(A,N,E,byId); }
+    }
+    function pt(ev){ var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; var m=svg.getScreenCTM(); return m?p.matrixTransform(m.inverse()):{x:0,y:0}; }
+    svg.addEventListener('pointerdown',function(ev){
+      var g=ev.target.closest('.a04-n'), eh=ev.target.closest('.a04-eh');
+      if(eh&&del){ E.splice(+eh.getAttribute('data-e'),1); draw(); return; }
+      if(!g) { sel=null; draw(); return; }
+      var nd=byId(g.getAttribute('data-n')), p=pt(ev);
+      drag={nd:nd,dx:p.x-nd.x,dy:p.y-nd.y,moved:false,sx:p.x,sy:p.y}; svg.setPointerCapture&&svg.setPointerCapture(ev.pointerId); ev.preventDefault();
+    });
+    svg.addEventListener('pointermove',function(ev){ if(!drag) return; var p=pt(ev); if(Math.abs(p.x-drag.sx)+Math.abs(p.y-drag.sy)>4) drag.moved=true; if(drag.moved){ drag.nd.x=Math.max(30,Math.min(610,p.x-drag.dx)); drag.nd.y=Math.max(20,Math.min(385,p.y-drag.dy)); draw(); } });
+    svg.addEventListener('pointerup',function(){
+      if(!drag) return; var nd=drag.nd, mv=drag.moved; drag=null; if(mv) return;
+      if(del){ E=E.filter(function(e){return e[0]!==nd.id&&e[1]!==nd.id;}); N=N.filter(function(x){return x.id!==nd.id;}); sel=null; draw(); return; }
+      if(!sel){ sel=nd.id; draw(); return; }
+      if(sel===nd.id){ sel=null; draw(); return; }
+      var a=byId(sel), i=hasE(sel,nd.id);
+      if(a.t==='bus'&&nd.t==='bus'){ sel=null; draw(); return; }
+      if(i>=0) E.splice(i,1); else E.push([sel,nd.id]);
+      sel=null; draw();
+    });
+    root.querySelectorAll('[data-add]').forEach(function(b){ b.addEventListener('click',function(){ add(b.getAttribute('data-add')); }); });
+    root.querySelector('.tb-del').addEventListener('click',function(){ del=!del; sel=null; this.classList.toggle('on',del); draw(); });
+    root.querySelector('.tb-clr').addEventListener('click',function(){ N=[]; E=[]; cnt={}; sel=null; draw(); });
+    draw();
+  }
+  function leaves(A,N,c,types){ return N.filter(function(x){ return types.indexOf(x.t)>=0&&A.deg[x.id]===1; }).length; }
+  var M1=[
+    {k:'star',l:'Yulduz: markazda <b>switch</b>, unga kamida 5 ta PC',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
+    {k:'bus',l:'Shina: magistralga kamida 4 ta PC',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
+    {k:'ring',l:'Halqa: kamida 5 ta switch, ko‘prik kabel yo‘q',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
+    {k:'mesh',l:'To‘liq bog‘langan: 4 ta router (6 kabel)',t:function(A,N){ return A.type==='To‘liq bog‘langan'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
+    {k:'hyb',l:'Aralash: 2 ta switch (har birida ≥ 2 PC) yuqori darajadagi switch yoki router orqali bog‘langan',t:function(A,N,E,by){
+      if(!A.conn||!(A.type.indexOf('Daraxt')===0||A.type==='Aralash')) return false;
+      var good=N.filter(function(s){ if(s.t!=='sw') return false; var pcs=E.filter(function(e){ return (e[0]===s.id&&by(e[1]).t==='pc'&&A.deg[e[1]]===1)||(e[1]===s.id&&by(e[0]).t==='pc'&&A.deg[e[0]]===1); }).length; return pcs>=2; });
+      return good.length>=2&&N.some(function(x){ return (x.t==='sw'||x.t==='r')&&good.indexOf(x)<0; }); }}
+  ];
+  function core(N){ return N.filter(function(x){return x.t==='sw'||x.t==='r';}); }
+  function bossWhy(A,N,E,by){
+    var c=core(N), ids=c.map(function(x){return x.id;}), ce=E.filter(function(e){ return ids.indexOf(e[0])>=0&&ids.indexOf(e[1])>=0; });
+    var r=[], sw=N.filter(function(x){return x.t==='sw';}).length, dev=N.filter(function(x){return x.t==='pc'||x.t==='srv';}).length, rt=N.filter(function(x){return x.t==='r';}).length;
+    r.push((sw>=5?'✓':'✗')+' switch’lar: '+sw+' / 5');
+    r.push((dev>=6?'✓':'✗')+' PC va serverlar: '+dev+' / 6');
+    r.push((rt>=1?'✓':'✗')+' router: '+rt+' / 1');
+    r.push((A.conn&&N.length>1?'✓':'✗')+' butun tarmoq bog‘langan');
+    var badN=[], badE=0;
+    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' yadro SPOF’siz'+(badN.length?' — zaif: '+badN.join(', '):'')+(badE?' — ko‘prik kabel: '+badE:'')); }
+    else r.push('✗ switch va routerlar o‘zaro bog‘lanmagan');
+    var ok=sw>=5&&dev>=6&&rt>=1&&A.conn&&ids.length>2&&connected(ids,ce)&&!badN.length&&!badE&&N.every(function(x){ return !(x.t==='pc'||x.t==='srv')||E.some(function(e){ return (e[0]===x.id&&by(e[1]).t==='sw')||(e[1]===x.id&&by(e[0]).t==='sw'); }); });
+    return {ok:ok,html:r.join('<br>')};
+  }
+  function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
+  var M2=[{k:'boss',l:'Ombor tarmog‘i: ≥ 5 switch, ≥ 6 qurilma, ≥ 1 router, yadroda SPOF va ko‘prik kabel yo‘q',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
+  var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Topologiya quruvchi');
+  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Boss: SPOF’siz ombor tarmog‘i');
+})();
+</script>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"8 ta filial routerini to‘liq bog‘lash uchun nechta kanal kerak?","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
+   {"q":"Qaysi topologiyada markaziy qurilma yagona nosozlik nuqtasi bo‘ladi?","o":["Yulduz","To‘liq bog‘langan","Ikki tomonlama halqa","Ikki yadroli ierarxik"],"a":0,"e":"Barcha ulanishlar markaz orqali o‘tadi."},
+   {"q":"5 ta switch halqada ulangan, STP o‘chirilgan. Nima bo‘ladi?","o":["Broadcast kadrlar abadiy aylanib, tarmoq to‘xtaydi","Tarmoq tezroq ishlaydi","Hech narsa, halqa xavfsiz","Faqat bitta switch ishlaydi"],"a":0,"e":"2-qatlamda TTL yo‘q — kadrlar cheksiz aylanadi. STP ortiqcha portni bloklaydi."},
+   {"q":"Switch’dan 120 m uzoqdagi xonaga qanday ulanish to‘g‘ri?","o":["Optik kabel yoki oraliq switch","Bitta 120 m UTP kabel","Ikki UTP kabelni ulab","Koaksial shina"],"a":0,"e":"Mis kanal 100 m gacha (statsionar qism 90 m)."},
+   {"q":"Graf bog‘langan, n = 7, m = 6, eng katta daraja 3. Bu qanday topologiya?","o":["Daraxt","Yulduz","Halqa","To‘liq bog‘langan"],"a":0,"e":"m = n − 1 — daraxt; yulduz bo‘lishi uchun markaz darajasi 6 bo‘lishi kerak edi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Fizik va mantiqiy topologiya farqini misol bilan tushuntiring.</summary><p>Fizik — kabellar haqiqatda qanday yotqizilgan (masalan, hamma switch’ga — yulduz), mantiqiy — ma’lumot qanday oqadi (hub bilan qurilgan yulduz mantiqan shina kabi ishlaydi: hamma hammani eshitadi).</p></details>
+    <details class="qa"><summary>Yulduz, shina va halqa topologiyalarining afzallik va kamchiliklarini solishtiring.</summary><p>Yulduz: oson kengayadi va nosozlik topiladi, lekin markaz SPOF. Shina: arzon, lekin magistral uzilsa hammasi to‘xtaydi, kengaytirish qiyin. Halqa: oldindan aytiladigan kechikish, ikki tomonlamasi uzilishga chidamli, lekin qo‘shish/olib tashlash halqani uzadi.</p></details>
+    <details class="qa"><summary>To‘liq bog‘langan topologiyada kabellar va portlar soni qanday hisoblanadi?</summary><p>Kabellar n(n−1)/2, har bir qurilmada n−1 port. Kvadratik o‘sish sababli katta tarmoqlarda qisman mesh ishlatiladi.</p></details>
+    <details class="qa"><summary>Yagona nosozlik nuqtasi (SPOF) nima va uni qanday aniqlaysiz?</summary><p>Ishdan chiqsa tarmoqning bir qismi boshqasidan uziladigan qurilma yoki kabel. Grafda tugunni (yoki qirrani) olib tashlab, bog‘langanlikni tekshirish orqali aniqlanadi (artikulyatsiya nuqtalari va ko‘priklar).</p></details>
+    <details class="qa"><summary>Ierarxik (yadro–kirish) topologiya nimasi bilan qulay?</summary><p>Kengaytirish oson (yangi qavat — yangi kirish switch’i), nosozlik lokallashadi, yadroda ortiqchalikni faqat kerakli joyda qilish mumkin, boshqarish va hujjatlashtirish tartibli.</p></details>
+    <details class="qa"><summary>Ortiqcha kabellar 2-qatlamda qanday muammo tug‘diradi va u qanday hal qilinadi?</summary><p>Kommutatsiya halqasi va broadcast bo‘roni. STP/RSTP ortiqcha portlarni bloklab qo‘yadi, LACP esa bir nechta kabelni bitta mantiqiy kanalga birlashtiradi.</p></details>
+    <details class="qa"><summary>Kabel uzunligining 90 m cheklovi qayerdan keladi va undan oshsa nima qilinadi?</summary><p>Strukturalashgan kabel tizimi standartlarida mis kanal 100 m (statsionar qism 90 m + patch-kordlar). Undan uzoqda oraliq switch yoki optik tola ishlatiladi.</p></details>
+    <details class="qa"><summary>Kichik ofis va katta kampus uchun topologiya tanlash mezonlari qanday farq qiladi?</summary><p>Kichik ofis: narx va oddiylik — bitta switch atrofida yulduz. Kampus: ishonchlilik, kengayuvchanlik, boshqaruv — ierarxik aralash topologiya, yadroda ortiqchalik, binolar orasida optika.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq topologiyalarini o‘rganish va ularning afzallik hamda kamchiliklarini tahlil qilish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi ob’ekt uchun kamida ikki xil topologiya variantini chizing (Packet Tracer yoki draw.io) va har birini jadvalda solishtiring: kabellar soni, portlar, narx (taxminiy), SPOF’lar, kengaytirish qulayligi.</li>
+    <li>Tanlagan variantingiz uchun kabel jurnali va port byudjetini tuzing (topshiriq 2 va 6 dagi dasturlardan foydalaning).</li>
+    <li>SPOF tahlili: 4-topshiriqdagi dastur bilan qirralar ro‘yxatingizni tekshiring va qolgan risklarni qanday kamaytirishni yozing.</li>
+    <li>Xulosa: nima uchun aynan shu topologiya tanlandi (1 bet).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: ob’ekt"><script type="application/json">
+  ["Andijon davlat universiteti 3 korpusli kampusi: har korpusda 4 qavat, korpuslar orasi 150–300 m.","Tuman hokimiyati: 3 qavat, 70 xodim, devonxona va arxiv serveri, mehmonlar Wi-Fi.","Bank: bosh ofis va 4 filial — filiallararo qisman mesh WAN loyihasi.","Uzum ombori: saralash zali (Wi-Fi skanerlar), ofis, server xonasi, 2 ta kirish darvozasidagi kameralar.","Internet-kafe: 40 ta o‘yin kompyuteri, 2 zal, bitta server.","IT Park biznes-inkubatori: 6 ta mustaqil startap ofisi, umumiy server xonasi.","Ko‘p qavatli turar-joy majmuasi: provayderning FTTB tarmog‘i (har blokda switch).","Maktab: 3 qavat, 2 ta informatika xonasi, ma’muriyat, kutubxona.","Avtovokzal: kassalar, axborot tablolari, kameralar, yo‘lovchilar Wi-Fi.","Shifoxona: 5 bo‘lim, laboratoriya, tibbiy ma’lumotlar serveri — yuqori ishonchlilik talabi.","Avtomobil zavodi sexi: ishlab chiqarish liniyasi kontrollerlari uchun sanoat Ethernet halqasi.","Universitet TTJ: 5 qavat, har qavatda 2 ta AP va 1 ta switch, 300 talaba."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kamida ikki variant to‘g‘ri chizilgan va mezonlar bo‘yicha solishtirilgan</td><td>2</td></tr>
+    <tr><td>Kabel jurnali va port byudjeti to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>SPOF tahlili va risklarni kamaytirish takliflari asosli</td><td>1</td></tr>
+    <tr><td>Tanlov xulosasi aniq, sxemalar toza va hujjatlashtirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Yulduz</b>n kabel, oson kengayadi; markaz — SPOF. Har ofis va qavatning asosi.</div>
+    <div><b>Shina</b>Bitta magistral, terminatorlar; magistral uzilsa — hamma. Bugun asosan mantiqiy ma’noda.</div>
+    <div><b>Halqa</b>n kabel; ikki tomonlamasi bitta uzilishga chidaydi; 2-qatlamda halqa protokoli kerak.</div>
+    <div><b>To‘liq bog‘langan</b>n(n−1)/2 kabel, n−1 port — ishonchli, lekin qimmat; amalda qisman mesh.</div>
+    <div><b>Aralash</b>Kampus va omborlar: yadroda ortiqchalik, kirishda yulduz.</div>
+    <div><b>SPOF va ko‘priklar</b>Tugun/kabelni olib tashlab, bog‘langanlikni tekshirish — avtomatlashtirsa bo‘ladigan tahlil.</div>
+    <div><b>90 m</b>Mis kabelning statsionar qismi chegarasi; uzoqqa — optika yoki oraliq switch.</div>
+    <div><b>Hujjat</b>Sxema + port jurnali + kabel jurnali — loyihaning ajralmas qismi.</div>
+  </div>
+</section>

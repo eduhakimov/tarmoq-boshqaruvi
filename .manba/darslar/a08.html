@@ -1,0 +1,556 @@
+<!--meta
+{
+  "lead": "Ma’ruzada subnetlash qoidalarini ko‘rdingiz, bugun esa — qo‘l mashqi. Teng subnetlarga bo‘lish (FLSM), istalgan manzilning subnetini 30 soniyada topish, bo‘limlar ehtiyojiga mos VLSM reja tuzish va marshrutlarni umumlashtirish. Subnet trenajori tezligingizni o‘lchaydi, VLSM taxtasi rejangizni tekshiradi, Python skriptlari esa ishni avtomatlashtiradi.",
+  "goals": [
+    "berilgan tarmoqni kerakli sondagi teng subnetlarga bo‘lib, yangi prefiks va subnetlar ro‘yxatini chiqara olasiz",
+    "istalgan IP/prefiks uchun tarmoq, broadcast, xostlar diapazoni va sonini «sehrli son» usulida 1 daqiqadan kam vaqtda topa olasiz",
+    "uchinchi va ikkinchi oktetda subnetlash (/17–/23, /9–/16) masalalarini yecha olasiz",
+    "bo‘limlar ehtiyoji bo‘yicha VLSM reja tuzib, ustma-ust tushish va isrofni tekshira olasiz",
+    "bir nechta tarmoqni bitta summar marshrutga umumlashtira olasiz",
+    "Python ipaddress bilan subnetlash, VLSM taqsimlash va tekshiruv skriptlarini yoza olasiz"
+  ],
+  "z": "Blok o‘lchami — kalit",
+  "pyto": "Har bir masalada avval <b>«qiziq» oktetni</b> toping: maskaning 255 ham, 0 ham bo‘lmagan okteti. Blok o‘lchami = 256 − o‘sha oktet. Qolgani — shu blokka karrali sonlarni sanash. Trenajorda dastlab «Oson» darajada 5 ta masalani xatosiz yeching, keyin qiyinlashtiring."
+}
+-->
+<div class="hook"><b class="q">6 ta auditoriya, bitta /24 va ertaga dars boshlanadi. Qanday bo‘lasiz?</b><p>Fakultetning yangi korpusida 6 ta kompyuter sinfi bor, har birida 25 tadan kompyuter. Provayder emas, universitet IT bo‘limi sizga <code>192.168.10.0/24</code> berdi va «har sinf alohida subnetda bo‘lsin — biri ikkinchisiga xalaqit bermasin» dedi. Bitta /24 ni 6 ga bo‘lish mumkinmi? Har bir subnetga 25 ta kompyuter sig‘adimi? Ertangi kun uchun yana qancha zaxira qoladi? Bu savollarga 5 daqiqada javob bera olsangiz — siz subnetlashni bilasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"FLSM","d":"Fixed Length Subnet Mask — tarmoqni bir xil o‘lchamdagi subnetlarga bo‘lish. Hammasi bitta maska bilan."},
+   {"t":"VLSM","d":"Variable Length Subnet Mask — har bir bo‘limga o‘z ehtiyojiga mos o‘lchamdagi subnet. Manzil tejaladi."},
+   {"t":"Qarzga olingan bitlar","d":"Subnetlash uchun xost qismidan tarmoq qismiga o‘tkazilgan bitlar soni s. Subnetlar soni = 2<sup>s</sup>."},
+   {"t":"Blok o‘lchami (sehrli son)","d":"256 − maskaning «qiziq» okteti. Subnetlar shu qadam bilan boshlanadi: /26 → 64: .0, .64, .128, .192."},
+   {"t":"Qiziq oktet","d":"Maskaning 255 ham, 0 ham bo‘lmagan okteti. /20 → 255.255.<b>240</b>.0 → uchinchi oktet."},
+   {"t":"Isrof (waste)","d":"Subnet sig‘imi va haqiqiy ehtiyoj farqi. 33 xostga /26 (62) berilsa — 29 manzil isrof."},
+   {"t":"Ustma-ust tushish (overlap)","d":"Ikki subnet umumiy manzillarga ega bo‘lishi. Masalan, 10.0.0.0/25 va 10.0.0.64/26. Marshrutlash buziladi."},
+   {"t":"Umumlashtirish (summarization)","d":"Ketma-ket subnetlarni bitta kattaroq prefiks bilan e’lon qilish: 4 ta /24 → 1 ta /22."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Subnetlar soni</h4><p>s ta bit qarzga olinsa — <b>2<sup>s</sup></b> subnet. 6 ta subnet kerak → 2<sup>3</sup> = 8 ≥ 6 → s = 3.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Xostlar soni</h4><p>h ta xost biti qolsa — <b>2<sup>h</sup> − 2</b> xost. /27 → h = 5 → 30 xost.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Blok o‘lchami</h4><p><b>256 − qiziq oktet</b>. Tarmoq — blokka karrali; broadcast — keyingi blok − 1.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Qiziq oktet prefiksga qarab</div>
+  <table><thead><tr><th>Prefiks oralig‘i</th><th>Qiziq oktet</th><th>Misol</th><th>Blok</th></tr></thead><tbody>
+    <tr><td>/25 – /30</td><td>4-oktet</td><td>/27 = 255.255.255.<b>224</b></td><td>32</td></tr>
+    <tr><td>/17 – /23</td><td>3-oktet</td><td>/20 = 255.255.<b>240</b>.0</td><td>16 (uchinchi oktetda)</td></tr>
+    <tr><td>/9 – /15</td><td>2-oktet</td><td>/12 = 255.<b>240</b>.0.0</td><td>16 (ikkinchi oktetda)</td></tr>
+    <tr><td>/8, /16, /24</td><td>chegara</td><td>/16 = 255.255.0.0</td><td>bitta oktet to‘liq</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"/24 ni 5 ta teng subnetga bo‘lish uchun 3 bit qarzga olinadi.","a":true,"e":"2<sup>2</sup> = 4 &lt; 5, shuning uchun 2<sup>3</sup> = 8 → /27."},
+   {"s":"/20 ning blok o‘lchami uchinchi oktetda 16.","a":true,"e":"255.255.240.0 → 256 − 240 = 16. Subnetlar: x.x.0.0, x.x.16.0, x.x.32.0 …"},
+   {"s":"25 ta kompyuterli sinfga /27 yetadi.","a":true,"e":"/27 → 30 xost ≥ 25 (shlyuz bilan 26 ta manzil kerak — baribir sig‘adi)."},
+   {"s":"<code>10.0.0.64/26</code> va <code>10.0.0.0/25</code> ustma-ust tushmaydi.","a":false,"e":"10.0.0.0/25 → .0–.127, u .64–.127 ni to‘liq o‘z ichiga oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Subnetlash amalda" data-sub="8-amaliy">
+  <h2>Subnetlash orqali IP manzillarni tarmoqlarga ajratish</h2>
+  <p class="lead-p">Uch namunaviy topshiriq, so‘ng ikki laboratoriya: subnet trenajori va VLSM taxtasi. Har bir namunani avval qog‘ozda o‘zingiz yechib ko‘ring, keyin qadamlarni o‘qing.</p>
+
+  <h3>Namunaviy topshiriq 1 (FLSM). 6 ta kompyuter sinfi</h3>
+  <p><b>Shart:</b> <code>192.168.10.0/24</code> ni kamida 6 ta teng subnetga bo‘ling, har birida kamida 25 xost bo‘lsin. Subnetlar ro‘yxatini tuzing.</p>
+  <ol class="steps">
+    <li><div class="st-title">Nechta bit qarzga olinadi?</div><p>2<sup>s</sup> ≥ 6 → s = 3 (8 subnet). Yangi prefiks: 24 + 3 = <b>/27</b>, maska <code>255.255.255.224</code>.</p></li>
+    <li><div class="st-title">Xostlar yetadimi?</div><p>h = 32 − 27 = 5 → 2<sup>5</sup> − 2 = <b>30</b> ≥ 25. Ha, har sinfda yana 4–5 ta zaxira bor.</p></li>
+    <li><div class="st-title">Blok va ro‘yxat</div><p>Blok = 256 − 224 = 32: <code>.0, .32, .64, .96, .128, .160, .192, .224</code>. Birinchi 6 tasi — sinflarga, oxirgi 2 tasi (<code>.192/27</code>, <code>.224/27</code>) — zaxira.</p></li>
+    <li><div class="st-title">Har bir sinf uchun qator</div><p>1-sinf: tarmoq <code>192.168.10.0/27</code>, shlyuz <code>.1</code>, xostlar <code>.2–.30</code>, broadcast <code>.31</code>. 2-sinf: <code>.32/27</code>, shlyuz <code>.33</code>, broadcast <code>.63</code> va h.k.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: Python bilan tekshirish" data-desc="subnets(new_prefix=27) — teng bo‘lish. Prefiksni 26 yoki 28 ga o‘zgartirib, natijani solishtiring.">
+  <script type="text/plain" class="kod">
+import ipaddress
+
+net = ipaddress.ip_network("192.168.10.0/24")
+for i, s in enumerate(net.subnets(new_prefix=27), 1):
+    h = list(s.hosts())
+    belgi = "sinf" if i <= 6 else "zaxira"
+    print(f"{i}. {str(s):18} shlyuz {h[0]}  xostlar {h[1]}-{h[-1]}  bc {s.broadcast_address}  [{belgi}]")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Uchinchi oktetda: 172.16.45.200/20</h3>
+  <ol class="steps">
+    <li><div class="st-title">Qiziq oktet</div><p>/20 = <code>255.255.240.0</code> → uchinchi oktet, blok = 256 − 240 = <b>16</b>.</p></li>
+    <li><div class="st-title">Blokni toping</div><p>Uchinchi oktet 45: 16 ga karralilar … 32, <b>48</b>… → 45 ∈ [32; 48). Tarmoq: <code>172.16.32.0/20</code>.</p></li>
+    <li><div class="st-title">Broadcast</div><p>Keyingi blok 172.16.48.0 dan bitta oldin: <code>172.16.47.255</code>.</p></li>
+    <li><div class="st-title">Diapazon va son</div><p>Xostlar: <code>172.16.32.1 – 172.16.47.254</code>, 2<sup>12</sup> − 2 = <b>4094</b>.</p></li>
+  </ol>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Uchinchi oktetda subnetlashda <code>172.16.40.0</code> yoki <code>172.16.47.0</code> kabi manzillar — bu tarmoqda <b>oddiy xostlar</b>. «.0 bilan tugasa — tarmoq manzili» degan odat faqat /24 va undan uzun prefikslarda to‘g‘ri.</p></div>
+
+  <h3>Namunaviy topshiriq 3 (VLSM). Bank filiali 10.17.24.0/24</h3>
+  <p><b>Ehtiyoj:</b> operatorlar 60, kassa 25, kameralar 12, bankomatlar 5, provayder kanali 2.</p>
+  <div class="table-wrap"><div class="cap">8.2-jadval. VLSM rejasi (kattadan kichikka)</div>
+  <table><thead><tr><th>Bo‘lim</th><th>Kerak</th><th>Prefiks (sig‘im)</th><th>Tarmoq</th><th>Shlyuz</th><th>Broadcast</th></tr></thead><tbody>
+    <tr><td>Operatorlar</td><td>60</td><td>/26 (62)</td><td><code>10.17.24.0</code></td><td>.1</td><td>.63</td></tr>
+    <tr><td>Kassa</td><td>25</td><td>/27 (30)</td><td><code>10.17.24.64</code></td><td>.65</td><td>.95</td></tr>
+    <tr><td>Kameralar</td><td>12</td><td>/28 (14)</td><td><code>10.17.24.96</code></td><td>.97</td><td>.111</td></tr>
+    <tr><td>Bankomatlar</td><td>5</td><td>/29 (6)</td><td><code>10.17.24.112</code></td><td>.113</td><td>.119</td></tr>
+    <tr><td>Provayder kanali</td><td>2</td><td>/30 (2)</td><td><code>10.17.24.120</code></td><td>—</td><td>.123</td></tr>
+    <tr><td colspan="6">Bo‘sh: <code>10.17.24.124 – 10.17.24.255</code> (132 manzil) — o‘sish uchun yaxlit blok bo‘lib qoldi.</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Nega kattadan boshlanadi?</span><p>Agar avval kanal (/30) <code>.0</code> ga qo‘yilsa, operatorlar /26 uchun <code>.4</code> dan boshlab bo‘lmaydi — /26 faqat 64 ga karrali manzildan boshlanadi. Natijada <code>.4–.63</code> «teshik» bo‘lib qoladi. Kattadan boshlasangiz, har bir keyingi blok avtomatik ravishda to‘g‘ri chegaraga tushadi.</p></div>
+
+  <h3>Laboratoriya 1: subnet trenajori</h3>
+  <p>Masala tasodifiy yaratiladi. Beshta maydonni to‘ldiring va <b>Tekshirish</b> (yoki Enter) ni bosing. Har bir maydon alohida baholanadi. Darajalar: <b>Oson</b> — 4-oktet (/24–/30), <b>O‘rta</b> — 3-oktet (/17–/23), <b>Qiyin</b> — 2-oktet (/9–/16). Birinchi 8 ta to‘liq to‘g‘ri yechim natija paneliga yoziladi.</p>
+  <div class="card" id="a08-drill">
+    <style>
+      #a08-drill .a08-q{font:700 20px var(--f-mono);color:#FBBF24;background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+      #a08-drill .a08-q small{font:400 12px var(--f-mono);color:#7A84A8}
+      #a08-drill .a08-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+      #a08-drill label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:3px}
+      #a08-drill input{font:13.5px var(--f-mono);padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);width:100%;box-sizing:border-box}
+      #a08-drill input.ok{border-color:#34D399;box-shadow:0 0 0 1px #34D399 inset}
+      #a08-drill input.bad{border-color:#F87171;box-shadow:0 0 0 1px #F87171 inset}
+      #a08-drill .a08-st{display:flex;gap:14px;flex-wrap:wrap;font:12.5px var(--f-mono);color:var(--muted);margin-top:10px}
+      #a08-drill .a08-st b{color:var(--accent)}
+      #a08-drill .a08-fb{margin-top:8px;font-size:.92rem;min-height:1.3em;white-space:pre-wrap}
+      #a08-drill .a08-lv button.on{background:var(--accent);color:#0A0E14;border-color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalkulyator: Subnet trenajori</h4>
+    <div class="row a08-lv" style="gap:6px;margin-bottom:8px"><button class="btn sm on" type="button" data-l="1">Oson</button><button class="btn sm" type="button" data-l="2">O‘rta</button><button class="btn sm" type="button" data-l="3">Qiyin</button></div>
+    <div class="a08-q"><span class="a08-qt">—</span><small class="a08-qh"></small></div>
+    <div class="a08-f">
+      <label>Tarmoq manzili<input data-k="net" spellcheck="false" autocomplete="off"></label>
+      <label>Broadcast<input data-k="bc" spellcheck="false" autocomplete="off"></label>
+      <label>Birinchi xost<input data-k="first" spellcheck="false" autocomplete="off"></label>
+      <label>Oxirgi xost<input data-k="last" spellcheck="false" autocomplete="off"></label>
+      <label>Xostlar soni<input data-k="hosts" spellcheck="false" autocomplete="off" inputmode="numeric"></label>
+    </div>
+    <div class="row" style="margin-top:10px;gap:6px"><button class="btn sm primary a08-ck" type="button">Tekshirish</button><button class="btn sm a08-nx" type="button">Yangi masala</button><button class="btn sm a08-hn" type="button">Maslahat</button><button class="btn sm a08-sh" type="button">Javob</button></div>
+    <div class="a08-fb"></div>
+    <div class="a08-st"><span>Yechilgan: <b class="a08-ok">0</b> / 8</span><span>Ketma-ket: <b class="a08-sk">0</b></span><span>O‘rtacha vaqt: <b class="a08-tm">—</b></span></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a08-drill'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function ip2n(s){ var p=String(s||'').trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
+    function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
+    function rnd(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+    var lvl=1, Q=null, solved=0, streak=0, times=[], t0=0, counted=false;
+    function gen(){
+      var p, ip;
+      if(lvl===1){ p=rnd(24,30); ip=[192,168,rnd(0,255),rnd(1,254)]; }
+      else if(lvl===2){ p=rnd(17,23); ip=[172,rnd(16,31),rnd(0,255),rnd(0,255)]; }
+      else { p=rnd(9,16); ip=[10,rnd(0,255),rnd(0,255),rnd(0,255)]; }
+      var n=ip2n(ip.join('.')), m=mk(p), net=(n&m)>>>0, bc=(net|(~m>>>0))>>>0;
+      if(n===net||n===bc) return gen();
+      Q={ip:ip.join('.'),p:p,m:m,net:n2ip(net),bc:n2ip(bc),first:n2ip(net+1),last:n2ip(bc-1),hosts:Math.pow(2,32-p)-2};
+      $('.a08-qt').textContent=Q.ip+'/'+Q.p; $('.a08-qh').textContent='';
+      W.querySelectorAll('.a08-f input').forEach(function(i){ i.value=''; i.className=''; });
+      $('.a08-fb').textContent=''; t0=Date.now(); counted=false;
+      W.querySelector('.a08-f input').focus();
+    }
+    function hint(){ var oct=Q.p<=8?1:Q.p<=16?2:Q.p<=24?3:4, mo=(Q.m>>>(8*(4-oct)))&255, blk=256-mo, val=+Q.ip.split('.')[oct-1];
+      if(mo===255){ oct++; mo=0; }
+      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · qiziq oktet: '+oct+'-chi ('+(256-blk)+') · blok '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
+    function check(){
+      if(!Q) return; var good=0, msg=[];
+      W.querySelectorAll('.a08-f input').forEach(function(i){ var k=i.getAttribute('data-k'), v=i.value.trim().replace(/\s+/g,''), ok;
+        if(k==='hosts') ok=v!==''&&+v===Q.hosts; else ok=ip2n(v)!==null&&ip2n(v)===ip2n(Q[k]);
+        i.className=v===''?'':(ok?'ok':'bad'); if(ok) good++; });
+      var dt=Math.round((Date.now()-t0)/1000);
+      if(good===5){
+        if(!counted){ counted=true; solved++; streak++; times.push(dt); $('.a08-ok').textContent=Math.min(solved,8); $('.a08-sk').textContent=streak;
+          $('.a08-tm').textContent=Math.round(times.reduce(function(a,b){return a+b;},0)/times.length)+' s';
+          if(solved<=8&&window.KG&&KG.setScore) KG.setScore('a08-drill',solved,8,'Subnet trenajori');
+          if(solved===8&&window.KG) KG.toast(':ik-kubok: 8 ta subnet masalasi yechildi!'); }
+        $('.a08-fb').innerHTML=':ik-ok: <b>To‘g‘ri!</b> '+dt+' soniya. Enter — keyingi masala.';
+      } else {
+        if(!counted){ streak=0; $('.a08-sk').textContent=0; }
+        $('.a08-fb').innerHTML=':ik-ogoh: '+good+' / 5 maydon to‘g‘ri. Qizil maydonlarni qayta hisoblang (Maslahat tugmasi blokni ko‘rsatadi).';
+      }
+    }
+    W.querySelectorAll('.a08-f input').forEach(function(i){ i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(counted) gen(); else check(); } }); });
+    $('.a08-ck').addEventListener('click',check); $('.a08-nx').addEventListener('click',gen); $('.a08-hn').addEventListener('click',hint);
+    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='Javob (hisobga olinmaydi): tarmoq '+Q.net+'/'+Q.p+', broadcast '+Q.bc+', xostlar '+Q.first+' – '+Q.last+', soni '+Q.hosts; });
+    W.querySelectorAll('.a08-lv button').forEach(function(b){ b.addEventListener('click',function(){ lvl=+b.getAttribute('data-l'); W.querySelectorAll('.a08-lv button').forEach(function(x){ x.classList.toggle('on',x===b); }); gen(); }); });
+    gen();
+  })();
+  </script>
+
+  <h3>Laboratoriya 2: VLSM taxtasi</h3>
+  <p>IT Park’ning Andijondagi filialiga <code>172.16.40.0/24</code> ajratildi. Har bo‘lim uchun subnetni o‘zingiz yozing (<code>tarmoq/prefiks</code>) va <b>Tekshirish</b> ni bosing. Taxta har qatorni tekshiradi: manzil to‘g‘ri chegaradami, blok ichidami, ehtiyojni qoplaydimi, eng tejamkor prefiksmi va boshqa qatorlar bilan ustma-ust tushmaydimi. Chizmada manzil maydoni qanday to‘lgani ko‘rinadi. Bitta /24 ga hammasi sig‘ishi uchun tartib muhim!</p>
+  <div class="card" id="a08-vlsm">
+    <style>
+      #a08-vlsm table{font-size:.88rem}
+      #a08-vlsm td{vertical-align:middle}
+      #a08-vlsm input{font:13px var(--f-mono);padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);width:170px;max-width:100%}
+      #a08-vlsm .st{font-size:.84rem}
+      #a08-vlsm .st.ok{color:var(--ok)} #a08-vlsm .st.warn{color:var(--warn)} #a08-vlsm .st.bad{color:var(--bad)}
+      #a08-vlsm .a08v-bar{position:relative;height:36px;border-radius:8px;border:1px solid var(--line-2);margin:10px 0;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(122,132,168,.12) 6px 12px);overflow:hidden}
+      #a08-vlsm .a08v-bar span{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:10.5px var(--f-mono);color:#0A0E14;overflow:hidden;white-space:nowrap;border-right:1px solid #0A0E14;opacity:.9}
+      #a08-vlsm .a08v-bar span.ov{background:repeating-linear-gradient(45deg,#F87171 0 5px,#7F1D1D 5px 10px)!important;color:#fff}
+      #a08-vlsm .a08v-ax{display:flex;justify-content:space-between;font:10.5px var(--f-mono);color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: VLSM taxtasi: 172.16.40.0/24</h4>
+    <div class="table-wrap"><table><thead><tr><th>Bo‘lim</th><th>Kerak</th><th>Sizning subnetingiz</th><th>Holat</th></tr></thead><tbody class="a08v-tb"></tbody></table></div>
+    <div class="a08v-bar"></div><div class="a08v-ax"><span>.0</span><span>.64</span><span>.128</span><span>.192</span><span>.255</span></div>
+    <div class="row" style="margin-top:10px;gap:6px"><button class="btn sm primary a08v-ck" type="button">Tekshirish</button><button class="btn sm a08v-cl" type="button">Tozalash</button><button class="btn sm a08v-sl" type="button">Namuna yechim</button></div>
+    <div class="a08v-msg" style="margin-top:8px;font-size:.92rem"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a08-vlsm'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function ip2n(s){ var p=String(s||'').trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
+    function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
+    var BASE=ip2n('172.16.40.0'), SIZE=256, shown=false;
+    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['Boshqaruv',10,false],['R1–R2 kanali',2,true],['R1–ISP kanali',2,true]];
+    var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C'];
+    function minP(need,link){ if(link) return 30; var h=2; while(Math.pow(2,h)-2<need) h++; return 32-h; }
+    $('.a08v-tb').innerHTML=D.map(function(d,i){ return '<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+COL[i]+';margin-right:6px"></span>'+d[0]+'</td><td>'+d[1]+'</td><td><input data-i="'+i+'" placeholder="172.16.40.?/?" spellcheck="false" aria-label="'+d[0]+' subneti"></td><td class="st" data-i="'+i+'"></td></tr>'; }).join('');
+    function check(){
+      var R=[], ok=0, bar='', filled=0;
+      W.querySelectorAll('.a08v-tb input').forEach(function(inp){ var i=+inp.getAttribute('data-i'), v=inp.value.trim(), d=D[i], st=W.querySelector('.st[data-i="'+i+'"]'), r={i:i,ok:false};
+        R.push(r); if(!v){ st.className='st'; st.textContent=''; return; } filled++;
+        var m=v.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d{1,2})$/); if(!m||ip2n(m[1])===null||+m[2]>32){ st.className='st bad'; st.textContent='✗ Yozuv: a.b.c.d/N'; return; }
+        var n=ip2n(m[1]), p=+m[2], sz=Math.pow(2,32-p), cap=p>=31?(p===31?2:1):sz-2;
+        r.n=n; r.p=p; r.sz=sz;
+        if(((n&mk(p))>>>0)!==n){ st.className='st bad'; st.textContent='✗ Chegara xato: /'+p+' bloki '+n2ip((n&mk(p))>>>0)+' dan boshlanadi'; r.bad=1; return; }
+        if(n<BASE||n+sz>BASE+SIZE){ st.className='st bad'; st.textContent='✗ 172.16.40.0/24 dan tashqarida'; r.bad=1; return; }
+        if(cap<d[1]){ st.className='st bad'; st.textContent='✗ Sig‘maydi: /'+p+' da '+cap+' xost, kerak '+d[1]; r.bad=1; return; }
+        var mp=minP(d[1],d[2]);
+        if(d[2]&&p===31){ r.st='ok'; } else if(p<mp){ r.st='warn'; } else r.st='ok';
+      });
+      R.forEach(function(a){ if(a.n===undefined||a.bad) return; R.forEach(function(b){ if(a===b||b.n===undefined||b.bad) return; if(a.n<b.n+b.sz&&b.n<a.n+a.sz){ a.ov=a.ov||[]; a.ov.push(D[b.i][0]); } }); });
+      R.forEach(function(r){ if(r.n===undefined||r.bad) return; var st=W.querySelector('.st[data-i="'+r.i+'"]'), d=D[r.i];
+        if(r.ov){ st.className='st bad'; st.textContent='✗ Ustma-ust: '+r.ov.join(', '); }
+        else if(r.st==='warn'){ st.className='st warn'; st.textContent='~ Ishlaydi, lekin isrof: /'+minP(d[1],d[2])+' yetadi'; }
+        else { st.className='st ok'; st.textContent='✓ To‘g‘ri ('+n2ip(r.n)+' – '+n2ip(r.n+r.sz-1)+')'; r.ok=true; ok++; }
+        bar+='<span class="'+(r.ov?'ov':'')+'" style="left:'+((r.n-BASE)*100/SIZE)+'%;width:'+(r.sz*100/SIZE)+'%;background:'+COL[r.i]+'" title="'+d[0]+'">/'+r.p+'</span>'; });
+      $('.a08v-bar').innerHTML=bar;
+      var msg=$('.a08v-msg');
+      if(ok===D.length){ msg.innerHTML=':ik-kubok: <b>Mukammal reja!</b> Barcha bo‘limlar sig‘di, ustma-ust yo‘q, isrof minimal. Bo‘sh qolgan manzillar — kelajak uchun zaxira.'; }
+      else msg.innerHTML='To‘g‘ri qatorlar: <b>'+ok+' / '+D.length+'</b>.'+(filled<D.length?' Hamma qatorni to‘ldiring.':'')+' Maslahat: kattadan kichikka — avval /25, keyin /26…';
+      if(filled===D.length&&!shown&&window.KG&&KG.setScore) KG.setScore('a08-vlsm',ok,D.length,'VLSM taxtasi: IT Park filiali');
+    }
+    $('.a08v-ck').addEventListener('click',check);
+    $('.a08v-cl').addEventListener('click',function(){ shown=false; W.querySelectorAll('.a08v-tb input').forEach(function(i){ i.value=''; }); check(); });
+    $('.a08v-sl').addEventListener('click',function(){ var S=['172.16.40.0/25','172.16.40.128/26','172.16.40.192/27','172.16.40.224/28','172.16.40.240/30','172.16.40.244/30']; shown=true; W.querySelectorAll('.a08v-tb input').forEach(function(i,k){ i.value=S[k]; }); check(); $('.a08v-msg').innerHTML+='<br>(Namuna yechim ko‘rsatildi — natija hisobga olinmaydi; «Tozalash» bilan qayta urinib ko‘ring. Bo‘sh joy: .248–.255 — yana bitta /29.)'; });
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Kichikdan boshlangan VLSM","task":"<p>VLSM taxtasida avval kanallarni yozing: <code>172.16.40.0/30</code>, <code>172.16.40.4/30</code>, so‘ng Dasturchilar uchun <code>172.16.40.8/25</code>.</p>","predict":{"q":"Taxta nima deydi?","o":["Chegara xato: /25 bloki 172.16.40.0 dan boshlanadi","To‘g‘ri","Sig‘maydi","Isrof"],"a":0},"result":"<i>✗ Chegara xato</i>","why":"/25 subnet faqat .0 yoki .128 dan boshlanadi. .8 dan boshlab bo‘lmaydi.","more":"Dasturchilarni .128/25 ga qo‘ysangiz ham, Mehmon Wi-Fi (/26) uchun .64 qoladi, lekin .8–.63 maydalanib ketadi va Serverlar (/27) .32 ga sig‘adi — jumboq murakkablashadi. Kattadan boshlash bu muammoni yo‘q qiladi."},
+   {"t":"Isrof qilingan prefiks","task":"<p>Serverlar (20 xost) uchun <code>172.16.40.192/26</code> yozing.</p>","predict":{"q":"Holat qanday bo‘ladi?","o":["Ishlaydi, lekin isrof: /27 yetadi","To‘g‘ri","Sig‘maydi","Chegara xato"],"a":0},"result":"<i>~ Ishlaydi, lekin isrof</i>","why":"/27 → 30 xost ≥ 20. /26 (62 xost) ham ishlaydi, lekin oxirgi 64 manzilni to‘liq egallab, Boshqaruv va kanallarga joy qoldirmaydi.","more":"Real hayotda «biroz katta» subnet o‘sish uchun ataylab beriladi — lekin bu ongli qaror bo‘lishi kerak, tasodif emas."},
+   {"t":"Uchinchi oktetdagi .0","task":"<p>Trenajorni «O‘rta» darajaga qo‘ying. Masala: <code>172.20.13.0/22</code> chiqdi deylik.</p>","predict":{"q":"172.20.13.0 bu tarmoqda nima?","o":["Oddiy xost manzili","Tarmoq manzili","Broadcast","Mumkin emas"],"a":0},"result":"Tarmoq <code>172.20.12.0/22</code>, broadcast <code>172.20.15.255</code>","why":"/22 da blok uchinchi oktetda 4: 12–15. 172.20.13.0 shu diapazonning o‘rtasida — oddiy xost.","more":"Windows bunday manzilni xostga berishga ruxsat beradi; ba’zi eski qurilmalar esa .0 ni noto‘g‘ri tushunishi mumkin — shuning uchun amalda .0 va .255 li manzillar odatda xostlarga berilmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq oson → qiyin. <code>import ipaddress</code> ishlatish mumkin. Chiqish matni namunadagidek bo‘lishi shart. <code>input()</code> — taklifsiz.</p>
+
+  <div class="w-py" data-title="1. Teng bo‘lish (FLSM)" data-desc="Ikki qator: tarmoq/prefiks va kerakli subnetlar soni N. «Yangi prefiks: /P», so‘ng hosil bo‘lgan barcha (2 ning darajasi) subnetlarni qatorma-qator chiqaring. /30 dan uzun prefiks kerak bo‘lsa — «Imkonsiz»." data-stdin="192.168.10.0/24\n6">
+  <script type="text/plain" class="kod">
+import ipaddress
+net = ipaddress.ip_network(input().strip())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n6","out":"Yangi prefiks: /27\n192.168.10.0/27\n192.168.10.32/27\n192.168.10.64/27\n192.168.10.96/27\n192.168.10.128/27\n192.168.10.160/27\n192.168.10.192/27\n192.168.10.224/27"},{"in":"10.20.0.0/16\n4","out":"Yangi prefiks: /18\n10.20.0.0/18\n10.20.64.0/18\n10.20.128.0/18\n10.20.192.0/18"},{"in":"172.16.0.0/22\n2","out":"Yangi prefiks: /23\n172.16.0.0/23\n172.16.2.0/23"},{"in":"192.168.1.0/28\n8","out":"Imkonsiz","nom":"/31 kerak bo‘lardi"},{"in":"10.0.0.0/24\n1","out":"Yangi prefiks: /24\n10.0.0.0/24","nom":"N = 1"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+net = ipaddress.ip_network(input().strip())
+n = int(input())
+s = 0
+while 2 ** s < n:
+    s += 1
+p = net.prefixlen + s
+if p > 30:
+    print("Imkonsiz")
+else:
+    print(f"Yangi prefiks: /{p}")
+    for sub in net.subnets(new_prefix=p):
+        print(sub)
+  </script></div>
+
+  <div class="w-py" data-title="2. Subnet pasporti (sehrli son usulida)" data-desc="IP/prefiks kiritiladi. ipaddress ishlatmasdan, oktetlar va blok o‘lchami bilan hisoblang. Chiqish: «Tarmoq: …», «Broadcast: …», «Diapazon: birinchi - oxirgi», «Xostlar: N» (prefiks 8–30)." data-stdin="172.16.45.200/20">
+  <script type="text/plain" class="kod">
+ip, p = input().split("/")
+o = [int(x) for x in ip.split(".")]
+p = int(p)
+# qiziq oktet indeksi: (p - 1) // 8
+  </script>
+  <script type="application/json" class="testlar">[{"in":"172.16.45.200/20","out":"Tarmoq: 172.16.32.0\nBroadcast: 172.16.47.255\nDiapazon: 172.16.32.1 - 172.16.47.254\nXostlar: 4094"},{"in":"192.168.10.77/26","out":"Tarmoq: 192.168.10.64\nBroadcast: 192.168.10.127\nDiapazon: 192.168.10.65 - 192.168.10.126\nXostlar: 62"},{"in":"10.130.7.9/9","out":"Tarmoq: 10.128.0.0\nBroadcast: 10.255.255.255\nDiapazon: 10.128.0.1 - 10.255.255.254\nXostlar: 8388606","nom":"/9 — ikkinchi oktet"},{"in":"10.1.2.3/24","out":"Tarmoq: 10.1.2.0\nBroadcast: 10.1.2.255\nDiapazon: 10.1.2.1 - 10.1.2.254\nXostlar: 254","nom":"/24 chegara"},{"in":"172.20.13.0/22","out":"Tarmoq: 172.20.12.0\nBroadcast: 172.20.15.255\nDiapazon: 172.20.12.1 - 172.20.15.254\nXostlar: 1022"}]</script>
+  <script type="text/plain" class="yechim">
+ip, p = input().split("/")
+o = [int(x) for x in ip.split(".")]
+p = int(p)
+k = (p - 1) // 8
+bitlar = p - 8 * k
+mask_oktet = 256 - 2 ** (8 - bitlar)
+blok = 256 - mask_oktet
+net = o[:k] + [o[k] // blok * blok] + [0] * (3 - k)
+bc = o[:k] + [o[k] // blok * blok + blok - 1] + [255] * (3 - k)
+first = net[:3] + [net[3] + 1]
+last = bc[:3] + [bc[3] - 1]
+f = lambda a: ".".join(map(str, a))
+print("Tarmoq:", f(net))
+print("Broadcast:", f(bc))
+print(f"Diapazon: {f(first)} - {f(last)}")
+print("Xostlar:", 2 ** (32 - p) - 2)
+  </script></div>
+
+  <div class="w-py" data-title="3. Xost qaysi subnetda?" data-desc="Uch qator: asosiy tarmoq/prefiks, yangi prefiks, xost IP. Asosiy tarmoq teng bo‘lingandagi subnet tartib raqamini (1 dan) va o‘zini chiqaring: «Subnet #K: tarmoq/prefiks». Xost asosiy tarmoqda bo‘lmasa — «Tarmoqqa tegishli emas»." data-stdin="192.168.10.0/24\n27\n192.168.10.140">
+  <script type="text/plain" class="kod">
+import ipaddress
+asos = ipaddress.ip_network(input().strip())
+p = int(input())
+ip = ipaddress.ip_address(input().strip())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n27\n192.168.10.140","out":"Subnet #5: 192.168.10.128/27"},{"in":"10.20.0.0/16\n20\n10.20.77.1","out":"Subnet #5: 10.20.64.0/20"},{"in":"192.168.10.0/24\n26\n192.168.10.0","out":"Subnet #1: 192.168.10.0/26"},{"in":"192.168.10.0/24\n27\n192.168.11.5","out":"Tarmoqqa tegishli emas"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+asos = ipaddress.ip_network(input().strip())
+p = int(input())
+ip = ipaddress.ip_address(input().strip())
+if ip not in asos:
+    print("Tarmoqqa tegishli emas")
+else:
+    sub = ipaddress.ip_network(f"{ip}/{p}", strict=False)
+    k = (int(sub.network_address) - int(asos.network_address)) // sub.num_addresses + 1
+    print(f"Subnet #{k}: {sub}")
+  </script></div>
+
+  <div class="w-py" data-title="4. VLSM taqsimlovchi" data-desc="Birinchi qatorda blok, ikkinchisida n, keyin n qator «nom xostlar». Bo‘limlarni xostlar soni bo‘yicha kamayish tartibida (teng bo‘lsa — kiritilgan tartibda) joylashtiring. Har biri uchun «nom: tarmoq/prefiks» yoki sig‘masa «nom: sig‘madi». 2 xostga /30." data-stdin="172.16.40.0/24\n6\nDasturchilar 100\nWi-Fi 50\nServerlar 20\nBoshqaruv 10\nKanal-1 2\nKanal-2 2">
+  <script type="text/plain" class="kod">
+import ipaddress
+blok = ipaddress.ip_network(input().strip())
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"172.16.40.0/24\n6\nDasturchilar 100\nWi-Fi 50\nServerlar 20\nBoshqaruv 10\nKanal-1 2\nKanal-2 2","out":"Dasturchilar: 172.16.40.0/25\nWi-Fi: 172.16.40.128/26\nServerlar: 172.16.40.192/27\nBoshqaruv: 172.16.40.224/28\nKanal-1: 172.16.40.240/30\nKanal-2: 172.16.40.244/30"},{"in":"10.17.24.0/24\n5\nKanal 2\nKassa 25\nOperatorlar 60\nBankomat 5\nKamera 12","out":"Operatorlar: 10.17.24.0/26\nKassa: 10.17.24.64/27\nKamera: 10.17.24.96/28\nBankomat: 10.17.24.112/29\nKanal: 10.17.24.120/30","nom":"aralash tartibda kiritilgan"},{"in":"192.168.1.0/25\n3\nA 100\nB 60\nC 2","out":"A: 192.168.1.0/25\nB: sig‘madi\nC: sig‘madi","nom":"joy yetmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+blok = ipaddress.ip_network(input().strip())
+n = int(input())
+bolim = []
+for i in range(n):
+    nom, k = input().split()
+    bolim.append((nom, int(k), i))
+bolim.sort(key=lambda b: (-b[1], b[2]))
+ptr = int(blok.network_address)
+oxir = int(blok.broadcast_address) + 1
+for nom, k, _ in bolim:
+    h = 2
+    while 2 ** h - 2 < k:
+        h += 1
+    if ptr + 2 ** h > oxir:
+        print(f"{nom}: sig‘madi")
+        continue
+    print(f"{nom}: {ipaddress.ip_network((ptr, 32 - h))}")
+    ptr += 2 ** h
+  </script></div>
+
+  <div class="w-py" data-title="5. Ustma-ust tushish detektori" data-desc="n, keyin n ta subnet. Ustma-ust tushgan har bir juftlik uchun (kiritilish tartibida, i &lt; j) «A va B ustma-ust» chiqaring. Bo‘lmasa — «Ustma-ust yo‘q»." data-stdin="4\n10.0.0.0/25\n10.0.0.64/26\n10.0.0.128/26\n10.0.0.192/26">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+nets = [ipaddress.ip_network(input().strip()) for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.0.0.0/25\n10.0.0.64/26\n10.0.0.128/26\n10.0.0.192/26","out":"10.0.0.0/25 va 10.0.0.64/26 ustma-ust"},{"in":"3\n192.168.1.0/24\n192.168.2.0/24\n192.168.3.0/24","out":"Ustma-ust yo‘q"},{"in":"3\n172.16.0.0/22\n172.16.2.0/24\n172.16.3.128/25","out":"172.16.0.0/22 va 172.16.2.0/24 ustma-ust\n172.16.0.0/22 va 172.16.3.128/25 ustma-ust"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+nets = [ipaddress.ip_network(input().strip()) for _ in range(n)]
+bor = False
+for i in range(n):
+    for j in range(i + 1, n):
+        if nets[i].overlaps(nets[j]):
+            print(f"{nets[i]} va {nets[j]} ustma-ust")
+            bor = True
+if not bor:
+    print("Ustma-ust yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Summar marshrut" data-desc="n, keyin n ta tarmoq. Ularning barchasini qamraydigan eng uzun (eng kichik) bitta prefiksni toping: «Umumlashtirish: tarmoq/prefiks»." data-stdin="4\n10.17.0.0/24\n10.17.1.0/24\n10.17.2.0/24\n10.17.3.0/24">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+nets = [ipaddress.ip_network(input().strip()) for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.17.0.0/24\n10.17.1.0/24\n10.17.2.0/24\n10.17.3.0/24","out":"Umumlashtirish: 10.17.0.0/22"},{"in":"2\n192.168.4.0/24\n192.168.7.0/24","out":"Umumlashtirish: 192.168.4.0/22"},{"in":"2\n172.16.8.0/24\n172.16.16.0/24","out":"Umumlashtirish: 172.16.0.0/19","nom":"ortiqcha manzil ham qamraladi"},{"in":"1\n10.0.5.0/24","out":"Umumlashtirish: 10.0.5.0/24"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+nets = [ipaddress.ip_network(input().strip()) for _ in range(n)]
+p = min(x.prefixlen for x in nets)
+while True:
+    s = ipaddress.ip_network(f"{nets[0].network_address}/{p}", strict=False)
+    if all(x.subnet_of(s) for x in nets):
+        break
+    p -= 1
+print("Umumlashtirish:", s)
+  </script></div>
+
+  <div class="w-py" data-title="7. OSPF network buyruqlari" data-desc="n, keyin n qator «tarmoq/prefiks area». Har biri uchun Cisco OSPF buyrug‘ini wildcard maska bilan chiqaring: «network TARMOQ WILDCARD area N». Xost bitlari bo‘lsa — tarmoq manzilini oling." data-stdin="2\n192.168.10.0/24 0\n10.0.0.1/30 0">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n192.168.10.0/24 0\n10.0.0.1/30 0","out":"network 192.168.10.0 0.0.0.255 area 0\nnetwork 10.0.0.0 0.0.0.3 area 0"},{"in":"1\n172.16.32.0/20 1","out":"network 172.16.32.0 0.0.15.255 area 1"},{"in":"1\n10.15.1.200/26 0","out":"network 10.15.1.192 0.0.0.63 area 0"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+for _ in range(n):
+    cidr, area = input().split()
+    net = ipaddress.ip_network(cidr, strict=False)
+    print(f"network {net.network_address} {net.hostmask} area {area}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Misol</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Blokni noto‘g‘ri oktetda hisoblash</td><td>/20 uchun 4-oktetda 16 qadam: 172.16.45.192</td><td>/17–/23 da qiziq oktet — uchinchi: 172.16.32.0</td></tr>
+    <tr><td>Subnetlar sonini 2<sup>s</sup> − 2 deb olish</td><td>3 bit → 6 subnet</td><td>Zamonaviy qurilmalarda «subnet zero» ham ishlatiladi: 2<sup>s</sup> = 8</td></tr>
+    <tr><td>Broadcast = keyingi tarmoq</td><td>.64/26 ning broadcasti .128</td><td>Keyingi blok − 1: .127</td></tr>
+    <tr><td>Shlyuzni hisobga olmaslik</td><td>30 kompyuter + shlyuz → /27 (30 xost)</td><td>31 manzil kerak → /26</td></tr>
+    <tr><td>VLSM da kichikdan boshlash</td><td>Kanal .0/30, keyin /25 .4 dan</td><td>Kattadan kichikka</td></tr>
+    <tr><td>Wildcard o‘rniga maska</td><td><code>network 10.0.0.0 255.255.255.252 area 0</code></td><td><code>0.0.0.3</code> — maskaning teskarisi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: blok kalkulyatori" data-desc="Prefiks (25–30) va IP ning oxirgi okteti kiritiladi. Dastur «Blok: B», «Tarmoq: .X», «Broadcast: .Y» chiqarishi kerak. 3 ta xato bor." data-stdin="26\n77">
+  <script type="text/plain" class="kod">
+p = int(input())
+x = int(input())
+mask = 256 - 2 ** (32 - p)
+blok = 255 - mask
+tarmoq = x / blok * blok
+print("Blok:", blok)
+print(f"Tarmoq: .{tarmoq}")
+print(f"Broadcast: .{tarmoq + blok}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"26\n77","out":"Blok: 64\nTarmoq: .64\nBroadcast: .127"},{"in":"27\n140","out":"Blok: 32\nTarmoq: .128\nBroadcast: .159"},{"in":"30\n6","out":"Blok: 4\nTarmoq: .4\nBroadcast: .7"},{"in":"25\n200","out":"Blok: 128\nTarmoq: .128\nBroadcast: .255"}]</script>
+  <script type="text/plain" class="yechim">
+p = int(input())
+x = int(input())
+mask = 256 - 2 ** (32 - p)
+blok = 256 - mask
+tarmoq = x // blok * blok
+print("Blok:", blok)
+print(f"Tarmoq: .{tarmoq}")
+print(f"Broadcast: .{tarmoq + blok - 1}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: kampus manzil rejasi hisoboti</h3>
+    <p>Universitet yangi korpusi uchun to‘liq VLSM hisobotini chiqaruvchi skript. Kiritish: blok, n, keyin n qator <code>nom xostlar</code> (kanallar uchun xostlar = 2). Bo‘limlarni kamayish tartibida (teng bo‘lsa — kiritilgan tartibda) joylashtiring. Har bo‘lim uchun: <code>nom | tarmoq/prefiks | shlyuz | broadcast | sig‘im</code> (shlyuz — birinchi xost). Biror bo‘lim sig‘masa — <code>XATO: nom sig‘madi</code> deb chiqarib, <b>to‘xtang</b>. Hammasi sig‘sa, oxirida <code>Band: X / Y</code> (band manzillar / blok hajmi). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Kampus hisoboti" data-stdin="10.50.0.0/22\n6\nWi-Fi 400\nSinf-1 30\nSinf-2 30\nKafedra 50\nServerlar 12\nYadro-kanal 2" data-rows="18">
+    <script type="text/plain" class="kod">
+import ipaddress
+blok = ipaddress.ip_network(input().strip())
+n = int(input())
+# hisobot mantiqini yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"10.50.0.0/22\n6\nWi-Fi 400\nSinf-1 30\nSinf-2 30\nKafedra 50\nServerlar 12\nYadro-kanal 2","out":"Wi-Fi | 10.50.0.0/23 | 10.50.0.1 | 10.50.1.255 | 510\nKafedra | 10.50.2.0/26 | 10.50.2.1 | 10.50.2.63 | 62\nSinf-1 | 10.50.2.64/27 | 10.50.2.65 | 10.50.2.95 | 30\nSinf-2 | 10.50.2.96/27 | 10.50.2.97 | 10.50.2.127 | 30\nServerlar | 10.50.2.128/28 | 10.50.2.129 | 10.50.2.143 | 14\nYadro-kanal | 10.50.2.144/30 | 10.50.2.145 | 10.50.2.147 | 2\nBand: 660 / 1024"},{"in":"192.168.0.0/24\n3\nA 100\nB 100\nC 10","out":"A | 192.168.0.0/25 | 192.168.0.1 | 192.168.0.127 | 126\nB | 192.168.0.128/25 | 192.168.0.129 | 192.168.0.255 | 126\nXATO: C sig‘madi","nom":"to‘xtash"},{"in":"172.16.40.0/24\n2\nKanal 2\nOfis 60","out":"Ofis | 172.16.40.0/26 | 172.16.40.1 | 172.16.40.63 | 62\nKanal | 172.16.40.64/30 | 172.16.40.65 | 172.16.40.67 | 2\nBand: 68 / 256"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+blok = ipaddress.ip_network(input().strip())
+n = int(input())
+bolim = []
+for i in range(n):
+    nom, k = input().split()
+    bolim.append((nom, int(k), i))
+bolim.sort(key=lambda b: (-b[1], b[2]))
+ptr = int(blok.network_address)
+oxir = ptr + blok.num_addresses
+band = 0
+for nom, k, _ in bolim:
+    h = 2
+    while 2 ** h - 2 < k:
+        h += 1
+    if ptr + 2 ** h > oxir:
+        print(f"XATO: {nom} sig‘madi")
+        break
+    s = ipaddress.ip_network((ptr, 32 - h))
+    print(f"{nom} | {s} | {s.network_address + 1} | {s.broadcast_address} | {s.num_addresses - 2}")
+    ptr += 2 ** h
+    band += 2 ** h
+else:
+    print(f"Band: {band} / {blok.num_addresses}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>10.20.0.0/16</code> ni 12 ta teng subnetga bo‘lishda yangi prefiks?","o":["/20","/19","/28","/18"],"a":0,"e":"2<sup>4</sup> = 16 ≥ 12 → 16 + 4 = 20."},
+   {"q":"<code>172.16.100.9/21</code> ning tarmoq manzili?","o":["172.16.96.0","172.16.100.0","172.16.104.0","172.16.64.0"],"a":0,"e":"/21 → uchinchi oktetda blok 8: 96–103."},
+   {"q":"55 xostli bo‘lim + shlyuz uchun eng tejamkor prefiks?","o":["/26","/27","/25","/28"],"a":0,"e":"56 manzil kerak; /26 → 62."},
+   {"q":"<code>192.168.4.0/24</code> – <code>192.168.7.0/24</code> uchun summar marshrut?","o":["192.168.4.0/22","192.168.0.0/21","192.168.4.0/23","192.168.4.0/21"],"a":0,"e":"4, 5, 6, 7 — 4 ga karrali boshlanadi va 4 ta /24 → /22."},
+   {"q":"/27 uchun OSPF wildcard maska?","o":["0.0.0.31","0.0.0.32","255.255.255.224","0.0.0.27"],"a":0,"e":"255 − 224 = 31."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>FLSM va VLSM farqi nimada, qaysi birini qachon ishlatasiz?</summary><p>FLSM — barcha subnetlar bir xil o‘lchamda (oddiy, bir xil bo‘limlar uchun, masalan, bir xil kompyuter sinflari). VLSM — har subnet ehtiyojga mos (manzil tejaladi, real tashkilotlar uchun).</p></details>
+    <details class="qa"><summary>N ta subnet kerak bo‘lsa, nechta bit qarzga olinadi?</summary><p>2<sup>s</sup> ≥ N bo‘ladigan eng kichik s. Yangi prefiks = eski prefiks + s.</p></details>
+    <details class="qa"><summary>«Qiziq oktet» va blok o‘lchamini /20 misolida tushuntiring.</summary><p>/20 = 255.255.240.0; 240 — uchinchi oktetda; blok = 16; tarmoqlar uchinchi oktetda 0, 16, 32, 48…</p></details>
+    <details class="qa"><summary>Xost manzili berilganda broadcastni qanday topasiz?</summary><p>Tarmoq manzilini (blokka karrali) topib, keyingi blok boshidan 1 ni ayirasiz; qiziq oktetdan o‘ngdagi oktetlar 255 bo‘ladi.</p></details>
+    <details class="qa"><summary>VLSM da nega kattadan kichikka joylashtiriladi?</summary><p>Har bir subnet o‘z o‘lchamiga karrali manzildan boshlanishi kerak. Kattalar avval joylashsa, kichiklar ularning ortidan to‘g‘ri chegaraga tushadi va «teshik» qolmaydi.</p></details>
+    <details class="qa"><summary>Subnetlarning ustma-ust tushishi qanday muammolarga olib keladi?</summary><p>Router bir manzil uchun ikki yo‘nalishni ko‘radi (eng uzun prefiks ustun keladi), ba’zi xostlar «yo‘qoladi», DHCP doiralari to‘qnashadi.</p></details>
+    <details class="qa"><summary>Marshrutlarni umumlashtirish shartlari qanday?</summary><p>Tarmoqlar ketma-ket bo‘lishi va umumiy blok chegarasidan boshlanishi kerak; aks holda summar prefiks keraksiz manzillarni ham qamrab oladi.</p></details>
+    <details class="qa"><summary>Wildcard maska qanday hisoblanadi va qayerda ishlatiladi?</summary><p>255.255.255.255 − maska (har oktet bo‘yicha). Cisco ACL va OSPF <code>network</code> buyruqlarida.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«IP manzillash va subnetlash misollarini yechish (IPv4 va IPv6 uchun).»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi uchta masalani qo‘lda (sehrli son usulida) yeching — har bir qadamni yozing.</li>
+    <li>Natijalarni darsdagi Python skriptlari bilan tekshiring va ekran rasmini ilova qiling.</li>
+    <li>IPv6 qismi: <code>2001:db8:&lt;variant raqami&gt;::/48</code> ni 4 ta /64 bo‘limga bo‘ling va har birini to‘liq hamda qisqa ko‘rinishda yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["a) 192.168.20.0/24 ni 7 ta teng subnetga bo‘ling; b) 172.16.77.130/21 pasporti; c) VLSM 10.1.0.0/24: 90, 40, 20, 2, 2.",
+   "a) 10.10.0.0/16 ni 30 ta teng subnetga bo‘ling; b) 192.168.5.200/27 pasporti; c) VLSM 172.20.0.0/24: 60, 30, 14, 6, 2.",
+   "a) 172.16.0.0/20 ni 5 ta teng subnetga bo‘ling; b) 10.99.123.45/13 pasporti; c) VLSM 192.168.40.0/23: 200, 100, 50, 25, 2.",
+   "a) 192.168.100.0/24 ni 3 ta teng subnetga bo‘ling; b) 172.31.250.17/19 pasporti; c) VLSM 10.17.24.0/24: 60, 25, 12, 5, 2.",
+   "a) 10.0.0.0/8 ni 100 ta teng subnetga bo‘ling (prefiks va dastlabki 5 tasi); b) 192.168.33.66/29 pasporti; c) VLSM 172.16.40.0/24: 100, 50, 20, 10, 2, 2.",
+   "a) 172.20.0.0/16 ni 9 ta teng subnetga bo‘ling; b) 10.200.17.9/22 pasporti; c) VLSM 192.168.8.0/22: 500, 120, 60, 2.",
+   "a) 192.168.50.0/25 ni 4 ta teng subnetga bo‘ling; b) 172.18.140.3/18 pasporti; c) VLSM 10.60.8.0/23: 250, 100, 50, 12, 2.",
+   "a) 10.44.0.0/22 ni 16 ta teng subnetga bo‘ling; b) 192.168.250.250/30 pasporti; c) VLSM 10.44.0.0/22: 220, 60, 30, 15, 4 ta kanal.",
+   "a) 172.25.16.0/22 ni 6 ta teng subnetga bo‘ling; b) 10.1.255.1/15 pasporti; c) VLSM 172.25.16.0/22: 500, 50, 12, 8, 2.",
+   "a) 192.168.64.0/22 ni 10 ta teng subnetga bo‘ling; b) 172.16.0.255/23 pasporti; c) VLSM 192.168.64.0/22: 350, 100, 70, 25, 2.",
+   "a) 10.80.0.0/23 ni 12 ta teng subnetga bo‘ling; b) 192.168.1.129/25 pasporti; c) VLSM 10.80.0.0/23: 180, 90, 30, 20, 2, 2.",
+   "a) 172.18.32.0/22 ni 8 ta teng subnetga bo‘ling; b) 10.150.150.150/11 pasporti; c) VLSM 172.18.32.0/22: 250, 150, 60, 40, 2."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>a) va b) to‘g‘ri, qadamlar (qiziq oktet, blok) ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>c) VLSM reja: sig‘adi, ustma-ust yo‘q, isrof minimal</td><td>1</td></tr>
+    <tr><td>Python bilan tekshiruv ekran rasmlari</td><td>1</td></tr>
+    <tr><td>IPv6 qismi: /64 lar to‘g‘ri, qisqa yozuv RFC 5952 ga mos</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Formula</b>2<sup>s</sup> subnet, 2<sup>h</sup> − 2 xost; yangi prefiks = eski + s.</div>
+    <div><b>Qiziq oktet</b>/25–/30 → 4-oktet, /17–/23 → 3-oktet, /9–/15 → 2-oktet; blok = 256 − oktet.</div>
+    <div><b>Pasport</b>Tarmoq — blokka karrali; broadcast — keyingi blok − 1; diapazon — orasi.</div>
+    <div><b>FLSM</b>Bir xil bo‘limlar uchun tez va oddiy: subnets(new_prefix=…).</div>
+    <div><b>VLSM</b>Kattadan kichikka, eng tejamkor prefiks, ustma-ust yo‘q, zaxira yaxlit qoladi.</div>
+    <div><b>Umumlashtirish</b>Ketma-ket bloklar bitta prefiks — marshrut jadvali kichrayadi.</div>
+    <div><b>Avtomatlashtirish</b>ipaddress bilan pasport, VLSM, overlap va summar — qo‘lda hisoblangan rejani tekshiradi.</div>
+  </div>
+</section>

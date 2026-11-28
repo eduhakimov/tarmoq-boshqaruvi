@@ -1,0 +1,480 @@
+<!--meta
+{
+  "lead": "Bugun siz kichik mintaqaviy ma’lumotlar markazining <b>bosh muhandisi</b>siz. Buyurtmachi — viloyatdagi bank va universitet: ularga ishonchli, tejamkor va kengaytiriladigan infratuzilma kerak. Zalni rejalashtirasiz, stoykalar quvvati va issiqligini, UPS va sovutish modullarini N+1 bo‘yicha, mavjudlikni, spine-leaf tarmog‘ini va boshqaruv tarmog‘i IP rejasini hisoblaysiz. Barcha hisob-kitoblar avtomatik tekshiriladi.",
+  "goals": [
+    "stoyka va zal bo‘yicha quvvat (kW) va issiqlik (BTU/soat, tonna) byudjetini hisoblay olasiz",
+    "UPS va sovutish modullari sonini N, N+1, 2N sxemalari bo‘yicha aniqlay olasiz",
+    "ketma-ket va parallel komponentlar asosida tizim mavjudligini va yillik to‘xtash vaqtini hisoblay olasiz",
+    "spine-leaf tarmog‘i uchun leaf/spine sonini va oversubscription nisbatini topa olasiz",
+    "Python ipaddress moduli bilan boshqaruv (OOB) tarmog‘i uchun VLSM rejasini tuza olasiz",
+    "zal rejasini issiq/sovuq yo‘lak, zaxiralash va quvvat talablariga muvofiq modellashtira olasiz"
+  ],
+  "z": "Qog‘ozda qurib, keyin temirda",
+  "pyto": "Haqiqiy ma’lumotlar markazi loyihasi Excel jadvallari va hisob-kitoblardan boshlanadi — beton va kabellar keyin keladi. Bugungi har bir topshiriq — ana shu jadvalning bir ustuni. Formulalarni yodlamang, <b>birliklarni</b> kuzating: W, kW, BTU/soat, %."
+}
+-->
+<div class="hook"><b class="q">Nega yangi ma’lumotlar markazi birinchi issiq kunda «yiqildi»?</b><p>Loyiha tuzgan muhandis barcha stoykalarni «o‘rtacha 3 kW» deb hisoblagan, konditsionerlarni esa aniq shu yukka — zaxirasiz tanlagan. Iyulda mijozlar yangi GPU serverlarni o‘rnatishdi, bitta konditsioner texnik xizmatga to‘xtatildi va zal harorati bir soatda 35 °C dan oshdi. Xato texnikada emas, <b>hisob-kitobda</b> edi: zaxira (N+1) va o‘sish uchun joy hisobga olinmagan. Bugun xuddi shu hisob-kitoblarni to‘g‘ri qilishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Quvvat byudjeti","d":"Stoyka yoki zal uchun ajratilgan maksimal elektr quvvati (kW). Odatda avtomat nominalining 80% i olinadi."},
+   {"t":"BTU/soat","d":"Issiqlik o‘lchov birligi: 1 W ≈ 3,412 BTU/soat. 12 000 BTU/soat = 1 «sovutish tonnasi»."},
+   {"t":"N+1","d":"Kerakli N ta qurilmaga bitta zaxira qo‘shiladi: 4 ta konditsioner kerak bo‘lsa — 5 ta o‘rnatiladi."},
+   {"t":"Ketma-ket mavjudlik","d":"Komponentlar zanjiri: A = A1 × A2 × … Bittasi ishdan chiqsa, tizim to‘xtaydi."},
+   {"t":"Parallel mavjudlik","d":"Zaxiralangan komponentlar: A = 1 − (1 − A1)(1 − A2). Ikkalasi bir vaqtda buzilgandagina to‘xtaydi."},
+   {"t":"Leaf / Spine","d":"Leaf — stoyka kommutatori (serverlar ulanadi), spine — barcha leaf’larni bog‘lovchi magistral kommutator."},
+   {"t":"Oversubscription","d":"Leaf’ning serverlarga qaragan umumiy tezligi / spine’ga qaragan umumiy tezligi. 3:1 — keng tarqalgan qiymat."},
+   {"t":"OOB tarmog‘i","d":"Out-of-band — iDRAC/iLO, PDU, konsol portlari uchun alohida boshqaruv tarmog‘i."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">18.1-jadval. Bugungi formulalar</div>
+  <table><thead><tr><th>Nima</th><th>Formula</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Issiqlik</td><td>BTU/soat = W × 3,412; tonna = BTU/soat / 12 000</td><td>6000 W → 20 472 BTU/soat → 1,71 t</td></tr>
+    <tr><td>Bir fazali PDU byudjeti</td><td>A × 230 V × 0,8</td><td>32 A → 5 888 W</td></tr>
+    <tr><td>N+1 modullar</td><td>⌈yuk / modul⌉ + 1</td><td>130 kW, 50 kW modul → 3 + 1 = 4</td></tr>
+    <tr><td>PUE / DCiE</td><td>umumiy / IT; 1/PUE × 100%</td><td>780 / 600 → 1,30; 76,9%</td></tr>
+    <tr><td>Ketma-ket / parallel</td><td>Π Ai; 1 − Π(1 − Ai)</td><td>0,99 × 0,99 = 0,9801; 1 − 0,01² = 0,9999</td></tr>
+    <tr><td>Yillik to‘xtash</td><td>(1 − A) × 525 600 daqiqa</td><td>A = 0,9999 → 52,6 daqiqa</td></tr>
+    <tr><td>Oversubscription</td><td>(server portlari × tezlik) / (uplinklar × tezlik)</td><td>48×25G / 4×100G = 3:1</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Ikki parallel UPS (har biri 99%) birgalikda 99,99% mavjudlik beradi.","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
+   {"s":"Uchta ketma-ket 99% li komponent zanjiri 99% mavjudlikka ega.","a":false,"e":"0,99³ ≈ 0,9703 — har bir ketma-ket bo‘g‘in mavjudlikni kamaytiradi."},
+   {"s":"100 kW yuk va 40 kW modullar uchun N+1 — 4 ta modul.","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
+   {"s":"10 kW IT yuki uchun 10 000 BTU/soatli konditsioner yetarli.","a":false,"e":"10 kW ≈ 34 120 BTU/soat — taxminan 2,84 tonna kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="DC modellashtirish" data-sub="18-amaliy">
+  <h2>Ma’lumotlar markazi infratuzilmasini modellashtirish</h2>
+  <p class="lead-p">Buyurtma: Andijon viloyatidagi kichik ma’lumotlar markazi. Mijozlar — bank (6 ta stoyka, Tier III talabi), universitet (4 ta stoyka) va colocation uchun 2 ta stoyka. Loyiha bosqichlari: <b>stoykalar → quvvat va issiqlik → zaxiralash → mavjudlik → tarmoq → boshqaruv IP rejasi → zal joylashuvi</b>.</p>
+
+  <h3>Namunaviy topshiriq 1. Stoyka quvvati va issiqligi</h3>
+  <p><b>Shart:</b> bank stoykasida 8 ta 1U server (har biri 420 W), 2 ta saqlash tizimi (650 W), 2 ta ToR kommutator (300 W) va 1 ta firewall (180 W). PDU — 2 × 32 A, 230 V (A/B). Stoyka byudjetga sig‘adimi va qancha sovutish kerak?</p>
+  <ol class="steps">
+    <li><div class="st-title">Yuklarni qo‘shing</div><p>8×420 + 2×650 + 2×300 + 180 = 3360 + 1300 + 600 + 180 = <b>5440 W</b>.</p></li>
+    <li><div class="st-title">PDU byudjeti</div><p>A/B sxemada bitta PDU butun yukni ko‘tarishi kerak: 32 × 230 × 0,8 = <b>5888 W</b>. 5440 ≤ 5888 — sig‘adi, zaxira ≈ 7,6%.</p></li>
+    <li><div class="st-title">Issiqlik</div><p>5440 × 3,412 ≈ <b>18 561 BTU/soat</b> ≈ 1,55 tonna.</p></li>
+    <li><div class="st-title">Xulosa</div><p>Stoyka chegara yaqinida. Yangi server qo‘shish uchun joy yo‘q — bu haqda buyurtmachini ogohlantiring.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: stoyka hisoblagichi" data-trace data-stdin="32\n4\n8 420\n2 650\n2 300\n1 180" data-desc="1-qator — PDU toki (A), 2-qator — qurilma turlari soni, keyingi qatorlar — «soni quvvati». Boshqa qiymatlar bilan ham sinang.">
+  <script type="text/plain" class="kod">
+tok = int(input())
+turlar = int(input())
+jami = 0
+for _ in range(turlar):
+    soni, w = map(int, input().split())
+    jami += soni * w
+byudjet = tok * 230 * 0.8
+print("Yuk:", jami, "W")
+print("Byudjet:", round(byudjet), "W")
+print("Issiqlik:", round(jami * 3.412), "BTU/soat")
+print("Holat:", "OK" if jami <= byudjet else "ORTIQCHA YUK")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Zaxiralash va mavjudlik</h3>
+  <p><b>Shart:</b> elektr zanjiri: shahar kiritishi (99,9%) → ATS (99,99%) → UPS (99,9%) → PDU (99,99%). Ikkita variant: (a) hammasi bitta yo‘l; (b) UPS va PDU ikki parallel yo‘lda (2N). Mavjudlik va yillik to‘xtash vaqtini solishtiring. Generator zaxirasini soddalik uchun hisobga olmaymiz.</p>
+  <ol class="steps">
+    <li><div class="st-title">Variant (a): ketma-ket</div><p>0,999 × 0,9999 × 0,999 × 0,9999 ≈ 0,99780 → (1 − 0,99780) × 525 600 ≈ <b>1156 daqiqa</b> (≈ 19 soat).</p></li>
+    <li><div class="st-title">Variant (b): UPS+PDU bo‘g‘ini parallel</div><p>Bitta yo‘l: 0,999 × 0,9999 = 0,9989; ikki parallel: 1 − 0,0011² ≈ 0,9999988. Butun zanjir: 0,999 × 0,9999 × 0,9999988 ≈ 0,99890 → ≈ <b>579 daqiqa</b>.</p></li>
+    <li><div class="st-title">Xulosa</div><p>Endi eng zaif bo‘g‘in — shahar kiritishi (99,9%). Uni ham ikkinchi mustaqil kiritish yoki generator bilan zaxiralamasangiz, UPS ni qanchalik ko‘paytirmang, natija keskin yaxshilanmaydi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: mavjudlik kalkulyatori" data-desc="Komponentlar mavjudligini o‘zgartirib ko‘ring. Qaysi bo‘g‘inni zaxiralash eng katta foyda beradi?">
+  <script type="text/plain" class="kod">
+def ketma_ket(*a):
+    r = 1
+    for x in a:
+        r *= x
+    return r
+
+def parallel(*a):
+    q = 1
+    for x in a:
+        q *= (1 - x)
+    return 1 - q
+
+kiritish, ats, ups, pdu = 0.999, 0.9999, 0.999, 0.9999
+a = ketma_ket(kiritish, ats, ups, pdu)
+yol = ketma_ket(ups, pdu)
+b = ketma_ket(kiritish, ats, parallel(yol, yol))
+for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
+    print(f"{nom}: {v * 100:.4f}%  ->  {(1 - v) * 525600:.0f} daqiqa/yil")
+  </script></div>
+
+  <h3>Laboratoriya: zal rejasini modellashtiring</h3>
+  <p>Quyida zalning 2 qatori, har birida 6 tadan stoyka joyi bor. Har bir stoykani bosib, yukini tanlang (bo‘sh, 3, 5, 8, 12 kW). Qatorlarning old tomoni qayerga qaraganini almashtiring. Keyin UPS modullari (har biri 25 kW) va sovutish blokini (har biri 30 kW) tanlang. <b>«Loyihani tekshirish»</b> tugmasi buyurtmachi talablari bo‘yicha avtomatik baho beradi.</p>
+  <div class="callout note"><span class="ct">Buyurtmachi talablari</span><p>(1) Jami IT yuk 60–80 kW; (2) havo bilan sovutishda bitta stoyka 8 kW dan oshmasin; (3) ikki qator old tomonlari bir-biriga qaragan — o‘rtada <b>sovuq yo‘lak</b>; (4) UPS modullari N+1; (5) sovutish bloklari N+1; (6) taxminiy PUE ≤ 1,6.</p></div>
+  <div class="card" id="a18-dc">
+    <style>
+      #a18-dc .a18-row{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+      #a18-dc .a18-rk{border:1px solid var(--line-2);border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;font:700 .85rem var(--f-mono);background:var(--surface-2);user-select:none;min-height:46px}
+      #a18-dc .a18-rk small{display:block;font-weight:400;color:var(--text-2);font-size:.7rem}
+      #a18-dc .a18-face{text-align:center;font:600 .8rem var(--f-mono);margin:4px 0;color:var(--text-2)}
+      #a18-dc .a18-aisle{text-align:center;font:700 .8rem var(--f-mono);padding:8px;border-radius:8px;margin:6px 0}
+      #a18-dc .a18-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0}
+      #a18-dc .a18-ctl select,#a18-dc .a18-ctl input{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:4px 8px}
+      #a18-dc .a18-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+      #a18-dc .a18-sum div{background:var(--surface-2);border-radius:10px;padding:8px 10px;font-size:.85rem}
+      #a18-dc .a18-sum b{display:block;font:700 1.15rem var(--f-mono);color:var(--accent)}
+      #a18-dc .a18-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem;white-space:pre-wrap;min-height:40px}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: Zal rejasi (2 qator × 6 stoyka)</h4>
+    <div class="a18-face a18-f0"></div>
+    <div class="a18-row a18-r0"></div>
+    <div class="a18-aisle"></div>
+    <div class="a18-row a18-r1"></div>
+    <div class="a18-face a18-f1"></div>
+    <div class="a18-ctl">
+      <button class="btn sm a18-flip" type="button">↕ B qatorini burish</button>
+      <label>UPS modullari (25 kW): <input type="number" class="a18-ups" min="0" max="10" value="3"></label>
+      <label>Sovutish bloklari (30 kW): <input type="number" class="a18-cool" min="0" max="10" value="2"></label>
+    </div>
+    <div class="a18-sum">
+      <div>IT yuk<b class="a18-it">0 kW</b></div><div>UPS sig‘imi<b class="a18-uc">—</b></div><div>Sovutish sig‘imi<b class="a18-cc">—</b></div><div>Taxminiy PUE<b class="a18-pue">—</b></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a18-chk" type="button">:ik-tekshir: Loyihani tekshirish</button> <button class="btn sm a18-rst" type="button">↺ Qaytadan</button></div>
+    <div class="a18-out">Stoykani bosib, yukini tanlang (bo‘sh → 3 → 5 → 8 → 12 kW → bo‘sh).</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-dc'); if(!w) return;
+    var STEPS=[0,3,5,8,12], load, flipB, out=w.querySelector('.a18-out');
+    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='Boshlang‘ich holat: hamma stoyka 3 kW, B qatori A qatoriga orqa tomoni bilan turibdi.';}
+    function it(){return load[0].concat(load[1]).reduce(function(a,b){return a+b;},0);}
+    function pue(){
+      var I=it(); if(!I) return 0;
+      var cold=!flipB?0:1; // flipB=true -> rows face each other
+      var cool=I*(flipB?0.38:0.55), ups=I*0.06, oth=2;
+      return (I+cool+ups+oth)/I;
+    }
+    function draw(){
+      [0,1].forEach(function(r){
+        var row=w.querySelector('.a18-r'+r); row.innerHTML='';
+        load[r].forEach(function(v,i){var d=document.createElement('div');d.className='a18-rk';
+          var col=v===0?'var(--text-2)':v>8?'var(--bad)':v>5?'var(--warn)':'var(--ok)';
+          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'bo‘sh')+'</small>';
+          d.addEventListener('click',function(){var k=STEPS.indexOf(v);load[r][i]=STEPS[(k+1)%STEPS.length];draw();});
+          row.appendChild(d);});
+      });
+      w.querySelector('.a18-f0').textContent='A qatori: old tomoni ↓ (pastga)';
+      w.querySelector('.a18-f1').textContent='B qatori: old tomoni '+(flipB?'↑ (yuqoriga)':'↓ (pastga)');
+      var ai=w.querySelector('.a18-aisle');
+      if(flipB){ai.textContent='SOVUQ YO‘LAK — ikkala qator old tomoni shu yerga qaragan';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
+      else {ai.textContent='ARALASH YO‘LAK — A ning old tomoni B ning orqasidan chiqqan issiq havoni so‘radi!';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
+      var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0;
+      w.querySelector('.a18-it').textContent=I+' kW';
+      w.querySelector('.a18-uc').textContent=(u*25)+' kW ('+u+' modul)';
+      w.querySelector('.a18-cc').textContent=(c*30)+' kW ('+c+' blok)';
+      var p=pue(); w.querySelector('.a18-pue').textContent=p?p.toFixed(2):'—';
+    }
+    w.querySelector('.a18-flip').addEventListener('click',function(){flipB=!flipB;draw();});
+    w.querySelectorAll('.a18-ctl input').forEach(function(i){i.addEventListener('input',draw);});
+    w.querySelector('.a18-rst').addEventListener('click',reset);
+    w.querySelector('.a18-chk').addEventListener('click',function(){
+      var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0, mx=Math.max.apply(null,load[0].concat(load[1])), p=pue();
+      var needU=Math.ceil(I/25)+1, needC=Math.ceil(I/30)+1;
+      var T=[[I>=60&&I<=80,'Jami IT yuk 60–80 kW (hozir '+I+' kW)'],[mx<=8,'Hech bir stoyka 8 kW dan oshmaydi (eng kattasi '+mx+' kW)'],[flipB,'Qatorlar old tomoni bilan yuzma-yuz — sovuq yo‘lak'],[u>=needU,'UPS N+1: kerak ≥ '+needU+' modul, o‘rnatilgan '+u],[c>=needC,'Sovutish N+1: kerak ≥ '+needC+' blok, o‘rnatilgan '+c],[p>0&&p<=1.6,'Taxminiy PUE ≤ 1,6 (hozir '+(p?p.toFixed(2):'—')+')']];
+      var ok=T.filter(function(t){return t[0];}).length, s=T.map(function(t){return (t[0]?'✓ ':'✗ ')+t[1];}).join('\n');
+      if(u>needU+1||c>needC+1) s+='\n(Eslatma: ortiqcha modul — ortiqcha xarajat va PUE yomonlashadi; N+1 yetarli.)';
+      s+='\n\n'+ok+' / 6 talab bajarildi.';
+      if(ok===6) s+='\n:ik-kubok: Loyiha qabul qilindi! +40 XP';
+      out.innerHTML=s;
+    });
+    reset();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ikki konditsioner, bitta yo‘qotish","task":"<p>Zal yuki 50 kW. Har biri 30 kW li 2 ta sovutish bloki o‘rnatilgan. Bittasi texnik xizmatga to‘xtatildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa — 60 kW yetadi","Zal qiziydi: qolgan 30 kW < 50 kW","Sovutish ikki barobar tezlashadi","PUE 1,0 ga tushadi"],"a":1},"result":"Zal harorati ko‘tariladi","why":"⌈50/30⌉ = 2 blok — bu N. N+1 uchun 3 ta blok kerak edi.","more":"Texnik xizmat ham «nosozlik» kabi hisoblanadi — Tier III ning asosiy talabi ham shu: istalgan qismni o‘chirib ta’mirlash mumkin bo‘lsin."},
+   {"t":"PDU va 2N","task":"<p>Stoyka yuki 7000 W, PDU — 2 × 32 A (A/B). Har bir PDU taxminan yarim yukni ko‘tarib turibdi: 3500 W.</p>","predict":{"q":"A PDU o‘chsa-chi?","o":["B PDU 7000 W ni ko‘taradi — muammo yo‘q","B PDU byudjeti (5888 W) oshadi — avtomat o‘chishi mumkin","Serverlar yarim quvvatda ishlaydi","Hech narsa o‘zgarmaydi, chunki yuk bo‘lingan"],"a":1},"result":"B PDU ortiqcha yuklanadi","why":"2N da har bir tomon <b>butun</b> yukni ko‘tara olishi kerak. 3500 + 3500 «normal» ko‘rinadi, lekin bu aldamchi.","more":"Qoida: A va B yuklari yig‘indisi bitta PDU byudjetidan oshmasin."},
+   {"t":"Zanjir va zaif bo‘g‘in","task":"<p>Tizim: kiritish 99,9% → ATS 99,99% → ikkita parallel UPS (har biri 99,9%).</p>","predict":{"q":"Mavjudlikni eng ko‘p nima cheklaydi?","o":["UPS lar","ATS","Shahar kiritishi","Hammasi teng"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Parallel UPS ≈ 99,9999%, ATS 99,99%; eng past ko‘rsatkich — yagona kiritish. Zanjir eng zaif bo‘g‘inidan kuchli bo‘lmaydi.","more":"Shuning uchun Tier III/IV markazlar ikki mustaqil kiritish va generator talab qiladi."},
+   {"t":"Oversubscription","task":"<p>Leaf: 48 × 10G server porti, 2 × 40G uplink.</p>","predict":{"q":"Nisbat qancha?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. Bu juda yuqori — sharq–g‘arb trafigi ko‘p bo‘lsa tiqilishlar bo‘ladi.","more":"Odatda 3:1 dan yuqori bo‘lmasligi tavsiya etiladi; 4 × 40G uplink bilan 3:1 bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. Har birida <b>:ik-tekshir: Tekshirish</b> tugmasi yechimingizni bir nechta test bilan sinaydi; chiqish formati namunadagidek bo‘lishi shart.</p>
+
+  <div class="w-py" data-title="1. Stoyka issiqligi" data-desc="Bir qatorda bo‘sh joy bilan ajratilgan qurilmalar quvvati (W) kiritiladi. Chiqaring: «Jami: X W», «Issiqlik: Y BTU/soat» (Y — butun songa yaxlitlangan), «Sovutish: Z tonna» (Z — 2 xona aniqlikda, 1 tonna = 12000 BTU/soat)." data-stdin="420 420 650 300">
+  <script type="text/plain" class="kod">
+quvvatlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"420 420 650 300","out":"Jami: 1790 W\nIssiqlik: 6107 BTU/soat\nSovutish: 0.51 tonna"},{"in":"6000","out":"Jami: 6000 W\nIssiqlik: 20472 BTU/soat\nSovutish: 1.71 tonna"},{"in":"2400 2400 2400 350 350","out":"Jami: 7900 W\nIssiqlik: 26955 BTU/soat\nSovutish: 2.25 tonna"}]</script>
+  <script type="text/plain" class="yechim">
+quvvatlar = list(map(int, input().split()))
+jami = sum(quvvatlar)
+btu = jami * 3.412
+print(f"Jami: {jami} W")
+print(f"Issiqlik: {round(btu)} BTU/soat")
+print(f"Sovutish: {btu / 12000:.2f} tonna")
+  </script></div>
+
+  <div class="w-py" data-title="2. Stoykaga sig‘adimi?" data-desc="1-qatorda stoyka balandligi (U), 2-qatorda zaxira U (patch-panel, kabel organayzerlar uchun), 3-qatorda qurilmalar balandliklari (U, bo‘sh joy bilan). Sig‘sa: «Sig‘adi, bo‘sh: N U»; sig‘masa: «Sig‘maydi, yetishmaydi: N U»." data-stdin="42\n4\n2 2 2 1 1 1 1 4">
+  <script type="text/plain" class="kod">
+stoyka = int(input())
+zaxira = int(input())
+qurilmalar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"42\n4\n2 2 2 1 1 1 1 4","out":"Sig‘adi, bo‘sh: 24 U"},{"in":"42\n2\n4 4 4 4 4 4 4 4 4 4","out":"Sig‘adi, bo‘sh: 0 U","nom":"aynan to‘ldi: 40+2=42"},{"in":"24\n2\n4 4 4 4 4 4","out":"Sig‘maydi, yetishmaydi: 2 U"},{"in":"42\n0\n1","out":"Sig‘adi, bo‘sh: 41 U"}]</script>
+  <script type="text/plain" class="yechim">
+stoyka = int(input())
+zaxira = int(input())
+qurilmalar = list(map(int, input().split()))
+kerak = sum(qurilmalar) + zaxira
+if kerak <= stoyka:
+    print(f"Sig‘adi, bo‘sh: {stoyka - kerak} U")
+else:
+    print(f"Sig‘maydi, yetishmaydi: {kerak - stoyka} U")
+  </script></div>
+
+  <div class="w-py" data-title="3. PUE va yillik xarajat" data-desc="IT yuk (kW), umumiy iste’mol (kW) va tarif (so‘m/kVt·soat) kiritiladi. Chiqaring: «PUE: X» (2 xona), «DCiE: Y%» (1 xona), «Yillik xarajat: Z mln so‘m» (Z = umumiy × 8760 × tarif / 1 000 000, butun songa yaxlitlang)." data-stdin="600\n780\n1000">
+  <script type="text/plain" class="kod">
+it = float(input())
+umumiy = float(input())
+tarif = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"600\n780\n1000","out":"PUE: 1.30\nDCiE: 76.9%\nYillik xarajat: 6833 mln so‘m"},{"in":"100\n200\n900","out":"PUE: 2.00\nDCiE: 50.0%\nYillik xarajat: 1577 mln so‘m"},{"in":"250\n300\n1200","out":"PUE: 1.20\nDCiE: 83.3%\nYillik xarajat: 3154 mln so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+it = float(input())
+umumiy = float(input())
+tarif = float(input())
+pue = umumiy / it
+print(f"PUE: {pue:.2f}")
+print(f"DCiE: {100 / pue:.1f}%")
+print(f"Yillik xarajat: {round(umumiy * 8760 * tarif / 1000000)} mln so‘m")
+  </script></div>
+
+  <div class="w-py" data-title="4. UPS modullari: N, N+1, 2N" data-desc="Yuk (kW) va bitta modul sig‘imi (kW) kiritiladi. Uch qator chiqaring: «N: a», «N+1: b», «2N: c». N = yukni ko‘taradigan eng kam modul soni (yuqoriga yaxlitlash)." data-stdin="130\n50">
+  <script type="text/plain" class="kod">
+yuk = float(input())
+modul = float(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"130\n50","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"100\n50","out":"N: 2\nN+1: 3\n2N: 4","nom":"aniq bo‘linadi"},{"in":"72.5\n25","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"10\n40","out":"N: 1\nN+1: 2\n2N: 2"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+yuk = float(input())
+modul = float(input())
+n = math.ceil(yuk / modul)
+print("N:", n)
+print("N+1:", n + 1)
+print("2N:", 2 * n)
+  </script></div>
+
+  <div class="w-py" data-title="5. Mavjudlik zanjiri" data-desc="1-qatorda ketma-ket bo‘g‘inlar soni k. Keyingi k qatorda har bir bo‘g‘in: «mavjudlik nusxalar_soni» (masalan, «99.9 2» — ikki parallel nusxa, har biri 99,9%). Chiqaring: «Mavjudlik: X%» (4 xona) va «To‘xtash: Y daqiqa/yil» (butun, 525600 daqiqa asosida yaxlitlang)." data-stdin="3\n99.9 1\n99.99 1\n99.9 2">
+  <script type="text/plain" class="kod">
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n99.9 1\n99.99 1\n99.9 2","out":"Mavjudlik: 99.8899%\nTo‘xtash: 579 daqiqa/yil"},{"in":"1\n99 2","out":"Mavjudlik: 99.9900%\nTo‘xtash: 53 daqiqa/yil"},{"in":"2\n99.5 1\n99.5 1","out":"Mavjudlik: 99.0025%\nTo‘xtash: 5243 daqiqa/yil"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+a = 1.0
+for _ in range(k):
+    m, n = input().split()
+    p = float(m) / 100
+    a *= 1 - (1 - p) ** int(n)
+print(f"Mavjudlik: {a * 100:.4f}%")
+print(f"To‘xtash: {round((1 - a) * 525600)} daqiqa/yil")
+  </script></div>
+
+  <div class="w-py" data-title="6. Spine-leaf hisoblagichi" data-desc="Kiritish: serverlar soni (har biri bitta 25G port bilan ulanadi), leaf’dagi server portlari soni (25G), leaf’dagi uplinklar soni (100G, har biri alohida spine’ga), spine kommutatordagi portlar soni. Chiqaring: «Leaf: L», «Spine: S» (S = uplinklar soni), «Oversubscription: R:1» (R = server portlari×25 / uplinklar×100, 2 xona), «Spine portlari: OK» yoki «Spine portlari: YETMAYDI» (har bir spine’da L ta port kerak)." data-stdin="200\n48\n4\n32">
+  <script type="text/plain" class="kod">
+serverlar = int(input())
+port_leaf = int(input())
+uplink = int(input())
+port_spine = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"200\n48\n4\n32","out":"Leaf: 5\nSpine: 4\nOversubscription: 3.00:1\nSpine portlari: OK"},{"in":"1000\n48\n6\n16","out":"Leaf: 21\nSpine: 6\nOversubscription: 2.00:1\nSpine portlari: YETMAYDI"},{"in":"96\n48\n8\n32","out":"Leaf: 2\nSpine: 8\nOversubscription: 1.50:1\nSpine portlari: OK"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+serverlar = int(input())
+port_leaf = int(input())
+uplink = int(input())
+port_spine = int(input())
+leaf = math.ceil(serverlar / port_leaf)
+print("Leaf:", leaf)
+print("Spine:", uplink)
+print(f"Oversubscription: {port_leaf * 25 / (uplink * 100):.2f}:1")
+print("Spine portlari:", "OK" if leaf <= port_spine else "YETMAYDI")
+  </script></div>
+
+  <div class="w-py" data-title="7. OOB tarmog‘i: VLSM rejasi (ipaddress)" data-desc="1-qatorda boshqaruv tarmog‘i bloki (masalan, 10.250.0.0/22), 2-qatorda segmentlar soni n, keyin n qator: «nom qurilmalar_soni». Segmentlarni qurilmalar soni kamayish tartibida (teng bo‘lsa — kiritilish tartibida) blok boshidan ketma-ket ajrating; har biriga qurilmalar + 1 (shlyuz) + 2 (tarmoq va broadcast manzillari) manzil sig‘adigan eng kichik subnet. Har segment uchun «nom: tarmoq/prefiks» chiqaring. Sig‘masa — «Blok yetarli emas»." data-stdin="10.250.0.0/22\n4\nidrac 180\npdu 40\nswitch 20\nkonsol 6">
+  <script type="text/plain" class="kod">
+import ipaddress
+blok = ipaddress.ip_network(input())
+n = int(input())
+segmentlar = []
+for i in range(n):
+    nom, soni = input().split()
+    segmentlar.append((nom, int(soni), i))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10.250.0.0/22\n4\nidrac 180\npdu 40\nswitch 20\nkonsol 6","out":"idrac: 10.250.0.0/24\npdu: 10.250.1.0/26\nswitch: 10.250.1.64/27\nkonsol: 10.250.1.96/28"},{"in":"192.168.100.0/24\n3\nups 10\nkamera 60\nkvm 2","out":"kamera: 192.168.100.0/26\nups: 192.168.100.64/28\nkvm: 192.168.100.80/29"},{"in":"10.0.0.0/26\n2\na 40\nb 30","out":"Blok yetarli emas"},{"in":"172.16.0.0/23\n2\nsw 30\nbmc 30","out":"sw: 172.16.0.0/26\nbmc: 172.16.0.64/26","nom":"teng sonlar — kiritilish tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+blok = ipaddress.ip_network(input())
+n = int(input())
+segmentlar = []
+for i in range(n):
+    nom, soni = input().split()
+    segmentlar.append((nom, int(soni), i))
+segmentlar.sort(key=lambda s: (-s[1], s[2]))
+joriy = int(blok.network_address)
+oxir = int(blok.broadcast_address)
+natija = []
+for nom, soni, _ in segmentlar:
+    kerak = soni + 1 + 2
+    prefiks = 32
+    while 2 ** (32 - prefiks) < kerak:
+        prefiks -= 1
+    hajm = 2 ** (32 - prefiks)
+    if joriy % hajm:
+        joriy += hajm - joriy % hajm
+    if joriy + hajm - 1 > oxir:
+        natija = None
+        break
+    natija.append(f"{nom}: {ipaddress.ip_network((joriy, prefiks))}")
+    joriy += hajm
+if natija is None:
+    print("Blok yetarli emas")
+else:
+    print("\n".join(natija))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Sovutishni IT yukiga «aniq» tanlash (N)</td><td>bitta blok xizmatga to‘xtasa, zal qiziydi</td><td>N+1, o‘sish uchun 20–30% zaxira</td></tr>
+    <tr><td>A/B PDU yuklarini alohida tekshirish</td><td>biri o‘chsa ikkinchisi ortiqcha yuklanadi</td><td>A + B ≤ bitta PDU byudjeti</td></tr>
+    <tr><td>Ketma-ket zanjirda mavjudliklarni qo‘shish yoki o‘rtachasini olish</td><td>noto‘g‘ri, haddan tashqari optimistik natija</td><td>ko‘paytirish; parallel uchun 1 − Π(1 − A)</td></tr>
+    <tr><td>Subnetga faqat qurilmalar sonini sig‘dirish</td><td>shlyuz, tarmoq va broadcast manzili uchun joy qolmaydi</td><td>qurilmalar + shlyuz + 2</td></tr>
+    <tr><td>VLSM da kichik subnetlarni birinchi ajratish</td><td>katta subnet chegarasi siljiydi, manzillar isrof bo‘ladi</td><td>kattadan kichikka ajrating</td></tr>
+    <tr><td>W va kW, BTU va W ni aralashtirish</td><td>1000 baravar xato</td><td>har qadamda birlikni yozib boring</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: N+1 sovutish" data-desc="Dastur IT yuk (kW) va bitta sovutish bloki sig‘imini (kW) olib, N+1 bo‘yicha bloklar sonini «Bloklar: X» ko‘rinishida chiqarishi kerak. 3 ta xato bor." data-stdin="50\n30">
+  <script type="text/plain" class="kod">
+yuk = input()
+blok = float(input())
+soni = round(yuk / blok)
+print("Bloklar:", soni)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"50\n30","out":"Bloklar: 3"},{"in":"60\n30","out":"Bloklar: 3","nom":"aniq bo‘linadi"},{"in":"61\n30","out":"Bloklar: 4"},{"in":"10\n30","out":"Bloklar: 2"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+yuk = float(input())
+blok = float(input())
+soni = math.ceil(yuk / blok) + 1
+print("Bloklar:", soni)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: buyurtmachi uchun yakuniy hisobot</h3>
+    <p>Kiritish: 1-qatorda stoykalar soni n, keyin n qator — har bir stoyka yuki (kW, kasr bo‘lishi mumkin). Oxirgi qatorda: UPS modul sig‘imi va sovutish bloki sig‘imi (kW). Hisobotni aynan shunday chiqaring: <span class="xp">+60 XP</span></p>
+    <pre class="code">IT yuk: 64.5 kW
+Eng og‘ir stoyka: 9.0 kW (ogohlantirish)
+UPS (N+1): 4 x 25 kW
+Sovutish (N+1): 4 x 30 kW
+Taxminiy PUE: 1.44
+Yillik iste’mol: 813.6 MWh</pre>
+    <ul>
+      <li>«Eng og‘ir stoyka» — 1 xona aniqlikda; 8 kW dan katta bo‘lsa oxiriga « (ogohlantirish)» qo‘shiladi, aks holda qo‘shilmaydi.</li>
+      <li>UPS va sovutish: ⌈IT / sig‘im⌉ + 1 ta; sig‘im butun son sifatida chiqariladi.</li>
+      <li>Taxminiy PUE = (IT + 0,38·IT + 0,06·IT) / IT = 1,44 (bu loyihada koeffitsiyentlar doimiy), 2 xona.</li>
+      <li>Yillik iste’mol = IT × PUE × 8760 / 1000 MWh, 1 xona.</li>
+    </ul>
+    <div class="w-py" data-title="Yakuniy hisobot" data-stdin="8\n9\n8.5\n8\n8\n8\n8\n7.5\n7.5\n25 30" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+yuklar = [float(input()) for _ in range(n)]
+ups_m, sov_m = map(float, input().split())
+# hisobotni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"8\n9\n8.5\n8\n8\n8\n8\n7.5\n7.5\n25 30","out":"IT yuk: 64.5 kW\nEng og‘ir stoyka: 9.0 kW (ogohlantirish)\nUPS (N+1): 4 x 25 kW\nSovutish (N+1): 4 x 30 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 813.6 MWh"},{"in":"4\n5\n5\n6\n4\n20 25","out":"IT yuk: 20.0 kW\nEng og‘ir stoyka: 6.0 kW\nUPS (N+1): 2 x 20 kW\nSovutish (N+1): 2 x 25 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 252.3 MWh"},{"in":"3\n8\n8\n8\n12 10","out":"IT yuk: 24.0 kW\nEng og‘ir stoyka: 8.0 kW\nUPS (N+1): 3 x 12 kW\nSovutish (N+1): 4 x 10 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 302.7 MWh","nom":"8.0 — chegara, ogohlantirishsiz"}]</script>
+    <script type="text/plain" class="yechim">
+import math
+n = int(input())
+yuklar = [float(input()) for _ in range(n)]
+ups_m, sov_m = map(float, input().split())
+it = sum(yuklar)
+eng = max(yuklar)
+pue = (it + 0.38 * it + 0.06 * it) / it
+print(f"IT yuk: {it:.1f} kW")
+print(f"Eng og‘ir stoyka: {eng:.1f} kW" + (" (ogohlantirish)" if eng > 8 else ""))
+print(f"UPS (N+1): {math.ceil(it / ups_m) + 1} x {int(ups_m)} kW")
+print(f"Sovutish (N+1): {math.ceil(it / sov_m) + 1} x {int(sov_m)} kW")
+print(f"Taxminiy PUE: {pue:.2f}")
+print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Stoyka yuki 4,5 kW. Taxminan qancha issiqlik chiqaradi?","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
+   {"q":"Zal yuki 95 kW, sovutish bloki 30 kW. N+1 bo‘yicha nechta blok?","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
+   {"q":"Ikki parallel komponent, har biri 98%. Birgalikdagi mavjudlik?","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
+   {"q":"150 ta qurilma uchun boshqaruv subnetining eng kichik prefiksi (shlyuz bilan)?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
+   {"q":"Qatorlar old tomonlari bir-biriga qaratilganda ular orasidagi yo‘lak qanday bo‘ladi?","o":["Sovuq yo‘lak","Issiq yo‘lak","Kabel yo‘lagi","Aralash yo‘lak"],"a":0,"e":"Serverlar havoni old tomondan so‘radi — o‘rtaga sovuq havo beriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Stoyka quvvat byudjeti qanday hisoblanadi va nega 80% olinadi?</summary><p>Bir fazali PDU: tok × 230 V × 0,8. 80% — uzoq muddatli yuk uchun avtomatlar zaxirasi; A/B sxemada bitta PDU butun yukni ko‘tara olishi kerak.</p></details>
+    <details class="qa"><summary>Vatt va BTU/soat o‘rtasidagi bog‘liqlik qanday?</summary><p>1 W ≈ 3,412 BTU/soat; 12 000 BTU/soat = 1 tonna sovutish.</p></details>
+    <details class="qa"><summary>N, N+1 va 2N bo‘yicha modullar soni qanday topiladi?</summary><p>N = ⌈yuk / modul⌉; N+1 = N + 1; 2N = 2 × N (ikki mustaqil tizim).</p></details>
+    <details class="qa"><summary>Ketma-ket va parallel tizim mavjudligi qanday hisoblanadi?</summary><p>Ketma-ket — ko‘paytma; parallel — 1 minus ishdan chiqish ehtimollari ko‘paytmasi.</p></details>
+    <details class="qa"><summary>Nega zanjirdagi eng zaif bo‘g‘in muhim?</summary><p>Ketma-ket zanjir mavjudligi eng past bo‘g‘indan yuqori bo‘lolmaydi; boshqa bo‘g‘inlarni zaxiralash kam foyda beradi.</p></details>
+    <details class="qa"><summary>Spine-leaf’da leaf va spine soni qanday aniqlanadi?</summary><p>Leaf = ⌈serverlar / leaf’dagi server portlari⌉; spine = har bir leaf’ning uplinklar soni; har bir spine’da kamida leaf soncha port bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Oversubscription nima va qanday qiymat maqbul?</summary><p>Leaf’ning pastga va yuqoriga o‘tkazuvchanligi nisbati; odatda 3:1 yoki undan past tavsiya etiladi.</p></details>
+    <details class="qa"><summary>VLSM rejasini tuzishda nega kattadan kichikka ajratiladi?</summary><p>Katta subnetlar o‘z o‘lchamiga karrali chegaradan boshlanishi kerak; avval kattalarini joylash bo‘shliqlar va isrofni kamaytiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ma’lumotlar markazi (Data Center) arxitekturasi bo‘yicha referat tayyorlash.»</b> (6 soat). Ushbu amaliy mashg‘ulotda o‘rgangan hisob-kitoblaringizni referatning «Loyiha hisoblari» bo‘limiga kiriting.</p>
+  <ol class="num-list">
+    <li>Variantingiz bo‘yicha zal rejasini chizing (qatorlar, yo‘laklar, UPS va sovutish joylari).</li>
+    <li>Stoykalar bo‘yicha jadval: U, W, BTU/soat; zal bo‘yicha jami IT yuk.</li>
+    <li>UPS va sovutish modullari (N+1 yoki 2N), mavjudlik va yillik to‘xtash vaqti hisobi.</li>
+    <li>Spine-leaf hisobi va OOB tarmog‘i VLSM rejasi (ushbu darsdagi dasturlardan foydalaning).</li>
+    <li>Taxminiy PUE va yillik energiya xarajati.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Tijorat banki: 10 ta stoyka × 5 kW, Tier III, 2N UPS.","Universitet: 6 ta stoyka × 3,5 kW, N+1, OOB bloki 10.250.0.0/23.","Colocation zali: 24 ta stoyka × 4 kW, spine-leaf 48×25G.","Marketpleys: 16 ta stoyka × 7 kW, oversubscription ≤ 3:1.","Sun’iy intellekt laboratoriyasi: 4 ta GPU stoyka × 18 kW (suyuqlik bilan sovutish), 4 ta oddiy × 4 kW.","Hokimiyat server xonasi: 2 ta stoyka × 2,5 kW, bitta konditsioner o‘rniga N+1.","Mobil operator edge markazi: konteynerda 3 ta stoyka × 6 kW.","Klinikalar tarmog‘i: 8 ta stoyka, saqlash tizimlari ustun (har biri 4,5 kW).","Provayder: 30 ta stoyka × 3 kW, OOB bloki 10.200.0.0/22.","IT Park: 12 ta stoyka × 5 kW, ikki xil mijoz segmentatsiyasi.","Televideniye: 6 ta stoyka × 6 kW, video arxiv.","Davlat xizmatlari portali: 20 ta stoyka × 5 kW, Tier IV konsepsiyasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Zal rejasi va yo‘laklar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Quvvat va issiqlik hisobi xatosiz</td><td>1</td></tr>
+    <tr><td>Zaxiralash va mavjudlik hisobi</td><td>1</td></tr>
+    <tr><td>Tarmoq (spine-leaf) va OOB IP rejasi</td><td>1</td></tr>
+    <tr><td>PUE, xarajat va rasmiylashtirish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Quvvat</b>Yuklarni qo‘shing, PDU byudjeti = tok × 230 × 0,8; A + B ≤ bitta PDU.</div>
+    <div><b>Issiqlik</b>W × 3,412 = BTU/soat; 12 000 BTU/soat = 1 tonna.</div>
+    <div><b>Zaxira</b>N = ⌈yuk/modul⌉; N+1 — bitta qo‘shimcha; 2N — ikki mustaqil tizim.</div>
+    <div><b>Mavjudlik</b>Ketma-ket — ko‘paytma, parallel — 1 − Π(1 − A); eng zaif bo‘g‘inni toping.</div>
+    <div><b>Tarmoq</b>Leaf = ⌈serverlar/portlar⌉, spine = uplinklar; oversubscription ≤ 3:1.</div>
+    <div><b>IP reja</b>VLSM: kattadan kichikka, qurilmalar + shlyuz + 2 manzil.</div>
+    <div><b>Zal</b>Yuzma-yuz qatorlar — sovuq yo‘lak; havo bilan sovutishda stoyka ≤ 8 kW.</div>
+  </div>
+</section>

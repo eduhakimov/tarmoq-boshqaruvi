@@ -1,0 +1,570 @@
+<!--meta
+{
+  "lead": "IT Park’dagi yangi ofisga qutilar keldi: Cisco Catalyst switch, ISR router, konsol kabeli va bir quti patch-kord. Bugun ularni to‘g‘ri kabellar bilan ulaysiz, konsol orqali birinchi marta «gaplashasiz» va ikkala qurilmani noldan ishga tayyor holatga keltirasiz: nom, parollar, boshqaruv IP manzili, shlyuz, SSH, ishlatilmaydigan portlarni o‘chirish va saqlash. Hammasi uch oynali simulyatorda — switch, router va xodim kompyuteri.",
+  "goals": [
+    "qurilmalar juftligiga qarab to‘g‘ri yoki kesishgan kabelni tanlab, Auto-MDIX va konsol (rollover) kabel vazifasini tushuntira olasiz",
+    "konsol sessiyasini (COM-port, 9600 8N1) sozlab, switch va routerga birinchi marta ulana olasiz",
+    "switch’ga boshqaruv IP manzilini (SVI) va ip default-gateway’ni bera olasiz",
+    "router interfeysini sozlab, ikki qurilma orasidagi ulanishni ping va show buyruqlari bilan tekshira olasiz",
+    "SSH’ni yoqib, ishlatilmaydigan portlarni interface range bilan o‘chirib, konfiguratsiyani saqlay olasiz",
+    "show ip interface brief natijasini tahlil qiluvchi va konfiguratsiyani tekshiruvchi Python skriptlarini yoza olasiz"
+  ],
+  "z": "Kabeldan SSH’gacha",
+  "pyto": "Amaliyot qoidasi: <b>har bir buyruqdan keyin tekshiring</b>. Interfeys sozladingizmi — <code>do show ip interface brief</code>. Shlyuz berdingizmi — <code>ping</code>. SSH yoqdingizmi — kompyuterdan ulanib ko‘ring. Tekshirilmagan sozlama — bajarilmagan sozlama."
+}
+-->
+<div class="hook"><b class="q">Hamma narsa to‘g‘ri yozilgan, lekin ping o‘tmayapti. Nega?</b><p>Yangi ma’mur switch’ga IP berdi, routerga IP berdi, ikkalasini kabel bilan uladi — va <code>ping</code> natijasi: <code>.....</code>. Bir soatlik qidiruvdan keyin ma’lum bo‘ldi: routerning interfeysi <b>o‘chiq</b> edi (Cisco routerlarida sukut bo‘yicha shunday), switch’ning <code>interface vlan 1</code> si ham. Tajribali ma’mur buni 10 soniyada ko‘radi — <code>show ip interface brief</code> dagi bitta so‘z orqali: <b>administratively down</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"To‘g‘ri kabel (straight-through)","d":"Ikki uchi bir xil standartda (T568B–T568B) siqilgan UTP. Turli turdagi qurilmalar uchun: PC — switch, router — switch."},
+   {"t":"Kesishgan kabel (crossover)","d":"Bir uchi T568A, ikkinchisi T568B. Bir xil turdagi qurilmalar uchun: switch — switch, PC — PC, PC — router (Auto-MDIX bo‘lmasa)."},
+   {"t":"Auto-MDIX","d":"Port qabul/uzatish juftliklarini avtomatik almashtiradi — zamonaviy qurilmalarda kabel turi deyarli ahamiyatsiz. Lekin eski qurilmalarda va imtihonda bilish shart."},
+   {"t":"Konsol (rollover) kabeli","d":"Kompyuterni (USB/COM) qurilmaning CONSOLE portiga ulaydi. Sessiya: 9600 bod, 8 bit, paritetsiz, 1 stop-bit (8N1), oqim boshqaruvisiz."},
+   {"t":"SVI (Switched Virtual Interface)","d":"Switch’ning virtual interfeysi, masalan <code>interface vlan 1</code>. 2-qatlam switch’iga boshqaruv IP manzili aynan shu yerga beriladi."},
+   {"t":"ip default-gateway","d":"2-qatlam switch’i o‘z tarmog‘idan tashqaridagi ma’mur bilan gaplashishi uchun shlyuz (router) manzili. Usiz switch’ga boshqa tarmoqdan SSH qilib bo‘lmaydi."},
+   {"t":"show ip interface brief","d":"Interfeyslarning IP manzili va holatini bitta jadvalda ko‘rsatuvchi buyruq. «Status / Protocol» ustunlari — tashxisning birinchi qadami."},
+   {"t":"interface range","d":"Bir nechta portga bir vaqtda buyruq berish: <code>interface range fa0/2 - 24</code>. Bitta buyruqda 5 tagacha oraliq vergul bilan."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Qaysi juftlikka qaysi kabel (Auto-MDIX’siz holat)</div>
+  <table><thead><tr><th>Ulanish</th><th>Kabel</th><th>Sabab</th></tr></thead><tbody>
+    <tr><td>PC — switch</td><td>to‘g‘ri</td><td>turli guruh: PC 1,2 juftlikdan uzatadi, switch 1,2 dan qabul qiladi</td></tr>
+    <tr><td>Router — switch</td><td>to‘g‘ri</td><td>router porti «PC kabi» (MDI)</td></tr>
+    <tr><td>Switch — switch</td><td>kesishgan</td><td>ikkalasi ham MDI-X — juftliklarni almashtirish kerak</td></tr>
+    <tr><td>PC — PC, PC — router, router — router</td><td>kesishgan</td><td>ikkalasi ham MDI</td></tr>
+    <tr><td>PC (USB/COM) — CONSOLE port</td><td>konsol (rollover)</td><td>tarmoq emas, ketma-ket port</td></tr>
+  </tbody></table></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">SW</div><h4>Switch sukut bo‘yicha</h4><p>Barcha portlar <b>yoqilgan</b> va VLAN 1 da. <code>interface vlan 1</code> — o‘chiq, IP yo‘q. Shuning uchun «qutidan chiqib» darhol kadrlarni uzatadi.</p></div>
+    <div class="feature"><div class="ic">R</div><h4>Router sukut bo‘yicha</h4><p>Barcha interfeyslar <b>shutdown</b> holatida, IP yo‘q. Har biriga <code>no shutdown</code> majburiy.</p></div>
+    <div class="feature"><div class="ic">:ik-kalit:</div><h4>Konsol sozlamasi</h4><p>Windows: Qurilmalar dispetcheridan COM raqamini toping → PuTTY → Serial → COM3, 9600. Linux: <code>screen /dev/ttyUSB0 9600</code>.</p></div>
+  </div>
+  <div class="w-match" data-title="Kabelni tanlang (Auto-MDIX yo‘q)"><script type="application/json">
+  [["Noutbuk — switch","to‘g‘ri kabel"],["Switch — switch (eski model)","kesishgan kabel"],["Noutbuk USB — switch CONSOLE","konsol (rollover) kabeli"],["Router G0/0 — switch Gi0/1","to‘g‘ri kabel"],["Ikki noutbuk to‘g‘ridan-to‘g‘ri","kesishgan kabel"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ulash va sozlash" data-sub="5-amaliy">
+  <h2>Tarmoq qurilmalarini ulash va boshlang‘ich sozlash</h2>
+  <p class="lead-p">Topologiya: xodim kompyuteri <b>PC1</b> (192.168.10.10/24, shlyuz .1) switch <b>SW1</b> ning Fa0/1 portiga, switch’ning Gi0/1 porti routerning G0/0 interfeysiga ulangan. Vazifa — ikkala qurilmani boshlang‘ich holatga keltirish va ularni tarmoqdan xavfsiz boshqariladigan qilish.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 150" role="img" aria-label="PC1 — SW1 — R1 topologiyasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="12.5">
+        <rect x="20" y="45" width="140" height="60" rx="10" fill="none" stroke="#94A3B8" stroke-width="2"/><text x="90" y="70" fill="#E5E7EB" text-anchor="middle" font-weight="700">PC1</text><text x="90" y="90" fill="#9AA4B8" text-anchor="middle" font-size="11">192.168.10.10/24</text>
+        <rect x="290" y="45" width="140" height="60" rx="10" fill="none" stroke="#38BDF8" stroke-width="2"/><text x="360" y="70" fill="#7DD3FC" text-anchor="middle" font-weight="700">SW1-IT</text><text x="360" y="90" fill="#9AA4B8" text-anchor="middle" font-size="11">Vlan1: 192.168.10.2</text>
+        <rect x="560" y="45" width="140" height="60" rx="30" fill="none" stroke="#34D399" stroke-width="2"/><text x="630" y="70" fill="#6EE7B7" text-anchor="middle" font-weight="700">R1-IT</text><text x="630" y="90" fill="#9AA4B8" text-anchor="middle" font-size="11">G0/0: 192.168.10.1</text>
+        <line x1="160" y1="75" x2="290" y2="75" stroke="#64748B" stroke-width="3"/><line x1="430" y1="75" x2="560" y2="75" stroke="#64748B" stroke-width="3"/>
+        <text x="270" y="68" fill="#F59E0B" text-anchor="end" font-size="11">Fa0/1</text><text x="450" y="68" fill="#F59E0B" font-size="11">Gi0/1</text><text x="540" y="68" fill="#F59E0B" text-anchor="end" font-size="11">G0/0</text>
+        <text x="225" y="125" fill="#9AA4B8" text-anchor="middle" font-size="11">to‘g‘ri kabel</text><text x="495" y="125" fill="#9AA4B8" text-anchor="middle" font-size="11">to‘g‘ri kabel</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> Laboratoriya topologiyasi. Konsol kabeli bilan navbatma-navbat SW1 va R1 ga ulanasiz</figcaption>
+  </figure>
+
+  <h3>Namunaviy topshiriq: switch’ni boshlang‘ich sozlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Jismoniy ulanish</div><p>Qurilmani yoqing, konsol kabelini ulang, PuTTY’da COM-portni 9600 bod bilan oching. Yuklanish xabarlari tugagach «initial configuration dialog?» savoliga <code>no</code> deb javob bering.</p></li>
+    <li><div class="st-title">Nom va parollar</div><p><code>enable</code> → <code>conf t</code> → <code>hostname SW1-IT</code> → <code>enable secret …</code> → <code>line console 0</code> → <code>password …</code> → <code>login</code>.</p></li>
+    <li><div class="st-title">Boshqaruv IP (SVI)</div><p><code>interface vlan 1</code> → <code>ip address 192.168.10.2 255.255.255.0</code> → <code>no shutdown</code>. So‘ng global rejimda <code>ip default-gateway 192.168.10.1</code>.</p></li>
+    <li><div class="st-title">Ishlatilmaydigan portlar</div><p><code>interface range fa0/2 - 24</code> → <code>shutdown</code>. Bo‘sh rozetkaga begona qurilma ulansa, u tarmoqqa tushmaydi. (Professional amaliyotda ular yana alohida «qora tuynuk» VLAN’ga o‘tkaziladi — 8-ma’ruza.)</p></li>
+    <li><div class="st-title">SSH va saqlash</div><p><code>ip domain-name it.uz</code> → <code>crypto key generate rsa modulus 2048</code> → <code>username admin privilege 15 secret …</code> → <code>line vty 0 15</code> → <code>login local</code> → <code>transport input ssh</code> → <code>end</code> → <code>copy run start</code>.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: SW1, R1 va PC1</h3>
+  <p>Yuqoridagi yorliqlar bilan qurilmalar orasida o‘ting (har biriga «konsol kabelini» ulaysiz). Qisqartmalar, <code>?</code>, <code>do</code>, ↑/↓ tarix ishlaydi. PC1 oynasida Windows buyruqlari: <code>ipconfig</code>, <code>ping</code>, <code>ssh admin@IP</code>, <code>telnet IP</code>. 7 ta topshiriqni bajaring.</p>
+  <div class="card" id="a05-lab">
+    <style>
+      #a05-lab .a05-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #a05-lab .a05-tabs .btn.cur{outline:2px solid var(--accent)}
+      #a05-lab .a05-g{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+      @media (max-width:780px){#a05-lab .a05-g{grid-template-columns:minmax(0,1fr)}}
+      #a05-lab .a05-t{background:#05080F;border:1px solid #1F2937;border-radius:12px;display:flex;flex-direction:column;height:420px;min-width:0}
+      #a05-lab .a05-o{flex:1;overflow:auto;margin:0;padding:10px 12px;color:#FDE68A;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #a05-lab .a05-o .e{color:#FCA5A5} #a05-lab .a05-o .c{color:#7DD3FC} #a05-lab .a05-o .g{color:#86EFAC}
+      #a05-lab .a05-in{display:flex;gap:4px;align-items:center;border-top:1px solid #1F2937;padding:7px 10px;color:#FDE68A;font:12.5px var(--f-mono)}
+      #a05-lab .a05-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
+      #a05-lab .a05-ms li{list-style:none;margin:4px 0;font-size:.9rem}
+      #a05-lab .a05-ms li:before{content:"○ "} #a05-lab .a05-ms li.ok{color:var(--ok)} #a05-lab .a05-ms li.ok:before{content:"✓ "}
+      #a05-lab .a05-ms ol{padding:0;margin:6px 0 0}
+    </style>
+    <div class="a05-tabs"><button class="btn sm cur" type="button" data-d="sw">SW1 (konsol)</button><button class="btn sm" type="button" data-d="r">R1 (konsol)</button><button class="btn sm" type="button" data-d="pc">PC1 (cmd)</button><button class="btn sm a05-rst" type="button">:ik-takror: Hammasini qaytadan</button></div>
+    <div class="a05-g">
+      <div class="a05-t"><pre class="a05-o"></pre><div class="a05-in"><span class="a05-p">Switch&gt;</span><input aria-label="Buyruq" autocomplete="off" spellcheck="false"></div></div>
+      <div class="a05-ms"><b>Topshiriqlar</b> <span class="a05-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
+        <li data-k="swb">SW1: nomi <code>SW1-IT</code> va <code>enable secret</code></li>
+        <li data-k="svi">SW1: Vlan1 = 192.168.10.2/24 (up/up) va shlyuz 192.168.10.1</li>
+        <li data-k="unused">SW1: Fa0/2–Fa0/24 o‘chirilgan, Fa0/1 va Gi0/1 ishlaydi</li>
+        <li data-k="rb">R1: nomi <code>R1-IT</code>, <code>enable secret</code>, G0/0 = 192.168.10.1/24 (up/up)</li>
+        <li data-k="ping">SW1 va R1 bir-biriga ping qila oladi</li>
+        <li data-k="ssh">SW1’da SSH sozlangan va PC1 dan SSH bilan kirildi</li>
+        <li data-k="save">Ikkala qurilma konfiguratsiyasi saqlangan</li>
+      </ol></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-lab'); if(!w) return;
+    var o=w.querySelector('.a05-o'), inp=w.querySelector('.a05-in input'), pr=w.querySelector('.a05-p');
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    var OUT={sw:'',r:'',pc:''}, cur='sw';
+    function say(s,c){ var h=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; OUT[cur]+=h; o.innerHTML=OUT[cur]; o.scrollTop=o.scrollHeight; }
+    function addIf(d,n,shut,cable){ d.ifs[n]={ip:'',mask:'',shut:shut,desc:'',cable:cable}; d.order.push(n); }
+    function newDev(t){ var d={t:t,host:t==='sw'?'Switch':'Router',secret:'',epass:'',spe:false,banner:'',dom:'',rsa:0,users:{},sshv:0,nolookup:false,gw:'',con:{pw:'',login:''},vty:{pw:'',login:'',tin:'all'},saved:'',ifs:{},order:[],mode:'exec',cur:null,pinged:{}};
+      if(t==='sw'){ for(var i=1;i<=24;i++) addIf(d,'FastEthernet0/'+i,false,i===1); addIf(d,'GigabitEthernet0/1',false,true); addIf(d,'GigabitEthernet0/2',false,false); addIf(d,'Vlan1',true,false); }
+      else { addIf(d,'GigabitEthernet0/0',true,true); addIf(d,'GigabitEthernet0/1',true,false); }
+      return d; }
+    var DV, DONE={}, pend=null, hist=[], hp=0, ST={ping:false,ssh:false};
+    function D(){ return DV[cur]; }
+    function W(t,word,min){ t=(t||'').toLowerCase(); return t.length>=(min||1)&&word.indexOf(t)===0; }
+    function ipok(s){ var p=String(s||'').split('.'); return p.length===4&&p.every(function(x){return /^\d{1,3}$/.test(x)&&+x<=255;}); }
+    function n32(s){ return s.split('.').reduce(function(a,b){return a*256+(+b);},0); }
+    function maskok(s){ if(!ipok(s)) return false; var n=n32(s), inv=0xFFFFFFFF-n; return n>0&&((inv+1)&inv)===0; }
+    function net(ip,m){ var a=ip.split('.'), b=m.split('.'); return a.map(function(x,i){return (+x)&(+b[i]);}).join('.'); }
+    function same(a,b,m){ return net(a,m)===net(b,m); }
+    function bad(){ say("% Invalid input detected at '^' marker.",'e'); }
+    function inc(){ say('% Incomplete command.','e'); }
+    function hash(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h.toString(36).toUpperCase(); }
+    function ifName(d,s){ s=(s||'').replace(/\s+/g,'').toLowerCase(); var m=s.match(/^([a-z]+)(\d+(?:\/\d+)?)$/); if(!m) return null;
+      var full=null; if('fastethernet'.indexOf(m[1])===0) full='FastEthernet'; else if('gigabitethernet'.indexOf(m[1])===0) full='GigabitEthernet'; else if('vlan'.indexOf(m[1])===0&&m[1].length>=2) full='Vlan';
+      if(!full) return null; var n=full+m[2]; return d.ifs[n]?n:null; }
+    function phys(d,n){ var f=d.ifs[n]; if(f.shut) return 'ad'; if(!f.cable) return 'down';
+      if(d.t==='sw'&&n==='GigabitEthernet0/1') return DV.r.ifs['GigabitEthernet0/0'].shut?'down':'up';
+      if(d.t==='r'&&n==='GigabitEthernet0/0') return DV.sw.ifs['GigabitEthernet0/1'].shut?'down':'up'; return 'up'; }
+    function stat(d,n){ if(n==='Vlan1'){ var f=d.ifs[n]; if(f.shut) return ['administratively down','down']; var any=d.order.some(function(k){ return k!=='Vlan1'&&phys(d,k)==='up'; }); return ['up',any?'up':'down']; }
+      var p=phys(d,n); return p==='ad'?['administratively down','down']:(p==='up'?['up','up']:['down','down']); }
+    function isUp(d,n){ var s=stat(d,n); return s[0]==='up'&&s[1]==='up'; }
+    function SVI(){ var f=DV.sw.ifs.Vlan1; return (f.ip&&isUp(DV.sw,'Vlan1'))?f.ip:null; }
+    function RIP(){ var f=DV.r.ifs['GigabitEthernet0/0']; return (f.ip&&isUp(DV.r,'GigabitEthernet0/0'))?f.ip:null; }
+    function toPC(){ return phys(DV.sw,'FastEthernet0/1')==='up'; }
+    function toR(){ return phys(DV.sw,'GigabitEthernet0/1')==='up'; }
+    var PCIP='192.168.10.10', PCM='255.255.255.0';
+    function reach(from,ip){
+      if(from==='sw'){ var s=SVI(); if(!s) return false; var m=DV.sw.ifs.Vlan1.mask; if(ip===s) return true; if(!same(ip,s,m)) return false;
+        if(ip===PCIP) return toPC(); var r=RIP(); return !!(r&&ip===r&&toR()&&same(r,s,m)); }
+      if(from==='r'){ var r2=RIP(); if(!r2) return false; var m2=DV.r.ifs['GigabitEthernet0/0'].mask; if(ip===r2) return true; if(!same(ip,r2,m2)||!toR()) return false;
+        var s2=SVI(); if(s2&&ip===s2&&same(s2,r2,m2)) return true; if(ip===PCIP) return toPC(); return false; }
+      if(!toPC()) return false; if(ip===PCIP) return true; var s3=SVI(); if(s3&&ip===s3&&same(s3,PCIP,PCM)) return true; var r3=RIP(); return !!(r3&&ip===r3&&toR()&&same(r3,PCIP,PCM));
+    }
+    function P(){ if(cur==='pc'){ pr.textContent='C:\\Users\\Xodim>'; return; } var d=D(); var m={exec:'>',priv:'#',conf:'(config)#',ifc:'(config-if)#',ifr:'(config-if-range)#',line:'(config-line)#'}[d.mode]; pr.textContent=d.host+m; }
+    function sig(d){ var x=JSON.parse(JSON.stringify(d)); delete x.saved; delete x.mode; delete x.cur; delete x.pinged; return JSON.stringify(x); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a05-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('a05-lab',n,7,'SW1/R1 boshlang‘ich sozlash'); if(n===7&&window.KG&&window.KG.toast) window.KG.toast('Laboratoriya to‘liq bajarildi!'); }
+    function check(){
+      var s=DV.sw, r=DV.r;
+      if(s.host==='SW1-IT'&&s.secret) done('swb');
+      var v=s.ifs.Vlan1; if(v.ip==='192.168.10.2'&&v.mask==='255.255.255.0'&&isUp(s,'Vlan1')&&s.gw==='192.168.10.1') done('svi');
+      var un=true; for(var i=2;i<=24;i++) if(!s.ifs['FastEthernet0/'+i].shut) un=false; if(un&&!s.ifs['FastEthernet0/1'].shut&&!s.ifs['GigabitEthernet0/1'].shut) done('unused');
+      var g=r.ifs['GigabitEthernet0/0']; if(r.host==='R1-IT'&&r.secret&&g.ip==='192.168.10.1'&&g.mask==='255.255.255.0'&&isUp(r,'GigabitEthernet0/0')) done('rb');
+      if(ST.ping) done('ping');
+      if(ST.ssh) done('ssh');
+      var pre=['swb','svi','unused','rb','ping','ssh'].every(function(k){return DONE[k];});
+      if(pre&&s.saved&&s.saved===sig(s)&&r.saved&&r.saved===sig(r)) done('save');
+    }
+    function runCfg(d){
+      var r=['Building configuration...','','Current configuration : 1873 bytes','!','version 15.2',(d.spe?'service password-encryption':'no service password-encryption'),'!','hostname '+d.host,'!'];
+      if(d.secret) r.push('enable secret 5 $1$'+hash(d.secret)+'$'+hash(d.secret+'q'));
+      if(d.epass) r.push('enable password '+(d.spe?'7 0822'+hash(d.epass):d.epass));
+      if(d.nolookup) r.push('no ip domain-lookup'); if(d.dom) r.push('ip domain-name '+d.dom);
+      Object.keys(d.users).forEach(function(u){ r.push('username '+u+' privilege 15 secret 5 $1$'+hash(d.users[u])); });
+      if(d.sshv) r.push('ip ssh version 2'); r.push('!');
+      d.order.forEach(function(n){ var f=d.ifs[n]; r.push('interface '+n); if(f.desc) r.push(' description '+f.desc);
+        if(d.t==='r'||n==='Vlan1') r.push(f.ip?' ip address '+f.ip+' '+f.mask:' no ip address'); if(f.shut) r.push(' shutdown'); r.push('!'); });
+      if(d.gw) r.push('ip default-gateway '+d.gw);
+      if(d.banner) r.push('banner motd ^C'+d.banner+'^C');
+      r.push('!','line con 0'); if(d.con.pw) r.push(' password '+(d.spe?'7 0822'+hash(d.con.pw):d.con.pw)); if(d.con.login) r.push(d.con.login==='local'?' login local':' login');
+      r.push('line vty 0 '+(d.t==='sw'?'15':'4')); if(d.vty.pw) r.push(' password '+(d.spe?'7 0822'+hash(d.vty.pw):d.vty.pw)); if(d.vty.login) r.push(d.vty.login==='local'?' login local':' login'); r.push(' transport input '+d.vty.tin);
+      r.push('!','end'); return r.join('\n'); }
+    function brief(d){ var r=['Interface              IP-Address      OK? Method Status                Protocol'];
+      d.order.forEach(function(n){ var f=d.ifs[n], s=stat(d,n); r.push((n+'                       ').slice(0,23)+((f.ip||'unassigned')+'                ').slice(0,16)+'YES '+(f.ip?'manual':'unset ')+' '+(s[0]+'                      ').slice(0,22)+s[1]); }); return r.join('\n'); }
+    function show(d,a){
+      var t=a[1]||''; if(!t){ inc(); return; }
+      if(W(t,'running-config',3)){ if(d.mode==='exec'){ bad(); return; } say(runCfg(d)); return; }
+      if(W(t,'startup-config',3)){ if(d.mode==='exec'){ bad(); return; } say(d.saved?runCfg(JSON.parse(d.saved)):'startup-config is not present'); return; }
+      if(W(t,'ip',2)&&W(a[2],'interface',3)&&W(a[3],'brief',2)){ say(brief(d)); return; }
+      if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(d.rsa?'SSH Enabled - version '+(d.sshv?'2.0':'1.99'):'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH.'); return; }
+      if(W(t,'version',1)){ say(d.t==='sw'?'Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E8\n'+d.host+' uptime is 9 minutes\ncisco WS-C2960-24TT-L (PowerPC405) processor with 65536K bytes of memory.\n24 FastEthernet interfaces\n2 Gigabit Ethernet interfaces\nBase ethernet MAC Address : 00:1A:6C:4B:22:80':'Cisco IOS Software, ISR Software (C2900-UNIVERSALK9-M), Version 15.4(3)M\n'+d.host+' uptime is 9 minutes\ncisco C2911 with 491520K/32768K bytes of memory.\n2 Gigabit Ethernet interfaces'); return; }
+      if(d.t==='sw'&&W(t,'vlan',1)){ var up=d.order.filter(function(n){return n!=='Vlan1';}).map(function(n){ return n.replace('FastEthernet','Fa').replace('GigabitEthernet','Gi'); }); var lines=[]; for(var i=0;i<up.length;i+=4) lines.push('                                                '+up.slice(i,i+4).join(', ')); lines[0]='1    default                          active    '+up.slice(0,4).join(', ');
+        say('VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n'+lines.join('\n')+'\n1002 fddi-default                     act/unsup\n1003 token-ring-default               act/unsup'); return; }
+      if(d.t==='sw'&&W(t,'mac',2)){ var rows=['          Mac Address Table','-------------------------------------------','Vlan    Mac Address       Type        Ports','----    -----------       --------    -----'];
+        if(d.pinged.pc&&toPC()) rows.push('   1    3c52.821a.7f07    DYNAMIC     Fa0/1'); if(d.pinged.r&&toR()) rows.push('   1    0019.e86b.21c0    DYNAMIC     Gi0/1'); say(rows.join('\n')+'\nTotal Mac Addresses for this criterion: '+(rows.length-4)+(rows.length===4?'\n(Jadval bo‘sh: hali hech kim kadr yubormagan. Ping qilib ko‘ring.)':'')); return; }
+      if(W(t,'interfaces',3)){ var n=ifName(d,a.slice(2).join('')); if(!n){ say(brief(d)); return; } var s=stat(d,n); say(n+' is '+s[0]+', line protocol is '+s[1]+(d.ifs[n].ip?'\n  Internet address is '+d.ifs[n].ip+'/'+d.ifs[n].mask.split('.').reduce(function(c,x){return c+(+x).toString(2).split('1').length-1;},0):'')); return; }
+      bad(); }
+    function ping(d,from,a){ var ip=a[1]; if(!ipok(ip)){ say('% Unrecognized host or address.','e'); return; }
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+ip+', timeout is 2 seconds:');
+      if(reach(from,ip)){ var first=!d.pinged[ip]; d.pinged[ip]=1; if(ip===PCIP) d.pinged.pc=1; if(from==='sw'&&ip===RIP()) { d.pinged.r=1; DV.sw.pinged.r=1; } if(from==='r') { DV.sw.pinged.r=1; if(ip===PCIP) DV.sw.pinged.pc=1; }
+        say((first?'.!!!!':'!!!!!')+'\nSuccess rate is '+(first?'80 percent (4/5)':'100 percent (5/5)')+', round-trip min/avg/max = 1/1/4 ms','g'); if(first) say('(Birinchi nuqta — ARP so‘rovi javobini kutish. Bu normal holat.)','c');
+        if((from==='sw'&&ip===RIP())||(from==='r'&&ip===SVI())) { ST.ping=true; check(); } }
+      else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Maslahat: '+why+')','c'); } }
+    function diag(from,ip){
+      if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'Vlan1 da IP yo‘q'; if(v.shut) return 'interface vlan 1 o‘chiq — no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 o‘chirilgan'; if(!same(ip,v.ip,v.mask)) return 'manzil boshqa tarmoqda — shlyuz va routerdagi marshrutlar kerak'; }
+      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'R1 ning G0/0 interfeysi o‘chiq (administratively down)'; if(!g.ip) return 'R1 G0/0 da IP yo‘q'; } }
+      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 o‘chiq — no shutdown'; if(!g2.ip) return 'G0/0 da IP yo‘q'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'switch tomonidagi Gi0/1 o‘chirilgan'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'switch’ning Vlan1 interfeysi o‘chiq'; }
+      return ''; }
+    function gen(d,b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } d.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 2 seconds)','g'); check(); }
+    var HELP={exec:'enable  ping  show  exit',priv:'configure  copy  disable  ping  show  write  exit',conf:'banner  crypto  enable  hostname  interface  ip  line  no  service  username  do  end  exit',ifc:'description  ip  no  shutdown  switchport  do  end  exit',ifr:'description  no  shutdown  switchport  do  end  exit',line:'login  password  transport  exec-timeout  logging  do  end  exit'};
+    function exec(d,line){
+      var a=line.trim().split(/\s+/), c=a[0];
+      if(c==='?'){ say(HELP[d.mode],'c'); return; }
+      if(d.mode!=='exec'&&d.mode!=='priv'&&W(c,'do',2)&&a.length>1){ var sv=d.mode; d.mode='priv'; exec(d,a.slice(1).join(' ')); d.mode=sv; return; }
+      if(d.mode==='exec'){
+        if(W(c,'enable',2)){ if(d.secret||d.epass){ pend={k:'en',d:d}; say('Password: ','c'); inp.type='password'; return; } d.mode='priv'; return; }
+        if(W(c,'show',2)){ show(d,a); return; } if(W(c,'ping',2)){ ping(d,cur,a); return; }
+        if(W(c,'exit',3)){ say(d.host+' con0 is now available','c'); return; }
+        if(W(c,'configure',4)){ say('% Avval enable — imtiyozli rejimga o‘ting.','e'); return; } bad(); return; }
+      if(d.mode==='priv'){
+        if(W(c,'configure',4)){ if(a[1]&&!W(a[1],'terminal',1)){ bad(); return; } say('Enter configuration commands, one per line.  End with CNTL/Z.'); d.mode='conf'; return; }
+        if(W(c,'show',2)){ show(d,a); return; } if(W(c,'ping',2)){ ping(d,cur,a); return; }
+        if(W(c,'disable',4)){ d.mode='exec'; return; } if(W(c,'exit',3)){ d.mode='exec'; return; }
+        if((W(c,'copy',2)&&W(a[1],'running-config',3)&&W(a[2],'startup-config',3))||(W(c,'write',2)&&(!a[1]||W(a[1],'memory',3)))){ say('Building configuration...\n[OK]','g'); d.saved=sig(d); check(); return; }
+        if(W(c,'reload',3)){ say('% Simulyatorda reload o‘chirilgan.','e'); return; } bad(); return; }
+      if(W(c,'end',3)){ d.mode='priv'; d.cur=null; return; }
+      if(W(c,'exit',3)){ d.mode=(d.mode==='conf')?'priv':'conf'; d.cur=null; return; }
+      if(d.mode==='conf'){ if(!gconf(d,a,c,line)) bad(); return; }
+      if(d.mode==='ifc'&&ifcmd(d,a,c,[d.cur])) return;
+      if(d.mode==='ifr'&&ifcmd(d,a,c,d.cur)) return;
+      if(d.mode==='line'&&linecmd(d,a,c)) return;
+      var sv2=d.mode; d.mode='conf'; if(!gconf(d,a,c,line)){ d.mode=sv2; bad(); } else if(d.mode==='conf') d.cur=null;
+    }
+    function rng(d,rest){ var parts=rest.join(' ').split(','), list=[];
+      for(var i=0;i<parts.length;i++){ var s=parts[i].replace(/\s+/g,'').toLowerCase(), m=s.match(/^([a-z]+)(\d+)\/(\d+)(?:-(\d+))?$/); if(!m) return null;
+        var pre='fastethernet'.indexOf(m[1])===0?'FastEthernet':('gigabitethernet'.indexOf(m[1])===0?'GigabitEthernet':null); if(!pre) return null;
+        var a1=+m[3], b1=m[4]?+m[4]:a1; if(b1<a1) return null; for(var k=a1;k<=b1;k++){ var n=pre+m[2]+'/'+k; if(!d.ifs[n]) return null; list.push(n); } }
+      return list.length?list:null; }
+    function gconf(d,a,c,line){
+      if(W(c,'hostname',3)){ if(!a[1]){ inc(); return 1; } d.host=a[1]; check(); return 1; }
+      if(W(c,'enable',2)&&W(a[1],'secret',3)){ var s=a.slice(2).join(' '); if(/^[05789] /.test(s)) s=s.slice(2); if(!s){ inc(); return 1; } d.secret=s; check(); return 1; }
+      if(W(c,'enable',2)&&W(a[1],'password',3)){ if(!a[2]){ inc(); return 1; } d.epass=a.slice(2).join(' '); say('% Eslatma: enable secret xavfsizroq.','c'); return 1; }
+      if(W(c,'service',3)&&W(a[1],'password-encryption',3)){ d.spe=true; return 1; }
+      if(W(c,'banner',3)&&W(a[1],'motd',2)){ var rest=line.trim().replace(/^\S+\s+\S+\s*/,''); var dl=rest[0], e=rest.indexOf(dl,1); if(!rest||e<0){ say('% banner motd #matn# ko‘rinishida yozing','e'); return 1; } d.banner=rest.slice(1,e); return 1; }
+      if(W(c,'line',2)){ if(W(a[1],'console',3)&&a[2]==='0'){ d.mode='line'; d.cur='con'; return 1; } if(W(a[1],'vty',1)&&a[2]==='0'&&(a[3]==='4'||a[3]==='15')){ if(d.t==='r'&&a[3]==='15'){ say('% Bu routerda vty 0 4 mavjud','e'); return 1; } d.mode='line'; d.cur='vty'; return 1; } bad(); return 1; }
+      if(W(c,'interface',3)){ if(W(a[1],'range',2)){ if(d.t!=='sw'){ say('% Simulyatorda interface range faqat switch’da','e'); return 1; } var L=rng(d,a.slice(2)); if(!L){ say('% Invalid interface range','e'); return 1; } d.mode='ifr'; d.cur=L; return 1; }
+        var n=ifName(d,a.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return 1; } d.mode='ifc'; d.cur=n; return 1; }
+      if(W(c,'ip',2)&&W(a[1],'default-gateway',3)){ if(d.t!=='sw'){ bad(); return 1; } if(!ipok(a[2])){ inc(); return 1; } d.gw=a[2]; check(); return 1; }
+      if(W(c,'ip',2)&&(W(a[1],'domain-name',8)||(W(a[1],'domain',3)&&W(a[2],'name',2)))){ var dm=W(a[1],'domain-name',8)?a[2]:a[3]; if(!dm){ inc(); return 1; } d.dom=dm; return 1; }
+      if(W(c,'no',2)&&W(a[1],'ip',2)&&W(a[2],'domain-lookup',8)){ d.nolookup=true; return 1; }
+      if(W(c,'ip',2)&&W(a[1],'ssh',2)&&W(a[2],'version',3)){ if(!d.rsa){ say('Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).','e'); return 1; } d.sshv=2; return 1; }
+      if(W(c,'crypto',3)&&W(a[1],'key',3)&&W(a[2],'generate',3)&&W(a[3],'rsa',3)){
+        if(d.host==='Switch'||d.host==='Router'){ say('% Please define a hostname other than '+d.host+'.','e'); return 1; } if(!d.dom){ say('% Please define a domain-name first.','e'); return 1; }
+        var mi=a.map(function(x){return x.toLowerCase();}).indexOf('modulus'); say('The name for the keys will be: '+d.host+'.'+d.dom);
+        if(mi>0&&a[mi+1]){ gen(d,+a[mi+1]); return 1; } say('How many bits in the modulus [512]: ','c'); pend={k:'mod',d:d}; return 1; }
+      if(W(c,'username',3)){ var si=a.map(function(x){return x.toLowerCase();}).indexOf('secret'), pi=a.map(function(x){return x.toLowerCase();}).indexOf('password');
+        if(!a[1]){ inc(); return 1; } var k=si>0?si:pi; if(k>0&&a[k+1]){ d.users[a[1]]=a.slice(k+1).join(' '); return 1; } inc(); return 1; }
+      return 0; }
+    function ifcmd(d,a,c,list){
+      var sw=function(f){ list.forEach(function(n){ f(d.ifs[n],n); }); };
+      if(W(c,'ip',2)&&W(a[1],'address',3)){ if(list.length!==1){ bad(); return 1; } var n=list[0]; if(d.t==='sw'&&n!=='Vlan1'){ say('% 2-qatlam portiga IP berilmaydi. Boshqaruv IP — interface vlan 1 ga.','e'); return 1; }
+        if(!a[2]||!a[3]){ inc(); return 1; } if(!ipok(a[2])){ bad(); return 1; } if(!maskok(a[3])){ say('% Bad mask '+a[3]+' for address '+a[2],'e'); return 1; } d.ifs[n].ip=a[2]; d.ifs[n].mask=a[3]; check(); return 1; }
+      if(W(c,'no',2)&&W(a[1],'shutdown',4)){ sw(function(f,n){ if(f.shut){ f.shut=false; var s=stat(d,n); if(n==='Vlan1') say('%LINK-5-CHANGED: Interface Vlan1, changed state to up'+(s[1]==='up'?'\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up':''),'g'); else if(s[0]==='up') say('%LINK-3-UPDOWN: Interface '+n+', changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface '+n+', changed state to up','g'); else say('%LINK-3-UPDOWN: Interface '+n+', changed state to down','c'); } }); check(); return 1; }
+      if(W(c,'shutdown',4)){ sw(function(f,n){ if(!f.shut){ f.shut=true; say('%LINK-5-CHANGED: Interface '+n+', changed state to administratively down','c'); } }); check(); return 1; }
+      if(W(c,'description',4)){ sw(function(f){ f.desc=a.slice(1).join(' '); }); return 1; }
+      if(W(c,'switchport',6)){ if(d.t!=='sw'){ bad(); return 1; } return 1; }
+      return 0; }
+    function linecmd(d,a,c){ var L=d[d.cur];
+      if(W(c,'password',4)){ if(!a[1]){ inc(); return 1; } L.pw=a.slice(1).join(' '); return 1; }
+      if(W(c,'login',3)){ if(a[1]&&W(a[1],'local',3)) L.login='local'; else if(!a[1]) L.login='pw'; else { bad(); return 1; } return 1; }
+      if(W(c,'transport',3)&&W(a[1],'input',3)){ if(d.cur!=='vty'){ bad(); return 1; } var t=a.slice(2).join(' ').toLowerCase(); if(['ssh','telnet','all','none','telnet ssh','ssh telnet'].indexOf(t)<0){ inc(); return 1; } L.tin=t; return 1; }
+      if(W(c,'exec-timeout',4)||W(c,'logging',3)) return 1; return 0; }
+    function sshReady(){ var s=DV.sw; return s.rsa>=768&&s.vty.login==='local'&&Object.keys(s.users).length>0&&(s.vty.tin.indexOf('ssh')>=0||s.vty.tin==='all'); }
+    function pc(line){
+      var a=line.trim().split(/\s+/), c=(a[0]||'').toLowerCase(); if(!c) return;
+      if(c==='ipconfig'){ say('Windows IP Configuration\n\nEthernet adapter Ethernet:\n   IPv4 Address. . . . . . . . . . . : 192.168.10.10\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.10.1'+(toPC()?'':'\n   Media State . . . . . . . . . . . : Media disconnected')); return; }
+      if(c==='ping'){ var ip=a[a.length-1]; if(!ipok(ip)){ say('Ping request could not find host '+ip+'.','e'); return; } say('\nPinging '+ip+' with 32 bytes of data:');
+        if(reach('pc',ip)){ for(var i=0;i<4;i++) say('Reply from '+ip+': bytes=32 time<1ms TTL=255','g'); say('\nPing statistics for '+ip+':\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)'); DV.sw.pinged.pc=1; if(ip===RIP()) DV.sw.pinged.r=1; }
+        else { for(var j=0;j<4;j++) say('Request timed out.','e'); say('\nPing statistics for '+ip+':\n    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)'); } return; }
+      if(c==='ssh'){ var tgt=a[a.length-1], user=null; if(tgt.indexOf('@')>0){ user=tgt.split('@')[0]; tgt=tgt.split('@')[1]; } var li=a.indexOf('-l'); if(li>0) user=a[li+1];
+        if(!user){ say('usage: ssh user@host  yoki  ssh -l user host','e'); return; }
+        if(!reach('pc',tgt)){ say('ssh: connect to host '+tgt+' port 22: Connection timed out','e'); return; }
+        var dev=(tgt===SVI())?DV.sw:((tgt===RIP())?DV.r:null); if(!dev){ say('ssh: connect to host '+tgt+' port 22: Connection refused','e'); return; }
+        if(!(dev.rsa>=768)){ say('ssh: connect to host '+tgt+' port 22: Connection refused\n(Qurilmada RSA kalit yo‘q — SSH server ishlamayapti.)','e'); return; }
+        if(!(dev.vty.tin.indexOf('ssh')>=0||dev.vty.tin==='all')){ say('Connection closed by '+tgt+' port 22 (vty’da SSH ruxsat etilmagan)','e'); return; }
+        if(dev.vty.login!=='local'||!dev.users[user]){ say(user+'@'+tgt+': Permission denied (password).\n('+(dev.vty.login!=='local'?'vty’da login local yo‘q':'bunday foydalanuvchi yo‘q')+')','e'); return; }
+        pend={k:'ssh',dev:dev,user:user}; say(user+'@'+tgt+'\'s password: ','c'); inp.type='password'; return; }
+      if(c==='telnet'){ var t2=a[1]; if(!t2||!reach('pc',t2)){ say('Connecting To '+(t2||'?')+'...Could not open connection to the host, on port 23: Connect failed','e'); return; }
+        var dv=(t2===SVI())?DV.sw:((t2===RIP())?DV.r:null); if(!dv){ say('Connect failed','e'); return; }
+        if(dv.vty.tin==='ssh'||dv.vty.tin==='none'){ say('Connecting To '+t2+'...Could not open connection to the host, on port 23: Connect failed\n(Yaxshi! vty’da faqat SSH ruxsat etilgan.)','g'); return; }
+        if(!dv.vty.login){ say('\nPassword required, but none set\nConnection to host lost.','e'); return; }
+        say('Trying '+t2+' ... Open\n\nUser Access Verification\n(Telnet sessiyasi ochildi — lekin parol tarmoqda OCHIQ MATNDA ketdi. transport input ssh qiling!)','e'); return; }
+      if(c==='cls'){ OUT.pc=''; o.innerHTML=''; return; }
+      if(c==='help'||c==='?'){ say('ipconfig, ping IP, ssh admin@IP, ssh -l admin IP, telnet IP, cls','c'); return; }
+      say('\''+a[0]+'\' is not recognized as an internal or external command,\noperable program or batch file.','e');
+    }
+    function run(line){
+      if(pend){ var p=pend; pend=null; inp.type='text'; say('');
+        if(p.k==='en'){ if(line===p.d.secret||(!p.d.secret&&line===p.d.epass)) p.d.mode='priv'; else say('% Access denied','e'); P(); return; }
+        if(p.k==='mod'){ gen(p.d,+(line||'512')); P(); return; }
+        if(p.k==='ssh'){ if(line===p.dev.users[p.user]){ say((p.dev.banner?p.dev.banner+'\n':'')+'\n'+p.dev.host+'>','g'); say('(SSH sessiyasi ochildi va shifrlangan. Simulyatorda sessiya shu yerda yopiladi.)','c'); if(p.dev===DV.sw){ ST.ssh=true; check(); } } else say('Permission denied, please try again.','e'); P(); return; } }
+      say(pr.textContent+line);
+      if(cur==='pc') pc(line); else if(line.trim()) exec(D(),line);
+      P();
+    }
+    function sel(d){ cur=d; w.querySelectorAll('.a05-tabs [data-d]').forEach(function(b){ b.classList.toggle('cur',b.getAttribute('data-d')===d); }); o.innerHTML=OUT[d]; o.scrollTop=o.scrollHeight; pend=null; inp.type='text'; P(); inp.focus(); }
+    function boot(){ DV={sw:newDev('sw'),r:newDev('r')}; ST={ping:false,ssh:false}; OUT={sw:'',r:'',pc:''};
+      cur='sw'; say('Switch Ports Model              SW Version\n------ -----                   ----------\n     1 26    WS-C2960-24TT-L   15.2(7)E8\n\nWould you like to enter the initial configuration dialog? [yes/no]: no\nPress RETURN to get started!','c');
+      cur='r'; say('Cisco CISCO2911/K9 platform with 524288 Kbytes of main memory\n\nWould you like to enter the initial configuration dialog? [yes/no]: no\nPress RETURN to get started!','c');
+      cur='pc'; say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n(help — buyruqlar)','c'); sel('sw'); }
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend){ hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
+      else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hp<hist.length-1){ hp++; inp.value=hist[hp]; } else { hp=hist.length; inp.value=''; } e.preventDefault(); }
+    });
+    w.querySelectorAll('.a05-tabs [data-d]').forEach(function(b){ b.addEventListener('click',function(){ sel(b.getAttribute('data-d')); }); });
+    w.querySelector('.a05-rst').addEventListener('click',boot);
+    w.querySelector('.a05-t').addEventListener('click',function(){ inp.focus(); });
+    boot();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Sinov ishlari: avval bashorat, keyin simulyatorda tekshiring"><script type="application/json">
+  [{"t":"Switch portiga IP","task":"<p>SW1 da <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code> yozing.</p>","predict":{"q":"Nima bo‘ladi?","o":["IP qabul qilinadi","Xato: 2-qatlam portiga IP berilmaydi","Switch qayta yuklanadi","Port o‘chadi"],"a":1},"result":"<code>% Invalid input</code> (simulyatorda — izoh bilan)","why":"2-qatlam switch portlari kadrlarni uzatadi, IP manzil ularga tegishli emas. Boshqaruv manzili — <code>interface vlan 1</code> (SVI).","more":"L3-switch’larda <code>no switchport</code> bilan portni marshrutlanadigan qilish mumkin — bu boshqa mavzu."},
+   {"t":"Shlyuzsiz switch","task":"<p>SW1 da faqat Vlan1 IP berildi, <code>ip default-gateway</code> yo‘q. Boshqa binodagi ma’mur (10.0.5.20) SSH qilmoqchi.</p>","predict":{"q":"Ulanish bo‘ladimi?","o":["Ha, IP bor-ku","Yo‘q: switch javobni boshqa tarmoqqa qayerga yuborishni bilmaydi","Faqat telnet bilan","Faqat ping o‘tadi"],"a":1},"result":"Ulanmaydi (so‘rov keladi, javob qaytmaydi)","why":"Switch 10.0.5.20 ga javob yuborish uchun shlyuzni bilishi kerak.","more":"Shu sababli ko‘p «switch’ga SSH ishlamayapti» muammolari bitta qatorda hal bo‘ladi."},
+   {"t":"Vlan1 up/down","task":"<p>SW1 da <code>interface vlan 1</code> ga IP va <code>no shutdown</code> berildi, lekin barcha fizik portlar o‘chirilgan.</p>","predict":{"q":"show ip int brief da Vlan1 holati?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"SVI protokol holati «up» bo‘lishi uchun shu VLAN’da kamida bitta faol port bo‘lishi kerak.","more":"Shuning uchun portlarni o‘chirishda uplink (Gi0/1) ni yoqilgan holda qoldiring!"},
+   {"t":"Telnet’ni yopish","task":"<p>SW1 da <code>line vty 0 15</code> → <code>transport input ssh</code>. PC1 dan <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet ochiladi","Ulanish rad etiladi","SSH avtomatik ochiladi","Switch o‘chadi"],"a":1},"result":"<code>Connect failed</code> (23-port yopiq)","why":"vty endi faqat SSH’ni qabul qiladi.","more":"Bu xavfsizlik auditida birinchi tekshiriladigan bandlardan biri."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Ma’murlar o‘nlab qurilmani qo‘lda emas, skriptlar bilan tekshiradi va sozlaydi. Quyidagi 6 ta topshiriq — ana shunday kichik avtomatlashtirish vositalari. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Qaysi kabel?" data-desc="1-qatorda juftliklar soni n, keyin n qator «A B», bu yerda A va B — PC, SW, R yoki HUB. Auto-MDIX yo‘q. Bir guruhdagi qurilmalar (PC va R — MDI; SW va HUB — MDI-X) uchun «A-B: kesishgan», turli guruhlar uchun «A-B: to‘g‘ri»." data-stdin="4\nPC SW\nSW SW\nPC R\nR SW">
+  <script type="text/plain" class="kod">
+n = int(input())
+mdi = {"PC", "R"}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nPC SW\nSW SW\nPC R\nR SW","out":"PC-SW: to‘g‘ri\nSW-SW: kesishgan\nPC-R: kesishgan\nR-SW: to‘g‘ri"},{"in":"3\nHUB SW\nPC PC\nHUB PC","out":"HUB-SW: kesishgan\nPC-PC: kesishgan\nHUB-PC: to‘g‘ri"},{"in":"1\nR R","out":"R-R: kesishgan"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+mdi = {"PC", "R"}
+for _ in range(n):
+    a, b = input().split()
+    if (a in mdi) == (b in mdi):
+        print(f"{a}-{b}: kesishgan")
+    else:
+        print(f"{a}-{b}: to‘g‘ri")
+  </script></div>
+
+  <div class="w-py" data-title="2. Niqob: prefiks ↔ o‘nlik nuqtali" data-desc="Har bir kiritilgan qator — yo «/26» ko‘rinishidagi prefiks, yo «255.255.255.192» ko‘rinishidagi niqob. 1-qatorda n, keyin n qator. Prefiks uchun niqobni, niqob uchun «/N» ni chiqaring. Niqob noto‘g‘ri bo‘lsa (birlar uzluksiz emas) — «Noto‘g‘ri niqob». Cisco ip address buyrug‘i uchun aynan o‘nlik nuqtali niqob kerak." data-stdin="4\n/24\n255.255.255.192\n/30\n255.255.0.255">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n/24\n255.255.255.192\n/30\n255.255.0.255","out":"255.255.255.0\n/26\n255.255.255.252\nNoto‘g‘ri niqob"},{"in":"3\n/0\n/32\n255.255.240.0","out":"0.0.0.0\n255.255.255.255\n/20"},{"in":"2\n255.0.0.0\n/17","out":"/8\n255.255.128.0"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+for _ in range(n):
+    s = input().strip()
+    if s.startswith("/"):
+        print(ipaddress.ip_network("0.0.0.0" + s).netmask)
+    else:
+        try:
+            net = ipaddress.ip_network("0.0.0.0/" + s)
+            print(f"/{net.prefixlen}")
+        except ValueError:
+            print("Noto‘g‘ri niqob")
+  </script></div>
+
+  <div class="w-py" data-title="3. show ip interface brief tahlilchisi" data-desc="Birinchi qatorda qatorlar soni n, keyin n ta «Interface IP OK? Method Status Protocol» qatori (sarlavhasiz; «administratively down» ikki so‘z). Holat bo‘yicha: up/up → hisobga olinmaydi; administratively down → «NOM: o‘chirilgan (no shutdown kerak)»; down/down → «NOM: kabel yoki qarshi tomon»; up/down → «NOM: 2-qatlam muammosi». Oxirida «Ishlayapti: K / N»." data-stdin="4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down">
+  <script type="text/plain" class="kod">
+n = int(input())
+for _ in range(n):
+    q = input().split()
+    nom = q[0]
+    # Status va Protocol ni ajrating (administratively down — ikki so‘z!)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"hammasi ishlaydi"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+ok = 0
+for _ in range(n):
+    q = input().split()
+    nom = q[0]
+    holat = " ".join(q[4:-1])
+    prot = q[-1]
+    if holat == "up" and prot == "up":
+        ok += 1
+    elif holat == "administratively down":
+        print(f"{nom}: o‘chirilgan (no shutdown kerak)")
+    elif holat == "down":
+        print(f"{nom}: kabel yoki qarshi tomon")
+    else:
+        print(f"{nom}: 2-qatlam muammosi")
+print(f"Ishlayapti: {ok} / {n}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Konfiguratsiya auditi" data-desc="1-qatorda n, keyin running-config’ning n ta qatori. 6 ta qoida tekshiriladi va har biri uchun «OK: …» yoki «XATO: …» chiqariladi (tartib: hostname, enable secret, password-encryption, ssh, telnet, banner), oxirida «Ball: X/6». Qoidalar: hostname «Switch» yoki «Router» emas; «enable secret» qatori bor; «service password-encryption» bor; «ip ssh version 2» bor; «transport input» qatorlarida «telnet» va «all» yo‘q; «banner motd» bor. Matnlar: «hostname», «enable secret», «password-encryption», «ssh v2», «telnet yopiq», «banner»." data-stdin="6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C">
+  <script type="text/plain" class="kod">
+n = int(input())
+cfg = [input() for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"zavod holatiga yaqin"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+cfg = [input().strip() for _ in range(n)]
+host = [c.split()[1] for c in cfg if c.startswith("hostname ")]
+tr = [c for c in cfg if c.startswith("transport input")]
+qoidalar = [
+    ("hostname", bool(host) and host[0] not in ("Switch", "Router")),
+    ("enable secret", any(c.startswith("enable secret") for c in cfg)),
+    ("password-encryption", "service password-encryption" in cfg),
+    ("ssh v2", "ip ssh version 2" in cfg),
+    ("telnet yopiq", not any("telnet" in c or "all" in c for c in tr)),
+    ("banner", any(c.startswith("banner motd") for c in cfg)),
+]
+ball = 0
+for nom, ok in qoidalar:
+    if ok:
+        ball += 1
+        print(f"OK: {nom}")
+    else:
+        print(f"XATO: {nom}")
+print(f"Ball: {ball}/6")
+  </script></div>
+
+  <div class="w-py" data-title="5. Shablondan konfiguratsiya" data-desc="Kiritish: hostname, boshqaruv IP, niqob, shlyuz (4 qator). Switch uchun boshlang‘ich konfiguratsiyani aynan namunadagidek chiqaring (8 qator): hostname, interface vlan 1, « ip address IP NIQOB», « no shutdown», exit, ip default-gateway, ip domain-name HOSTNAME_kichik_harfda.lan, end. Hostname faqat harf, raqam va «-» dan iborat bo‘lmasa — faqat «Noto‘g‘ri hostname»." data-stdin="SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1">
+  <script type="text/plain" class="kod">
+host = input().strip()
+ip = input().strip()
+mask = input().strip()
+gw = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"bo‘sh joyli nom"}]</script>
+  <script type="text/plain" class="yechim">
+host = input().strip()
+ip = input().strip()
+mask = input().strip()
+gw = input().strip()
+if not host or not all(ch.isascii() and (ch.isalnum() or ch == "-") for ch in host):
+    print("Noto‘g‘ri hostname")
+else:
+    print(f"hostname {host}")
+    print("interface vlan 1")
+    print(f" ip address {ip} {mask}")
+    print(" no shutdown")
+    print("exit")
+    print(f"ip default-gateway {gw}")
+    print(f"ip domain-name {host.lower()}.lan")
+    print("end")
+  </script></div>
+
+  <div class="w-order" data-title="6. Router parolini tiklash (password recovery)" data-desc="Ma’mur enable parolini unutdi (yoki oldingi ma’mur hujjat qoldirmadi). Konsol orqali bajariladigan Cisco ISR parolni tiklash qadamlarini to‘g‘ri tartiblang."><script type="application/json">
+  ["Konsol kabelini ulab, routerni o‘chirib-yoqish va yuklanishda Break (Ctrl+Break) bosib ROMMON rejimiga kirish","rommon> confreg 0x2142 — startup-config’ni e’tiborsiz yuklash","rommon> reset — qayta yuklash, initial dialog’ga «no»","enable → copy startup-config running-config — eski sozlamani xotiraga olish","conf t → enable secret YangiParol — parolni almashtirish","config-register 0x2102 — oddiy yuklanish rejimini qaytarish","copy running-config startup-config — saqlash va reload bilan tekshirish"]
+  </script></div>
+  <div class="callout warn"><span class="ct">Xavfsizlik nuqtai nazaridan</span><p>Parolni tiklash faqat <b>jismoniy kirish</b> bilan mumkin. Shuning uchun shkaflar qulflanadi, server xonasiga kirish jurnallanadi. Juda yuqori talabli joylarda <code>no service password-recovery</code> bilan bu imkoniyat o‘chiriladi (u holda tiklash faqat konfiguratsiyani o‘chirish evaziga).</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Belgisi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Router interfeysida <code>no shutdown</code> yo‘q</td><td>administratively down / down</td><td><code>interface g0/0</code> → <code>no shutdown</code></td></tr>
+    <tr><td>Switch’da IP fizik portga berilmoqchi</td><td>% Invalid input</td><td><code>interface vlan 1</code> ga</td></tr>
+    <tr><td><code>interface vlan 1</code> o‘chiq qolgan</td><td>switch’ga ping yo‘q</td><td>SVI’da <code>no shutdown</code></td></tr>
+    <tr><td><code>ip default-gateway</code> yo‘q</td><td>boshqa tarmoqdan SSH bo‘lmaydi</td><td>shlyuz — router manzili</td></tr>
+    <tr><td>Portlarni o‘chirishda uplink ham o‘chirildi</td><td>switch bilan aloqa yo‘qoldi (masofadan bo‘lsa — safar!)</td><td>range’ni diqqat bilan yozing; masofadan ishlaganda <code>reload in 10</code> bilan «sug‘urta»</td></tr>
+    <tr><td>Konsolda PuTTY tezligi 115200</td><td>ekranda g‘alati belgilar</td><td>9600 bod, 8N1</td></tr>
+    <tr><td>SSH’dan oldin domen nomi yo‘q</td><td>RSA kalit yaratilmaydi</td><td>hostname → ip domain-name → crypto key</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ishlatilmaydigan portlarni yopuvchi generator</h3>
+    <p>Uzum omborida 48 portli switch’lar ko‘p, har birida band portlar ro‘yxati inventarizatsiyadan olinadi. Dastur bo‘sh portlarni yopuvchi buyruqlarni yasashi kerak. Cisco <code>interface range</code> bir buyruqda ko‘pi bilan <b>5 ta</b> oraliqni qabul qiladi, shuning uchun oraliqlar 5 tadan guruhlanadi. <span class="xp">+60 XP</span></p>
+    <p><b>Kiritish:</b> 1-qatorda portlar soni P (FastEthernet0/1 … 0/P), 2-qatorda band portlar raqamlari bo‘sh joy bilan (bo‘sh qator bo‘lishi mumkin). <b>Chiqarish:</b> bo‘sh portlarning uzluksiz oraliqlari o‘sish tartibida; har 5 ta oraliq uchun ikki qator: <code>interface range fa0/4 - 6 , fa0/9</code> (yakka port — chiziqchasiz, oraliqlar orasida « , ») va <code> shutdown</code> (boshida bitta bo‘sh joy). Bo‘sh port bo‘lmasa — <code>Bo‘sh port yo‘q</code>.</p>
+    <div class="w-py" data-title="interface range generatori" data-stdin="24\n1 2 3 7 8 15 24" data-rows="16">
+    <script type="text/plain" class="kod">
+P = int(input())
+band = set(map(int, input().split()))
+# 1) bo‘sh portlarning uzluksiz oraliqlarini toping
+# 2) ularni 5 tadan guruhlab buyruq yasang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 ta oraliq"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 ta yakka port — ikki buyruq"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"hamma port bo‘sh"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48 portli switch"}]</script>
+    <script type="text/plain" class="yechim">
+P = int(input())
+band = set(map(int, input().split()))
+oraliq = []
+p = 1
+while p <= P:
+    if p in band:
+        p += 1
+        continue
+    bosh = p
+    while p + 1 <= P and (p + 1) not in band:
+        p += 1
+    oraliq.append(f"fa0/{bosh}" if bosh == p else f"fa0/{bosh} - {p}")
+    p += 1
+if not oraliq:
+    print("Bo‘sh port yo‘q")
+for i in range(0, len(oraliq), 5):
+    print("interface range " + " , ".join(oraliq[i:i + 5]))
+    print(" shutdown")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"2-qatlam switch’iga boshqaruv IP manzili qayerga beriladi?","o":["interface vlan 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Fizik portlar 2-qatlamda; IP — virtual interfeysda."},
+   {"q":"Switch boshqa tarmoqdagi ma’mur kompyuteriga javob qaytara olishi uchun nima kerak?","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"2-qatlam switch’i marshrutlamaydi — unga shlyuz manzili kerak."},
+   {"q":"Konsol sessiyasining standart parametrlari qaysi?","o":["9600 bod, 8N1, oqim boshqaruvisiz","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Cisco konsoli sukut bo‘yicha 9600 8N1."},
+   {"q":"show ip interface brief: «up / down». Bu nimani bildiradi?","o":["Fizik ulanish bor, lekin 2-qatlam (protokol) ishlamayapti","Interfeys qo‘lda o‘chirilgan","Kabel ulanmagan","Hammasi joyida"],"a":0,"e":"Masalan, inkapsulyatsiya mos emas yoki SVI’da faol port yo‘q."},
+   {"q":"Bitta interface range buyrug‘ida nechta oraliq yozish mumkin?","o":["5 tagacha","1 ta","10 tagacha","cheklanmagan"],"a":0,"e":"Ko‘proq bo‘lsa — bir nechta buyruq yoki macro."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>To‘g‘ri va kesishgan kabel qachon ishlatiladi? Auto-MDIX nimani o‘zgartirdi?</summary><p>To‘g‘ri — turli guruh qurilmalar (PC/router — switch), kesishgan — bir guruh (switch — switch, PC — PC, PC — router). Auto-MDIX portning o‘zi juftliklarni almashtirgani uchun zamonaviy qurilmalarda istalgan kabel ishlaydi.</p></details>
+    <details class="qa"><summary>Konsol orqali ulanish uchun nimalar kerak?</summary><p>Konsol (rollover yoki USB) kabeli, terminal dasturi (PuTTY, Tera Term, screen), to‘g‘ri COM-port va parametrlar 9600 bod, 8 bit, paritetsiz, 1 stop-bit, oqim boshqaruvisiz.</p></details>
+    <details class="qa"><summary>Switch va router sukut bo‘yicha holatlari qanday farq qiladi?</summary><p>Switch portlari yoqilgan va VLAN 1 da, kadrlarni darhol uzatadi; Vlan1 SVI o‘chiq. Router interfeyslari o‘chiq (shutdown), IP yo‘q.</p></details>
+    <details class="qa"><summary>SVI nima va uning holati «up/up» bo‘lishi uchun qanday shartlar kerak?</summary><p>Switch’dagi VLAN uchun virtual 3-qatlam interfeysi. «up/up» uchun <code>no shutdown</code> va shu VLAN’da kamida bitta faol (up) port bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>ip default-gateway qachon kerak?</summary><p>2-qatlam switch’i o‘z tarmog‘idan tashqaridagi qurilmalar (masalan, boshqa VLAN’dagi ma’mur) bilan gaplashishi kerak bo‘lganda — javoblarni shlyuzga yuboradi.</p></details>
+    <details class="qa"><summary>Ishlatilmaydigan portlar nima uchun o‘chiriladi va bu qanday bajariladi?</summary><p>Bo‘sh rozetka orqali begona qurilma tarmoqqa ulanmasligi uchun. <code>interface range fa0/2 - 24</code> → <code>shutdown</code> (va ko‘pincha alohida foydalanilmaydigan VLAN’ga o‘tkazish).</p></details>
+    <details class="qa"><summary>Ikki qurilma orasida ping o‘tmasa, qanday tartibda tekshirasiz?</summary><p>1) <code>show ip interface brief</code> — holatlar (administratively down?); 2) IP va niqob bir tarmoqdami; 3) kabel va qarshi port; 4) <code>show mac address-table</code>/ARP; 5) ACL yoki firewall.</p></details>
+    <details class="qa"><summary>Cisco routerda parolni tiklash tartibi qanday va undan qanday himoyalaniladi?</summary><p>ROMMON → confreg 0x2142 → reset → copy start run → yangi secret → config-register 0x2102 → saqlash. Himoya — jismoniy kirishni cheklash, kerak bo‘lsa <code>no service password-recovery</code>.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq qurilmalarini (hub, switch, router, firewall) tavsiflab, ularning ishlash prinsipini sxemalarda ko‘rsatish.»</b> (6 soat). Ushbu amaliyot doirasida qurilmalarni ulash va boshlang‘ich sozlash jarayonini sxemalarda ko‘rsatasiz.</p>
+  <ol class="num-list">
+    <li>Cisco Packet Tracer’da variantingizdagi topologiyani yig‘ing: kabel turlarini to‘g‘ri tanlang (Auto-MDIX’ga tayanmasdan) va ulanish sxemasini port nomlari bilan chizing.</li>
+    <li>Har bir switch va router uchun boshlang‘ich konfiguratsiyani bajaring (hostname, secret, konsol, SVI/interfeys IP, shlyuz, SSH, ishlatilmaydigan portlarni o‘chirish, banner, saqlash).</li>
+    <li>Tekshiruv: <code>show ip interface brief</code>, <code>show running-config</code>, ping va PC’dan SSH natijalari ekran rasmlari bilan.</li>
+    <li>4-topshiriqdagi audit skripti bilan har bir qurilma konfiguratsiyasini tekshiring va natijani ilova qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: topologiya"><script type="application/json">
+  ["Universitet kafedrasi: 1 router, 1 switch (24 port), 12 ta PC, boshqaruv tarmog‘i 10.10.1.0/24.","Bank filiali: 1 router, 2 switch (kassa va operatorlar), 16 PC, 172.16.20.0/24.","Hokimiyat bo‘limi: 1 router, 1 switch, 1 server, 10 PC, 192.168.50.0/24, faqat SSH.","Internet-kafe: 1 router, 2 switch (zallar), 20 PC, 192.168.1.0/24, bo‘sh portlar yopiq.","Uzum ombori: 1 router, 3 switch (zanjir emas — yulduz), 2 AP, 10.30.0.0/24.","IT Park ofisi: 1 router, 2 switch o‘zaro kesishgan kabel bilan, 14 PC, 10.50.5.0/24.","Maktab informatika xonasi: 1 router, 1 switch, 15 PC, printer, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Avtosalon: 1 router, 1 switch, 8 PC, 2 printer, 10.88.0.0/24, banner majburiy.","Kollej laboratoriyasi: 1 router, 2 switch, 24 PC, 10.15.0.0/24, ikki switch orasida ikki kabel (STP ni kuzating)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Topologiya to‘g‘ri yig‘ilgan, kabel turlari asoslangan, sxema port nomlari bilan</td><td>2</td></tr>
+    <tr><td>Boshlang‘ich konfiguratsiya to‘liq va xavfsiz (secret, SSH, bo‘sh portlar yopiq)</td><td>1</td></tr>
+    <tr><td>Tekshiruv natijalari (ping, show, SSH) taqdim etilgan</td><td>1</td></tr>
+    <tr><td>Audit skripti natijasi 6/6 yoki kamchiliklar izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kabel</b>Turli guruh — to‘g‘ri, bir guruh — kesishgan; Auto-MDIX buni yashiradi; konsol — rollover/USB.</div>
+    <div><b>Konsol</b>9600 8N1; birinchi sozlash va parol tiklash faqat shu orqali.</div>
+    <div><b>Switch</b>Portlar sukut bo‘yicha yoqilgan; boshqaruv IP — SVI (interface vlan 1) + ip default-gateway.</div>
+    <div><b>Router</b>Interfeyslar sukut bo‘yicha o‘chiq — har biriga no shutdown.</div>
+    <div><b>Xavfsizlik</b>enable secret, SSH (domen + RSA + username + login local + transport input ssh), bo‘sh portlar yopiq.</div>
+    <div><b>Tekshiruv</b>show ip interface brief → ping → SSH; har buyruqdan keyin.</div>
+    <div><b>Saqlash</b>copy running-config startup-config — har ikkala qurilmada.</div>
+    <div><b>Avtomatlashtirish</b>Audit, shablon va range generatori — skriptlar o‘nlab qurilmada vaqtni tejaydi.</div>
+  </div>
+</section>

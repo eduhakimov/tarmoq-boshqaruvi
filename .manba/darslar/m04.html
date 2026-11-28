@@ -1,0 +1,878 @@
+<!--meta
+{
+  "lead": "Server xonasidagi shkafni oching: miltillab turgan qutilar — switch, router, firewall, PoE kommutator, optik modem, kirish nuqtalari. Tarmoq ma’murining ishi aynan shu «qutilar» bilan boshlanadi: qaysi biri qaysi qatlamda ishlaydi, kadrni qayerga yuboradi, nimani to‘sadi va birinchi kunda qanday sozlanadi. Bugun har birini simulyatorda «ichidan» ko‘rasiz va bank filiali routerini noldan sozlaysiz.",
+  "goals": [
+    "hub, switch va router qaysi OSI qatlamida ishlashini, kadr/paketni qanday uzatishini va kolliziya hamda broadcast domenlarini aniqlay olasiz",
+    "switchning MAC jadvali (CAM) qanday to‘lishini simulyatorda kuzatib, uni Python’da modellashtira olasiz",
+    "paket filtri, stateful firewall va NGFW farqini tushuntirib, qoidalar ro‘yxatida «birinchi moslik» tamoyilini qo‘llay olasiz",
+    "modem (DSL, GPON ONT, LTE) va kirish nuqtasining (access point) vazifasini, Wi-Fi kanallarini rejalashtirishni bilasiz",
+    "Cisco IOS rejimlarida yangi qurilmaning boshlang‘ich sozlamasini (hostname, parollar, interfeys, SSH, saqlash) bajara olasiz",
+    "tashkilot uchun qurilmalarni tanlash va joylashtirish bo‘yicha asosli tavsiya bera olasiz"
+  ],
+  "z": "Shkafdagi qutilar tili",
+  "pyto": "Ma’mur qoidasi: har qanday qurilmani ko‘rganingizda uchta savol bering — <b>qaysi qatlam?</b> (nimaga qarab qaror qiladi: bit, MAC, IP yoki ilova), <b>nechta domen?</b> (kolliziya va broadcast) va <b>qanday boshqariladi?</b> (konsol, SSH, veb). Shu uch savolga javob bersangiz, qurilma sizga sir bo‘lmay qoladi."
+}
+-->
+<div class="hook"><b class="q">Nega hokimiyatning butun 2-qavati ertalab soat 9:05 da «yiqildi»?</b><p>Ma’mur xonaga kirsa, hamma kompyuterda Internet yo‘q, switch chiroqlari esa to‘xtovsiz, aqldan ozgandek miltillayapti. Sabab oddiy chiqdi: kimdir majlislar zalida ikki rozetkani bitta patch-kord bilan ulab qo‘ygan — <b>kommutatsiya halqasi</b> (loop) paydo bo‘lgan va broadcast kadrlar abadiy aylanib, tarmoqni bo‘g‘ib qo‘ygan. Eski <b>hub</b> bo‘lganida boshqacha bo‘lardi, <b>router</b> esa bu bo‘ronni o‘tkazmasdi. Qurilmalar farqini bilgan ma’mur bunday muammoni 5 daqiqada topadi, bilmagan — kun bo‘yi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Hub (konsentrator)","d":"1-qatlam (fizik) qurilmasi: bir portga kelgan signalni <b>barcha</b> boshqa portlarga takrorlaydi. Hamma portlar — bitta kolliziya domeni, faqat yarim dupleks."},
+   {"t":"Switch (kommutator)","d":"2-qatlam (kanal) qurilmasi: kadrni manzil <b>MAC</b> bo‘yicha faqat kerakli portga yuboradi. Har bir port — alohida kolliziya domeni."},
+   {"t":"Router (marshrutizator)","d":"3-qatlam (tarmoq) qurilmasi: paketni manzil <b>IP</b> va marshrutlash jadvali bo‘yicha boshqa tarmoqqa uzatadi. Har bir interfeysi — alohida broadcast domeni."},
+   {"t":"MAC jadvali (CAM table)","d":"Switch xotirasidagi «MAC → port» yozuvlari. Kadrning <b>manba</b> MAC’idan o‘rganiladi; Cisco’da yozuv 300 soniya ishlatilmasa o‘chadi (aging)."},
+   {"t":"Kolliziya domeni","d":"Bir vaqtda ikki qurilma uzatsa signallar to‘qnashadigan segment. Hub — bitta katta domen; switch’da har port alohida."},
+   {"t":"Broadcast domeni","d":"Bitta broadcast kadr (<code>FF:FF:FF:FF:FF:FF</code>) yetib boradigan qurilmalar to‘plami. Router (va VLAN) uni bo‘ladi."},
+   {"t":"Firewall (tarmoqlararo ekran)","d":"Trafikni xavfsizlik siyosati (qoidalar) asosida o‘tkazuvchi yoki to‘suvchi qurilma/dastur. Turlari: paket filtri, stateful, NGFW."},
+   {"t":"Access Point (kirish nuqtasi)","d":"Simsiz (Wi-Fi) mijozlarni simli tarmoqqa ulovchi 2-qatlam qurilmasi. SSID tarqatadi, ko‘pincha PoE orqali quvvatlanadi."},
+   {"t":"Modem / ONT","d":"Provayder liniyasidagi signalni (telefon simi, optika, radio) raqamli Ethernet’ga va aksincha o‘giruvchi qurilma. Optikada — GPON ONT."},
+   {"t":"Konsol porti","d":"Qurilmani tarmoqsiz, to‘g‘ridan-to‘g‘ri kabel orqali boshqarish porti (RJ-45 yoki USB, odatda 9600 bod). Yangi qurilma birinchi marta shu orqali sozlanadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hub, switch, router" data-sub="4.1-mavzu">
+  <h2>Hub, switch, router va ularning vazifalari</h2>
+  <p class="lead-p">Uchala qurilma ham «kabellarni ulaydi», lekin qaror qabul qilish darajasi turlicha. Hub hech narsani o‘ylamaydi, switch MAC manzilni o‘qiydi, router esa IP manzil va marshrutlash jadvaliga qarab yo‘l tanlaydi. Shu farq tarmoqning tezligini, xavfsizligini va nosozliklar qanday tarqalishini belgilaydi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 230" role="img" aria-label="Hub, switch va router OSI qatlamlari bo‘yicha">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <rect x="20" y="20" width="680" height="40" rx="8" fill="none" stroke="#3B4458"/>
+        <text x="36" y="45" fill="#9AA4B8">3 · Tarmoq (IP paket)</text>
+        <rect x="20" y="70" width="680" height="40" rx="8" fill="none" stroke="#3B4458"/>
+        <text x="36" y="95" fill="#9AA4B8">2 · Kanal (Ethernet kadr, MAC)</text>
+        <rect x="20" y="120" width="680" height="40" rx="8" fill="none" stroke="#3B4458"/>
+        <text x="36" y="145" fill="#9AA4B8">1 · Fizik (bitlar, signal)</text>
+        <rect x="330" y="124" width="100" height="32" rx="6" fill="#F59E0B" fill-opacity=".18" stroke="#F59E0B"/><text x="380" y="145" fill="#FCD34D" text-anchor="middle">HUB</text>
+        <rect x="455" y="74" width="100" height="32" rx="6" fill="#38BDF8" fill-opacity=".18" stroke="#38BDF8"/><text x="505" y="95" fill="#7DD3FC" text-anchor="middle">SWITCH</text>
+        <rect x="580" y="24" width="100" height="32" rx="6" fill="#34D399" fill-opacity=".18" stroke="#34D399"/><text x="630" y="45" fill="#6EE7B7" text-anchor="middle">ROUTER</text>
+        <line x1="505" y1="106" x2="505" y2="156" stroke="#38BDF8" stroke-dasharray="4 4"/>
+        <line x1="630" y1="56" x2="630" y2="156" stroke="#34D399" stroke-dasharray="4 4"/>
+        <text x="380" y="190" fill="#FCD34D" text-anchor="middle" font-size="12">hamma portga takrorlaydi</text>
+        <text x="505" y="190" fill="#7DD3FC" text-anchor="middle" font-size="12">MAC bo‘yicha 1 portga</text>
+        <text x="630" y="190" fill="#6EE7B7" text-anchor="middle" font-size="12">IP bo‘yicha boshqa tarmoqqa</text>
+        <text x="505" y="210" fill="#6B7280" text-anchor="middle" font-size="11">(1–2-qatlamlar)</text>
+        <text x="630" y="210" fill="#6B7280" text-anchor="middle" font-size="11">(1–3-qatlamlar)</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Qurilma qaysi qatlamgacha «o‘qiy olsa», o‘sha qatlam ma’lumotiga qarab qaror qabul qiladi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">4.1-jadval. Uch qurilmaning ma’mur nigohidagi farqi</div>
+  <table><thead><tr><th>Mezon</th><th>Hub</th><th>Switch</th><th>Router</th></tr></thead><tbody>
+    <tr><td>OSI qatlami</td><td>1 (fizik)</td><td>2 (kanal); L3-switch — 3 ham</td><td>3 (tarmoq)</td></tr>
+    <tr><td>Nimaga qarab uzatadi</td><td>hech narsaga — hammaga</td><td>manzil MAC → MAC jadvali</td><td>manzil IP → marshrutlash jadvali</td></tr>
+    <tr><td>Kolliziya domeni</td><td>barcha portlar — 1 ta</td><td>har port — alohida</td><td>har interfeys — alohida</td></tr>
+    <tr><td>Broadcast domeni</td><td>1 ta</td><td>1 ta (har VLAN — alohida)</td><td>har interfeys — alohida</td></tr>
+    <tr><td>Dupleks</td><td>faqat yarim (half)</td><td>to‘liq (full)</td><td>to‘liq</td></tr>
+    <tr><td>Boshqaruv</td><td>yo‘q</td><td>boshqariladigan (managed): CLI, SSH, SNMP</td><td>CLI, SSH, SNMP, NETCONF/API</td></tr>
+    <tr><td>Bugungi holati</td><td>eskirgan, sotuvda deyarli yo‘q</td><td>har bir LAN yuragi</td><td>tarmoqlar va Internet chegarasi</td></tr>
+  </tbody></table></div>
+
+  <h3>Switch qanday «o‘rganadi»</h3>
+  <p>Switch yoqilganda MAC jadvali bo‘sh. Har bir kelgan kadrda u ikki ish qiladi: <b>1) o‘rganadi</b> — kadrning <i>manba</i> MAC manzilini va u kelgan portni jadvalga yozadi; <b>2) uzatadi</b> — <i>manzil</i> MAC jadvalda bo‘lsa, faqat o‘sha portga (forward); bo‘lmasa yoki broadcast bo‘lsa, kelgan portdan boshqa barcha portlarga (flood); manzil kelgan portning o‘zida bo‘lsa — tashlab yuboradi (filter).</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>SW-2QAVAT# show mac address-table dynamic</span></div><pre>          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+  10    3c52.821a.7f07    DYNAMIC     Gi1/0/5
+  10    a8db.0326.5e90    DYNAMIC     Gi1/0/12
+  10    0019.e86b.21c0    DYNAMIC     Gi1/0/48
+  20    f4ce.4683.9a11    DYNAMIC     Gi1/0/17
+Total Mac Addresses for this criterion: 4</pre></div>
+  <p>Ma’mur bu jadvaldan har kuni foydalanadi: «Kompyuter qaysi rozetkada?» degan savolga javob shu yerda. <code>Gi1/0/48</code> ga ko‘p MAC bog‘langan bo‘lsa — u yerda boshqa switch (uplink) bor; oddiy foydalanuvchi portida 20 ta MAC paydo bo‘lsa — kimdir o‘zi bilan kichik switch yoki Wi-Fi router olib kelgan.</p>
+
+  <h3>Laboratoriya: kadr yo‘li simulyatori</h3>
+  <p>Markazdagi qurilma turini tanlang, manba va manzilni belgilab <b>Yuborish</b> tugmasini bosing. Kim kadrni olganini, kim «olib, tashlab yuborganini» va switch jadvali qanday to‘lishini kuzating. Pastdagi uchta mini-topshiriqni bajaring.</p>
+  <div class="card" id="m04-sim">
+    <style>
+      #m04-sim .m04s-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m04-sim select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m04-sim .m04s-g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin-top:10px}
+      @media (max-width:760px){#m04-sim .m04s-g{grid-template-columns:minmax(0,1fr)}}
+      #m04-sim svg{width:100%;height:auto;display:block}
+      #m04-sim .ln{stroke:#3B4458;stroke-width:3;transition:stroke .25s}
+      #m04-sim .ln.rx{stroke:#F59E0B}
+      #m04-sim .ln.ok{stroke:#34D399}
+      #m04-sim .nd rect{fill:var(--surface);stroke:#64748B;stroke-width:2}
+      #m04-sim .nd text{font:700 12px var(--f-mono);fill:var(--text)}
+      #m04-sim .nd .s{font:400 10.5px var(--f-mono);fill:var(--muted)}
+      #m04-sim .st{font:700 11px var(--f-mono)}
+      #m04-sim table{width:100%;border-collapse:collapse;font:12px/1.4 var(--f-mono)}
+      #m04-sim td,#m04-sim th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left}
+      #m04-sim .m04s-log{margin-top:8px;font:12px/1.5 var(--f-mono);background:#05080F;color:#E5E7EB;border-radius:10px;padding:8px 10px;min-height:70px;white-space:pre-wrap}
+      #m04-sim .m04s-ms li{margin:3px 0;list-style:none}
+      #m04-sim .m04s-ms li:before{content:"○ "}
+      #m04-sim .m04s-ms li.ok{color:var(--ok)}
+      #m04-sim .m04s-ms li.ok:before{content:"✓ "}
+      #m04-sim .m04s-ms ul{padding:0;margin:4px 0 0}
+    </style>
+    <div class="m04s-bar">
+      <label>Qurilma: <select class="m04s-dev" aria-label="Qurilma turi"><option value="hub">Hub</option><option value="sw" selected>Switch</option><option value="r">Router</option></select></label>
+      <label>Kimdan: <select class="m04s-src" aria-label="Manba"><option>PC-A</option><option>PC-B</option><option>PC-C</option><option>PC-D</option></select></label>
+      <label>Kimga: <select class="m04s-dst" aria-label="Manzil"><option>PC-B</option><option>PC-A</option><option>PC-C</option><option>PC-D</option><option value="BC">Broadcast</option></select></label>
+      <button class="btn sm primary m04s-go" type="button">Yuborish ▶</button>
+      <button class="btn sm m04s-clr" type="button">:ik-takror: Jadvalni tozalash</button>
+    </div>
+    <div class="m04s-g">
+      <div>
+        <svg viewBox="0 0 420 300" aria-label="To‘rt kompyuter markaziy qurilmaga ulangan">
+          <line class="ln" data-p="1" x1="210" y1="150" x2="70" y2="55"/>
+          <line class="ln" data-p="2" x1="210" y1="150" x2="350" y2="55"/>
+          <line class="ln" data-p="3" x1="210" y1="150" x2="70" y2="245"/>
+          <line class="ln" data-p="4" x1="210" y1="150" x2="350" y2="245"/>
+          <g class="nd"><rect x="150" y="122" width="120" height="56" rx="10"/><text class="m04s-dn" x="210" y="146" text-anchor="middle">SWITCH</text><text class="s m04s-dd" x="210" y="164" text-anchor="middle">2-qatlam</text></g>
+          <g class="nd"><rect x="20" y="30" width="100" height="50" rx="9"/><text x="70" y="52" text-anchor="middle">PC-A</text><text class="s m04s-ia" x="70" y="68" text-anchor="middle">…:0A · p1</text></g>
+          <g class="nd"><rect x="300" y="30" width="100" height="50" rx="9"/><text x="350" y="52" text-anchor="middle">PC-B</text><text class="s m04s-ib" x="350" y="68" text-anchor="middle">…:0B · p2</text></g>
+          <g class="nd"><rect x="20" y="220" width="100" height="50" rx="9"/><text x="70" y="242" text-anchor="middle">PC-C</text><text class="s m04s-ic" x="70" y="258" text-anchor="middle">…:0C · p3</text></g>
+          <g class="nd"><rect x="300" y="220" width="100" height="50" rx="9"/><text x="350" y="242" text-anchor="middle">PC-D</text><text class="s m04s-id" x="350" y="258" text-anchor="middle">…:0D · p4</text></g>
+          <text class="st" data-s="PC-A" x="70" y="98" text-anchor="middle"></text>
+          <text class="st" data-s="PC-B" x="350" y="98" text-anchor="middle"></text>
+          <text class="st" data-s="PC-C" x="70" y="212" text-anchor="middle"></text>
+          <text class="st" data-s="PC-D" x="350" y="212" text-anchor="middle"></text>
+        </svg>
+      </div>
+      <div>
+        <b class="m04s-tt">MAC jadvali (CAM)</b>
+        <table><thead><tr><th>MAC manzil</th><th>Port</th></tr></thead><tbody class="m04s-tb"><tr><td colspan="2">bo‘sh</td></tr></tbody></table>
+        <div class="m04s-ms" style="margin-top:10px"><b>Mini-topshiriqlar</b> <span class="m04s-sc" style="float:right;font-family:var(--f-mono)">0 / 3</span><ul>
+          <li data-k="hub">Hub rejimida unicast kadr yuboring va nechta PC uni olganini ko‘ring</li>
+          <li data-k="full">Switch jadvalini 4 ta yozuvgacha to‘ldiring, so‘ng flood’siz kadr yuboring</li>
+          <li data-k="rbc">Router rejimida broadcast yuboring</li>
+        </ul></div>
+      </div>
+    </div>
+    <div class="m04s-log">Qurilmani tanlang va kadr yuboring.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-sim'); if(!w) return;
+    function $(s){return w.querySelector(s);} function $$(s){return w.querySelectorAll(s);}
+    var PC={'PC-A':{p:1,mac:'00:1A:2B:00:00:0A',ip:'192.168.1.10'},'PC-B':{p:2,mac:'00:1A:2B:00:00:0B',ip:'192.168.2.10'},'PC-C':{p:3,mac:'00:1A:2B:00:00:0C',ip:'192.168.3.10'},'PC-D':{p:4,mac:'00:1A:2B:00:00:0D',ip:'192.168.4.10'}};
+    var NAMES=['PC-A','PC-B','PC-C','PC-D'];
+    var CAM={}, DONE={}, timer=null;
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.m04s-sc').textContent=n+' / 3'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-sim',n,3,'Kadr yo‘li simulyatori'); }
+    function pcOf(port){ for(var i=0;i<4;i++) if(PC[NAMES[i]].p===port) return NAMES[i]; }
+    function table(){
+      var dev=$('.m04s-dev').value, tb=$('.m04s-tb');
+      if(dev==='hub'){ $('.m04s-tt').textContent='Hub: jadval yo‘q'; tb.innerHTML='<tr><td colspan="2">Hub MAC manzilni o‘qimaydi</td></tr>'; return; }
+      if(dev==='r'){ $('.m04s-tt').textContent='Marshrutlash jadvali'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
+      $('.m04s-tt').textContent='MAC jadvali (CAM)';
+      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">bo‘sh</td></tr>'; return; }
+      tb.innerHTML=k.map(function(m){ return '<tr><td>'+m+'</td><td>Fa0/'+CAM[m]+'</td></tr>'; }).join('');
+    }
+    function devLabel(){
+      var d=$('.m04s-dev').value;
+      $('.m04s-dn').textContent=d==='hub'?'HUB':d==='sw'?'SWITCH':'ROUTER';
+      $('.m04s-dd').textContent=d==='hub'?'1-qatlam · 1 kolliziya d.':d==='sw'?'2-qatlam · 4 kolliziya d.':'3-qatlam · 4 broadcast d.';
+      ['a','b','c','d'].forEach(function(x,i){ var n=NAMES[i]; $('.m04s-i'+x).textContent=(d==='r'?PC[n].ip:'…:0'+x.toUpperCase()+' · p'+(i+1)); });
+      table();
+    }
+    function clear(){ $$('.ln').forEach(function(l){ l.setAttribute('class','ln'); }); $$('.st').forEach(function(t){ t.textContent=''; }); }
+    function mark(port,cls,label,color){ var l=w.querySelector('.ln[data-p="'+port+'"]'); if(l) l.setAttribute('class','ln '+cls); var n=pcOf(port), t=w.querySelector('.st[data-s="'+n+'"]'); if(t){ t.textContent=label; t.setAttribute('fill',color); } }
+    function send(){
+      clear(); if(timer) clearTimeout(timer);
+      var d=$('.m04s-dev').value, s=$('.m04s-src').value, t=$('.m04s-dst').value;
+      if(s===t){ $('.m04s-log').textContent='Manba va manzil bir xil — kadr tarmoqqa chiqmaydi.'; return; }
+      var sp=PC[s].p, log=[], recv=0;
+      var src=w.querySelector('.ln[data-p="'+sp+'"]'); src.setAttribute('class','ln ok');
+      var st=w.querySelector('.st[data-s="'+s+'"]'); st.textContent='yubordi'; st.setAttribute('fill','#34D399');
+      var dm=t==='BC'?'FF:FF:FF:FF:FF:FF':PC[t].mac;
+      log.push(s+' → kadr: src '+PC[s].mac+', dst '+dm);
+      timer=setTimeout(function(){
+        if(d==='hub'){
+          log.push('Hub: signal '+sp+'-portga keldi → 1, 2, 3, 4 dan boshqa barcha portlarga takrorlandi.');
+          for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
+            if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','oldi va tashladi','#F59E0B'); } }
+          log.push('Natija: 3 ta PC kadrni oldi, ulardan '+(t==='BC'?'hammasi':'faqat 1 tasi')+' uchun mo‘ljallangan. Bu vaqtda boshqa hech kim uzata olmaydi (bitta kolliziya domeni).');
+          if(t!=='BC') done('hub');
+        } else if(d==='sw'){
+          var was=CAM[PC[s].mac]; CAM[PC[s].mac]=sp;
+          log.push('1) O‘rganish: '+PC[s].mac+' → Fa0/'+sp+(was?' (yozuv yangilandi)':' (yangi yozuv)'));
+          var flood=(t==='BC'||!(dm in CAM));
+          if(flood){
+            log.push('2) '+(t==='BC'?'Broadcast':'Noma’lum unicast (jadvalda '+dm+' yo‘q)')+' → FLOOD: '+sp+'-portdan boshqa hamma portga.');
+            for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
+              if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','oldi va tashladi','#F59E0B'); } }
+          } else {
+            var op=CAM[dm];
+            if(op===sp){ log.push('2) Manzil o‘sha portning o‘zida → FILTER (tashlab yuborildi).'); }
+            else { log.push('2) Jadvalda bor: '+dm+' → Fa0/'+op+' → FORWARD faqat shu portga.'); mark(op,'ok','qabul qildi','#34D399');
+              if(Object.keys(CAM).length===4) done('full'); }
+          }
+          table();
+        } else {
+          if(t==='BC'){
+            log.push('Router broadcastni boshqa interfeyslarga O‘TKAZMAYDI. Kadr G0/'+sp+' segmentida qoladi (u yerda router o‘zi uni oladi va javob kerak bo‘lsa beradi, masalan ARP).');
+            log.push('Har bir interfeys — alohida broadcast domeni. Hokimiyatdagi «loop bo‘roni» router ortiga o‘tmasligining sababi shu.');
+            done('rbc');
+          } else {
+            var dp=PC[t].p;
+            log.push('Router G0/'+sp+' da paketni oldi: dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
+            log.push('Kadr sarlavhasi qayta yoziladi: src MAC = routerning G0/'+dp+' MAC’i, dst MAC = '+PC[t].mac+' (ARP orqali). IP manzillar o‘zgarmaydi, TTL 64 → 63.');
+            mark(dp,'ok','qabul qildi','#34D399');
+          }
+        }
+        $('.m04s-log').textContent=log.join('\n');
+      },350);
+      $('.m04s-log').textContent=log.join('\n');
+    }
+    $('.m04s-go').addEventListener('click',send);
+    $('.m04s-clr').addEventListener('click',function(){ CAM={}; clear(); table(); $('.m04s-log').textContent='MAC jadvali tozalandi (switch qayta yoqilgandek).'; });
+    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='Rejim: '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
+    devLabel();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Zamonaviy korxona tarmog‘ida «sof» router va «sof» switch chegarasi yo‘qolib bormoqda. <b>L3-switch</b> (masalan, Cisco Catalyst 9300) VLAN’lar orasida marshrutlashni apparat darajasida, juda tez bajaradi — shuning uchun universitet yoki bank bosh ofisining yadrosida odatda L3-switch turadi, router esa faqat Internet va filiallar bilan chegarada (WAN) qoladi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"24 portli hub’ga 20 ta kompyuter ulangan. Bu tarmoqda 20 ta kolliziya domeni bor.","a":false,"e":"Hub’ning barcha portlari bitta kolliziya domeni. 20 ta domen switch’da bo‘lardi."},
+   {"s":"Switch MAC jadvalini kadrning manzil (destination) MAC’idan o‘rganadi.","a":false,"e":"Manba (source) MAC’idan o‘rganadi — kadr qaysi portdan kelganini aynan manba bildiradi."},
+   {"s":"Router broadcast kadrlarni boshqa interfeyslariga uzatmaydi.","a":true,"e":"Shuning uchun router (va VLAN) broadcast domenlarini ajratadi."},
+   {"s":"Paket router orqali o‘tganda manba va manzil IP manzillari o‘zgaradi.","a":false,"e":"NAT bo‘lmasa, IP manzillar o‘zgarmaydi; har bir sakrashda kanal sarlavhasi (MAC manzillar) qayta yoziladi va TTL kamayadi."}]
+  </script></div>
+
+  <h3>Python’da switch mantig‘i</h3>
+  <p>Ma’mur uchun dasturlash — avtomatlashtirish va tushunish vositasi. Quyidagi topshiriqda switch’ning «o‘rgan — qaror qil» algoritmini o‘zingiz yozasiz. Kiritish: birinchi qatorda kadrlar soni <code>n</code>, keyin har qatorda <code>port manba_MAC manzil_MAC</code>. Har bir kadr uchun <code>i: FLOOD</code>, <code>i: FILTER</code> yoki <code>i: -&gt; port P</code> chiqaring; oxirida <code>Jadval: N ta yozuv</code>. Broadcast — <code>ff:ff:ff:ff:ff:ff</code>.</p>
+  <div class="w-py" data-title="Switch modeli: o‘rganish va uzatish" data-stdin="5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03" data-desc="Avval manbani jadvalga yozing, keyin qaror qabul qiling. MAC’larni kichik harfga o‘tkazib solishtiring.">
+  <script type="text/plain" class="kod">
+n = int(input())
+cam = {}          # MAC -> port
+for i in range(1, n + 1):
+    port, src, dst = input().split()
+    # 1) o‘rganish
+    # 2) qaror: FLOOD / FILTER / -> port P
+print(f"Jadval: {len(cam)} ta yozuv")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"asosiy holat"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"katta harf, FILTER va qurilma ko‘chishi"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"faqat broadcast"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+cam = {}
+for i in range(1, n + 1):
+    port, src, dst = input().split()
+    src, dst = src.lower(), dst.lower()
+    cam[src] = port
+    if dst == "ff:ff:ff:ff:ff:ff" or dst not in cam:
+        print(f"{i}: FLOOD")
+    elif cam[dst] == port:
+        print(f"{i}: FILTER")
+    else:
+        print(f"{i}: -> port {cam[dst]}")
+print(f"Jadval: {len(cam)} ta yozuv")
+  </script></div>
+  <div class="callout tip"><span class="ct">E’tibor bering</span><p>2-testdagi 3-kadr: <code>cc:03</code> 2-portdan keldi va <code>bb:02</code> ham 2-portda — demak, ular bitta segmentda (masalan, xona ichidagi kichik switch ortida). Katta switch kadrni qaytarib yubormaydi — FILTER. 4-kadrda esa <code>aa:01</code> 4-portga «ko‘chgan»: noutbuk boshqa rozetkaga ulangan — jadval yangilanadi.</p></div>
+</section>
+
+<section class="sec" data-toc="Firewall" data-sub="4.2-mavzu">
+  <h2>Firewall va tarmoq xavfsizligidagi o‘rni</h2>
+  <p class="lead-p">Router «qanday yetkazaman?» deb so‘raydi, firewall esa «yetkazish <b>mumkinmi</b>?» deb. Firewall tashkilot tarmog‘i bilan tashqi dunyo (va ichki zonalar) orasidagi nazorat-o‘tkazish punkti: har bir paket yoki ulanish xavfsizlik siyosatidagi qoidalarga solishtiriladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Firewall (tarmoqlararo ekran)</strong> — oldindan belgilangan qoidalar asosida tarmoq trafigini kuzatuvchi va uni o‘tkazuvchi (<i>allow/permit</i>), to‘suvchi (<i>deny/drop</i>) yoki rad javobi bilan qaytaruvchi (<i>reject</i>) apparat yoki dasturiy vosita. Asosiy tamoyil — <b>«aniq ruxsat berilmagan hamma narsa taqiqlangan»</b> (default deny).</p></div>
+
+  <div class="table-wrap"><div class="cap">4.2-jadval. Firewall avlodlari</div>
+  <table><thead><tr><th>Turi</th><th>Nimani tekshiradi</th><th>Misollar</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td>Paket filtri (stateless)</td><td>har bir paketni alohida: IP, port, protokol</td><td>Cisco standart/kengaytirilgan ACL, oddiy <code>iptables</code></td><td>javob trafigini «eslab qolmaydi» — har ikki yo‘nalishga qoida kerak</td></tr>
+    <tr><td>Holatni kuzatuvchi (stateful)</td><td>ulanish holatlari jadvali: ichkaridan boshlangan ulanishga javob avtomatik o‘tadi</td><td>Cisco ASA, pfSense, Windows Defender Firewall, nftables <code>ct state</code></td><td>ilova ichidagi zararli mazmunni ko‘rmaydi</td></tr>
+    <tr><td>Ilova darajasidagi (proxy, WAF)</td><td>HTTP so‘rov mazmuni, URL, SQL-in’ektsiya belgilari</td><td>Squid proxy, ModSecurity, veb-ilova firewall’i</td><td>sekinroq, har ilova uchun alohida</td></tr>
+    <tr><td>NGFW / UTM</td><td>ilovani taniydi (Telegram, YouTube), IPS, antivirus, SSL-inspeksiya, foydalanuvchi bo‘yicha siyosat</td><td>FortiGate, Palo Alto, Check Point, Cisco Firepower</td><td>qimmat, malakali sozlash talab qiladi</td></tr>
+  </tbody></table></div>
+
+  <h3>Zonalar: inside, outside, DMZ</h3>
+  <p>Bank filialini olaylik. Ichki tarmoq (<b>inside</b>, <code>10.10.0.0/16</code>) — operatorlar kompyuterlari, kassa. Tashqi (<b>outside</b>) — Internet. Mijozlar ochiq ko‘radigan veb-server esa alohida zonada — <b>DMZ</b> (demilitarizatsiyalashgan zona, <code>172.16.1.0/24</code>). Agar DMZ dagi server buzilsa ham, hujumchi undan ichki tarmoqqa o‘ta olmasligi kerak — firewall DMZ → inside yo‘nalishidagi yangi ulanishlarni taqiqlaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="Inside, DMZ va outside zonalari firewall atrofida">
+      <g font-family="IBM Plex Mono, monospace" font-size="12.5">
+        <rect x="20" y="40" width="190" height="120" rx="12" fill="#34D399" fill-opacity=".08" stroke="#34D399"/>
+        <text x="115" y="64" fill="#6EE7B7" text-anchor="middle" font-weight="700">INSIDE (ishonch 100)</text>
+        <text x="115" y="92" fill="#9AA4B8" text-anchor="middle">10.10.0.0/16</text>
+        <text x="115" y="114" fill="#9AA4B8" text-anchor="middle">operatorlar, kassa</text>
+        <text x="115" y="136" fill="#9AA4B8" text-anchor="middle">admin: 10.10.5.0/24</text>
+        <rect x="300" y="70" width="120" height="60" rx="10" fill="#F59E0B" fill-opacity=".2" stroke="#F59E0B" stroke-width="2"/>
+        <text x="360" y="98" fill="#FCD34D" text-anchor="middle" font-weight="700">FIREWALL</text>
+        <text x="360" y="116" fill="#FCD34D" text-anchor="middle" font-size="11">stateful / NGFW</text>
+        <rect x="510" y="40" width="190" height="120" rx="12" fill="#F87171" fill-opacity=".08" stroke="#F87171"/>
+        <text x="605" y="64" fill="#FCA5A5" text-anchor="middle" font-weight="700">OUTSIDE (ishonch 0)</text>
+        <text x="605" y="92" fill="#9AA4B8" text-anchor="middle">Internet</text>
+        <rect x="290" y="160" width="140" height="34" rx="8" fill="#38BDF8" fill-opacity=".1" stroke="#38BDF8"/>
+        <text x="360" y="182" fill="#7DD3FC" text-anchor="middle">DMZ 172.16.1.10 (veb)</text>
+        <line x1="210" y1="100" x2="300" y2="100" stroke="#6B7280" stroke-width="2"/>
+        <line x1="420" y1="100" x2="510" y2="100" stroke="#6B7280" stroke-width="2"/>
+        <line x1="360" y1="130" x2="360" y2="160" stroke="#6B7280" stroke-width="2"/>
+        <text x="255" y="92" fill="#6EE7B7" text-anchor="middle" font-size="11">→ ruxsat</text>
+        <text x="465" y="92" fill="#FCA5A5" text-anchor="middle" font-size="11">← faqat javob</text>
+      </g>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> Uch zonali klassik sxema: yuqori ishonchli zonadan pastiga ruxsat, aksincha — faqat aniq qoida bilan</figcaption>
+  </figure>
+
+  <h3>Qoidalar tartibi: birinchi moslik g‘olib</h3>
+  <p>Deyarli barcha firewall’lar qoidalarni <b>yuqoridan pastga</b> o‘qiydi va <b>birinchi mos kelgan</b> qoidani qo‘llaydi; qolganlari ko‘rilmaydi. Ro‘yxat oxirida esa doim (ko‘rinmas bo‘lsa ham) «hammasini taqiqlash» qoidasi turadi. Shuning uchun aniq qoidalar tepada, umumiylari pastda bo‘lishi kerak.</p>
+  <div class="tabs">
+    <div class="tab" data-label="Cisco ACL">
+<pre class="code"><span class="code-cap">Cisco IOS — kengaytirilgan nomli ACL</span>ip access-list extended <span class="ts">OUTSIDE-IN</span>
+ <span class="tk">permit</span> tcp any host <span class="tn">172.16.1.10</span> eq <span class="tn">443</span>       <span class="tc">! DMZ veb-serverga HTTPS</span>
+ <span class="tk">deny</span>   tcp any any eq <span class="tn">3389</span> log               <span class="tc">! RDP — jurnalga yozib to‘sish</span>
+ <span class="tk">deny</span>   ip any any log                           <span class="tc">! oxirgi qoida (aslida ko‘rinmas holda ham bor)</span>
+interface GigabitEthernet0/1
+ ip access-group <span class="ts">OUTSIDE-IN</span> in</pre></div>
+    <div class="tab" data-label="Linux nftables/iptables">
+<pre class="code"><span class="code-cap">Linux — iptables (stateful)</span>iptables -P FORWARD DROP                                        <span class="tc"># sukut bo‘yicha taqiq</span>
+iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -i wan0 -d <span class="tn">172.16.1.10</span> -p tcp --dport <span class="tn">443</span> -j ACCEPT
+iptables -A FORWARD -i lan0 -p tcp -m multiport --dports <span class="tn">80</span>,<span class="tn">443</span> -j ACCEPT
+iptables -A FORWARD -i lan0 -p udp --dport <span class="tn">53</span> -j ACCEPT
+iptables -L FORWARD -n -v --line-numbers                         <span class="tc"># hisoblagichlar bilan ko‘rish</span></pre></div>
+    <div class="tab" data-label="Windows PowerShell">
+<pre class="code"><span class="code-cap">Windows Defender Firewall — PowerShell</span><span class="tb">New-NetFirewallRule</span> -DisplayName <span class="ts">"RDP faqat admin tarmog‘idan"</span> `
+  -Direction Inbound -Protocol TCP -LocalPort <span class="tn">3389</span> `
+  -RemoteAddress <span class="tn">10.10.5.0/24</span> -Action Allow -Profile Domain
+<span class="tb">Get-NetFirewallRule</span> -Enabled True -Direction Inbound | <span class="tb">Select</span> DisplayName, Action
+<span class="tb">Set-NetFirewallProfile</span> -Profile Domain,Public,Private -DefaultInboundAction Block</pre></div>
+  </div>
+
+  <h3>Laboratoriya: filial firewall’i — paketlarni siz tekshirasiz</h3>
+  <p>Quyida filial firewall’ining 7 ta qoidasi. Har bir kelgan paket uchun avval <b>bashorat qiling</b> (Ruxsat / Taqiq), keyin firewall qaysi qoida bo‘yicha qaror qilganini ko‘ring. Barcha 9 ta paketni to‘g‘ri baholang.</p>
+  <div class="card" id="m04-fw">
+    <style>
+      #m04-fw table{width:100%;border-collapse:collapse;font:12px/1.45 var(--f-mono)}
+      #m04-fw td,#m04-fw th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+      #m04-fw tr.hit td{background:rgba(245,158,11,.18)}
+      #m04-fw .a{color:var(--ok);font-weight:700} #m04-fw .d{color:var(--bad);font-weight:700}
+      #m04-fw .m04f-pk{margin:12px 0;padding:10px 12px;border-radius:12px;background:#05080F;color:#E5E7EB;font:13px/1.6 var(--f-mono);white-space:pre-wrap}
+      #m04-fw .m04f-r{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface-2);min-height:44px}
+      #m04-fw .m04f-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m04-fw .tw{overflow-x:auto}
+    </style>
+    <h4 style="margin-top:0">:ik-qalqon: FILIAL-FW: qoidalar (yuqoridan pastga)</h4>
+    <div class="tw"><table><thead><tr><th>#</th><th>Amal</th><th>Manba</th><th>Manzil</th><th>Protokol/port</th><th>Holat</th></tr></thead><tbody class="m04f-rules"></tbody></table></div>
+    <div class="m04f-pk">Paket yuklanmoqda…</div>
+    <div class="m04f-bar">
+      <button class="btn sm m04f-al" type="button">:ik-ok: Ruxsat</button>
+      <button class="btn sm m04f-de" type="button">:ik-taqiq: Taqiq</button>
+      <button class="btn sm primary m04f-nx" type="button" disabled>Keyingi paket ▶</button>
+      <span class="m04f-sc" style="margin-left:auto;font-family:var(--f-mono)">0 / 9</span>
+    </div>
+    <div class="m04f-r">Bashoratingizni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-fw'); if(!w) return;
+    function $(s){return w.querySelector(s);}
+    function ip2n(s){ var p=s.split('.'); return ((+p[0]<<24)>>>0)+(+p[1]<<16)+(+p[2]<<8)+(+p[3]); }
+    function inNet(ip,cidr){ var c=cidr.split('/'), b=+c[1], m=b===0?0:(0xFFFFFFFF<<(32-b))>>>0; return ((ip2n(ip)&m)>>>0)===((ip2n(c[0])&m)>>>0); }
+    var R=[
+      {act:'allow',src:'any',dst:'any',pr:'any',pt:[],st:'est',t:['1','ALLOW','any','any','any','ESTABLISHED']},
+      {act:'allow',src:'outside',dst:'172.16.1.10',pr:'tcp',pt:[443],st:'any',t:['2','ALLOW','outside','172.16.1.10 (DMZ veb)','tcp/443','any']},
+      {act:'deny',src:'outside',dst:'any',pr:'tcp',pt:[3389],st:'any',t:['3','DENY + log','outside','any','tcp/3389','any']},
+      {act:'allow',src:'inside',dst:'any',pr:'tcp',pt:[80,443],st:'any',t:['4','ALLOW','inside','any','tcp/80,443','any']},
+      {act:'allow',src:'inside',dst:'any',pr:'udp',pt:[53],st:'any',t:['5','ALLOW','inside','any','udp/53','any']},
+      {act:'allow',src:'10.10.5.0/24',dst:'172.16.1.10',pr:'tcp',pt:[22],st:'any',t:['6','ALLOW','10.10.5.0/24 (admin)','172.16.1.10','tcp/22','any']},
+      {act:'deny',src:'any',dst:'any',pr:'any',pt:[],st:'any',t:['7','DENY','any','any','any','any']}
+    ];
+    var P=[
+      {z:'outside',s:'185.213.10.7',d:'172.16.1.10',pr:'tcp',p:443,st:'new',n:'Mijoz Internetdan bank saytini ochmoqda',why:'Aynan shu maqsad uchun 2-qoida bor.'},
+      {z:'outside',s:'185.213.10.7',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'Kimdir Internetdan DMZ serverga SSH orqali ulanmoqchi',why:'SSH faqat admin tarmog‘idan (6-qoida, manba inside). Internetdan mos qoida yo‘q → oxirgi DENY.'},
+      {z:'inside',s:'10.10.3.25',d:'8.8.8.8',pr:'udp',p:53,st:'new',n:'Operator kompyuteri DNS so‘rov yubormoqda',why:'5-qoida: ichkaridan DNS ruxsat.'},
+      {z:'outside',s:'91.240.118.4',d:'10.10.3.25',pr:'tcp',p:3389,st:'new',n:'Notanish manzil ichki kompyuterga RDP bilan ulanmoqchi',why:'3-qoida: RDP to‘siladi va jurnalga yoziladi — bu tipik ransomware hujumi boshlanishi.'},
+      {z:'outside',s:'142.250.184.110',d:'10.10.3.25',pr:'tcp',p:51544,st:'est',n:'Google serveridan ichkaridagi brauzerga javob paketi',why:'1-qoida: ulanishni ichkaridagi kompyuter boshlagan, holat jadvalida bor (ESTABLISHED) → javob o‘tadi. Stateful firewall’ning asosiy afzalligi.'},
+      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'Oddiy operator kompyuteridan DMZ serverga SSH',why:'6-qoida faqat 10.10.5.0/24 uchun; 10.10.3.25 unga kirmaydi. 4-qoida faqat 80/443. → 7-qoida DENY.'},
+      {z:'inside',s:'10.10.5.7',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'Admin kompyuteridan DMZ serverga SSH',why:'6-qoida: admin tarmog‘i, aynan shu server va port.'},
+      {z:'dmz',s:'172.16.1.10',d:'10.10.3.25',pr:'tcp',p:445,st:'new',n:'DMZ server ichki kompyuterning fayl ulashish (SMB) portiga murojaat qilmoqda',why:'DMZ dan ichkariga yangi ulanish uchun qoida yo‘q → DENY. Server buzilgan bo‘lsa ham hujum ichkariga tarqalmaydi.'},
+      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'Operator kompyuteri tashqi pochta serveriga to‘g‘ridan-to‘g‘ri SMTP (25-port) ochmoqda',why:'Ichkaridan faqat 80/443 va DNS ruxsat. Ish stantsiyasidan 25-port ochilishi — spam-bot belgisi; pochta faqat korporativ server orqali.'}
+    ];
+    function match(r,k){
+      if(r.st==='est'&&k.st!=='est') return false;
+      if(r.src!=='any'){ if(r.src.indexOf('/')>0){ if(k.z!=='inside'||!inNet(k.s,r.src)) return false; } else if(r.src!==k.z) return false; }
+      if(r.dst!=='any'&&r.dst!==k.d) return false;
+      if(r.pr!=='any'&&r.pr!==k.pr) return false;
+      if(r.pt.length&&r.pt.indexOf(k.p)<0) return false;
+      return true;
+    }
+    $('.m04f-rules').innerHTML=R.map(function(r,i){ return '<tr data-i="'+i+'">'+r.t.map(function(c,j){ return '<td'+(j===1?' class="'+(r.act==='allow'?'a':'d')+'"':'')+'>'+c+'</td>'; }).join('')+'</tr>'; }).join('');
+    var i=0, ok=0, answered=false;
+    function show(){
+      var k=P[i]; answered=false;
+      w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
+      $('.m04f-pk').textContent='Paket '+(i+1)+'/9 — '+k.n+'\n  zona: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (javob)':'NEW (yangi ulanish)');
+      $('.m04f-r').textContent='Bashoratingizni tanlang.'; $('.m04f-nx').disabled=true;
+    }
+    function ans(g){
+      if(answered) return; answered=true;
+      var k=P[i], hit=-1; for(var j=0;j<R.length;j++){ if(match(R[j],k)){ hit=j; break; } }
+      var row=w.querySelector('tr[data-i="'+hit+'"]'); if(row) row.className='hit';
+      var real=R[hit].act, good=(g===real); if(good) ok++;
+      $('.m04f-r').innerHTML=(good?':ik-ok: <b>To‘g‘ri!</b> ':':ik-xato: <b>Noto‘g‘ri.</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'TAQIQ')+'</b>, '+(hit+1)+'-qoida. '+k.why;
+      $('.m04f-sc').textContent=ok+' / 9';
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m04-fw',ok,9,'Firewall qoidalari: bashorat');
+      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>Yakun: '+ok+' / 9.</b> '+(ok===9?'Siz firewall kabi o‘ylay olasiz!':'Xato qilgan paketlarni qoidalar jadvali bilan qayta solishtiring.');
+    }
+    $('.m04f-al').addEventListener('click',function(){ans('allow');});
+    $('.m04f-de').addEventListener('click',function(){ans('deny');});
+    $('.m04f-nx').addEventListener('click',function(){ if(i<P.length-1){ i++; show(); } });
+    show();
+  })();
+  </script>
+
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Firewall — <b>yagona</b> himoya emas. U ruxsat etilgan port orqali kelgan hujumni (masalan, 443-portdagi veb-ilovaga SQL-in’ektsiya) oddiy holda to‘xtatmaydi. Shuning uchun «chuqur himoya» (defense in depth) qo‘llanadi: firewall + IPS + antivirus + yangilanishlar + foydalanuvchi huquqlarini cheklash. Batafsil — 11- va 15-ma’ruzalarda.</p></div>
+</section>
+
+<section class="sec" data-toc="Modem va access point" data-sub="4.3-mavzu">
+  <h2>Qo‘shimcha qurilmalar (modem, access point)</h2>
+  <p class="lead-p">Tashkilot tarmog‘i ikki «chekka»da tugaydi: tashqarida — provayder liniyasi (unda <b>modem</b> yoki <b>ONT</b> turadi), ichkarida — foydalanuvchi qurilmalari (ular ko‘pincha simsiz, <b>access point</b> orqali ulanadi). Ikkalasi ham kichik, lekin ular ishlamasa — butun ofis «oflayn».</p>
+
+  <h3>Modem va uning zamonaviy avlodlari</h3>
+  <p><b>Modem</b> (MOdulyator-DEModulyator) raqamli ma’lumotni aloqa liniyasiga mos signalga aylantiradi va aksincha. Bugun «modem» deb ataladigan qurilmalar aslida turli texnologiyalarda ishlaydi:</p>
+  <div class="table-wrap"><div class="cap">4.3-jadval. Provayder liniyasidagi qurilmalar</div>
+  <table><thead><tr><th>Qurilma</th><th>Liniya</th><th>Qayerda uchraydi</th><th>Ma’mur uchun eslatma</th></tr></thead><tbody>
+    <tr><td>xDSL modem (ADSL/VDSL)</td><td>mis telefon juftligi</td><td>eski binolar, chekka hududlar</td><td>tezlik stansiyagacha masofaga bog‘liq; sinxronizatsiya tezligini kuzating</td></tr>
+    <tr><td>GPON ONT («optik modem»)</td><td>optik tola (FTTH/FTTB)</td><td>bugungi uy va ofis ulanishlarining asosiysi</td><td>PON/LOS chiroqlari — optik signal holati; LOS qizil bo‘lsa — tola uzilgan, provayderga murojaat</td></tr>
+    <tr><td>LTE/5G modem (router)</td><td>mobil radiotarmoq</td><td>zaxira kanal, ko‘chma ofis, qurilish maydoni</td><td>asosiy kanal uzilsa avtomatik o‘tish (failover) uchun qulay</td></tr>
+    <tr><td>Kabel modem (DOCSIS)</td><td>koaksial kabel TV tarmog‘i</td><td>ayrim mamlakatlarda keng tarqalgan</td><td>kanal qo‘shnilar bilan bo‘lishiladi</td></tr>
+  </tbody></table></div>
+  <p>Ko‘pincha ONT yoki modem <b>ko‘prik (bridge)</b> rejimiga o‘tkaziladi, NAT, firewall va DHCP esa tashkilotning o‘z routeri yoki firewall’ida bajariladi. Aks holda «ikki qavatli NAT» paydo bo‘ladi va VPN, IP-telefoniya, port ochish bilan bog‘liq muammolar boshlanadi.</p>
+
+  <h3>Access point: simsiz ulanish nuqtasi</h3>
+  <p><b>Access point (AP)</b> Wi-Fi mijozlarini simli Ethernet tarmog‘iga «ko‘prik» qiladi — u 2-qatlamda ishlaydi va o‘zi IP marshrutlamaydi. Uydagi «Wi-Fi router» esa bitta qutida router + switch + AP + DHCP + NAT.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-wifi:</div><h4>Mustaqil (autonomous) AP</h4><p>Har biri alohida sozlanadi. 2–3 ta nuqtali kichik ofis yoki internet-kafe uchun yetarli.</p></div>
+    <div class="feature"><div class="ic">:ik-server:</div><h4>Kontrollerli (WLC) AP</h4><p>Yuzlab AP bitta kontrollerdan boshqariladi (CAPWAP): SSID, kanal, quvvat, roaming. Universitet kampusi uchun.</p></div>
+    <div class="feature"><div class="ic">:ik-bulut:</div><h4>Bulutli boshqaruv</h4><p>AP’lar bulutdagi panelga ulanadi (masalan, Cisco Meraki, Ubiquiti UniFi). Filiallari ko‘p tarmoqlar uchun qulay.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">4.4-jadval. AP sozlashda ma’mur hal qiladigan masalalar</div>
+  <table><thead><tr><th>Masala</th><th>Tavsiya</th></tr></thead><tbody>
+    <tr><td>Quvvat manbai</td><td><b>PoE</b>: 802.3af — portga 15,4 W gacha, 802.3at (PoE+) — 30 W, 802.3bt — 60–90 W. Switch’ning umumiy PoE byudjetini hisoblang.</td></tr>
+    <tr><td>Chastota va kanallar</td><td>2,4 GHz: bir-birini qoplamaydigan kanallar faqat <b>1, 6, 11</b>. 5 GHz va 6 GHz (Wi-Fi 6E/7) — kanallar ko‘p, to‘siqdan yomonroq o‘tadi.</td></tr>
+    <tr><td>Xavfsizlik</td><td>Xodimlar uchun <b>WPA2/WPA3-Enterprise</b> (802.1X + RADIUS, har kim o‘z login’i bilan), mehmonlar uchun alohida SSID va VLAN, mijozlar o‘zaro izolyatsiyasi.</td></tr>
+    <tr><td>Joylashuv</td><td>Shiftga, xona markaziga; zich auditoriyada — ko‘proq, lekin pastroq quvvatli AP’lar. Qamrovni maxsus dastur bilan o‘lchash (site survey).</td></tr>
+  </tbody></table></div>
+
+  <h3>Mini-laboratoriya: TTJ yo‘lagi uchun kanal rejasi</h3>
+  <p>TTJ yo‘lagida 2,4 GHz da ishlaydigan uchta AP bor: AP-1 va AP-2 qo‘shni, AP-2 va AP-3 qo‘shni, AP-1 va AP-3 esa uzoqroq, lekin ularning qamrovi ham kesishadi. Har biriga kanal tanlang. Kanallar bir-biridan <b>5 tadan kam</b> farq qilsa, signallar ustma-ust tushadi.</p>
+  <div class="card" id="m04-wifi">
+    <style>
+      #m04-wifi .m04w-g{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+      #m04-wifi select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m04-wifi svg{width:100%;height:auto;display:block;margin-top:10px}
+      #m04-wifi .m04w-r{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+    </style>
+    <div class="m04w-g">
+      <label>AP-1: <select data-a="0" aria-label="AP-1 kanali"></select></label>
+      <label>AP-2: <select data-a="1" aria-label="AP-2 kanali"></select></label>
+      <label>AP-3: <select data-a="2" aria-label="AP-3 kanali"></select></label>
+    </div>
+    <svg viewBox="0 0 660 120" aria-label="2,4 GHz kanallar spektri"><g class="m04w-sp"></g></svg>
+    <div class="m04w-r">Kanallarni tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-wifi'); if(!w) return;
+    var sel=w.querySelectorAll('select'), init=[6,6,6], col=['#F59E0B','#38BDF8','#34D399'];
+    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'-kanal'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
+    var pairs=[[0,1,'AP-1 ↔ AP-2'],[1,2,'AP-2 ↔ AP-3'],[0,2,'AP-1 ↔ AP-3']];
+    function upd(){
+      var ch=[].map.call(sel,function(s){return +s.value;});
+      var g=w.querySelector('.m04w-sp'), h='';
+      for(var c=1;c<=13;c++){ var x=30+(c-1)*46; h+='<line x1="'+x+'" y1="100" x2="'+x+'" y2="104" stroke="#6B7280"/><text x="'+x+'" y="116" fill="#9AA4B8" font-size="10" text-anchor="middle" font-family="monospace">'+c+'</text>'; }
+      ch.forEach(function(c,i){ var x=30+(c-1)*46, wd=46*2; h+='<path d="M'+(x-wd)+' 100 Q '+x+' '+(10+i*8)+' '+(x+wd)+' 100" fill="'+col[i]+'" fill-opacity=".18" stroke="'+col[i]+'" stroke-width="2"/><text x="'+x+'" y="'+(28+i*12)+'" fill="'+col[i]+'" font-size="11" text-anchor="middle" font-family="monospace">AP-'+(i+1)+'</text>'; });
+      g.innerHTML=h;
+      var msg=[], bad=0;
+      pairs.forEach(function(p){ var d=Math.abs(ch[p[0]]-ch[p[1]]);
+        if(d===0){ bad++; msg.push(p[2]+': bir xil kanal — havo navbat bilan bo‘lishiladi (co-channel), tezlik ikkala AP’da pasayadi.'); }
+        else if(d<5){ bad+=2; msg.push(p[2]+': kanallar qisman ustma-ust ('+d+' farq) — qo‘shni kanal shovqini, bu eng yomon holat.'); }
+        else msg.push(p[2]+': ✓ ustma-ust tushmaydi.'); });
+      var r=w.querySelector('.m04w-r');
+      if(!bad){ r.innerHTML=':ik-ok: <b>A’lo reja!</b> '+msg.join(' ')+' Klassik yechim — 1, 6, 11.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'Wi-Fi kanal rejasi'); }
+      else r.innerHTML=':ik-ogoh: '+msg.join('<br>');
+    }
+    upd();
+  })();
+  </script>
+
+  <div class="w-match" data-title="Qurilma va vazifa"><script type="application/json">
+  [["GPON ONT","optik tola signalini Ethernet’ga o‘giradi"],["Access point","Wi-Fi mijozlarini simli LAN’ga ulaydi"],["PoE switch","kabel orqali AP va IP-kamerani quvvatlaydi"],["WLC kontroller","yuzlab AP’ni markazdan boshqaradi"],["LTE modem","asosiy kanal uzilganda zaxira Internet beradi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sozlash asoslari" data-sub="4.4-mavzu">
+  <h2>Tarmoq qurilmalarini sozlash asoslari</h2>
+  <p class="lead-p">Qutidan yangi chiqqan switch yoki router «hech kim»: unda nom, parol, IP manzil yo‘q. Ma’mur uni birinchi marta <b>konsol kabeli</b> orqali sozlaydi, keyin masofadan boshqarish (SSH) yoqiladi va qurilma shkafga o‘rnatiladi. Bu jarayon har safar bir xil — shuning uchun uni yod bilish kerak.</p>
+
+  <h3>Boshqarish usullari</h3>
+  <div class="table-wrap"><div class="cap">4.5-jadval. Qurilmaga ulanish yo‘llari</div>
+  <table><thead><tr><th>Usul</th><th>Qanday</th><th>Qachon</th><th>Xavfsizlik</th></tr></thead><tbody>
+    <tr><td>Konsol (out-of-band)</td><td>konsol kabeli (RJ-45↔USB/COM), PuTTY/Tera Term, 9600 bod, 8N1</td><td>birinchi sozlash, parolni tiklash, tarmoq ishlamay qolganda</td><td>jismoniy kirish kerak — shkaf qulflangan bo‘lsin</td></tr>
+    <tr><td>Telnet (23/tcp)</td><td>tarmoq orqali matnli sessiya</td><td>hech qachon (faqat izolyatsiyalangan laboratoriya)</td><td><b>shifrlanmaydi</b> — parol ochiq ko‘rinadi</td></tr>
+    <tr><td>SSH v2 (22/tcp)</td><td>shifrlangan masofaviy CLI</td><td>kundalik boshqaruv</td><td>tavsiya etiladi; kirishni ACL bilan admin tarmog‘iga cheklang</td></tr>
+    <tr><td>Veb (HTTPS) / ilova</td><td>grafik panel</td><td>kichik ofis qurilmalari, NGFW</td><td>HTTP emas, faqat HTTPS; standart parolni darhol almashtiring</td></tr>
+    <tr><td>API (NETCONF/RESTCONF), Ansible</td><td>dastur orqali avtomatlashtirish</td><td>o‘nlab-yuzlab qurilma</td><td>kalit va sertifikatlar bilan</td></tr>
+  </tbody></table></div>
+
+  <h3>Cisco IOS rejimlari</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 720 170" role="img" aria-label="Cisco IOS rejimlari ierarxiyasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="12.5">
+        <rect x="10" y="60" width="150" height="50" rx="10" fill="none" stroke="#9AA4B8"/><text x="85" y="82" fill="#E5E7EB" text-anchor="middle">Router&gt;</text><text x="85" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">foydalanuvchi</text>
+        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">imtiyozli</text>
+        <rect x="390" y="60" width="150" height="50" rx="10" fill="none" stroke="#38BDF8"/><text x="465" y="82" fill="#7DD3FC" text-anchor="middle">(config)#</text><text x="465" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">global</text>
+        <rect x="580" y="14" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="41" fill="#6EE7B7" text-anchor="middle">(config-if)#</text>
+        <rect x="580" y="112" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="139" fill="#6EE7B7" text-anchor="middle">(config-line)#</text>
+        <text x="180" y="54" fill="#9AA4B8" text-anchor="middle" font-size="11">enable</text>
+        <text x="370" y="54" fill="#9AA4B8" text-anchor="middle" font-size="11">conf t</text>
+        <line x1="160" y1="85" x2="200" y2="85" stroke="#6B7280" stroke-width="2"/><line x1="350" y1="85" x2="390" y2="85" stroke="#6B7280" stroke-width="2"/>
+        <line x1="540" y1="75" x2="580" y2="40" stroke="#6B7280" stroke-width="2"/><line x1="540" y1="95" x2="580" y2="132" stroke="#6B7280" stroke-width="2"/>
+        <text x="555" y="50" fill="#9AA4B8" font-size="10">interface g0/0</text><text x="545" y="166" fill="#9AA4B8" font-size="10">line vty 0 4</text>
+      </g>
+    </svg>
+    <figcaption><b>4.3-rasm.</b> Rejimlar zinapoyasi: <code>exit</code> — bir pog‘ona pastga, <code>end</code> (Ctrl+Z) — to‘g‘ri imtiyozli rejimga</figcaption>
+  </figure>
+
+  <h3>Boshlang‘ich sozlash «retsepti»</h3>
+  <pre class="code"><span class="code-cap">Yangi router: minimal xavfsiz boshlang‘ich konfiguratsiya</span>Router&gt; <span class="tk">enable</span>
+Router# <span class="tk">configure terminal</span>
+Router(config)# hostname <span class="ts">FILIAL-R1</span>
+FILIAL-R1(config)# no ip domain-lookup                  <span class="tc">! xato buyruqni DNS deb qidirib qotmasin</span>
+FILIAL-R1(config)# enable secret <span class="ts">Kuchli#Parol2026</span>       <span class="tc">! xeshlanadi (type 9/5)</span>
+FILIAL-R1(config)# service password-encryption          <span class="tc">! qolgan parollarni ochiq saqlamaslik</span>
+FILIAL-R1(config)# banner motd <span class="ts">#Faqat vakolatli xodimlar uchun!#</span>
+FILIAL-R1(config)# line console 0
+FILIAL-R1(config-line)# password <span class="ts">Konsol#2026</span>
+FILIAL-R1(config-line)# login
+FILIAL-R1(config-line)# exit
+FILIAL-R1(config)# interface GigabitEthernet0/0
+FILIAL-R1(config-if)# description <span class="ts">LAN — operatorlar</span>
+FILIAL-R1(config-if)# ip address <span class="tn">192.168.1.1 255.255.255.0</span>
+FILIAL-R1(config-if)# no shutdown                       <span class="tc">! router interfeyslari sukut bo‘yicha o‘chiq!</span>
+FILIAL-R1(config-if)# exit
+FILIAL-R1(config)# ip domain-name <span class="ts">filial.bank.uz</span>
+FILIAL-R1(config)# crypto key generate rsa modulus <span class="tn">2048</span>
+FILIAL-R1(config)# username <span class="ts">admin</span> privilege 15 secret <span class="ts">Admin#2026</span>
+FILIAL-R1(config)# ip ssh version 2
+FILIAL-R1(config)# line vty 0 4
+FILIAL-R1(config-line)# login local
+FILIAL-R1(config-line)# transport input ssh
+FILIAL-R1(config-line)# end
+FILIAL-R1# copy running-config startup-config</pre>
+  <div class="callout note"><span class="ct">Ikki konfiguratsiya</span><p><b>running-config</b> — operativ xotiradagi (RAM) joriy sozlama: har bir buyruq darhol kuchga kiradi, lekin elektr o‘chsa yo‘qoladi. <b>startup-config</b> — NVRAM’da saqlangan, qurilma yoqilganda yuklanadi. <code>copy running-config startup-config</code> (yoki qisqa <code>wr</code>) qilmasangiz, ertangi elektr uzilishi bugungi ishingizni o‘chirib yuboradi.</p></div>
+
+  <h3>Laboratoriya: FILIAL-R1 konsoli</h3>
+  <p>Quyida Cisco IOS’ga o‘xshash konsol. Qisqartmalar ishlaydi (<code>en</code>, <code>conf t</code>, <code>int g0/0</code>, <code>no shut</code>, <code>sh ip int br</code>, <code>sh run</code>), <code>?</code> — joriy rejim buyruqlari, ↑/↓ — buyruqlar tarixi, <code>do</code> — konfiguratsiya rejimidan show buyrug‘i. Retseptga qaramasdan 7 ta topshiriqni bajarishga urinib ko‘ring.</p>
+  <div class="card" id="m04-cli">
+    <style>
+      #m04-cli .m04c-g{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:12px}
+      @media (max-width:780px){#m04-cli .m04c-g{grid-template-columns:minmax(0,1fr)}}
+      #m04-cli .m04c-t{background:#05080F;border:1px solid #1F2937;border-radius:12px;display:flex;flex-direction:column;height:400px;min-width:0}
+      #m04-cli .m04c-o{flex:1;overflow:auto;margin:0;padding:10px 12px;color:#FDE68A;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #m04-cli .m04c-o .e{color:#FCA5A5} #m04-cli .m04c-o .c{color:#7DD3FC} #m04-cli .m04c-o .g{color:#86EFAC}
+      #m04-cli .m04c-in{display:flex;gap:4px;align-items:center;border-top:1px solid #1F2937;padding:7px 10px;color:#FDE68A;font:12.5px var(--f-mono)}
+      #m04-cli .m04c-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
+      #m04-cli .m04c-ms li{list-style:none;margin:4px 0;font-size:.92rem}
+      #m04-cli .m04c-ms li:before{content:"○ "} #m04-cli .m04c-ms li.ok{color:var(--ok)} #m04-cli .m04c-ms li.ok:before{content:"✓ "}
+      #m04-cli .m04c-ms ol{padding:0;margin:6px 0 0}
+      #m04-cli .m04c-h{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.9rem;min-height:40px}
+    </style>
+    <h4 style="margin-top:0">:ik-terminal: FILIAL-R1 (Cisco IOS simulyatori, konsol orqali)</h4>
+    <div class="m04c-g">
+      <div class="m04c-t"><pre class="m04c-o"></pre><div class="m04c-in"><span class="m04c-p">Router&gt;</span><input aria-label="IOS buyrug‘i" autocomplete="off" spellcheck="false"></div></div>
+      <div>
+        <div class="m04c-ms"><b>Topshiriqlar</b> <span class="m04c-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
+          <li data-k="host">Qurilma nomi: <code>FILIAL-R1</code></li>
+          <li data-k="sec">Imtiyozli rejimga <code>enable secret</code> paroli</li>
+          <li data-k="con">Konsol: parol + <code>login</code></li>
+          <li data-k="if">G0/0: <code>192.168.1.1/24</code> va yoqilgan (up/up)</li>
+          <li data-k="ssh">SSH: domen, RSA ≥ 1024 bit, foydalanuvchi, vty’da <code>login local</code> va faqat SSH</li>
+          <li data-k="hard"><code>service password-encryption</code> va <code>banner motd</code></li>
+          <li data-k="save">Hammasi bajarilgach, konfiguratsiya saqlandi</li>
+        </ol></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm m04c-hint" type="button">:ik-savol: Maslahat</button><button class="btn sm m04c-rst" type="button">:ik-takror: Qayta boshlash</button></div>
+        <div class="m04c-h">Konsolga bosing va <code>enable</code> deb yozing.</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-cli'); if(!w) return;
+    var o=w.querySelector('.m04c-o'), inp=w.querySelector('.m04c-in input'), pr=w.querySelector('.m04c-p'), hb=w.querySelector('.m04c-h');
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function say(s,c){ o.innerHTML+=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; o.scrollTop=o.scrollHeight; }
+    var D, mode, cur, pend, hist=[], hp=0, DONE={};
+    function fresh(){
+      D={host:'Router',secret:'',epass:'',spe:false,banner:'',dom:'',rsa:0,users:{},sshv:0,nolookup:false,
+         ifs:{'GigabitEthernet0/0':{ip:'',mask:'',up:false,desc:'',cable:true},'GigabitEthernet0/1':{ip:'',mask:'',up:false,desc:'',cable:false}},
+         con:{pw:'',login:''},vty:{pw:'',login:'',tin:'all'},saved:''};
+      mode='exec'; cur=null; pend=null;
+    }
+    function P(){ var m={exec:'>',priv:'#',conf:'(config)#',ifc:'(config-if)#',line:'(config-line)#'}[mode]; pr.textContent=D.host+m; }
+    function W(t,word,min){ t=(t||'').toLowerCase(); return t.length>=(min||1)&&word.indexOf(t)===0; }
+    function ifName(s){ s=(s||'').replace(/\s+/g,'').toLowerCase(); var m=s.match(/^([a-z]+)(\d+\/\d+)$/); if(!m) return null; if(m[1].length>=1&&'gigabitethernet'.indexOf(m[1])===0){ var n='GigabitEthernet'+m[2]; return D.ifs[n]?n:null; } return null; }
+    function ipok(s){ var p=String(s||'').split('.'); return p.length===4&&p.every(function(x){return /^\d{1,3}$/.test(x)&&+x<=255;}); }
+    function maskok(s){ if(!ipok(s)) return false; var n=s.split('.').reduce(function(a,b){return a*256+(+b);},0); var inv=(0xFFFFFFFF-n); return n>0&&((inv+1)&inv)===0; }
+    function bad(){ say("% Invalid input detected at '^' marker.",'e'); }
+    function inc(){ say('% Incomplete command.','e'); }
+    function hash(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h.toString(36).toUpperCase(); }
+    function t7(s){ var h=hash(s+'7'); return ('0822'+h+'1D0A16').slice(0,Math.max(10,s.length*2)); }
+    function runCfg(){
+      var r=['Building configuration...','','Current configuration : 1342 bytes','!','version 15.4',(D.spe?'service password-encryption':'no service password-encryption'),'!','hostname '+D.host,'!'];
+      if(D.secret) r.push('enable secret 9 $9$'+hash(D.secret)+'$'+hash(D.secret+'x'));
+      if(D.epass) r.push('enable password '+(D.spe?'7 '+t7(D.epass):D.epass));
+      r.push('!'); if(D.nolookup) r.push('no ip domain lookup'); if(D.dom) r.push('ip domain name '+D.dom);
+      Object.keys(D.users).forEach(function(u){ r.push('username '+u+' privilege 15 secret 9 $9$'+hash(D.users[u])); });
+      if(D.sshv) r.push('ip ssh version 2'); r.push('!');
+      Object.keys(D.ifs).forEach(function(n){ var f=D.ifs[n]; r.push('interface '+n); if(f.desc) r.push(' description '+f.desc); r.push(f.ip?' ip address '+f.ip+' '+f.mask:' no ip address'); if(!f.up) r.push(' shutdown'); r.push('!'); });
+      if(D.banner) r.push('banner motd ^C'+D.banner+'^C');
+      r.push('!','line con 0'); if(D.con.pw) r.push(' password '+(D.spe?'7 '+t7(D.con.pw):D.con.pw)); if(D.con.login) r.push(D.con.login==='local'?' login local':' login');
+      r.push('line vty 0 4'); if(D.vty.pw) r.push(' password '+(D.spe?'7 '+t7(D.vty.pw):D.vty.pw)); if(D.vty.login) r.push(D.vty.login==='local'?' login local':' login'); r.push(' transport input '+D.vty.tin);
+      r.push('!','end'); return r.join('\n');
+    }
+    function sig(){ var x=JSON.parse(JSON.stringify(D)); delete x.saved; return JSON.stringify(x); }
+    function brief(){
+      var r=['Interface              IP-Address      OK? Method Status                Protocol'];
+      Object.keys(D.ifs).forEach(function(n){ var f=D.ifs[n]; var st=!f.up?'administratively down':(f.cable?'up':'down'), pt=(f.up&&f.cable)?'up':'down';
+        r.push((n+'                       ').slice(0,23)+((f.ip||'unassigned')+'                ').slice(0,16)+'YES '+(f.ip?'manual':'unset ')+' '+(st+'                      ').slice(0,22)+pt); });
+      return r.join('\n');
+    }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.m04c-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-cli',n,7,'FILIAL-R1 boshlang‘ich sozlash'); if(n===7&&window.KG&&window.KG.toast) window.KG.toast('FILIAL-R1 ishga tayyor!'); }
+    function check(){
+      if(D.host==='FILIAL-R1') done('host');
+      if(D.secret) done('sec');
+      if(D.con.pw&&D.con.login) done('con');
+      var g=D.ifs['GigabitEthernet0/0']; if(g.ip==='192.168.1.1'&&g.mask==='255.255.255.0'&&g.up) done('if');
+      if(D.dom&&D.rsa>=1024&&Object.keys(D.users).length&&D.vty.login==='local'&&D.vty.tin==='ssh') done('ssh');
+      if(D.spe&&D.banner) done('hard');
+      var all=['host','sec','con','if','ssh','hard'].every(function(k){return DONE[k];});
+      if(all&&D.saved&&D.saved===sig()) done('save');
+    }
+    var HELP={exec:'enable  ping  show  exit',priv:'configure  copy  disable  ping  show  write  exit',conf:'banner  crypto  enable  hostname  interface  ip  line  no  service  username  do  end  exit',ifc:'description  ip  no  shutdown  do  end  exit',line:'exec-timeout  logging  login  password  transport  do  end  exit'};
+    function show(a){
+      var t=a[1]||'';
+      if(!t){ inc(); return; }
+      if(W(t,'running-config',3)){ if(mode==='exec'){ bad(); return; } say(runCfg()); return; }
+      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'(saqlangan nusxa)\n'+runCfg():'startup-config is not present'); return; }
+      if(W(t,'version',1)){ say('Cisco IOS Software, ISR Software (C2900-UNIVERSALK9-M), Version 15.4(3)M\nROM: System Bootstrap\n'+D.host+' uptime is 12 minutes\ncisco C2911 (revision 1.0) with 491520K/32768K bytes of memory.\n2 Gigabit Ethernet interfaces\n255K bytes of non-volatile configuration memory.\nConfiguration register is 0x2102'); return; }
+      if(W(t,'ip',2)&&W(a[2],'interface',3)&&W(a[3],'brief',2)){ say(brief()); return; }
+      if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(D.rsa&&D.sshv?'SSH Enabled - version 2.0\nAuthentication timeout: 120 secs; Authentication retries: 3':'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).'); return; }
+      if(W(t,'interfaces',3)){ var n=ifName(a.slice(2).join('')); if(!n){ say(brief()); return; } var f=D.ifs[n]; say(n+' is '+(!f.up?'administratively down':(f.cable?'up':'down'))+', line protocol is '+((f.up&&f.cable)?'up':'down')+'\n  Hardware is CN Gigabit Ethernet\n  '+(f.desc?'Description: '+f.desc+'\n  ':'')+(f.ip?'Internet address is '+f.ip+'/'+f.mask.split('.').reduce(function(s,x){return s+(+x).toString(2).split('1').length-1;},0):'')+'\n  Full Duplex, 1Gbps'); return; }
+      bad();
+    }
+    function ping(a){ var ip=a[1]; if(!ipok(ip)){ inc(); return; } var g=D.ifs['GigabitEthernet0/0'];
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+ip+', timeout is 2 seconds:');
+      var same=g.ip&&g.up&&ip.split('.').slice(0,3).join('.')===g.ip.split('.').slice(0,3).join('.')&&g.mask==='255.255.255.0';
+      if(same&&(ip==='192.168.1.10'||ip===g.ip)) say((ip===g.ip?'!!!!!':'.!!!!')+'\nSuccess rate is '+(ip===g.ip?'100 percent (5/5)':'80 percent (4/5)')+', round-trip min/avg/max = 1/1/2 ms','g');
+      else say('.....\nSuccess rate is 0 percent (0/5)','e'); }
+    function exec(line){
+      var a=line.trim().split(/\s+/), c=a[0];
+      if(c==='?'||c==='help'){ say(HELP[mode],'c'); return; }
+      if(mode!=='exec'&&mode!=='priv'&&W(c,'do',2)&&a.length>1){ var sv=mode; mode='priv'; exec(a.slice(1).join(' ')); mode=sv; return; }
+      if(mode==='exec'){
+        if(W(c,'enable',2)){ if(D.secret||D.epass){ pend={k:'en'}; say('Password: ','c'); inp.type='password'; return; } mode='priv'; return; }
+        if(W(c,'show',2)){ show(a); return; } if(W(c,'ping',2)){ ping(a); return; }
+        if(W(c,'exit',3)||W(c,'logout',4)){ say('\n'+D.host+' con0 is now available\n\nPress RETURN to get started.','c'); return; }
+        if(W(c,'configure',4)){ say('% Avval enable — imtiyozli rejimga o‘ting.','e'); return; }
+        bad(); return;
+      }
+      if(mode==='priv'){
+        if(W(c,'configure',4)){ if(a[1]&&!W(a[1],'terminal',1)){ bad(); return; } say('Enter configuration commands, one per line.  End with CNTL/Z.'); mode='conf'; return; }
+        if(W(c,'show',2)){ show(a); return; } if(W(c,'ping',2)){ ping(a); return; }
+        if(W(c,'disable',4)){ mode='exec'; return; }
+        if(W(c,'exit',3)){ mode='exec'; say('\n'+D.host+' con0 is now available','c'); return; }
+        if(W(c,'copy',2)&&W(a[1],'running-config',3)&&W(a[2],'startup-config',3)){ say('Destination filename [startup-config]? '); say('Building configuration...\n[OK]','g'); D.saved=sig(); check(); return; }
+        if(W(c,'write',2)&&(!a[1]||W(a[1],'memory',3))){ say('Building configuration...\n[OK]','g'); D.saved=sig(); check(); return; }
+        if(W(c,'reload',3)){ say('% Simulyatorda reload o‘chirilgan. Haqiqiy qurilmada saqlanmagan o‘zgarishlar yo‘qoladi!','e'); return; }
+        bad(); return;
+      }
+      if(W(c,'end',3)){ mode='priv'; cur=null; return; }
+      if(W(c,'exit',3)){ mode=(mode==='conf')?'priv':'conf'; cur=null; return; }
+      if(mode==='conf'||mode==='ifc'||mode==='line'){
+        if(W(c,'interface',3)){ var n=ifName(a.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return; } mode='ifc'; cur=n; return; }
+        if(mode!=='conf'&&W(c,'line',2)){ mode='conf'; }
+      }
+      if(mode==='conf'){ if(!gconf(a,c,line)) bad(); return; }
+      if(mode==='ifc'){ if(ifcmd(a,c)) return; }
+      if(mode==='line'){ if(linecmd(a,c)) return; }
+      var sv2=mode; mode='conf'; if(!gconf(a,c,line)){ mode=sv2; bad(); } else if(mode==='conf'&&sv2!=='conf'){ cur=null; }
+    }
+    function gconf(a,c,line){
+        if(W(c,'hostname',3)){ if(!a[1]){ inc(); return 1; } if(a.length>2){ bad(); return 1; } D.host=a[1]; check(); return 1; }
+        if(W(c,'enable',2)&&W(a[1],'secret',3)){ var s=a.slice(2).join(' '); if(/^[05789] /.test(s)) s=s.slice(2); if(!s){ inc(); return 1; } D.secret=s; check(); return 1; }
+        if(W(c,'enable',2)&&W(a[1],'password',3)){ if(!a[2]){ inc(); return 1; } D.epass=a.slice(2).join(' '); say('% Eslatma: enable password zaif saqlanadi. Uning o‘rniga enable secret ishlating.','c'); check(); return 1; }
+        if(W(c,'service',3)&&W(a[1],'password-encryption',3)){ D.spe=true; check(); return 1; }
+        if(W(c,'no',2)&&W(a[1],'service',3)&&W(a[2],'password-encryption',3)){ D.spe=false; return 1; }
+        if(W(c,'banner',3)&&W(a[1],'motd',2)){ var rest=line.trim().replace(/^\S+\s+\S+\s*/,''); if(rest.length<3){ inc(); return 1; } var dl=rest[0], e=rest.indexOf(dl,1); if(e<0){ say('% Ajratuvchi belgi bilan yoping, masalan: banner motd #matn#','e'); return 1; } D.banner=rest.slice(1,e); check(); return 1; }
+        if(W(c,'line',2)){ if(W(a[1],'console',3)&&a[2]==='0'){ mode='line'; cur='con'; return 1; } if(W(a[1],'vty',1)&&a[2]==='0'&&(a[3]==='4'||a[3]==='15')){ mode='line'; cur='vty'; return 1; } bad(); return 1; }
+        if(W(c,'interface',3)){ var n=ifName(a.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return 1; } mode='ifc'; cur=n; return 1; }
+        if(W(c,'ip',2)&&(W(a[1],'domain-name',8)||(W(a[1],'domain',3)&&W(a[2],'name',2)))){ var d=W(a[1],'domain-name',8)?a[2]:a[3]; if(!d){ inc(); return 1; } D.dom=d; check(); return 1; }
+        if(W(c,'no',2)&&W(a[1],'ip',2)&&(W(a[2],'domain-lookup',8)||(W(a[2],'domain',3)&&W(a[3],'lookup',3)))){ D.nolookup=true; return 1; }
+        if(W(c,'ip',2)&&W(a[1],'ssh',2)&&W(a[2],'version',3)){ if(a[3]!=='2'){ bad(); return 1; } if(!D.rsa){ say('Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).','e'); return 1; } D.sshv=2; return 1; }
+        if(W(c,'crypto',3)&&W(a[1],'key',3)&&W(a[2],'generate',3)&&W(a[3],'rsa',3)){
+          if(D.host==='Router'){ say('% Please define a hostname other than Router.','e'); return 1; }
+          if(!D.dom){ say('% Please define a domain-name first.','e'); return 1; }
+          var mi=a.map(function(x){return x.toLowerCase();}).indexOf('modulus');
+          say('The name for the keys will be: '+D.host+'.'+D.dom);
+          if(mi>0&&a[mi+1]){ gen(+a[mi+1]); return 1; }
+          say('Choose the size of the key modulus in the range of 360 to 4096 for your\n  General Purpose Keys. Choosing a key modulus greater than 512 may take\n  a few minutes.\n\nHow many bits in the modulus [512]: ','c'); pend={k:'mod'}; return 1; }
+        if(W(c,'username',3)){ var si=a.map(function(x){return x.toLowerCase();}).indexOf('secret'), pi=a.map(function(x){return x.toLowerCase();}).indexOf('password');
+          if(!a[1]){ inc(); return 1; } if(si>0&&a[si+1]){ D.users[a[1]]=a.slice(si+1).join(' '); check(); return 1; }
+          if(pi>0&&a[pi+1]){ D.users[a[1]]=a.slice(pi+1).join(' '); say('% Eslatma: «secret» kalit so‘zi xavfsizroq.','c'); check(); return 1; } inc(); return 1; }
+        return 0;
+    }
+    function ifcmd(a,c){
+        var f=D.ifs[cur];
+        if(W(c,'ip',2)&&W(a[1],'address',3)){ if(!a[2]||!a[3]){ inc(); return 1; } if(!ipok(a[2])){ bad(); return 1; } if(!maskok(a[3])){ say('% Bad mask '+a[3]+' for address '+a[2],'e'); return 1; } f.ip=a[2]; f.mask=a[3]; check(); return 1; }
+        if(W(c,'no',2)&&W(a[1],'shutdown',4)){ if(!f.up){ f.up=true; say('%LINK-5-CHANGED: Interface '+cur+', changed state to '+(f.cable?'up':'down'),'g'); if(f.cable) say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+cur+', changed state to up','g'); else say('% Bu portga kabel ulanmagan — status down/down bo‘lib qoladi.','c'); } check(); return 1; }
+        if(W(c,'shutdown',4)){ f.up=false; say('%LINK-5-CHANGED: Interface '+cur+', changed state to administratively down','c'); check(); return 1; }
+        if(W(c,'description',4)){ f.desc=a.slice(1).join(' '); return 1; }
+        if(W(c,'no',2)&&W(a[1],'ip',2)&&W(a[2],'address',3)){ f.ip=''; f.mask=''; return 1; }
+        return 0;
+    }
+    function linecmd(a,c){
+        var L=D[cur];
+        if(W(c,'password',4)){ if(!a[1]){ inc(); return 1; } L.pw=a.slice(1).join(' '); check(); return 1; }
+        if(W(c,'login',3)){ if(a[1]&&W(a[1],'local',3)){ L.login='local'; } else if(!a[1]){ if(!L.pw){ say('% Login disabled on line, until \'password\' is set','c'); } L.login='pw'; } else { bad(); return 1; } check(); return 1; }
+        if(W(c,'transport',3)&&W(a[1],'input',3)){ if(cur!=='vty'){ bad(); return 1; } var t=a.slice(2).join(' ').toLowerCase(); if(['ssh','telnet','all','none','telnet ssh','ssh telnet'].indexOf(t)<0){ inc(); return 1; } L.tin=t; if(t.indexOf('telnet')>=0) say('% Eslatma: Telnet shifrlanmaydi!','c'); check(); return 1; }
+        if(W(c,'exec-timeout',4)||W(c,'logging',3)){ return 1; }
+        return 0;
+    }
+    function gen(b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } D.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 1 seconds)','g'); say('%SSH-5-ENABLED: SSH 1.99 has been enabled','g'); if(b<1024) say('% Eslatma: 1024 bitdan kichik kalit zamonaviy talablarga javob bermaydi.','c'); check(); }
+    function run(line){
+      if(pend){ var p=pend; pend=null; inp.type='text';
+        if(p.k==='en'){ say(''); if(line===D.secret||(!D.secret&&line===D.epass)){ mode='priv'; } else say('% Access denied','e'); P(); return; }
+        if(p.k==='mod'){ say(line); gen(+(line||'512')); P(); return; } }
+      say(pr.textContent+line);
+      if(line.trim()) exec(line);
+      P(); hint();
+    }
+    var HINTS={host:'global rejimda: hostname FILIAL-R1',sec:'global rejimda: enable secret &lt;parol&gt;',con:'line console 0 → password &lt;parol&gt; → login',if:'interface g0/0 → ip address 192.168.1.1 255.255.255.0 → no shutdown',ssh:'ip domain-name …, crypto key generate rsa modulus 2048, username admin secret …, line vty 0 4 → login local, transport input ssh',hard:'service password-encryption; banner motd #matn#',save:'imtiyozli rejimda: copy running-config startup-config (yoki wr)'};
+    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: Keyingi qadam: <code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='Siz foydalanuvchi rejimidasiz (&gt;). Sozlash uchun <code>enable</code>.'; else hb.innerHTML='Rejim: <code>'+pr.textContent+'</code>. Keyingi topshiriq: '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: Barcha topshiriqlar bajarildi. <code>show running-config</code> bilan natijani ko‘zdan kechiring.'; }
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend) { hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
+      else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hp<hist.length-1){ hp++; inp.value=hist[hp]; } else { hp=hist.length; inp.value=''; } e.preventDefault(); }
+    });
+    w.querySelector('.m04c-t').addEventListener('click',function(){ inp.focus(); });
+    w.querySelector('.m04c-hint').addEventListener('click',function(){ hint(true); });
+    w.querySelector('.m04c-rst').addEventListener('click',function(){ fresh(); o.innerHTML=''; say('System Bootstrap, Version 15.0(1r)M15\n--- System Configuration Dialog ---\nWould you like to enter the initial configuration dialog? [yes/no]: no\n\nPress RETURN to get started!','c'); P(); hint(); });
+    fresh(); say('System Bootstrap, Version 15.0(1r)M15\n--- System Configuration Dialog ---\nWould you like to enter the initial configuration dialog? [yes/no]: no\n\nPress RETURN to get started!','c'); P();
+  })();
+  </script>
+
+  <div class="w-order" data-title="Yangi switch’ni shkafga o‘rnatishgacha" data-desc="Ma’mur yangi qurilma bilan ishlash bosqichlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Konsol kabeli bilan ulanib, PuTTY’da 9600 bod tezlikda sessiya ochish","hostname, enable secret va konsol parolini berish","Boshqaruv IP manzili va shlyuzni sozlash","Domen nomi, RSA kalit, foydalanuvchi va vty’da faqat SSH","copy running-config startup-config bilan saqlash","Shkafga o‘rnatib, SSH orqali ulanishni tekshirish va hujjatlashtirish"]
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Unutilgan no shutdown","task":"<p>Routerda <code>interface g0/0</code> va <code>ip address 192.168.1.1 255.255.255.0</code> yozildi, keyin <code>show ip interface brief</code>.</p>","predict":{"q":"G0/0 holati qanday?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco router interfeyslari sukut bo‘yicha o‘chirilgan (shutdown). <code>no shutdown</code> berilmaguncha IP manzil ishlamaydi.","more":"Switch portlari esa odatda sukut bo‘yicha yoqilgan bo‘ladi — shuning uchun bu xato aynan routerlarda ko‘p uchraydi."},
+   {"t":"Hostname’siz RSA","task":"<p>Yangi routerda darhol <code>crypto key generate rsa</code> yozildi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Kalit yaratiladi","Xato: avval hostname va domen nomi kerak","Router qayta yuklanadi","SSH avtomatik o‘chadi"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"RSA kalit nomi <code>hostname.domain</code> dan tuziladi. Shuning uchun avval nom va <code>ip domain-name</code>.","more":"Tartib: hostname → ip domain-name → crypto key → username → line vty."},
+   {"t":"Saqlanmagan konfiguratsiya","task":"<p>Ma’mur bir soat ishladi, lekin <code>copy run start</code> qilmadi. Kechasi elektr o‘chdi.</p>","predict":{"q":"Ertalab router qanday sozlama bilan yuklanadi?","o":["Kechagi barcha o‘zgarishlar bilan","Oxirgi saqlangan startup-config bilan","Zavod sozlamasi bilan, har doim","Yuklanmaydi"],"a":1},"result":"NVRAM’dagi <b>startup-config</b> bilan","why":"running-config RAM’da edi va elektr bilan birga yo‘qoldi. Agar startup-config umuman bo‘lmasa — zavod holati.","more":"Amaliy odat: har bir muhim o‘zgarishdan keyin <code>wr</code>; katta o‘zgarishdan oldin esa <code>copy run tftp</code> bilan zaxira nusxa."},
+   {"t":"type 7 parol","task":"<p><code>service password-encryption</code> yoqilgan. <code>show run</code> da <code>password 7 0822455D0A16</code> ko‘rindi.</p>","predict":{"q":"Bu parol qanchalik himoyalangan?","o":["Juda kuchli, buzib bo‘lmaydi","Zaif: type 7 bir zumda teskari ochiladi, faqat «yelka osha qarash»dan himoya qiladi","Bu xesh, teskari ochib bo‘lmaydi","Parol umuman saqlanmagan"],"a":1},"result":"Zaif — onlayn vositalar uni soniyalarda ochadi","why":"Type 7 — oddiy teskari o‘giriladigan kodlash. Haqiqiy xesh — <code>secret</code> (type 5/8/9).","more":"Shuning uchun enable uchun <b>secret</b>, foydalanuvchilar uchun <b>username … secret</b>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Router interfeysida <code>no shutdown</code> unutilgan</td><td>IP bor, lekin ping yo‘q, holat «administratively down»</td><td>har interfeysdan keyin <code>show ip int brief</code> bilan tekshirish</td></tr>
+    <tr><td>Ikki rozetka bitta kabel bilan ulangan (loop), STP o‘chirilgan</td><td>broadcast bo‘roni, butun qavat ishlamaydi</td><td>STP/RSTP yoqilgan bo‘lsin, foydalanuvchi portlarida BPDU Guard</td></tr>
+    <tr><td><code>enable password</code> ishlatish</td><td>parol konfiguratsiyada ochiq yoki type 7 da</td><td><code>enable secret</code></td></tr>
+    <tr><td>Masofaviy boshqaruv uchun Telnet</td><td>parol tarmoqda ochiq matnda ketadi</td><td><code>transport input ssh</code>, SSH v2</td></tr>
+    <tr><td>Firewall’da umumiy qoida aniq qoidadan yuqorida</td><td>aniq qoida hech qachon ishlamaydi («soyada qoladi»)</td><td>aniqdan umumiyga tartiblash, oxirida deny any</td></tr>
+    <tr><td>ONT/modem va o‘z routerida ikkalasida NAT</td><td>ikki qavatli NAT: VPN va port ochishda muammo</td><td>ONT’ni bridge rejimiga o‘tkazish</td></tr>
+    <tr><td>2,4 GHz da AP’larga 1, 3, 5 kanallar</td><td>qo‘shni kanal shovqini, Wi-Fi sekin</td><td>faqat 1, 6, 11 yoki 5 GHz</td></tr>
+    <tr><td><code>copy run start</code> unutilgan</td><td>qayta yuklashdan keyin barcha ish yo‘qoladi</td><td>har muhim o‘zgarishdan keyin <code>wr</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Hub — 1-qatlam, hammaga takrorlaydi, 1 kolliziya domeni. Switch — 2-qatlam, MAC jadvali, har port alohida kolliziya domeni.</li>
+    <li>Router — 3-qatlam, IP va marshrutlash jadvali, har interfeys alohida broadcast domeni, TTL kamayadi, MAC qayta yoziladi.</li>
+    <li>Switch manba MAC’dan o‘rganadi; noma’lum va broadcast manzilni flood qiladi.</li>
+    <li>Firewall: yuqoridan pastga, birinchi moslik g‘olib, oxirida — deny any. Stateful javob trafigini o‘zi o‘tkazadi.</li>
+    <li>ONT/modem — provayder liniyasi; AP — Wi-Fi’ni LAN’ga ulaydi; 2,4 GHz da 1, 6, 11.</li>
+    <li>Boshlang‘ich sozlash: hostname → enable secret → konsol → IP + no shut → SSH → saqlash.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Bank filiali</b>ONT → FortiGate (inside/outside/DMZ) → L2-switch → operatorlar; banklarda masofaviy boshqaruv faqat SSH va admin VLAN orqali.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet kampusi</b>Har korpusda PoE switch’lar, yuzlab AP bitta WLC’dan, yadroda L3-switch, chegarada firewall.</div>
+    <div><span class="e">:ik-kompyuter:</span><b>Internet-kafe</b>Bitta router, 24 portli switch, 2 ta AP; mehmon Wi-Fi alohida SSID’da va mijozlar bir-birini ko‘rmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"L3-switch VLAN’lar orasida marshrutlashni bajara oladi.","a":true,"e":"L3-switch 3-qatlam funksiyalariga ega; kampus yadrosida aynan shuning uchun ishlatiladi."},
+   {"s":"Stateful firewall’da ichkaridan ochilgan HTTPS ulanishiga javob uchun alohida «outside → inside 443» qoidasi kerak.","a":false,"e":"Holat jadvali javobni avtomatik o‘tkazadi (ESTABLISHED). Bunday qoida aksincha xavfli bo‘lardi."},
+   {"s":"Access point odatda 2-qatlamda ishlaydi va o‘zi IP marshrutlamaydi.","a":true,"e":"AP — simsiz va simli Ethernet orasidagi ko‘prik. Marshrutlash router yoki L3-switch’da."},
+   {"s":"Konsol orqali ulanish uchun qurilmada IP manzil sozlangan bo‘lishi shart.","a":false,"e":"Konsol — tarmoqdan tashqari (out-of-band) ulanish; IP kerak emas. Shuning uchun birinchi sozlash konsoldan qilinadi."},
+   {"s":"service password-encryption barcha parollarni ishonchli xeshlaydi.","a":false,"e":"U faqat type 7 bilan yashiradi, bu oson ochiladi. Ishonchli — secret (type 5/8/9)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"16 portli switch’ga 16 ta kompyuter ulangan, VLAN yo‘q. Nechta kolliziya va nechta broadcast domeni bor?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"Switch’da har port — alohida kolliziya domeni; VLAN bo‘lmasa, hammasi bitta broadcast domenida."},
+   {"q":"Switch MAC jadvalida manzil MAC topilmasa, kadr bilan nima qiladi?","o":["Kelgan portdan boshqa barcha portlarga yuboradi (flood)","Tashlab yuboradi","Routerga yuboradi","Manba portga qaytaradi"],"a":0,"e":"Noma’lum unicast flood qilinadi; javob kelganda switch manzilni o‘rganib oladi."},
+   {"q":"Paket router orqali o‘tganda nima o‘zgaradi (NAT yo‘q)?","o":["Manba/manzil MAC va TTL","Manba va manzil IP","Faqat manzil port","Hech narsa"],"a":0,"e":"Har sakrashda yangi kanal sarlavhasi yoziladi va TTL 1 ga kamayadi; IP manzillar o‘zgarmaydi."},
+   {"q":"Qaysi firewall turi ichkaridan boshlangan ulanishlarga javobni avtomatik o‘tkazadi?","o":["Stateful (holatni kuzatuvchi)","Stateless paket filtri","Hub","Faqat WAF"],"a":0,"e":"Holat jadvali ESTABLISHED ulanishlarni taniydi."},
+   {"q":"Firewall qoidalari: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Internetdan saytga murojaat nima bo‘ladi?","o":["To‘siladi — birinchi qoida mos keldi","O‘tadi — 2-qoida aniqroq","Tasodifiy","Jurnalga yozilib o‘tadi"],"a":0,"e":"Birinchi moslik g‘olib. Umumiy taqiq yuqorida bo‘lgani uchun 2-qoida hech qachon ishlamaydi."},
+   {"q":"DMZ nima uchun kerak?","o":["Ommaviy serverlarni ichki tarmoqdan ajratib, buzilganda zararni cheklash uchun","Wi-Fi tezligini oshirish uchun","IP manzillarni tejash uchun","Switch jadvalini kichraytirish uchun"],"a":0,"e":"DMZ’dagi server buzilsa ham, DMZ → inside yangi ulanishlar taqiqlangan."},
+   {"q":"2,4 GHz da uchta qo‘shni AP uchun eng yaxshi kanal to‘plami?","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"Faqat 1, 6, 11 o‘zaro ustma-ust tushmaydi."},
+   {"q":"PoE+ (802.3at) bitta portga taxminan qancha quvvat beradi?","o":["30 W gacha","5 W gacha","15,4 W gacha","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
+   {"q":"Qaysi buyruq ketma-ketligi SSH’ni yoqish uchun zarur bo‘lgan ikki shartni bajaradi?","o":["hostname va ip domain-name, so‘ng crypto key generate rsa","enable password va service password-encryption","no shutdown va ip address","banner motd va line console 0"],"a":0,"e":"RSA kalit nomi hostname va domendan tuziladi; kalitsiz SSH ishlamaydi."},
+   {"q":"Konfiguratsiyani qayta yuklashdan keyin ham saqlab qolish uchun qaysi buyruq?","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config RAM’da; uni NVRAM’dagi startup-config’ga nusxalash kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Hub, switch va router qaysi OSI qatlamlarida ishlaydi va qaror qabul qilishda nimaga tayanadi?</summary><p>Hub — 1-qatlam, hech narsaga tayanmaydi (hammaga takrorlaydi). Switch — 2-qatlam, manzil MAC va MAC jadvaliga. Router — 3-qatlam, manzil IP va marshrutlash jadvaliga.</p></details>
+    <details class="qa"><summary>Kolliziya domeni va broadcast domeni farqini misol bilan tushuntiring.</summary><p>Kolliziya domeni — signallar to‘qnashishi mumkin bo‘lgan segment (hub’da hammasi bitta). Broadcast domeni — broadcast kadr yetib boradigan qurilmalar (switch’da hammasi bitta, router uni bo‘ladi). 24 portli switch: 24 kolliziya, 1 broadcast domeni.</p></details>
+    <details class="qa"><summary>Switch MAC jadvalini qanday to‘ldiradi va eskirgan yozuvlar bilan nima bo‘ladi?</summary><p>Kelgan kadrning manba MAC manzilini va kirish portini yozadi. Yozuv belgilangan vaqt (Cisco’da sukut bo‘yicha 300 s) ishlatilmasa o‘chiriladi; qurilma boshqa portga ko‘chsa, yozuv yangilanadi.</p></details>
+    <details class="qa"><summary>Router paketni uzatishda kanal sarlavhasi va IP sarlavhasi bilan nima qiladi?</summary><p>Kanal sarlavhasini olib tashlab, chiqish interfeysi uchun yangisini yozadi (src — routerning MAC’i, dst — keyingi sakrash MAC’i). IP manzillar o‘zgarmaydi, TTL bittaga kamayadi va nazorat yig‘indisi qayta hisoblanadi.</p></details>
+    <details class="qa"><summary>Stateless va stateful firewall’ning farqi nimada?</summary><p>Stateless har paketni alohida tekshiradi va javob uchun alohida qoida talab qiladi. Stateful ulanishlar holati jadvalini yuritadi: ruxsat etilgan ulanishning javob paketlari avtomatik o‘tadi.</p></details>
+    <details class="qa"><summary>«Birinchi moslik» tamoyili nima va u qoidalar tartibiga qanday ta’sir qiladi?</summary><p>Qoidalar yuqoridan pastga tekshiriladi, birinchi mos kelgan qo‘llanadi. Shuning uchun aniq qoidalar tepada, umumiylari pastda, oxirida esa hammasini taqiqlash qoidasi turadi.</p></details>
+    <details class="qa"><summary>Inside, outside va DMZ zonalari nima uchun ajratiladi?</summary><p>Ishonch darajasi turlicha bo‘lgan tarmoqlarni ajratish uchun: Internetdan faqat DMZ’dagi ommaviy xizmatlarga ruxsat, DMZ’dan ichkariga yangi ulanish yo‘q — server buzilsa ham ichki tarmoq himoyada qoladi.</p></details>
+    <details class="qa"><summary>Modem, ONT va access point vazifalarini solishtiring.</summary><p>Modem/ONT — provayder liniyasidagi signalni (mis, optika, radio) Ethernet’ga o‘giradi; AP — Wi-Fi mijozlarini simli LAN’ga ulaydi. Uy «Wi-Fi routeri» esa router, switch va AP’ni bitta qutida birlashtiradi.</p></details>
+    <details class="qa"><summary>Yangi Cisco routerning minimal xavfsiz boshlang‘ich sozlamasi qanday bosqichlardan iborat?</summary><p>hostname; enable secret; konsol paroli va login; service password-encryption va banner; interfeys IP + no shutdown; ip domain-name, RSA kalit, foydalanuvchi, vty’da login local va transport input ssh; copy running-config startup-config.</p></details>
+    <details class="qa"><summary>Nima uchun Telnet o‘rniga SSH ishlatiladi?</summary><p>Telnet ma’lumotni, jumladan parolni, ochiq matnda uzatadi — tarmoqdagi har kim uni ushlab olishi mumkin. SSH butun sessiyani shifrlaydi va serverni kalit orqali autentifikatsiya qiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq qurilmalarini (hub, switch, router, firewall) tavsiflab, ularning ishlash prinsipini sxemalarda ko‘rsatish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun tarmoq sxemasini chizing (draw.io, Visio yoki Packet Tracer): provayder liniyasi, firewall, router, switch’lar, AP’lar, serverlar. Har bir qurilmaning OSI qatlami va vazifasini sxema yonida yozing.</li>
+    <li>Sxemada kolliziya va broadcast domenlarini rangli chegaralar bilan ko‘rsating va ularning sonini hisoblang.</li>
+    <li>Hub, switch va router orqali kadr/paket o‘tishini uchta alohida ketma-ketlik sxemasida tasvirlang (MAC jadvali, marshrutlash jadvali bilan).</li>
+    <li>Firewall uchun kamida 6 ta qoidadan iborat siyosat jadvalini tuzing (aniqdan umumiyga, oxirida deny) va har birini asoslang.</li>
+    <li>Asosiy router uchun boshlang‘ich konfiguratsiya faylini (yuqoridagi retsept asosida, o‘z nomlaringiz bilan) ilova qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: tashkilot"><script type="application/json">
+  ["Andijon davlat universiteti o‘quv binosi: 4 qavat, 12 ta kompyuter sinfi, har qavatda Wi-Fi, server xonasi.","Bank filiali: 25 operator, kassa, bankomatlar tarmog‘i, mijozlar uchun DMZ’dagi veb-xizmat.","Tuman hokimiyati: 60 xodim, devonxona, arxiv serveri, mehmonlar uchun alohida Wi-Fi.","Internet-kafe: 30 ta o‘yin kompyuteri, kassa, mijozlar Wi-Fi, videokuzatuv kameralari.","Uzum ombori: 200 ta skaner-terminal (Wi-Fi), 40 ta ish stantsiyasi, IP-kameralar, omborxona boshqaruv serveri.","IT Park rezidenti — 50 dasturchi: ofis LAN, test serverlari, mehmonlar Wi-Fi, VPN orqali masofaviy xodimlar.","Ko‘p tarmoqli klinika: qabulxona, laboratoriya uskunalari, tibbiy ma’lumotlar serveri, bemorlar Wi-Fi.","Maktab: 3 ta informatika xonasi, o‘qituvchilar xonasi, kutubxona, ma’muriyat, o‘quvchilar Wi-Fi.","Mehmonxona (5 qavat, 80 xona): xonalarda Wi-Fi, qabulxona, restoran kassasi, IP-telefoniya.","Supermarket: 10 ta kassa, omborxona, kameralar, markaziy ofis bilan VPN.","Kollej yotoqxonasi (TTJ): 300 talaba, har qavatda AP, ma’muriyat, kirish nazorati turniketlari.","Ishlab chiqarish sexi (zavod): ofis tarmog‘i, sex datchiklari va boshqaruv kontrollerlari, alohida himoyalangan segment."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sxema to‘liq: barcha qurilmalar, ulanishlar, OSI qatlami va vazifasi ko‘rsatilgan</td><td>2</td></tr>
+    <tr><td>Kolliziya/broadcast domenlari to‘g‘ri belgilangan va hisoblangan</td><td>1</td></tr>
+    <tr><td>Firewall siyosati mantiqiy (tartib, default deny, asoslash)</td><td>1</td></tr>
+    <tr><td>Boshlang‘ich konfiguratsiya xavfsiz (secret, SSH, saqlash) va sxemaga mos</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Hub</b>1-qatlam: hammaga takrorlaydi, bitta kolliziya domeni — bugun eskirgan.</div>
+    <div><b>Switch</b>2-qatlam: manba MAC’dan o‘rganadi, MAC bo‘yicha uzatadi, noma’lumni flood qiladi.</div>
+    <div><b>Router</b>3-qatlam: IP va marshrutlash jadvali, broadcast domenlarini ajratadi, TTL−1.</div>
+    <div><b>Firewall</b>Default deny, birinchi moslik g‘olib; stateful javobni o‘zi o‘tkazadi; zonalar: inside, outside, DMZ.</div>
+    <div><b>Modem/ONT</b>Provayder liniyasining chekkasi; ko‘pincha bridge rejimda.</div>
+    <div><b>Access point</b>Wi-Fi’ni LAN’ga ulaydi; PoE, kanallar 1/6/11, WPA2/3-Enterprise.</div>
+    <div><b>Boshqaruv</b>Avval konsol, keyin faqat SSH; Telnet — yo‘q.</div>
+    <div><b>Boshlang‘ich sozlash</b>hostname → secret → konsol → IP + no shut → SSH → copy run start.</div>
+  </div>
+</section>

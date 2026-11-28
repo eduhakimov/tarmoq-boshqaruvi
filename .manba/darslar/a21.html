@@ -1,0 +1,524 @@
+<!--meta
+{
+  "lead": "Yakuniy amaliyot — SOC (xavfsizlik monitoringi markazi) navbatchiligi. Internet-do‘kon serveridan olingan trafik yozuvi va jurnallar qo‘lingizda: kimdir portlarni skanerlayapti, kimdir SSH parolini teryapti, lokal tarmoqda esa ARP spoofing izlari bor. Wireshark uslubidagi trenajorda filtrlar yozib hujumlarni topasiz, Python bilan jurnallarni tahlil qilasiz va himoya qoidalarini (iptables, fail2ban, Suricata) tuzasiz.",
+  "goals": [
+    "Wireshark display filtrlari bilan trafikdan port skanerlash, parol terish, ARP spoofing va shubhali DNS ni ajrata olasiz",
+    "nmap, tcpdump va ss/netstat natijalarini o‘qib, hujum belgilarini tushuntira olasiz",
+    "Python bilan port skaner, ARP spoofing, veb-hujum va fishing domenlari detektorlarini yoza olasiz",
+    "ipaddress moduli bilan IP manzillarni qora ro‘yxat (CIDR) bo‘yicha tekshira olasiz",
+    "aniqlangan hujumga qarshi iptables, fail2ban va Suricata qoidalarini tuza olasiz",
+    "turli jurnallardan yagona hodisa hisobotini tayyorlay olasiz"
+  ],
+  "z": "Hujumchini izidan top",
+  "pyto": "Bugungi qoida: <b>faqat o‘z tarmog‘ingizni yoki ruxsat berilgan laboratoriyani skanerlang</b>. Begona tizimlarni ruxsatsiz skanerlash va ularga hujum qilish qonunga zid. Biz himoyachi sifatida hujumning izlarini o‘rganamiz."
+}
+-->
+<div class="hook"><b class="q">Hujumchi o‘zini qanday «oshkor» qiladi?</b><p>Tunda internet-do‘kon serverida hech narsa sinmadi, sayt ishladi, mijozlar xarid qildi. Lekin ertalab ma’mur trafik yozuvini ochganda, bitta IP dan bir daqiqada <b>1000 ta turli portga</b> SYN paketlar, boshqasidan 22-portga <b>yuzlab</b> ulanishlar, ofis tarmog‘ida esa shlyuz 10.0.0.1 nomidan <b>ikki xil MAC</b> manzil ko‘rdi. Har bir hujum o‘z «barmoq izi»ni qoldiradi — faqat qayerga qarashni bilish kerak. Bugun aynan shu ko‘nikmani mashq qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Port skanerlash","d":"Qaysi portlar ochiqligini aniqlash uchun ko‘plab portlarga so‘rov yuborish. SYN skanerda javob SYN-ACK — ochiq, RST — yopiq."},
+   {"t":"Display filtr (Wireshark)","d":"Yozib olingan paketlardan keraklilarini ko‘rsatish ifodasi: ip.src == 10.0.0.5 && tcp.port == 22."},
+   {"t":"ARP spoofing","d":"Soxta ARP javoblari bilan boshqa qurilma (ko‘pincha shlyuz) IP siga o‘z MAC manzilini bog‘lab, trafikni o‘zi orqali o‘tkazish (MITM)."},
+   {"t":"IDS / IPS","d":"Hujumni aniqlash (Intrusion Detection) va to‘xtatish (Prevention) tizimlari: Suricata, Snort, Zeek."},
+   {"t":"Indikator (IoC)","d":"Indicator of Compromise — buzilish belgisi: hujumchi IP si, zararli domen, fayl xeshi."},
+   {"t":"fail2ban","d":"Jurnallarni kuzatib, ko‘p marta muvaffaqiyatsiz urinish qilgan IP larni vaqtincha firewall orqali bloklovchi xizmat."},
+   {"t":"SIEM","d":"Turli manbalardagi jurnallarni markazlashgan yig‘ish, korrelyatsiya qilish va ogohlantirish tizimi (Wazuh, Splunk, ELK)."},
+   {"t":"Typosquatting","d":"Mashhur nomga o‘xshash soxta domen: harf almashtirish (c1ick, payrne) — fishing uchun ishlatiladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Hujum va uning trafikdagi izi</div>
+  <table><thead><tr><th>Hujum</th><th>Trafikdagi belgi</th><th>Wireshark filtri</th></tr></thead><tbody>
+    <tr><td>SYN port skanerlash</td><td>bitta manbadan ko‘plab portlarga SYN, ko‘p RST javoblar</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+    <tr><td>SSH parol terish</td><td>22-portga bitta manbadan ko‘p qisqa sessiyalar</td><td><code>tcp.dstport == 22</code></td></tr>
+    <tr><td>ARP spoofing</td><td>bitta IP uchun turli MAC lar, so‘ralmagan ARP javoblari</td><td><code>arp.opcode == 2</code></td></tr>
+    <tr><td>ICMP flood / skanerlash</td><td>ko‘plab echo request</td><td><code>icmp</code></td></tr>
+    <tr><td>DNS orqali C2 / tunnel</td><td>uzun, tasodifiy subdomenlar, noodatiy domenlarga tez-tez so‘rov</td><td><code>dns</code></td></tr>
+    <tr><td>Veb-hujum</td><td>URL da <code>' OR 1=1</code>, <code>UNION SELECT</code>, <code>&lt;script&gt;</code>, <code>../</code></td><td><code>http</code> (shifrlanmagan) yoki veb-server jurnali</td></tr>
+  </tbody></table></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@lab:~$ (faqat o‘z laboratoriyangizda!)</span></div><pre>$ sudo nmap -sS -p 1-1024 10.0.0.10
+PORT    STATE  SERVICE
+22/tcp  open   ssh
+80/tcp  open   http
+443/tcp open   https
+
+$ sudo tcpdump -ni eth0 'tcp[tcpflags] &amp; (tcp-syn) != 0 and not tcp[tcpflags] &amp; (tcp-ack) != 0' -c 5
+02:14:51.101 IP 45.155.205.12.40812 &gt; 10.0.0.10.21: Flags [S], seq 1180..., length 0
+02:14:51.102 IP 45.155.205.12.40812 &gt; 10.0.0.10.23: Flags [S], seq 1180..., length 0
+02:14:51.102 IP 45.155.205.12.40812 &gt; 10.0.0.10.25: Flags [S], seq 1180..., length 0
+
+$ ip neigh show 10.0.0.1
+10.0.0.1 dev eth0 lladdr 0c:84:dc:aa:11:01 REACHABLE</pre></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"SYN skanerda yopiq port odatda RST bilan javob beradi.","a":true,"e":"Ochiq port — SYN-ACK, yopiq — RST, firewall bilan to‘silgan — javobsiz."},
+   {"s":"Wireshark’da «ip.addr == 10.0.0.5» faqat manbasi 10.0.0.5 bo‘lgan paketlarni ko‘rsatadi.","a":false,"e":"ip.addr — manba YOKI manzil. Faqat manba uchun — ip.src."},
+   {"s":"Bitta IP uchun ikki xil MAC dan kelgan ARP javoblari ARP spoofing belgisi bo‘lishi mumkin.","a":true,"e":"Ayniqsa shlyuz IP si uchun — MITM hujumining klassik izi."},
+   {"s":"Begona serverlarni nmap bilan skanerlash har doim qonuniy.","a":false,"e":"Faqat egasining ruxsati bilan yoki o‘z tarmog‘ingizda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hujumlarni aniqlash" data-sub="21-amaliy">
+  <h2>Tarmoq hujumlarini aniqlash va Internet xavfsizligini ta’minlash</h2>
+  <p class="lead-p">Vaziyat: <b>shop-web01</b> (10.0.0.10) — internet-do‘kon serveri, 10.0.0.1 — shlyuz, 10.0.0.50 — ma’mur kompyuteri. Tungi navbatchilik paytida <code>tcpdump -w tun.pcap</code> bilan trafik yozib olindi. Vazifa: hujumlarni aniqlash, hujumchilarni ro‘yxatga olish va himoya qoidalarini tayyorlash.</p>
+
+  <h3>Namunaviy topshiriq 1. Wireshark’da tahlil tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Umumiy manzara</div><p><b>Statistics → Protocol Hierarchy</b> — qaysi protokollar ko‘p; <b>Statistics → Conversations → IPv4</b> — eng «gaplashuvchan» manzillar. Kutilmagan katta oqim — birinchi shubha.</p></li>
+    <li><div class="st-title">Skanerlarni toping</div><p>Filtr <code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>; keyin Conversations’da bitta manbadan juda ko‘p turli portlar bormi?</p></li>
+    <li><div class="st-title">Kirish urinishlari</div><p><code>tcp.dstport == 22 &amp;&amp; ip.src != 10.0.0.50</code> — ma’murdan boshqa kim SSH ga uryapti?</p></li>
+    <li><div class="st-title">Lokal tarmoq</div><p><code>arp.opcode == 2</code> — ARP javoblari; Wireshark’ning o‘zi ham «duplicate use of IP detected» deb ogohlantiradi.</p></li>
+    <li><div class="st-title">IoC ro‘yxati</div><p>Hujumchi IP lari, vaqt oralig‘i, nishonga olingan portlar — hisobot va bloklash qoidalari uchun.</p></li>
+  </ol>
+
+  <h3>Laboratoriya: paketlar tahlilchisi (Wireshark uslubida)</h3>
+  <p>Quyida tungi yozuvdan 35 ta paket. Filtr maydoniga Wireshark display filtrini yozing (Enter). Qo‘llab-quvvatlanadi: protokollar (<code>tcp udp icmp arp dns tls ssh http</code>), maydonlar <code>ip.src ip.dst ip.addr tcp.port tcp.srcport tcp.dstport udp.port tcp.flags.syn tcp.flags.ack tcp.flags.reset arp.opcode arp.src.proto_ipv4 eth.src frame.len</code>, amallar <code>== != &gt; &lt; &gt;= &lt;=</code>, <code>&amp;&amp; || !</code> (yoki <code>and or not</code>) va qavslar. Topshiriqni tanlab, filtringiz aynan kerakli paketlarni ko‘rsatsa — <b>«Tekshirish»</b> uni qabul qiladi.</p>
+  <div class="card" id="a21-pcap">
+    <style>
+      #a21-pcap .a21-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+      #a21-pcap .a21-f{flex:1;min-width:240px;background:#05080F;color:#CFFFE3;border:2px solid var(--line-2);border-radius:8px;padding:7px 10px;font:14px var(--f-mono)}
+      #a21-pcap .a21-f.ok{border-color:#4ADE80}#a21-pcap .a21-f.err{border-color:#F87171}
+      #a21-pcap .a21-tw{max-height:360px;overflow:auto;border:1px solid var(--line-2);border-radius:10px;margin-top:8px}
+      #a21-pcap table{width:100%;border-collapse:collapse;font:12px/1.35 var(--f-mono)}
+      #a21-pcap th{position:sticky;top:0;background:#0E1426;color:#94A3B8;text-align:left;padding:5px 6px;z-index:1}
+      #a21-pcap td{padding:3px 6px;border-top:1px solid rgba(148,163,184,.12);white-space:nowrap}
+      #a21-pcap tr.tcp td{background:rgba(56,189,248,.06)}#a21-pcap tr.udp td{background:rgba(167,139,250,.08)}#a21-pcap tr.arp td{background:rgba(245,165,36,.1)}#a21-pcap tr.icmp td{background:rgba(74,222,128,.08)}#a21-pcap tr.rst td{background:rgba(248,113,113,.14)}
+      #a21-pcap .a21-st{margin-top:6px;font:600 .82rem var(--f-mono);color:var(--text-2)}
+      #a21-pcap .a21-task{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+      #a21-pcap select{flex:1;min-width:220px;background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:8px;padding:5px 8px}
+      #a21-pcap .a21-out{margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.9rem;white-space:pre-wrap;min-height:36px}
+    </style>
+    <h4 style="margin-top:0">:ik-qidiruv: tun.pcap — 35 ta paket</h4>
+    <div class="a21-bar"><input class="a21-f" type="text" spellcheck="false" autocomplete="off" placeholder="Display filtr, masalan: ip.src == 45.155.205.12" aria-label="Display filtr"><button class="btn sm primary a21-ap" type="button">Qo‘llash</button><button class="btn sm a21-cl" type="button">Tozalash</button></div>
+    <div class="a21-tw"><table><thead><tr><th>No.</th><th>Vaqt</th><th>Manba</th><th>Manzil</th><th>Protokol</th><th>Uzunlik</th><th>Ma’lumot</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
+    <div class="a21-st"></div>
+    <div class="a21-task"><select class="a21-sel" aria-label="Topshiriq"></select><button class="btn sm primary a21-chk" type="button">:ik-tekshir: Tekshirish</button></div>
+    <div class="a21-out">Topshiriqni tanlang va filtr yozing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-pcap'); if(!w) return;
+    var G='0c:84:dc:aa:11:01', ATK='f4:4d:30:6b:9e:21', SRV='52:54:00:12:34:56', ADM='3c:52:82:0a:bb:50';
+    var P=[];
+    function add(t,o){o.no=P.length+1;o.t=t;P.push(o);}
+    function tcp(t,s,d,sp,dp,fl,len,info,es){add(t,{proto:'tcp',app:dp===443||sp===443?'tls':(dp===22||sp===22?'ssh':(dp===80||sp===80?'http':'')),src:s,dst:d,sp:sp,dp:dp,syn:fl.indexOf('S')>=0?1:0,ack:fl.indexOf('A')>=0?1:0,rst:fl.indexOf('R')>=0?1:0,len:len,info:info,esrc:es||G});}
+    tcp('0.000','198.51.100.7','10.0.0.10',51544,443,'S',74,'51544 → 443 [SYN] Seq=0 Win=64240');
+    tcp('0.001','10.0.0.10','198.51.100.7',443,51544,'SA',74,'443 → 51544 [SYN, ACK] Seq=0 Ack=1',SRV);
+    tcp('0.035','198.51.100.7','10.0.0.10',51544,443,'A',583,'Client Hello (SNI=shop.uz)');
+    add('0.120',{proto:'udp',app:'dns',src:'10.0.0.10',dst:'8.8.8.8',sp:53001,dp:53,len:72,info:'Standard query A api.click.uz',esrc:SRV});
+    add('0.152',{proto:'udp',app:'dns',src:'8.8.8.8',dst:'10.0.0.10',sp:53,dp:53001,len:88,info:'Standard query response A api.click.uz A 185.8.212.10',esrc:G});
+    var ports=[21,22,23,25,80,110,139,443,445,3306,3389];
+    ports.forEach(function(p,i){tcp((2.101+i*0.001).toFixed(3),'45.155.205.12','10.0.0.10',40812,p,'S',58,'40812 → '+p+' [SYN] Seq=0 Win=1024 Len=0');
+      if(p===22||p===80||p===443) tcp((2.1015+i*0.001).toFixed(4),'10.0.0.10','45.155.205.12',p,40812,'SA',58,p+' → 40812 [SYN, ACK]',SRV);
+      else if(p===21||p===3389) tcp((2.1015+i*0.001).toFixed(4),'10.0.0.10','45.155.205.12',p,40812,'RA',54,p+' → 40812 [RST, ACK] Seq=1 Ack=1',SRV);});
+    tcp('5.210','103.77.42.9','10.0.0.10',52211,22,'S',74,'52211 → 22 [SYN] Seq=0');
+    tcp('5.640','103.77.42.9','10.0.0.10',52211,22,'A',142,'Client: Encrypted packet (len=88)');
+    tcp('6.120','103.77.42.9','10.0.0.10',52219,22,'S',74,'52219 → 22 [SYN] Seq=0');
+    tcp('6.530','103.77.42.9','10.0.0.10',52219,22,'A',142,'Client: Encrypted packet (len=88)');
+    tcp('7.010','10.0.0.50','10.0.0.10',60122,22,'S',74,'60122 → 22 [SYN] Seq=0',ADM);
+    add('8.001',{proto:'arp',op:1,src:'10.0.0.50',dst:'10.0.0.1',len:42,info:'Who has 10.0.0.1? Tell 10.0.0.50',esrc:ADM,arpip:'10.0.0.50'});
+    add('8.002',{proto:'arp',op:2,src:'10.0.0.1',dst:'10.0.0.50',len:60,info:'10.0.0.1 is at '+G,esrc:G,arpip:'10.0.0.1'});
+    add('8.400',{proto:'arp',op:2,src:'10.0.0.1',dst:'10.0.0.50',len:42,info:'10.0.0.1 is at '+ATK,esrc:ATK,arpip:'10.0.0.1'});
+    add('8.900',{proto:'arp',op:2,src:'10.0.0.1',dst:'10.0.0.10',len:42,info:'10.0.0.1 is at '+ATK+' (duplicate use of 10.0.0.1 detected!)',esrc:ATK,arpip:'10.0.0.1'});
+    add('9.300',{proto:'udp',app:'dns',src:'10.0.0.77',dst:'8.8.8.8',sp:53877,dp:53,len:118,info:'Standard query TXT a9f3k2l0qz7x1mvb8c4d.x7-cdn-update.top',esrc:'a8:5e:45:01:02:77'});
+    add('9.700',{proto:'udp',app:'dns',src:'10.0.0.77',dst:'8.8.8.8',sp:53878,dp:53,len:120,info:'Standard query TXT p0w8e2r6t1y5u9i3o7as.x7-cdn-update.top',esrc:'a8:5e:45:01:02:77'});
+    add('10.10',{proto:'icmp',src:'10.0.0.50',dst:'10.0.0.10',len:74,info:'Echo (ping) request id=0x0001',esrc:ADM});
+    add('10.11',{proto:'icmp',src:'10.0.0.10',dst:'10.0.0.50',len:74,info:'Echo (ping) reply id=0x0001',esrc:SRV});
+    tcp('11.20','198.51.100.33','10.0.0.10',50100,443,'S',74,'50100 → 443 [SYN] Seq=0');
+    // tartib bo‘yicha raqamlash
+    P.forEach(function(p,i){p.no=i+1;});
+    var FIELDS={'ip.src':function(p){return p.proto==='arp'?undefined:p.src;},'ip.dst':function(p){return p.proto==='arp'?undefined:p.dst;},
+      'ip.addr':function(p){return p.proto==='arp'?undefined:[p.src,p.dst];},'tcp.port':function(p){return p.proto==='tcp'?[p.sp,p.dp]:undefined;},
+      'tcp.srcport':function(p){return p.proto==='tcp'?p.sp:undefined;},'tcp.dstport':function(p){return p.proto==='tcp'?p.dp:undefined;},
+      'udp.port':function(p){return p.proto==='udp'?[p.sp,p.dp]:undefined;},'tcp.flags.syn':function(p){return p.proto==='tcp'?p.syn:undefined;},
+      'tcp.flags.ack':function(p){return p.proto==='tcp'?p.ack:undefined;},'tcp.flags.reset':function(p){return p.proto==='tcp'?p.rst:undefined;},
+      'arp.opcode':function(p){return p.proto==='arp'?p.op:undefined;},'arp.src.proto_ipv4':function(p){return p.proto==='arp'?p.arpip:undefined;},
+      'eth.src':function(p){return p.esrc;},'frame.len':function(p){return p.len;}};
+    var PROTOS={tcp:function(p){return p.proto==='tcp';},udp:function(p){return p.proto==='udp';},icmp:function(p){return p.proto==='icmp';},arp:function(p){return p.proto==='arp';},
+      dns:function(p){return p.app==='dns';},tls:function(p){return p.app==='tls'&&p.len>74;},ssh:function(p){return p.app==='ssh';},http:function(p){return p.app==='http'&&p.len>74;},ip:function(p){return p.proto!=='arp';}};
+    function lex(s){var t=[],m,re=/\s*([0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}|\d+\.\d+\.\d+\.\d+|&&|\|\||==|!=|>=|<=|>|<|!|\(|\)|[A-Za-z_][A-Za-z0-9_.]*|\d+)\s*/y,i=0;s=s.trim();
+      while(i<s.length){re.lastIndex=i;m=re.exec(s);if(!m)throw new Error('Tushunarsiz belgi: «'+s.slice(i,i+8)+'»');var v=m[1];
+        if(/^(and)$/i.test(v))v='&&';else if(/^(or)$/i.test(v))v='||';else if(/^(not)$/i.test(v))v='!';else if(/^eq$/i.test(v))v='==';else if(/^ne$/i.test(v))v='!=';
+        t.push(v);i=re.lastIndex;}return t;}
+    function parse(s){
+      var t=lex(s),k=0;
+      function peek(){return t[k];}function eat(x){if(t[k]!==x)throw new Error('«'+x+'» kutilgan edi');k++;}
+      function orE(){var a=andE();while(peek()==='||'){k++;var b=andE();a=(function(a,b){return function(p){return a(p)||b(p);};})(a,b);}return a;}
+      function andE(){var a=notE();while(peek()==='&&'){k++;var b=notE();a=(function(a,b){return function(p){return a(p)&&b(p);};})(a,b);}return a;}
+      function notE(){if(peek()==='!'){k++;var a=notE();return function(p){return !a(p);};}return prim();}
+      function prim(){var x=peek();if(x===undefined)throw new Error('Ifoda tugallanmagan');
+        if(x==='('){k++;var e=orE();eat(')');return e;}
+        k++;
+        if(FIELDS[x]){var f=FIELDS[x],op=peek();
+          if(['==','!=','>','<','>=','<='].indexOf(op)<0)return function(p){var v=f(p);return v!==undefined;};
+          k++;var lit=peek();if(lit===undefined)throw new Error('Qiymat yo‘q');k++;
+          var num=/^\d+$/.test(lit)?+lit:null;
+          function cmp(v){if(v===undefined)return false;var a=(num!==null&&typeof v==='number')?v:String(v).toLowerCase(),b=(num!==null&&typeof v==='number')?num:lit.toLowerCase();
+            switch(op){case '==':return a===b;case '!=':return a!==b;case '>':return a>b;case '<':return a<b;case '>=':return a>=b;default:return a<=b;}}
+          return function(p){var v=f(p);if(v===undefined)return false;if(Array.isArray(v)){return op==='!='?v.every(cmp):v.some(cmp);}return cmp(v);};}
+        if(PROTOS[x])return PROTOS[x];
+        throw new Error('Noma’lum maydon yoki protokol: «'+x+'»');}
+      var e=orE();if(k<t.length)throw new Error('Ortiqcha: «'+t[k]+'»');return e;}
+    var tb=w.querySelector('.a21-tb'),inp=w.querySelector('.a21-f'),st=w.querySelector('.a21-st'),cur=P.slice();
+    function protoName(p){return p.proto==='arp'?'ARP':p.proto==='icmp'?'ICMP':p.app==='dns'?'DNS':(p.app==='tls'&&p.len>74)?'TLSv1.3':(p.app==='ssh'&&p.len>74)?'SSHv2':p.proto.toUpperCase();}
+    function render(list){tb.innerHTML='';list.forEach(function(p){var tr=document.createElement('tr');tr.className=p.proto+(p.rst?' rst':'');
+      [p.no,p.t,p.proto==='arp'?p.esrc:p.src,p.proto==='arp'?(p.op===1?'Broadcast':p.dst):p.dst,protoName(p),p.len,p.info].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
+      var top={};list.forEach(function(p){if(p.proto!=='arp')top[p.src]=(top[p.src]||0)+1;});var tt=Object.keys(top).sort(function(a,b){return top[b]-top[a];}).slice(0,3).map(function(k){return k+' ('+top[k]+')';});
+      st.textContent='Ko‘rsatilmoqda: '+list.length+' / '+P.length+'   |   Eng faol manbalar: '+(tt.join(', ')||'—');}
+    function apply(){var s=inp.value.trim();if(!s){inp.className='a21-f';cur=P.slice();render(cur);return true;}
+      try{var f=parse(s);cur=P.filter(f);inp.className='a21-f ok';render(cur);return true;}catch(e){inp.className='a21-f err';st.textContent='Filtr xatosi: '+e.message;return false;}}
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
+    w.querySelector('.a21-ap').addEventListener('click',apply);
+    w.querySelector('.a21-cl').addEventListener('click',function(){inp.value='';apply();});
+    function ids(f){return P.filter(f).map(function(p){return p.no;}).join(',');}
+    var TASKS=[
+      {n:'1. Faqat DNS paketlari',f:function(p){return p.app==='dns';}},
+      {n:'2. 45.155.205.12 yuborgan barcha paketlar',f:function(p){return p.proto!=='arp'&&p.src==='45.155.205.12';}},
+      {n:'3. ACK siz SYN paketlar (ulanish boshlanishi / skaner)',f:function(p){return p.proto==='tcp'&&p.syn&&!p.ack;}},
+      {n:'4. Serverning RST javoblari (yopiq portlar)',f:function(p){return p.proto==='tcp'&&p.rst===1;}},
+      {n:'5. SSH (22-port) ga yo‘nalgan paketlar, ma’mur 10.0.0.50 dan tashqari',f:function(p){return p.proto==='tcp'&&p.dp===22&&p.src!=='10.0.0.50';}},
+      {n:'6. Shlyuz 10.0.0.1 nomidan kelgan ARP javoblari',f:function(p){return p.proto==='arp'&&p.op===2&&p.arpip==='10.0.0.1';}},
+      {n:'7. ARP spoofing: shlyuz nomidan, lekin haqiqiy shlyuz MAC idan boshqa manbadan',f:function(p){return p.proto==='arp'&&p.op===2&&p.arpip==='10.0.0.1'&&p.esrc!==G;}},
+      {n:'8. Skanerga ochiq port javoblari (SYN+ACK, 45.155.205.12 ga)',f:function(p){return p.proto==='tcp'&&p.syn&&p.ack&&p.dst==='45.155.205.12';}}
+    ];
+    var sel=w.querySelector('.a21-sel'),out=w.querySelector('.a21-out'),solved={};
+    TASKS.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t.n;sel.appendChild(o);});
+    w.querySelector('.a21-chk').addEventListener('click',function(){
+      if(!apply()){out.innerHTML=':ik-xato: Avval filtrdagi sintaksis xatosini tuzating.';return;}
+      var t=TASKS[+sel.value],need=ids(t.f),got=cur.map(function(p){return p.no;}).join(',');
+      if(!inp.value.trim()){out.innerHTML=':ik-ogoh: Filtr bo‘sh — barcha paketlar ko‘rinmoqda.';return;}
+      if(need===got){solved[sel.value]=1;out.innerHTML=':ik-ok: To‘g‘ri! Filtr aynan kerakli '+cur.length+' ta paketni ko‘rsatdi. Bajarilgan: '+Object.keys(solved).length+' / '+TASKS.length+(Object.keys(solved).length===TASKS.length?'\n:ik-kubok: Barcha filtr topshiriqlari bajarildi! +40 XP':'');}
+      else{var n=need.split(',').length;out.innerHTML=':ik-yoq: Hali emas: kerakli paketlar '+n+' ta, sizning filtringiz '+cur.length+' ta ko‘rsatdi. '+(cur.length>n?'Filtr juda keng — shart qo‘shing.':'Filtr juda tor — ba’zi kerakli paketlar tushib qoldi.');}
+    });
+    render(cur);
+  })();
+  </script>
+  <div class="w-quiz" data-title="Yozuvdan xulosalar"><script type="application/json">
+  [{"q":"45.155.205.12 skaner topgan ochiq portlar qaysilar?","o":["22, 80, 443","21, 3389","Barcha 11 port","Hech biri"],"a":0,"e":"Server faqat 22, 80 va 443 ga SYN-ACK bilan javob berdi (8-topshiriq filtri)."},
+   {"q":"ARP spoofing qilayotgan qurilmaning MAC manzili qaysi?","o":["f4:4d:30:6b:9e:21","0c:84:dc:aa:11:01","52:54:00:12:34:56","3c:52:82:0a:bb:50"],"a":0,"e":"Shlyuz IP si nomidan haqiqiy shlyuz MAC idan (0c:84:…) farqli manzil javob bergan."},
+   {"q":"10.0.0.77 kompyuterining DNS so‘rovlari nimani bildirishi mumkin?","o":["Uzun tasodifiy subdomenli TXT so‘rovlar — zararli dastur aloqasi (DNS tunnel/C2) shubhasi","Oddiy veb-sahifa ochish","DHCP xatosi","Printer drayveri yangilanishi"],"a":0,"e":"Tasodifiy uzun subdomenlar va g‘alati domen — klassik IoC; kompyuterni izolyatsiya qilib tekshirish kerak."}]
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Himoya qoidalarini tuzish</h3>
+  <div class="tabs">
+    <div class="tab" data-label="iptables">
+  <pre class="code"><span class="code-cap">aniqlangan IoC lar bo‘yicha</span>iptables -I INPUT -s 45.155.205.12 -j DROP
+iptables -I INPUT -s 103.77.42.9 -p tcp --dport 22 -j DROP
+<span class="tc"># SSH faqat ma’murlar subnetidan</span>
+iptables -A INPUT -p tcp --dport 22 -s 10.0.0.0/24 -j ACCEPT
+iptables -A INPUT -p tcp --dport 22 -j DROP
+iptables-save &gt; /etc/iptables/rules.v4</pre>
+    </div>
+    <div class="tab" data-label="fail2ban">
+  <pre class="code"><span class="code-cap">/etc/fail2ban/jail.local</span>[sshd]
+enabled  = true
+port     = ssh
+maxretry = 5
+findtime = 10m
+bantime  = 1h
+ignoreip = 127.0.0.1/8 10.0.0.50</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@shop-web01:~#</span></div><pre># fail2ban-client status sshd
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed: 2
+|  `- Total failed:     5114
+`- Actions
+   |- Currently banned: 2
+   `- Banned IP list:   45.155.205.12 103.77.42.9</pre></div>
+    </div>
+    <div class="tab" data-label="Suricata (IDS)">
+  <pre class="code"><span class="code-cap">/etc/suricata/rules/local.rules</span>alert tcp any any -&gt; $HOME_NET 22 (msg:"LOCAL SSH brute force"; flags:S; \
+  threshold:type both, track by_src, count 5, seconds 60; sid:1000001; rev:1;)
+alert tcp any any -&gt; $HOME_NET any (msg:"LOCAL SYN port scan"; flags:S; \
+  threshold:type both, track by_src, count 20, seconds 10; sid:1000002; rev:1;)
+alert dns any any -&gt; any any (msg:"LOCAL suspicious TLD .top"; dns.query; \
+  content:".top"; endswith; sid:1000003; rev:1;)</pre>
+    </div>
+    <div class="tab" data-label="Cisco (ARP himoyasi)">
+  <pre class="code"><span class="code-cap">kommutatorda DHCP snooping + Dynamic ARP Inspection</span>ip dhcp snooping
+ip dhcp snooping vlan 10
+ip arp inspection vlan 10
+interface GigabitEthernet0/24
+ description uplink-to-router
+ ip dhcp snooping trust
+ ip arp inspection trust
+!
+show ip arp inspection statistics vlan 10</pre>
+    </div>
+  </div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Filtr: ip.addr != ...","task":"<p>Wireshark’da <code>ip.addr != 10.0.0.10</code> filtri yozildi. Aytaylik, yozuvdagi har bir IP paketning manbasi yoki manzili 10.0.0.10 (laboratoriyadagi tun.pcap esa bunday emas: 10.0.0.77 → 8.8.8.8 DNS paketlari filtrdan o‘tadi).</p>","predict":{"q":"Nechta paket ko‘rinadi?","o":["Hech biri","Barchasi","Faqat server yuborganlari","Faqat serverga kelganlari"],"a":0},"result":"Hech biri (mantiqan: manba ham, manzil ham 10.0.0.10 emas bo‘lgan paketlar)","why":"Zamonaviy Wireshark’da <code>!=</code> «barcha qiymatlar teng emas» ma’nosida ishlaydi (eski versiyalarda chalkash bo‘lgan). Aniqroq yozuv: <code>!(ip.addr == 10.0.0.10)</code>.","more":"Shubhada qavs va <code>!</code> dan foydalaning — filtr ma’nosi aniq bo‘ladi."},
+   {"t":"Filtrlangan port","task":"<p>Firewall 3389-portga kelgan paketlarni javobsiz tashlaydi (DROP). Skaner SYN yuboradi.</p>","predict":{"q":"nmap bu portni qanday ko‘rsatadi?","o":["open","closed","filtered","unknown"],"a":2},"result":"filtered","why":"Javob yo‘q — nmap port ochiq yoki yopiqligini aniqlay olmaydi. RST kelganda — closed.","more":"Shuning uchun REJECT o‘rniga DROP hujumchiga kamroq ma’lumot beradi."},
+   {"t":"fail2ban va ma’mur","task":"<p>Ma’mur 10.0.0.50 parolini 6 marta adashtirdi, <code>ignoreip</code> da uning IP si bor.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ma’mur 1 soatga bloklanadi","Bloklanmaydi","Server o‘chadi","Butun subnet bloklanadi"],"a":1},"result":"Bloklanmaydi","why":"ignoreip ro‘yxatidagi manzillar hech qachon taqiqlanmaydi.","more":"Lekin ignoreip ni juda keng qilmang (masalan, butun 0.0.0.0/0) — aks holda himoya ma’nosiz."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Yuqoridagi 8 ta filtr topshirig‘idan tashqari — Python’da 6 ta detektor. Har biri SOC tahlilchisining haqiqiy ish quroliga o‘xshaydi. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Port skaner detektori" data-desc="1-qatorda chegara N, 2-qatorda yozuvlar soni k, keyin k qator «manba manzil port bayroqlar» (bayroqlar: S, SA, A, R, RA …). Faqat «S» bayroqli (sof SYN) paketlarni hisobga olib, N tadan ko‘p yoki teng TURLI portga SYN yuborgan manbalarni «SKANER: IP (P port)» ko‘rinishida chiqaring (portlar soni kamayishi, teng bo‘lsa IP bo‘yicha). Bo‘lmasa — «Skaner yo‘q»." data-stdin="3\n7\n45.1.1.1 10.0.0.10 21 S\n45.1.1.1 10.0.0.10 22 S\n45.1.1.1 10.0.0.10 22 S\n45.1.1.1 10.0.0.10 80 S\n8.8.8.8 10.0.0.10 443 S\n10.0.0.10 45.1.1.1 22 SA\n45.1.1.1 10.0.0.10 443 A">
+  <script type="text/plain" class="kod">
+n = int(input())
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\n7\n45.1.1.1 10.0.0.10 21 S\n45.1.1.1 10.0.0.10 22 S\n45.1.1.1 10.0.0.10 22 S\n45.1.1.1 10.0.0.10 80 S\n8.8.8.8 10.0.0.10 443 S\n10.0.0.10 45.1.1.1 22 SA\n45.1.1.1 10.0.0.10 443 A","out":"SKANER: 45.1.1.1 (3 port)"},{"in":"2\n4\n9.9.9.9 10.0.0.10 1 S\n9.9.9.9 10.0.0.10 2 S\n5.5.5.5 10.0.0.10 3 S\n5.5.5.5 10.0.0.10 4 S","out":"SKANER: 5.5.5.5 (2 port)\nSKANER: 9.9.9.9 (2 port)"},{"in":"5\n2\n1.1.1.1 10.0.0.10 443 S\n1.1.1.1 10.0.0.10 443 A","out":"Skaner yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+k = int(input())
+portlar = {}
+for _ in range(k):
+    src, dst, port, bayroq = input().split()
+    if bayroq == "S":
+        portlar.setdefault(src, set()).add(port)
+natija = [(ip, len(p)) for ip, p in portlar.items() if len(p) >= n]
+natija.sort(key=lambda x: (-x[1], x[0]))
+if natija:
+    for ip, s in natija:
+        print(f"SKANER: {ip} ({s} port)")
+else:
+    print("Skaner yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="2. ARP spoofing detektori" data-desc="1-qatorda k, keyin k qator ARP javoblari «IP MAC». Bitta IP uchun bir nechta turli MAC uchrasa, «ARP SPOOF: IP -> mac1, mac2, …» (MAC lar alifbo tartibida) chiqaring; bir nechta bo‘lsa IP bo‘yicha alifbo tartibida. Bo‘lmasa — «ARP jadvali toza». MAC larni kichik harfga keltiring." data-stdin="4\n10.0.0.1 0c:84:dc:aa:11:01\n10.0.0.10 52:54:00:12:34:56\n10.0.0.1 F4:4D:30:6B:9E:21\n10.0.0.1 0c:84:dc:aa:11:01">
+  <script type="text/plain" class="kod">
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.0.0.1 0c:84:dc:aa:11:01\n10.0.0.10 52:54:00:12:34:56\n10.0.0.1 F4:4D:30:6B:9E:21\n10.0.0.1 0c:84:dc:aa:11:01","out":"ARP SPOOF: 10.0.0.1 -> 0c:84:dc:aa:11:01, f4:4d:30:6b:9e:21"},{"in":"2\n10.0.0.1 aa:aa:aa:aa:aa:aa\n10.0.0.1 AA:AA:AA:AA:AA:AA","out":"ARP jadvali toza","nom":"katta-kichik harf — bir xil MAC"},{"in":"4\n10.0.0.9 bb:00:00:00:00:02\n10.0.0.9 bb:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:02","out":"ARP SPOOF: 10.0.0.1 -> cc:00:00:00:00:01, cc:00:00:00:00:02\nARP SPOOF: 10.0.0.9 -> bb:00:00:00:00:01, bb:00:00:00:00:02"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+jadval = {}
+for _ in range(k):
+    ip, mac = input().split()
+    jadval.setdefault(ip, set()).add(mac.lower())
+topildi = False
+for ip in sorted(jadval):
+    if len(jadval[ip]) > 1:
+        topildi = True
+        print(f"ARP SPOOF: {ip} -> {', '.join(sorted(jadval[ip]))}")
+if not topildi:
+    print("ARP jadvali toza")
+  </script></div>
+
+  <div class="w-py" data-title="3. Veb-hujum detektori (access.log)" data-desc="1-qatorda k, keyin k ta veb-server jurnali qatori. Har bir qatorni (katta-kichik harfsiz) tekshiring va topilgan birinchi turni chiqaring: «SQLi» (« or 1=1», «union select», «' --»), «XSS» («&lt;script», «onerror=»), «Traversal» («../»). Shubhali qator uchun «qator_raqami: tur IP» (IP — qatorning birinchi so‘zi). Hech narsa bo‘lmasa — «Toza»." data-stdin="4\n198.51.100.7 GET /katalog?id=15 200\n45.155.205.12 GET /katalog?id=15' OR 1=1-- 500\n45.155.205.12 GET /../../etc/passwd 404\n91.1.2.3 GET /search?q=&lt;script&gt;alert(1) 200">
+  <script type="text/plain" class="kod">
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n198.51.100.7 GET /katalog?id=15 200\n45.155.205.12 GET /katalog?id=15' OR 1=1-- 500\n45.155.205.12 GET /../../etc/passwd 404\n91.1.2.3 GET /search?q=<script>alert(1) 200","out":"2: SQLi 45.155.205.12\n3: Traversal 45.155.205.12\n4: XSS 91.1.2.3"},{"in":"2\n1.1.1.1 GET /index.html 200\n2.2.2.2 POST /login 302","out":"Toza"},{"in":"2\n7.7.7.7 GET /p?id=1 UNION SELECT user,pass FROM users 500\n8.8.8.8 GET /img.png?x=<img src=x onerror=alert(1)> 200","out":"1: SQLi 7.7.7.7\n2: XSS 8.8.8.8"}]</script>
+  <script type="text/plain" class="yechim">
+k = int(input())
+turlar = [("SQLi", [" or 1=1", "union select", "' --"]), ("XSS", ["<script", "onerror="]), ("Traversal", ["../"])]
+topildi = False
+for i in range(1, k + 1):
+    qator = input()
+    kichik = qator.lower()
+    for nom, naqshlar in turlar:
+        if any(n in kichik for n in naqshlar):
+            print(f"{i}: {nom} {qator.split()[0]}")
+            topildi = True
+            break
+if not topildi:
+    print("Toza")
+  </script></div>
+
+  <div class="w-py" data-title="4. Qora ro‘yxat tekshiruvi (ipaddress)" data-desc="1-qatorda qora ro‘yxatdagi CIDR lar (bo‘sh joy bilan), 2-qatorda q, keyin q ta IP. Har bir IP uchun «IP: BLOK (CIDR)» (mos kelgan eng uzun prefiksli tarmoq) yoki «IP: OK»." data-stdin="45.155.205.0/24 103.77.0.0/16 103.77.42.0/24\n3\n45.155.205.12\n103.77.42.9\n198.51.100.7">
+  <script type="text/plain" class="kod">
+import ipaddress
+qora = [ipaddress.ip_network(x) for x in input().split()]
+q = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"45.155.205.0/24 103.77.0.0/16 103.77.42.0/24\n3\n45.155.205.12\n103.77.42.9\n198.51.100.7","out":"45.155.205.12: BLOK (45.155.205.0/24)\n103.77.42.9: BLOK (103.77.42.0/24)\n198.51.100.7: OK"},{"in":"10.0.0.0/8\n2\n10.255.1.1\n11.0.0.1","out":"10.255.1.1: BLOK (10.0.0.0/8)\n11.0.0.1: OK"},{"in":"185.220.101.0/24 185.220.0.0/16\n1\n185.220.5.5","out":"185.220.5.5: BLOK (185.220.0.0/16)"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+qora = [ipaddress.ip_network(x) for x in input().split()]
+q = int(input())
+for _ in range(q):
+    s = input().strip()
+    ip = ipaddress.ip_address(s)
+    mos = [n for n in qora if ip in n]
+    if mos:
+        eng = max(mos, key=lambda n: n.prefixlen)
+        print(f"{s}: BLOK ({eng})")
+    else:
+        print(f"{s}: OK")
+  </script></div>
+
+  <div class="w-py" data-title="5. Fishing domen detektori" data-desc="Himoyalangan brendlar: click, payme, uzum, mygov. 1-qatorda k, keyin k ta domen. Domenning birinchi qismi (birinchi nuqtagacha) raqam-harf almashtirishlardan keyin (0→o, 1→l, 3→e, 4→a, 5→s, 7→t) brendga teng bo‘lsa, lekin asl yozuvi brenddan farq qilsa — «domen: FISHING (brend)». Birinchi qism brend nomini o‘z ichiga olsa-yu, unga teng bo‘lmasa (masalan, click-bonus) — «domen: SHUBHALI (brend)». Aks holda — «domen: OK»." data-stdin="5\nc1ick.uz\nclick.uz\npayme-bonus.top\nuzum.uz\nmyg0v.uz">
+  <script type="text/plain" class="kod">
+BRENDLAR = ["click", "payme", "uzum", "mygov"]
+ALMASH = {"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t"}
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nc1ick.uz\nclick.uz\npayme-bonus.top\nuzum.uz\nmyg0v.uz","out":"c1ick.uz: FISHING (click)\nclick.uz: OK\npayme-bonus.top: SHUBHALI (payme)\nuzum.uz: OK\nmyg0v.uz: FISHING (mygov)"},{"in":"3\npaym3.uz\nkun.uz\nuzum-sovga.click","out":"paym3.uz: FISHING (payme)\nkun.uz: OK\nuzum-sovga.click: SHUBHALI (uzum)"}]</script>
+  <script type="text/plain" class="yechim">
+BRENDLAR = ["click", "payme", "uzum", "mygov"]
+ALMASH = {"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t"}
+k = int(input())
+for _ in range(k):
+    domen = input().strip().lower()
+    qism = domen.split(".")[0]
+    toza = "".join(ALMASH.get(c, c) for c in qism)
+    holat = "OK"
+    for b in BRENDLAR:
+        if toza == b and qism != b:
+            holat = f"FISHING ({b})"
+            break
+        if b in toza and toza != b:
+            holat = f"SHUBHALI ({b})"
+            break
+    print(f"{domen}: {holat}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Bloklash qoidalari generatori" data-desc="1-qatorda port (yoki «all»), 2-qatorda hujumchi IP lari (bo‘sh joy bilan, takrorlanishi mumkin). Takrorlarni olib tashlab, IP larni raqamli tartibda saralang va har biri uchun iptables buyrug‘ini chiqaring: port bo‘lsa «iptables -I INPUT -s IP -p tcp --dport PORT -j DROP», «all» bo‘lsa «iptables -I INPUT -s IP -j DROP». Oxirida «Jami: N qoida»." data-stdin="22\n103.77.42.9 45.155.205.12 103.77.42.9 9.8.7.6">
+  <script type="text/plain" class="kod">
+import ipaddress
+port = input()
+iplar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"22\n103.77.42.9 45.155.205.12 103.77.42.9 9.8.7.6","out":"iptables -I INPUT -s 9.8.7.6 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 45.155.205.12 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 103.77.42.9 -p tcp --dport 22 -j DROP\nJami: 3 qoida","nom":"raqamli saralash (9 < 45 < 103)"},{"in":"all\n45.155.205.12","out":"iptables -I INPUT -s 45.155.205.12 -j DROP\nJami: 1 qoida"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+port = input()
+iplar = input().split()
+noyob = sorted(set(iplar), key=lambda s: ipaddress.ip_address(s))
+for ip in noyob:
+    if port == "all":
+        print(f"iptables -I INPUT -s {ip} -j DROP")
+    else:
+        print(f"iptables -I INPUT -s {ip} -p tcp --dport {port} -j DROP")
+print(f"Jami: {len(noyob)} qoida")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>ip.src = 1.2.3.4</code> (bitta tenglik)</td><td>Wireshark filtri qizil — sintaksis xatosi</td><td><code>==</code></td></tr>
+    <tr><td><code>ip.addr != X</code> ni (Wireshark 3.x va undan eski versiyalarda) «X bilan bog‘liq bo‘lmagan» deb o‘ylash</td><td>kutilmagan natija</td><td><code>!(ip.addr == X)</code></td></tr>
+    <tr><td>Faqat SYN filtri bilan «hamma skaner» deb xulosa qilish</td><td>oddiy mijozlar ham ro‘yxatga tushadi</td><td>bitta manbadan turli portlar sonini sanang</td></tr>
+    <tr><td>Hujumchini bloklashda o‘zini (ma’mur IP sini) bloklab qo‘yish</td><td>serverga kirish yo‘qoladi</td><td>ignoreip / avval ACCEPT qoidasi, konsol orqali zaxira kirish</td></tr>
+    <tr><td>iptables qoidalarini saqlamaslik</td><td>qayta yuklashdan keyin hammasi yo‘qoladi</td><td><code>iptables-save</code>, netfilter-persistent</td></tr>
+    <tr><td>Begona tarmoqlarni «tekshirish uchun» skanerlash</td><td>qonunbuzarlik, provayderdan shikoyat</td><td>faqat o‘z tarmog‘ingiz yoki yozma ruxsat bilan</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: tungi hodisa hisoboti</h3>
+    <p>Kiritish: 1-qatorda chegara N, 2-qatorda qatorlar soni k, keyin k ta aralash jurnal qatori. Qator turlari: <code>FW DROP src=IP dpt=PORT</code> (firewall), <code>AUTH FAIL user=NOM src=IP</code> (SSH), <code>WEB IP so‘rov…</code> (veb-jurnal; so‘rovda <code>union select</code> yoki <code>../</code> bo‘lsa — hujum, aks holda oddiy so‘rov, hisobga olinmaydi). Hisobotni aynan shunday chiqaring: <span class="xp">+70 XP</span></p>
+    <pre class="code">FW: 3, AUTH: 4, WEB: 1
+Eng faol: 103.77.42.9 (4 hodisa)
+Bloklash: 45.155.205.12, 103.77.42.9</pre>
+    <ul>
+      <li>1-qator — har bir turdagi hujum hodisalari soni.</li>
+      <li>2-qator — barcha hujum hodisalari bo‘yicha eng faol IP (teng bo‘lsa — raqamli kichik IP). Hodisa bo‘lmasa — «Eng faol: yo‘q».</li>
+      <li>3-qator — N tadan ko‘p yoki teng hodisali IP lar raqamli tartibda; bo‘lmasa «Bloklash: yo‘q».</li>
+    </ul>
+    <div class="w-py" data-title="Hodisa hisoboti" data-stdin="3\n9\nFW DROP src=45.155.205.12 dpt=23\nFW DROP src=45.155.205.12 dpt=3389\nAUTH FAIL user=root src=103.77.42.9\nAUTH FAIL user=admin src=103.77.42.9\nWEB 45.155.205.12 GET /p?id=1 union select 1,2\nWEB 198.51.100.7 GET /index.html\nAUTH FAIL user=test src=103.77.42.9\nFW DROP src=91.1.2.3 dpt=445\nAUTH FAIL user=root src=103.77.42.9" data-rows="16">
+    <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+k = int(input())
+# hisobotni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\n9\nFW DROP src=45.155.205.12 dpt=23\nFW DROP src=45.155.205.12 dpt=3389\nAUTH FAIL user=root src=103.77.42.9\nAUTH FAIL user=admin src=103.77.42.9\nWEB 45.155.205.12 GET /p?id=1 union select 1,2\nWEB 198.51.100.7 GET /index.html\nAUTH FAIL user=test src=103.77.42.9\nFW DROP src=91.1.2.3 dpt=445\nAUTH FAIL user=root src=103.77.42.9","out":"FW: 3, AUTH: 4, WEB: 1\nEng faol: 103.77.42.9 (4 hodisa)\nBloklash: 45.155.205.12, 103.77.42.9"},{"in":"2\n2\nWEB 1.1.1.1 GET /\nWEB 2.2.2.2 GET /about","out":"FW: 0, AUTH: 0, WEB: 0\nEng faol: yo‘q\nBloklash: yo‘q","nom":"hujum yo‘q"},{"in":"2\n4\nFW DROP src=20.0.0.1 dpt=22\nWEB 3.0.0.1 GET /../../etc/passwd\nFW DROP src=3.0.0.1 dpt=80\nAUTH FAIL user=x src=20.0.0.1","out":"FW: 2, AUTH: 1, WEB: 1\nEng faol: 3.0.0.1 (2 hodisa)\nBloklash: 3.0.0.1, 20.0.0.1","nom":"teng — raqamli kichik IP"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+k = int(input())
+tur = {"FW": 0, "AUTH": 0, "WEB": 0}
+hodisa = {}
+for _ in range(k):
+    q = input().split()
+    ip = None
+    if q[0] == "FW":
+        ip = [x for x in q if x.startswith("src=")][0][4:]
+    elif q[0] == "AUTH":
+        ip = [x for x in q if x.startswith("src=")][0][4:]
+    elif q[0] == "WEB":
+        sorov = " ".join(q[2:]).lower()
+        if "union select" in sorov or "../" in sorov:
+            ip = q[1]
+    if ip:
+        tur[q[0]] += 1
+        hodisa[ip] = hodisa.get(ip, 0) + 1
+print(f"FW: {tur['FW']}, AUTH: {tur['AUTH']}, WEB: {tur['WEB']}")
+if hodisa:
+    eng = sorted(hodisa.items(), key=lambda x: (-x[1], ipaddress.ip_address(x[0])))[0]
+    print(f"Eng faol: {eng[0]} ({eng[1]} hodisa)")
+else:
+    print("Eng faol: yo‘q")
+blok = sorted([ip for ip, s in hodisa.items() if s >= n], key=ipaddress.ip_address)
+print("Bloklash: " + (", ".join(blok) if blok else "yo‘q"))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Bitta manbadan yuzlab turli portlarga SYN paketlarini ko‘rsatuvchi eng aniq filtr?","o":["ip.src == X && tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp","ip.addr == X","tcp.flags.ack == 1"],"a":0,"e":"Manba + sof SYN; keyin Conversations’da portlar sonini ko‘ring."},
+   {"q":"ARP spoofing’ga qarshi kommutator darajasidagi himoya?","o":["Dynamic ARP Inspection (DHCP snooping bilan)","STP","VLAN trunk","Port mirroring"],"a":0,"e":"DAI ARP javoblarini DHCP snooping bazasi bilan solishtiradi."},
+   {"q":"fail2ban’da «findtime = 10m, maxretry = 5» nimani bildiradi?","o":["10 daqiqa ichida 5 ta xato urinish bo‘lsa — IP bloklanadi","5 daqiqaga bloklanadi","Har 10 daqiqada 5 IP bloklanadi","Parol 5 belgidan iborat bo‘lsin"],"a":0,"e":"bantime esa blok muddatini belgilaydi."},
+   {"q":"nmap natijasida «filtered» nimani bildiradi?","o":["Javob kelmadi — firewall paketni tashlagan bo‘lishi mumkin","Port ochiq","Port yopiq (RST keldi)","Xizmat versiyasi aniqlandi"],"a":0,"e":"DROP qoidasi skanerga kamroq ma’lumot beradi."},
+   {"q":"«c1ick.uz» domeni qanday hujum belgisi?","o":["Typosquatting (fishing domeni)","DDoS","ARP spoofing","SQL injection"],"a":0,"e":"Raqam «1» bilan «l» harfi almashtirilgan — soxta domen."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Port skanerlashni trafikdan qanday aniqlaysiz?</summary><p>Bitta manbadan qisqa vaqtda ko‘plab turli portlarga sof SYN paketlar va serverdan ko‘plab RST javoblar; Wireshark Conversations yoki IDS threshold qoidasi.</p></details>
+    <details class="qa"><summary>SYN skanerda ochiq, yopiq va filtrlangan portlar qanday farqlanadi?</summary><p>Ochiq — SYN-ACK, yopiq — RST, filtrlangan — javob yo‘q (yoki ICMP unreachable).</p></details>
+    <details class="qa"><summary>ARP spoofing belgilari va himoya choralari?</summary><p>Bitta IP uchun turli MAC lar, so‘ralmagan ARP javoblari, «duplicate use of IP». Himoya: DAI + DHCP snooping, statik ARP muhim qurilmalarda, 802.1X, VPN/TLS.</p></details>
+    <details class="qa"><summary>DNS orqali zararli aloqa (C2/tunnel) qanday ko‘rinadi?</summary><p>Uzun, tasodifiy subdomenlar, TXT so‘rovlar, yangi yoki noodatiy domenlarga davriy so‘rovlar.</p></details>
+    <details class="qa"><summary>fail2ban qanday ishlaydi?</summary><p>Jurnalni filtr (regex) bilan kuzatadi; findtime ichida maxretry dan ko‘p xato bo‘lsa, IP ni bantime muddatga firewall orqali bloklaydi; ignoreip — istisnolar.</p></details>
+    <details class="qa"><summary>IDS va IPS farqi nimada? Misol keltiring.</summary><p>IDS aniqlaydi va ogohlantiradi, IPS esa trafikni to‘xtatadi. Suricata ikkala rejimda ishlay oladi (IPS — inline rejimda).</p></details>
+    <details class="qa"><summary>Veb-jurnalda SQL injection va path traversal belgilarini ayting.</summary><p>SQLi: <code>' OR 1=1</code>, <code>UNION SELECT</code>, <code>--</code>; traversal: <code>../</code>, <code>/etc/passwd</code>.</p></details>
+    <details class="qa"><summary>Hodisa hisobotida nimalar bo‘lishi kerak?</summary><p>Vaqt oralig‘i, hujum turlari va soni, IoC lar (IP, domen), ta’sir doirasi, ko‘rilgan choralar (bloklash, izolyatsiya) va tavsiyalar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Internet xavfsizligi va DDoS hujumlarga qarshi himoya usullarini mustaqil o‘rganish va yozma ish tayyorlash.»</b> (6 soat). Yozma ishning amaliy qismi — o‘z laboratoriyangizda hujumni aniqlash bo‘yicha hisobot.</p>
+  <ol class="num-list">
+    <li>Virtual laboratoriya quring (19-amaliyotdagi Internal tarmoq): «hujumchi» (Kali) va «nishon» (Ubuntu/Metasploitable) VM lari.</li>
+    <li>Variantingizdagi hujumni <b>faqat shu laboratoriyada</b> bajaring va trafikni Wireshark/tcpdump bilan yozib oling.</li>
+    <li>Display filtrlar va statistikalar yordamida hujum izlarini ko‘rsating (skrinshotlar).</li>
+    <li>Himoya qoidalarini (iptables, fail2ban, Suricata yoki kommutator sozlamasi) qo‘llang va hujumni takrorlab, natijani solishtiring.</li>
+    <li>DDoS himoyasi bo‘yicha nazariy bo‘lim bilan birga 6–8 betlik yozma ish tayyorlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["nmap SYN skan va unga qarshi iptables DROP / Suricata threshold qoidasi.","SSH parol terish (hydra, laboratoriyada) va fail2ban bilan himoya.","ARP spoofing (arpspoof/ettercap) va statik ARP yoki DAI tushunchasi bilan himoya.","hping3 bilan SYN flood (laboratoriyada) va tcp_syncookies samarasi.","Slowloris (laboratoriyada) va nginx timeout/limit_conn sozlamalari.","DVWA da SQL injection va ModSecurity WAF bilan himoya.","DNS so‘rovlarini tahlil qilish: shubhali domenlarni aniqlovchi skript va Suricata DNS qoidasi.","ICMP flood va iptables limit moduli bilan cheklash.","Port knocking yoki SSH portini yashirish o‘rniga kalit bilan kirish: taqqoslash.","FTP orqali ochiq parol uzatilishini Wireshark’da ko‘rsatish va SFTP ga o‘tish.","HTTP va HTTPS trafigini solishtirish: login formasini ushlab olish imkoniyati.","Zabbix/Wazuh da SSH xatolari bo‘yicha ogohlantirish (trigger) sozlash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Laboratoriya to‘g‘ri va izolyatsiyalangan holda qurilgan</td><td>1</td></tr>
+    <tr><td>Hujum izlari filtrlar va statistikalar bilan isbotlangan</td><td>1</td></tr>
+    <tr><td>Himoya qoidalari ishlaydi, «oldin/keyin» taqqoslangan</td><td>1</td></tr>
+    <tr><td>DDoS himoyasi bo‘yicha nazariy bo‘lim</td><td>1</td></tr>
+    <tr><td>Hisobot rasmiylashtirilgan, xulosa va tavsiyalar aniq</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Iz qoladi</b>Har bir hujumning trafikda va jurnalda barmoq izi bor.</div>
+    <div><b>Filtrlar</b>ip.src, tcp.flags.syn, tcp.dstport, arp.opcode — SOC tahlilchisining asosiy so‘zlari.</div>
+    <div><b>Skaner</b>Sof SYN + ko‘p turli port + RST javoblar.</div>
+    <div><b>ARP spoofing</b>Bitta IP — ikki MAC; himoya — DAI va DHCP snooping.</div>
+    <div><b>Avtomatlashtirish</b>Python detektorlari, fail2ban, Suricata — tahlilni tezlashtiradi.</div>
+    <div><b>Javob</b>IoC → bloklash qoidalari → hisobot → takroriy tekshiruv.</div>
+    <div><b>Etika</b>Faqat o‘z tarmog‘ingiz yoki ruxsat berilgan laboratoriya.</div>
+  </div>
+</section>

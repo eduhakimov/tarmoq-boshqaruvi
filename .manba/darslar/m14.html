@@ -1,0 +1,425 @@
+<!--meta
+{
+  "lead": "O‘tgan darsda ma’lumotlar markazining «temir» tomonini ko‘rdik. Endi o‘sha temirni <b>dasturiy ta’minot bilan bo‘laklarga ajratamiz</b>: bitta jismoniy serverda o‘nlab virtual mashinalar, bitta tugma bilan yangi server, besh daqiqada butun tarmoq — bu virtualizatsiya va bulut. Bugun ma’lumotlar markazining tushunchasi, arxitekturasi, energiya va xavfsizlik talablarini aynan <b>virtual va bulutli</b> markaz nuqtai nazaridan ko‘rib chiqamiz.",
+  "goals": [
+    "jismoniy, virtuallashtirilgan, dasturiy belgilangan (SDDC) va bulutli ma’lumotlar markazlarini farqlay olasiz",
+    "NIST bo‘yicha bulutning 5 xususiyati, IaaS/PaaS/SaaS va joylashtirish modellarini tushuntira olasiz",
+    "1-tur va 2-tur gipervizorlar, virtual mashina tarkibi, virtual kommutatorlar va konteynerlarni taqqoslay olasiz",
+    "Hyper-V (PowerShell), KVM (virsh) va bulut CLI buyruqlari bilan virtual resurslarni yarata va ko‘ra olasiz",
+    "konsolidatsiya orqali energiya tejamini va klasterning N+1 zaxirasini hisoblay olasiz",
+    "virtual va bulutli infratuzilma xavfsizligi tahdidlari va umumiy javobgarlik modelini qo‘llay olasiz"
+  ],
+  "z": "Temirdan dasturga",
+  "pyto": "Bu darsning reja bandlari 13-ma’ruza bilan bir xil yozilgan (fan dasturida shunday). Shuning uchun ularni <b>virtualizatsiya va bulut</b> ko‘zi bilan chuqurlashtiramiz: «Data Center» — endi virtual DC, «arxitektura» — gipervizor va bulut qatlamlari, «energiya va xavfsizlik» — konsolidatsiya va bulut xavfsizligi."
+}
+-->
+<div class="hook"><b class="q">Nega 20 ta server o‘rniga 2 ta server yetadi?</b><p>Viloyat hokimligining server xonasida 20 ta eski server bor edi: biri pochta, biri elektron hujjat aylanishi, biri 1C, biri fayl serveri… Har biri kuniga o‘rtacha 5–10% quvvat bilan ishlaydi, lekin elektrni to‘liq «yeydi», shovqin qiladi va xonani qizdiradi. Yangi ma’mur ularning hammasini <b>ikkita kuchli serverdagi virtual mashinalarga</b> ko‘chirdi. Natija: elektr hisobi bir necha baravar kamaydi, yangi server yaratish bir haftadan o‘n daqiqaga tushdi, bitta xost ishdan chiqsa — virtual mashinalar ikkinchisida avtomatik qayta ishga tushadi. Bu sehr emas — bu <b>virtualizatsiya</b>.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Virtualizatsiya (virtualization)","d":"Bitta jismoniy resursni (server, disk, tarmoq) bir nechta mantiqiy, bir-biridan ajratilgan resursga bo‘lish texnologiyasi."},
+   {"t":"Gipervizor (hypervisor, VMM)","d":"Virtual mashinalarni yaratuvchi va ularga jismoniy CPU, RAM, disk va tarmoqni taqsimlovchi dasturiy qatlam."},
+   {"t":"Virtual mashina (VM)","d":"O‘z operatsion tizimi, vCPU, vRAM, virtual disk va virtual tarmoq kartasiga ega bo‘lgan «dasturiy kompyuter»."},
+   {"t":"Xost / mehmon (host / guest)","d":"Xost — gipervizor o‘rnatilgan jismoniy server; mehmon — uning ichidagi virtual mashina operatsion tizimi."},
+   {"t":"Virtual kommutator (vSwitch)","d":"Gipervizor ichidagi dasturiy switch: VM larni bir-biri bilan va jismoniy tarmoq bilan bog‘laydi, VLAN larni qo‘llab-quvvatlaydi."},
+   {"t":"Konteyner (container)","d":"Xost OT yadrosini bo‘lishib ishlaydigan yengil izolyatsiyalangan muhit (Docker). VM dan yengil, lekin izolyatsiyasi kuchsizroq."},
+   {"t":"IaaS / PaaS / SaaS","d":"Bulut xizmat modellari: infratuzilma (VM, tarmoq), platforma (tayyor muhit, baza), tayyor dastur (Gmail, Microsoft 365)."},
+   {"t":"SDDC","d":"Software-Defined Data Center — hisoblash, tarmoq va saqlash to‘liq virtuallashtirilgan va dasturiy boshqariladigan markaz."},
+   {"t":"Jonli ko‘chirish (live migration)","d":"Ishlab turgan VM ni to‘xtatmasdan bir xostdan boshqasiga o‘tkazish (vMotion, Hyper-V Live Migration)."},
+   {"t":"Umumiy javobgarlik modeli","d":"Bulutda xavfsizlik provayder va mijoz o‘rtasida bo‘linadi: provayder — «bulutning o‘zi», mijoz — «bulut ichidagi» narsalar."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Virtual va bulutli DC" data-sub="14.1-mavzu">
+  <h2>Data Center tushunchasi</h2>
+  <p class="lead-p">13-ma’ruzada ma’lumotlar markazini bino, elektr va stoykalar sifatida ko‘rdik. Virtualizatsiya davrida «Data Center» tushunchasi kengaydi: endi bu — <b>dasturiy boshqariladigan resurslar hovuzi</b> (resource pool), uning ustida esa bulut xizmatlari quriladi.</p>
+
+  <h3>Ma’lumotlar markazining to‘rt avlodi</h3>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Jismoniy markazdan bulutli markazgacha</div>
+  <table><thead><tr><th>Bosqich</th><th>Asosiy g‘oya</th><th>Yangi server yaratish</th><th>Ma’mur nima qiladi</th></tr></thead><tbody>
+    <tr><td><b>Jismoniy DC</b></td><td>bitta server — bitta xizmat</td><td>haftalar (xarid, o‘rnatish)</td><td>stoyka, kabel, OT o‘rnatish</td></tr>
+    <tr><td><b>Virtuallashtirilgan DC</b></td><td>bitta xostda ko‘p VM</td><td>daqiqalar (shablondan)</td><td>gipervizor klasteri, VM shablonlari</td></tr>
+    <tr><td><b>SDDC</b></td><td>hisoblash, tarmoq (SDN) va saqlash ham virtual</td><td>daqiqalar, avtomatik</td><td>siyosatlar, avtomatlashtirish skriptlari</td></tr>
+    <tr><td><b>Bulutli DC</b></td><td>resurslar xizmat sifatida, o‘z-o‘ziga xizmat portali</td><td>soniyalar, API orqali</td><td>arxitektura, xarajat, xavfsizlik siyosatlari</td></tr>
+  </tbody></table></div>
+
+  <div class="callout def"><span class="ct">Ta’rif (NIST SP 800-145)</span><p><strong>Bulutli hisoblash</strong> (cloud computing) — sozlanadigan hisoblash resurslari (tarmoqlar, serverlar, saqlash, ilovalar, xizmatlar) umumiy hovuziga <b>istalgan joydan, talab bo‘yicha</b> tarmoq orqali kirishni ta’minlovchi model; resurslar minimal boshqaruv harakati bilan tez ajratiladi va qaytariladi.</p></div>
+
+  <h3>Bulutning 5 ta asosiy xususiyati</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>O‘z-o‘ziga xizmat</h4><p>Ma’murga qo‘ng‘iroq qilmasdan, portal yoki API orqali o‘zingiz VM yaratasiz.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Keng tarmoq kirishi</h4><p>Resursga istalgan qurilmadan standart protokollar (HTTPS, SSH, RDP) orqali kiriladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Resurslar hovuzi</h4><p>Ko‘p mijozlar (multi-tenancy) bitta jismoniy infratuzilmani ajratilgan holda bo‘lishadi.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Tezkor elastiklik</h4><p>Yuklama oshsa — resurs avtomatik qo‘shiladi, kamaysa — qaytariladi (autoscaling).</p></div>
+    <div class="feature"><div class="ic">5</div><h4>O‘lchanadigan xizmat</h4><p>Ishlatilgan resurs uchun to‘lanadi: vCPU-soat, GB-oy, chiquvchi trafik.</p></div>
+  </div>
+
+  <h3>Xizmat va joylashtirish modellari</h3>
+  <div class="table-wrap"><div class="cap">14.2-jadval. Kim nimani boshqaradi?</div>
+  <table><thead><tr><th>Qatlam</th><th>On-premise (o‘z DC)</th><th>IaaS</th><th>PaaS</th><th>SaaS</th></tr></thead><tbody>
+    <tr><td>Ma’lumotlar va foydalanuvchilar</td><td>mijoz</td><td>mijoz</td><td>mijoz</td><td>mijoz</td></tr>
+    <tr><td>Ilova</td><td>mijoz</td><td>mijoz</td><td>mijoz</td><td>provayder</td></tr>
+    <tr><td>Runtime, baza, middleware</td><td>mijoz</td><td>mijoz</td><td>provayder</td><td>provayder</td></tr>
+    <tr><td>Operatsion tizim</td><td>mijoz</td><td>mijoz</td><td>provayder</td><td>provayder</td></tr>
+    <tr><td>Virtualizatsiya, server, tarmoq, DC</td><td>mijoz</td><td>provayder</td><td>provayder</td><td>provayder</td></tr>
+    <tr><td>Misol</td><td>bankning o‘z serverlari</td><td>Azure VM, AWS EC2</td><td>Azure App Service, Google App Engine</td><td>Microsoft 365, Gmail, Zoom</td></tr>
+  </tbody></table></div>
+  <p><b>Joylashtirish modellari:</b> <b>ommaviy</b> (public — AWS, Azure, Google Cloud, Yandex Cloud), <b>xususiy</b> (private — tashkilotning o‘z bulut platformasi, masalan, OpenStack yoki VMware asosida), <b>jamoaviy</b> (community — bir soha tashkilotlari uchun umumiy), <b>gibrid</b> (hybrid — xususiy va ommaviy bulut birgalikda, masalan, shaxsga doir ma’lumotlar mahalliy DC’da, veb-sayt esa ommaviy bulutda).</p>
+  <div class="w-match" data-title="Xizmat modelini toping"><script type="application/json">
+  [["Talaba universitet Microsoft 365 pochtasidan foydalanadi","SaaS"],["Ma’mur bulutda Ubuntu VM yaratib, Nginx o‘rnatadi","IaaS"],["Dasturchi kodni yuklaydi, server va OT ni provayder boshqaradi","PaaS"],["Bank o‘z binosidagi serverlarda virtualizatsiya klasterini boshqaradi","On-premise (xususiy)"],["Bir qism tizim mahalliy DC’da, qismi ommaviy bulutda","Gibrid bulut"]]
+  </script></div>
+
+  <div class="callout info"><span class="ct">O‘zbekiston konteksti</span><p>Shaxsga doir ma’lumotlarni mamlakat hududida saqlash talabi tufayli ko‘plab tashkilotlar <b>gibrid</b> modelni tanlaydi: mijozlar bazasi mahalliy ma’lumotlar markazidagi xususiy bulutda, ommaviy veb-sayt, CDN yoki sinov muhitlari esa ommaviy bulutda. Ma’mur ikkala dunyoni bitta tarmoq sifatida (VPN yoki maxsus kanal orqali) boshqara olishi kerak.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 14.1-mavzu"><script type="application/json">
+  [{"s":"IaaS da operatsion tizimni yangilash — mijozning vazifasi.","a":true,"e":"IaaS da provayder virtualizatsiyagacha bo‘lgan qatlamlarni boshqaradi; OT, patchlar, ilovalar — mijozda."},
+   {"s":"SaaS da mijoz serverlarning operatsion tizimini o‘zi sozlaydi.","a":false,"e":"SaaS da mijoz faqat dasturdan foydalanadi va o‘z ma’lumotlari hamda foydalanuvchi hisoblariga javob beradi."},
+   {"s":"Tezkor elastiklik — yuklamaga qarab resurslarni avtomatik qo‘shish va kamaytirish.","a":true,"e":"Masalan, chegirmalar kunida veb-serverlar soni 4 tadan 20 taga avtomatik oshadi."},
+   {"s":"SDDC da faqat serverlar virtuallashtiriladi, tarmoq esa jismoniy qoladi.","a":false,"e":"SDDC — hisoblash, tarmoq (SDN) va saqlash (SDS) uchalasi ham dasturiy belgilangan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Gipervizor va bulut arxitekturasi" data-sub="14.2-mavzu">
+  <h2>Arxitektura va tarkibiy qismlar</h2>
+  <p class="lead-p">Virtual ma’lumotlar markazi uch qatlamdan iborat: pastda <b>jismoniy xostlar</b>, o‘rtada <b>gipervizor</b> (u resurslarni bo‘ladi), tepada <b>virtual mashinalar va konteynerlar</b>. Bulutda buning ustiga yana bir qatlam qo‘shiladi — <b>boshqaruv platformasi</b> (portal, API, hisob-kitob).</p>
+
+  <h3>Gipervizor turlari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-server: 1-tur (bare-metal)</h4><p>To‘g‘ridan-to‘g‘ri «temir» ustida ishlaydi, orada umumiy OT yo‘q. Ma’lumotlar markazlari uchun.</p><p><b>Misollar:</b> VMware ESXi, Microsoft Hyper-V, KVM (Linux yadrosining qismi), Xen, Proxmox VE (KVM asosida).</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-noutbuk: 2-tur (hosted)</h4><p>Oddiy OT (Windows, macOS, Linux) ustida dastur sifatida ishlaydi. O‘qish, sinov va dasturchilar uchun.</p><p><b>Misollar:</b> Oracle VirtualBox, VMware Workstation, Parallels Desktop.</p></div>
+  </div>
+  <figure class="fig">
+    <svg viewBox="0 0 700 260" role="img" aria-label="Gipervizor turlari">
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <text x="170" y="18" fill="#F5A524" font-size="14">1-tur (bare-metal)</text>
+        <rect x="30" y="30" width="85" height="44" rx="6" fill="#1A1206" stroke="#F5A524"/><text x="72" y="50" fill="#F5A524">VM1</text><text x="72" y="66" fill="#94A3B8">Windows</text>
+        <rect x="128" y="30" width="85" height="44" rx="6" fill="#1A1206" stroke="#F5A524"/><text x="170" y="50" fill="#F5A524">VM2</text><text x="170" y="66" fill="#94A3B8">Ubuntu</text>
+        <rect x="226" y="30" width="85" height="44" rx="6" fill="#1A1206" stroke="#F5A524"/><text x="268" y="50" fill="#F5A524">VM3</text><text x="268" y="66" fill="#94A3B8">Debian</text>
+        <rect x="30" y="86" width="281" height="40" rx="6" fill="#06141A" stroke="#38BDF8"/><text x="170" y="111" fill="#38BDF8">Gipervizor (ESXi, Hyper-V, KVM)</text>
+        <rect x="30" y="138" width="281" height="40" rx="6" fill="#1F2937" stroke="#94A3B8"/><text x="170" y="163" fill="#CBD5E1">Jismoniy server: CPU · RAM · disk · NIC</text>
+        <text x="530" y="18" fill="#F5A524" font-size="14">2-tur (hosted)</text>
+        <rect x="390" y="30" width="130" height="44" rx="6" fill="#1A1206" stroke="#F5A524"/><text x="455" y="50" fill="#F5A524">VM1</text><text x="455" y="66" fill="#94A3B8">Ubuntu Server</text>
+        <rect x="532" y="30" width="138" height="44" rx="6" fill="#1A1206" stroke="#F5A524"/><text x="601" y="50" fill="#F5A524">VM2</text><text x="601" y="66" fill="#94A3B8">Kali Linux</text>
+        <rect x="390" y="86" width="280" height="40" rx="6" fill="#06141A" stroke="#38BDF8"/><text x="530" y="111" fill="#38BDF8">VirtualBox / VMware Workstation</text>
+        <rect x="390" y="138" width="280" height="40" rx="6" fill="#0F1A12" stroke="#4ADE80"/><text x="530" y="163" fill="#4ADE80">Xost OT: Windows 11</text>
+        <rect x="390" y="190" width="280" height="40" rx="6" fill="#1F2937" stroke="#94A3B8"/><text x="530" y="215" fill="#CBD5E1">Noutbuk «temiri»</text>
+        <text x="170" y="215" fill="#94A3B8">qatlam kam → tezroq, ishonchliroq</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> 1-tur gipervizor «temir» ustida, 2-tur — oddiy OT ustida ishlaydi</figcaption>
+  </figure>
+
+  <h3>Virtual mashina nimalardan iborat?</h3>
+  <div class="table-wrap"><div class="cap">14.3-jadval. VM tarkibi va fayllari</div>
+  <table><thead><tr><th>Komponent</th><th>Vazifasi</th><th>Fayl / misol</th></tr></thead><tbody>
+    <tr><td>vCPU</td><td>jismoniy yadrolar vaqtidan ulush</td><td>2 vCPU</td></tr>
+    <tr><td>vRAM</td><td>ajratilgan operativ xotira (statik yoki dinamik)</td><td>4 GB, Dynamic Memory</td></tr>
+    <tr><td>Virtual disk</td><td>mehmon OT diski — xostdagi oddiy fayl</td><td>.vhdx (Hyper-V), .vmdk (VMware), .vdi (VirtualBox), .qcow2 (KVM)</td></tr>
+    <tr><td>vNIC</td><td>virtual tarmoq kartasi, o‘z MAC manzili bilan</td><td>vmxnet3, virtio, Hyper-V Network Adapter</td></tr>
+    <tr><td>Konfiguratsiya</td><td>VM sozlamalari</td><td>.vmx, .vbox, XML (libvirt)</td></tr>
+    <tr><td>Snapshot</td><td>ma’lum vaqtdagi holat nusxasi</td><td>.avhdx, delta disklar</td></tr>
+  </tbody></table></div>
+
+  <h3>Virtual tarmoq: vSwitch</h3>
+  <p>Gipervizor ichida dasturiy kommutator ishlaydi. Hyper-V’da uning uch turi bor:</p>
+  <ul>
+    <li><b>External</b> — jismoniy tarmoq kartasiga bog‘langan: VM lar xuddi LAN dagi oddiy kompyuterlar kabi ko‘rinadi.</li>
+    <li><b>Internal</b> — faqat VM lar va xost o‘rtasida aloqa.</li>
+    <li><b>Private</b> — faqat VM lar o‘zaro, xost ham ko‘rmaydi (izolyatsiyalangan laboratoriya).</li>
+  </ul>
+  <p>vSwitch portlariga <b>VLAN tegi</b> berish mumkin — masalan, buxgalteriya VM lari VLAN 20 da, veb-serverlar DMZ VLAN 50 da, garchi hammasi bitta jismoniy xostda tursa ham. Xost bilan jismoniy kommutator orasidagi port esa <b>trunk</b> bo‘ladi (8-ma’ruzani eslang).</p>
+
+  <div class="tabs">
+    <div class="tab" data-label="Hyper-V (PowerShell)">
+  <pre class="code"><span class="code-cap">Administrator: Windows PowerShell</span><span class="tc"># 1. Tashqi virtual kommutator</span>
+New-VMSwitch -Name <span class="ts">"LAN-Ext"</span> -NetAdapterName <span class="ts">"Ethernet"</span> -AllowManagementOS <span class="tn">$true</span>
+<span class="tc"># 2. 2-avlod VM: 4 GB RAM, 60 GB yangi disk</span>
+New-VM -Name <span class="ts">"SRV-DC01"</span> -Generation <span class="tn">2</span> -MemoryStartupBytes <span class="tn">4GB</span> `
+       -NewVHDPath <span class="ts">"D:\VM\SRV-DC01.vhdx"</span> -NewVHDSizeBytes <span class="tn">60GB</span> -SwitchName <span class="ts">"LAN-Ext"</span>
+Set-VMProcessor -VMName <span class="ts">"SRV-DC01"</span> -Count <span class="tn">2</span>
+<span class="tc"># 3. VM tarmoq adapterini VLAN 10 ga qo‘yish</span>
+Set-VMNetworkAdapterVlan -VMName <span class="ts">"SRV-DC01"</span> -Access -VlanId <span class="tn">10</span>
+Start-VM -Name <span class="ts">"SRV-DC01"</span>
+Get-VM | Select-Object Name, State, CPUUsage, MemoryAssigned, Uptime</pre>
+    </div>
+    <div class="tab" data-label="KVM (virsh)">
+  <pre class="code"><span class="code-cap">root@kvm01:~#</span>virsh list --all                       <span class="tc"># barcha VM lar va holati</span>
+virt-install --name web01 --memory <span class="tn">2048</span> --vcpus <span class="tn">2</span> \
+  --disk size=<span class="tn">20</span>,format=qcow2 --os-variant ubuntu22.04 \
+  --network bridge=br0,model=virtio --cdrom /iso/ubuntu-22.04.iso
+virsh dominfo web01                     <span class="tc"># vCPU, RAM, holat</span>
+virsh domiflist web01                   <span class="tc"># vNIC, MAC, ulangan ko‘prik</span>
+virsh snapshot-create-as web01 oldin-yangilash
+virsh migrate --live web01 qemu+ssh://kvm02/system   <span class="tc"># jonli ko‘chirish</span></pre>
+    </div>
+    <div class="tab" data-label="Bulut (Azure CLI)">
+  <pre class="code"><span class="code-cap">Azure Cloud Shell</span>az group create --name rg-andijan --location westeurope
+az network vnet create -g rg-andijan -n vnet-adu --address-prefix <span class="tn">10.10.0.0/16</span> \
+  --subnet-name snet-web --subnet-prefix <span class="tn">10.10.1.0/24</span>
+az vm create -g rg-andijan -n web01 --image Ubuntu2204 --size Standard_B2s \
+  --vnet-name vnet-adu --subnet snet-web --admin-username azureuser --generate-ssh-keys
+az vm list -g rg-andijan -o table</pre>
+    </div>
+  </div>
+
+  <h3>VM va konteyner</h3>
+  <div class="table-wrap"><div class="cap">14.4-jadval. Virtual mashina va konteyner taqqoslanishi</div>
+  <table><thead><tr><th>Mezon</th><th>Virtual mashina</th><th>Konteyner (Docker)</th></tr></thead><tbody>
+    <tr><td>Nima virtuallashtiriladi</td><td>butun kompyuter (apparat)</td><td>OT muhiti (jarayonlar, fayl tizimi, tarmoq)</td></tr>
+    <tr><td>OT yadrosi</td><td>har bir VM da o‘zining</td><td>xost yadrosi umumiy</td></tr>
+    <tr><td>Hajm / ishga tushish</td><td>GB lar, daqiqalar</td><td>MB lar, soniyalar</td></tr>
+    <tr><td>Izolyatsiya</td><td>kuchli</td><td>yengilroq (yadro umumiy)</td></tr>
+    <tr><td>Qachon tanlanadi</td><td>turli OT lar, AD, eski ilovalar</td><td>mikroservislar, veb-ilovalar, CI/CD</td></tr>
+  </tbody></table></div>
+
+  <h3>Bulut arxitekturasining tarkibiy qismlari</h3>
+  <ul>
+    <li><b>Region</b> — geografik hudud (masalan, «West Europe»); <b>availability zone</b> — region ichidagi alohida elektr va sovutishga ega mustaqil ma’lumotlar markazi(lar).</li>
+    <li><b>VPC / VNet</b> — bulutdagi xususiy virtual tarmog‘ingiz: o‘z CIDR diapazoni (masalan, 10.10.0.0/16), subnetlar, marshrutlash jadvallari.</li>
+    <li><b>Security group / NSG</b> — VM darajasidagi virtual firewall qoidalari.</li>
+    <li><b>Load balancer</b> va <b>autoscaling group</b> — yuklamani taqsimlash va serverlar sonini avtomatik o‘zgartirish.</li>
+    <li><b>VPN gateway / maxsus kanal</b> — bulutni tashkilotning ofis tarmog‘i bilan bog‘lash (gibrid).</li>
+  </ul>
+
+  <h3>Laboratoriya: gipervizor klasterini rejalashtiring</h3>
+  <p>Universitetning virtualizatsiya klasteri — 3 ta xost. VM shablonlarini qo‘shing: ular avtomatik ravishda eng bo‘sh xostga joylanadi. Keyin «Xost ishdan chiqdi» tugmasi bilan <b>HA</b> (high availability) sinovini o‘tkazing: ishdan chiqqan xostdagi VM lar qolgan xostlarga sig‘adimi? Panel vCPU:pCPU nisbatini (CPU overcommit) va RAM bandligini ko‘rsatadi. RAM — eng «qattiq» resurs: uni haddan ortiq bo‘lib berish (overcommit) xavfli.</p>
+  <div class="card" id="m14-hv">
+    <style>
+      #m14-hv .m14-pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m14-hv .m14-pal button{border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);border-radius:8px;padding:6px 10px;cursor:pointer;font:600 .82rem var(--f-body)}
+      #m14-hv .m14-pal button:hover{border-color:var(--accent)}
+      #m14-hv .m14-hosts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      @media (max-width:700px){#m14-hv .m14-hosts{grid-template-columns:1fr}}
+      #m14-hv .m14-h{border:1px solid var(--line-2);border-radius:12px;padding:10px;background:var(--surface-2);min-height:150px}
+      #m14-hv .m14-h.down{opacity:.45;border-color:var(--bad);background:repeating-linear-gradient(135deg,rgba(248,113,113,.08) 0 8px,transparent 8px 16px)}
+      #m14-hv .m14-h h5{margin:0 0 6px;font:700 .9rem var(--f-mono);display:flex;justify-content:space-between;align-items:center}
+      #m14-hv .m14-h h5 button{font-size:.72rem;padding:2px 8px;border-radius:6px;border:1px solid var(--line-2);background:transparent;color:var(--text-2);cursor:pointer}
+      #m14-hv .m14-bar{height:8px;border-radius:4px;background:var(--line-2);overflow:hidden;margin:3px 0 6px}
+      #m14-hv .m14-bar i{display:block;height:100%;transition:width .3s}
+      #m14-hv .m14-vm{display:inline-block;margin:2px;padding:2px 6px;border-radius:6px;background:rgba(var(--accent-rgb),.18);border:1px solid rgba(var(--accent-rgb),.5);font:600 .72rem var(--f-mono);cursor:pointer}
+      #m14-hv .m14-vm.mig{background:rgba(56,189,248,.18);border-color:#38BDF8}
+      #m14-hv .m14-s{font-size:.78rem;color:var(--text-2);font-family:var(--f-mono)}
+      #m14-hv .m14-log{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem;min-height:44px}
+    </style>
+    <h4 style="margin-top:0">:ik-sozlama: Klaster rejalashtiruvchisi (3 xost × 16 yadro, 128 GB RAM)</h4>
+    <div class="m14-pal"></div>
+    <div class="row" style="margin-bottom:10px"><button class="btn sm primary m14-demo" type="button">Namuna: universitet klasteri</button> <button class="btn sm m14-clr" type="button">↺ Tozalash</button></div>
+    <div class="m14-hosts"></div>
+    <div class="m14-log">VM qo‘shing. VM ni o‘chirish uchun uning ustiga bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-hv'); if(!w) return;
+    var CORES=16, RAM=128;
+    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'Baza (SQL)',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'Pochta',c:4,r:16},hemis:{n:'HEMIS ilova',c:6,r:24}};
+    var hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}], seq=0;
+    var pal=w.querySelector('.m14-pal'), box=w.querySelector('.m14-hosts'), log=w.querySelector('.m14-log');
+    Object.keys(TPL).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+TPL[k].n+' ('+TPL[k].c+' vCPU, '+TPL[k].r+' GB)';b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
+    function load(h){return h.vms.reduce(function(a,v){a.c+=TPL[v.k].c;a.r+=TPL[v.k].r;return a;},{c:0,r:0});}
+    function best(need){var bi=-1,bf=-1;hosts.forEach(function(h,i){if(!h.up)return;var l=load(h),free=RAM-l.r;if(free>=need&&free>bf){bf=free;bi=i;}});return bi;}
+    function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' uchun '+TPL[k].r+' GB bo‘sh RAM bo‘lgan ishlayotgan xost yo‘q.';return false;}
+      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' (eng ko‘p bo‘sh RAM).';draw();return true;}
+    function fail(i){
+      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' qayta ishga tushdi. VM lar joyida qoladi (keyin ularni qo‘lda qaytarib balanslash mumkin).';draw();return;}
+      var up=hosts.filter(function(h){return h.up;}).length;
+      if(up<=1){log.innerHTML=':ik-ogoh: Oxirgi xostni o‘chirib bo‘lmaydi.';return;}
+      hosts[i].up=false; var orphan=hosts[i].vms; hosts[i].vms=[]; var lost=[];
+      orphan.sort(function(a,b){return TPL[b.k].r-TPL[a.k].r;}).forEach(function(v){var j=best(TPL[v.k].r);if(j<0){lost.push(TPL[v.k].n);}else{v.mig=true;hosts[j].vms.push(v);}});
+      var m=':ik-ogoh: <b>Xost-'+(i+1)+' ishdan chiqdi!</b> HA uning VM larini qolgan xostlarda qayta ishga tushirdi (ko‘k rangli).';
+      if(lost.length) m+='<br>:ik-yoq: <b>Sig‘madi:</b> '+lost.join(', ')+' — bu xizmatlar to‘xtadi. Klaster N+1 talabiga javob bermaydi: har bir xostdagi RAM bandligi taxminan '+Math.round((up-1)/up*100)+'% dan oshmasligi kerak edi.';
+      else m+='<br>:ik-ok: Barcha VM lar sig‘di — klaster N+1 ga mos.';
+      log.innerHTML=m; draw();
+    }
+    function draw(){
+      box.innerHTML='';
+      hosts.forEach(function(h,i){
+        var l=load(h), d=document.createElement('div'); d.className='m14-h'+(h.up?'':' down');
+        var rp=l.r/RAM*100, cp=l.c/CORES;
+        var rc=rp>90?'var(--bad)':rp>70?'var(--warn)':'var(--ok)';
+        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' (o‘chiq)')+'</span><button type="button">'+(h.up?'Ishdan chiqdi':'Qayta yoqish')+'</button></h5>'+
+          '<div class="m14-s">RAM '+l.r+' / '+RAM+' GB</div><div class="m14-bar"><i style="width:'+Math.min(100,rp)+'%;background:'+rc+'"></i></div>'+
+          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' yadro → nisbat '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
+        var vv=d.querySelector('.m14-v');
+        h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='O‘chirish';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
+        d.querySelector('h5 button').addEventListener('click',function(){fail(i);});
+        box.appendChild(d);
+      });
+    }
+    w.querySelector('.m14-demo').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];['db','db','hemis','hemis','web','web','web','mail','mail','dc','dc','dc','file','file'].forEach(function(k){add(k,true);});log.innerHTML='Namuna joylandi. Endi istalgan xostda «Ishdan chiqdi» ni bosing — barcha VM lar sig‘adimi?';draw();});
+    w.querySelector('.m14-clr').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];log.innerHTML='Klaster bo‘sh.';draw();});
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><p><b>Mini-tadqiqot</b> <span class="xp">+15 XP</span>: «Namuna»ni yuklab, Xost-1 ni o‘chiring. Qaysi VM sig‘madi? Keyin bitta «Baza (SQL)» VM ni olib tashlab, sinovni takrorlang. Xulosa: 3 xostli klasterda N+1 uchun umumiy RAM bandligi taxminan 2/3 dan oshmasligi kerak.</p></div>
+</section>
+
+<section class="sec" data-toc="Energiya va bulut xavfsizligi" data-sub="14.3-mavzu">
+  <h2>Energiya va xavfsizlik talablari</h2>
+  <p class="lead-p">Virtualizatsiyaning eng katta «yashil» foydasi — <b>konsolidatsiya</b>: kam yuklangan ko‘plab jismoniy serverlar o‘rniga oz sonli, yaxshi yuklangan xostlar. Lekin bitta xostda o‘nlab xizmat to‘planganda xavfsizlik xatosi ham o‘nlab xizmatga birdan ta’sir qiladi.</p>
+
+  <h3>Energiya: nega konsolidatsiya tejaydi?</h3>
+  <ul>
+    <li>Kam yuklangan server ham o‘z maksimal quvvatining <b>sezilarli qismini</b> (ko‘pincha yarmiga yaqinini) iste’mol qiladi — bo‘sh turgan server ham «yeydi».</li>
+    <li>Har bir tejalgan vatt IT yukidan tashqari <b>sovutishni ham</b> kamaytiradi: PUE = 1,6 bo‘lsa, 1 kW IT tejami — umumiy 1,6 kW tejam.</li>
+    <li><b>Quvvatni dinamik boshqarish</b> (masalan, VMware DPM): kechasi yuklama kamayganda VM lar jonli ko‘chirilib, bo‘shagan xostlar uyqu rejimiga o‘tkaziladi.</li>
+    <li><b>To‘g‘ri o‘lcham</b> (right-sizing): 8 vCPU so‘ragan, lekin 1 vCPU ishlatayotgan VM larni monitoring asosida kichraytirish.</li>
+    <li>Bulutda: kerak bo‘lmagan VM ni o‘chirish — to‘g‘ridan-to‘g‘ri pul tejami (o‘lchanadigan xizmat).</li>
+  </ul>
+
+  <div class="w-py" data-title="Konsolidatsiya kalkulyatori" data-desc="Kiriting: jismoniy serverlar soni, bitta serverning o‘rtacha quvvati (W), bitta virtualizatsiya xostiga sig‘adigan VM soni, bitta xost quvvati (W), PUE. Dastur kerakli xostlar sonini (N+1 bilan) va yillik tejamni (MVt·soat) chiqaradi." data-stdin="20\n350\n10\n800\n1.6">
+  <script type="text/plain" class="kod">
+import math
+n = int(input())          # jismoniy serverlar
+p_eski = float(input())   # bitta eski server, W
+vm_xost = int(input())    # bitta xostga sig‘adigan VM
+p_xost = float(input())   # bitta xost, W
+pue = float(input())
+xost = math.ceil(n / vm_xost) + 1          # N+1 zaxira bilan
+eski_kw = n * p_eski / 1000
+yangi_kw = xost * p_xost / 1000
+tejam = (eski_kw - yangi_kw) * pue * 8760 / 1000
+print("Kerakli xostlar (N+1):", xost)
+print(f"Oldin: {eski_kw:.1f} kW, keyin: {yangi_kw:.1f} kW")
+print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
+  </script></div>
+
+  <h3>Virtualizatsiya xavfsizligi</h3>
+  <div class="table-wrap"><div class="cap">14.5-jadval. Virtual muhitga xos tahdidlar va choralar</div>
+  <table><thead><tr><th>Tahdid</th><th>Mazmuni</th><th>Chora</th></tr></thead><tbody>
+    <tr><td><b>VM escape</b></td><td>mehmon OT dagi zaiflik orqali gipervizorga «chiqib» olish. Kam uchraydi, lekin real holatlar bor (masalan, QEMU’dagi VENOM zaifligi, CVE-2015-3456)</td><td>gipervizorni o‘z vaqtida yangilash, keraksiz virtual qurilmalarni (floppy, USB) o‘chirish</td></tr>
+    <tr><td><b>Gipervizor boshqaruviga kirish</b></td><td>vCenter/Hyper-V Manager paroli o‘g‘irlansa — barcha VM lar qo‘lda</td><td>alohida boshqaruv VLAN, MFA, rollar bo‘yicha huquqlar (RBAC)</td></tr>
+    <tr><td><b>VM sprawl</b> (VM lar «o‘rmoni»)</td><td>unutilgan, yangilanmagan eski VM lar — teshik</td><td>inventarizatsiya, egasi va muddati yozilgan teglar</td></tr>
+    <tr><td><b>Snapshot va shablonlardagi sirlar</b></td><td>snapshot/shablon ichida parollar, kalitlar qolishi</td><td>shablonlarni tozalash (sysprep), disk shifrlash</td></tr>
+    <tr><td><b>VM lar orasidagi trafik</b></td><td>bir xostdagi VM lar jismoniy firewall’ni chetlab o‘tadi</td><td>vSwitch’da VLAN, mikrosegmentatsiya (taqsimlangan firewall)</td></tr>
+    <tr><td><b>Snapshot = zaxira deb o‘ylash</b></td><td>xost diski buzilsa snapshot ham yo‘qoladi</td><td>alohida zaxira tizimi, 3-2-1 qoidasi</td></tr>
+  </tbody></table></div>
+
+  <h3>Bulut xavfsizligi: umumiy javobgarlik</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-bulut: Provayder javob beradi</h4><p>«Bulutning o‘zi» xavfsizligi: ma’lumotlar markazlari binosi, jismoniy serverlar, gipervizor, provayderning tarmog‘i, xizmatlarning mavjudligi.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-odam: Mijoz (siz) javob berasiz</h4><p>«Bulut ichidagi» xavfsizlik: hisoblar va huquqlar (IAM), parollar va MFA, security group qoidalari, OT yangilanishlari (IaaS), ma’lumotlarni shifrlash va zaxiralash.</p></div>
+  </div>
+  <div class="callout bad"><span class="ct">Hayotiy xato</span><p>Bulutdagi ma’lumotlar sizib chiqishining ko‘p uchraydigan sabablaridan biri — provayderni buzish emas, balki <b>mijozning noto‘g‘ri sozlamasi</b>: ommaga ochiq qoldirilgan saqlash bucket’i, butun Internetga ochiq SSH/RDP porti (0.0.0.0/0), kodga yozib qo‘yilgan kirish kalitlari.</p></div>
+  <ol class="steps">
+    <li><div class="st-title">IAM: eng kam huquq</div><p>Har bir ma’mur va xizmatga faqat kerakli huquq. Asosiy (root) hisobdan kundalik ishda foydalanmang.</p></li>
+    <li><div class="st-title">MFA hamma joyda</div><p>Bulut konsoliga kirish — faqat ikki bosqichli autentifikatsiya bilan.</p></li>
+    <li><div class="st-title">Tarmoq: yopiq birinchi</div><p>Security group’da SSH (22) va RDP (3389) faqat ofis IP manzili yoki VPN dan; bazalar — faqat xususiy subnetda.</p></li>
+    <li><div class="st-title">Shifrlash</div><p>Disklar va bazalar «tinch holatda» (at rest), trafik esa TLS bilan (in transit) shifrlanadi; kalitlar kalit boshqaruv xizmatida (KMS, Key Vault).</p></li>
+    <li><div class="st-title">Jurnal va monitoring</div><p>Barcha API chaqiriqlar jurnali (CloudTrail, Azure Activity Log) yoqilgan va SIEM ga yuboriladi; xarajat ogohlantirishlari sozlangan.</p></li>
+  </ol>
+  <div class="w-quiz" data-title="Vaziyatli savollar"><script type="application/json">
+  [{"q":"Bulutdagi Ubuntu VM (IaaS) da OpenSSH zaifligi topildi. Kim yangilashi kerak?","o":["Mijoz (VM ma’muri)","Bulut provayderi","Ubuntu ishlab chiquvchisi o‘zi o‘rnatadi","Hech kim — bulut avtomatik himoyalangan"],"a":0,"e":"IaaS da mehmon OT — mijoz javobgarligida."},
+   {"q":"Security group’da 3389-port 0.0.0.0/0 uchun ochiq. Eng to‘g‘ri harakat?","o":["Manbani ofis IP yoki VPN subnetiga cheklash","Portni 3390 ga o‘zgartirish va shunday qoldirish","Parolni uzunroq qilish yetarli","Hech narsa — RDP xavfsiz"],"a":0,"e":"Internetga ochiq RDP — doimiy parol terish hujumlari nishoni."},
+   {"q":"Bir xostdagi ikki VM o‘rtasidagi trafikni qaysi vosita nazorat qila oladi?","o":["vSwitch VLAN va taqsimlangan (mikrosegmentatsiya) firewall","Faqat binoning chegara firewall’i","Antivirus","UPS"],"a":0,"e":"Bunday trafik jismoniy tarmoqqa chiqmasligi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Klaster xostlarini 90–95% RAM bilan to‘ldirish</td><td>bitta xost o‘chsa, VM lar qayta ishga tushmaydi</td><td>N+1: (n−1)/n dan ko‘p band qilmang</td></tr>
+    <tr><td>VM ga «har ehtimolga» 16 vCPU berish</td><td>planlashtirish kechikishi (CPU ready) oshadi, boshqa VM lar sekinlashadi</td><td>monitoring asosida right-sizing</td></tr>
+    <tr><td>Snapshotni oylab saqlash</td><td>delta disk o‘sib, saqlash to‘ladi va VM sekinlashadi</td><td>snapshot — qisqa muddatli (yangilashdan oldin), zaxira — alohida</td></tr>
+    <tr><td>Boshqaruv interfeysi (vCenter, Proxmox) foydalanuvchilar VLAN ida</td><td>istalgan zararlangan kompyuter gipervizorga hujum qila oladi</td><td>alohida boshqaruv tarmog‘i + MFA</td></tr>
+    <tr><td>Bulutda «test uchun» VM larni o‘chirmay unutish</td><td>oy oxirida kutilmagan katta hisob</td><td>teglar, byudjet ogohlantirishlari, avtomatik o‘chirish jadvali</td></tr>
+    <tr><td>1-tur va 2-tur gipervizorni adashtirish</td><td>ishlab chiqarish serverini VirtualBox’da ishlatish</td><td>serverlar uchun — bare-metal (Hyper-V, ESXi, KVM/Proxmox)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Jismoniy DC → virtuallashtirilgan → SDDC → bulutli DC.</li>
+    <li>Bulut: o‘z-o‘ziga xizmat, keng kirish, resurs hovuzi, elastiklik, o‘lchanadigan xizmat; IaaS/PaaS/SaaS.</li>
+    <li>1-tur gipervizor — «temir» ustida (ESXi, Hyper-V, KVM); 2-tur — OT ustida (VirtualBox).</li>
+    <li>VM = vCPU + vRAM + virtual disk fayli + vNIC; vSwitch: External / Internal / Private, VLAN teg.</li>
+    <li>Konsolidatsiya → energiya tejami × PUE; klasterda N+1 zaxira.</li>
+    <li>Xavfsizlik: gipervizor yangilanishi, boshqaruv tarmog‘i, mikrosegmentatsiya, IAM + MFA, umumiy javobgarlik.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>LMS va HEMIS uch xostli Hyper-V klasterida: bitta xost yangilanayotganda VM lar jonli ko‘chiriladi, darslar to‘xtamaydi.</div>
+    <div><span class="e">:ik-savat:</span><b>Marketpleys</b>Chegirmalar kunida bulutda veb-serverlar soni autoscaling bilan avtomatik oshadi, keyin kamayadi.</div>
+    <div><span class="e">:ik-bino:</span><b>Hokimiyat</b>20 ta eski server ikkita xostga konsolidatsiya qilindi: shovqin, issiqlik va elektr hisobi keskin kamaydi.</div>
+    <div><span class="e">:ik-kompyuter:</span><b>Talaba</b>Noutbukda VirtualBox: Windows Server, Ubuntu va Kali Linux — butun tarmoq laboratoriyasi bitta kompyuterda.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"KVM — 1-tur gipervizor, u Linux yadrosining bir qismi.","a":true,"e":"KVM yadro moduli bo‘lib, Linuxni bare-metal gipervizorga aylantiradi."},
+   {"s":"Konteynerlar har birida alohida OT yadrosi bilan ishlaydi.","a":false,"e":"Konteynerlar xost yadrosini bo‘lishadi; alohida yadro — VM xususiyati."},
+   {"s":"Hyper-V’ning Private kommutatoriga ulangan VM lar xost bilan ham aloqa qila oladi.","a":false,"e":"Private — faqat VM lar o‘zaro. Xost bilan aloqa uchun Internal kerak."},
+   {"s":"Snapshot to‘liq zaxira nusxaning o‘rnini bosadi.","a":false,"e":"Snapshot o‘sha saqlash tizimida turadi va uning buzilishidan himoya qilmaydi."},
+   {"s":"Bulutda security group qoidalarini sozlash — mijozning vazifasi.","a":true,"e":"Bu «bulut ichidagi» xavfsizlik, ya’ni mijoz javobgarligi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Virtualizatsiyaning asosiy g‘oyasi nima?","o":["Bitta jismoniy resursni bir nechta izolyatsiyalangan mantiqiy resursga bo‘lish","Serverlarni bir-biriga kabel bilan ulash","Ma’lumotlarni siqish","Barcha dasturlarni bitta OT da ishga tushirish"],"a":0,"e":"Gipervizor CPU, RAM, disk va tarmoqni VM larga bo‘lib beradi."},
+   {"q":"Qaysi biri 2-tur (hosted) gipervizor?","o":["Oracle VirtualBox","VMware ESXi","Microsoft Hyper-V Server","KVM"],"a":0,"e":"VirtualBox oddiy OT ustida dastur sifatida ishlaydi."},
+   {"q":"NIST ta’rifiga ko‘ra bulutning xususiyati EMAS:","o":["Bitta foydalanuvchiga ajratilgan jismoniy server majburiyligi","Tezkor elastiklik","O‘lchanadigan xizmat","O‘z-o‘ziga xizmat"],"a":0,"e":"Aksincha, bulut resurs hovuzi va multi-tenancy ga asoslanadi."},
+   {"q":"Dasturchi faqat kodni yuklaydi, OT va runtime’ni provayder boshqaradi. Bu qaysi model?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"Platforma xizmat sifatida."},
+   {"q":"Hyper-V’da VM larni jismoniy LAN ga chiqaruvchi kommutator turi?","o":["External","Internal","Private","Loopback"],"a":0,"e":"External jismoniy tarmoq kartasiga bog‘lanadi."},
+   {"q":"Hyper-V virtual disk faylining kengaytmasi?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
+   {"q":"Ishlab turgan VM ni to‘xtatmasdan boshqa xostga ko‘chirish nima deyiladi?","o":["Jonli ko‘chirish (live migration)","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"vMotion, Hyper-V Live Migration, virsh migrate --live."},
+   {"q":"4 xostli klasterda N+1 uchun har bir xostning RAM bandligi taxminan qanchadan oshmasligi kerak?","o":["75%","50%","95%","25%"],"a":0,"e":"Bitta xost o‘chsa, uning yuki qolgan 3 taga taqsimlanadi: (n−1)/n = 3/4."},
+   {"q":"VM escape nima?","o":["Mehmon OT dan gipervizor yoki xostga ruxsatsiz «chiqib olish»","VM ni boshqa xostga ko‘chirish","VM ni o‘chirish","VM dan Internetga chiqish"],"a":0,"e":"Bu izolyatsiyaning buzilishi — eng xavfli tahdidlardan biri."},
+   {"q":"Umumiy javobgarlik modelida provayder nimaga javob beradi?","o":["Ma’lumotlar markazlari, jismoniy serverlar va gipervizor xavfsizligi","Mijozning parollari","Mijozning security group qoidalari","Mijoz VM idagi OT yangilanishlari"],"a":0,"e":"«Bulutning o‘zi» — provayderda, «bulut ichidagi» — mijozda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Virtuallashtirilgan va bulutli ma’lumotlar markazining farqi nimada?</summary><p>Virtuallashtirilgan DC — resurslarni VM larga bo‘lish; bulutli DC — buning ustiga o‘z-o‘ziga xizmat portali/API, elastiklik, o‘lchanadigan xizmat va multi-tenancy qo‘shiladi.</p></details>
+    <details class="qa"><summary>SDDC nima?</summary><p>Hisoblash, tarmoq (SDN) va saqlash (SDS) to‘liq virtuallashtirilgan va siyosatlar asosida dasturiy boshqariladigan ma’lumotlar markazi.</p></details>
+    <details class="qa"><summary>Bulutning 5 ta asosiy xususiyatini sanang.</summary><p>Talab bo‘yicha o‘z-o‘ziga xizmat, keng tarmoq kirishi, resurslar hovuzi, tezkor elastiklik, o‘lchanadigan xizmat.</p></details>
+    <details class="qa"><summary>IaaS, PaaS va SaaS ni misollar bilan farqlang.</summary><p>IaaS — VM va tarmoq (Azure VM, EC2); PaaS — tayyor platforma (App Service, App Engine); SaaS — tayyor dastur (Microsoft 365, Gmail).</p></details>
+    <details class="qa"><summary>1-tur va 2-tur gipervizorlarning farqi?</summary><p>1-tur «temir» ustida bevosita ishlaydi (ESXi, Hyper-V, KVM) — serverlar uchun; 2-tur oddiy OT ustida dastur (VirtualBox, Workstation) — o‘qish va sinov uchun.</p></details>
+    <details class="qa"><summary>Virtual mashina qanday komponentlardan iborat?</summary><p>vCPU, vRAM, virtual disk (vhdx/vmdk/qcow2), vNIC, konfiguratsiya fayli; ixtiyoriy — snapshotlar.</p></details>
+    <details class="qa"><summary>VM va konteynerni qachon tanlaysiz?</summary><p>Turli OT, kuchli izolyatsiya, AD kabi to‘liq serverlar — VM; mikroservislar, tez ishga tushish va zich joylashtirish — konteyner.</p></details>
+    <details class="qa"><summary>Konsolidatsiya energiyani qanday tejaydi?</summary><p>Kam yuklangan ko‘plab serverlar o‘rniga oz sonli yuklangan xostlar ishlaydi; IT iste’moli va u bilan birga sovutish (PUE marta) kamayadi.</p></details>
+    <details class="qa"><summary>Virtual muhitga xos 3 ta tahdid va ularga qarshi chora ayting.</summary><p>VM escape — gipervizorni yangilash; boshqaruv interfeysini egallash — alohida VLAN va MFA; VM lar orasidagi nazoratsiz trafik — mikrosegmentatsiya.</p></details>
+    <details class="qa"><summary>Umumiy javobgarlik modelini tushuntiring.</summary><p>Provayder bulut infratuzilmasining (bino, server, gipervizor, tarmoq) xavfsizligiga, mijoz esa hisoblar, huquqlar, sozlamalar, OT (IaaS da) va ma’lumotlar xavfsizligiga javob beradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Virtualizatsiya va bulutli texnologiyalar asosida tarmoqni boshqarish bo‘yicha taqdimot.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tashkilot uchun virtualizatsiya yoki bulutga ko‘chish rejasini taqdimot (12–15 slayd) ko‘rinishida tayyorlang.</li>
+    <li>Joriy holat: nechta jismoniy server, qanday xizmatlar; maqsadli holat: gipervizor turi yoki bulut modeli (IaaS/PaaS/SaaS, ommaviy/xususiy/gibrid) va tanlov asosi.</li>
+    <li>Virtual tarmoq sxemasi: vSwitch/VNet, VLAN yoki subnetlar, boshqaruv tarmog‘i, VPN orqali ofisga ulanish.</li>
+    <li>Klaster yoki bulut resurslari hisobi: xostlar soni N+1 bilan, energiya yoki xarajat tejami.</li>
+    <li>Xavfsizlik bo‘limi: umumiy javobgarlik jadvali, IAM, MFA, security group qoidalari, zaxiralash.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Viloyat hokimligi: 20 ta eski serverni Hyper-V klasteriga konsolidatsiya qilish.","Universitet: LMS va HEMIS ni 3 xostli Proxmox VE (KVM) klasteriga ko‘chirish.","Internet-kafe: 25 ta ish o‘rnini VDI (virtual ish stollari) ga o‘tkazish konsepsiyasi.","Tijorat banki filiali: gibrid model — mijoz ma’lumotlari mahalliy, ichki portal ommaviy bulutda.","Uzum kabi marketpleys: autoscaling bilan veb qatlamini bulutga ko‘chirish.","IT Park startapi: to‘liq bulutda (IaaS + PaaS) ishlab chiqish, sinov va ishlab chiqarish muhitlari.","Xususiy klinika: tibbiy tizimni xususiy bulutda joylashtirish va shifrlash talablari.","Maktablar tarmog‘i: tumandagi 15 ta maktab uchun markazlashgan virtual serverlar.","Logistika kompaniyasi: ombor tizimi uchun edge VM lar va markaziy bulut.","Televideniye: video montaj uchun GPU li virtual ish stansiyalari.","Davlat xizmatlari markazi: konteynerlar (Docker) va VM larni birgalikda qo‘llash.","Kollej laboratoriyasi: VirtualBox/Hyper-V asosida talabalar uchun tarmoq laboratoriyasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Joriy va maqsadli holat aniq tavsiflangan, model tanlovi asoslangan</td><td>1</td></tr>
+    <tr><td>Virtual tarmoq sxemasi to‘g‘ri (VLAN/subnet, boshqaruv, VPN)</td><td>1</td></tr>
+    <tr><td>Resurslar va N+1 hisobi, energiya/xarajat tahlili</td><td>1</td></tr>
+    <tr><td>Xavfsizlik bo‘limi (umumiy javobgarlik, IAM, MFA, zaxira)</td><td>1</td></tr>
+    <tr><td>Taqdimot sifati, himoya paytidagi javoblar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Evolyutsiya</b>Jismoniy DC → virtual DC → SDDC → bulutli DC: server yaratish haftadan soniyaga.</div>
+    <div><b>Bulut</b>5 xususiyat, IaaS/PaaS/SaaS, ommaviy/xususiy/jamoaviy/gibrid modellar.</div>
+    <div><b>Gipervizor</b>1-tur (ESXi, Hyper-V, KVM) — serverlar uchun; 2-tur (VirtualBox) — o‘qish uchun.</div>
+    <div><b>Virtual tarmoq</b>vSwitch, VLAN teglari, VNet/VPC, subnetlar va security group’lar.</div>
+    <div><b>CLI</b>New-VM, Set-VMNetworkAdapterVlan, virsh, az vm create — ma’mur qurollari.</div>
+    <div><b>Energiya</b>Konsolidatsiya + right-sizing + DPM; tejam PUE ga ko‘paytiriladi.</div>
+    <div><b>Ishonchlilik</b>Klasterda N+1: xost o‘chsa ham VM lar sig‘ishi kerak.</div>
+    <div><b>Xavfsizlik</b>Gipervizor yangilanishi, boshqaruv tarmog‘i, mikrosegmentatsiya, IAM + MFA, umumiy javobgarlik.</div>
+  </div>
+</section>

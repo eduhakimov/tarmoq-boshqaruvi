@@ -1,0 +1,485 @@
+<!--meta
+{
+  "lead": "Beshta buyruq — <code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>netstat</code> va <code>nslookup</code> — tarmoq ma’murining «stetoskopi». Ular har qanday Windows kompyuterda bor, o‘rnatish talab qilmaydi va muammolarning katta qismini 5 daqiqada lokalizatsiya qiladi. Bu darsda ularni universitet laboratoriyasidagi kompyuterning simulyatorida haqiqiy chiqishlar bilan ishlatasiz, uchta «buzilgan» kompyuterga tashxis qo‘yasiz va chiqishlarni avtomatik tahlil qiluvchi Python skriptlar yozasiz.",
+  "goals": [
+    "ipconfig /all chiqishidan IP, maska, shlyuz, DNS, MAC va DHCP ma’lumotlarini o‘qiy olasiz, /release, /renew, /flushdns ni qo‘llay olasiz",
+    "ping parametrlari (-n, -l, -t, -a) bilan ulanish, yo‘qotish va kechikishni tekshira olasiz",
+    "tracert bilan paket yo‘lini va kechikish qayerda oshayotganini aniqlay olasiz",
+    "netstat -ano va tasklist yordamida ochiq portlar, ulanishlar va ularga tegishli jarayonlarni topa olasiz",
+    "nslookup bilan A va MX yozuvlarni so‘rab, boshqa DNS serverni sinay olasiz",
+    "«ichkaridan tashqariga» tartibida diagnostika qilib, APIPA, DNS va shlyuz muammolarini farqlay olasiz"
+  ],
+  "z": "Besh buyruq — yuz muammo",
+  "pyto": "Oltin tartib: <b>ipconfig → ping 127.0.0.1 → ping o‘z IP → ping shlyuz → ping 8.8.8.8 → nslookup → tracert</b>. Qaysi qadamda «sindi» — muammo o‘sha joyda. Tartibni buzmang, shunda tashxis 2 daqiqa oladi."
+}
+-->
+<div class="hook"><b class="q">«Internet yo‘q» degan shikoyatning nechta sababi bo‘lishi mumkin?</b><p>Kabel chiqib ketgan, DHCP server javob bermayapti, shlyuz noto‘g‘ri, DNS o‘chgan, provayder uzilgan, firewall bloklayapti, brauzerda proksi… O‘nlab sabab — lekin ularni ajratish uchun atigi beshta buyruq kerak. Har bir buyruq bitta savolga javob beradi: «manzilim bormi?», «yetib boryapmanmi?», «qaysi yo‘l bilan?», «kim bilan gaplashyapman?», «nom manzilga aylanyaptimi?».</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"ipconfig","d":"Windows’da IP sozlamalarini ko‘rsatadi va boshqaradi: <code>/all</code>, <code>/release</code>, <code>/renew</code>, <code>/flushdns</code>, <code>/displaydns</code>."},
+   {"t":"ping","d":"ICMP Echo Request yuborib, javob (Echo Reply) va borib-kelish vaqtini (RTT) o‘lchaydi. 3-qatlam ulanishini tekshiradi."},
+   {"t":"tracert","d":"TTL = 1, 2, 3… bilan paket yuborib, yo‘ldagi har bir routerni (hop) va undagi kechikishni ko‘rsatadi. Linux’da — traceroute."},
+   {"t":"netstat","d":"Faol ulanishlar, tinglayotgan portlar, marshrut jadvali va statistikani ko‘rsatadi. <code>-ano</code> — raqamli va PID bilan."},
+   {"t":"nslookup","d":"DNS serverga so‘rov yuboradi: nom → IP (A), pochta serveri (MX) va h.k. Boshqa serverni ham ko‘rsatish mumkin."},
+   {"t":"APIPA","d":"Automatic Private IP Addressing: DHCP javob bermasa, Windows o‘ziga 169.254.x.x/16 manzil beradi. Bu — «DHCP ishlamadi» belgisi."},
+   {"t":"PID","d":"Process ID — jarayon raqami. netstat -ano dagi PID’ni <code>tasklist /fi \"pid eq N\"</code> bilan dastur nomiga bog‘laymiz."},
+   {"t":"Loopback (127.0.0.1)","d":"Kompyuterning «o‘zi»ga murojaat. Unga ping ishlamasa — TCP/IP steki buzilgan, tarmoqqa chiqmasdan."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">17.1-jadval. Beshta buyruq — beshta savol</div>
+  <table><thead><tr><th>Buyruq</th><th>Savol</th><th>Muhim kalitlar</th><th>Linux muqobili</th></tr></thead><tbody>
+    <tr><td><code>ipconfig</code></td><td>Manzilim, maskam, shlyuzim, DNS’im qanday?</td><td><code>/all /release /renew /flushdns /displaydns</code></td><td><code>ip a</code>, <code>ip r</code>, <code>resolvectl status</code></td></tr>
+    <tr><td><code>ping</code></td><td>Xostga yetib boryapmanmi, qancha vaqtda?</td><td><code>-n 10</code> (soni), <code>-t</code> (to‘xtovsiz), <code>-l 1400</code> (hajm), <code>-a</code> (nomini aniqlash), <code>-f</code> (bo‘lma)</td><td><code>ping -c 10</code></td></tr>
+    <tr><td><code>tracert</code></td><td>Paket qaysi yo‘ldan, qayerda to‘xtayapti?</td><td><code>-d</code> (nomlarsiz, tez), <code>-h 15</code> (maks. hop)</td><td><code>traceroute</code>, <code>mtr</code></td></tr>
+    <tr><td><code>netstat</code></td><td>Kim bilan ulanganman, qaysi portlar ochiq?</td><td><code>-a -n -o -b -r -e</code></td><td><code>ss -tulpn</code></td></tr>
+    <tr><td><code>nslookup</code></td><td>Nom to‘g‘ri IP’ga aylanyaptimi?</td><td><code>-type=mx</code>, <code>nslookup nom 8.8.8.8</code></td><td><code>dig</code>, <code>host</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"ping javob bermasa, xost albatta o‘chirilgan.","a":false,"e":"Ko‘p serverlarda (va Windows’da standart holatda) ICMP firewall bilan bloklangan. Port tekshiruvi kerak: Test-NetConnection -Port."},
+   {"s":"ipconfig /flushdns DNS keshini tozalaydi.","a":true,"e":"Eski yoki noto‘g‘ri yozuvlar o‘chadi, keyingi so‘rov DNS serverga boradi."},
+   {"s":"tracert’dagi «* * *» qatori har doim yo‘l uzilganini bildiradi.","a":false,"e":"Ko‘p routerlar ICMP javoblarini cheklaydi; keyingi hop’lar javob bersa — yo‘l ishlayapti."},
+   {"s":"netstat -ano dagi oxirgi ustun — jarayon raqami (PID).","a":true,"e":"-o kaliti PID ustunini qo‘shadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Buyruqlar bilan diagnostika" data-sub="17-amaliy">
+  <h2>Ping, Tracert, Ipconfig, Netstat va Nslookup buyruqlari yordamida tarmoqni diagnostika qilish</h2>
+  <p class="lead-p">Laboratoriya kompyuteri: <code>ADU-LAB-PC07</code>. Universitet ichki xizmatlari: HEMIS — <code>hemis.adu.uz</code>, DNS — <code>dns1.adu.uz</code>, pochta — <code>mail.adu.uz</code>.</p>
+
+  <h3>Namunaviy topshiriq 1. Standart diagnostika tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">ipconfig /all</div><p>IPv4 manzil 169.254.x.x emasmi? Maska, shlyuz va DNS bormi? DHCP Enabled va Lease muddati qanday?</p></li>
+    <li><div class="st-title">ping 127.0.0.1</div><p>TCP/IP stekini tekshiradi. Ishlamasa — <code>netsh int ip reset</code>, drayver.</p></li>
+    <li><div class="st-title">ping shlyuz</div><p>Lokal tarmoq (kabel, switch, VLAN) ishlayaptimi? «Destination host unreachable» — shlyuz yo‘q yoki noto‘g‘ri.</p></li>
+    <li><div class="st-title">ping 8.8.8.8</div><p>Internetga IP darajasida chiqyapsizmi? Ishlasa, lekin saytlar ochilmasa — DNS’ga o‘ting.</p></li>
+    <li><div class="st-title">nslookup nom</div><p>Nom aniqlanyaptimi? Timeout — DNS server javob bermayapti; <code>nslookup nom 8.8.8.8</code> bilan boshqa serverni sinang.</p></li>
+    <li><div class="st-title">tracert -d manzil</div><p>Qayerda to‘xtayapti yoki kechikish keskin oshyapti? Natijani provayderga dalil sifatida yuborish mumkin.</p></li>
+    <li><div class="st-title">netstat -ano</div><p>Ilova ulanyaptimi, port tinglanyaptimi, notanish tashqi ulanishlar bormi?</p></li>
+  </ol>
+
+  <h3>Laboratoriya: buyruq qatori simulyatori</h3>
+  <p>Konsolga buyruqlarni xuddi Windows’dagi kabi yozing (<code>help</code> — ro‘yxat, ↑/↓ — tarix, <code>cls</code> — tozalash). Yuqoridagi tugmalar bilan kompyuter holatini almashtiring: «Normal» va uchta buzilgan ssenariy. Pastdagi savollarga javoblarni konsoldan topib yozing — avtomatik tekshiriladi.</p>
+  <div class="card" id="a17-cmd">
+    <style>
+      #a17-cmd .a17-sc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #a17-cmd .a17-sc .btn.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.15)}
+      #a17-cmd .a17-term{background:#0C0C0C;border:1px solid var(--code-line);border-radius:12px;padding:10px 12px;font:12.5px/1.45 var(--f-mono);color:#CCCCCC;height:380px;overflow:auto;cursor:text}
+      #a17-cmd .a17-out div{white-space:pre-wrap;word-break:break-word}
+      #a17-cmd .a17-line{display:flex;gap:4px} #a17-cmd .a17-in{flex:1;min-width:40px;background:transparent;border:0;outline:0;color:#F2F2F2;font:12.5px var(--f-mono)}
+      #a17-cmd .a17-q{display:grid;gap:8px;margin-top:12px}
+      #a17-cmd .a17-q>div{display:grid;grid-template-columns:minmax(0,1fr) 200px 36px;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line)}
+      @media (max-width:700px){#a17-cmd .a17-q>div{grid-template-columns:1fr}}
+      #a17-cmd .a17-q>div.ok{border-color:var(--ok);background:rgba(52,211,153,.08)}
+      #a17-cmd .a17-q input,#a17-cmd .a17-q select{width:100%;box-sizing:border-box;padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:12.5px var(--f-mono)}
+      #a17-cmd .a17-st{font:700 1rem var(--f-mono);text-align:center}
+      #a17-cmd .a17-sum{font:700 .95rem var(--f-mono);margin-top:10px}
+    </style>
+    <div class="a17-sc"><button class="btn sm on" type="button" data-s="0">Normal</button><button class="btn sm" type="button" data-s="1">Muammo A</button><button class="btn sm" type="button" data-s="2">Muammo B</button><button class="btn sm" type="button" data-s="3">Muammo C</button></div>
+    <div class="a17-term"><div class="a17-out"></div><div class="a17-line"><span class="a17-pr">C:\Users\talaba&gt;</span><input class="a17-in" spellcheck="false" autocomplete="off" aria-label="cmd buyrug‘i"></div></div>
+    <div class="a17-q"></div>
+    <div class="a17-sum"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-cmd'); if(!w) return;
+    var out=w.querySelector('.a17-out'), inp=w.querySelector('.a17-in'), term=w.querySelector('.a17-term'), hist=[], hi=0, sc=0, rel=false;
+    var MAC='3C-52-82-4A-11-02';
+    var CF=[{ip:'10.10.20.45',mask:'255.255.255.0',gw:'10.10.20.1',dns:['10.10.1.53','10.10.1.54'],dhcp:true},
+            {ip:'10.10.20.45',mask:'255.255.255.0',gw:'10.10.20.1',dns:['10.10.1.99'],dhcp:true},
+            {ip:'169.254.37.112',mask:'255.255.0.0',gw:'',dns:[],dhcp:true},
+            {ip:'10.10.20.45',mask:'255.255.255.0',gw:'10.10.20.254',dns:['10.10.1.53'],dhcp:false}];
+    var NAMES={'hemis.adu.uz':'10.10.1.10','adu.uz':'10.10.1.11','www.adu.uz':'10.10.1.11','dns1.adu.uz':'10.10.1.53','dns2.adu.uz':'10.10.1.54','mail.adu.uz':'10.10.1.25','eski-portal.adu.uz':'10.10.5.80','dns.google':'8.8.8.8','localhost':'127.0.0.1','adu-lab-pc07':'10.10.20.45'};
+    var REV={}; for(var k in NAMES){ if(!REV[NAMES[k]]) REV[NAMES[k]]=k; } REV['10.10.20.1']='gw-lab.adu.uz'; REV['8.8.8.8']='dns.google'; REV['10.10.1.11']='adu.uz';
+    var PROC={'4':'System','1012':'svchost.exe','1288':'svchost.exe','6332':'svchost.exe','7720':'chrome.exe','8812':'Telegram.exe','6620':'svch0st.exe','2210':'svchost.exe','0':'System Idle Process'};
+    function C(){ return CF[sc]; }
+    function say(t){ var d=document.createElement('div'); d.textContent=t; out.appendChild(d); term.scrollTop=term.scrollHeight; }
+    function isIP(s){ return /^\d{1,3}(\.\d{1,3}){3}$/.test(s)&&s.split('.').every(function(x){return +x<=255;}); }
+    function dnsOK(){ return sc===0&&!rel; }
+    function resolve(n){ n=n.toLowerCase(); if(n==='localhost') return '127.0.0.1'; if(n==='adu-lab-pc07') return C().ip; if(!dnsOK()) return null; return NAMES[n]||null; }
+    function same24(ip){ return ip.indexOf('10.10.20.')===0; }
+    function reach(ip){ // 'ok' | 'to' | 'unr' | 'fail'
+      if(ip==='127.0.0.1'||ip===C().ip) return {r:'ok',t:0,ttl:128};
+      if(rel||sc===2) return {r:'fail'};
+      if(same24(ip)){ if(ip==='10.10.20.1') return {r:'ok',t:0,ttl:255}; if(ip==='10.10.20.12') return {r:'ok',t:1,ttl:128}; if(ip==='10.10.20.254') return {r:'unr'}; return {r:'to'}; }
+      if(sc===3) return {r:'unr'};
+      var T={'10.10.1.10':[1,63],'10.10.1.11':[1,63],'10.10.1.53':[1,127],'10.10.1.54':[1,127],'10.10.1.25':[2,127],'8.8.8.8':[28,117],'8.8.4.4':[29,117],'10.10.0.254':[1,254]};
+      if(T[ip]) return {r:'ok',t:T[ip][0],ttl:T[ip][1]}; return {r:'to'}; }
+    function ipconfig(all){
+      var c=C(), L=['','Windows IP Configuration',''];
+      if(all) L.push('   Host Name . . . . . . . . . . . . : ADU-LAB-PC07','   Primary Dns Suffix  . . . . . . . : adu.uz','   Node Type . . . . . . . . . . . . : Hybrid','   IP Routing Enabled. . . . . . . . : No','');
+      L.push('Ethernet adapter Ethernet:','','   Connection-specific DNS Suffix  . : '+(sc===2||rel?'':'adu.uz'));
+      if(all) L.push('   Description . . . . . . . . . . . : Intel(R) Ethernet Connection I219-V','   Physical Address. . . . . . . . . : '+MAC,'   DHCP Enabled. . . . . . . . . . . : '+(c.dhcp?'Yes':'No'),'   Autoconfiguration Enabled . . . . : Yes');
+      L.push('   Link-local IPv6 Address . . . . . : fe80::1c4f:2b9a:77e1:5d02%7'+(all?'(Preferred)':''));
+      if(rel){ L.push('   IPv4 Address. . . . . . . . . . . : 0.0.0.0','   Subnet Mask . . . . . . . . . . . : 0.0.0.0','   Default Gateway . . . . . . . . . :'); }
+      else { L.push('   '+(sc===2?'Autoconfiguration IPv4 Address. . ':'IPv4 Address. . . . . . . . . . . ')+': '+c.ip+(all?'(Preferred)':''),'   Subnet Mask . . . . . . . . . . . : '+c.mask);
+        if(all&&c.dhcp&&sc!==2) L.push('   Lease Obtained. . . . . . . . . . : Saturday, November 28, 2026 8:02:11 AM','   Lease Expires . . . . . . . . . . : Sunday, November 29, 2026 8:02:11 AM');
+        L.push('   Default Gateway . . . . . . . . . : '+c.gw);
+        if(all&&c.dhcp&&sc!==2) L.push('   DHCP Server . . . . . . . . . . . : 10.10.20.1');
+        if(all){ L.push('   DNS Servers . . . . . . . . . . . : '+(c.dns[0]||'')); for(var i=1;i<c.dns.length;i++) L.push('                                       '+c.dns[i]); L.push('   NetBIOS over Tcpip. . . . . . . . : Enabled'); } }
+      say(L.join('\n')); }
+    function ping(a){
+      var n=4, tgt=null, sz=32, ra=false, t=false;
+      for(var i=1;i<a.length;i++){ var x=a[i].toLowerCase(); if(x==='-n'){ n=parseInt(a[++i],10); } else if(x==='-l'){ sz=parseInt(a[++i],10); } else if(x==='-a'){ ra=true; } else if(x==='-t'){ t=true; } else if(x==='-4'||x==='-f'){} else if(x.charAt(0)==='-'){ say('Bad option '+a[i]+'.'); return; } else tgt=a[i]; }
+      if(!tgt){ say('Usage: ping [-t] [-a] [-n count] [-l size] [-f] [-4] target_name'); return; }
+      if(isNaN(n)||n<1){ say('Bad value for option -n, valid range is from 1 to 4294967295.'); return; } if(t) n=6; n=Math.min(n,10);
+      if(isNaN(sz)||sz<0||sz>65500){ say('Bad value for option -l, valid range is from 0 to 65500.'); return; }
+      var ip=isIP(tgt)?tgt:resolve(tgt); if(!ip){ say('Ping request could not find host '+tgt+'. Please check the name and try again.'); return; }
+      var nm=isIP(tgt)?(ra&&dnsOK()&&REV[ip]?REV[ip]+' ['+ip+']':ip):tgt+' ['+ip+']';
+      var R=reach(ip); if(R.r==='fail'){ say('\nPinging '+nm+' with '+sz+' bytes of data:\nPING: transmit failed. General failure.'+(n>1?'\nPING: transmit failed. General failure.':'')+'\n\nPing statistics for '+ip+':\n    Packets: Sent = '+n+', Received = 0, Lost = '+n+' (100% loss),'); return; }
+      var L=['','Pinging '+nm+' with '+sz+' bytes of data:'], rc=0, ts=[];
+      for(var k=0;k<n;k++){ if(R.r==='ok'){ var tm=R.t+(R.t>5?Math.round(Math.random()*3):(k%3===1?1:0))+(sz>1000?1:0); ts.push(tm); rc++; L.push('Reply from '+ip+': bytes='+sz+' time'+(tm===0?'<1':'='+tm)+'ms TTL='+R.ttl); }
+        else if(R.r==='unr'){ rc++; L.push('Reply from '+C().ip+': Destination host unreachable.'); } else L.push('Request timed out.'); }
+      if(t) L.push('Control-C','^C');
+      L.push('','Ping statistics for '+ip+':','    Packets: Sent = '+n+', Received = '+rc+', Lost = '+(n-rc)+' ('+Math.round((n-rc)*100/n)+'% loss),');
+      if(ts.length){ var mn=Math.min.apply(null,ts), mx=Math.max.apply(null,ts), av=Math.round(ts.reduce(function(s,v){return s+v;},0)/ts.length); L.push('Approximate round trip times in milli-seconds:','    Minimum = '+mn+'ms, Maximum = '+mx+'ms, Average = '+av+'ms'); }
+      say(L.join('\n')); }
+    function tracert(a){
+      var d=false, tgt=null; for(var i=1;i<a.length;i++){ if(a[i].toLowerCase()==='-d') d=true; else if(a[i].toLowerCase()==='-h'){ i++; } else tgt=a[i]; }
+      if(!tgt){ say('Usage: tracert [-d] [-h maximum_hops] target_name'); return; }
+      var ip=isIP(tgt)?tgt:resolve(tgt); if(!ip){ say('Unable to resolve target system name '+tgt+'.'); return; }
+      var R=reach(ip); if(R.r==='fail'){ say('Unable to contact IP driver. General failure.'); return; }
+      var hn=(!d&&dnsOK()&&REV[ip])?REV[ip]+' ['+ip+']':ip, L=['','Tracing route to '+hn,'over a maximum of 30 hops:',''];
+      function h(n,t1,t2,t3,addr){ function f(t){ return t==='*'?'    *   ':(t===0?'   <1 ms':('     '+t+' ms').slice(-8)); } return ('  '+n).slice(-3)+'  '+f(t1)+' '+f(t2)+' '+f(t3)+'  '+addr; }
+      function nm(x){ return (!d&&dnsOK()&&REV[x])?REV[x]+' ['+x+']':x; }
+      if(sc===3&&!same24(ip)){ L.push(h(1,'*','*','*','')+'  '+C().ip+' reports: Destination host unreachable.','','Trace complete.'); say(L.join('\n')); return; }
+      if(same24(ip)){ L.push(R.r==='ok'?h(1,0,0,0,nm(ip)):h(1,'*','*','*','Request timed out.')); }
+      else if(ip.indexOf('10.10.')===0){ L.push(h(1,0,0,0,nm('10.10.20.1'))); if(R.r==='ok') L.push(h(2,1,1,1,nm(ip))); else { for(var j=2;j<=5;j++) L.push(h(j,'*','*','*','Request timed out.')); L.push('','(… 30 hop’gacha davom etadi — Ctrl+C)'); say(L.join('\n')); return; } }
+      else { L.push(h(1,0,0,0,nm('10.10.20.1')),h(2,1,1,1,'10.10.0.254'),h(3,4,3,4,'100.64.12.1'),h(4,'*','*','*','Request timed out.'),h(5,11,12,11,'100.64.0.5'),h(6,27,27,28,'72.14.214.10'));
+        if(R.r==='ok') L.push(h(7,28,27,28,nm(ip))); else { L.push(h(7,'*','*','*','Request timed out.'),h(8,'*','*','*','Request timed out.'),'','(… 30 hop’gacha davom etadi — Ctrl+C)'); say(L.join('\n')); return; } }
+      L.push('','Trace complete.'); say(L.join('\n')); }
+    var CON=[['TCP','0.0.0.0:135','0.0.0.0:0','LISTENING','1012'],['TCP','0.0.0.0:445','0.0.0.0:0','LISTENING','4'],['TCP','0.0.0.0:3389','0.0.0.0:0','LISTENING','1288'],['TCP','0.0.0.0:5040','0.0.0.0:0','LISTENING','6332'],['TCP','10.10.20.45:139','0.0.0.0:0','LISTENING','4'],
+      ['TCP','10.10.20.45:50110','10.10.1.10:443','ESTABLISHED','7720'],['TCP','10.10.20.45:50131','149.154.167.51:443','ESTABLISHED','8812'],['TCP','10.10.20.45:50144','45.141.84.12:4444','ESTABLISHED','6620'],['TCP','10.10.20.45:50152','10.10.1.25:993','TIME_WAIT','0'],
+      ['UDP','0.0.0.0:5353','*:*','','2210'],['UDP','10.10.20.45:137','*:*','','4']];
+    var PN={'135':'epmap','445':'microsoft-ds','3389':'ms-wbt-server','139':'netbios-ssn','443':'https','993':'imaps','137':'netbios-ns','5353':'mdns'};
+    function pad(s,n){ s=String(s); if(s.length>=n) return s+' '; while(s.length<n) s+=' '; return s; }
+    function netstat(a){
+      var f=a.slice(1).join('').toLowerCase().replace(/-/g,'');
+      if(/[^anobre]/.test(f)){ say('\nDisplays protocol statistics and current TCP/IP network connections.\n\nNETSTAT [-a] [-b] [-e] [-n] [-o] [-r]'); return; }
+      if(f.indexOf('r')>=0){ say(['===========================================================================','Interface List','  7...3c 52 82 4a 11 02 ......Intel(R) Ethernet Connection I219-V','  1...........................Software Loopback Interface 1','===========================================================================','IPv4 Route Table','===========================================================================','Active Routes:','Network Destination        Netmask          Gateway       Interface  Metric','          0.0.0.0          0.0.0.0'+pad('      '+(C().gw||'On-link'),20)+'  '+C().ip+'     25','        127.0.0.0        255.0.0.0         On-link         127.0.0.1    331',(sc===2?'      169.254.0.0      255.255.0.0':'       10.10.20.0    255.255.255.0')+'         On-link      '+C().ip+'    281','==========================================================================='].join('\n')); return; }
+      if(f.indexOf('e')>=0){ say('Interface Statistics\n\n                           Received            Sent\n\nBytes                    1843920114       211873520\nUnicast packets             1422190          803114\nNon-unicast packets           12011            1630\nDiscards                          0               0\nErrors                            0               0'); return; }
+      if(f.indexOf('b')>=0&&f.indexOf('o')<0&&false){}
+      var all=f.indexOf('a')>=0, num=f.indexOf('n')>=0, pid=f.indexOf('o')>=0, b=f.indexOf('b')>=0;
+      var L=['','Active Connections','','  Proto  Local Address          Foreign Address        State           '+(pid?'PID':'')];
+      CON.forEach(function(c){ if(!all&&(c[3]==='LISTENING'||c[0]==='UDP')) return;
+        function nm(x){ if(num) return x; var p=x.split(':'), ip=p[0], port=p[1]; var hn=ip==='0.0.0.0'||ip===C().ip?'ADU-LAB-PC07':(REV[ip]?REV[ip].split('.')[0]:ip); if(ip==='*') return x; if(ip==='0.0.0.0'&&c[3]!=='LISTENING'&&port==='0') return 'ADU-LAB-PC07:0'; return hn+':'+(PN[port]||port); }
+        L.push('  '+pad(c[0],7)+pad(nm(c[1]),23)+pad(nm(c[2]),23)+pad(c[3],16)+(pid?c[4]:''));
+        if(b) L.push(' ['+(PROC[c[4]]||'?')+']'); });
+      say(L.join('\n')); }
+    function tasklist(raw){
+      var m=/\/fi\s+"?pid\s+eq\s+(\d+)"?/i.exec(raw), L=['','Image Name                     PID Session Name        Session#    Mem Usage','========================= ======== ================ =========== ============'];
+      var rows=[['System','4','Services','0','144 K'],['svchost.exe','1012','Services','0','14 232 K'],['svchost.exe','1288','Services','0','22 816 K'],['svchost.exe','2210','Services','0','6 104 K'],['svchost.exe','6332','Console','1','9 980 K'],['svch0st.exe','6620','Console','1','3 412 K'],['chrome.exe','7720','Console','1','188 440 K'],['Telegram.exe','8812','Console','1','143 020 K']];
+      if(m){ rows=rows.filter(function(r){return r[1]===m[1];}); if(!rows.length){ say('INFO: No tasks are running which match the specified criteria.'); return; } }
+      rows.forEach(function(r){ L.push(pad(r[0],26)+('        '+r[1]).slice(-8)+' '+pad(r[2],17)+('           '+r[3]).slice(-11)+' '+('            '+r[4]).slice(-12)); }); say(L.join('\n')); }
+    function nslookup(a){
+      var type='a', args=[]; a.slice(1).forEach(function(x){ var m=/^-(?:type|q|querytype)=(\w+)$/i.exec(x); if(m) type=m[1].toLowerCase(); else args.push(x); });
+      if(!args.length){ say('Interaktiv rejim simulyatorda yo‘q. Masalan: nslookup hemis.adu.uz yoki nslookup -type=mx adu.uz'); return; }
+      var n=args[0].toLowerCase(), srv=args[1]||(C().dns[0]||null);
+      if(!srv||rel){ say('*** Default servers are not available\nServer:  UnKnown\nAddress:  ::1\n\n*** UnKnown can\'t find '+n+': No response from server'); return; }
+      var srvName=srv==='8.8.8.8'?'dns.google':(REV[srv]||'UnKnown');
+      var alive=(srv==='10.10.1.53'||srv==='10.10.1.54'||srv==='8.8.8.8')&&sc!==2&&!(sc===3&&srv!=='8.8.8.8'&&false);
+      if(sc===3) alive=false;
+      if(!alive){ say('DNS request timed out.\n    timeout was 2 seconds.\nServer:  UnKnown\nAddress:  '+srv+'\n\nDNS request timed out.\n    timeout was 2 seconds.\n*** Request to UnKnown timed-out'); return; }
+      var H='Server:  '+srvName+'\nAddress:  '+srv+'\n\n', pub=(srv==='8.8.8.8');
+      if(type==='mx'){ if(n==='adu.uz'&&!pub){ say(H+'adu.uz  MX preference = 10, mail exchanger = mail.adu.uz\nmail.adu.uz     internet address = 10.10.1.25'); } else say(H+'*** '+srvName+' can\'t find '+n+': Non-existent domain'); return; }
+      if(n==='dns.google'){ say(H+'Non-authoritative answer:\nName:    dns.google\nAddresses:  8.8.8.8\n          8.8.4.4'); return; }
+      if(isIP(n)){ var r=REV[n]; say(r&&!pub?H+'Name:    '+r+'\nAddress:  '+n:H+'*** '+srvName+' can\'t find '+n+': Non-existent domain'); return; }
+      if(NAMES[n]&&!pub){ say(H+'Name:    '+n+'\nAddress:  '+NAMES[n]); return; }
+      say(H+'*** '+srvName+' can\'t find '+n+': Non-existent domain'); }
+    function arp(a){ if(!/^-a$/i.test(a[1]||'')&&!/^\/a$/i.test(a[1]||'')){ say('ARP -a [inet_addr]  — ARP jadvalini ko‘rsatadi.'); return; }
+      if(sc===2||rel){ say('\nInterface: '+C().ip+' --- 0x7\n  Internet Address      Physical Address      Type\n  169.254.255.255       ff-ff-ff-ff-ff-ff     static\n  224.0.0.22            01-00-5e-00-00-16     static'); return; }
+      say('\nInterface: '+C().ip+' --- 0x7\n  Internet Address      Physical Address      Type\n  10.10.20.1            00-1a-2b-3c-4d-5e     dynamic\n  10.10.20.12           3c-52-82-4a-0f-91     dynamic\n  10.10.20.255          ff-ff-ff-ff-ff-ff     static\n  224.0.0.22            01-00-5e-00-00-16     static'); }
+    function exec(raw){
+      say(pr()+raw); var s=raw.trim(); if(!s) return; var a=s.split(/\s+/), c=a[0].toLowerCase().replace(/\.exe$/,'');
+      if(c==='cls'){ out.innerHTML=''; return; }
+      if(c==='help'){ say('Simulyatordagi buyruqlar:\n  ipconfig [/all | /release | /renew | /flushdns | /displaydns]\n  ping [-n N] [-l size] [-t] [-a] manzil\n  tracert [-d] manzil\n  netstat [-a] [-n] [-o] [-b] [-r] [-e]   (masalan: netstat -ano)\n  nslookup [-type=mx] nom [server]\n  tasklist [/fi "pid eq N"]\n  arp -a   hostname   cls'); return; }
+      if(c==='hostname'){ say('ADU-LAB-PC07'); return; }
+      if(c==='ipconfig'){ var o=(a[1]||'').toLowerCase();
+        if(!o) return ipconfig(false); if(o==='/all') return ipconfig(true);
+        if(o==='/flushdns'){ say('\nWindows IP Configuration\n\nSuccessfully flushed the DNS Resolver Cache.'); return; }
+        if(o==='/displaydns'){ say(dnsOK()?'\nWindows IP Configuration\n\n    hemis.adu.uz\n    ----------------------------------------\n    Record Name . . . . . : hemis.adu.uz\n    Record Type . . . . . : 1\n    Time To Live  . . . . : 2841\n    Data Length . . . . . : 4\n    Section . . . . . . . : Answer\n    A (Host) Record . . . : 10.10.1.10':'\nWindows IP Configuration\n\nCould not display the DNS Resolver Cache.'); return; }
+        if(o==='/release'){ if(!C().dhcp){ say('\nWindows IP Configuration\n\nThe operation failed as no adapter is in the state permissible for\nthis operation.'); return; } rel=true; ipconfig(false); return; }
+        if(o==='/renew'){ if(!C().dhcp){ say('\nWindows IP Configuration\n\nThe operation failed as no adapter is in the state permissible for\nthis operation.'); return; } if(sc===2){ say('\nWindows IP Configuration\n\nAn error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out.'); return; } rel=false; ipconfig(false); return; }
+        say('Error: unrecognized or incomplete command line.\n\nUSAGE: ipconfig [/all | /release | /renew | /flushdns | /displaydns]'); return; }
+      if(c==='ping') return ping(a);
+      if(c==='tracert'||c==='traceroute') { if(c==='traceroute') say("'traceroute' — bu Linux buyrug‘i. Windows’da: tracert"); else tracert(a); return; }
+      if(c==='netstat') return netstat(a);
+      if(c==='nslookup') return nslookup(a);
+      if(c==='tasklist') return tasklist(s);
+      if(c==='arp') return arp(a);
+      if(c==='ifconfig'||c==='ip'||c==='dig'||c==='ss') { say('\''+a[0]+'\' — Linux buyrug‘i. Windows’dagi muqobilini ishlating (jadvalga qarang).'); return; }
+      say('\''+a[0]+'\' is not recognized as an internal or external command,\noperable program or batch file.'); }
+    function pr(){ return 'C:\\Users\\talaba>'; }
+    var Q=[
+      ['1. Kompyuterning MAC (fizik) manzili? (Normal holat)','3c-52-82-4a-11-02',function(v){return v.replace(/[:.\s]/g,'-');}],
+      ['2. DHCP serverning IP manzili?','10.10.20.1'],
+      ['3. hemis.adu.uz qaysi IP manzilga aylanadi?','10.10.1.10'],
+      ['4. 8.8.8.8 gacha nechta hop (oxirgi manzil bilan birga)?','7'],
+      ['5. 45.141.84.12:4444 ga ulangan jarayon nomi (.exe bilan)?','svch0st.exe'],
+      ['6. adu.uz domenining pochta (MX) serveri nomi?','mail.adu.uz']];
+    var D=[['Muammo A — tashxis',['DNS server (10.10.1.99) javob bermayapti — IP ulanish ishlaydi','DHCP ishlamagan (APIPA)','Shlyuz noto‘g‘ri','Kabel uzilgan'],0],
+           ['Muammo B — tashxis',['DHCP serverdan manzil olinmagan (APIPA 169.254.x.x)','DNS noto‘g‘ri','Shlyuz noto‘g‘ri','Provayder uzilgan'],0],
+           ['Muammo C — tashxis',['Statik sozlamada shlyuz noto‘g‘ri (10.10.20.254 mavjud emas)','DNS server o‘chgan','DHCP ishlamagan','Provayder uzilgan'],0]];
+    var ok={};
+    function qa(){ var h=''; Q.forEach(function(q,i){ h+='<div data-q="'+i+'" class="'+(ok['q'+i]?'ok':'')+'"><span>'+q[0]+'</span><input placeholder="javob"><span class="a17-st">'+(ok['q'+i]?'✓':'•')+'</span></div>'; });
+      D.forEach(function(d,i){ var o=d[1].map(function(x,j){return [x,j];}); o.sort(function(a,b){ return (a[0].length%3)-(b[0].length%3)||a[1]-b[1]; });
+        h+='<div data-d="'+i+'" class="'+(ok['d'+i]?'ok':'')+'"><span>'+(7+i)+'. '+d[0]+' <small style="color:var(--muted)">(avval ssenariyni yoqib, buyruqlar bilan tekshiring)</small></span><select><option value="-1">— tanlang —</option>'+o.map(function(x){return '<option value="'+x[1]+'">'+x[0]+'</option>';}).join('')+'</select><span class="a17-st">'+(ok['d'+i]?'✓':'•')+'</span></div>'; });
+      w.querySelector('.a17-q').innerHTML=h;
+      w.querySelectorAll('[data-q] input').forEach(function(inp2){ inp2.addEventListener('change',function(){ var i=+inp2.parentNode.getAttribute('data-q'), q=Q[i], v=inp2.value.trim().toLowerCase(); if(q[2]) v=q[2](v);
+        var g=(v===q[1]); inp2.parentNode.className=g?'ok':''; inp2.parentNode.querySelector('.a17-st').textContent=g?'✓':'✗'; if(g) ok['q'+i]=true; sum(); }); });
+      w.querySelectorAll('[data-d] select').forEach(function(sel){ sel.addEventListener('change',function(){ var i=+sel.parentNode.getAttribute('data-d'), g=(+sel.value===D[i][2]); sel.parentNode.className=g?'ok':''; sel.parentNode.querySelector('.a17-st').textContent=g?'✓':'✗'; if(g) ok['d'+i]=true; sum(); }); });
+      sum(); }
+    function sum(){ var n=Object.keys(ok).length; w.querySelector('.a17-sum').innerHTML='Natija: '+n+' / 9'+(n===9?' — :ik-kubok: diagnostika ustasi!':''); }
+    w.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ sc=+b.getAttribute('data-s'); rel=false; w.querySelectorAll('[data-s]').forEach(function(x){ x.classList.toggle('on',x===b); });
+      say('\n*** Kompyuter holati o‘zgardi: '+b.textContent+' *** (ipconfig /all dan boshlang)'); }); });
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Enter'){ var v=inp.value; inp.value=''; if(v.trim()) hist.push(v); hi=hist.length; exec(v); }
+      else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); }
+      else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
+    term.addEventListener('click',function(){ inp.focus(); });
+    say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n\n«help» — mavjud buyruqlar ro‘yxati.\n');
+    qa();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">netstat va PID: shubhali ulanishni ovlash</span><p>«Normal» holatdagi <code>netstat -ano</code> natijasiga diqqat bilan qarang: <code>45.141.84.12:4444</code> — notanish tashqi manzil va g‘ayrioddiy port. <code>tasklist /fi "pid eq …"</code> bu jarayon nomini ko‘rsatadi — <code>svchost.exe</code> ga o‘xshatilgan, lekin «o» o‘rniga «0» yozilgan. Haqiqiy hayotda bu — troyan belgisi: kompyuterni tarmoqdan uzib, xavfsizlik bo‘limiga xabar berish kerak.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Linux’dagi muqobillari</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>talaba@ubuntu:~$</span></div><pre>$ ip -4 addr show eth0 | grep inet
+    inet 10.10.20.46/24 brd 10.10.20.255 scope global dynamic eth0
+$ ip route | grep default
+default via 10.10.20.1 dev eth0 proto dhcp metric 100
+$ ping -c 4 hemis.adu.uz
+4 packets transmitted, 4 received, 0% packet loss, time 3004ms
+rtt min/avg/max/mdev = 0.812/1.034/1.401/0.221 ms
+$ traceroute -n 8.8.8.8
+$ ss -tulpn | grep LISTEN
+tcp   LISTEN 0  128   0.0.0.0:22    0.0.0.0:*   users:(("sshd",pid=812,fd=3))
+$ dig +short MX adu.uz
+10 mail.adu.uz.
+$ resolvectl status | grep "DNS Servers"</pre></div>
+  <p>Linux ping’idagi <code>mdev</code> — kechikishlarning o‘rtacha chetlanishi, ya’ni jitter’ning bir o‘lchovi. Windows ping uni ko‘rsatmaydi.</p>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Simulyatorda tekshiring"><script type="application/json">
+  [{"t":"/release dan keyin","task":"<p>«Normal» holatda: <code>ipconfig /release</code>, so‘ng <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ping ishlaydi","PING: transmit failed. General failure.","Request timed out","Destination host unreachable"],"a":1},"result":"General failure","why":"Manzil bo‘shatildi (0.0.0.0) — kompyuterning IP manzili yo‘q, paket yuborilmaydi. <code>ipconfig /renew</code> bilan qayta oling.","more":"Ma’murlar bu juftlikni (release/renew) DHCP’dan yangi sozlama olish uchun ishlatadi — masalan, VLAN o‘zgargandan keyin."},
+   {"t":"Boshqa DNS server bilan","task":"<p>«Muammo A» holatida: <code>nslookup hemis.adu.uz</code>, so‘ng <code>nslookup hemis.adu.uz 10.10.1.53</code>.</p>","predict":{"q":"Ikkinchi so‘rov natijasi?","o":["Yana timeout","Name: hemis.adu.uz Address: 10.10.1.10","Non-existent domain","General failure"],"a":1},"result":"Javob keldi","why":"Kompyuterda noto‘g‘ri DNS (10.10.1.99) ko‘rsatilgan; to‘g‘ri server ishlayapti. Yechim — DNS sozlamasini tuzatish (yoki DHCP opsiyasini).","more":"Shu usul bilan «DNS serverimiz buzilganmi yoki faqat shu kompyuter sozlamasimi?» degan savolga 10 soniyada javob beriladi."},
+   {"t":"Shlyuz noto‘g‘ri","task":"<p>«Muammo C»: <code>ping 10.10.20.12</code> (qo‘shni kompyuter) va <code>ping 10.10.1.10</code>.</p>","predict":{"q":"Natijalar qanday?","o":["Ikkalasi ishlaydi","Qo‘shni — ishlaydi, server — Destination host unreachable","Ikkalasi ishlamaydi","Qo‘shni — timeout, server — ishlaydi"],"a":1},"result":"Lokal tarmoq ishlaydi, tashqi — yo‘q","why":"Bir subnet ichida shlyuz kerak emas (ARP orqali to‘g‘ridan-to‘g‘ri). Boshqa tarmoqqa chiqish uchun shlyuz kerak — u esa mavjud emas.","more":"Ikkinchi belgi: <code>arp -a</code> da 10.10.20.254 yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–9: simulyatordagi savollar va tashxislar (avtomatik tekshiriladi). 10–12: chiqishlarni avtomatik tahlil qiluvchi skriptlar.</p>
+
+  <div class="w-py" data-title="10. ipconfig tahlilchisi" data-desc="Kiritish: «IPv4 Address», «Subnet Mask», «Default Gateway» qatorlari (ipconfig formatida, nuqtalar va «:» bilan; shlyuz bo‘sh bo‘lishi mumkin). Chiqaring: 1) «Tarmoq: X/Y» (ipaddress bilan); 2) manzil 169.254.0.0/16 da bo‘lsa — «APIPA: DHCP ishlamagan», aks holda shlyuz bo‘sh bo‘lsa — «Shlyuz yo‘q», shlyuz shu tarmoqda bo‘lsa — «Shlyuz to‘g‘ri», bo‘lmasa — «Shlyuz boshqa tarmoqda!»." data-stdin="   IPv4 Address. . . . . . . . . . . : 10.10.20.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.10.20.1">
+  <script type="text/plain" class="kod">
+import ipaddress
+ip = input().split(":")[1].strip()
+# maska va shlyuzni ham o‘qing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"   IPv4 Address. . . . . . . . . . . : 10.10.20.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.10.20.1","out":"Tarmoq: 10.10.20.0/24\nShlyuz to‘g‘ri","nom":"normal"},{"in":"   IPv4 Address. . . . . . . . . . . : 169.254.37.112\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :","out":"Tarmoq: 169.254.0.0/16\nAPIPA: DHCP ishlamagan","nom":"APIPA"},{"in":"   IPv4 Address. . . . . . . . . . . : 192.168.5.130\n   Subnet Mask . . . . . . . . . . . : 255.255.255.128\n   Default Gateway . . . . . . . . . : 192.168.5.1","out":"Tarmoq: 192.168.5.128/25\nShlyuz boshqa tarmoqda!","nom":"/25 — shlyuz tashqarida"},{"in":"   IPv4 Address. . . . . . . . . . . : 10.40.3.23\n   Subnet Mask . . . . . . . . . . . : 255.255.252.0\n   Default Gateway . . . . . . . . . :","out":"Tarmoq: 10.40.0.0/22\nShlyuz yo‘q","nom":"shlyuz bo‘sh"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+ip = input().split(":")[1].strip()
+mask = input().split(":")[1].strip()
+gw = input().split(":")[1].strip()
+tarmoq = ipaddress.ip_network(f"{ip}/{mask}", strict=False)
+print(f"Tarmoq: {tarmoq}")
+if ipaddress.ip_address(ip) in ipaddress.ip_network("169.254.0.0/16"):
+    print("APIPA: DHCP ishlamagan")
+elif not gw:
+    print("Shlyuz yo‘q")
+elif ipaddress.ip_address(gw) in tarmoq:
+    print("Shlyuz to‘g‘ri")
+else:
+    print("Shlyuz boshqa tarmoqda!")
+  </script></div>
+
+  <div class="w-py" data-title="11. tracert tahlilchisi" data-desc="Birinchi qatorda N, keyin tracert’ning N ta hop qatori: «raqam t1 t2 t3 manzil», bu yerda t — son, «&lt;1» (1 deb oling) yoki «*». Har bir hop uchun javob bergan qiymatlar o‘rtachasini oling (hammasi * bo‘lsa — hop javobsiz). Javob bergan ketma-ket hop’lar orasidagi eng katta o‘sishni toping. Chiqaring: «Javobsiz hoplar: K» va «Eng katta sakrash: A -> B hop (+X ms)» (X — 1 xona). Javob bergan hop 2 tadan kam bo‘lsa, ikkinchi qator «Tahlil uchun ma’lumot yetarli emas»." data-stdin="7\n1 <1 <1 <1 10.10.20.1\n2 1 1 1 10.10.0.254\n3 4 3 4 100.64.12.1\n4 * * * Request\n5 11 12 11 100.64.0.5\n6 27 27 28 72.14.214.10\n7 28 27 28 8.8.8.8" data-rows="14">
+  <script type="text/plain" class="kod">
+n = int(input())
+hoplar = []
+for _ in range(n):
+    q = input().split()
+    # q[0] — hop raqami, q[1:4] — vaqtlar
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\n1 <1 <1 <1 10.10.20.1\n2 1 1 1 10.10.0.254\n3 4 3 4 100.64.12.1\n4 * * * Request\n5 11 12 11 100.64.0.5\n6 27 27 28 72.14.214.10\n7 28 27 28 8.8.8.8","out":"Javobsiz hoplar: 1\nEng katta sakrash: 5 -> 6 hop (+16.0 ms)","nom":"namuna"},{"in":"4\n1 1 1 1 192.168.1.1\n2 5 * 7 10.0.0.1\n3 150 160 170 1.2.3.4\n4 155 160 165 5.6.7.8","out":"Javobsiz hoplar: 0\nEng katta sakrash: 2 -> 3 hop (+154.0 ms)","nom":"xalqaro kanal"},{"in":"3\n1 <1 <1 <1 10.10.20.1\n2 * * * Request\n3 * * * Request","out":"Javobsiz hoplar: 2\nTahlil uchun ma’lumot yetarli emas","nom":"provayder javob bermaydi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+hoplar = []
+javobsiz = 0
+for _ in range(n):
+    q = input().split()
+    vaqtlar = []
+    for t in q[1:4]:
+        if t == "*":
+            continue
+        vaqtlar.append(1.0 if t == "<1" else float(t))
+    if vaqtlar:
+        hoplar.append((int(q[0]), sum(vaqtlar) / len(vaqtlar)))
+    else:
+        javobsiz += 1
+print(f"Javobsiz hoplar: {javobsiz}")
+if len(hoplar) < 2:
+    print("Tahlil uchun ma’lumot yetarli emas")
+else:
+    eng = None
+    for i in range(1, len(hoplar)):
+        farq = hoplar[i][1] - hoplar[i - 1][1]
+        if eng is None or farq > eng[2]:
+            eng = (hoplar[i - 1][0], hoplar[i][0], farq)
+    print(f"Eng katta sakrash: {eng[0]} -> {eng[1]} hop (+{eng[2]:.1f} ms)")
+  </script></div>
+
+  <div class="w-py" data-title="12. netstat -ano auditori" data-desc="Birinchi qatorda N, keyin netstat -ano ning N ta qatori (Proto, Local, Foreign, [State], PID). Chiqaring: 1) «Tinglayotgan TCP portlar: …» — LISTENING holatdagi mahalliy portlar, o‘sish tartibida, takrorlarsiz, vergul va bo‘sh joy bilan; 2) har bir ESTABLISHED ulanish uchun, agar tashqi IP xususiy (private) bo‘lmasa: «Tashqi: IP:port (PID N)» (kiritilgan tartibda). Tashqi ulanish bo‘lmasa — «Tashqi ulanish yo‘q»." data-stdin="6\nTCP 0.0.0.0:445 0.0.0.0:0 LISTENING 4\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1288\nTCP 10.10.20.45:139 0.0.0.0:0 LISTENING 4\nTCP 10.10.20.45:50110 10.10.1.10:443 ESTABLISHED 7720\nTCP 10.10.20.45:50144 45.141.84.12:4444 ESTABLISHED 6620\nUDP 0.0.0.0:5353 *:* 2210" data-rows="14">
+  <script type="text/plain" class="kod">
+import ipaddress
+n = int(input())
+qatorlar = [input().split() for _ in range(n)]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nTCP 0.0.0.0:445 0.0.0.0:0 LISTENING 4\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1288\nTCP 10.10.20.45:139 0.0.0.0:0 LISTENING 4\nTCP 10.10.20.45:50110 10.10.1.10:443 ESTABLISHED 7720\nTCP 10.10.20.45:50144 45.141.84.12:4444 ESTABLISHED 6620\nUDP 0.0.0.0:5353 *:* 2210","out":"Tinglayotgan TCP portlar: 139, 445, 3389\nTashqi: 45.141.84.12:4444 (PID 6620)","nom":"namuna"},{"in":"3\nTCP 0.0.0.0:80 0.0.0.0:0 LISTENING 900\nTCP [::]:80 [::]:0 LISTENING 900\nTCP 192.168.1.5:50000 192.168.1.20:445 ESTABLISHED 4","out":"Tinglayotgan TCP portlar: 80\nTashqi ulanish yo‘q","nom":"IPv6 qator va takror port"},{"in":"3\nTCP 10.0.0.5:51000 149.154.167.51:443 ESTABLISHED 8812\nTCP 10.0.0.5:51001 8.8.8.8:53 TIME_WAIT 0\nTCP 10.0.0.5:51002 172.16.0.9:22 ESTABLISHED 300","out":"Tinglayotgan TCP portlar: yo‘q\nTashqi: 149.154.167.51:443 (PID 8812)","nom":"listening yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+import ipaddress
+n = int(input())
+qatorlar = [input().split() for _ in range(n)]
+portlar = set()
+tashqi = []
+for q in qatorlar:
+    if q[0] != "TCP":
+        continue
+    holat, pid = q[3], q[4]
+    if holat == "LISTENING":
+        portlar.add(int(q[1].rsplit(":", 1)[1]))
+    elif holat == "ESTABLISHED":
+        ip, port = q[2].rsplit(":", 1)
+        if not ipaddress.ip_address(ip.strip("[]")).is_private:
+            tashqi.append(f"Tashqi: {ip}:{port} (PID {pid})")
+royxat = ", ".join(str(p) for p in sorted(portlar)) if portlar else "yo‘q"
+print(f"Tinglayotgan TCP portlar: {royxat}")
+if tashqi:
+    print("\n".join(tashqi))
+else:
+    print("Tashqi ulanish yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Darhol <code>ping google.com</code> dan boshlash</td><td>Ishlamasa — DNS’mi, shlyuzmi, kabelmi, noma’lum</td><td>Ichkaridan tashqariga: 127.0.0.1 → shlyuz → 8.8.8.8 → nom</td></tr>
+    <tr><td>Ping javob bermasa «server o‘chgan» deb xulosa</td><td>ICMP firewall’da bloklangan bo‘lishi mumkin</td><td><code>Test-NetConnection srv -Port 443</code></td></tr>
+    <tr><td>tracert’dagi bitta «* * *» qatoridan vahima</td><td>Provayderga asossiz shikoyat</td><td>Keyingi hop’lar javob bersa — yo‘l ishlaydi</td></tr>
+    <tr><td><code>netstat -b</code> oddiy foydalanuvchi bilan</td><td>«The requested operation requires elevation»</td><td>cmd’ni administrator sifatida ochish yoki <code>-ano</code> + <code>tasklist</code></td></tr>
+    <tr><td>DNS sozlamasi o‘zgartirildi, lekin kesh tozalanmadi</td><td>Eski (noto‘g‘ri) javob qaytaveradi</td><td><code>ipconfig /flushdns</code></td></tr>
+    <tr><td>Statik IP’li kompyuterda <code>ipconfig /renew</code></td><td>«no adapter is in the state permissible»</td><td>Statik sozlamani adapter xususiyatlarida tekshirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: avtomatik diagnost</h3>
+    <p>Helpdesk uchun skript: foydalanuvchi kompyuterida 5 ta test natijasi yig‘iladi (har biri <code>kalit=qiymat</code> qatorida, shu tartibda): <code>loopback=ok|fail</code>, <code>ip=normal|apipa|none</code>, <code>gateway=ok|fail</code>, <code>internet=ok|fail</code> (ping 8.8.8.8), <code>dns=ok|fail</code>. Tashxis qoidalari (birinchi mos kelgani): loopback fail → <code>TCP/IP steki buzilgan</code>; ip none → <code>Adapter o‘chiq yoki kabel ulanmagan</code>; ip apipa → <code>DHCP ishlamagan</code>; gateway fail → <code>Lokal tarmoq yoki shlyuz muammosi</code>; internet fail → <code>Provayder yoki chegaraviy router muammosi</code>; dns fail → <code>DNS muammosi</code>; aks holda → <code>Tarmoq ishlayapti: ilova yoki brauzerni tekshiring</code>. Kirishda bir nechta kompyuter bo‘ladi: avval son K, so‘ng har biri uchun 5 qatordan. Har bir kompyuter uchun <code>PC-i: tashxis</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Avtomatik diagnost" data-stdin="2\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=fail\nloopback=ok\nip=apipa\ngateway=fail\ninternet=fail\ndns=fail" data-rows="16">
+    <script type="text/plain" class="kod">
+k = int(input())
+for i in range(1, k + 1):
+    t = {}
+    for _ in range(5):
+        kalit, qiymat = input().strip().split("=")
+        t[kalit] = qiymat
+    # qoidalarni tartib bilan tekshiring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"2\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=fail\nloopback=ok\nip=apipa\ngateway=fail\ninternet=fail\ndns=fail","out":"PC-1: DNS muammosi\nPC-2: DHCP ishlamagan","nom":"namuna"},{"in":"3\nloopback=fail\nip=none\ngateway=fail\ninternet=fail\ndns=fail\nloopback=ok\nip=normal\ngateway=fail\ninternet=fail\ndns=fail\nloopback=ok\nip=normal\ngateway=ok\ninternet=fail\ndns=ok","out":"PC-1: TCP/IP steki buzilgan\nPC-2: Lokal tarmoq yoki shlyuz muammosi\nPC-3: Provayder yoki chegaraviy router muammosi","nom":"ustuvorlik tartibi"},{"in":"2\nloopback=ok\nip=none\ngateway=ok\ninternet=ok\ndns=ok\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=ok","out":"PC-1: Adapter o‘chiq yoki kabel ulanmagan\nPC-2: Tarmoq ishlayapti: ilova yoki brauzerni tekshiring","nom":"hammasi ok"}]</script>
+    <script type="text/plain" class="yechim">
+k = int(input())
+for i in range(1, k + 1):
+    t = {}
+    for _ in range(5):
+        kalit, qiymat = input().strip().split("=")
+        t[kalit] = qiymat
+    if t["loopback"] == "fail":
+        tashxis = "TCP/IP steki buzilgan"
+    elif t["ip"] == "none":
+        tashxis = "Adapter o‘chiq yoki kabel ulanmagan"
+    elif t["ip"] == "apipa":
+        tashxis = "DHCP ishlamagan"
+    elif t["gateway"] == "fail":
+        tashxis = "Lokal tarmoq yoki shlyuz muammosi"
+    elif t["internet"] == "fail":
+        tashxis = "Provayder yoki chegaraviy router muammosi"
+    elif t["dns"] == "fail":
+        tashxis = "DNS muammosi"
+    else:
+        tashxis = "Tarmoq ishlayapti: ilova yoki brauzerni tekshiring"
+    print(f"PC-{i}: {tashxis}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Kompyuter 169.254.10.5 manzilga ega. Birinchi qaysi buyruqni sinaysiz?","o":["ipconfig /renew (va DHCP/portni tekshirish)","nslookup","tracert 8.8.8.8","netstat -ano"],"a":0,"e":"APIPA — DHCP’dan manzil olinmagan."},
+   {"q":"ping 8.8.8.8 ishlaydi, nslookup adu.uz timeout. Muammo?","o":["DNS","Kabel","Shlyuz","TCP/IP steki"],"a":0,"e":"IP ulanish bor, nomlarni aniqlash yo‘q."},
+   {"q":"Qaysi port qaysi dasturga tegishli ekanini qaysi juftlik ko‘rsatadi?","o":["netstat -ano + tasklist /fi \"pid eq N\"","ping + tracert","ipconfig + arp -a","nslookup + hostname"],"a":0,"e":"-o PID’ni beradi, tasklist uni nomga aylantiradi (yoki netstat -b)."},
+   {"q":"tracert natijasida kechikish 3-hopda 4 ms dan 150 ms ga sakradi va oxirigacha shunday qoldi. Bu nimani anglatadi?","o":["Uzoq (masalan, xalqaro) kanal yoki tiqilish shu bo‘g‘inda","Kompyuter kabeli nosoz","DNS server sekin","Hech narsa"],"a":0,"e":"Keyingi hop’larda ham saqlangan kechikish — haqiqiy yo‘l kechikishi."},
+   {"q":"adu.uz ning pochta serverini qanday bilasiz?","o":["nslookup -type=mx adu.uz","ping -mx adu.uz","ipconfig /mx","netstat -mx"],"a":0,"e":"MX yozuvi — Mail Exchanger."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>ipconfig /all chiqishida qaysi ma’lumotlar diagnostika uchun eng muhim?</summary><p>IPv4 manzil (169.254 emasmi), maska, Default Gateway, DNS Servers, DHCP Enabled/DHCP Server, Lease muddati, Physical Address (MAC).</p></details>
+    <details class="qa"><summary>ipconfig /release va /renew nima uchun ishlatiladi?</summary><p>DHCP’dan olingan manzilni bo‘shatish va qayta so‘rash — yangi sozlamalarni olish yoki DHCP ishlashini tekshirish uchun.</p></details>
+    <details class="qa"><summary>«Request timed out» va «Destination host unreachable» farqi?</summary><p>Timeout — javob kelmadi (xost o‘chiq, ICMP bloklangan, yo‘lda yo‘qolgan); unreachable — mahalliy kompyuter yoki router manzilga yo‘l topa olmadi (masalan, shlyuz yo‘q/ARP javobsiz).</p></details>
+    <details class="qa"><summary>tracert qanday ishlaydi?</summary><p>TTL 1, 2, 3… bo‘lgan paketlar yuboradi; TTL tugagan har bir router ICMP Time Exceeded qaytaradi — shu tariqa yo‘ldagi har bir hop va uning kechikishi aniqlanadi.</p></details>
+    <details class="qa"><summary>netstat -ano kalitlari nimani bildiradi?</summary><p>-a — barcha ulanishlar va tinglayotgan portlar, -n — raqamli ko‘rinish (nomlarsiz), -o — PID ustuni.</p></details>
+    <details class="qa"><summary>Shubhali tashqi ulanishni qanday aniqlaysiz va nima qilasiz?</summary><p>netstat -ano’da notanish tashqi IP va g‘ayrioddiy port, tasklist bilan jarayon nomi; kompyuterni tarmoqdan uzish, xavfsizlik bo‘limiga xabar, antivirus/EDR bilan tekshirish.</p></details>
+    <details class="qa"><summary>nslookup bilan DNS muammosini qanday lokalizatsiya qilasiz?</summary><p>Standart server bilan so‘rov → timeout bo‘lsa, boshqa server bilan (<code>nslookup nom 8.8.8.8</code> yoki ichki ikkinchi DNS) → javob kelsa, muammo birinchi serverda yoki mijoz sozlamasida.</p></details>
+    <details class="qa"><summary>Windows buyruqlarining Linux muqobillarini ayting.</summary><p>ipconfig → ip a / ip r; ping → ping -c; tracert → traceroute/mtr; netstat → ss -tulpn; nslookup → dig/host.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq monitoringi va diagnostika vositalari (Wireshark, PRTG, Nagios) bo‘yicha amaliy ishlar.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>O‘z kompyuteringizda beshta buyruqning har birini kamida 2 xil kalit bilan bajaring va natijalarni izohlab jadvalga kiriting.</li>
+    <li>Variantingizdagi manzil(lar) uchun <code>ping -n 20</code> va <code>tracert -d</code> natijalarini oling, yo‘qotish, jitter va eng katta kechikish sakrashini darsdagi skriptlar bilan hisoblang.</li>
+    <li>Bir vaqtda Wireshark yoqib, <code>nslookup</code> va <code>ping</code> paketlarini (dns, icmp filtrlari) toping — buyruq va paketlar mosligini ko‘rsating.</li>
+    <li>Diagnostika «yo‘l xaritasi»ni (flowchart) chizing: simptom → buyruq → natija → keyingi qadam.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["adu.uz va universitet ichki DNS serveri: A va MX yozuvlari, javob vaqti","Mahalliy provayder shlyuzi va 8.8.8.8: kechikish va jitter taqqoslash","my.gov.uz: tracert -d, eng katta sakrash qaysi hop’da","Ikki xil DNS (provayder va 1.1.1.1) javob vaqtlarini nslookup bilan taqqoslash","Uyingiz Wi-Fi va mobil internet (hotspot): ping -n 50 bilan yo‘qotish va jitter","netstat -ano: kompyuteringizdagi barcha tinglayotgan portlar va ularning dasturlari","ipconfig /release va /renew jarayonini Wireshark’da (dhcp filtri) kuzatish","ping -l bilan 64, 512, 1400, 1472 bayt paketlar: kechikish o‘zgarishi va -f bilan MTU sinovi","Onlayn o‘yin serveri (yoki uzoq davlatdagi sayt): tracert va kechikish tahlili","ipconfig /displaydns va /flushdns: kesh yozuvlari TTL’ini kuzatish","arp -a: lokal tarmoqdagi qurilmalar ro‘yxati va MAC ishlab chiqaruvchilarini aniqlash","Telegram/YouTube ochilganda netstat -ano: yangi tashqi ulanishlarni aniqlash"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Beshta buyruq turli kalitlar bilan to‘g‘ri bajarilgan va izohlangan</td><td>1</td></tr>
+    <tr><td>Variant bo‘yicha o‘lchovlar va skript bilan hisoblangan ko‘rsatkichlar</td><td>1</td></tr>
+    <tr><td>Wireshark’da buyruqlar paketlari ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Diagnostika yo‘l xaritasi mantiqiy va to‘liq</td><td>1</td></tr>
+    <tr><td>Hisobot sifati va himoya</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>ipconfig</b>Manzil, maska, shlyuz, DNS, MAC, DHCP; /release, /renew, /flushdns.</div>
+    <div><b>ping</b>Ulanish va RTT; -n, -l, -t, -a. Timeout ≠ xost o‘chiq.</div>
+    <div><b>tracert</b>Yo‘l va kechikish sakrashi; bitta «* * *» — hali uzilish emas.</div>
+    <div><b>netstat</b>-ano: portlar, ulanishlar, PID → tasklist bilan dastur.</div>
+    <div><b>nslookup</b>A, MX; boshqa server bilan solishtirish — DNS muammosini ajratadi.</div>
+    <div><b>Tartib</b>127.0.0.1 → o‘z IP → shlyuz → 8.8.8.8 → nom → tracert.</div>
+    <div><b>Belgilar</b>169.254 — DHCP; unreachable — shlyuz; timeout DNS — DNS server.</div>
+    <div><b>Avtomatlashtirish</b>Chiqishlarni skript tahlil qiladi — helpdesk tezlashadi.</div>
+  </div>
+</section>

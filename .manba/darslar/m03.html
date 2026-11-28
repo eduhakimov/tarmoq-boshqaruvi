@@ -1,0 +1,457 @@
+<!--meta
+{
+  "lead": "Bank filialida bitta kommutator kuyib qoldi — va butun filial to‘xtadi. Qo‘shni filialda ham xuddi shunday kommutator kuydi, lekin mijozlar buni sezmadi ham. Farq qurilmada emas, <b>topologiyada</b>: ikkinchi filialda zaxira yo‘l bor edi. Bu darsda tarmoq «shakli» — yulduz, halqa, to‘liq bog‘langan, daraxt — ishonchlilik, narx va boshqaruvga qanday ta’sir qilishini simulyatorda kabel uzib, qurilma «kuydirib» o‘rganasiz.",
+  "goals": [
+    "fizik va mantiqiy topologiyani farqlay olasiz",
+    "yulduz, halqa, to‘liq bog‘langan, daraxt (va shina) topologiyalarining tuzilishini chizib, ulanishlar sonini hisoblay olasiz",
+    "har bir topologiyaning afzallik va kamchiliklarini, ayniqsa yagona nosozlik nuqtalarini (SPOF) aniqlay olasiz",
+    "kampus, bank WAN, provayder magistrali va ma’lumotlar markazida qaysi topologiya ishlatilishini asoslay olasiz",
+    "CDP/LLDP buyruqlari yordamida mavjud tarmoq topologiyasini aniqlay olasiz",
+    "mezonlar (narx, ishonchlilik, kengayish, boshqaruv, unumdorlik) asosida topologiya tanlab, tanlovni himoya qila olasiz"
+  ],
+  "z": "Shakl ishonchlilikni belgilaydi",
+  "pyto": "Har bir sxemaga qaraganda o‘zingizdan so‘rang: <b>qaysi bitta qurilma yoki kabel ishdan chiqsa, eng ko‘p foydalanuvchi zarar ko‘radi?</b> Bu savolga tez javob bera olish — tajribali ma’murning belgisi."
+}
+-->
+<div class="hook"><b class="q">Toshkent metrosi va universitet tarmog‘ining umumiy jihati nima?</b><p>Metroning radial liniyalari markazda kesishadi, Halqa liniyasi esa ularni chetdan bog‘laydi: bitta bekat yopilsa, yo‘lovchi aylanib o‘tadi. Universitet tarmog‘i ham shunday: binolar yadro kommutatoriga «yulduz» shaklida ulanadi, yadroning o‘zi esa zaxira yo‘llar bilan «halqa» yoki «to‘r» hosil qiladi. Topologiya — bu tarmoqning <b>xaritasi</b>, va har qanday xaritada eng muhim savol: «yo‘l yopilsa, aylanib o‘tish mumkinmi?»</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Topologiya (topology)","d":"Tarmoq qurilmalari va aloqa kanallarining o‘zaro joylashuvi va bog‘lanish sxemasi."},
+   {"t":"Fizik topologiya","d":"Kabellar va qurilmalar haqiqatda qanday ulangani (qaysi port qaysi rozetkaga)."},
+   {"t":"Mantiqiy topologiya","d":"Ma’lumot qanday yo‘l bilan oqishi: VLAN’lar, marshrutlar, STP bloklagan portlar. Fizik «yulduz» mantiqan «shina» bo‘lishi mumkin."},
+   {"t":"Yulduz (star)","d":"Barcha qurilmalar bitta markaziy tugunga (kommutatorga) ulanadi. Bugungi LAN’larning asosiy shakli."},
+   {"t":"Halqa (ring)","d":"Har bir tugun ikki qo‘shnisiga ulanib, yopiq zanjir hosil qiladi. Provayder va metro-tarmoqlarda (Metro Ethernet, SDH) keng ishlatiladi."},
+   {"t":"To‘liq bog‘langan (full mesh)","d":"Har bir tugun qolgan barcha tugunlar bilan bevosita ulangan: n(n−1)/2 ta aloqa. Eng ishonchli va eng qimmat."},
+   {"t":"Daraxt (tree, ierarxik)","d":"Yulduzlarning ierarxiyasi: yadro (core) → taqsimlash (distribution) → kirish (access) qatlamlari."},
+   {"t":"Yagona nosozlik nuqtasi (SPOF)","d":"Single Point of Failure — ishdan chiqsa, tarmoqning bir qismi yoki hammasi to‘xtaydigan bitta qurilma yoki kanal."},
+   {"t":"Ortiqchalik (redundancy)","d":"Zaxira qurilma va yo‘llar qo‘shish: bittasi ishdan chiqsa, ikkinchisi ishni davom ettiradi."},
+   {"t":"STP (Spanning Tree Protocol)","d":"Kommutatorlar orasidagi zaxira yo‘llar halqa (loop) hosil qilmasligi uchun ortiqcha portlarni mantiqan bloklovchi protokol (IEEE 802.1D/802.1w)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Topologiya turlari" data-sub="3.1-mavzu">
+  <h2>Tarmoq topologiyalari turlari (yulduz, halqa, to‘liq, daraxt)</h2>
+  <p class="lead-p">Topologiyani ikki darajada ko‘rish kerak. <b>Fizik</b> topologiya — kabellar qayerdan qayerga tortilgan. <b>Mantiqiy</b> topologiya — ma’lumot aslida qaysi yo‘ldan yuradi. Masalan, kafedra kompyuterlari fizik jihatdan bitta kommutatorga «yulduz» shaklida ulangan, lekin VLAN’lar ularni mantiqan ikki alohida tarmoqqa bo‘lib qo‘ygan bo‘lishi mumkin.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 760 210" role="img" aria-label="To‘rtta asosiy topologiya">
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <g stroke="#FBBF24" stroke-width="2"><line x1="95" y1="95" x2="95" y2="40"/><line x1="95" y1="95" x2="150" y2="95"/><line x1="95" y1="95" x2="95" y2="150"/><line x1="95" y1="95" x2="40" y2="95"/><line x1="95" y1="95" x2="135" y2="55"/><line x1="95" y1="95" x2="55" y2="135"/></g>
+        <rect x="83" y="83" width="24" height="24" rx="4" fill="#FBBF24"/>
+        <g fill="#111722" stroke="#EDF1F7"><circle cx="95" cy="40" r="9"/><circle cx="150" cy="95" r="9"/><circle cx="95" cy="150" r="9"/><circle cx="40" cy="95" r="9"/><circle cx="135" cy="55" r="9"/><circle cx="55" cy="135" r="9"/></g>
+        <text x="95" y="190" fill="#FBBF24">Yulduz: n ta aloqa</text>
+        <g stroke="#22D3EE" stroke-width="2" fill="none"><circle cx="285" cy="95" r="55"/></g>
+        <g fill="#111722" stroke="#EDF1F7"><circle cx="285" cy="40" r="9"/><circle cx="333" cy="68" r="9"/><circle cx="333" cy="122" r="9"/><circle cx="285" cy="150" r="9"/><circle cx="237" cy="122" r="9"/><circle cx="237" cy="68" r="9"/></g>
+        <text x="285" y="190" fill="#22D3EE">Halqa: n ta aloqa</text>
+        <g stroke="#34D399" stroke-width="1.5">
+          <line x1="475" y1="40" x2="523" y2="68"/><line x1="475" y1="40" x2="523" y2="122"/><line x1="475" y1="40" x2="475" y2="150"/><line x1="475" y1="40" x2="427" y2="122"/><line x1="475" y1="40" x2="427" y2="68"/>
+          <line x1="523" y1="68" x2="523" y2="122"/><line x1="523" y1="68" x2="475" y2="150"/><line x1="523" y1="68" x2="427" y2="122"/><line x1="523" y1="68" x2="427" y2="68"/>
+          <line x1="523" y1="122" x2="475" y2="150"/><line x1="523" y1="122" x2="427" y2="122"/><line x1="523" y1="122" x2="427" y2="68"/>
+          <line x1="475" y1="150" x2="427" y2="122"/><line x1="475" y1="150" x2="427" y2="68"/><line x1="427" y1="122" x2="427" y2="68"/>
+        </g>
+        <g fill="#111722" stroke="#EDF1F7"><circle cx="475" cy="40" r="9"/><circle cx="523" cy="68" r="9"/><circle cx="523" cy="122" r="9"/><circle cx="475" cy="150" r="9"/><circle cx="427" cy="122" r="9"/><circle cx="427" cy="68" r="9"/></g>
+        <text x="475" y="190" fill="#34D399">To‘liq: n(n−1)/2</text>
+        <g stroke="#A78BFA" stroke-width="2"><line x1="665" y1="40" x2="625" y2="90"/><line x1="665" y1="40" x2="705" y2="90"/><line x1="625" y1="90" x2="600" y2="145"/><line x1="625" y1="90" x2="640" y2="145"/><line x1="705" y1="90" x2="690" y2="145"/><line x1="705" y1="90" x2="730" y2="145"/></g>
+        <rect x="653" y="28" width="24" height="24" rx="4" fill="#A78BFA"/><rect x="613" y="78" width="24" height="24" rx="4" fill="#A78BFA" opacity=".75"/><rect x="693" y="78" width="24" height="24" rx="4" fill="#A78BFA" opacity=".75"/>
+        <g fill="#111722" stroke="#EDF1F7"><circle cx="600" cy="145" r="9"/><circle cx="640" cy="145" r="9"/><circle cx="690" cy="145" r="9"/><circle cx="730" cy="145" r="9"/></g>
+        <text x="665" y="190" fill="#A78BFA">Daraxt: n−1 ta aloqa</text>
+      </g>
+    </svg>
+    <figcaption><b>3.1-rasm.</b> Fan dasturidagi to‘rtta asosiy topologiya (kvadrat — kommutator, doira — oxirgi qurilma)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">3.1-jadval. Topologiyalar: tuzilishi va aloqalar soni (n — tugunlar soni; yulduzda n — oxirgi qurilmalar, markaz hisobga olinmaydi)</div>
+  <table><thead><tr><th>Topologiya</th><th>Tuzilishi</th><th>Aloqalar soni</th><th>n = 10 da</th><th>Bugungi misol</th></tr></thead><tbody>
+    <tr><td><b>Yulduz</b></td><td>Har bir tugun markaziy kommutatorga</td><td>n (markazdan har biriga)</td><td>10</td><td>Kafedra kompyuter sinfi, internet-kafe</td></tr>
+    <tr><td><b>Halqa</b></td><td>Har bir tugun ikki qo‘shnisiga, yopiq zanjir</td><td>n</td><td>10</td><td>Shahar optik halqasi, provayder agregatsiya tarmog‘i</td></tr>
+    <tr><td><b>To‘liq bog‘langan</b></td><td>Har biri har biri bilan</td><td>n(n−1)/2</td><td>45</td><td>Yadro routerlari, kichik sonli muhim tugunlar</td></tr>
+    <tr><td><b>Daraxt</b></td><td>Yulduzlar ierarxiyasi, sikl yo‘q</td><td>n−1 (barcha tugunlar, kommutatorlar bilan)</td><td>9</td><td>Kampus: yadro → bino → qavat</td></tr>
+    <tr><td>Shina (bus)</td><td>Hamma bitta umumiy kabelga</td><td>1 magistral + n ulanish</td><td>1 + 10</td><td>Tarixiy koaksial Ethernet (10BASE2), avtomobil CAN shinasi</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: topologiya quruvchi va «nosozlik generatori»</h3>
+  <p>Topologiya va tugunlar sonini tanlang. So‘ng <b>tugunni bosib — uni «o‘chiring»</b>, <b>kabelni bosib — uni «uzing»</b>. Simulyator har bir holatda nechta qurilma bir-biri bilan aloqani saqlab qolganini, yo‘llarning eng uzun sakrashini va yagona nosozlik nuqtalarini (SPOF) hisoblaydi. Pastdagi to‘rtta tajribani bajaring.</p>
+
+  <div class="card" id="m03-topo">
+    <style>
+      #m03-topo .m03-tb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+      #m03-topo .m03-tb button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #m03-topo .m03-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+      @media (max-width:760px){#m03-topo .m03-g{grid-template-columns:minmax(0,1fr)}}
+      #m03-topo svg{width:100%;height:auto;background:#05080F;border-radius:12px;border:1px solid #1B2440;touch-action:manipulation}
+      #m03-topo .m03-k{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+      #m03-topo .m03-k div{background:var(--surface-2);border-radius:10px;padding:6px 9px;font-size:.78rem;color:var(--muted)}
+      #m03-topo .m03-k b{display:block;font:700 1rem var(--f-mono);color:var(--text)}
+      #m03-topo .m03-bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin:4px 0}
+      #m03-topo .m03-bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
+      #m03-topo .m03-ms li{list-style:none;margin:4px 0;font-size:.88rem}
+      #m03-topo .m03-ms li:before{content:"○ ";color:var(--muted)}
+      #m03-topo .m03-ms li.ok{color:var(--ok)} #m03-topo .m03-ms li.ok:before{content:"✓ ";color:var(--ok)}
+      #m03-topo .m03-ms ol{padding:0;margin:6px 0 0}
+      #m03-topo .m03-note{font-size:.85rem;margin-top:6px;min-height:2.4em}
+      #m03-topo label{font-size:.88rem;color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Topologiya simulyatori</h4>
+    <div class="m03-tb m03-types"></div>
+    <div class="row" style="gap:12px;flex-wrap:wrap"><label>Oxirgi qurilmalar: <b class="m03-nv">8</b> <input type="range" class="m03-n" min="4" max="12" value="8" aria-label="Qurilmalar soni"></label><label><input type="checkbox" class="m03-dir"> Halqa bir yo‘nalishli</label><button class="btn sm m03-rs" type="button">Hammasini tiklash</button></div>
+    <div class="m03-g">
+      <div><svg class="m03-svg" viewBox="0 0 420 320" role="img" aria-label="Topologiya sxemasi"></svg><div class="m03-note"></div></div>
+      <div>
+        <div style="font-size:.85rem">Aloqani saqlagan juftliklar: <b class="m03-pc"></b></div>
+        <div class="m03-bar"><i class="m03-pb"></i></div>
+        <div class="m03-k">
+          <div>Kabellar soni<b class="m03-l"></b></div><div>Kabel uzunligi ≈<b class="m03-m"></b></div>
+          <div>Eng uzun yo‘l (sakrash)<b class="m03-d"></b></div><div>Markazdagi portlar<b class="m03-p"></b></div>
+          <div style="grid-column:span 2">Yagona nosozlik nuqtalari (SPOF)<b class="m03-s"></b></div>
+        </div>
+        <div class="m03-ms"><b>Tajribalar</b> <span class="m03-sc" style="float:right;font-family:var(--f-mono)">0 / 4</span><ol>
+          <li data-k="a">Yulduz: bitta qurilma bilan butun tarmoqni to‘xtating (0%)</li>
+          <li data-k="b">Halqa (ikki yo‘nalishli): 1 ta kabel uzilsa ham 100% saqlansin</li>
+          <li data-k="c">Halqa (bir yo‘nalishli): 1 ta kabel uzilishi aloqani buzishini ko‘ring</li>
+          <li data-k="d">To‘liq: 3 ta kabel uzilganda ham 100% aloqa</li>
+        </ol></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-topo'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg', svg=w.querySelector('.m03-svg');
+    var TY=[['star','Yulduz'],['ring','Halqa'],['mesh','To‘liq'],['tree','Daraxt'],['bus','Shina'],['dual','Yulduz + zaxira']];
+    var type='star', n=8, G=null, DONE={};
+    TY.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=t[1]; b.dataset.t=t[0]; b.addEventListener('click',function(){ type=t[0]; build(); }); w.querySelector('.m03-types').appendChild(b); });
+    function circ(k,cnt,cx,cy,r,off){ var a=(off||-Math.PI/2)+2*Math.PI*k/cnt; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }
+    function build(){
+      var N=[], E=[];
+      function node(x,y,kind,lab){ N.push({x:x,y:y,k:kind,l:lab,f:false}); return N.length-1; }
+      function edge(a,b,bb){ E.push({a:a,b:b,f:false,bb:!!bb}); }
+      var i,p;
+      if(type==='star'){ var c=node(210,160,'sw','SW'); for(i=0;i<n;i++){ p=circ(i,n,210,160,125); edge(c,node(p[0],p[1],'pc','PC'+(i+1))); } }
+      else if(type==='ring'||type==='mesh'){ for(i=0;i<n;i++){ p=circ(i,n,210,160,125); node(p[0],p[1],type==='mesh'?'rt':'pc',(type==='mesh'?'R':'PC')+(i+1)); }
+        if(type==='ring'){ for(i=0;i<n;i++) edge(i,(i+1)%n); } else { for(i=0;i<n;i++) for(var j=i+1;j<n;j++) edge(i,j); } }
+      else if(type==='tree'){ var core=node(210,40,'sw','Core'), k=n<=6?2:3, D=[];
+        for(i=0;i<k;i++){ D.push(node(70+i*(280/(k-1)),135,'sw','D'+(i+1))); edge(core,D[i]); }
+        for(i=0;i<n;i++){ var d=i%k, cnt=Math.ceil((n-d)/k), idx=Math.floor(i/k); var x=(70+d*(280/(k-1)))+(idx-(cnt-1)/2)*Math.min(46,120/Math.max(1,cnt-1)); edge(D[d],node(Math.max(14,Math.min(406,x)),260+(idx%2)*28,'pc','PC'+(i+1))); } }
+      else if(type==='bus'){ var T=[]; for(i=0;i<n;i++){ T.push(node(30+i*(360/(n-1)),160,'tap','')); } for(i=0;i<n-1;i++) edge(T[i],T[i+1],true);
+        for(i=0;i<n;i++){ edge(T[i],node(30+i*(360/(n-1)),i%2?240:80,'pc','PC'+(i+1))); } }
+      else if(type==='dual'){ var s1=node(150,160,'sw','SW1'), s2=node(270,160,'sw','SW2'); edge(s1,s2);
+        for(i=0;i<n;i++){ p=circ(i,n,210,160,135,-Math.PI/2+Math.PI/n); var q=node(p[0],p[1],'pc','PC'+(i+1)); edge(s1,q); edge(s2,q); } }
+      G={N:N,E:E}; draw();
+    }
+    function ends(){ var r=[]; G.N.forEach(function(x,i){ if((x.k==='pc'||x.k==='rt')&&!x.f) r.push(i); }); return r; }
+    function adj(skip){ var A=G.N.map(function(){return [];}), dir=(type==='ring'&&w.querySelector('.m03-dir').checked);
+      G.E.forEach(function(e){ if(e.f||G.N[e.a].f||G.N[e.b].f||e.a===skip||e.b===skip) return; A[e.a].push(e.b); if(!dir) A[e.b].push(e.a); }); return A; }
+    function bfs(A,s){ var d={}; d[s]=0; var q=[s]; while(q.length){ var u=q.shift(); A[u].forEach(function(v){ if(d[v]===undefined){ d[v]=d[u]+1; q.push(v); } }); } return d; }
+    function conn(skip,excl){ if(excl===undefined) excl=skip; var A=adj(skip), E2=ends().filter(function(x){return x!==excl;}), tot=0, ok=0, dia=0;
+      E2.forEach(function(s){ var d=bfs(A,s); E2.forEach(function(t){ if(s===t) return; tot++; if(d[t]!==undefined){ ok++; if(d[t]>dia) dia=d[t]; } }); });
+      return {tot:tot,ok:ok,dia:dia}; }
+    function draw(){
+      w.querySelectorAll('.m03-types button').forEach(function(b){ b.classList.toggle('on',b.dataset.t===type); });
+      w.querySelector('.m03-dir').disabled=(type!=='ring');
+      while(svg.firstChild) svg.removeChild(svg.firstChild);
+      G.E.forEach(function(e,i){ var a=G.N[e.a], b=G.N[e.b], dead=e.f||a.f||b.f;
+        var l=document.createElementNS(NS,'line'); l.setAttribute('x1',a.x); l.setAttribute('y1',a.y); l.setAttribute('x2',b.x); l.setAttribute('y2',b.y);
+        l.setAttribute('stroke',e.f?'#FB7185':(dead?'#3A4257':(e.bb?'#22D3EE':'#FBBF24'))); l.setAttribute('stroke-width',e.bb?5:2.2); if(e.f) l.setAttribute('stroke-dasharray','5 5'); svg.appendChild(l);
+        var h=document.createElementNS(NS,'line'); h.setAttribute('x1',a.x); h.setAttribute('y1',a.y); h.setAttribute('x2',b.x); h.setAttribute('y2',b.y); h.setAttribute('stroke','transparent'); h.setAttribute('stroke-width',14); h.style.cursor='pointer';
+        h.addEventListener('click',function(){ G.E[i].f=!G.E[i].f; draw(); }); svg.appendChild(h); });
+      if(type==='ring'&&w.querySelector('.m03-dir').checked){ G.E.forEach(function(e){ var a=G.N[e.a], b=G.N[e.b], mx=(a.x+b.x)/2, my=(a.y+b.y)/2, ang=Math.atan2(b.y-a.y,b.x-a.x);
+        var t=document.createElementNS(NS,'path'); t.setAttribute('d','M'+(mx+7*Math.cos(ang))+','+(my+7*Math.sin(ang))+' L'+(mx+7*Math.cos(ang+2.5))+','+(my+7*Math.sin(ang+2.5))+' L'+(mx+7*Math.cos(ang-2.5))+','+(my+7*Math.sin(ang-2.5))+'Z'); t.setAttribute('fill','#22D3EE'); t.style.pointerEvents='none'; svg.appendChild(t); }); }
+      G.N.forEach(function(x,i){ if(x.k==='tap'){ var d=document.createElementNS(NS,'circle'); d.setAttribute('cx',x.x); d.setAttribute('cy',x.y); d.setAttribute('r',3); d.setAttribute('fill','#22D3EE'); svg.appendChild(d); return; }
+        var g=document.createElementNS(NS,'g'); g.style.cursor='pointer'; var s;
+        if(x.k==='sw'){ s=document.createElementNS(NS,'rect'); s.setAttribute('x',x.x-17); s.setAttribute('y',x.y-13); s.setAttribute('width',34); s.setAttribute('height',26); s.setAttribute('rx',5); }
+        else { s=document.createElementNS(NS,'circle'); s.setAttribute('cx',x.x); s.setAttribute('cy',x.y); s.setAttribute('r',13); }
+        s.setAttribute('fill',x.f?'#3B0A12':(x.k==='sw'?'#FBBF24':'#111722')); s.setAttribute('stroke',x.f?'#FB7185':(x.k==='rt'?'#34D399':'#EDF1F7')); s.setAttribute('stroke-width',2); g.appendChild(s);
+        var t=document.createElementNS(NS,'text'); t.setAttribute('x',x.x); t.setAttribute('y',x.y+4); t.setAttribute('text-anchor','middle'); t.setAttribute('font-size',x.k==='sw'?'10':'9'); t.setAttribute('font-family','IBM Plex Mono, monospace'); t.setAttribute('fill',x.k==='sw'&&!x.f?'#0A0E14':'#EDF1F7'); t.textContent=x.f?'✕':x.l; g.appendChild(t);
+        g.addEventListener('click',function(){ G.N[i].f=!G.N[i].f; draw(); }); svg.appendChild(g); });
+      stats();
+    }
+    function stats(){
+      var c=conn(-1), pct=c.tot?Math.round(c.ok/c.tot*100):0;
+      w.querySelector('.m03-pc').textContent=c.ok+' / '+c.tot+' ('+pct+'%)'; w.querySelector('.m03-pb').style.width=pct+'%';
+      w.querySelector('.m03-pb').style.background=pct===100?'var(--ok)':(pct>0?'var(--warn)':'var(--bad)');
+      var cab=G.E.filter(function(e){return !e.bb;}).length+(type==='bus'?1:0), len=0;
+      G.E.forEach(function(e){ var a=G.N[e.a], b=G.N[e.b]; len+=Math.sqrt(Math.pow(a.x-b.x,2)+Math.pow(a.y-b.y,2))/6; });
+      w.querySelector('.m03-l').textContent=cab+(type==='bus'?' (1 magistral)':'');
+      w.querySelector('.m03-m').textContent=Math.round(len)+' m';
+      w.querySelector('.m03-d').textContent=c.ok?c.dia:'—';
+      var deg=G.N.map(function(){return 0;}); G.E.forEach(function(e){ deg[e.a]++; deg[e.b]++; }); var mx=0; G.N.forEach(function(x,i){ if(x.k!=='tap'&&deg[i]>mx) mx=deg[i]; });
+      w.querySelector('.m03-p').textContent=mx;
+      var base=c.ok, sp=[]; G.N.forEach(function(x,i){ if(x.f||x.k==='tap') return; if(conn(i,i).ok<conn(-1,i).ok) sp.push(x.l); });
+      var spE=0; if(type==='bus') G.E.forEach(function(e){ if(e.bb&&!e.f){ e.f=true; if(conn(-1).ok<base) spE++; e.f=false; } });
+      w.querySelector('.m03-s').textContent=(sp.length?sp.join(', '):'yo‘q')+(spE?' + '+spE+' ta magistral bo‘lagi':'');
+      var dir=w.querySelector('.m03-dir').checked, fe=G.E.filter(function(e){return e.f;}).length, fn=G.N.filter(function(x){return x.f;}).length;
+      var note={star:'Markaziy kommutator — yagona nosozlik nuqtasi. Oxirgi qurilma yoki kabel uzilsa, faqat o‘sha qurilma ajraladi.',ring:dir?'Bir yo‘nalishli halqa: ma’lumot faqat soat strelkasi bo‘yicha aylanadi — bitta uzilish yo‘lni yopadi.':'Ikki yo‘nalishli halqa bitta uzilishga bardosh beradi; ikkita uzilish halqani ikki qismga bo‘ladi.',mesh:'Har bir juftlik bevosita bog‘langan: yo‘l uzunligi 1, juda ko‘p kabel va port kerak.',tree:'Yuqori daraja (Core) ishdan chiqsa, guruhlar bir-biridan ajraladi; taqsimlash kommutatori butun guruhni «o‘chiradi».',bus:'Magistral kabelning istalgan joyida uzilish tarmoqni ikkiga bo‘ladi (va eski koaksial tarmoqlarda terminator yo‘qolib, butunlay to‘xtatardi).',dual:'Har bir qurilma ikki kommutatorga ulangan: bitta kommutator ishdan chiqsa ham aloqa saqlanadi. Real hayotda — server va yadro uchun.'}[type];
+      w.querySelector('.m03-note').textContent=note;
+      if(type==='star'&&fn===1&&G.N[0].f&&pct===0) done('a');
+      if(type==='ring'&&!dir&&fe>=1&&fn===0&&pct===100) done('b');
+      if(type==='ring'&&dir&&fe===1&&fn===0&&pct<100) done('c');
+      if(type==='mesh'&&fe>=3&&fn===0&&pct===100) done('d');
+    }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; w.querySelector('.m03-sc').textContent=c+' / 4';
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-topo',c,4,'Topologiya simulyatori tajribalari'); if(c===4&&window.KG) window.KG.toast(':ik-kubok: Barcha tajribalar bajarildi!'); }
+    w.querySelector('.m03-n').addEventListener('input',function(){ n=+this.value; w.querySelector('.m03-nv').textContent=n; build(); });
+    w.querySelector('.m03-dir').addEventListener('change',draw);
+    w.querySelector('.m03-rs').addEventListener('click',build);
+    build();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Fizik va mantiqiy topologiya</span><p>Eski Ethernet hub’lari fizik jihatdan yulduz edi, lekin mantiqan shina kabi ishlardi: hub kelgan signalni barcha portlarga tarqatardi va bir vaqtda faqat bitta qurilma «gapira» olardi. Kommutator (switch) bilan esa har bir port alohida to‘qnashuv domeni (collision domain) bo‘ldi — ham fizik, ham mantiqan yulduz.</p></div>
+</section>
+
+<section class="sec" data-toc="Afzallik va kamchiliklar" data-sub="3.2-mavzu">
+  <h2>Har bir topologiyaning afzallik va kamchiliklari</h2>
+  <p class="lead-p">Mukammal topologiya yo‘q — faqat vazifaga mos topologiya bor. Ishonchlilik qo‘shilgan sari narx va murakkablik o‘sadi. Ma’murning san’ati — muvozanat topishda.</p>
+
+  <div class="table-wrap"><div class="cap">3.2-jadval. Afzallik va kamchiliklarni taqqoslash</div>
+  <table><thead><tr><th>Topologiya</th><th>Afzalliklari</th><th>Kamchiliklari</th><th>SPOF</th></tr></thead><tbody>
+    <tr><td><b>Yulduz</b></td><td>Oson o‘rnatish va kengaytirish; bitta kabel nosozligi faqat bitta qurilmaga ta’sir qiladi; diagnostika oddiy (har port alohida)</td><td>Markaziy qurilma ishdan chiqsa — hammasi to‘xtaydi; kabel sarfi ko‘proq; kommutator portlari soni chegarasi</td><td>Markaziy kommutator</td></tr>
+    <tr><td><b>Halqa</b></td><td>Kabel sarfi kam; ikki yo‘nalishli halqada bitta uzilishga bardoshli; yuklama bir tekis taqsimlanadi</td><td>Ikki uzilish tarmoqni bo‘ladi; bir yo‘nalishlida bitta uzilish ham yetarli; tugun qo‘shish halqani vaqtincha uzishni talab qiladi; kechikish tugunlar soniga bog‘liq</td><td>Bir yo‘nalishli halqada — har bir tugun va kabel</td></tr>
+    <tr><td><b>To‘liq bog‘langan</b></td><td>Eng yuqori ishonchlilik; har juftlik orasida to‘g‘ridan-to‘g‘ri yo‘l (minimal kechikish); yuklamani taqsimlash</td><td>Kabel va portlar soni n(n−1)/2 — tez o‘sadi; qimmat; sozlash va hujjatlash murakkab</td><td>Yo‘q (amalda)</td></tr>
+    <tr><td><b>Daraxt</b></td><td>Ierarxik — katta tarmoqni bo‘laklarga bo‘lib boshqarish oson; kengaytirish qulay; nosozlikni lokalizatsiya qilish oson</td><td>Yuqori daraja (core, distribution) ishdan chiqsa — butun shox ajraladi; yuqori bo‘g‘inlarda tirbandlik</td><td>Ildiz va oraliq kommutatorlar</td></tr>
+  </tbody></table></div>
+
+  <h3>Ortiqchalik va STP: zaxira yo‘l — halqa xavfi</h3>
+  <p>Kommutatorlarni zaxira kabel bilan halqa qilib ulasak, ishonchlilik oshadi. Lekin Ethernet kadrlarida TTL yo‘q: broadcast kadr halqada abadiy aylanib, soniyalar ichida tarmoqni «bo‘g‘ib» qo‘yadi (broadcast storm). Shu sababli kommutatorlarda <b>STP</b> ishlaydi: u zaxira portni mantiqan bloklaydi va asosiy yo‘l uzilsagina uni ochadi. Ya’ni fizik topologiya — halqa, mantiqiy — daraxt.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>SW-BINO2# show spanning-tree vlan 10</span></div><pre>VLAN0010
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    4106
+             Address     0c1a.2b3c.4d00
+             Cost        4
+             Port        25 (GigabitEthernet1/0/25)
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- ----------
+Gi1/0/1             Desg FWD 4         128.1    P2p Edge   ← kompyuter
+Gi1/0/25            Root FWD 4         128.25   P2p        ← yadroga asosiy yo‘l
+Gi1/0/26            Altn BLK 4         128.26   P2p        ← zaxira yo‘l: BLOKLANGAN</pre></div>
+  <div class="callout tip"><span class="ct">Ma’mur maslahati</span><p>Foydalanuvchi portlarida <code>spanning-tree portfast</code> va <code>spanning-tree bpduguard enable</code> yoqing: kompyuter tez ulanadi, kimdir xonaga o‘z kommutatorini ulab halqa yaratsa — port avtomatik o‘chadi.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 3.2-mavzu"><script type="application/json">
+  [{"s":"Yulduz topologiyada bitta oxirgi qurilma kabelining uzilishi butun tarmoqni to‘xtatadi.","a":false,"e":"Faqat o‘sha qurilma ajraladi. Butun tarmoqni markaziy kommutator to‘xtatadi."},
+   {"s":"12 ta router to‘liq bog‘langan bo‘lsa, 66 ta kanal kerak.","a":true,"e":"12·11/2 = 66."},
+   {"s":"Ikki yo‘nalishli halqa bitta kabel uzilishiga bardosh beradi.","a":true,"e":"Ma’lumot qarama-qarshi yo‘nalishda aylanib o‘tadi."},
+   {"s":"STP zaxira kabellarni jismonan uzib qo‘yadi.","a":false,"e":"STP portni mantiqan bloklaydi (BLK), kabel ulangan qoladi va asosiy yo‘l uzilganda avtomatik ochiladi."},
+   {"s":"Daraxt topologiyada taqsimlash kommutatorining ishdan chiqishi faqat unga ulangan shoxni ajratadi.","a":true,"e":"Boshqa shoxlar yadro orqali aloqani saqlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Amaliy qo‘llanish" data-sub="3.3-mavzu">
+  <h2>Amaliy qo‘llanish sohalari</h2>
+  <p class="lead-p">Real tarmoqlar deyarli hech qachon «toza» bitta topologiya emas. Ular <b>gibrid</b>: kirish qatlamida yulduz, yadroda to‘liq yoki qisman bog‘langan, shaharlar orasida halqa. Quyida sohalar bo‘yicha tipik yechimlar.</p>
+  <div class="tabs">
+    <div class="tab" data-label="Ofis va kompyuter sinfi">
+      <p><b>Kengaytirilgan yulduz.</b> Har bir xona yoki qavat kommutatoriga kompyuterlar yulduz shaklida ulanadi, qavat kommutatorlari esa bino kommutatoriga. Internet-kafe yoki kafedra sinfida — bitta 24/48 portli kommutator.</p>
+      <p><b>Ma’mur e’tibori:</b> portlar markirovkasi (patch-panel jurnali), zaxira port, kommutatorni UPS ga ulash — aks holda elektr o‘chsa, yulduz «markazi» o‘chadi.</p>
+    </div>
+    <div class="tab" data-label="Universitet kampusi">
+      <p><b>Ierarxik daraxt (3 qatlamli model):</b> yadro (core) — server xonasidagi ikkita kuchli L3 kommutator; taqsimlash (distribution) — har bir binoda; kirish (access) — har qavatda. Binolar yadroga ikki optik tola bilan ulanadi (ikki xil marshrut bo‘ylab).</p>
+      <p>Kichikroq kampusda «yig‘ilgan yadro» (collapsed core) — yadro va taqsimlash bitta qurilmada.</p>
+    </div>
+    <div class="tab" data-label="Bank WAN">
+      <p><b>«Yulduz» WAN (hub-and-spoke):</b> barcha filiallar bosh ofisdagi markazga VPN orqali ulanadi. Arzon va boshqarish oson, lekin markaz — SPOF, shuning uchun bosh ofisda ikkita provayder va ikkita router.</p>
+      <p>Muhim filiallar uchun <b>qisman to‘r</b> (partial mesh): zaxira ma’lumotlar markaziga ham to‘g‘ridan-to‘g‘ri tunnel.</p>
+    </div>
+    <div class="tab" data-label="Provayder va shahar">
+      <p><b>Optik halqalar:</b> shahar bo‘ylab tortilgan optik kabel halqa hosil qiladi. Tola bir joyda qazish ishlari paytida uzilsa, trafik halqaning ikkinchi tomonidan aylanib o‘tadi. Metro Ethernet tarmoqlarida halqani himoyalash uchun ITU-T G.8032 (ERPS) standarti ishlatiladi; uning maqsadi — tiklanishni taxminan 50 ms ichida bajarish.</p>
+    </div>
+    <div class="tab" data-label="Ma’lumotlar markazi">
+      <p><b>Spine-leaf:</b> har bir «leaf» (server stellaji kommutatori) har bir «spine» (magistral kommutator) bilan bog‘langan — bu ikki qatlam orasidagi to‘liq bog‘lanish. Istalgan ikki server orasida yo‘l doim 2 ta sakrash, bitta spine ishdan chiqsa, qolganlari ishni davom ettiradi.</p>
+    </div>
+    <div class="tab" data-label="Wi-Fi mesh va IoT">
+      <p><b>Simsiz to‘r (mesh):</b> katta omborda yoki bog‘da kabel tortib bo‘lmaydigan joylarda kirish nuqtalari bir-biri bilan radio orqali bog‘lanadi. IoT datchiklari (Zigbee, Thread) ham mesh tuzadi: har bir qurilma qo‘shnisining xabarini uzatadi.</p>
+    </div>
+  </div>
+
+  <h3>Mavjud tarmoqning topologiyasini qanday aniqlash mumkin?</h3>
+  <p>Yangi ishga kelgan ma’murga ko‘pincha eskirgan sxema yoki umuman sxema berilmaydi. Haqiqiy topologiyani qurilmalarning o‘zidan «so‘rash» mumkin: Cisco qurilmalari <b>CDP</b> (Cisco Discovery Protocol), boshqa ishlab chiqaruvchilar va Linux — standart <b>LLDP</b> (IEEE 802.1AB) orqali qo‘shnilarini e’lon qiladi.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>CORE-1# show cdp neighbors</span></div><pre>Capability Codes: R - Router, S - Switch, I - IGMP, P - Phone
+Device ID        Local Intrfce     Holdtme    Capability  Platform   Port ID
+CORE-2           Ten 1/1/1         152        R S I       C9500      Ten 1/1/1
+SW-BINO1         Ten 1/1/3         131        S I         C9300      Ten 1/1/1
+SW-BINO2         Ten 1/1/4         167        S I         C9300      Ten 1/1/1
+SW-KUTUBXONA     Ten 1/1/5         144        S I         C9200      Gig 1/1/1
+EDGE-FW          Gig 1/0/48        125        R           ASA5516    Gi1/1</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Linux server — lldpctl</span></div><pre>admin@srv-web:~$ sudo lldpctl
+-------------------------------------------------------------------------------
+Interface:    ens18, via: LLDP
+  Chassis:
+    SysName:      SW-SERVER
+    MgmtIP:       10.20.0.3
+  Port:
+    PortID:       ifname Gi1/0/12
+    PortDescr:    srv-web (rack A3)</pre></div>
+  <p>Bu jadvallardan avtomatik ravishda sxema chizadigan vositalar ham bor (masalan, monitoring tizimlaridagi «network map» funksiyasi) — ular 12-ma’ruzada ko‘rib chiqiladi.</p>
+
+  <div class="w-match" data-title="Vaziyatni topologiyaga moslang"><script type="application/json">
+  [["20 o‘rinli internet-kafe, bitta kommutator","Yulduz"],["Shahar bo‘ylab provayder tugunlarini bog‘lovchi optik kabel","Halqa"],["Yadro routerlari: har biri har biri bilan","To‘liq bog‘langan"],["Kampus: yadro → binolar → qavatlar","Daraxt (ierarxik)"],["Ma’lumotlar markazi: har bir leaf har bir spine bilan","Spine-leaf (qatlamlararo to‘liq bog‘lanish)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tanlash mezonlari" data-sub="3.4-mavzu">
+  <h2>Topologiya tanlash mezonlari</h2>
+  <p class="lead-p">Rahbar sizdan «qaysi variant yaxshi?» deb so‘raganda, «menimcha, yulduz» degan javob yetmaydi. Tanlov mezonlar bo‘yicha asoslanadi — va ko‘pincha jadval bilan ko‘rsatiladi.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">:ik-pul:</div><h4>Narx</h4><p>Kabel, kommutator portlari, optik modullar, o‘rnatish ishi. To‘liq bog‘langan topologiyada narx n² bilan o‘sadi.</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Ishonchlilik</h4><p>SPOF bormi? Talab qilingan SLA (masalan, 99,99%) qanday ortiqchalikni talab qiladi?</p></div>
+    <div class="feature"><div class="ic">:ik-osish:</div><h4>Kengayish</h4><p>Ertaga 2 barobar ko‘p foydalanuvchi bo‘lsa, ishni to‘xtatmay qo‘shish mumkinmi?</p></div>
+    <div class="feature"><div class="ic">:ik-asbob:</div><h4>Boshqarish va diagnostika</h4><p>Nosozlikni qanchalik tez topish mumkin? Ma’murlar malakasi yetadimi?</p></div>
+    <div class="feature"><div class="ic">:ik-tez:</div><h4>Unumdorlik</h4><p>Tirbandlik nuqtalari, yo‘l uzunligi (sakrashlar), o‘tkazuvchanlik.</p></div>
+    <div class="feature"><div class="ic">:ik-bino:</div><h4>Fizik sharoit</h4><p>Bino rejasi, masofalar (UTP — 100 m gacha), kabel kanallari, tarixiy bino devorlari, ruxsatnomalar.</p></div>
+  </div>
+
+  <p>Quyidagi qaror qabul qilish vositasida mezonlarga og‘irlik bering (0 — muhim emas, 5 — juda muhim) yoki tayyor vaziyatni tanlang. Har bir topologiyaning 1–5 ballik ekspert bahosi og‘irliklarga ko‘paytirilib, reyting tuziladi (vaznlangan ko‘p mezonli baholash usuli).</p>
+  <div class="card" id="m03-pick">
+    <style>
+      #m03-pick .m03p-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px}
+      @media (max-width:760px){#m03-pick .m03p-g{grid-template-columns:minmax(0,1fr)}}
+      #m03-pick .m03p-sl label{display:flex;justify-content:space-between;font-size:.88rem;color:var(--text-2);margin-top:6px}
+      #m03-pick .m03p-sl input{width:100%;accent-color:#FBBF24}
+      #m03-pick .m03p-r div{display:grid;grid-template-columns:130px 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:.88rem}
+      #m03-pick .m03p-r i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,#FBBF24,#22D3EE)}
+      #m03-pick .m03p-r div:first-child b{color:var(--accent)}
+      #m03-pick .m03p-ps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+      #m03-pick .m03p-ex{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">:ik-tarozi: Topologiya tanlash: vaznlangan baholash</h4>
+    <div class="m03p-ps"></div>
+    <div class="m03p-g"><div class="m03p-sl"></div><div><div class="m03p-r"></div><div class="m03p-ex"></div></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-pick'); if(!w) return;
+    var K=['Arzonlik','Ishonchlilik','Kengayish','Boshqarish soddaligi','Unumdorlik','Kam kabel'];
+    var T=[['Yulduz',[4,2,4,5,3,3]],['Halqa (2 yo‘nal.)',[4,4,2,3,3,5]],['To‘liq bog‘langan',[1,5,1,2,5,1]],['Daraxt (ierarxik)',[3,3,5,4,4,3]],['Shina',[5,1,2,1,1,5]],['Gibrid: yulduz + zaxirali yadro',[2,5,4,3,5,2]]];
+    var P=[['Internet-kafe',[5,2,2,4,2,3],'Kichik byudjet, 20 ta kompyuter, bir xona: yulduz (bitta kommutator) yetarli. Zaxira kommutatorni omborda saqlash — eng arzon «ortiqchalik».'],
+           ['Bank protsessing markazi',[1,5,3,3,5,1],'To‘xtash juda qimmat: ikki yadro, ikki yo‘l, ikki provayder — gibrid yoki to‘liq bog‘langan yadro.'],
+           ['Universitet kampusi',[3,4,5,4,4,2],'Ko‘p bino, tez o‘sish: ierarxik daraxt, yadroda ortiqchalik bilan (gibrid).'],
+           ['Shahar provayderi',[3,4,3,3,4,5],'Uzoq masofalar, kabel qimmat: optik halqa — kam kabel bilan bitta uzilishga bardosh.'],
+           ['Uzum ombori',[3,4,4,4,3,3],'Katta maydon, 24/7: yulduz kirish qatlami + zaxirali yadro, Wi-Fi uchun alohida kontroller.']];
+    var W=[3,3,3,3,3,3], sl=w.querySelector('.m03p-sl');
+    K.forEach(function(k,i){ var d=document.createElement('div'); d.innerHTML='<label><span>'+k+'</span><b class="v">3</b></label><input type="range" min="0" max="5" value="3" aria-label="'+k+'">'; var inp=d.querySelector('input'); inp.addEventListener('input',function(){ W[i]=+inp.value; ex=''; upd(); }); sl.appendChild(d); });
+    var ex='';
+    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]; b.addEventListener('click',function(){ W=p[1].slice(); ex='<b>'+p[0]+':</b> '+p[2]; sl.querySelectorAll('input').forEach(function(x,i){ x.value=W[i]; }); upd(); }); w.querySelector('.m03p-ps').appendChild(b); });
+    function upd(){
+      sl.querySelectorAll('.v').forEach(function(x,i){ x.textContent=W[i]; });
+      var sw=W.reduce(function(a,b){return a+b;},0)||1;
+      var R=T.map(function(t){ var s=0; t[1].forEach(function(v,i){ s+=v*W[i]; }); return [t[0],s/sw]; }).sort(function(a,b){return b[1]-a[1];});
+      w.querySelector('.m03p-r').innerHTML=R.map(function(r,i){ return '<div><span>'+(i===0?'<b>'+r[0]+'</b>':r[0])+'</span><i style="width:'+(r[1]/5*100)+'%"></i><span style="font-family:var(--f-mono)">'+r[1].toFixed(2)+'</span></div>'; }).join('');
+      w.querySelector('.m03p-ex').innerHTML=ex||'Tavsiya: <b>'+R[0][0]+'</b>. Esda tuting: bu — qaror uchun yordamchi vosita, yakuniy tanlov byudjet, bino sharoiti va SLA bilan tekshiriladi.';
+    }
+    upd();
+  })();
+  </script>
+
+  <h3>Hisob-kitob misoli: kabel va port</h3>
+  <p>Kafedra 3 ta xonada 36 ta kompyuterga ega. <b>Variant A</b> — har xonaga 16 portli kommutator va ularni server xonasidagi markaziy kommutatorga ulash (kengaytirilgan yulduz). <b>Variant B</b> — har bir kompyuterdan to‘g‘ridan-to‘g‘ri server xonasiga kabel (oddiy yulduz). B variantda kabel uzunligi va patch-panel portlari keskin oshadi, A variantda esa xona kommutatori qo‘shimcha nosozlik nuqtasi bo‘ladi. Odatiy kompromiss — A, lekin xona kommutatorlarini UPS va monitoringga ulash.</p>
+  <div class="w-quiz" data-title="Vaziyatli savollar"><script type="application/json">
+  [{"q":"Bank bosh ofisi va 14 ta filial VPN orqali faqat markazga ulangan. Bu qaysi topologiya va uning zaif nuqtasi?","o":["Yulduz (hub-and-spoke); markaz — SPOF","Halqa; har bir filial — SPOF","To‘liq bog‘langan; SPOF yo‘q","Shina; magistral kabel"],"a":0,"e":"Barcha filiallar markazga bog‘liq — bosh ofisda ortiqchalik zarur."},
+   {"q":"Shahar provayderi 8 ta tugunni optik kabel bilan bog‘lamoqchi. Kabel juda qimmat, lekin bitta uzilishga bardosh kerak. Eng mos tanlov?","o":["Ikki yo‘nalishli halqa","To‘liq bog‘langan (28 ta kanal)","Yulduz","Shina"],"a":0,"e":"8 ta kanal bilan bitta uzilishga bardosh beruvchi eng tejamkor yechim."},
+   {"q":"Kampusni loyihalashda eng muhim mezonlar kengayish va boshqarish soddaligi. Qaysi topologiya?","o":["Ierarxik daraxt (yadro–taqsimlash–kirish)","To‘liq bog‘langan","Bir yo‘nalishli halqa","Shina"],"a":0,"e":"Ierarxiya katta tarmoqni boshqariladigan bo‘laklarga ajratadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Kommutatorlarni zaxira kabel bilan ulab, STP ni o‘chirib qo‘yish</td><td>Broadcast bo‘roni — butun segment bir necha soniyada to‘xtaydi</td><td>STP/RSTP yoqilgan bo‘lsin, foydalanuvchi portlarida BPDU Guard</td></tr>
+    <tr><td>«Yulduz ishonchli, chunki bitta kabel uzilsa boshqalar ishlaydi»</td><td>Markaziy kommutator esdan chiqadi</td><td>Markazni UPS, zaxira qurilma yoki ikkinchi kommutator bilan himoyalash</td></tr>
+    <tr><td>Hamma joyda to‘liq bog‘lanishni talab qilish</td><td>Byudjet va portlar tez tugaydi, sozlash murakkablashadi</td><td>To‘liq bog‘lanish faqat yadroda yoki muhim tugunlar orasida</td></tr>
+    <tr><td>Ikki «zaxira» optik tolani bitta kabel kanalidan o‘tkazish</td><td>Ekskavator ikkalasini bir vaqtda uzadi</td><td>Zaxira yo‘l fizik jihatdan boshqa marshrutdan (diverse path)</td></tr>
+    <tr><td>Fizik va mantiqiy topologiyani adashtirish</td><td>Sxemada yulduz, aslida VLAN/STP boshqacha yo‘l bergan — diagnostika chalkashadi</td><td>Ikkala sxemani ham hujjatlashtirish (kabel jurnali va mantiqiy sxema)</td></tr>
+    <tr><td>Sxemani yangilamaslik</td><td>Avariya paytida eskirgan sxema bo‘yicha noto‘g‘ri portni o‘chirish</td><td>CDP/LLDP bilan muntazam solishtirish, o‘zgarishlar jurnali</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Fizik topologiya — kabellar; mantiqiy — ma’lumot yo‘li (VLAN, STP, marshrut).</li>
+    <li>Aloqalar: yulduz — n, halqa — n, to‘liq — n(n−1)/2, daraxt — n−1.</li>
+    <li>SPOF: yulduzda markaz, daraxtda yuqori bo‘g‘inlar, bir yo‘nalishli halqada har bir element.</li>
+    <li>Real tarmoqlar gibrid: kirishda yulduz, yadroda ortiqchalik, shaharlar orasida halqa, DC da spine-leaf.</li>
+    <li>Tanlov mezonlari: narx, ishonchlilik, kengayish, boshqaruv, unumdorlik, fizik sharoit.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-avtobus:</span><b>Toshkent metrosi</b>Radial liniyalar — yulduz, Halqa liniyasi — zaxira yo‘l: bitta bekat yopilsa ham aylanib o‘tiladi.</div>
+    <div><span class="e">:ik-wifi:</span><b>Uy Wi-Fi mesh</b>2–3 ta mesh nuqtadan biri o‘chsa, qolganlari signalni boshqa yo‘l bilan uzatadi.</div>
+    <div><span class="e">:ik-bino:</span><b>Ko‘p qavatli bino</b>Liftlar va zinapoyalar — «daraxt»; avariya zinapoyasi — zaxira yo‘l (ortiqchalik).</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Spine-leaf arxitekturasida istalgan ikki server orasidagi yo‘l odatda bir xil uzunlikda bo‘ladi.","a":true,"e":"Leaf → spine → leaf: doimiy sakrashlar soni, oldindan aytib bo‘ladigan kechikish."},
+   {"s":"CDP — barcha ishlab chiqaruvchilar qo‘llaydigan ochiq standart.","a":false,"e":"CDP — Cisco protokoli. Ochiq standart — LLDP (IEEE 802.1AB)."},
+   {"s":"Hub ulangan tarmoq fizik jihatdan yulduz, mantiqan esa shina kabi ishlaydi.","a":true,"e":"Hub signalni barcha portlarga tarqatadi — umumiy muhit."},
+   {"s":"Daraxt topologiyasida sikllar (halqalar) bo‘ladi.","a":false,"e":"Daraxtda sikl yo‘q: istalgan ikki tugun orasida yagona yo‘l."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Bugungi lokal tarmoqlarda eng keng tarqalgan fizik topologiya qaysi?","o":["Yulduz (kengaytirilgan yulduz)","Shina","Bir yo‘nalishli halqa","To‘liq bog‘langan"],"a":0,"e":"Kommutatorga ulangan qurilmalar — yulduz."},
+   {"q":"9 ta tugunli to‘liq bog‘langan tarmoqda nechta aloqa kanali bor?","o":["36","72","9","81"],"a":0,"e":"9·8/2 = 36."},
+   {"q":"Yulduz topologiyaning yagona nosozlik nuqtasi qaysi?","o":["Markaziy kommutator","Har bir kompyuter","Har bir kabel","Yo‘q"],"a":0,"e":"Markaz ishdan chiqsa, barcha qurilmalar aloqasiz qoladi."},
+   {"q":"Ikki yo‘nalishli halqada ikkita kabel turli joylarda uzildi. Natija?","o":["Tarmoq ikki alohida qismga bo‘linadi","Hech narsa o‘zgarmaydi","Faqat bitta qurilma ajraladi","Halqa avtomatik yulduzga aylanadi"],"a":0,"e":"Bitta uzilishga bardosh beradi, ikkitasiga — yo‘q."},
+   {"q":"Kampus tarmog‘ining 3 qatlamli ierarxik modelidagi qatlamlar qaysilar?","o":["Yadro, taqsimlash, kirish","Fizik, kanal, tarmoq","Spine, leaf, server","Halqa, yulduz, shina"],"a":0,"e":"Core, distribution, access."},
+   {"q":"Kommutatorlar orasidagi zaxira yo‘l broadcast bo‘ronini keltirib chiqarmasligi uchun qaysi protokol ishlatiladi?","o":["STP / RSTP","OSPF","DHCP","SNMP"],"a":0,"e":"Spanning Tree ortiqcha portlarni mantiqan bloklaydi."},
+   {"q":"Mavjud Cisco tarmog‘idagi qo‘shni qurilmalarni ko‘rish buyrug‘i?","o":["show cdp neighbors","show ip route","show vlan brief","ping"],"a":0,"e":"CDP qo‘shni qurilmalar nomi, porti va platformasini ko‘rsatadi."},
+   {"q":"Ma’lumotlar markazlari uchun xos topologiya qaysi?","o":["Spine-leaf","Shina","Bir yo‘nalishli halqa","Oddiy yulduz"],"a":0,"e":"Har bir leaf har bir spine bilan bog‘langan."},
+   {"q":"Provayderning ikki «zaxira» tolasi bitta kabel kanalidan o‘tgan. Asosiy xavf nima?","o":["Bir hodisa ikkalasini bir vaqtda uzishi mumkin","Signal kuchsizlanadi","Tezlik ikki barobar kamayadi","Xavf yo‘q"],"a":0,"e":"Haqiqiy ortiqchalik uchun fizik jihatdan turli marshrut kerak."},
+   {"q":"Fizik topologiya halqa, lekin STP bitta portni bloklagan. Mantiqiy topologiya qanday?","o":["Daraxt","Halqa","To‘liq bog‘langan","Shina"],"a":0,"e":"STP halqani uzib, siklsiz daraxt hosil qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tarmoq topologiyasi nima? Fizik va mantiqiy topologiya farqini misol bilan tushuntiring.</summary><p>Qurilmalar va kanallarning bog‘lanish sxemasi. Fizik — kabellarning haqiqiy ulanishi; mantiqiy — ma’lumot oqimi yo‘li. Misol: hub bilan yulduz shaklida ulangan tarmoq mantiqan shina; STP bloklagan zaxira portli halqa mantiqan daraxt.</p></details>
+    <details class="qa"><summary>Yulduz, halqa, to‘liq bog‘langan va daraxt topologiyalarini ta’riflang.</summary><p>Yulduz — barcha tugunlar markazga; halqa — har tugun ikki qo‘shniga, yopiq zanjir; to‘liq — har biri har biri bilan; daraxt — yulduzlar ierarxiyasi, siklsiz.</p></details>
+    <details class="qa"><summary>n ta tugun uchun har bir topologiyadagi aloqalar sonini yozing.</summary><p>Yulduz — n (markazdan), halqa — n, to‘liq — n(n−1)/2, daraxt — tugunlar soni minus 1.</p></details>
+    <details class="qa"><summary>Yagona nosozlik nuqtasi (SPOF) nima? Har bir topologiyada uni ko‘rsating.</summary><p>Ishdan chiqsa tarmoq yoki uning qismi to‘xtaydigan element. Yulduz — markaziy kommutator; daraxt — ildiz va oraliq kommutatorlar; bir yo‘nalishli halqa — har bir tugun va kabel; to‘liq bog‘langanda amalda yo‘q.</p></details>
+    <details class="qa"><summary>Ortiqchalik nima uchun kerak va u qanday yangi muammo tug‘diradi?</summary><p>Zaxira yo‘llar ishonchlilikni oshiradi, lekin Ethernet’da halqa hosil qilib broadcast bo‘roniga olib keladi. Yechim — STP/RSTP, u zaxira portni mantiqan bloklaydi.</p></details>
+    <details class="qa"><summary>Kampus tarmog‘ining ierarxik modelini tushuntiring.</summary><p>Yadro — yuqori tezlikda magistral uzatish; taqsimlash — binolar trafigini yig‘ish, marshrutlash va siyosatlar; kirish — foydalanuvchi qurilmalarini ulash. Kichik kampusda yadro va taqsimlash birlashtiriladi.</p></details>
+    <details class="qa"><summary>Bank WAN tarmog‘ida hub-and-spoke va qisman to‘r topologiyalarini taqqoslang.</summary><p>Hub-and-spoke — arzon, boshqarish oson, lekin markaz SPOF. Qisman to‘r — muhim filiallar uchun qo‘shimcha to‘g‘ridan-to‘g‘ri yo‘llar, ishonchliroq va qimmatroq.</p></details>
+    <details class="qa"><summary>Spine-leaf arxitekturasining afzalliklari nimada?</summary><p>Istalgan ikki server orasida bir xil va qisqa yo‘l (leaf–spine–leaf), bitta spine ishdan chiqsa ham ishlash, yangi spine yoki leaf qo‘shib gorizontal kengaytirish.</p></details>
+    <details class="qa"><summary>Mavjud tarmoq topologiyasini qanday aniqlash mumkin?</summary><p>Qurilmalardan qo‘shnilarni so‘rash: Cisco’da <code>show cdp neighbors</code>, standart LLDP (<code>show lldp neighbors</code>, Linux’da <code>lldpctl</code>), MAC jadvallari va monitoring tizimlarining avtomatik xaritalari.</p></details>
+    <details class="qa"><summary>Topologiya tanlashning asosiy mezonlarini sanang va birini misol bilan asoslang.</summary><p>Narx, ishonchlilik, kengayish, boshqaruv soddaligi, unumdorlik, fizik sharoit. Masalan, bank protsessing markazida ishonchlilik ustuvor — yadroda to‘liq bog‘lanish va ikkita provayder.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq topologiyalarini o‘rganish va ularning afzallik hamda kamchiliklarini tahlil qilish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi obyekt uchun kamida ikkita topologiya variantini chizing (draw.io, Visio yoki Cisco Packet Tracer).</li>
+    <li>Har bir variant uchun hisoblang: kabellar soni, taxminiy uzunligi, kerakli portlar, SPOF ro‘yxati.</li>
+    <li>3.4-mavzudagi mezonlar bo‘yicha vaznlangan baholash jadvalini tuzing va tanlovingizni 1 betda asoslang.</li>
+    <li>Ixtiyoriy (+1 ball): Packet Tracer’da tanlangan variantni yig‘ib, bitta kommutator yoki kabel ishdan chiqqanda nima bo‘lishini sinab ko‘ring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: obyekt"><script type="application/json">
+  ["3 qavatli tuman hokimiyati binosi (65 ish o‘rni)","Universitet kampusi: 4 bino, kutubxona, yotoqxona","Tijorat banki: bosh ofis + 8 ta viloyat filiali","Internet-kafe (30 o‘rin) va o‘yin zali","Uzum Market saralash ombori (12 000 m², Wi-Fi skanerlar)","Xususiy klinika: 2 bino, laboratoriya, server xonasi","Shahar provayderi: 6 ta tarqatish tuguni","IT Park ofisi: 3 qavat, 120 dasturchi","Mehmonxona: 9 qavat, 150 xona","Maktab: 2 kompyuter sinfi, ma’muriyat, videokuzatuv","Zavod: ishlab chiqarish sexi (sanoat Ethernet), ofis, ombor","Savdo markazi: 40 do‘kon, kassalar, kameralar"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kamida ikkita topologiya sxemasi aniq va to‘g‘ri chizilgan</td><td>1</td></tr>
+    <tr><td>Kabel, port va SPOF hisob-kitobi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Vaznlangan baholash jadvali va tanlov asoslangan</td><td>2</td></tr>
+    <tr><td>Afzallik/kamchiliklar tahlili real obyektga bog‘langan, savodli yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki daraja</b>Fizik topologiya — kabellar, mantiqiy — ma’lumot yo‘li.</div>
+    <div><b>Yulduz</b>Oson va kengaytiriladigan; markaz — SPOF.</div>
+    <div><b>Halqa</b>Kam kabel; ikki yo‘nalishlisi bitta uzilishga bardoshli.</div>
+    <div><b>To‘liq bog‘langan</b>Eng ishonchli, lekin n(n−1)/2 kanal — qimmat.</div>
+    <div><b>Daraxt</b>Ierarxiya: yadro, taqsimlash, kirish — katta tarmoqlar uchun.</div>
+    <div><b>Ortiqchalik + STP</b>Zaxira yo‘l kerak, lekin halqa STP bilan nazorat qilinadi.</div>
+    <div><b>Gibrid — norma</b>Kampus, bank WAN, provayder halqasi, DC spine-leaf.</div>
+    <div><b>Tanlov</b>Narx, ishonchlilik, kengayish, boshqaruv, unumdorlik, fizik sharoit — vaznlangan baholash.</div>
+  </div>
+</section>

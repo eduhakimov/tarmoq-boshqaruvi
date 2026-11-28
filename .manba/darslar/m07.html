@@ -1,0 +1,581 @@
+<!--meta
+{
+  "lead": "Andijondagi bank filialidan Toshkentdagi markaziy serverga ketayotgan paket o‘nlab routerdan o‘tadi, har biri bir lahzada «keyingi qadam qaysi?» degan savolga javob beradi. Bu javob <b>marshrut jadvalida</b> yozilgan. Jadvalni ma’mur qo‘lda to‘ldirishi (statik marshrutlash) yoki routerlar o‘zaro kelishib to‘ldirishi (dinamik marshrutlash) mumkin. Bu darsda ikkala usulni, RIP, OSPF va BGP protokollarini hamda ularni real tarmoqlarda qachon tanlashni o‘rganasiz.",
+  "goals": [
+    "marshrut jadvali yozuvlarini (kod, prefiks, [AD/metrika], next-hop, interfeys) o‘qiy va eng uzun prefiks qoidasini qo‘llay olasiz",
+    "Cisco IOS, Linux va Windows’da statik, standart (default) va zaxira (floating) marshrutlarni yoza olasiz",
+    "distance-vector, link-state va path-vector protokollarining ishlash g‘oyasi va yaqinlashish (convergence) muammolarini tushuntira olasiz",
+    "RIP, OSPF va BGP ni metrika, AD, transport, masshtab bo‘yicha taqqoslab, asosiy konfiguratsiyasini yoza olasiz",
+    "administrativ masofa (AD) bo‘yicha qaysi marshrut jadvalga tushishini aniqlay olasiz",
+    "tashkilot vaziyatiga mos marshrutlash usulini tanlab, nosozlikni show-buyruqlar bilan tashxislay olasiz"
+  ],
+  "z": "Har paketga — to‘g‘ri yo‘l",
+  "pyto": "Marshrutlashdagi deyarli har qanday savolga ikki qoida bilan javob topasiz: <b>1)</b> jadvaldan eng uzun mos prefiks tanlanadi; <b>2)</b> bir xil prefiksga bir nechta manba bo‘lsa — AD kichigi g‘olib, AD teng bo‘lsa — metrika kichigi. Simulyatorlarda shu ikki qoidani kuzating."
+}
+-->
+<div class="hook"><b class="q">Kanal ishlab turibdi, lekin filial «yo‘q». Nega?</b><p>Kechqurun bank filialidagi provayder kanali uzilib, qayta tiklandi. Ertalab operatorlar markaziy bazaga ulana olmayapti, ammo routerlar «yashil», <code>ping</code> provayder shlyuzigacha boradi. Sabab — kimdir bir oy oldin vaqtincha qo‘shgan statik marshrut kanal tiklangach yana «g‘olib» bo‘lib, trafikni mavjud bo‘lmagan yo‘lga yuboryapti. Marshrutlash — tarmoqning «navigatori»; navigator noto‘g‘ri bo‘lsa, eng tez yo‘l ham foyda bermaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Marshrutlash (routing)","d":"Paket uchun manzil tarmog‘iga olib boruvchi yo‘lni tanlash va uni keyingi routerga uzatish jarayoni (OSI 3-qatlam)."},
+   {"t":"Marshrut jadvali (routing table)","d":"Routerdagi «tarmoq → keyingi sakrash/interfeys» yozuvlari ro‘yxati. Cisco’da: <code>show ip route</code>."},
+   {"t":"Next-hop","d":"Paket topshiriladigan qo‘shni routerning IP manzili. U router bilan bevosita ulangan tarmoqda bo‘lishi kerak."},
+   {"t":"Eng uzun prefiks qoidasi","d":"Longest prefix match: manzilga bir nechta yozuv mos kelsa, prefiksi eng uzuni (eng aniq) tanlanadi: /28 &gt; /24 &gt; /0."},
+   {"t":"Administrativ masofa (AD)","d":"Marshrut manbasiga ishonch darajasi (0–255, kichigi yaxshi): connected 0, static 1, eBGP 20, OSPF 110, RIP 120, iBGP 200."},
+   {"t":"Metrika (metric)","d":"Bitta protokol ichida yo‘llarni solishtirish o‘lchovi: RIP — sakrashlar soni, OSPF — cost (o‘tkazuvchanlikka bog‘liq)."},
+   {"t":"Yaqinlashish (convergence)","d":"Topologiya o‘zgargach barcha routerlar jadvallari yana bir xil, to‘g‘ri holatga kelguncha o‘tgan vaqt."},
+   {"t":"Standart marshrut (default route)","d":"<code>0.0.0.0/0</code> — boshqa hech bir yozuv mos kelmaganda ishlatiladigan «oxirgi chora» yo‘li. Cisco: Gateway of last resort."},
+   {"t":"Avtonom tizim (AS)","d":"Yagona marshrutlash siyosatiga ega tarmoqlar to‘plami (provayder, yirik tashkilot). Ichida IGP (OSPF), orasida EGP (BGP)."},
+   {"t":"Floating static","d":"AD si ataylab katta qilingan zaxira statik marshrut: asosiy (dinamik yoki statik) yo‘l yo‘qolgandagina jadvalga tushadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Statik marshrutlash" data-sub="7.1-mavzu">
+  <h2>Statik marshrutlash</h2>
+  <p class="lead-p">Statik marshrut — ma’murning routerga bergan aniq ko‘rsatmasi: «<code>192.168.30.0/24</code> ga ketadigan paketlarni <code>10.0.0.2</code> ga ber». Router bu yo‘l hali ishlayaptimi, yo‘qmi — o‘zi tekshirmaydi. Navigator emas, balki qog‘ozdagi xarita: kichik, o‘zgarmaydigan tarmoqlarda juda qulay, katta tarmoqlarda esa ma’murning ish yukini ko‘paytiradi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Statik marshrutlash</strong> — marshrut jadvaliga yozuvlarni ma’mur qo‘lda kiritadigan usul. Yozuv ma’mur o‘chirmaguncha (yoki chiqish interfeysi o‘chmaguncha) jadvalda qoladi. Cisco’da kodi — <code>S</code>, AD = 1.</p></div>
+
+  <h3>Router paketni qanday uzatadi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Kadrni qabul qiladi</div><p>Ethernet sarlavhasini olib tashlaydi, IP sarlavhadagi <b>manzil (dst IP)</b> ni o‘qiydi, TTL ni 1 ga kamaytiradi (0 bo‘lsa — paket tashlanadi, manbaga ICMP «Time exceeded»).</p></li>
+    <li><div class="st-title">Jadvaldan qidiradi</div><p>Manzilga mos keladigan barcha yozuvlar ichidan <b>eng uzun prefiksli</b>ini tanlaydi. Hech biri mos kelmasa va default ham yo‘q bo‘lsa — paket tashlanadi, manbaga «Destination unreachable».</p></li>
+    <li><div class="st-title">Next-hop ni aniqlaydi</div><p>Yozuvda next-hop IP bo‘lsa, unga qaysi interfeys orqali borish mumkinligini yana jadvaldan topadi (rekursiv qidiruv).</p></li>
+    <li><div class="st-title">Yangi kadr yasaydi</div><p>Next-hop’ning MAC manzilini ARP orqali topadi va paketni yangi Ethernet kadriga o‘rab chiqish interfeysiga yuboradi. IP manzillar o‘zgarmaydi, MAC — har sakrashda yangi.</p></li>
+  </ol>
+
+  <h3>Cisco IOS’da statik marshrut turlari</h3>
+  <pre class="code"><span class="code-cap">R-Andijon (filial)</span>R1(config)# ip route 192.168.30.0 255.255.255.0 10.0.0.2          <span class="tc">! next-hop orqali (eng ko‘p ishlatiladi)</span>
+R1(config)# ip route 192.168.40.0 255.255.255.0 Serial0/0/0       <span class="tc">! chiqish interfeysi orqali (faqat nuqta-nuqta kanalda)</span>
+R1(config)# ip route 192.168.50.0 255.255.255.0 g0/1 10.0.0.2     <span class="tc">! to‘liq ko‘rsatilgan (Ethernet uchun tavsiya)</span>
+R1(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1                  <span class="tc">! standart marshrut — Internetga</span>
+R1(config)# ip route 192.168.30.0 255.255.255.0 10.9.9.2 200       <span class="tc">! floating static: zaxira kanal, AD = 200</span>
+R1(config)# ip route 172.16.0.0 255.255.0.0 Null0                  <span class="tc">! «qora tuynuk»: summar blokning bo‘sh qismini tashlash</span>
+R1# show ip route static</pre>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Xuddi shu marshrut uch xil OT’da</div>
+  <table><thead><tr><th>Tizim</th><th>Buyruq</th><th>Doimiylik</th></tr></thead><tbody>
+    <tr><td>Cisco IOS</td><td><code>ip route 192.168.30.0 255.255.255.0 10.0.0.2</code></td><td>running-config; saqlash: <code>copy run start</code></td></tr>
+    <tr><td>Linux (iproute2)</td><td><code>sudo ip route add 192.168.30.0/24 via 10.0.0.2 dev eth1</code></td><td>qayta yuklanguncha; doimiy — netplan <code>routes:</code></td></tr>
+    <tr><td>Windows (cmd)</td><td><code>route -p add 192.168.30.0 mask 255.255.255.0 10.0.0.2 metric 10</code></td><td><code>-p</code> — doimiy (reestrga yoziladi)</td></tr>
+    <tr><td>Windows (PowerShell)</td><td><code>New-NetRoute -DestinationPrefix 192.168.30.0/24 -InterfaceAlias Ethernet -NextHop 10.0.0.2</code></td><td>sukut bo‘yicha doimiy</td></tr>
+  </tbody></table></div>
+
+  <h3>Marshrut jadvalini o‘qish</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>R-Toshkent# show ip route (qisqartirilgan)</span></div><pre>Codes: L - local, C - connected, S - static, R - RIP, O - OSPF, B - BGP
+       * - candidate default
+
+Gateway of last resort is 203.0.113.1 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 203.0.113.1
+      10.0.0.0/8 is variably subnetted, 7 subnets, 5 masks
+C        10.0.0.0/30 is directly connected, Serial0/0/0
+L        10.0.0.1/32 is directly connected, Serial0/0/0
+C        10.0.1.0/30 is directly connected, Serial0/0/1
+L        10.0.1.1/32 is directly connected, Serial0/0/1
+O        10.1.0.0/16 [110/65] via 10.0.0.2, 00:12:41, Serial0/0/0
+S        10.1.20.0/24 [1/0] via 10.0.1.2
+O        10.1.20.128/25 [110/66] via 10.0.0.2, 00:12:41, Serial0/0/0
+C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
+  <p><code>[110/65]</code> — birinchi son AD (OSPF = 110), ikkinchisi — metrika (cost 65). <code>00:12:41</code> — marshrut qancha vaqtdan beri o‘zgarmagani. <code>L</code> — routerning o‘z interfeys manzili (/32).</p>
+
+  <h3>Laboratoriya: eng uzun prefiks qoidasi</h3>
+  <p>Yuqoridagi R-Toshkent jadvali simulyatorda. Har bir manzil uchun paket qaysi yozuv bo‘yicha ketishini tanlang, keyin «Tekshirish» ni bosing. Istalgan manzilni pastdagi maydonga yozib, router qaysi yozuvlarni «nomzod» deb ko‘rishini kuzatishingiz mumkin.</p>
+  <div class="card" id="m07-rt">
+    <style>
+      #m07-rt .m07-tb{width:100%;font:12.5px var(--f-mono)}
+      #m07-rt .m07-tb td{padding:3px 8px;white-space:nowrap}
+      #m07-rt .m07-tb tr.mt td{background:rgba(56,189,248,.10)}
+      #m07-rt .m07-tb tr.win td{background:rgba(251,191,36,.22);color:var(--text);font-weight:600}
+      #m07-rt .m07-q{display:grid;grid-template-columns:minmax(120px,170px) minmax(0,1fr) 26px;gap:6px 10px;align-items:center;margin-top:10px}
+      #m07-rt select,#m07-rt input{font:12.5px var(--f-mono);padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);max-width:100%}
+      #m07-rt .m07-log{margin-top:10px;font:12.5px/1.6 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:10px 12px;white-space:pre-wrap;min-height:40px}
+      #m07-rt .r{font-weight:700}
+    </style>
+    <h4 style="margin-top:0">:ik-xarita: R-Toshkent: qaysi yozuv g‘olib?</h4>
+    <div class="table-wrap"><table class="m07-tb"><tbody class="m07-rows"></tbody></table></div>
+    <div class="m07-q"></div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary m07-chk" type="button">Tekshirish</button></div>
+    <div class="row" style="margin-top:12px;gap:8px;align-items:center"><span>Erkin qidiruv:</span><input class="m07-in" value="10.1.20.200" spellcheck="false" aria-label="manzil"><button class="btn sm m07-go" type="button">Qidirish ▶</button></div>
+    <div class="m07-log">Manzil yozib «Qidirish» ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m07-rt'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    function ip2n(s){ var p=String(s||'').trim().split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n; }
+    function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
+    var RT=[
+      {c:'S*',net:'0.0.0.0',p:0,ad:'[1/0]',via:'via 203.0.113.1',lab:'S* 0.0.0.0/0 → 203.0.113.1 (Internet)'},
+      {c:'C',net:'10.0.0.0',p:30,ad:'',via:'Serial0/0/0',lab:'C 10.0.0.0/30 → Serial0/0/0'},
+      {c:'C',net:'10.0.1.0',p:30,ad:'',via:'Serial0/0/1',lab:'C 10.0.1.0/30 → Serial0/0/1'},
+      {c:'O',net:'10.1.0.0',p:16,ad:'[110/65]',via:'via 10.0.0.2',lab:'O 10.1.0.0/16 → 10.0.0.2'},
+      {c:'S',net:'10.1.20.0',p:24,ad:'[1/0]',via:'via 10.0.1.2',lab:'S 10.1.20.0/24 → 10.0.1.2'},
+      {c:'O',net:'10.1.20.128',p:25,ad:'[110/66]',via:'via 10.0.0.2',lab:'O 10.1.20.128/25 → 10.0.0.2'},
+      {c:'C',net:'192.168.10.0',p:24,ad:'',via:'GigabitEthernet0/0',lab:'C 192.168.10.0/24 → G0/0'}
+    ];
+    $('.m07-rows').innerHTML=RT.map(function(r,i){ return '<tr data-i="'+i+'"><td class="r">'+r.c+'</td><td>'+r.net+'/'+r.p+'</td><td>'+r.ad+'</td><td>'+r.via+'</td></tr>'; }).join('');
+    function lookup(d){ var best=-1, m=[]; RT.forEach(function(r,i){ if(((d&mk(r.p))>>>0)===ip2n(r.net)){ m.push(i); if(best<0||r.p>RT[best].p) best=i; } }); return {m:m,best:best}; }
+    function paint(res){ W.querySelectorAll('.m07-rows tr').forEach(function(tr){ var i=+tr.getAttribute('data-i'); tr.className=(i===res.best?'win':(res.m.indexOf(i)>=0?'mt':'')); }); }
+    var Q=['10.1.20.200','10.1.20.77','10.1.99.5','10.0.0.2','192.168.10.44','8.8.8.8','10.2.0.1'];
+    var opts='<option value="">— tanlang —</option>'+RT.map(function(r,i){return '<option value="'+i+'">'+r.lab+'</option>';}).join('');
+    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' uchun yozuv">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
+    $('.m07-chk').addEventListener('click',function(){
+      var ok=0, done=0;
+      W.querySelectorAll('.m07-q select').forEach(function(s){ var k=+s.getAttribute('data-k'), b=lookup(ip2n(Q[k])).best, mkx=W.querySelector('.m07-mk[data-k="'+k+'"]');
+        if(s.value===''){ mkx.textContent=''; return; } done++; if(+s.value===b){ ok++; mkx.innerHTML='<b style="color:var(--ok)">✓</b>'; } else mkx.innerHTML='<b style="color:var(--bad)">✗</b>'; });
+      $('.m07-log').innerHTML=(done<Q.length?'Hali hammasi tanlanmagan. ':'')+'To‘g‘ri: <b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' Xato belgilangan manzilni pastdagi erkin qidiruvga yozib, nomzodlarni ko‘ring.':' :ik-kubok: Barakalla — eng uzun prefiks qoidasi o‘zlashtirildi!');
+      if(done===Q.length&&window.KG&&KG.setScore) KG.setScore('m07-rt',ok,Q.length,'Eng uzun prefiks: R-Toshkent');
+    });
+    function go(){ var s=$('.m07-in').value.trim(), d=ip2n(s), log=$('.m07-log');
+      if(d===null){ log.textContent='IP manzil noto‘g‘ri.'; return; }
+      var r=lookup(d); paint(r);
+      var L=['Manzil '+s+' — mos keluvchi yozuvlar (ko‘k):'];
+      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   (prefiks uzunligi '+RT[i].p+')'); });
+      var b=RT[r.best]; L.push('G‘olib (sariq): '+b.net+'/'+b.p+' → '+b.via+'  — eng uzun prefiks /'+b.p+'.');
+      if(b.p===0) L.push('Bu manzil uchun aniq yozuv yo‘q: paket «oxirgi chora» — standart marshrut bo‘yicha Internetga ketadi.');
+      if(r.m.length>2&&b.p!==0) L.push('E’tibor bering: AD (1 yoki 110) bu yerda ahamiyatsiz — prefikslar har xil, avval uzunlik solishtiriladi.');
+      log.textContent=L.join('\n'); }
+    $('.m07-go').addEventListener('click',go);
+    $('.m07-in').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+  })();
+  </script>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Statik marshrutning afzalliklari</h4><ul><li>Router resursini (CPU, xotira, kanal) sarflamaydi</li><li>Xavfsiz: marshrut ma’lumoti tarmoqqa e’lon qilinmaydi</li><li>Yo‘l oldindan ma’lum — bashorat qilinadigan</li><li>Kichik tarmoq va «tupik» (stub) filial uchun ideal</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Kamchiliklari</h4><ul><li>Kanal uzilsa o‘zi boshqa yo‘lga o‘tmaydi</li><li>Har yangi tarmoq — har bir routerda qo‘lda yozuv</li><li>Xato yozuv marshrut halqasi (loop) yoki «qora tuynuk» yasashi mumkin</li><li>50 routerli tarmoqda boshqarib bo‘lmaydi</li></ul></div>
+  </div>
+  <div class="w-tf" data-title="Tez tekshiruv: 7.1-mavzu"><script type="application/json">
+  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> — standart marshrut.","a":true,"e":"Prefiks /0 har qanday manzilga mos keladi, lekin eng qisqa — faqat boshqa yozuv bo‘lmasa ishlatiladi."},
+   {"s":"Manzilga <code>/16</code> va <code>/24</code> yozuvlari mos kelsa, AD kichigi tanlanadi.","a":false,"e":"Prefikslar har xil bo‘lsa, faqat uzunlik hal qiladi: /24 tanlanadi. AD faqat <b>bir xil prefiks</b> uchun solishtiriladi."},
+   {"s":"Windows’da <code>route add</code> ga <code>-p</code> qo‘shilmasa, marshrut qayta yuklanganda yo‘qoladi.","a":true,"e":"<code>-p</code> (persistent) marshrutni reestrga yozadi."},
+   {"s":"Floating static marshrut AD si asosiy marshrutnikidan kichik qilib beriladi.","a":false,"e":"Aksincha — katta: asosiy yo‘l bor ekan, zaxira jadvalga tushmasligi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Dinamik marshrutlash" data-sub="7.2-mavzu">
+  <h2>Dinamik marshrutlash</h2>
+  <p class="lead-p">Yandex Navigator tirbandlikni bilib, yo‘lni o‘zi o‘zgartiradi. Dinamik marshrutlash protokollari ham shunday: routerlar o‘zaro ma’lumot almashadi, topologiyani o‘rganadi, eng yaxshi yo‘lni hisoblaydi va kanal uzilsa — ma’mur aralashmasdan muqobil yo‘lga o‘tadi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Dinamik marshrutlash</strong> — routerlar marshrutlash protokoli yordamida qo‘shnilar bilan tarmoqlar haqidagi ma’lumotni almashib, marshrut jadvalini avtomatik quradigan va topologiya o‘zgarishiga moslashtiradigan usul.</p></div>
+
+  <h3>Protokollar tasnifi</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">DV</div><h4>Distance-vector</h4><p>«Mish-mish» usuli: router faqat qo‘shnisidan «X tarmoqqacha masofa N» ni eshitadi va unga ishonadi. Butun xaritani bilmaydi. Algoritm — Bellman–Ford. <b>RIP</b>, (kengaytirilgan) <b>EIGRP</b>.</p></div>
+    <div class="feature"><div class="ic">LS</div><h4>Link-state</h4><p>«Xarita» usuli: har bir router o‘z kanallari haqida xabar (LSA) tarqatadi, hammada <b>bir xil xarita</b> (LSDB) bo‘ladi, har biri Dijkstra (SPF) bilan eng qisqa yo‘llarni o‘zi hisoblaydi. <b>OSPF</b>, <b>IS-IS</b>.</p></div>
+    <div class="feature"><div class="ic">PV</div><h4>Path-vector</h4><p>«Pasport» usuli: marshrut bilan birga u o‘tgan avtonom tizimlar ro‘yxati (AS_PATH) uzatiladi; tanlov — siyosat asosida. Internet magistrali: <b>BGP</b>.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">7.2-jadval. IGP va EGP</div>
+  <table><thead><tr><th></th><th>IGP (Interior Gateway Protocol)</th><th>EGP (Exterior Gateway Protocol)</th></tr></thead><tbody>
+    <tr><td>Qayerda</td><td>Bitta AS ichida: kampus, bank, provayder ichki tarmog‘i</td><td>AS lar orasida: provayderlar, TAS-IX kabi almashuv nuqtalari</td></tr>
+    <tr><td>Maqsad</td><td>Eng tez/yaqin yo‘l, tez yaqinlashish</td><td>Siyosat, biznes kelishuvlari, barqarorlik</td></tr>
+    <tr><td>Protokollar</td><td>RIP, OSPF, EIGRP, IS-IS</td><td>BGP-4 (amalda yagona)</td></tr>
+  </tbody></table></div>
+
+  <h3>Yaqinlashish va marshrut halqalari</h3>
+  <p>Kanal uzilgach, routerlar yangi holatga kelguncha qisqa vaqt jadvallari bir-biriga zid bo‘ladi. Distance-vector protokollarda bu <b>«cheksizlikkacha sanash»</b> (count to infinity) muammosiga olib keladi: A router B dan «X ga 2 sakrash» deb eshitadi, B esa A dan «3 sakrash» deb eshitadi… metrika o‘sib boraveradi, paketlar esa ular orasida aylanadi. Himoya mexanizmlari:</p>
+  <div class="table-wrap"><div class="cap">7.3-jadval. Distance-vector halqalariga qarshi mexanizmlar</div>
+  <table><thead><tr><th>Mexanizm</th><th>G‘oyasi</th></tr></thead><tbody>
+    <tr><td>Maksimal metrika</td><td>RIP da 16 sakrash = «yetib bo‘lmaydi» — sanash cheksiz davom etmaydi</td></tr>
+    <tr><td>Split horizon</td><td>Marshrutni u kelgan interfeysga qaytarib e’lon qilmaslik</td></tr>
+    <tr><td>Route poisoning + poison reverse</td><td>Uzilgan tarmoqni darhol metrika 16 bilan e’lon qilish</td></tr>
+    <tr><td>Hold-down taymeri</td><td>Yaqinda «o‘lgan» marshrut haqidagi yomonroq xabarlarni bir muddat qabul qilmaslik</td></tr>
+    <tr><td>Triggered update</td><td>O‘zgarish bo‘lsa, 30 soniyalik davriy yangilanishni kutmay darhol xabar berish</td></tr>
+  </tbody></table></div>
+
+  <h3>Administrativ masofa: kimga ko‘proq ishoniladi?</h3>
+  <p>Bitta router bir vaqtda statik marshrut, OSPF va RIP dan bir xil tarmoq haqida ma’lumot olishi mumkin. Metrikalarni solishtirib bo‘lmaydi (sakrash va cost — turli «valyuta»), shuning uchun avval manbaga ishonch — <b>AD</b> solishtiriladi.</p>
+  <div class="table-wrap"><div class="cap">7.4-jadval. Cisco IOS’dagi standart AD qiymatlari</div>
+  <table><thead><tr><th>Manba</th><th>AD</th><th>Manba</th><th>AD</th></tr></thead><tbody>
+    <tr><td>Bevosita ulangan (C)</td><td>0</td><td>OSPF</td><td>110</td></tr>
+    <tr><td>Statik (S)</td><td>1</td><td>IS-IS</td><td>115</td></tr>
+    <tr><td>eBGP</td><td>20</td><td>RIP</td><td>120</td></tr>
+    <tr><td>EIGRP (ichki)</td><td>90</td><td>iBGP</td><td>200</td></tr>
+    <tr><td colspan="2"></td><td>Noma’lum (ishonchsiz)</td><td>255 — jadvalga tushmaydi</td></tr>
+  </tbody></table></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Statik qachon?</h4><p style="margin:0">Bitta chiqish yo‘li bor filial (stub), Internetga default, zaxira kanal (floating), xavfsizlik talabi yuqori segment, kam resursli qurilma.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Dinamik qachon?</h4><p style="margin:0">Ko‘p routerli, zaxira yo‘llari bor (halqa, to‘liq bog‘langan) tarmoq; tez-tez o‘zgaradigan topologiya; avtomatik qayta tiklanish talab qilinadigan joy.</p></div>
+  </div>
+
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Uch manba — bir prefiks","task":"<p>R1 <code>10.5.0.0/16</code> ni RIP dan (2 sakrash), OSPF dan (cost 300) va statik marshrutdan oladi.</p>","predict":{"q":"Jadvalga qaysi biri tushadi?","o":["Statik (AD 1)","OSPF (AD 110)","RIP — metrikasi kichik","Uchalasi ham"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"Prefiks bir xil — avval AD solishtiriladi: 1 &lt; 110 &lt; 120. Metrikalar (2 va 300) umuman taqqoslanmaydi.","more":"Statik o‘chirilsa — OSPF, u ham yo‘qolsa — RIP jadvalga tushadi. RIP va OSPF marshrutlari protokollar ichki bazasida saqlanib turadi."},
+   {"t":"Floating static","task":"<p>R1 da: OSPF orqali <code>10.5.0.0/16</code> bor va <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code> yozilgan.</p>","predict":{"q":"Normal holatda jadvalda qaysi yozuv?","o":["OSPF (110)","Statik (130)","Ikkalasi — yuklama taqsimlanadi","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110 — zaxira marshrut kutib turadi. OSPF qo‘shnisi yo‘qolsa, statik [130/0] avtomatik jadvalga tushadi.","more":"Agar AD 100 deb yozilganda, statik doim g‘olib bo‘lib, OSPF ishlatilmay qolardi — hook’dagi bank vaziyati aynan shunday."},
+   {"t":"Turli prefikslar","task":"<p>R1 da: <code>S 10.0.0.0/8 [1/0]</code> va <code>R 10.1.1.0/24 [120/3]</code>. Manzil — <code>10.1.1.9</code>.</p>","predict":{"q":"Paket qaysi yozuv bo‘yicha ketadi?","o":["RIP /24","Statik /8 — AD kichik","Default","Tashlanadi"],"a":0},"result":"RIP yozuvi, chunki /24","why":"Ikkala yozuv ham jadvalda (prefikslar turli). Uzatishda eng uzun prefiks g‘olib — AD bu bosqichda rol o‘ynamaydi.","more":"Ikki qoidani adashtirmang: AD — jadvalga <b>kiritish</b> qarori, eng uzun prefiks — <b>uzatish</b> qarori."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="RIP, OSPF, BGP" data-sub="7.3-mavzu">
+  <h2>RIP, OSPF, BGP protokollari</h2>
+  <p class="lead-p">Uchta protokol — uch xil «falsafa». RIP — eng sodda, o‘quv laboratoriyasi va juda kichik tarmoqlar uchun. OSPF — korporativ va kampus tarmoqlarining standarti. BGP — Internetning «yelkasi»: provayderlar va yirik tashkilotlar bir-biri bilan aynan u orqali gaplashadi.</p>
+  <div class="table-wrap"><div class="cap">7.5-jadval. RIP, OSPF va BGP taqqoslanishi</div>
+  <table><thead><tr><th>Xususiyat</th><th>RIP v2</th><th>OSPF v2</th><th>BGP-4</th></tr></thead><tbody>
+    <tr><td>Turi</td><td>IGP, distance-vector</td><td>IGP, link-state</td><td>EGP, path-vector</td></tr>
+    <tr><td>Metrika</td><td>Sakrashlar soni (maks. 15)</td><td>Cost = reference bandwidth / interfeys tezligi</td><td>Atributlar: Weight, Local Pref, AS_PATH, Origin, MED…</td></tr>
+    <tr><td>Algoritm</td><td>Bellman–Ford</td><td>Dijkstra (SPF)</td><td>Eng yaxshi yo‘l tanlash qoidalari (siyosat)</td></tr>
+    <tr><td>Transport</td><td>UDP 520, multicast 224.0.0.9</td><td>IP protokol 89, 224.0.0.5 / 224.0.0.6</td><td>TCP 179 (unicast, qo‘shni qo‘lda)</td></tr>
+    <tr><td>Yangilanish</td><td>Har 30 s butun jadval</td><td>Faqat o‘zgarishda (LSA) + Hello 10 s</td><td>Faqat o‘zgarishda (incremental)</td></tr>
+    <tr><td>AD (Cisco)</td><td>120</td><td>110</td><td>20 (eBGP) / 200 (iBGP)</td></tr>
+    <tr><td>Masshtab</td><td>Kichik (≤ 15 sakrash)</td><td>Katta, hududlarga (area) bo‘linadi</td><td>Butun Internet (~1 mln IPv4 prefiks)</td></tr>
+    <tr><td>Yaqinlashish</td><td>Sekin (daqiqalar)</td><td>Tez (soniyalar)</td><td>Sekin, lekin barqaror</td></tr>
+  </tbody></table></div>
+
+  <div class="tabs">
+    <div class="tab" data-label="RIP v2"><pre class="code"><span class="code-cap">R1 — RIP v2</span>R1(config)# router rip
+R1(config-router)# version 2
+R1(config-router)# network 10.0.0.0             <span class="tc">! sinf chegarasida yoziladi</span>
+R1(config-router)# network 192.168.10.0
+R1(config-router)# no auto-summary              <span class="tc">! VLSM/uzluksiz bo‘lmagan tarmoqlar uchun shart</span>
+R1(config-router)# passive-interface g0/0       <span class="tc">! LAN tomonga yangilanish yubormaslik</span>
+R1# show ip rip database
+R1# debug ip rip</pre><p><code>network</code> buyrug‘i «qaysi interfeyslarda RIP yoqilsin va qaysi tarmoqlar e’lon qilinsin» degani. <code>passive-interface</code> — xavfsizlik odati: foydalanuvchilar tomonga marshrut ma’lumotini yubormaslik.</p></div>
+    <div class="tab" data-label="OSPF"><pre class="code"><span class="code-cap">R1 — bitta hududli OSPF</span>R1(config)# router ospf 10                       <span class="tc">! 10 — lokal jarayon raqami</span>
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# network 192.168.10.0 0.0.0.255 area 0   <span class="tc">! wildcard maska!</span>
+R1(config-router)# network 10.0.0.0 0.0.0.3 area 0
+R1(config-router)# passive-interface g0/0
+R1(config-router)# auto-cost reference-bandwidth 10000     <span class="tc">! 10 Gbit/s — barcha routerlarda bir xil</span>
+R1# show ip ospf neighbor
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           1   FULL/DR         00:00:36    10.0.0.2        Gi0/1</pre><p>Qo‘shnilik bo‘lishi uchun Hello/Dead taymerlar, hudud raqami, subnet va autentifikatsiya ikkala tomonda mos bo‘lishi kerak. Holatlar: Down → Init → 2-Way → ExStart → Exchange → Loading → <b>Full</b>.</p></div>
+    <div class="tab" data-label="BGP"><pre class="code"><span class="code-cap">Tashkilot routeri — provayder bilan eBGP</span>R1(config)# router bgp 65010                     <span class="tc">! o‘z AS raqami (64512–65534 — xususiy)</span>
+R1(config-router)# neighbor 203.0.113.1 remote-as 65001
+R1(config-router)# network 198.51.100.0 mask 255.255.255.0   <span class="tc">! e’lon qilinadigan o‘z bloki</span>
+R1# show ip bgp summary
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+203.0.113.1     4        65001    1204     811       25    0    0 1d02h           12</pre><p>BGP qo‘shnisi avtomatik topilmaydi — ma’mur uni aniq yozadi. <code>State/PfxRcd</code> ustunida son bo‘lsa — sessiya o‘rnatilgan (Established) va shuncha prefiks olingan; «Active» yoki «Idle» — sessiya yo‘q.</p></div>
+  </div>
+
+  <h3>OSPF cost hisoblash</h3>
+  <p>OSPF cost = <code>reference bandwidth / interfeys tezligi</code> (butun qismi, kamida 1). Cisco’da sukut bo‘yicha reference = 100 Mbit/s — bu 1990-yillar me’yori. Natijada 100 Mbit/s, 1 Gbit/s va 10 Gbit/s interfeyslarning hammasi cost = 1 oladi va OSPF ularni farqlay olmaydi. Shuning uchun zamonaviy tarmoqlarda <code>auto-cost reference-bandwidth</code> barcha routerlarda kattalashtiriladi.</p>
+  <div class="w-py" data-title="Dijkstra (SPF) Python’da" data-desc="OSPF har bir routerda aynan shu algoritmni bajaradi. Kanal narxlarini o‘zgartirib, eng qisqa yo‘l qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+import heapq
+
+# Farg‘ona vodiysi — Toshkent: kanallar va OSPF cost (reference 10 Gbit/s)
+kanal = {
+    ("Andijon", "Namangan"): 10,     # 1 Gbit/s
+    ("Namangan", "Toshkent"): 10,    # 1 Gbit/s
+    ("Andijon", "Farg‘ona"): 100,    # 100 Mbit/s
+    ("Farg‘ona", "Qo‘qon"): 100,
+    ("Qo‘qon", "Toshkent"): 10,
+    ("Andijon", "Toshkent"): 5000,   # 2 Mbit/s eski zaxira kanal
+}
+graf = {}
+for (a, b), c in kanal.items():
+    graf.setdefault(a, []).append((b, c))
+    graf.setdefault(b, []).append((a, c))
+
+def spf(manba):
+    masofa = {manba: 0}
+    oldingi = {}
+    navbat = [(0, manba)]
+    while navbat:
+        d, u = heapq.heappop(navbat)
+        if d > masofa[u]:
+            continue
+        for v, c in graf[u]:
+            if d + c < masofa.get(v, float("inf")):
+                masofa[v] = d + c
+                oldingi[v] = u
+                heapq.heappush(navbat, (d + c, v))
+    return masofa, oldingi
+
+masofa, oldingi = spf("Andijon")
+for tugun in sorted(masofa, key=masofa.get):
+    yol, t = [tugun], tugun
+    while t in oldingi:
+        t = oldingi[t]
+        yol.append(t)
+    print(f"{tugun:10} cost={masofa[tugun]:5}  yo‘l: {' -> '.join(reversed(yol))}")
+  </script></div>
+
+  <h3>Laboratoriya: RIP va OSPF yo‘l tanlovi</h3>
+  <p>Vodiy tarmog‘i: Andijon–Toshkent o‘rtasida to‘g‘ridan-to‘g‘ri, lekin juda sekin (2 Mbit/s) eski zaxira kanal ham bor. Manba va manzilni tanlang. <span style="color:#F87171">Qizil</span> — RIP tanlagan yo‘l (sakrashlar soni), <span style="color:#34D399">yashil</span> — OSPF yo‘li (cost). Kanalni bosib uni <b>uzing</b> yoki tiklang va protokollar qanday qayta hisoblashini ko‘ring. Reference bandwidth’ni almashtirib, OSPF ning «ko‘rligi» qanday yo‘qolishini sinang.</p>
+  <div class="card" id="m07-path">
+    <style>
+      #m07-path .m07p-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+      #m07-path label{display:flex;flex-direction:column;font-size:.8rem;color:var(--muted);gap:2px}
+      #m07-path select{font:12.5px var(--f-mono);padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m07-path svg{width:100%;height:auto;display:block;margin:8px 0}
+      #m07-path .ln{stroke:#4B5563;stroke-width:3;cursor:pointer}
+      #m07-path .ln.down{stroke:#7F1D1D;stroke-dasharray:6 5}
+      #m07-path .hit{stroke:transparent;stroke-width:18;cursor:pointer}
+      #m07-path .rip{stroke:#F87171;stroke-width:4;fill:none;stroke-dasharray:10 6;pointer-events:none}
+      #m07-path .ospf{stroke:#34D399;stroke-width:7;fill:none;opacity:.55;pointer-events:none}
+      #m07-path .nd rect{fill:#0F1522;stroke:#FBBF24;stroke-width:2}
+      #m07-path .nd text{font:700 12px var(--f-mono);fill:#E5E7EB}
+      #m07-path .lb{font:11px var(--f-mono);fill:#9CA3AF}
+      #m07-path .m07p-out{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+      @media (max-width:700px){#m07-path .m07p-out{grid-template-columns:minmax(0,1fr)}}
+      #m07-path .m07p-box{font:12.5px/1.55 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:10px 12px;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Vodiy tarmog‘i: kim qaysi yo‘ldan?</h4>
+    <div class="m07p-top">
+      <label>Manba<select class="m07p-s"></select></label>
+      <label>Manzil<select class="m07p-d"></select></label>
+      <label>OSPF reference bandwidth<select class="m07p-ref"><option value="100">100 Mbit/s (Cisco sukut)</option><option value="10000" selected>10 Gbit/s</option></select></label>
+      <button class="btn sm m07p-rs" type="button">Hamma kanallarni tiklash</button>
+    </div>
+    <svg viewBox="0 0 700 300" role="img" aria-label="Besh routerli tarmoq: Andijon, Namangan, Farg‘ona, Qo‘qon, Toshkent"><g class="m07p-l"></g><g class="m07p-pt"></g><g class="m07p-n"></g></svg>
+    <div class="m07p-out"><div class="m07p-box m07p-r" style="border-left:4px solid #F87171"></div><div class="m07p-box m07p-o" style="border-left:4px solid #34D399"></div></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m07-path'); if(!W) return;
+    var $=function(s){return W.querySelector(s);};
+    var NS='http://www.w3.org/2000/svg';
+    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'Farg‘ona',x:430,y:250},Q:{n:'Qo‘qon',x:230,y:250}};
+    var E=[{a:'A',b:'Na',bw:1000},{a:'Na',b:'T',bw:1000},{a:'A',b:'F',bw:100},{a:'F',b:'Q',bw:100},{a:'Q',b:'T',bw:1000},{a:'A',b:'T',bw:2}];
+    E.forEach(function(e){ e.up=true; });
+    var keys=Object.keys(N);
+    function opt(sel,v){ $(sel).innerHTML=keys.map(function(k){return '<option value="'+k+'"'+(k===v?' selected':'')+'>'+N[k].n+'</option>';}).join(''); }
+    opt('.m07p-s','A'); opt('.m07p-d','T');
+    function cost(e){ return Math.max(1,Math.floor(+$('.m07p-ref').value/e.bw)); }
+    function bwTxt(b){ return b>=1000?(b/1000)+' Gbit/s':b+' Mbit/s'; }
+    function el(t,a){ var x=document.createElementNS(NS,t); for(var k in a) x.setAttribute(k,a[k]); return x; }
+    function adj(u){ var r=[]; E.forEach(function(e){ if(!e.up) return; if(e.a===u) r.push([e.b,e]); else if(e.b===u) r.push([e.a,e]); }); return r; }
+    function best(src,dst,w){
+      var dist={}, prev={}, seen={}; keys.forEach(function(k){dist[k]=Infinity;}); dist[src]=0;
+      for(var it=0;it<keys.length;it++){ var u=null; keys.forEach(function(k){ if(!seen[k]&&(u===null||dist[k]<dist[u])) u=k; }); if(u===null||dist[u]===Infinity) break; seen[u]=1;
+        adj(u).forEach(function(p){ var nd=dist[u]+w(p[1]); if(nd<dist[p[0]]){ dist[p[0]]=nd; prev[p[0]]=[u,p[1]]; } }); }
+      if(dist[dst]===Infinity) return null; var path=[dst], es=[], t=dst; while(t!==src){ es.push(prev[t][1]); t=prev[t][0]; path.push(t); }
+      return {d:dist[dst],path:path.reverse(),es:es};
+    }
+    function draw(){
+      var gl=$('.m07p-l'), gp=$('.m07p-pt'), gn=$('.m07p-n'); gl.innerHTML=''; gp.innerHTML=''; gn.innerHTML='';
+      E.forEach(function(e,i){ var a=N[e.a], b=N[e.b], mx=(a.x+b.x)/2, my=(a.y+b.y)/2+(e.bw===2?-8:0);
+        var ln=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'ln'+(e.up?'':' down')}); gl.appendChild(ln);
+        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · UZILGAN'); gl.appendChild(t);
+        var h=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'hit'}); h.addEventListener('click',function(){ e.up=!e.up; draw(); }); var tt=el('title',{}); tt.textContent='Bosing: kanalni uzish/tiklash'; h.appendChild(tt); gl.appendChild(h); });
+      var s=$('.m07p-s').value, d=$('.m07p-d').value;
+      var r=best(s,d,function(){return 1;}), o=best(s,d,cost);
+      function poly(res,cls,off){ if(!res) return; var pts=res.path.map(function(k){return (N[k].x+off)+','+(N[k].y+off);}).join(' '); gp.appendChild(el('polyline',{points:pts,'class':cls})); }
+      poly(o,'ospf',0); poly(r,'rip',4);
+      keys.forEach(function(k){ var g=el('g',{'class':'nd'}); g.appendChild(el('rect',{x:N[k].x-52,y:N[k].y-16,width:104,height:32,rx:8})); var t=el('text',{x:N[k].x,y:N[k].y+4,'text-anchor':'middle'}); t.textContent='R-'+N[k].n; g.appendChild(t); gn.appendChild(g); });
+      function txt(res,name,unit){ if(s===d) return name+': manba va manzil bir xil.'; if(!res) return name+': yo‘l yo‘q — tarmoq bo‘lingan!\nJadvalda marshrut yo‘q → «Destination unreachable».';
+        var minbw=Math.min.apply(null,res.es.map(function(e){return e.bw;}));
+        return name+'\n  Yo‘l: '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
+      $('.m07p-r').textContent=txt(r,'RIP (sakrashlar)','sakrash');
+      var ot=txt(o,'OSPF (cost)','cost');
+      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\nYo‘llar farq qiladi: RIP kanal tezligini bilmaydi, faqat sakrashlarni sanaydi.';
+      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\nreference 100 Mbit/s da 1 Gbit/s va 100 Mbit/s bir xil cost=1 oladi — OSPF ularni farqlamaydi.';
+      $('.m07p-o').textContent=ot;
+    }
+    $('.m07p-s').addEventListener('change',draw); $('.m07p-d').addEventListener('change',draw); $('.m07p-ref').addEventListener('change',draw);
+    $('.m07p-rs').addEventListener('click',function(){ E.forEach(function(e){e.up=true;}); draw(); });
+    draw();
+  })();
+  </script>
+  <div class="w-trials" data-title="Simulyatorda sinang"><script type="application/json">
+  [{"t":"Sekin to‘g‘ri kanal","task":"<p>Andijon → Toshkent, barcha kanallar ishlayapti, reference 10 Gbit/s.</p>","predict":{"q":"RIP qaysi yo‘lni tanlaydi?","o":["Andijon → Toshkent (2 Mbit/s)","Andijon → Namangan → Toshkent","Andijon → Farg‘ona → Qo‘qon → Toshkent","Yuklamani taqsimlaydi"],"a":0},"result":"RIP: 1 sakrash, 2 Mbit/s kanal orqali; OSPF: Namangan orqali, cost 20","why":"RIP uchun 1 sakrash har doim 2 sakrashdan yaxshi — tezlik hisobga olinmaydi. Foydalanuvchilar «Internet qotib qoldi» deb shikoyat qiladi.","more":"Shuning uchun turli tezlikdagi kanallar bor tarmoqlarda RIP ishlatilmaydi."},
+   {"t":"Namangan kanali uzildi","task":"<p>Andijon–Namangan kanalini bosib uzing.</p>","predict":{"q":"OSPF endi qaysi yo‘lni tanlaydi?","o":["Farg‘ona → Qo‘qon orqali (cost 210)","To‘g‘ridan-to‘g‘ri 2 Mbit/s (cost 5000)","Yo‘l yo‘q","Namangan orqali baribir"],"a":0},"result":"Andijon → Farg‘ona → Qo‘qon → Toshkent, cost 100+100+10 = 210","why":"210 &lt; 5000: uch sakrashli, lekin tez yo‘l sekin to‘g‘ri kanaldan yaxshi.","more":"OSPF da bu almashish soniyalar ichida bo‘ladi: uzilgan kanal haqidagi LSA tarqaladi, har bir router SPF ni qayta hisoblaydi."},
+   {"t":"Eski reference bandwidth","task":"<p>Barcha kanallarni tiklang, reference’ni 100 Mbit/s ga qo‘ying va Andijon–Namangan kanalini uzing.</p>","predict":{"q":"OSPF yo‘lining cost’i qancha bo‘ladi?","o":["3","210","50","2"],"a":0},"result":"Farg‘ona → Qo‘qon orqali cost 1+1+1 = 3; to‘g‘ridan-to‘g‘ri kanal cost 50","why":"100/1000 va 100/100 — ikkalasi ham cost 1 (kamida 1). OSPF 1 Gbit/s va 100 Mbit/s ni farqlamay qoladi.","more":"Ma’mur odati: <code>auto-cost reference-bandwidth</code> ni barcha routerlarda bir xil qiymatga o‘rnatish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Amaliy qo‘llanilishi" data-sub="7.4-mavzu">
+  <h2>Marshrutlashning amaliy qo‘llanilishi</h2>
+  <p class="lead-p">Real tarmoqda usullar aralash ishlatiladi: filial — statik default bilan, kampus ichida — OSPF, provayderga chiqish — BGP yoki statik. Ma’murning mahorati — har bir bo‘g‘inga mos vositani tanlash va ularni to‘g‘ri «ulash».</p>
+
+  <div class="table-wrap"><div class="cap">7.6-jadval. O‘zbekistondagi tipik ssenariylar</div>
+  <table><thead><tr><th>Tashkilot</th><th>Vaziyat</th><th>Tanlov</th><th>Asosiy sozlama</th></tr></thead><tbody>
+    <tr><td>Internet-kafe / kichik ofis</td><td>Bitta router, bitta provayder</td><td>Statik default</td><td><code>ip route 0.0.0.0 0.0.0.0 &lt;ISP&gt;</code></td></tr>
+    <tr><td>Bank filiali</td><td>Asosiy optik kanal + zaxira 4G/radio kanal</td><td>Statik + floating static (yoki IP SLA)</td><td>Asosiy AD 1, zaxira AD 200</td></tr>
+    <tr><td>Universitet kampusi</td><td>10+ bino, halqasimon optika, ko‘p VLAN</td><td>OSPF (area 0, kerak bo‘lsa hududlar)</td><td><code>router ospf</code>, passive-interface, reference-bandwidth</td></tr>
+    <tr><td>Viloyat hokimiyatlari tarmog‘i</td><td>Markaz + o‘nlab tuman, VPN orqali</td><td>OSPF yoki EIGRP VPN tunnellar ustida; tumanlar — stub</td><td>Markazdan default e’lon qilish: <code>default-information originate</code></td></tr>
+    <tr><td>Provayder / yirik kompaniya</td><td>2 ta provayderga ulanish (multihoming), o‘z IP bloki</td><td>eBGP</td><td><code>router bgp</code>, ikkita <code>neighbor</code>, prefiks filtrlari</td></tr>
+    <tr><td>Mahalliy provayderlar</td><td>Mahalliy trafikni chet elga chiqarmay almashish</td><td>BGP peering (masalan, TAS-IX almashuv nuqtasida)</td><td>Peering siyosati, filtrlar</td></tr>
+  </tbody></table></div>
+
+  <h3>Marshrutlarni umumlashtirish (summarization)</h3>
+  <p>Andijondagi 4 ta filialning tarmoqlari <code>10.17.0.0/24</code> – <code>10.17.3.0/24</code> bo‘lsa, markazga 4 ta emas, bitta <code>10.17.0.0/22</code> yozuvi yetarli. Jadval kichrayadi, bitta filialdagi «miltillash» butun tarmoqni bezovta qilmaydi. Shart — bloklar ketma-ket va chegarada bo‘lishi: aynan shuning uchun 6-ma’ruzadagi manzil rejasi marshrutlash bilan bog‘liq.</p>
+  <pre class="code"><span class="code-cap">umumlashtirish</span>10.17.0.0/24  = 00001010.00010001.000000<span class="tn">00</span>.00000000
+10.17.1.0/24  = 00001010.00010001.000000<span class="tn">01</span>.00000000
+10.17.2.0/24  = 00001010.00010001.000000<span class="tn">10</span>.00000000
+10.17.3.0/24  = 00001010.00010001.000000<span class="tn">11</span>.00000000
+Umumiy bitlar: 8 + 8 + 6 = 22  →  <b>10.17.0.0/22</b>
+R-Markaz(config)# ip route 10.17.0.0 255.255.252.0 10.0.17.2</pre>
+
+  <h3>Nosozlikni topish: ma’murning buyruqlar to‘plami</h3>
+  <div class="table-wrap"><div class="cap">7.7-jadval. Marshrutlash diagnostikasi</div>
+  <table><thead><tr><th>Savol</th><th>Cisco IOS</th><th>Windows / Linux</th></tr></thead><tbody>
+    <tr><td>Jadvalda yo‘l bormi?</td><td><code>show ip route 10.17.2.5</code></td><td><code>route print</code> / <code>ip route get 10.17.2.5</code></td></tr>
+    <tr><td>Paket qayerda «to‘xtaydi»?</td><td><code>traceroute 10.17.2.5</code></td><td><code>tracert -d</code> / <code>traceroute -n</code></td></tr>
+    <tr><td>Protokol ishlayaptimi?</td><td><code>show ip protocols</code></td><td>—</td></tr>
+    <tr><td>OSPF qo‘shnilari bormi?</td><td><code>show ip ospf neighbor</code></td><td>—</td></tr>
+    <tr><td>BGP sessiya holati?</td><td><code>show ip bgp summary</code></td><td>—</td></tr>
+    <tr><td>Interfeys ko‘tarilganmi?</td><td><code>show ip interface brief</code></td><td><code>ipconfig</code> / <code>ip -br addr</code></td></tr>
+  </tbody></table></div>
+  <div class="w-order" data-title="«Filial ko‘rinmayapti» — tashxis tartibi" data-desc="Pastdan yuqoriga, oddiydan murakkabga. Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["<code>show ip interface brief</code> — kanal interfeysi up/up holatidami","<code>ping</code> qo‘shni routerning kanal manziliga — L3 ulanish bormi","<code>show ip route &lt;manzil&gt;</code> — marshrut jadvalda bormi va qaysi manbadan","<code>show ip ospf neighbor</code> / <code>show ip bgp summary</code> — dinamik protokol qo‘shniligi","<code>traceroute</code> — paket qaysi sakrashda yo‘qoladi","Qaytish yo‘lini tekshirish: qarshi tomonda ham marshrut bormi"]
+  </script></div>
+  <div class="w-match" data-title="Vaziyat va yechim"><script type="application/json">
+  [["Bitta provayderli internet-kafe","Statik default marshrut"],["Asosiy kanal uzilganda zaxiraga o‘tish","Floating static (AD 200)"],["15 binoli kampus, halqasimon optika","OSPF"],["Ikki provayder, o‘z IP bloki","eBGP"],["O‘quv laboratoriyasidagi 3 routerli tarmoq","RIP v2 ham yetadi"],["4 filial tarmog‘ini markazga bitta yozuv bilan","Summar marshrut /22"]]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: statik marshrut generatori</h3>
+    <p>IPAM jadvalidan Cisco buyrug‘ini avtomatik yasash — ma’murning kundalik skripti. Kiritish: bir qatorda <code>tarmoq/prefiks next-hop</code>, ixtiyoriy uchinchi so‘z — AD. Chiqish: <code>ip route TARMOQ MASKA NEXT-HOP [AD]</code>. Agar tarmoq qismida xost bitlari bo‘lsa (masalan, <code>10.17.2.5/24</code>), haqiqiy tarmoq manzilini yozing. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="ip route generatori" data-stdin="192.168.30.0/24 10.0.0.2">
+    <script type="text/plain" class="kod">
+import ipaddress
+qism = input().split()
+# qism[0] — tarmoq/prefiks, qism[1] — next-hop, qism[2] (bo‘lsa) — AD
+    </script>
+    <script type="application/json" class="testlar">[{"in":"192.168.30.0/24 10.0.0.2","out":"ip route 192.168.30.0 255.255.255.0 10.0.0.2"},{"in":"10.17.0.0/22 10.0.17.2","out":"ip route 10.17.0.0 255.255.252.0 10.0.17.2"},{"in":"0.0.0.0/0 203.0.113.1","out":"ip route 0.0.0.0 0.0.0.0 203.0.113.1","nom":"default"},{"in":"192.168.30.0/24 10.9.9.2 200","out":"ip route 192.168.30.0 255.255.255.0 10.9.9.2 200","nom":"floating"},{"in":"10.17.2.5/26 10.0.17.2","out":"ip route 10.17.2.0 255.255.255.192 10.0.17.2","nom":"xost bitlari bor"}]</script>
+    <script type="text/plain" class="yechim">
+import ipaddress
+qism = input().split()
+net = ipaddress.ip_network(qism[0], strict=False)
+buyruq = f"ip route {net.network_address} {net.netmask} {qism[1]}"
+if len(qism) > 2:
+    buyruq += " " + qism[2]
+print(buyruq)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Faqat bir tomonda marshrut yozish</td><td>So‘rov boradi, javob qaytmaydi: <code>ping</code> «Request timed out»</td><td>Har doim qaytish yo‘lini ham tekshiring</td></tr>
+    <tr><td>Next-hop sifatida o‘z interfeysi yoki uzoqdagi manzil</td><td>Marshrut jadvalga tushmaydi yoki rekursiv qidiruv muvaffaqiyatsiz</td><td>Next-hop — bevosita ulangan qo‘shni manzili</td></tr>
+    <tr><td>Ikki router bir-biriga default ko‘rsatgan</td><td>Marshrut halqasi: paket TTL tugaguncha aylanadi, <code>traceroute</code> da ikki manzil navbatlashadi</td><td>Default faqat Internet tomonga</td></tr>
+    <tr><td>OSPF <code>network</code> da oddiy maska (<code>255.255.255.0</code>)</td><td>IOS buni wildcard deb tushunadi — interfeyslar OSPF ga qo‘shilmaydi</td><td>Wildcard: <code>0.0.0.255</code></td></tr>
+    <tr><td>Floating static AD sini OSPF dan kichik (masalan, 100) qilish</td><td>Zaxira kanal doim asosiy bo‘lib qoladi</td><td>AD &gt; 110 (odatda 200–250)</td></tr>
+    <tr><td>RIP v2 da <code>no auto-summary</code> unutilgan</td><td>Uzluksiz bo‘lmagan subnetlar sinf chegarasida umumlashtirilib, tasodifiy yo‘qoladi</td><td><code>no auto-summary</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt: OSPF cost kalkulyatori" data-desc="Kiritish: reference bandwidth (Mbit/s), so‘ng kanallar soni n va n ta tezlik (Mbit/s). Har kanal uchun «tezlik Mbit/s -> cost X» chiqaring (cost = reference // tezlik, kamida 1), oxirida «Jami: S». Dasturda 3 ta xato bor." data-stdin="100\n3\n1000\n100\n10">
+  <script type="text/plain" class="kod">
+ref = int(input())
+n = int(input())
+jami = 0
+for i in range(n):
+    bw = int(input())
+    cost = ref / bw
+    if cost < 1:
+        cost = 0
+    print(f"{bw} Mbit/s -> cost {cost}")
+jami = cost
+print("Jami:", jami)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n3\n1000\n100\n10","out":"1000 Mbit/s -> cost 1\n100 Mbit/s -> cost 1\n10 Mbit/s -> cost 10\nJami: 12"},{"in":"10000\n2\n1000\n2","out":"1000 Mbit/s -> cost 10\n2 Mbit/s -> cost 5000\nJami: 5010"},{"in":"100000\n1\n40000","out":"40000 Mbit/s -> cost 2\nJami: 2","nom":"40G"}]</script>
+  <script type="text/plain" class="yechim">
+ref = int(input())
+n = int(input())
+jami = 0
+for i in range(n):
+    bw = int(input())
+    cost = ref // bw
+    if cost < 1:
+        cost = 1
+    print(f"{bw} Mbit/s -> cost {cost}")
+    jami += cost
+print("Jami:", jami)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Uzatish: eng uzun mos prefiks; jadvalga kiritish: bir xil prefiks uchun AD kichigi, so‘ng metrika.</li>
+    <li>Statik: <code>ip route TARMOQ MASKA NEXT-HOP [AD]</code>; default — <code>0.0.0.0 0.0.0.0</code>; zaxira — floating (AD katta).</li>
+    <li>DV — qo‘shnidan eshitadi (RIP); LS — umumiy xarita + Dijkstra (OSPF); PV — AS_PATH va siyosat (BGP).</li>
+    <li>AD: C 0, S 1, eBGP 20, EIGRP 90, OSPF 110, RIP 120, iBGP 200.</li>
+    <li>RIP: hop, maks. 15, 30 s; OSPF: cost = ref/BW, area 0, Hello 10 s; BGP: TCP 179, qo‘shni qo‘lda.</li>
+    <li>Diagnostika: interfeys → qo‘shni ping → show ip route → protokol qo‘shniligi → traceroute → qaytish yo‘li.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-bino:</span><b>Bank filiali</b>Optika uzilsa, floating static marshrut trafikni 4G-routerga o‘tkazadi — operatorlar buni sezmaydi ham.</div>
+    <div><span class="e">:ik-talaba:</span><b>Universitet kampusi</b>OSPF bitta bino kanali uzilganda trafikni halqaning boshqa tomoniga soniyalarda buradi.</div>
+    <div><span class="e">:ik-globus:</span><b>Mahalliy saytlar</b>Provayderlar almashuv nuqtasida BGP orqali peering qiladi — mahalliy resurslarga trafik mamlakat ichida qoladi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"RIP 16 sakrashli tarmoqni «yetib bo‘lmaydigan» deb hisoblaydi.","a":true,"e":"Maksimal metrika 15; 16 — cheksizlik."},
+   {"s":"OSPF routerlari butun marshrut jadvalini har 30 soniyada qo‘shnilarga yuboradi.","a":false,"e":"Bu RIP xususiyati. OSPF faqat o‘zgarishda LSA yuboradi, Hello paketlari esa qo‘shnilikni saqlash uchun."},
+   {"s":"BGP qo‘shnisi Hello paketlari orqali avtomatik topiladi.","a":false,"e":"BGP da qo‘shni <code>neighbor … remote-as …</code> bilan qo‘lda beriladi, sessiya TCP 179 ustida."},
+   {"s":"eBGP marshruti AD bo‘yicha OSPF marshrutidan ustun.","a":true,"e":"eBGP — 20, OSPF — 110."},
+   {"s":"Statik marshrut next-hop’i ishlamay qolsa, router avtomatik boshqa yo‘l topadi.","a":false,"e":"Router statik yo‘lni tekshirmaydi (chiqish interfeysi o‘chgandagina olib tashlanadi). Zaxira uchun floating static yoki dinamik protokol kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Manzil <code>10.1.20.130</code>. Jadvalda <code>10.1.0.0/16</code>, <code>10.1.20.0/24</code>, <code>10.1.20.128/25</code>, <code>0.0.0.0/0</code>. Qaysi yozuv ishlatiladi?","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"Eng uzun mos prefiks — /25."},
+   {"q":"Cisco’da statik marshrutning standart AD si?","o":["1","0","110","120"],"a":0,"e":"Connected — 0, static — 1."},
+   {"q":"Qaysi buyruq Windows’da doimiy statik marshrut qo‘shadi?","o":["route -p add 10.5.0.0 mask 255.255.0.0 10.0.0.2","ip route 10.5.0.0 255.255.0.0 10.0.0.2","route add -net 10.5.0.0/16 gw 10.0.0.2 -persistent","netsh route add 10.5.0.0"],"a":0,"e":"<code>-p</code> — persistent. Ikkinchisi — Cisco sintaksisi."},
+   {"q":"OSPF qaysi algoritm bilan eng qisqa yo‘lni hisoblaydi?","o":["Dijkstra (SPF)","Bellman–Ford","Path-vector","Kruskal"],"a":0,"e":"Link-state protokollar umumiy xarita ustida Dijkstra’ni bajaradi."},
+   {"q":"RIP metrikasi nima?","o":["Sakrashlar soni","Kanal tezligi","Kechikish va tezlik kombinatsiyasi","AS_PATH uzunligi"],"a":0,"e":"Hop count, maksimal 15."},
+   {"q":"BGP qaysi transport va port orqali ishlaydi?","o":["TCP 179","UDP 520","IP protokol 89","UDP 179"],"a":0,"e":"UDP 520 — RIP, IP 89 — OSPF."},
+   {"q":"Reference bandwidth 100 Mbit/s bo‘lsa, 1 Gbit/s interfeys OSPF cost’i?","o":["1","10","0","1000"],"a":0,"e":"100/1000 = 0,1 → kamida 1."},
+   {"q":"Floating static marshrut uchun qaysi AD to‘g‘ri, agar asosiy yo‘l OSPF bo‘lsa?","o":["200","1","90","110"],"a":0,"e":"Zaxira AD asosiy protokolnikidan (110) katta bo‘lishi kerak."},
+   {"q":"Distance-vector protokollarda marshrut halqasiga qarshi mexanizm emas:","o":["DR/BDR saylovi","Split horizon","Route poisoning","Hold-down taymeri"],"a":0,"e":"DR/BDR — OSPF ning ko‘p kirishli segmentlardagi mexanizmi."},
+   {"q":"<code>10.17.0.0/24 … 10.17.3.0/24</code> uchun summar marshrut?","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 ta /24 = 2 bit → /22."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Router paketni uzatishda qanday qadamlarni bajaradi?</summary><p>Kadrni qabul qilib, dst IP ni o‘qiydi va TTL ni kamaytiradi; jadvaldan eng uzun mos prefiksni topadi; next-hop va chiqish interfeysini aniqlaydi; ARP bilan next-hop MAC ini topib, yangi kadr yasab yuboradi.</p></details>
+    <details class="qa"><summary>Statik marshrutning qanday turlari bor?</summary><p>Next-hop orqali, chiqish interfeysi orqali, to‘liq ko‘rsatilgan, standart (default), floating (zaxira), summar va Null0 ga yo‘naltirilgan marshrut.</p></details>
+    <details class="qa"><summary>Administrativ masofa va metrikaning farqi nimada?</summary><p>AD — manbalar (protokollar) orasida ishonch tanlovi; metrika — bitta protokol ichida yo‘llarni solishtirish. Avval AD, keyin metrika.</p></details>
+    <details class="qa"><summary>Eng uzun prefiks qoidasi AD dan ustunmi?</summary><p>Ular turli bosqichda ishlaydi: AD bir xil prefiks uchun qaysi yozuv jadvalga tushishini hal qiladi; uzatishda esa jadvaldagi yozuvlardan eng uzun mos prefiks tanlanadi.</p></details>
+    <details class="qa"><summary>Distance-vector va link-state protokollar farqi?</summary><p>DV — router faqat qo‘shnilardan masofa va yo‘nalishni biladi (Bellman–Ford), davriy yangilanish, sekin yaqinlashish. LS — har bir router to‘liq topologiya xaritasiga ega, Dijkstra, faqat o‘zgarishda yangilanish, tez yaqinlashish.</p></details>
+    <details class="qa"><summary>«Count to infinity» muammosi nima va qanday yechiladi?</summary><p>Uzilgan tarmoq haqida routerlar bir-biridan eski ma’lumot olib, metrikani cheksiz oshiradi va halqa hosil bo‘ladi. Maksimal metrika, split horizon, route poisoning, hold-down va triggered update bilan cheklanadi.</p></details>
+    <details class="qa"><summary>OSPF da cost qanday hisoblanadi va reference bandwidth nima uchun o‘zgartiriladi?</summary><p>Cost = reference / interfeys tezligi (kamida 1). Sukut 100 Mbit/s da tez interfeyslar bir xil cost oladi; reference barcha routerlarda kattalashtiriladi.</p></details>
+    <details class="qa"><summary>OSPF qo‘shniligi o‘rnatilishi uchun nimalar mos bo‘lishi kerak?</summary><p>Hello/Dead taymerlari, hudud raqami, subnet va maska, autentifikatsiya, MTU; router ID lar turlicha bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>BGP qayerda ishlatiladi va IGP dan nimasi bilan farq qiladi?</summary><p>Avtonom tizimlar orasida (provayderlar, multihoming). Eng tez yo‘l emas, siyosat va atributlar asosida tanlaydi; qo‘shnilar qo‘lda, TCP 179; masshtabi — butun Internet.</p></details>
+    <details class="qa"><summary>«Filial ko‘rinmayapti» shikoyatini qanday tartibda tekshirasiz?</summary><p>Interfeys holati → qo‘shni routerga ping → marshrut jadvali → protokol qo‘shniligi → traceroute → qarshi tomondagi qaytish yo‘li.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Marshrutlash usullarini o‘rganish va statik/dinamik marshrutlash sxemalarini chizish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi tarmoq sxemasini chizing (draw.io yoki Cisco Packet Tracer): routerlar, kanallar, subnetlar, interfeys manzillari.</li>
+    <li>Statik variant: har bir router uchun to‘liq <code>ip route</code> ro‘yxati (default va zaxira marshrut bilan) va har routerning kutilgan <code>show ip route</code> jadvali.</li>
+    <li>Dinamik variant: shu tarmoq uchun OSPF konfiguratsiyasi (router-id, network + wildcard, passive-interface, reference-bandwidth); bitta kanal uzilganda yo‘l qanday o‘zgarishini sxemada ko‘rsating.</li>
+    <li>Qisqa xulosa: shu tashkilot uchun qaysi usulni tavsiya qilasiz va nima uchun.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Bank: Toshkent markaz + Andijon va Namangan filiallari; har filialda asosiy optika va zaxira 4G kanal.",
+   "Universitet: 3 ta bino halqa shaklida ulangan, markaziy binoda Internet chiqishi; har binoda 2 ta subnet.",
+   "Viloyat hokimiyati: markaz va 4 ta tuman (yulduz), tumanlar faqat markaz orqali chiqadi.",
+   "Internet-kafelar tarmog‘i: 3 ta zal, har birida router; bosh ofis orqali bitta provayder.",
+   "Uzum omborlari: Toshkent, Samarqand, Farg‘ona omborlari to‘liq bog‘langan (uchburchak), har birida 2 ta LAN.",
+   "Klinikalar tarmog‘i: bosh klinika va 2 ta filial; laboratoriya serveri bosh klinikada, zaxira kanal filiallar o‘rtasida.",
+   "IT Park: 2 ta bino, ikkita turli provayder; o‘z umumiy IP bloki bilan (eBGP sxemasi).",
+   "Maktablar tarmog‘i: tuman xalq ta’limi bo‘limi + 5 ta maktab, maktablar faqat bo‘lim orqali.",
+   "Logistika kompaniyasi: Andijon–Qo‘qon–Toshkent zanjiri, Andijon–Toshkent zaxira sekin kanal.",
+   "Mehmonxonalar tarmog‘i: 3 ta mehmonxona va markaziy bron serveri; har mehmonxonada mehmon va xodim subnetlari.",
+   "Soliq boshqarmasi: viloyat markazi va 6 ta tuman; ikki tuman o‘zaro ham ulangan (zaxira).",
+   "Kollej kampusi: 4 ta korpus, kampus ichida ikkita yadro router, Internet — ikkita provayder orqali."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sxema to‘liq va aniq: manzillar, maskalar, interfeys nomlari</td><td>1</td></tr>
+    <tr><td>Statik marshrutlar to‘liq va to‘g‘ri (har ikki yo‘nalish, default, zaxira AD)</td><td>2</td></tr>
+    <tr><td>OSPF konfiguratsiyasi to‘g‘ri (wildcard, passive-interface, reference-bandwidth)</td><td>1</td></tr>
+    <tr><td>Kanal uzilishi tahlili va asoslangan tavsiya</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Marshrut jadvali</b>Kod, prefiks, [AD/metrika], next-hop, interfeys — ma’mur uni bir qarashda o‘qiy olishi kerak.</div>
+    <div><b>Ikki qoida</b>Uzatish — eng uzun prefiks; jadvalga kiritish — AD, keyin metrika.</div>
+    <div><b>Statik</b>Oddiy, xavfsiz, resurs talab qilmaydi; lekin o‘zi tiklanmaydi — zaxira uchun floating static.</div>
+    <div><b>Dinamik</b>DV (RIP), LS (OSPF), PV (BGP); yaqinlashish va halqalardan himoya muhim.</div>
+    <div><b>RIP</b>Sakrashlar, 15 gacha, 30 s — kichik va o‘quv tarmoqlari uchun.</div>
+    <div><b>OSPF</b>Cost, Dijkstra, area 0, tez yaqinlashish — korporativ standart; reference-bandwidth’ni sozlang.</div>
+    <div><b>BGP</b>AS lar orasida, TCP 179, siyosat va atributlar — provayder va multihoming.</div>
+    <div><b>Amaliyot</b>Aralash dizayn, summarizatsiya va pastdan yuqoriga tashxis — ma’murning asosiy vositalari.</div>
+  </div>
+</section>

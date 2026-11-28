@@ -1,0 +1,458 @@
+<!--meta
+{
+  "lead": "Bugun siz NOC navbatchisisiz. Qo‘lingizda — universitet ishchi stansiyasidan yozib olingan paketlar fayli, ping natijalari, SNMP hisoblagichlari va Nagios. Vazifa: Wireshark filtrlari bilan kerakli paketlarni topish, kanal yuklamasi va jitter’ni hisoblash, o‘zingizning Nagios plaginingizni yozish va «qaysi qurilma haqiqatan buzilgan?» degan savolga javob beruvchi tahlilchi yaratish.",
+  "goals": [
+    "Wireshark display filtrlarini (manzil, port, bayroqlar, protokol maydonlari, mantiqiy amallar) yozib, kerakli paketlarni ajrata olasiz",
+    "paketlar ro‘yxatidan DNS xatolari, TCP qayta yuborishlar, port skanerlash va shifrlanmagan parollarni topa olasiz",
+    "ping natijalaridan yo‘qotish, o‘rtacha kechikish va jitter’ni hisoblay olasiz",
+    "SNMP ifInOctets hisoblagichlaridan kanal yuklamasini (Counter32 to‘lib qolishini hisobga olib) hisoblay olasiz",
+    "Nagios plagini formatida (holat, perfdata, chiqish kodi) tekshiruv skripti yoza olasiz",
+    "qurilmalar bog‘liqligi asosida asosiy nosozlikni (DOWN) va oqibatlarni (UNREACHABLE) ajrata olasiz"
+  ],
+  "z": "Raqamlar yolg‘on gapirmaydi",
+  "pyto": "Wireshark’da «hamma narsani» ko‘rishga urinmang — 10 000 ta paket ichida muammo 5 tasida. Avval gipoteza («DNS ishlamayapti»), keyin filtr (<code>dns.flags.rcode != 0</code>), keyin xulosa."
+}
+-->
+<div class="hook"><b class="q">«HEMIS sekin ishlayapti» — kim aybdor: server, tarmoq yoki DNS?</b><p>Har kuni shunday shikoyat keladi, va har kuni ma’murlar bahslashadi: «tarmoq yaxshi», «server yaxshi». Bahsni faqat dalil tugatadi: paketlar fayli, ping statistikasi, SNMP grafiklari. Bugun shu dalillarni yig‘ish va o‘qishni mashq qilamiz — xuddi sud-ekspertiza kabi, faqat tarmoq uchun.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Display filter","d":"Wireshark’da ushlangan paketlarni ko‘rsatish filtri: <code>ip.addr == 10.10.20.45 &amp;&amp; tcp.port == 443</code>."},
+   {"t":"TCP retransmission","d":"Javob (ACK) kelmagani uchun qayta yuborilgan segment. Ko‘p bo‘lsa — yo‘qotish, tiqilish yoki nosoz kanal."},
+   {"t":"RCODE","d":"DNS javobidagi natija kodi: 0 — NoError, 2 — ServFail, 3 — NXDomain (bunday nom yo‘q)."},
+   {"t":"Jitter","d":"Ketma-ket paketlar kechikishining o‘zgarishi. Oddiy baho: qo‘shni RTT’lar ayirmasi modullarining o‘rtachasi."},
+   {"t":"ifInOctets","d":"SNMP hisoblagichi (OID 1.3.6.1.2.1.2.2.1.10): interfeysga kirgan baytlar soni. Counter32 — 2³² ga yetganda noldan boshlanadi."},
+   {"t":"Utilization","d":"Kanal yuklamasi: <code>Δbayt × 8 / (Δt × tezlik) × 100%</code>."},
+   {"t":"Perfdata","d":"Nagios plagini chiqishidagi «|» dan keyingi qism: grafik uchun raqamlar, <code>used=42%;80;90</code>."},
+   {"t":"UNREACHABLE","d":"Nagios holati: xostning o‘zi emas, unga yo‘l (ota qurilma) ishlamayapti. Asosiy sababni topishga yordam beradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">16.1-jadval. Display filtr sintaksisi qisqacha</div>
+  <table><thead><tr><th>Element</th><th>Yozilishi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Protokol</td><td>nomi</td><td><code>dns</code>, <code>arp</code>, <code>icmp</code>, <code>http</code>, <code>tls</code>, <code>dhcp</code></td></tr>
+    <tr><td>Taqqoslash</td><td><code>==  !=  &gt;  &lt;  &gt;=  &lt;=</code> (yoki <code>eq ne gt lt</code>)</td><td><code>tcp.dstport == 443</code>, <code>frame.len &gt; 1000</code></td></tr>
+    <tr><td>Mantiq</td><td><code>&amp;&amp; || !</code> (yoki <code>and or not</code>), qavslar</td><td><code>dns || (icmp &amp;&amp; ip.src == 8.8.8.8)</code></td></tr>
+    <tr><td>Manzil/tarmoq</td><td>IP yoki CIDR</td><td><code>ip.addr == 10.10.20.0/24</code></td></tr>
+    <tr><td>Matn</td><td>qo‘shtirnoqda, <code>contains</code></td><td><code>dns.qry.name contains "adu"</code></td></tr>
+    <tr><td>Bayroqlar</td><td>1/0</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+    <tr><td>Tahlil maydonlari</td><td>mavjudligi</td><td><code>tcp.analysis.retransmission</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>ip.addr == 10.10.1.10</code> manba yoki manzil shu bo‘lgan paketlarni ko‘rsatadi.","a":true,"e":"ip.addr — ikkala maydonni ham tekshiradi; faqat manba uchun — ip.src."},
+   {"s":"<code>host 10.10.1.10</code> — to‘g‘ri display filtr.","a":false,"e":"Bu capture (BPF) sintaksisi. Display filtrda: <code>ip.addr == 10.10.1.10</code>."},
+   {"s":"Port skanerlashda bir manbadan ko‘p portlarga SYN paketlari ketadi.","a":true,"e":"Yopiq portlar RST bilan, ochiqlari SYN-ACK bilan javob beradi."},
+   {"s":"NXDomain (rcode 3) — DNS server ishlamayotganini bildiradi.","a":false,"e":"Server ishlayapti va «bunday nom yo‘q» deb javob berdi. Ishlamayotgan server — javob umuman yo‘q yoki ServFail (2)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Monitoring va diagnostika" data-sub="16-amaliy">
+  <h2>Tarmoq monitoringi va diagnostikasini amalga oshirish</h2>
+  <p class="lead-p">Amaliyot to‘rt qismdan iborat: (1) paketlar tahlili, (2) faol o‘lchov — ping statistikasi, (3) passiv o‘lchov — SNMP hisoblagichlari, (4) avtomatik tekshiruv — Nagios plagini va sabab tahlili.</p>
+
+  <h3>Namunaviy topshiriq 1. Paketlarni yozib olish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Interfeysni tanlash</div><p>Wireshark → bosh oynada faol interfeys (grafigi «tirik» bo‘lgan Ethernet yoki Wi-Fi). Server’da: <code>tcpdump -D</code> ro‘yxatdan.</p></li>
+    <li><div class="st-title">Capture filtr (ixtiyoriy)</div><p>Faqat kerakli trafik: <code>host 10.10.20.45</code>. Bu fayl hajmini kichik qiladi.</p></li>
+    <li><div class="st-title">Muammoni takrorlash</div><p>Ushlash yoqiq turganda foydalanuvchi muammoli harakatni bajaradi (saytni ochadi, kiradi). So‘ng Stop tugmasi, File → Save As → <code>hemis_sekin.pcapng</code>.</p></li>
+    <li><div class="st-title">Tahlil</div><p>Display filtrlar, Statistics → Conversations (kim ko‘p gaplashyapti), Statistics → I/O Graph, Analyze → Expert Information (retransmission, xatolar).</p></li>
+  </ol>
+
+  <h3>Laboratoriya: Wireshark filtr trenajori</h3>
+  <p>Quyida ishchi stansiya <code>10.10.20.45</code> dan yozib olingan 35 ta paket. Filtr maydoniga display filtr yozing va <kbd>Enter</kbd> bosing (maydon yashil — sintaksis to‘g‘ri, qizil — xato). Paket ustiga bosing — uning qatlamlari ochiladi. Pastdagi 8 ta topshiriq: filtringiz natijasi kerakli paketlar to‘plamiga <b>aynan</b> teng bo‘lsa, topshiriq bajarilgan hisoblanadi.</p>
+  <div class="card" id="a16-ws">
+    <style>
+      #a16-ws .a16-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a16-ws .a16-in{min-width:0;flex:1 1 140px}
+      #a16-ws .a16-in{flex:1;padding:8px 10px;border-radius:9px;border:2px solid var(--line-2);background:var(--surface-2);color:var(--text);font:13px var(--f-mono)}
+      #a16-ws .a16-in.ok{border-color:#34D399} #a16-ws .a16-in.bad{border-color:#FB7185}
+      #a16-ws .a16-msg{font:12px var(--f-mono);color:var(--muted);margin:4px 0 8px;min-height:1.2em}
+      #a16-ws .a16-wrap{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+      #a16-ws table{width:100%;border-collapse:collapse;font:12px var(--f-mono)}
+      #a16-ws th{position:sticky;top:0;background:var(--bg-2);text-align:left;padding:5px 7px;z-index:1}
+      #a16-ws td{padding:3px 7px;white-space:nowrap;border-bottom:1px solid var(--line);cursor:pointer}
+      #a16-ws tr.sel td{outline:1px solid var(--accent)}
+      #a16-ws tr.pDNS td{background:rgba(96,165,250,.10)} #a16-ws tr.pTCP td{background:rgba(167,139,250,.08)} #a16-ws tr.pHTTP td{background:rgba(52,211,153,.12)}
+      #a16-ws tr.pTLS td{background:rgba(34,211,238,.08)} #a16-ws tr.pARP td{background:rgba(251,191,36,.10)} #a16-ws tr.pICMP td{background:rgba(244,114,182,.10)}
+      #a16-ws tr.bad td{background:rgba(251,113,133,.20);color:var(--text)}
+      #a16-ws .a16-det{margin-top:8px;padding:8px 12px;border-radius:10px;background:#05080F;color:#CFFFE3;font:12px/1.55 var(--f-mono);white-space:pre-wrap;min-height:3em}
+      #a16-ws .a16-tasks{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:5px}
+      #a16-ws .a16-tasks li{padding:7px 10px;border-radius:9px;border:1px solid var(--line);font-size:.88rem}
+      #a16-ws .a16-tasks li.ok{border-color:var(--ok);background:rgba(52,211,153,.08)}
+      #a16-ws .a16-cnt{font:600 12px var(--f-mono);color:var(--muted)}
+    </style>
+    <div class="a16-f"><span style="font:700 13px var(--f-mono)">Filtr:</span><input class="a16-in" spellcheck="false" placeholder="masalan: dns" aria-label="Display filtr"><button class="btn sm primary a16-ap" type="button">Qo‘llash</button><button class="btn sm a16-cl" type="button">Tozalash</button></div>
+    <div class="a16-msg"></div>
+    <div class="a16-wrap"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody></tbody></table></div>
+    <div class="a16-cnt"></div>
+    <div class="a16-det">Paket tafsilotlari uchun qatorni bosing.</div>
+    <ul class="a16-tasks"></ul>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-ws'); if(!w) return;
+    function P(t,s,d,pr,len,info,o){ o=o||{}; o.t=t; o.s=s; o.d=d; o.pr=pr; o.len=len; o.info=info; return o; }
+    var PK=[
+      P('0.000000','0.0.0.0','255.255.255.255','DHCP',342,'DHCP Discover - Transaction ID 0x3a1f',{l4:'udp',sp:68,dp:67,app:'dhcp',ttl:128}),
+      P('0.004112','10.10.20.1','10.10.20.45','DHCP',342,'DHCP Offer    - Transaction ID 0x3a1f',{l4:'udp',sp:67,dp:68,app:'dhcp',ttl:255}),
+      P('0.010220','0.0.0.0','255.255.255.255','DHCP',342,'DHCP Request  - Transaction ID 0x3a1f',{l4:'udp',sp:68,dp:67,app:'dhcp',ttl:128}),
+      P('0.013540','10.10.20.1','10.10.20.45','DHCP',342,'DHCP ACK      - Transaction ID 0x3a1f',{l4:'udp',sp:67,dp:68,app:'dhcp',ttl:255}),
+      P('0.120001','Dell_4a:11:02','Broadcast','ARP',42,'Who has 10.10.20.1? Tell 10.10.20.45',{app:'arp',noip:true}),
+      P('0.120910','Cisco_3c:4d:5e','Dell_4a:11:02','ARP',60,'10.10.20.1 is at 00:1a:2b:3c:4d:5e',{app:'arp',noip:true}),
+      P('0.300140','10.10.20.45','10.10.1.53','DNS',72,'Standard query 0x4471 A hemis.adu.uz',{l4:'udp',sp:51544,dp:53,app:'dns',q:'hemis.adu.uz',rc:0,resp:0,ttl:128}),
+      P('0.302210','10.10.1.53','10.10.20.45','DNS',88,'Standard query response 0x4471 A hemis.adu.uz A 10.10.1.10',{l4:'udp',sp:53,dp:51544,app:'dns',q:'hemis.adu.uz',rc:0,resp:1,ttl:127}),
+      P('0.305400','10.10.20.45','10.10.1.10','TCP',66,'50110 → 443 [SYN] Seq=0 Win=64240 MSS=1460',{l4:'tcp',sp:50110,dp:443,f:'S',ttl:128}),
+      P('0.306010','10.10.1.10','10.10.20.45','TCP',66,'443 → 50110 [SYN, ACK] Seq=0 Ack=1 Win=65160',{l4:'tcp',sp:443,dp:50110,f:'SA',ttl:63}),
+      P('0.306200','10.10.20.45','10.10.1.10','TCP',54,'50110 → 443 [ACK] Seq=1 Ack=1',{l4:'tcp',sp:50110,dp:443,f:'A',ttl:128}),
+      P('0.310500','10.10.20.45','10.10.1.10','TLSv1.3',571,'Client Hello (SNI=hemis.adu.uz)',{l4:'tcp',sp:50110,dp:443,f:'PA',app:'tls',ttl:128}),
+      P('0.315800','10.10.1.10','10.10.20.45','TLSv1.3',1514,'Server Hello, Change Cipher Spec, Application Data',{l4:'tcp',sp:443,dp:50110,f:'PA',app:'tls',ttl:63}),
+      P('0.900300','10.10.20.45','10.10.1.53','DNS',76,'Standard query 0x51a0 A kutubxona.adu.uz',{l4:'udp',sp:51545,dp:53,app:'dns',q:'kutubxona.adu.uz',rc:0,resp:0,ttl:128}),
+      P('0.902100','10.10.1.53','10.10.20.45','DNS',136,'Standard query response 0x51a0 No such name A kutubxona.adu.uz',{l4:'udp',sp:53,dp:51545,app:'dns',q:'kutubxona.adu.uz',rc:3,resp:1,ttl:127}),
+      P('1.200050','10.10.20.45','10.10.5.80','TCP',66,'50112 → 80 [SYN] Seq=0 Win=64240',{l4:'tcp',sp:50112,dp:80,f:'S',ttl:128}),
+      P('1.200880','10.10.5.80','10.10.20.45','TCP',66,'80 → 50112 [SYN, ACK] Seq=0 Ack=1',{l4:'tcp',sp:80,dp:50112,f:'SA',ttl:64}),
+      P('1.201000','10.10.20.45','10.10.5.80','TCP',54,'50112 → 80 [ACK] Seq=1 Ack=1',{l4:'tcp',sp:50112,dp:80,f:'A',ttl:128}),
+      P('1.205300','10.10.20.45','10.10.5.80','HTTP',412,'POST /login.php HTTP/1.1  (application/x-www-form-urlencoded)',{l4:'tcp',sp:50112,dp:80,f:'PA',app:'http',m:'POST',host:'eski-portal.adu.uz',body:'login=aziz&parol=Qwerty123',ttl:128}),
+      P('1.420700','10.10.20.45','10.10.5.80','TCP',412,'[TCP Retransmission] 50112 → 80 [PSH, ACK] Seq=1 Len=358',{l4:'tcp',sp:50112,dp:80,f:'PA',re:true,ttl:128}),
+      P('1.452000','10.10.5.80','10.10.20.45','HTTP',620,'HTTP/1.1 200 OK  (text/html)',{l4:'tcp',sp:80,dp:50112,f:'PA',app:'http',code:200,ttl:64}),
+      P('2.000100','10.10.20.45','8.8.8.8','ICMP',74,'Echo (ping) request  id=0x0001, seq=1/256, ttl=128',{app:'icmp',it:8,ttl:128}),
+      P('2.028300','8.8.8.8','10.10.20.45','ICMP',74,'Echo (ping) reply    id=0x0001, seq=1/256, ttl=117',{app:'icmp',it:0,ttl:117}),
+      P('2.500010','10.10.20.77','10.10.1.10','TCP',58,'40001 → 22 [SYN] Seq=0 Win=1024 Len=0',{l4:'tcp',sp:40001,dp:22,f:'S',ttl:52}),
+      P('2.500030','10.10.20.77','10.10.1.10','TCP',58,'40001 → 23 [SYN] Seq=0 Win=1024 Len=0',{l4:'tcp',sp:40001,dp:23,f:'S',ttl:52}),
+      P('2.500700','10.10.1.10','10.10.20.77','TCP',54,'23 → 40001 [RST, ACK] Seq=1 Ack=1',{l4:'tcp',sp:23,dp:40001,f:'RA',ttl:64}),
+      P('2.500900','10.10.20.77','10.10.1.10','TCP',58,'40001 → 3389 [SYN] Seq=0 Win=1024 Len=0',{l4:'tcp',sp:40001,dp:3389,f:'S',ttl:52}),
+      P('2.501100','10.10.1.10','10.10.20.77','TCP',58,'22 → 40001 [SYN, ACK] Seq=0 Ack=1',{l4:'tcp',sp:22,dp:40001,f:'SA',ttl:64}),
+      P('2.501300','10.10.20.77','10.10.1.10','TCP',54,'40001 → 22 [RST] Seq=1',{l4:'tcp',sp:40001,dp:22,f:'R',ttl:52}),
+      P('3.000200','10.10.99.5','10.10.0.1','SNMP',88,'get-request 1.3.6.1.2.1.2.2.1.10.1',{l4:'udp',sp:50000,dp:161,app:'snmp',ttl:64}),
+      P('3.002400','10.10.0.1','10.10.99.5','SNMP',92,'get-response 1.3.6.1.2.1.2.2.1.10.1 = 3897712345',{l4:'udp',sp:161,dp:50000,app:'snmp',ttl:255}),
+      P('3.500000','10.10.20.45','10.10.1.5','NTP',90,'NTP Version 3, client',{l4:'udp',sp:123,dp:123,app:'ntp',ttl:128}),
+      P('3.700100','10.10.20.45','10.10.1.53','DNS',71,'Standard query 0x6a02 A videodars.uz',{l4:'udp',sp:51546,dp:53,app:'dns',q:'videodars.uz',rc:0,resp:0,ttl:128}),
+      P('3.712900','10.10.1.53','10.10.20.45','DNS',71,'Standard query response 0x6a02 Server failure A videodars.uz',{l4:'udp',sp:53,dp:51546,app:'dns',q:'videodars.uz',rc:2,resp:1,ttl:127}),
+      P('4.100400','10.10.1.10','10.10.20.45','TCP',1514,'[TCP Retransmission] 443 → 50110 [PSH, ACK] Seq=1461 Len=1460',{l4:'tcp',sp:443,dp:50110,f:'PA',re:true,ttl:63})];
+    PK.forEach(function(p,i){ p.no=i+1; });
+    function ipn(s){ var a=String(s).split('.'); if(a.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d+$/.test(a[i])||+a[i]>255) return null; n=n*256+(+a[i]); } return n>>>0; }
+    var FIELDS={
+      'frame':function(p){return [true];},'frame.number':function(p){return [p.no];},'frame.len':function(p){return [p.len];},
+      'ip':function(p){return p.noip?undefined:[true];},'ip.addr':function(p){return p.noip?undefined:[p.s,p.d];},'ip.src':function(p){return p.noip?undefined:[p.s];},'ip.dst':function(p){return p.noip?undefined:[p.d];},'ip.ttl':function(p){return p.noip?undefined:[p.ttl];},
+      'tcp':function(p){return p.l4==='tcp'?[true]:undefined;},'udp':function(p){return p.l4==='udp'?[true]:undefined;},
+      'tcp.port':function(p){return p.l4==='tcp'?[p.sp,p.dp]:undefined;},'tcp.srcport':function(p){return p.l4==='tcp'?[p.sp]:undefined;},'tcp.dstport':function(p){return p.l4==='tcp'?[p.dp]:undefined;},
+      'udp.port':function(p){return p.l4==='udp'?[p.sp,p.dp]:undefined;},'udp.srcport':function(p){return p.l4==='udp'?[p.sp]:undefined;},'udp.dstport':function(p){return p.l4==='udp'?[p.dp]:undefined;},
+      'tcp.flags.syn':function(p){return p.l4==='tcp'?[p.f.indexOf('S')>=0?1:0]:undefined;},'tcp.flags.ack':function(p){return p.l4==='tcp'?[p.f.indexOf('A')>=0?1:0]:undefined;},
+      'tcp.flags.reset':function(p){return p.l4==='tcp'?[p.f.indexOf('R')>=0?1:0]:undefined;},'tcp.flags.push':function(p){return p.l4==='tcp'?[p.f.indexOf('P')>=0?1:0]:undefined;},'tcp.flags.fin':function(p){return p.l4==='tcp'?[0]:undefined;},
+      'tcp.analysis.retransmission':function(p){return p.re?[true]:undefined;},
+      'arp':function(p){return p.app==='arp'?[true]:undefined;},'icmp':function(p){return p.app==='icmp'?[true]:undefined;},'icmp.type':function(p){return p.app==='icmp'?[p.it]:undefined;},
+      'dns':function(p){return p.app==='dns'?[true]:undefined;},'dns.qry.name':function(p){return p.app==='dns'?[p.q]:undefined;},'dns.flags.rcode':function(p){return p.app==='dns'?[p.rc]:undefined;},'dns.flags.response':function(p){return p.app==='dns'?[p.resp]:undefined;},
+      'http':function(p){return p.app==='http'?[true]:undefined;},'http.request':function(p){return p.app==='http'&&p.m?[true]:undefined;},'http.request.method':function(p){return p.app==='http'&&p.m?[p.m]:undefined;},
+      'http.host':function(p){return p.host?[p.host]:undefined;},'http.response.code':function(p){return p.code?[p.code]:undefined;},'http.file_data':function(p){return p.body?[p.body]:undefined;},
+      'tls':function(p){return p.app==='tls'?[true]:undefined;},'dhcp':function(p){return p.app==='dhcp'?[true]:undefined;},'snmp':function(p){return p.app==='snmp'?[true]:undefined;},'ntp':function(p){return p.app==='ntp'?[true]:undefined;}};
+    FIELDS.bootp=FIELDS.dhcp; FIELDS.ssl=FIELDS.tls; FIELDS['tcp.flags.rst']=FIELDS['tcp.flags.reset'];
+    function lex(s){ var re=/\s*(?:(\(|\))|(&&|\|\||==|!=|>=|<=|>|<|!)|("(?:[^"\\]|\\.)*")|([A-Za-z_][A-Za-z0-9_.\-]*)|([0-9][0-9A-Fa-fx.:\/]*))/y, T=[], m; re.lastIndex=0;
+      while(re.lastIndex<s.length){ if(/^\s*$/.test(s.slice(re.lastIndex))) break; m=re.exec(s); if(!m) throw 'Noto‘g‘ri belgi: «'+s.slice(re.lastIndex).trim().charAt(0)+'»';
+        if(m[1]) T.push({k:'p',v:m[1]}); else if(m[2]) T.push({k:'o',v:m[2]}); else if(m[3]) T.push({k:'s',v:JSON.parse(m[3])});
+        else if(m[4]){ var lw=m[4].toLowerCase(), al={and:'&&',or:'||',not:'!',eq:'==',ne:'!=',gt:'>',lt:'<',ge:'>=',le:'<='}; if(al[lw]) T.push({k:'o',v:al[lw]}); else if(lw==='contains') T.push({k:'o',v:'contains'}); else if(lw==='true'||lw==='false') T.push({k:'n',v:lw==='true'?1:0}); else T.push({k:'f',v:m[4]}); }
+        else T.push({k:'n',v:m[5]}); }
+      return T; }
+    function parse(s){ var T=lex(s), i=0;
+      function pk(){ return T[i]; } function nx(){ return T[i++]; }
+      function OR(){ var a=AND(); while(pk()&&pk().k==='o'&&pk().v==='||'){ nx(); var b=AND(); a=(function(x,y){return function(p){return x(p)||y(p);};})(a,b);} return a; }
+      function AND(){ var a=NOT(); while(pk()&&pk().k==='o'&&pk().v==='&&'){ nx(); var b=NOT(); a=(function(x,y){return function(p){return x(p)&&y(p);};})(a,b);} return a; }
+      function NOT(){ if(pk()&&pk().k==='o'&&pk().v==='!'){ nx(); var a=NOT(); return function(p){return !a(p);}; } return PRIM(); }
+      function PRIM(){ var t=nx(); if(!t) throw 'Ifoda to‘liq emas';
+        if(t.k==='p'&&t.v==='('){ var e=OR(); var c=nx(); if(!c||c.v!==')') throw '«)» yetishmayapti'; return e; }
+        if(t.k!=='f') throw '«'+t.v+'» bu yerda kutilmagan';
+        var F=FIELDS[t.v.toLowerCase()]; if(!F) throw '"'+t.v+'" is neither a field nor a protocol name.';
+        var op=pk(); if(!op||op.k!=='o'||op.v==='&&'||op.v==='||'||op.v==='!'){ return function(p){ var v=F(p); return v!==undefined; }; }
+        nx(); var val=nx(); if(!val||(val.k!=='n'&&val.k!=='s'&&val.k!=='f')) throw '«'+op.v+'» dan keyin qiymat kerak';
+        var raw=val.v, o=op.v;
+        return function(p){ var vs=F(p); if(vs===undefined) return false;
+          function one(x){
+            if(o==='contains') return String(x).indexOf(String(raw))>=0;
+            if(typeof x==='string'&&ipn(x)!==null&&typeof raw==='string'){ var r=String(raw), cid=r.split('/'), base=ipn(cid[0]); if(base!==null){ var bits=cid.length>1?+cid[1]:32, m=bits===0?0:(0xFFFFFFFF<<(32-bits))>>>0, eq=((ipn(x)&m)>>>0)===((base&m)>>>0); return o==='=='?eq:o==='!='?!eq:false; } }
+            if(typeof x==='number'||typeof x==='boolean'){ var nv=(typeof raw==='number')?raw:(/^0x/i.test(raw)?parseInt(raw,16):parseFloat(raw)); var xv=(x===true?1:x===false?0:x); if(isNaN(nv)) return false;
+              return o==='=='?xv===nv:o==='!='?xv!==nv:o==='>'?xv>nv:o==='<'?xv<nv:o==='>='?xv>=nv:xv<=nv; }
+            var sx=String(x), sr=String(raw); return o==='=='?sx===sr:o==='!='?sx!==sr:false; }
+          if(o==='!=') return vs.every(one); return vs.some(one); }; }
+      var e=OR(); if(i<T.length) throw '«'+T[i].v+'» ortiqcha'; return e; }
+    var tb=w.querySelector('tbody'), inp=w.querySelector('.a16-in'), msg=w.querySelector('.a16-msg'), det=w.querySelector('.a16-det'), cur=PK.slice(), ok={};
+    var TASKS=[['Faqat DNS paketlari','dns'],['Ishchi stansiya 10.10.20.45 ishtirok etgan barcha IP paketlar','ip.addr == 10.10.20.45'],['Yangi TCP ulanish urinishlari (SYN bor, ACK yo‘q)','tcp.flags.syn == 1 && tcp.flags.ack == 0'],['Xato bilan qaytgan DNS javoblari (NoError emas)','dns.flags.rcode != 0'],['TCP qayta yuborishlar (retransmission)','tcp.analysis.retransmission'],['Port skaner: 10.10.20.77 yuborgan SYN paketlar','ip.src == 10.10.20.77 && tcp.flags.syn == 1'],['Shifrlanmagan HTTP orqali yuborilgan forma (POST)','http.request.method == "POST"'],['ARP yoki ICMP paketlari','arp || icmp']];
+    var EXP=TASKS.map(function(t){ var f=parse(t[1]); return PK.filter(f).map(function(p){return p.no;}).join(','); });
+    function render(){ tb.innerHTML=cur.map(function(p){ var c='p'+(p.pr.indexOf('TLS')===0?'TLS':p.pr); if(p.re||p.rc>0||(p.f&&p.f.indexOf('R')>=0)) c='bad'; return '<tr class="'+c+'" data-n="'+p.no+'"><td>'+p.no+'</td><td>'+p.t+'</td><td>'+p.s+'</td><td>'+p.d+'</td><td>'+p.pr+'</td><td>'+p.len+'</td><td>'+p.info.replace(/</g,'&lt;')+'</td></tr>'; }).join('');
+      w.querySelector('.a16-cnt').textContent='Ko‘rsatilgan: '+cur.length+' / '+PK.length+' (Displayed: '+cur.length+')'; }
+    function tasks(){ var n=0, h=TASKS.map(function(t,i){ if(ok[i]) n++; return '<li class="'+(ok[i]?'ok':'')+'">'+(ok[i]?'✓ ':'• ')+(i+1)+'. '+t[0]+'</li>'; }).join('');
+      w.querySelector('.a16-tasks').innerHTML='<li style="border:0;padding:0"><b>Topshiriqlar: '+n+' / 8</b>'+(n===8?' — siz endi Wireshark bilan «gaplasha» olasiz!':'')+'</li>'+h; }
+    function apply(){ var s=inp.value.trim();
+      if(!s){ cur=PK.slice(); inp.className='a16-in'; msg.textContent=''; render(); return; }
+      try{ var f=parse(s); cur=PK.filter(f); inp.className='a16-in ok'; var got=cur.map(function(p){return p.no;}).join(','), hit=[];
+        EXP.forEach(function(e,i){ if(e===got&&!ok[i]){ ok[i]=true; hit.push(i+1); } });
+        msg.textContent=hit.length?'✓ '+hit.join(', ')+'-topshiriq bajarildi!':(cur.length?'':'Filtr to‘g‘ri, lekin mos paket yo‘q.');
+      } catch(e){ inp.className='a16-in bad'; msg.textContent='✗ '+e; cur=[]; }
+      render(); tasks(); }
+    function detail(p){ var L=['Frame '+p.no+': '+p.len+' bytes on wire ('+p.len*8+' bits)'];
+      if(p.noip){ L.push('Ethernet II, Src: '+p.s+', Dst: '+p.d,'Address Resolution Protocol ('+(p.info.indexOf('Who')===0?'request':'reply')+')','    '+p.info); }
+      else { L.push('Ethernet II','Internet Protocol Version 4, Src: '+p.s+', Dst: '+p.d,'    Time to Live: '+p.ttl+(p.ttl>=120?'  (Windows boshlang‘ich TTL=128)':p.ttl<=64&&p.ttl>32?'  (Linux/boshlang‘ich 64)':''));
+        if(p.l4==='tcp') L.push('Transmission Control Protocol, Src Port: '+p.sp+', Dst Port: '+p.dp,'    Flags: '+(p.f.indexOf('S')>=0?'SYN ':'')+(p.f.indexOf('R')>=0?'RST ':'')+(p.f.indexOf('P')>=0?'PSH ':'')+(p.f.indexOf('A')>=0?'ACK':'')+(p.re?'\n    [Expert Info (Note/Sequence): This frame is a (suspected) retransmission]':''));
+        if(p.l4==='udp') L.push('User Datagram Protocol, Src Port: '+p.sp+', Dst Port: '+p.dp);
+        if(p.app==='dns') L.push('Domain Name System ('+(p.resp?'response':'query')+')','    Queries: '+p.q+': type A, class IN'+(p.resp?'\n    Flags: Reply code: '+['No error (0)','','Server failure (2)','No such name (3)'][p.rc]:''));
+        if(p.app==='http') L.push('Hypertext Transfer Protocol'+(p.m?'\n    '+p.m+' /login.php HTTP/1.1\n    Host: '+p.host+'\nHTML Form URL Encoded: application/x-www-form-urlencoded\n    Form item: "'+p.body.replace('&','"  Form item: "')+'"   <-- PAROL OCHIQ MATNDA!':'\n    HTTP/1.1 '+p.code+' OK'));
+        if(p.app==='tls') L.push('Transport Layer Security','    TLSv1.3 Record Layer: Handshake Protocol — mazmun shifrlangan');
+        if(p.app==='icmp') L.push('Internet Control Message Protocol','    Type: '+p.it+(p.it===8?' (Echo (ping) request)':' (Echo (ping) reply)'));
+        if(p.app==='snmp') L.push('Simple Network Management Protocol','    community: public   <-- SNMPv2c: community ochiq matnda!','    '+p.info);
+        if(p.app==='dhcp') L.push('Dynamic Host Configuration Protocol','    '+p.info);
+        if(p.app==='ntp') L.push('Network Time Protocol (NTP Version 3, client)'); }
+      det.textContent=L.join('\n'); }
+    tb.addEventListener('click',function(e){ var tr=e.target.closest('tr'); if(!tr) return; tb.querySelectorAll('tr.sel').forEach(function(x){x.classList.remove('sel');}); tr.classList.add('sel'); detail(PK[+tr.getAttribute('data-n')-1]); });
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') apply(); });
+    inp.addEventListener('input',function(){ var s=inp.value.trim(); if(!s){ inp.className='a16-in'; return; } try{ parse(s); inp.className='a16-in ok'; }catch(er){ inp.className='a16-in bad'; } });
+    w.querySelector('.a16-ap').addEventListener('click',apply);
+    w.querySelector('.a16-cl').addEventListener('click',function(){ inp.value=''; apply(); });
+    render(); tasks();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Topilmalarning ma’nosi</span><p>Trenajordagi faylda uchta jiddiy muammo yashiringan: (1) <code>eski-portal.adu.uz</code> parolni HTTP orqali <b>ochiq</b> qabul qiladi — HTTPS’ga o‘tkazish shart; (2) <code>10.10.20.77</code> — ichki tarmoqdagi port skaner (zararlangan kompyuter yoki «qiziquvchan» talaba) — xavfsizlik hodisasi; (3) SNMP v2c <code>public</code> community bilan ishlayapti. DNS xatolari va qayta yuborishlar esa «sekin» shikoyatining texnik sabablari bo‘lishi mumkin.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Ping statistikasi va jitter</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; ping -n 6 10.10.1.10</span></div><pre>Reply from 10.10.1.10: bytes=32 time=12ms TTL=63
+Reply from 10.10.1.10: bytes=32 time=48ms TTL=63
+Request timed out.
+Reply from 10.10.1.10: bytes=32 time=15ms TTL=63
+Reply from 10.10.1.10: bytes=32 time=40ms TTL=63
+Reply from 10.10.1.10: bytes=32 time=13ms TTL=63
+
+Ping statistics for 10.10.1.10:
+    Packets: Sent = 6, Received = 5, Lost = 1 (16% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 12ms, Maximum = 48ms, Average = 25ms</pre></div>
+  <p>Windows o‘rtacha kechikishni ko‘rsatadi, lekin <b>jitter</b>ni emas. O‘rtacha 25 ms yaxshi ko‘rinadi, ammo 12 → 48 → 15 → 40 sakrashlar video-darsda «qotish»ga olib keladi. Jitter’ni o‘zingiz hisoblaysiz.</p>
+  <div class="w-py" data-title="Ping tahlilchisi" data-desc="Birinchi qatorda N, keyin N ta qator: RTT (ms, butun yoki kasr) yoki «timeout». Chiqaring: 1) «Yuborildi: N, qabul: K, yo‘qotish: X%» (X — 1 xona aniqlikda); 2) «RTT min/o‘rtacha/max: a/b/c ms» (har biri 1 xona); 3) «Jitter: j ms» — qabul qilingan ketma-ket RTT’lar ayirmasi modullarining o‘rtachasi (1 xona; qabul 2 tadan kam bo‘lsa 0.0). K = 0 bo‘lsa, 2–3-qatorlar o‘rniga «Javob yo‘q»." data-stdin="6\n12\n48\ntimeout\n15\n40\n13" data-rows="14">
+  <script type="text/plain" class="kod">
+n = int(input())
+rtt = []
+yoqoldi = 0
+for _ in range(n):
+    q = input().strip()
+    # timeout yoki son
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\n12\n48\ntimeout\n15\n40\n13","out":"Yuborildi: 6, qabul: 5, yo‘qotish: 16.7%\nRTT min/o‘rtacha/max: 12.0/25.6/48.0 ms\nJitter: 30.2 ms","nom":"namuna"},{"in":"4\n1\n1\n2\n1","out":"Yuborildi: 4, qabul: 4, yo‘qotish: 0.0%\nRTT min/o‘rtacha/max: 1.0/1.2/2.0 ms\nJitter: 0.7 ms","nom":"LAN"},{"in":"3\ntimeout\ntimeout\ntimeout","out":"Yuborildi: 3, qabul: 0, yo‘qotish: 100.0%\nJavob yo‘q","nom":"xost o‘chiq"},{"in":"2\n30.5\ntimeout","out":"Yuborildi: 2, qabul: 1, yo‘qotish: 50.0%\nRTT min/o‘rtacha/max: 30.5/30.5/30.5 ms\nJitter: 0.0 ms","nom":"bitta javob"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+rtt = []
+yoqoldi = 0
+for _ in range(n):
+    q = input().strip()
+    if q == "timeout":
+        yoqoldi += 1
+    else:
+        rtt.append(float(q))
+k = len(rtt)
+print(f"Yuborildi: {n}, qabul: {k}, yo‘qotish: {yoqoldi * 100 / n:.1f}%")
+if k == 0:
+    print("Javob yo‘q")
+else:
+    print(f"RTT min/o‘rtacha/max: {min(rtt):.1f}/{sum(rtt) / k:.1f}/{max(rtt):.1f} ms")
+    if k < 2:
+        j = 0.0
+    else:
+        j = sum(abs(rtt[i] - rtt[i - 1]) for i in range(1, k)) / (k - 1)
+    print(f"Jitter: {j:.1f} ms")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. SNMP hisoblagichidan kanal yuklamasi</h3>
+  <p>Monitoring tizimi har 5 daqiqada <code>ifInOctets</code> ni so‘raydi. Yuklama = (ikki o‘lchov orasidagi bayt farqi × 8) / (vaqt farqi × kanal tezligi). Nozik joy: <b>Counter32</b> 4 294 967 295 dan keyin 0 ga qaytadi — 1 Gbit/s kanalda bu yuklama yuqori bo‘lsa, taxminan har yarim daqiqada sodir bo‘lishi mumkin! Shuning uchun tez kanallarda 64 bitli <code>ifHCInOctets</code> ishlatiladi.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>$ snmpget (ikki o‘lchov, 300 s oraliq)</span></div><pre>$ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
+IF-MIB::ifInOctets.1 = Counter32: 3897712345      <span class="tc"># t = 0 s</span>
+$ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
+IF-MIB::ifInOctets.1 = Counter32: 1102345678      <span class="tc"># t = 300 s — kichraydi?! hisoblagich to‘lib qaytgan</span></pre></div>
+  <div class="w-py" data-title="Kanal yuklamasi kalkulyatori" data-desc="Kiritish: 1-qator — kanal tezligi (Mbit/s); 2-qator — «t1 c1» (soniya va ifInOctets); 3-qator — «t2 c2». Agar c2 &lt; c1 bo‘lsa, Counter32 to‘lib qaytgan: farq = c2 + 2**32 − c1. Chiqaring: «Yuklama: X%» (1 xona) va holat: 90 va undan yuqori — «CRITICAL», 70 va undan yuqori — «WARNING», aks holda «OK»." data-stdin="100\n0 3897712345\n300 1102345678">
+  <script type="text/plain" class="kod">
+tezlik = float(input())          # Mbit/s
+t1, c1 = map(int, input().split())
+t2, c2 = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n0 3897712345\n300 1102345678","out":"Yuklama: 40.0%\nOK","nom":"to‘lib qaytgan hisoblagich"},{"in":"1000\n0 1000000\n60 751000000","out":"Yuklama: 10.0%\nOK","nom":"1 Gbit/s"},{"in":"10\n100 0\n400 337500000","out":"Yuklama: 90.0%\nCRITICAL","nom":"chegarada 90"},{"in":"50\n0 500\n300 1312500500","out":"Yuklama: 70.0%\nWARNING","nom":"chegarada 70"}]</script>
+  <script type="text/plain" class="yechim">
+tezlik = float(input())
+t1, c1 = map(int, input().split())
+t2, c2 = map(int, input().split())
+farq = c2 - c1
+if farq < 0:
+    farq += 2 ** 32
+foiz = farq * 8 / ((t2 - t1) * tezlik * 1_000_000) * 100
+print(f"Yuklama: {foiz:.1f}%")
+if foiz >= 90:
+    print("CRITICAL")
+elif foiz >= 70:
+    print("WARNING")
+else:
+    print("OK")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Nagios’ga xizmat qo‘shish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Plagin bor-yo‘qligini tekshiring</div><p><code>ls /usr/local/nagios/libexec/</code> — check_ping, check_http, check_disk, check_snmp… Yo‘q bo‘lsa — o‘zingiz yozasiz (pastdagi mashq).</p></li>
+    <li><div class="st-title">Buyruqni ta’riflang</div><p><code>define command { command_name check_disk_remote  command_line $USER1$/check_by_ssh -H $HOSTADDRESS$ -C "/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /" }</code></p></li>
+    <li><div class="st-title">Xizmatni ta’riflang</div><p><code>define service { host_name HEMIS-SRV  service_description Disk /  check_command check_disk_remote }</code></p></li>
+    <li><div class="st-title">Sintaksisni tekshirib, qayta yuklang</div><p><code>/usr/local/nagios/bin/nagios -v /usr/local/nagios/etc/nagios.cfg</code> → «Total Errors: 0» → <code>systemctl reload nagios</code>.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Filtr natijasini bashorat qiling"><script type="application/json">
+  [{"t":"ip.addr va ARP","task":"<p>Trenajorda <code>ip.addr == 10.10.20.45</code> filtrini qo‘llang.</p>","predict":{"q":"5- va 6-ARP paketlari (Who has 10.10.20.1? Tell 10.10.20.45) ko‘rinadimi?","o":["Ha","Yo‘q"],"a":1},"result":"Yo‘q","why":"ARP — IP paket emas, unda ip.addr maydoni yo‘q. ARP manzillari uchun alohida maydonlar bor (Wireshark’da <code>arp.src.proto_ipv4</code>).","more":"DHCP Discover ham ko‘rinmaydi: uning manbasi hali 0.0.0.0."},
+   {"t":"!= ning ma’nosi","task":"<p>Filtr: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"Nechta paket ko‘rinadi?","o":["2","3","6","32"],"a":0},"result":"2 ta (No such name va Server failure)","why":"So‘rovlarda rcode = 0, muvaffaqiyatli javobda ham 0. DNS bo‘lmagan paketlarda bu maydon umuman yo‘q — ular chiqmaydi.","more":"<code>!(dns.flags.rcode == 0)</code> esa DNS bo‘lmagan barcha paketlarni ham ko‘rsatardi — farqni sinab ko‘ring."},
+   {"t":"Skaner natijasi","task":"<p>Filtr: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"Qaysi port ochiq ekanini aniqlaysizmi?","o":["22 ochiq (SYN, ACK), 23 yopiq (RST)","Hamma portlar ochiq","Hamma yopiq","Aniqlab bo‘lmaydi"],"a":0},"result":"22 — ochiq, 23 — yopiq, 3389 — javob yo‘q (firewall jim tashlagan)","why":"SYN-ACK — port tinglayapti; RST — port yopiq; javobsizlik — filtrlangan.","more":"Nmap aynan shu mantiq bilan open/closed/filtered deb belgilaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">1–8: Wireshark trenajoridagi 8 ta topshiriq (avtomatik tekshiriladi). Quyida — 9–11-topshiriqlar.</p>
+
+  <div class="w-py" data-title="9. O‘z Nagios plaginingiz: check_disk" data-desc="Kiritish: 1-qator — bo‘lim (masalan /), 2-qator — band foizi (butun son), 3-qator — «W C» chegaralar. Holat: band ≥ C — CRITICAL (kod 2), band ≥ W — WARNING (1), aks holda OK (0). Band 0–100 oralig‘ida bo‘lmasa yoki W ≥ C bo‘lsa — UNKNOWN (3) va matn «DISK UNKNOWN - noto‘g‘ri parametr». Chiqish: 1-qator «DISK HOLAT - BO‘LIM N% used | used=N%;W;C», 2-qator «exit KOD»." data-stdin="/\n87\n80 90">
+  <script type="text/plain" class="kod">
+bolim = input()
+band = int(input())
+w, c = map(int, input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"/\n87\n80 90","out":"DISK WARNING - / 87% used | used=87%;80;90\nexit 1","nom":"WARNING"},{"in":"/var\n42\n80 90","out":"DISK OK - /var 42% used | used=42%;80;90\nexit 0","nom":"OK"},{"in":"/home\n90\n80 90","out":"DISK CRITICAL - /home 90% used | used=90%;80;90\nexit 2","nom":"chegarada CRITICAL"},{"in":"/\n120\n80 90","out":"DISK UNKNOWN - noto‘g‘ri parametr\nexit 3","nom":"120%"},{"in":"/\n50\n90 80","out":"DISK UNKNOWN - noto‘g‘ri parametr\nexit 3","nom":"W ≥ C"}]</script>
+  <script type="text/plain" class="yechim">
+bolim = input()
+band = int(input())
+w, c = map(int, input().split())
+if not (0 <= band <= 100) or w >= c:
+    print("DISK UNKNOWN - noto‘g‘ri parametr")
+    print("exit 3")
+else:
+    if band >= c:
+        holat, kod = "CRITICAL", 2
+    elif band >= w:
+        holat, kod = "WARNING", 1
+    else:
+        holat, kod = "OK", 0
+    print(f"DISK {holat} - {bolim} {band}% used | used={band}%;{w};{c}")
+    print(f"exit {kod}")
+  </script></div>
+
+  <div class="w-match" data-title="10. Simptom → birinchi tekshiruv"><script type="application/json">
+  [["Kompyuter 169.254.x.x manzil olgan","DHCP: Wireshark’da dhcp filtri — Offer kelyaptimi?"],["Sayt nomi ochilmaydi, IP bilan ochiladi","dns.flags.rcode != 0 va DNS server javobi"],["Fayl ko‘chirish juda sekin, ping normal","tcp.analysis.retransmission va interfeys xatolari"],["Kanal grafigi 95% da «tekis» turibdi","NetFlow/Conversations: kim yuklayapti"],["Ovozli qo‘ng‘iroqda so‘zlar «yutilmoqda»","Jitter va paket yo‘qotish (IP SLA, ping seriyasi)"],["Server jurnalida tunda ko‘p ulanish urinishlari","tcp.flags.syn == 1 && tcp.flags.ack == 0 — skaner/brute force"]]
+  </script></div>
+
+  <div class="w-order" data-title="11. Nagios’ga yangi xost qo‘shish tartibi" data-desc="Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Qurilmada SNMP/agentni yoqish va monitoring serveriga ACL bilan ruxsat berish","Plaginni qo‘lda ishga tushirib sinash (check_snmp -H … -o …)","define host va define service bloklarini .cfg fayliga yozish","nagios -v nagios.cfg bilan konfiguratsiyani tekshirish (Total Errors: 0)","Nagios xizmatini qayta yuklash (systemctl reload nagios)","Veb-interfeysda holat OK ekanini va ogohlantirish kontaktlarini tekshirish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>ip.addr = 10.10.20.45</code> (bitta «=»)</td><td>Eski versiyalarda sintaksis xatosi</td><td><code>==</code> yoki <code>eq</code></td></tr>
+    <tr><td><code>tcp.port == 80 || 443</code></td><td>«443» alohida shart sifatida noto‘g‘ri talqin qilinadi</td><td><code>tcp.port == 80 || tcp.port == 443</code> yoki <code>tcp.port in {80 443}</code></td></tr>
+    <tr><td>Switch’ning oddiy portida Wireshark ishga tushirib, boshqalar trafigini kutish</td><td>Faqat o‘z trafigingiz va broadcast ko‘rinadi</td><td>SPAN/port mirroring yoki TAP</td></tr>
+    <tr><td>Counter32 to‘lib qolishini hisobga olmaslik</td><td>Grafikda manfiy yoki ulkan sakrash</td><td>Wrap tuzatish yoki 64-bit <code>ifHCInOctets</code></td></tr>
+    <tr><td>Nagios plagini faqat matn qaytaradi, chiqish kodi yo‘q</td><td>Hamma narsa OK ko‘rinadi</td><td>0/1/2/3 kodlarni qaytarish</td></tr>
+    <tr><td>Har bir buzilgan qurilma uchun alohida signal</td><td>Yadro switch o‘chsa — 200 ta SMS</td><td>Parent/child bog‘liqlik: UNREACHABLE xabarlarini bostirish</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: asosiy sabab tahlilchisi</h3>
+    <p>Kechasi 02:14 da monitoringdan bir vaqtda o‘nlab ogohlantirish keldi. Qaysi biri haqiqiy nosozlik? Topologiya: N ta qator <code>qurilma ota</code> (ota yo‘q bo‘lsa <code>-</code>). So‘ng M va M ta javob bermayotgan qurilma. Har bir javob bermayotgan qurilma uchun (kiritilgan tartibda): agar otasi ham javob bermayapti — <code>X: UNREACHABLE (sabab: Y)</code>, bu yerda Y — ota tomon zanjirdagi <b>eng yuqori</b> javob bermayotgan qurilma; aks holda — <code>X: DOWN</code>. Oxirida <code>Asosiy nosozliklar: K</code> (DOWN soni). <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Root cause analyzer" data-stdin="6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+ota = {}
+for _ in range(n):
+    q, o = input().split()
+    ota[q] = o
+m = int(input())
+ochgan = [input().strip() for _ in range(m)]
+    </script>
+    <script type="application/json" class="testlar">[{"in":"6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW","out":"LAB-SW: UNREACHABLE (sabab: BINO1-SW)\nBINO1-SW: DOWN\nWIFI-AP1: UNREACHABLE (sabab: BINO2-SW)\nBINO2-SW: DOWN\nAsosiy nosozliklar: 2","nom":"ikki bino"},{"in":"5\nCORE -\nB1 CORE\nB2 CORE\nL1 B1\nL2 L1\n5\nL2\nL1\nB1\nCORE\nB2","out":"L2: UNREACHABLE (sabab: CORE)\nL1: UNREACHABLE (sabab: CORE)\nB1: UNREACHABLE (sabab: CORE)\nCORE: DOWN\nB2: UNREACHABLE (sabab: CORE)\nAsosiy nosozliklar: 1","nom":"yadro o‘chdi"},{"in":"4\nCORE -\nB1 CORE\nL1 B1\nL2 L1\n2\nL2\nB1","out":"L2: DOWN\nB1: DOWN\nAsosiy nosozliklar: 2","nom":"uzilgan zanjir (L1 ishlayapti)"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+ota = {}
+for _ in range(n):
+    q, o = input().split()
+    ota[q] = o
+m = int(input())
+ochgan = [input().strip() for _ in range(m)]
+toplam = set(ochgan)
+asosiy = 0
+for x in ochgan:
+    o = ota.get(x, "-")
+    if o != "-" and o in toplam:
+        sabab = o
+        while ota.get(sabab, "-") != "-" and ota[sabab] in toplam:
+            sabab = ota[sabab]
+        print(f"{x}: UNREACHABLE (sabab: {sabab})")
+    else:
+        print(f"{x}: DOWN")
+        asosiy += 1
+print(f"Asosiy nosozliklar: {asosiy}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Faqat 443-portdagi TCP trafikini ko‘rsatuvchi display filtr?","o":["tcp.port == 443","port 443","tcp port 443","tcp.443"],"a":0,"e":"Qolganlari — capture (BPF) sintaksisi yoki xato."},
+   {"q":"RTT’lar: 10, 30, 20 ms. Jitter (qo‘shni ayirmalar o‘rtachasi)?","o":["15 ms","20 ms","10 ms","30 ms"],"a":0,"e":"|30−10| = 20, |20−30| = 10, o‘rtacha 15."},
+   {"q":"100 Mbit/s kanalda 60 s ichida 450 000 000 bayt o‘tdi. Yuklama?","o":["60%","45%","75%","6%"],"a":0,"e":"450e6 × 8 / (60 × 100e6) = 0,6."},
+   {"q":"Nagios plagini «exit 2» bilan tugadi. Holat?","o":["CRITICAL","WARNING","OK","UNKNOWN"],"a":0,"e":"0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN."},
+   {"q":"Yadro switch o‘chdi, unga ulangan 20 ta switch javob bermayapti. Nagios ularni qanday belgilaydi (parent sozlangan bo‘lsa)?","o":["UNREACHABLE","DOWN","OK","UNKNOWN"],"a":0,"e":"Faqat yadro DOWN; qolganlari — UNREACHABLE, ular uchun signal bostiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Wireshark’da paketlarni ushlash tartibini tushuntiring.</summary><p>Interfeysni tanlash → (ixtiyoriy) capture filtr → ushlashni boshlash → muammoni takrorlash → to‘xtatish va saqlash (.pcapng) → display filtrlar, Statistics va Expert Information bilan tahlil.</p></details>
+    <details class="qa"><summary>Port skanerlashni Wireshark’da qanday aniqlaysiz?</summary><p>Bir manbadan qisqa vaqtda ko‘p portlarga SYN (ACK’siz): <code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>, so‘ng Statistics → Conversations/Endpoints.</p></details>
+    <details class="qa"><summary>TCP retransmission’lar ko‘pligi nimani bildiradi?</summary><p>Paket yo‘qotish: tiqilgan kanal, nosoz kabel/port (CRC), Wi-Fi interferensiyasi yoki qabul qiluvchining ortiqcha yuklanganligi.</p></details>
+    <details class="qa"><summary>Jitter nima va qanday hisoblanadi?</summary><p>Kechikishning o‘zgaruvchanligi; oddiy usulda — ketma-ket RTT’lar ayirmasi modullarining o‘rtachasi. Ovoz/video sifatiga ta’sir qiladi.</p></details>
+    <details class="qa"><summary>SNMP hisoblagichlaridan yuklama qanday hisoblanadi?</summary><p>(c2 − c1) × 8 / ((t2 − t1) × tezlik) × 100%; c2 &lt; c1 bo‘lsa, Counter32 to‘lib qaytgan — 2³² qo‘shiladi.</p></details>
+    <details class="qa"><summary>Nagios plagini qanday ishlaydi?</summary><p>Tekshiruvni bajaradi, bir qator holat matni (perfdata bilan) chiqaradi va 0–3 chiqish kodi bilan holatni qaytaradi.</p></details>
+    <details class="qa"><summary>DOWN va UNREACHABLE farqi nimada?</summary><p>DOWN — xostning o‘zi javob bermayapti va otasi ishlayapti; UNREACHABLE — xostga yo‘l (ota qurilma) ishlamayapti, uning o‘zi sog‘ bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>Capture faylidan qanday xavfsizlik muammolarini topish mumkin?</summary><p>Ochiq matndagi parollar (HTTP, FTP, Telnet), SNMP community, skanerlash, noma’lum tashqi manzillarga ulanishlar, ARP spoofing belgilari.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Tarmoq monitoringi va diagnostika vositalari (Wireshark, PRTG, Nagios) bo‘yicha amaliy ishlar.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi trafikni o‘z kompyuteringizda Wireshark bilan yozib oling (kamida 500 paket) va 5 ta display filtr bilan tahlil qiling.</li>
+    <li>Statistics → Conversations va I/O Graph rasmlarini hisobotga qo‘shing, eng «og‘ir» suhbatdoshni aniqlang.</li>
+    <li>Variantdagi metrika uchun Python skript yozing (darsdagi ping/SNMP/check_disk namunalaridan foydalanib) va uni Nagios plagini formatiga keltiring.</li>
+    <li>Hisobot: filtrlar jadvali (filtr — natija — xulosa), skript kodi va sinov natijalari.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["DNS trafigi: so‘rovlar soni, NXDomain ulushi; metrika — DNS javob vaqti","HTTPS: TLS qo‘l siqishuvi va SNI; metrika — sayt javob vaqti (check_http analogi)","ICMP: ping seriyasi; metrika — yo‘qotish va jitter","DHCP: manzil olish jarayoni; metrika — DHCP havzasidagi bo‘sh manzillar foizi","ARP: broadcast ulushi; metrika — ARP so‘rovlari chastotasi","TCP retransmission: fayl yuklab olishda; metrika — retransmission foizi","Video oqim (UDP/QUIC): metrika — kanal yuklamasi (SNMP formulasi)","Onlayn o‘yin: UDP paketlar oralig‘i; metrika — jitter","Elektron pochta (SMTP/IMAP TLS): metrika — port mavjudligi (check_tcp analogi)","NTP: vaqt sinxronizatsiyasi; metrika — soat farqi (offset) chegarasi","SNMP: so‘rov va javoblar; metrika — interfeys xatolari o‘sishi","Telegram/messenjer trafigi: tashqi manzillar ro‘yxati; metrika — ulanishlar soni"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Paketlar to‘g‘ri yozib olingan, 5 ta filtr to‘g‘ri va izohlangan</td><td>1</td></tr>
+    <tr><td>Statistika (Conversations, I/O Graph) tahlili</td><td>1</td></tr>
+    <tr><td>Python metrika skripti ishlaydi</td><td>1</td></tr>
+    <tr><td>Skript Nagios formatida (holat, perfdata, kod)</td><td>1</td></tr>
+    <tr><td>Hisobot sifati va himoya</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Display filtrlar</b>Maydon + taqqoslash + mantiq: ip.addr, tcp.port, tcp.flags.*, dns.flags.rcode.</div>
+    <div><b>Dalillar</b>DNS xatolari, retransmission, skaner izlari, ochiq parollar — fayldan topiladi.</div>
+    <div><b>Ping</b>O‘rtacha kechikish yetarli emas — yo‘qotish va jitter’ni ham o‘lchang.</div>
+    <div><b>SNMP</b>Yuklama = Δbayt × 8 / (Δt × tezlik); Counter32 wrap’ni hisobga oling.</div>
+    <div><b>Nagios plagini</b>Matn + perfdata + chiqish kodi (0/1/2/3).</div>
+    <div><b>Sabab tahlili</b>Parent/child bog‘liqlik: bitta DOWN, qolganlari UNREACHABLE.</div>
+    <div><b>Tartib</b>Gipoteza → filtr/o‘lchov → xulosa → hujjat.</div>
+  </div>
+</section>

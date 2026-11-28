@@ -1,0 +1,522 @@
+<!--meta
+{
+  "lead": "Universitetda 1500 ta kompyuter va 12 000 foydalanuvchi bor. Har bir kompyuterda alohida «admin/123» paroli bilan ishlash — tartibsizlik va xavf. Shuning uchun tashkilotlarda bitta markaz tuziladi: <b>Windows Server</b> va <b>Active Directory</b>. Ma’mur foydalanuvchini bir marta yaratadi — u istalgan kompyuterga o‘z paroli bilan kiradi, o‘z papkalarini va printerini ko‘radi, ishdan ketganda esa bitta buyruq bilan hamma joydan uziladi. Bu darsda Windows Server rollari, AD tuzilmasi, PowerShell bilan foydalanuvchi va guruhlarni boshqarish hamda umumiy papkalarga huquq berishni simulyatorlarda bajarasiz.",
+  "goals": [
+    "Windows Server nashrlari, o‘rnatish variantlari (Server Core, Desktop Experience) va asosiy rollarini farqlaysiz",
+    "serverni ishga tayyorlash qadamlarini (nom, statik IP, rollar) PowerShell buyruqlari bilan bajara olasiz",
+    "Active Directory tuzilmasini (domen, daraxt, o‘rmon, OU, DC, GC) tushuntira olasiz",
+    "PowerShell (New-ADUser, New-ADGroup, Add-ADGroupMember, Unlock-ADAccount) bilan foydalanuvchi va guruhlarni boshqara olasiz",
+    "guruh doiralari va AGDLP tamoyilini qo‘llab, huquqlarni to‘g‘ri rejalashtira olasiz",
+    "umumiy papka (share) va NTFS ruxsatlaridan samarali huquqni hisoblay olasiz"
+  ],
+  "z": "Bitta markaz — minglab hisob",
+  "pyto": "Haqiqiy ma’murlar sichqoncha bilan emas, <b>PowerShell</b> bilan ishlaydi: 200 ta yangi talaba hisobini qo‘lda yaratish bir kun, skript bilan — bir daqiqa. Simulyatordagi har bir buyruqni haqiqiy Windows Server’da ham aynan shunday yozasiz."
+}
+-->
+<div class="hook"><b class="q">Xodim ishdan ketdi. Uning parolini nechta kompyuterda o‘zgartirasiz?</b><p>Agar tarmoqda markaz bo‘lmasa (ishchi guruh, workgroup) — har bir kompyuterda alohida: buxgalteriya kompyuteri, fayl server, printer, Wi-Fi, 1C… Biri esdan chiqsa, sobiq xodim hali ham ichkarida. <b>Active Directory</b>da esa hisob bitta: <code>Disable-ADAccount b.nazarov</code> — va u hech qayerga kira olmaydi. Hokimiyat, bank, universitet, Uzum ofislari — deyarli barcha yirik tashkilotlarning ichki tarmog‘i shu tamoyil ustida qurilgan.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Rol (role)","d":"Serverning asosiy vazifasi: AD DS, DNS, DHCP, File Server, Hyper-V, IIS va h.k. Server Manager yoki <code>Install-WindowsFeature</code> bilan o‘rnatiladi."},
+   {"t":"Active Directory (AD DS)","d":"Microsoft’ning katalog xizmati: foydalanuvchilar, kompyuterlar, guruhlar va siyosatlarni markazlashgan holda saqlaydi va autentifikatsiya qiladi."},
+   {"t":"Domen (domain)","d":"Umumiy AD bazasi va xavfsizlik siyosatiga ega obyektlar guruhi, DNS nomi bilan ataladi: <code>adu.local</code>."},
+   {"t":"Domen kontrolleri (DC)","d":"AD bazasini (NTDS.dit) saqlovchi va foydalanuvchilarni autentifikatsiya qiluvchi server. Ishonchlilik uchun kamida 2 ta bo‘ladi."},
+   {"t":"OU (Organizational Unit)","d":"AD ichidagi «papka»: obyektlarni bo‘limlar bo‘yicha guruhlash va ularga GPO biriktirish yoki boshqaruvni topshirish uchun."},
+   {"t":"Guruh (group)","d":"Foydalanuvchilar to‘plami. Huquq odamga emas, guruhga beriladi. Turi: Security yoki Distribution; doirasi: Domain Local, Global, Universal."},
+   {"t":"GPO (Group Policy Object)","d":"Guruh siyosati: parol talablari, disk ulash, USB taqiqlash kabi sozlamalarni minglab kompyuterlarga avtomatik qo‘llaydi."},
+   {"t":"Kerberos","d":"AD’da asosiy autentifikatsiya protokoli (TCP/UDP 88): foydalanuvchi parolni tarmoq bo‘ylab yubormaydi, «chipta» (ticket) oladi."},
+   {"t":"Share (umumiy resurs)","d":"Tarmoq orqali ochilgan papka yoki printer: <code>\\\\fs01\\Buxgalteriya</code>. SMB protokoli (TCP 445) orqali ishlaydi."},
+   {"t":"NTFS ruxsatlari","d":"Fayl tizimi darajasidagi huquqlar (Read, Modify, Full Control…). Ham lokal, ham tarmoq orqali kirishda ishlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Windows Server" data-sub="10.1-mavzu">
+  <h2>Windows Server operatsion tizimi</h2>
+  <p class="lead-p">Windows Server — tashqi ko‘rinishi oddiy Windows’ga o‘xshaydi, lekin u <b>xizmat ko‘rsatish</b> uchun yaratilgan: yuzlab foydalanuvchini bir vaqtda qabul qiladi, rollar qo‘shib domen kontrolleri, fayl serveri, virtualizatsiya xosti yoki veb-serverga aylanadi.</p>
+
+  <div class="table-wrap"><div class="cap">10.1-jadval. Windows Server nashrlari (2022/2025 avlodi)</div>
+  <table><thead><tr><th>Nashr</th><th>Kimga</th><th>Asosiy farqi</th></tr></thead><tbody>
+    <tr><td>Essentials</td><td>Kichik firma (25 foydalanuvchigacha)</td><td>Arzon, cheklangan; ko‘pincha OEM serverlar bilan keladi</td></tr>
+    <tr><td>Standard</td><td>O‘rta tashkilot, kam virtualizatsiya</td><td>Barcha asosiy rollar; litsenziya 2 ta virtual mashinaga huquq beradi</td></tr>
+    <tr><td>Datacenter</td><td>Ma’lumotlar markazi, ko‘p VM</td><td>Cheksiz VM, Storage Spaces Direct, dasturiy tarmoq (SDN) kabi qo‘shimchalar</td></tr>
+  </tbody></table></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Server Core</h4><p>Grafik interfeyssiz, faqat buyruq satri (<code>sconfig</code>, PowerShell). Diskda kam joy, yangilanishlar va qayta yuklashlar kam, hujum yuzasi kichik. Masofadan Server Manager, Windows Admin Center yoki RSAT bilan boshqariladi. <b>Tavsiya etiladigan</b> variant.</p></div>
+    <div class="card"><h4 style="margin-top:0">Desktop Experience</h4><p>To‘liq grafik interfeys. O‘rganish va GUI talab qiluvchi dasturlar uchun qulay. Diqqat: o‘rnatilgandan keyin Core ↔ Desktop o‘rtasida almashtirib bo‘lmaydi — qayta o‘rnatish kerak.</p></div>
+  </div>
+
+  <h3>Asosiy rollar</h3>
+  <div class="w-match" data-title="Rol → vazifa"><script type="application/json">
+  [["AD DS","Foydalanuvchi va kompyuter hisoblari, autentifikatsiya"],["DNS Server","Nomlarni IP manzilga aylantirish; AD uchun majburiy"],["DHCP Server","Kompyuterlarga IP, niqob, shlyuz, DNS avtomatik berish"],["File and Storage Services","Umumiy papkalar, kvotalar, DFS"],["Hyper-V","Virtual mashinalar xosti"],["Web Server (IIS)","Ichki portal va veb-ilovalar"],["NPS","RADIUS: Wi-Fi va VPN uchun AD orqali autentifikatsiya"],["WSUS","Windows yangilanishlarini markazdan tarqatish"]]
+  </script></div>
+
+  <h3>Yangi serverni ishga tayyorlash: ma’murning birinchi soati</h3>
+  <p>Universitetning yangi serverini domen kontrolleri (DC01) qilamiz. Quyidagi buyruqlar Server Core’da ham, Desktop Experience’da ham bir xil ishlaydi.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: Windows PowerShell — yangi server</span></div><pre>PS C:\&gt; Rename-Computer -NewName "DC01" -Restart
+PS C:\&gt; Get-NetAdapter | Select Name, Status, LinkSpeed
+Name     Status LinkSpeed
+----     ------ ---------
+Ethernet Up     1 Gbps
+PS C:\&gt; New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 10.10.99.10 -PrefixLength 24 -DefaultGateway 10.10.99.1
+PS C:\&gt; Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 127.0.0.1
+PS C:\&gt; Set-TimeZone -Id "West Asia Standard Time"
+PS C:\&gt; Install-WindowsFeature AD-Domain-Services, DNS -IncludeManagementTools
+PS C:\&gt; Install-ADDSForest -DomainName "adu.local" -DomainNetbiosName "ADU" -InstallDns
+SafeModeAdministratorPassword: ************
+The target server will be configured as a domain controller and restarted...</pre></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><b>Server har doim statik IP bilan ishlaydi</b>: DC yoki DNS server manzili o‘zgarib qolsa, butun domen «ko‘r» bo‘lib qoladi. Domen nomi bo‘yicha: o‘quv laboratoriyalarida <code>adu.local</code> qulay, lekin haqiqiy tashkilotda Microsoft ro‘yxatdan o‘tgan domenning subdomenini tavsiya qiladi (masalan, <code>ad.adu.uz</code>) — <code>.local</code> ba’zi qurilmalarda (mDNS) ziddiyat beradi.</p></div>
+  <p>Shu serverga DHCP rolini qo‘shib, talabalar VLAN’i uchun manzillar oralig‘ini yaratish ham bir necha qator:</p>
+  <pre class="code"><span class="code-cap">DHCP — 8-ma’ruzadagi VLAN 30 (TALABA) uchun</span><span class="tb">Install-WindowsFeature</span> DHCP -IncludeManagementTools
+<span class="tb">Add-DhcpServerInDC</span> -DnsName dc01.adu.local -IPAddress 10.10.99.10
+<span class="tb">Add-DhcpServerv4Scope</span> -Name <span class="ts">"TALABA"</span> -StartRange 10.10.30.50 -EndRange 10.10.30.250 -SubnetMask 255.255.255.0
+<span class="tb">Set-DhcpServerv4OptionValue</span> -ScopeId 10.10.30.0 -Router 10.10.30.1 -DnsServer 10.10.99.10 -DnsDomain adu.local
+<span class="tb">Get-DhcpServerv4Lease</span> -ScopeId 10.10.30.0      <span class="tc"># kim qaysi manzilni olgan</span></pre>
+  <p>Routerda esa shu VLAN interfeysiga <code>ip helper-address 10.10.99.10</code> yozilgan bo‘lishi kerak — aks holda talabalarning DHCP broadcast so‘rovi serverga yetib bormaydi.</p>
+
+  <div class="w-order" data-title="Yangi DC: to‘g‘ri tartib" data-desc="Toza o‘rnatilgan serverdan domen kontrolleri yaratish qadamlarini tartiblang."><script type="application/json">
+  ["Serverga mazmunli nom berish (Rename-Computer) va qayta yuklash","Statik IP, shlyuz va DNS (127.0.0.1) sozlash","Yangilanishlarni o‘rnatish, vaqt zonasini to‘g‘rilash","AD DS va DNS rollarini o‘rnatish (Install-WindowsFeature)","Install-ADDSForest bilan yangi o‘rmon va domen yaratish","Qayta yuklangandan keyin dcdiag va DNS yozuvlarini tekshirish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Active Directory" data-sub="10.2-mavzu">
+  <h2>Active Directory va foydalanuvchilarni boshqarish</h2>
+  <p class="lead-p">Active Directory — tashkilotning «telefon kitobi» va «qo‘riqchisi» bir vaqtda: kim borligini, kim qaysi guruhda ekanini saqlaydi va har bir kirish urinishini tekshiradi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Active Directory mantiqiy tuzilmasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="12">
+        <rect x="10" y="10" width="660" height="230" rx="14" fill="none" stroke="#748094" stroke-dasharray="6 4"/><text x="24" y="30" fill="#748094">O‘RMON (forest): adu.local</text>
+        <polygon points="190,45 280,100 100,100" fill="#3A2A05" stroke="#FBBF24" stroke-width="2"/><text x="190" y="90" fill="#FBBF24" text-anchor="middle" font-weight="700">adu.local</text>
+        <polygon points="110,140 170,180 50,180" fill="#0B2A33" stroke="#22D3EE"/><text x="110" y="173" fill="#22D3EE" text-anchor="middle">talaba.adu.local</text>
+        <line x1="190" y1="100" x2="110" y2="140" stroke="#FBBF24"/>
+        <text x="110" y="205" fill="#AEB8C8" text-anchor="middle">bola domen (daraxt)</text>
+        <rect x="320" y="45" width="340" height="180" rx="12" fill="#111722" stroke="#FBBF24"/><text x="335" y="65" fill="#FBBF24">adu.local ichi</text>
+        <rect x="335" y="78" width="140" height="30" rx="6" fill="#1B2440" stroke="#34D399"/><text x="405" y="98" fill="#34D399" text-anchor="middle">OU Rektorat</text>
+        <rect x="335" y="116" width="140" height="30" rx="6" fill="#1B2440" stroke="#34D399"/><text x="405" y="136" fill="#34D399" text-anchor="middle">OU Kafedralar</text>
+        <rect x="355" y="152" width="120" height="26" rx="6" fill="#1B2440" stroke="#34D399" stroke-dasharray="3 2"/><text x="415" y="170" fill="#34D399" text-anchor="middle">OU KompInj</text>
+        <rect x="335" y="186" width="140" height="30" rx="6" fill="#1B2440" stroke="#34D399"/><text x="405" y="206" fill="#34D399" text-anchor="middle">OU Talabalar</text>
+        <text x="495" y="98" fill="#EDF1F7">• foydalanuvchilar</text><text x="495" y="125" fill="#EDF1F7">• kompyuterlar</text><text x="495" y="152" fill="#EDF1F7">• guruhlar</text><text x="495" y="179" fill="#EDF1F7">• GPO biriktiriladi</text>
+        <rect x="140" y="215" width="120" height="20" rx="5" fill="#2A1B3D" stroke="#A78BFA"/><text x="200" y="229" fill="#EDF1F7" text-anchor="middle">DC01, DC02</text>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> O‘rmon → daraxt → domen → OU → obyektlar. Domen kontrollerlari bazani o‘zaro nusxalaydi (replikatsiya).</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">10.2-jadval. AD ning tarkibiy qismlari</div>
+  <table><thead><tr><th>Atama</th><th>Mazmuni</th><th>Universitet misolida</th></tr></thead><tbody>
+    <tr><td>O‘rmon (forest)</td><td>Eng yuqori chegara, umumiy sxema va global katalog</td><td>Butun universitet</td></tr>
+    <tr><td>Domen</td><td>Umumiy baza va siyosatlar; boshqaruv va replikatsiya chegarasi</td><td><code>adu.local</code></td></tr>
+    <tr><td>OU</td><td>Boshqaruv va GPO uchun «papka»</td><td>Rektorat, Buxgalteriya, Kafedralar</td></tr>
+    <tr><td>DC</td><td>AD bazasini saqlovchi server</td><td>DC01, DC02 (zaxira)</td></tr>
+    <tr><td>Global katalog (GC)</td><td>O‘rmondagi barcha obyektlarning qisqa nusxasi, qidiruv uchun</td><td>Odatda har bir DC GC ham bo‘ladi</td></tr>
+    <tr><td>Sayt (site)</td><td>Tarmoq joylashuvi (subnetlar); replikatsiya va kirishni optimallashtirish</td><td>Bosh bino va 2-o‘quv binosi</td></tr>
+    <tr><td>FSMO rollari</td><td>Faqat bitta DC bajaradigan 5 ta maxsus vazifa (masalan, PDC Emulator — vaqt va parollar)</td><td>DC01 da</td></tr>
+  </tbody></table></div>
+
+  <h3>Guruhlar: huquq odamga emas, guruhga beriladi</h3>
+  <p>AD’da guruhlarning ikki <b>turi</b> bor: <i>Security</i> (huquq berish uchun) va <i>Distribution</i> (faqat pochta ro‘yxati). Uchta <b>doira</b> (scope) bor:</p>
+  <div class="table-wrap"><div class="cap">10.3-jadval. Guruh doiralari</div>
+  <table><thead><tr><th>Doira</th><th>A’zolari kim bo‘lishi mumkin</th><th>Qayerda huquq beriladi</th><th>Odatiy qo‘llanilishi</th></tr></thead><tbody>
+    <tr><td>Global</td><td>Faqat o‘z domenidagi foydalanuvchi va guruhlar</td><td>O‘rmondagi istalgan domenda</td><td>Lavozim/bo‘lim bo‘yicha odamlarni yig‘ish: <code>GG_Buxgalteriya</code></td></tr>
+    <tr><td>Domain Local</td><td>Istalgan domendagi foydalanuvchi va guruhlar</td><td>Faqat o‘z domenida</td><td>Resursga ruxsat: <code>DL_FS01_Bux_Modify</code></td></tr>
+    <tr><td>Universal</td><td>O‘rmondagi istalgan domendan</td><td>O‘rmondagi istalgan domenda</td><td>Ko‘p domenli o‘rmonda umumiy guruhlar</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">AGDLP tamoyili</span><p><b>A</b>ccounts → <b>G</b>lobal → <b>D</b>omain <b>L</b>ocal → <b>P</b>ermissions. Hisoblar Global guruhga (kim?), Global guruh Domain Local guruhga (nimaga?) qo‘shiladi, huquq esa faqat Domain Local guruhga beriladi. Yangi buxgalter kelsa — uni bitta <code>GG_Buxgalteriya</code> guruhiga qo‘shasiz, u avtomatik ravishda barcha kerakli papka va printerlarga huquq oladi.</p></div>
+
+  <h3>PowerShell bilan hisob hayot sikli</h3>
+  <div class="tabs">
+    <div class="tab" data-label="Yangi xodim">
+      <pre class="code"><span class="code-cap">ActiveDirectory moduli (RSAT yoki DC’da)</span><span class="tb">New-ADUser</span> -Name <span class="ts">"Dilnoza Rahimova"</span> -GivenName Dilnoza -Surname Rahimova `
+  -SamAccountName d.rahimova -UserPrincipalName d.rahimova@adu.local `
+  -Path <span class="ts">"OU=Buxgalteriya,DC=adu,DC=local"</span> `
+  -AccountPassword (<span class="tb">Read-Host</span> -AsSecureString <span class="ts">"Boshlang‘ich parol"</span>) `
+  -ChangePasswordAtLogon <span class="tn">$true</span> -Enabled <span class="tn">$true</span>
+<span class="tb">Add-ADGroupMember</span> -Identity GG_Buxgalteriya -Members d.rahimova</pre>
+    </div>
+    <div class="tab" data-label="Kundalik">
+      <pre class="code"><span class="tc"># Parolni unutdi va hisobi qulflandi</span>
+<span class="tb">Search-ADAccount</span> -LockedOut | Select Name, SamAccountName
+<span class="tb">Unlock-ADAccount</span> -Identity t.aliyev
+<span class="tb">Set-ADAccountPassword</span> -Identity t.aliyev -Reset -NewPassword (<span class="tb">Read-Host</span> -AsSecureString)
+<span class="tb">Set-ADUser</span> -Identity t.aliyev -ChangePasswordAtLogon <span class="tn">$true</span>
+<span class="tc"># 90 kundan beri kirmagan hisoblar</span>
+<span class="tb">Search-ADAccount</span> -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly</pre>
+    </div>
+    <div class="tab" data-label="Ishdan ketdi">
+      <pre class="code"><span class="tb">Disable-ADAccount</span> -Identity b.nazarov
+<span class="tb">Get-ADUser</span> b.nazarov -Properties MemberOf | <span class="tb">Select</span> -Expand MemberOf |
+  <span class="tb">ForEach-Object</span> { <span class="tb">Remove-ADGroupMember</span> -Identity <span class="tn">$_</span> -Members b.nazarov -Confirm:<span class="tn">$false</span> }
+<span class="tb">Move-ADObject</span> -Identity (<span class="tb">Get-ADUser</span> b.nazarov).DistinguishedName `
+  -TargetPath <span class="ts">"OU=Ochirilganlar,DC=adu,DC=local"</span></pre>
+      <p>Hisob darhol o‘chirilmaydi: avval <b>bloklanadi</b> (Disable), 30–90 kundan keyin, pochta va fayllari topshirilgach, o‘chiriladi.</p>
+    </div>
+    <div class="tab" data-label="Ommaviy (CSV)">
+      <pre class="code"><span class="code-cap">talabalar.csv: Ism,Familiya,Login,Guruh</span><span class="tb">Import-Csv</span> .\talabalar.csv | <span class="tb">ForEach-Object</span> {
+  <span class="tb">New-ADUser</span> -Name <span class="ts">"$($_.Ism) $($_.Familiya)"</span> -SamAccountName <span class="tn">$_</span>.Login `
+    -Path <span class="ts">"OU=Talabalar,DC=adu,DC=local"</span> -Enabled <span class="tn">$true</span> `
+    -AccountPassword (<span class="tb">ConvertTo-SecureString</span> <span class="ts">"Adu-2026!Start"</span> -AsPlainText -Force) `
+    -ChangePasswordAtLogon <span class="tn">$true</span>
+  <span class="tb">Add-ADGroupMember</span> -Identity <span class="tn">$_</span>.Guruh -Members <span class="tn">$_</span>.Login
+}</pre>
+    </div>
+  </div>
+
+  <h3>Laboratoriya: adu.local boshqaruv konsoli</h3>
+  <p>Chapda — PowerShell (ActiveDirectory moduli yuklangan), o‘ngda — AD daraxti (ADUC oynasidagi kabi). Buyruqlarni to‘liq yozing; parametr nomlari katta-kichik harfga sezgir emas. <code>Get-Help</code> — qo‘llanadigan buyruqlar ro‘yxati, ↑ — oldingi buyruq.</p>
+  <div class="card" id="m10-ad">
+    <style>
+      #m10-ad .m10a-w{display:grid;grid-template-columns:1fr 260px;gap:12px}
+      @media (max-width:780px){#m10-ad .m10a-w{grid-template-columns:1fr}}
+      #m10-ad .m10a-t{background:#012456;border:1px solid #1B2440;border-radius:12px;display:flex;flex-direction:column;height:400px}
+      #m10-ad .m10a-o{flex:1;overflow:auto;margin:0;padding:10px 12px;color:#EEEDF0;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #m10-ad .m10a-o .e{color:#FF8A8A} #m10-ad .m10a-o .c{color:#9FB7D9} #m10-ad .m10a-o .y{color:#FDE68A}
+      #m10-ad .m10a-in{display:flex;gap:4px;align-items:center;border-top:1px solid #2B4C80;padding:7px 10px;color:#EEEDF0;font:12.5px var(--f-mono)}
+      #m10-ad .m10a-in input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit}
+      #m10-ad .m10a-tree{border:1px solid var(--line-2);border-radius:12px;padding:8px 10px;background:var(--surface);font:12px/1.6 var(--f-mono);height:400px;overflow:auto}
+      #m10-ad .m10a-tree .d{color:var(--muted)} #m10-ad .m10a-tree .ou{color:var(--accent)} #m10-ad .m10a-tree .g{color:var(--accent-2)} #m10-ad .m10a-tree .x{color:var(--bad)} #m10-ad .m10a-tree .new{background:rgba(52,211,153,.18);border-radius:4px}
+      #m10-ad .m10a-ms ol{padding:0;margin:6px 0 0;columns:2;column-gap:18px}
+      @media (max-width:780px){#m10-ad .m10a-ms ol{columns:1}}
+      #m10-ad .m10a-ms li{list-style:none;margin:4px 0;font-size:.86rem;break-inside:avoid}
+      #m10-ad .m10a-ms li:before{content:"○ ";color:var(--muted)} #m10-ad .m10a-ms li.ok{color:var(--ok)} #m10-ad .m10a-ms li.ok:before{content:"✓ ";color:var(--ok)}
+    </style>
+    <h4 style="margin-top:0">:ik-odamlar: DC01 — Active Directory (simulyator)</h4>
+    <div class="m10a-w">
+      <div class="m10a-t"><pre class="m10a-o"></pre><div class="m10a-in"><span>PS C:\&gt;</span><input aria-label="PowerShell buyrug‘i" autocomplete="off" spellcheck="false"></div></div>
+      <div class="m10a-tree"></div>
+    </div>
+    <div class="m10a-ms" style="margin-top:10px"><b>Chipta (ticket) navbati</b> <span class="m10a-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span><ol>
+      <li data-k="ou">#101: <code>Buxgalteriya</code> OU’sini domen ildizida yarating</li>
+      <li data-k="u">#102: Dilnoza Rahimova (<code>d.rahimova</code>) — Buxgalteriya OU’sida, yoqilgan hisob</li>
+      <li data-k="g">#103: <code>GG_Buxgalteriya</code> — Global, Security guruhi, Buxgalteriya OU’sida</li>
+      <li data-k="m">#104: d.rahimova ni GG_Buxgalteriya guruhiga qo‘shing</li>
+      <li data-k="un">#105: Kimdir qulflanib qoldi — toping va qulfini oching</li>
+      <li data-k="dis">#106: Bobur Nazarov ishdan ketdi — hisobini bloklang</li>
+    </ol></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m10-ad'); if(!W) return;
+    var o=W.querySelector('.m10a-o'), inp=W.querySelector('input'), tr=W.querySelector('.m10a-tree'), hist=[], hi=0, DONE={}, FL={}, fresh={};
+    var ROOT='dc=adu,dc=local';
+    var C={}; function addC(name,type,parent){ var dn=(type==='ou'?'ou=':'cn=')+name.toLowerCase()+','+parent; C[dn]={name:name,type:type,parent:parent}; return dn; }
+    addC('Users','cn',ROOT); addC('Computers','cn',ROOT); var rek=addC('Rektorat','ou',ROOT); var kaf=addC('Kafedralar','ou',ROOT); var ki=addC('KompInj','ou',kaf); var tal=addC('Talabalar','ou',ROOT);
+    var U={}, G={};
+    function addU(sam,name,par,en,lock){ U[sam.toLowerCase()]={sam:sam,name:name,parent:par,enabled:en,locked:!!lock}; }
+    addU('r.karimov','Rustam Karimov',rek,true); addU('b.nazarov','Bobur Nazarov',ki,true); addU('m.tursunova','Malika Tursunova',ki,true); addU('t.aliyev','Timur Aliyev',tal,true,true); addU('s.qodirova','Sevara Qodirova',tal,true);
+    G['domain users']={name:'Domain Users',scope:'Global',cat:'Security',parent:'cn=users,'+ROOT,members:['r.karimov','b.nazarov','m.tursunova','t.aliyev','s.qodirova']};
+    G['gg_kompinj']={name:'GG_KompInj',scope:'Global',cat:'Security',parent:ki,members:['b.nazarov','m.tursunova']};
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    function say(s,c){ o.innerHTML+=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; o.scrollTop=o.scrollHeight; }
+    function err(cmd,msg,cat){ say(cmd+' : '+msg+'\n    + CategoryInfo          : '+(cat||'ObjectNotFound')+'\n    + FullyQualifiedErrorId : ActiveDirectoryCmdlet','e'); }
+    function prettyDN(dn){ return dn.split(',').map(function(p){ var k=p.split('='); var key=k[0].toUpperCase(); var v=k.slice(1).join('='); if(key==='DC') return 'DC='+v; var nm=key==='OU'?(C[dn.slice(dn.indexOf(p))]||{}).name:null; return key+'='+(nm||v.charAt(0).toUpperCase()+v.slice(1)); }).join(','); }
+    function normDN(s){ return String(s||'').replace(/\s*,\s*/g,',').replace(/\s*=\s*/g,'=').toLowerCase().trim(); }
+    function render(){ var h=['<span class="d">:ik-server: adu.local</span>'];
+      function walk(dn,dep){ var pad=new Array(dep+1).join('&nbsp;&nbsp;&nbsp;');
+        Object.keys(C).filter(function(k){return C[k].parent===dn;}).sort(function(a,b){ return C[a].type===C[b].type?C[a].name.localeCompare(C[b].name):(C[a].type==='cn'?-1:1); }).forEach(function(k){
+          h.push(pad+'<span class="'+(C[k].type==='ou'?'ou':'d')+(fresh[k]?' new':'')+'">:ik-papka: '+esc(C[k].name)+'</span>'); walk(k,dep+1);
+          Object.keys(G).filter(function(g){return G[g].parent===k;}).forEach(function(g){ h.push(pad+'&nbsp;&nbsp;&nbsp;<span class="g'+(fresh['g:'+g]?' new':'')+'">:ik-odamlar: '+esc(G[g].name)+' ('+G[g].members.length+')</span>'); });
+          Object.keys(U).filter(function(u){return U[u].parent===k;}).forEach(function(u){ var x=U[u]; h.push(pad+'&nbsp;&nbsp;&nbsp;<span class="'+(!x.enabled?'x':x.locked?'x':'')+(fresh['u:'+u]?' new':'')+'">:ik-odam: '+esc(x.sam)+(x.enabled?'':' [o‘chirilgan]')+(x.locked?' [qulflangan]':'')+'</span>'); }); }); }
+      walk(ROOT,1); tr.innerHTML=h.join('<br>'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m10a-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('m10-ad',n,6,'AD: chiptalar navbati'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: Barcha chiptalar yopildi!'); }
+    var BUX='ou=buxgalteriya,'+ROOT;
+    function check(){ if(C[BUX]) done('ou'); var d=U['d.rahimova']; if(d&&d.parent===BUX&&d.enabled) done('u'); var g=G['gg_buxgalteriya']; if(g&&g.parent===BUX&&g.scope==='Global'&&g.cat==='Security') done('g'); if(g&&g.members.indexOf('d.rahimova')>=0&&d) done('m'); if(!U['t.aliyev'].locked&&FL.seen) done('un'); if(!U['b.nazarov'].enabled) done('dis'); }
+    function tok(line){ var t=[], i=0, s=line;
+      while(i<s.length){ var ch=s[i]; if(/\s/.test(ch)){ i++; continue; }
+        if(ch==='"'||ch==="'"||ch==='‘'||ch==='’'||ch==='“'||ch==='”'){ var q=(ch==='“'||ch==='”')?/["“”]/:(ch==='‘'||ch==='’')?/['‘’]/:new RegExp(ch==='"'?'"':"'"); var j=i+1; while(j<s.length&&!q.test(s[j])) j++; t.push({v:s.slice(i+1,j),q:1}); i=j+1; continue; }
+        if(ch==='('||ch==='{'){ var dep=0, k=i; for(;k<s.length;k++){ if(s[k]==='('||s[k]==='{') dep++; if(s[k]===')'||s[k]==='}'){ dep--; if(!dep) break; } } t.push({v:s.slice(i,k+1),x:1}); i=k+1; continue; }
+        if(ch==='|'){ t.push({v:'|',p:1}); i++; continue; }
+        var j2=i; while(j2<s.length&&!/[\s|]/.test(s[j2])) j2++; t.push({v:s.slice(i,j2)}); i=j2; }
+      return t; }
+    function parse(t){ var cmd=(t[0]||{}).v||'', P={}, pos=[];
+      for(var i=1;i<t.length;i++){ var x=t[i]; if(x.p) break; if(!x.q&&/^-[A-Za-z]/.test(x.v)){ var nm=x.v.slice(1).toLowerCase(), cv=null; if(nm.indexOf(':')>0){ cv=nm.split(':')[1]; nm=nm.split(':')[0]; } if(cv!==null){ P[nm]=cv; continue; } var nx=t[i+1]; if(nx&&!(!nx.q&&/^-[A-Za-z]/.test(nx.v))&&!nx.p){ P[nm]=nx.v; i++; } else P[nm]=true; } else pos.push(x.v); }
+      var pipe=null; for(var k=0;k<t.length;k++) if(t[k].p){ pipe=t.slice(k+1).map(function(z){return z.v;}).join(' '); break; }
+      return {cmd:cmd.toLowerCase(),raw:cmd,P:P,pos:pos,pipe:pipe}; }
+    function bool(v){ return v===true||String(v).toLowerCase()==='$true'||v==='1'; }
+    function findU(id){ id=String(id||'').toLowerCase(); if(U[id]) return U[id]; for(var k in U){ if(U[k].name.toLowerCase()===id||('cn='+U[k].name.toLowerCase()+','+U[k].parent)===normDN(id)) return U[k]; } return null; }
+    function findG(id){ id=String(id||'').toLowerCase(); return G[id]||null; }
+    function showU(x,props){ var L=['','DistinguishedName : CN='+x.name+','+prettyDN(x.parent),'Enabled           : '+(x.enabled?'True':'False'),'GivenName         : '+x.name.split(' ')[0],'Name              : '+x.name,'ObjectClass       : user','SamAccountName    : '+x.sam,'Surname           : '+(x.name.split(' ')[1]||''),'UserPrincipalName : '+x.sam+'@adu.local'];
+      if(props){ L.push('LockedOut         : '+(x.locked?'True':'False')); L.push('MemberOf          : {'+Object.keys(G).filter(function(g){return G[g].members.indexOf(x.sam.toLowerCase())>=0&&g!=='domain users';}).map(function(g){return 'CN='+G[g].name+','+prettyDN(G[g].parent);}).join(', ')+'}'); }
+      say(L.join('\n')); }
+    function table(rows,cols){ var w=cols.map(function(c,i){ return Math.max(c.length,Math.max.apply(null,rows.map(function(r){return String(r[i]).length;}).concat([0]))); }); function ln(r){ return r.map(function(v,i){ v=String(v); while(v.length<w[i]) v+=' '; return v; }).join(' '); } say(['',ln(cols),ln(w.map(function(n){return new Array(n+1).join('-');}))].concat(rows.map(ln)).concat(['']).join('\n')); }
+    var H={
+      'get-help':function(){ say('Qo‘llanadigan buyruqlar:\n  Get-ADUser -Identity X [-Properties *] | Get-ADUser -Filter * [-SearchBase "OU=..,DC=adu,DC=local"]\n  New-ADOrganizationalUnit -Name X -Path "DC=adu,DC=local"\n  New-ADUser -Name "Ism Familiya" -SamAccountName x -Path "OU=..." -AccountPassword (...) -Enabled $true\n  New-ADGroup -Name X -GroupScope Global -GroupCategory Security -Path "OU=..."\n  Add-ADGroupMember -Identity GURUH -Members x | Remove-ADGroupMember | Get-ADGroupMember -Identity GURUH\n  Search-ADAccount -LockedOut | Unlock-ADAccount -Identity x\n  Disable-ADAccount -Identity x | Enable-ADAccount -Identity x\n  Set-ADAccountPassword -Identity x -Reset -NewPassword (...)\n  Get-ADOrganizationalUnit -Filter * | Get-ADGroup -Filter * | cls','c'); },
+      'get-aduser':function(a){ if(a.P.identity||a.pos[0]){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Get-ADUser',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } showU(x,!!a.P.properties); return; }
+        if(a.P.filter){ var base=a.P.searchbase?normDN(a.P.searchbase):null; if(base&&!C[base]&&base!==ROOT){ err('Get-ADUser','Directory object not found'); return; }
+          var f=String(a.P.filter), m=f.match(/(\w+)\s+-(eq|like)\s+['"‘’]?([^'"‘’]+)/i); var list=Object.keys(U).map(function(k){return U[k];}).filter(function(x){ if(!base) return true; var p=x.parent; while(p){ if(p===base) return true; if(p===ROOT) break; p=(C[p]||{}).parent; } return base===ROOT; });
+          if(m){ var fld=m[1].toLowerCase(), val=m[3].toLowerCase(), like=m[2].toLowerCase()==='like'; list=list.filter(function(x){ var v=fld==='enabled'?(x.enabled?'$true':'$false'):fld==='samaccountname'?x.sam:x.name; v=String(v).toLowerCase(); if(fld==='enabled') return v===(val.indexOf('true')>=0?'$true':'$false'); if(like){ var re=new RegExp('^'+val.replace(/[.+?^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*')+'$'); return re.test(v); } return v===val; }); }
+          if(base===BUX) FL.seenbux=1;
+          table(list.map(function(x){return [x.name,x.sam,x.enabled?'True':'False'];}),['Name','SamAccountName','Enabled']); return; }
+        say("Get-ADUser : -Identity yoki -Filter parametrini bering.",'e'); },
+      'new-adorganizationalunit':function(a){ var nm=a.P.name||a.pos[0], path=normDN(a.P.path||ROOT); if(!nm){ say('New-ADOrganizationalUnit : -Name kerak','e'); return; } if(path!==ROOT&&!C[path]){ err('New-ADOrganizationalUnit','Directory object not found'); return; } var dn='ou='+String(nm).toLowerCase()+','+path; if(C[dn]){ err('New-ADOrganizationalUnit','An attempt was made to add an object to the directory with a name that is already in use','ResourceExists'); return; } addC(nm,'ou',path); fresh[dn]=1; },
+      'new-aduser':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADUser : -Name kerak','e'); return; } var sam=a.P.samaccountname||nm; var path=normDN(a.P.path||('cn=users,'+ROOT)); if(path!==ROOT&&!C[path]){ err('New-ADUser','Directory object not found'); return; }
+        if(U[String(sam).toLowerCase()]){ err('New-ADUser','The specified account already exists','ResourceExists'); return; }
+        if(/\s/.test(sam)){ say('# Diqqat: SamAccountName bo‘sh joysiz bo‘lishi kerak — -SamAccountName d.rahimova kabi bering.','y'); }
+        var en=bool(a.P.enabled); if(en&&!a.P.accountpassword){ err('New-ADUser','The password does not meet the length, complexity, or history requirement of the domain.','InvalidData'); say('# Yoqilgan hisob uchun -AccountPassword (Read-Host -AsSecureString) yoki (ConvertTo-SecureString "..." -AsPlainText -Force) bering.','c'); return; }
+        addU(String(sam),String(nm),path,en); fresh['u:'+String(sam).toLowerCase()]=1; G['domain users'].members.push(String(sam).toLowerCase()); if(!en) say('# Hisob yaratildi, lekin o‘chirilgan holatda (Enabled = False). Sukut bo‘yicha New-ADUser hisobni o‘chiq yaratadi!','y'); },
+      'new-adgroup':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADGroup : -Name kerak','e'); return; } var sc=a.P.groupscope; if(!sc){ say('cmdlet New-ADGroup at command pipeline position 1\nSupply values for the following parameters:\nGroupScope: (simulyator: -GroupScope Global|DomainLocal|Universal bering)','e'); return; }
+        var scope={global:'Global',domainlocal:'DomainLocal',universal:'Universal','0':'DomainLocal','1':'Global','2':'Universal'}[String(sc).toLowerCase()]; if(!scope){ say("New-ADGroup : Cannot convert value '"+sc+"' to type GroupScope.",'e'); return; }
+        var cat={security:'Security',distribution:'Distribution'}[String(a.P.groupcategory||'Security').toLowerCase()]||'Security'; var path=normDN(a.P.path||('cn=users,'+ROOT)); if(path!==ROOT&&!C[path]){ err('New-ADGroup','Directory object not found'); return; }
+        if(G[String(nm).toLowerCase()]){ err('New-ADGroup','The specified group already exists','ResourceExists'); return; } G[String(nm).toLowerCase()]={name:String(nm),scope:scope,cat:cat,parent:path,members:[]}; fresh['g:'+String(nm).toLowerCase()]=1; },
+      'add-adgroupmember':function(a,rm){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } var ms=String(a.P.members||a.pos[1]||'').split(',').map(function(s){return s.trim();}).filter(Boolean); if(!ms.length){ say('-Members kerak','e'); return; }
+        for(var i=0;i<ms.length;i++){ var x=findU(ms[i]); if(!x){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+ms[i]+"' under: 'DC=adu,DC=local'."); return; } var s=x.sam.toLowerCase(), ix=g.members.indexOf(s); if(rm){ if(ix>=0) g.members.splice(ix,1); } else if(ix<0) g.members.push(s); } },
+      'remove-adgroupmember':function(a){ H['add-adgroupmember'](a,true); },
+      'get-adgroupmember':function(a){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err('Get-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } table(g.members.map(function(s){ var x=U[s]; return [x.name,x.sam,'user']; }),['name','SamAccountName','objectClass']); },
+      'get-adgroup':function(){ table(Object.keys(G).map(function(k){ var g=G[k]; return [g.name,g.scope,g.cat,g.members.length]; }),['Name','GroupScope','GroupCategory','Members']); },
+      'get-adorganizationalunit':function(){ table(Object.keys(C).filter(function(k){return C[k].type==='ou';}).map(function(k){ return [C[k].name,prettyDN(k)]; }),['Name','DistinguishedName']); },
+      'search-adaccount':function(a){ if(a.P.lockedout){ var l=Object.keys(U).filter(function(k){return U[k].locked;}); FL.seen=1; if(a.pipe&&/unlock-adaccount/i.test(a.pipe)){ l.forEach(function(k){ U[k].locked=false; }); return; } table(l.map(function(k){ return [U[k].name,U[k].sam,'True']; }),['Name','SamAccountName','LockedOut']); return; }
+        if(a.P.accountdisabled){ table(Object.keys(U).filter(function(k){return !U[k].enabled;}).map(function(k){ return [U[k].name,U[k].sam]; }),['Name','SamAccountName']); return; }
+        if(a.P.accountinactive){ table([['Sevara Qodirova','s.qodirova','2026-07-02']],['Name','SamAccountName','LastLogonDate']); return; }
+        say('Search-ADAccount : -LockedOut, -AccountDisabled yoki -AccountInactive kerak','e'); },
+      'unlock-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Unlock-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } FL.seen=1; x.locked=false; },
+      'disable-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Disable-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } x.enabled=false; },
+      'enable-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Enable-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } x.enabled=true; },
+      'set-adaccountpassword':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADAccountPassword',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(!a.P.newpassword){ say('Please enter the desired password for \''+x.name+'\'\nPassword: ********  (simulyator)','c'); } if(x.locked) say('# Parol yangilandi, lekin hisob hali qulflangan — Unlock-ADAccount ham kerak.','y'); },
+      'set-aduser':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADUser',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(a.P.enabled!==undefined) x.enabled=bool(a.P.enabled); },
+      'cls':function(){ o.innerHTML=''; }, 'clear-host':function(){ o.innerHTML=''; },
+      'import-module':function(){ }
+    };
+    function run(line){ say('PS C:\\> '+line); if(!line.trim()) return; hist.push(line); hi=hist.length; fresh={};
+      var a=parse(tok(line)); var f=H[a.cmd]; if(!f){ say(a.raw+" : The term '"+a.raw+"' is not recognized as the name of a cmdlet, function, script file, or operable program.\n# Get-Help — simulyatordagi buyruqlar ro‘yxati.",'e'); return; }
+      f(a); check(); render(); }
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
+    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n# DC01.adu.local — ActiveDirectory moduli yuklangan. Get-Help — buyruqlar ro‘yxati.','c'); render();
+  })();
+  </script>
+
+  <h3>Guruh siyosati (GPO): bitta sozlama — minglab kompyuter</h3>
+  <p>GPO’lar sayt, domen yoki OU’ga biriktiriladi va <b>LSDOU</b> tartibida qo‘llanadi: Local → Site → Domain → OU (ichki OU oxirida). Ziddiyat bo‘lsa, keyin qo‘llangan (ya’ni foydalanuvchiga yaqinroq) siyosat yutadi. Odatiy misollar:</p>
+  <ul>
+    <li><b>Default Domain Policy</b> — parol uzunligi (≥ 12), murakkabligi, qulflanish chegarasi (masalan, 5 ta xato urinish → 15 daqiqa qulf).</li>
+    <li><b>OU=Buxgalteriya</b> — <code>B:</code> diskini <code>\\fs01\Buxgalteriya$</code> ga ulash (Drive Maps), buxgalteriya printeri.</li>
+    <li><b>OU=Talabalar</b> — USB fleshkani taqiqlash, boshqaruv paneliga kirishni cheklash, ekran 10 daqiqada qulflanishi.</li>
+  </ul>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd.exe — talaba kompyuteri</span></div><pre>C:\&gt; gpupdate /force
+Updating policy...
+Computer Policy update has completed successfully.
+User Policy update has completed successfully.
+
+C:\&gt; gpresult /r | findstr /i "Applied"
+    Applied Group Policy Objects
+        OU-Talabalar-USB-Taqiq
+        Default Domain Policy</pre></div>
+</section>
+
+<section class="sec" data-toc="Resurslarni taqsimlash" data-sub="10.3-mavzu">
+  <h2>Tarmoq resurslarini taqsimlash</h2>
+  <p class="lead-p">Domen bor, foydalanuvchilar bor — endi ularga <b>resurs</b> kerak: umumiy papkalar, printerlar, skanerlar. Windows’da ular <b>SMB</b> (Server Message Block, TCP 445) protokoli orqali beriladi. Ma’murning asosiy savoli: «kim nimani ko‘ra oladi va nima qila oladi?»</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Umumiy resurs (share)</strong> — server papkasi yoki printerining tarmoq orqali UNC yo‘li bilan ochilgani: <code>\\SERVER\NOM</code>. Unga kirish <b>ikki qavat</b> ruxsat bilan nazorat qilinadi: <b>share ruxsatlari</b> (faqat tarmoq orqali kirishda) va <b>NTFS ruxsatlari</b> (har doim). Tarmoq orqali samarali huquq — ikkalasining <b>eng qattiq (kichik)</b>i.</p></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Share ruxsatlari (3 ta)</h4><ul style="margin:0"><li><b>Read</b> — ko‘rish, ochish</li><li><b>Change</b> — + yaratish, o‘zgartirish, o‘chirish</li><li><b>Full Control</b> — + ruxsatlarni o‘zgartirish</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">NTFS asosiy ruxsatlari</h4><ul style="margin:0"><li><b>Read / Read &amp; execute / List</b></li><li><b>Write</b> — yangi fayl yaratish, yozish</li><li><b>Modify</b> — o‘qish + yozish + o‘chirish</li><li><b>Full Control</b> — + egalik va ruxsatlarni o‘zgartirish</li></ul></div>
+  </div>
+  <h3>Hisoblash qoidalari</h3>
+  <ol class="num-list">
+    <li>Bir darajada (share yoki NTFS) foydalanuvchi a’zo bo‘lgan barcha guruhlarning ruxsatlari <b>qo‘shiladi</b> (eng kattasi olinadi).</li>
+    <li><b>Deny (taqiq) har doim Allow’dan ustun</b> (aniq berilgan Deny meros qilingan Allow’dan ham kuchli).</li>
+    <li>Tarmoq orqali: samarali = min(share, NTFS). Serverda lokal: faqat NTFS.</li>
+    <li>Ruxsatlar sukut bo‘yicha ota papkadan <b>meros</b> bo‘lib o‘tadi.</li>
+  </ol>
+
+  <h3>Laboratoriya: samarali huquq kalkulyatori</h3>
+  <p><code>\\fs01\Buxgalteriya$</code> papkasi. Uch xodim: buxgalter Dilnoza (Domain Users + GG_Buxgalteriya), kotiba Sevara (faqat Domain Users) va amaliyotchi talaba Timur (Domain Users + GG_Amaliyotchi). Hozirgi sozlama xato. Shunday qiling: buxgalter — <b>O‘zgartirish</b>, kotiba — <b>Faqat o‘qish</b>, amaliyotchi — <b>Kirish yo‘q</b>, va hech bir guruhga NTFS’da <b>Full Control</b> berilmasin.</p>
+  <div class="card" id="m10-perm">
+    <style>
+      #m10-perm table{width:100%;border-collapse:collapse;font-size:.86rem}
+      #m10-perm td,#m10-perm th{border:1px solid var(--line);padding:6px 8px;text-align:left}
+      #m10-perm th{background:var(--surface-2)}
+      #m10-perm select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:3px 5px;font:inherit}
+      #m10-perm .m10p-r{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+      #m10-perm .m10p-r div{padding:10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface)}
+      #m10-perm .m10p-r b{display:block;font:700 1rem var(--f-mono)}
+      #m10-perm .ok{border-color:var(--ok)!important} #m10-perm .no{border-color:var(--bad)!important}
+      #m10-perm small{color:var(--muted)}
+    </style>
+    <h4 style="margin-top:0">:ik-kalit: Share + NTFS = ?</h4>
+    <div class="table-wrap"><table><thead><tr><th>Guruh</th><th>Share ruxsati</th><th>NTFS ruxsati</th></tr></thead><tbody class="m10p-b"></tbody></table></div>
+    <div class="m10p-r"></div>
+    <p class="m10p-s" style="margin:10px 0 0;font-size:.9rem"></p>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('m10-perm'); if(!W) return;
+    var GR=['Domain Users','GG_Buxgalteriya','GG_Amaliyotchi'];
+    var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny (hammasi)'];
+    var st={sh:[3,0,0],nt:[2,3,0]};
+    var US=[['Dilnoza (buxgalter)',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
+    var LV=['Kirish yo‘q','Faqat o‘qish','O‘zgartirish','To‘liq nazorat'];
+    W.querySelector('.m10p-b').innerHTML=GR.map(function(g,i){ return '<tr><td><code>'+g+'</code></td><td><select data-t="sh" data-i="'+i+'">'+SH.map(function(x,j){return '<option value="'+j+'"'+(st.sh[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td><td><select data-t="nt" data-i="'+i+'">'+NT.map(function(x,j){return '<option value="'+j+'"'+(st.nt[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td></tr>'; }).join('');
+    function calc(){ var okN=0;
+      var html=US.map(function(u){ var s=0,n=0,deny=false; u[1].forEach(function(g){ s=Math.max(s,st.sh[g]); if(st.nt[g]===4) deny=true; else n=Math.max(n,st.nt[g]); }); if(deny) n=0; var e=Math.min(s,n), good=e===u[2]; if(good) okN++;
+        return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>kerak: '+LV[u[2]]+'</small></div>'; }).join('');
+      var noFull=st.nt.indexOf(3)<0; W.querySelector('.m10p-r').innerHTML=html;
+      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Mukammal!</b> Eng kam imtiyoz tamoyili bajarildi. E’tibor bering: Deny yagona yo‘l edi, chunki amaliyotchi ham Domain Users a’zosi.':'Holat: '+sc+' / 4 shart bajarildi.'+(noFull?'':' NTFS’da Full Control hali bor.'));
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m10-perm',sc,4,'Samarali huquq: share + NTFS'); }
+    W.addEventListener('change',function(e){ var s=e.target; if(!s.getAttribute('data-t')) return; st[s.getAttribute('data-t')][+s.getAttribute('data-i')]=+s.value; calc(); });
+    calc();
+  })();
+  </script>
+
+  <h3>Umumiy papkani PowerShell bilan yaratish</h3>
+  <pre class="code"><span class="code-cap">FS01 — fayl server</span><span class="tb">New-Item</span> -Path D:\Shares\Buxgalteriya -ItemType Directory
+<span class="tc"># $ belgisi — yashirin share: Tarmoq oynasida ko‘rinmaydi</span>
+<span class="tb">New-SmbShare</span> -Name <span class="ts">"Buxgalteriya$"</span> -Path D:\Shares\Buxgalteriya `
+  -ChangeAccess <span class="ts">"ADU\DL_FS01_Bux_Modify"</span> -ReadAccess <span class="ts">"ADU\DL_FS01_Bux_Read"</span> `
+  -FolderEnumerationMode AccessBased
+<span class="tc"># NTFS: merosni uzib, aniq huquqlar (OI)(CI) — papka ichidagi hammasiga</span>
+icacls D:\Shares\Buxgalteriya /inheritance:r `
+  /grant <span class="ts">"SYSTEM:(OI)(CI)F"</span> /grant <span class="ts">"Administrators:(OI)(CI)F"</span> `
+  /grant <span class="ts">"ADU\DL_FS01_Bux_Modify:(OI)(CI)M"</span> /grant <span class="ts">"ADU\DL_FS01_Bux_Read:(OI)(CI)RX"</span>
+<span class="tb">Get-SmbShare</span>; <span class="tb">Get-SmbSession</span>; <span class="tb">Get-SmbOpenFile</span> | <span class="tb">Where-Object</span> Path -like <span class="ts">"*Buxgalteriya*"</span></pre>
+  <div class="table-wrap"><div class="cap">10.4-jadval. Resurs taqsimlashda foydali imkoniyatlar</div>
+  <table><thead><tr><th>Imkoniyat</th><th>Nima beradi</th></tr></thead><tbody>
+    <tr><td>Access-Based Enumeration (ABE)</td><td>Foydalanuvchi faqat ruxsati bor papkalarni ko‘radi — «qiziquvchanlik» kamayadi</td></tr>
+    <tr><td>Yashirin share (<code>Nom$</code>) va ma’muriy share’lar (<code>C$</code>, <code>ADMIN$</code>)</td><td>Ro‘yxatda ko‘rinmaydi; <code>C$</code> faqat administratorlar uchun</td></tr>
+    <tr><td>DFS Namespaces</td><td>Bitta yo‘l <code>\\adu.local\Hujjatlar</code> orqali turli serverlardagi papkalar; server almashsa ham yo‘l o‘zgarmaydi</td></tr>
+    <tr><td>FSRM kvotalari va fayl filtrlari</td><td>Bo‘limga 50 GB chegara, <code>.mp4</code>/<code>.exe</code> saqlashni taqiqlash</td></tr>
+    <tr><td>Shadow Copies (Previous Versions)</td><td>Foydalanuvchi o‘chirib yuborgan faylni o‘zi tiklaydi</td></tr>
+    <tr><td>Printer server (Print Management) + GPO</td><td>Printer drayverlari markazda, printerlar bo‘limlarga avtomatik ulanadi</td></tr>
+  </tbody></table></div>
+  <p>Foydalanuvchi tomonida papka disk harfi sifatida ulanadi: <code>net use B: \\fs01\Buxgalteriya$ /persistent:yes</code> yoki PowerShell’da <code>New-PSDrive -Name B -PSProvider FileSystem -Root \\fs01\Buxgalteriya$ -Persist</code>. Katta tarmoqda esa buni GPO (Drive Maps) bajaradi.</p>
+
+  <p>Ommaviy hisob yaratishda login avtomatik hosil qilinadi. Quyidagi topshiriqda AD uchun login generatorini yozing: ism va familiyadan <code>i.familiya</code> ko‘rinishidagi login yasaladi, takrorlansa raqam qo‘shiladi.</p>
+  <div class="w-py" data-title="Login generatori (onboarding skripti)" data-desc="1-qator: n. Keyin n qator «Ism Familiya». Login = ismning 1-harfi + «.» + familiya; kichik harflarda, faqat lotin harflari (a–z) qoldiriladi (apostroflar va boshqa belgilar olib tashlanadi). Login avval ishlatilgan bo‘lsa — oxiriga 2, 3, … qo‘shiladi. Har birini «Ism Familiya → login» ko‘rinishida chiqaring." data-stdin="4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov">
+  <script type="text/plain" class="kod">
+n = int(input())
+band = set()
+for _ in range(n):
+    ism, familiya = input().split()
+    # login yasang, band bo‘lsa raqam qo‘shing
+
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"tutuq belgisi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+band = set()
+def toza(s):
+    return "".join(c for c in s.lower() if "a" <= c <= "z")
+for _ in range(n):
+    ism, familiya = input().split()
+    asos = toza(ism)[0] + "." + toza(familiya)
+    login, k = asos, 1
+    while login in band:
+        k += 1
+        login = asos + str(k)
+    band.add(login)
+    print(f"{ism} {familiya} → {login}")
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin kalkulyatorda tekshiring"><script type="application/json">
+  [{"t":"Share Read, NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Sevara tarmoq orqali nima qila oladi?","o":["To‘liq nazorat","Faqat o‘qish","Kirish yo‘q","O‘zgartirish"],"a":1},"result":"Faqat o‘qish","why":"Tarmoq orqali samarali huquq — share va NTFS’ning kichigi: min(Read, Full) = Read.","more":"Agar Sevara server oldiga borib lokal kirsa, NTFS’dagi Full Control amal qiladi (share ruxsatlari faqat tarmoq uchun)."},
+   {"t":"Ikki guruh yig‘indisi","task":"<p>Dilnoza: Domain Users (NTFS Read) va GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Natija?","o":["Faqat o‘qish","O‘zgartirish","Kirish yo‘q","To‘liq nazorat"],"a":1},"result":"O‘zgartirish","why":"Bir darajadagi guruh ruxsatlari qo‘shiladi: NTFS = max(Read, Modify) = Modify; share = Change → min = O‘zgartirish."},
+   {"t":"Deny va a’zolik","task":"<p>GG_Amaliyotchi uchun NTFS = Deny, Domain Users NTFS = Modify, share Domain Users = Change.</p>","predict":{"q":"Timur nima qila oladi?","o":["O‘zgartirish","Faqat o‘qish","Kirish yo‘q","Faqat yozish"],"a":2},"result":"Kirish yo‘q","why":"Aniq Deny har qanday Allow’dan ustun. Deny’dan ehtiyotkorlik bilan foydalaning: u odam bir nechta guruhda bo‘lganda kutilmagan bloklarga olib kelishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Kompyuterlar DNS sifatida provayder yoki 8.8.8.8 ni ishlatadi</td><td>Domenga qo‘shib bo‘lmaydi, GPO qo‘llanmaydi, kirish sekin</td><td>Domen a’zolarining DNS’i — faqat DC/DNS serverlar; tashqi nomlar uchun DNS serverda forwarder</td></tr>
+    <tr><td>Huquqlarni foydalanuvchiga to‘g‘ridan-to‘g‘ri berish</td><td>Yillar o‘tib kim nimaga ega ekanini hech kim bilmaydi</td><td>AGDLP: huquq faqat guruhga</td></tr>
+    <tr><td><code>New-ADUser</code> da <code>-Enabled $true</code> unutildi</td><td>Hisob o‘chiq yaratiladi, xodim kira olmaydi</td><td><code>-AccountPassword</code> va <code>-Enabled $true</code> birga</td></tr>
+    <tr><td>Hamma ma’murlar «Domain Admins» da ishlaydi</td><td>Bitta o‘g‘irlangan parol — butun domen qo‘lga olinadi</td><td>Kundalik ish uchun oddiy hisob, ma’muriy ish uchun alohida hisob</td></tr>
+    <tr><td>Share: Everyone — Full Control, NTFS esa o‘ylanmagan</td><td>Hamma hamma narsani o‘chira oladi</td><td>Share’da aniq guruhlar, nozik nazorat NTFS’da</td></tr>
+    <tr><td>Yagona domen kontrolleri</td><td>U ishdan chiqsa — hech kim tizimga kira olmaydi</td><td>Kamida 2 ta DC va zaxira nusxalar</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Windows Server: Essentials / Standard / Datacenter; Server Core tavsiya etiladi.</li>
+    <li>Yangi server: nom → statik IP → rollar (<code>Install-WindowsFeature</code>) → konfiguratsiya.</li>
+    <li>AD: o‘rmon → domen → OU → obyektlar; DC bazani saqlaydi, kamida 2 ta.</li>
+    <li>Huquq guruhga: AGDLP (Accounts → Global → Domain Local → Permissions).</li>
+    <li>PowerShell: <code>New-ADUser</code>, <code>New-ADGroup</code>, <code>Add-ADGroupMember</code>, <code>Unlock-ADAccount</code>, <code>Disable-ADAccount</code>.</li>
+    <li>Tarmoq orqali huquq = min(share, NTFS); Deny ustun; meros sukut bo‘yicha.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-talaba:</span><b>Universitet</b>Talaba kompyuter xonasidagi istalgan kompyuterga o‘z logini bilan kiradi, uning papkasi esa serverda (folder redirection).</div>
+    <div><span class="e">:ik-bino:</span><b>Hokimiyat</b>Har bir bo‘lim — alohida OU va GPO: murojaatlar bo‘limida USB taqiqlangan, rahbariyat printeri faqat rahbariyatga.</div>
+    <div><span class="e">:ik-pul:</span><b>Bank</b>Xodim ishdan ketganda kadrlar tizimi skripti AD’dagi hisobni avtomatik bloklaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Server Core’da grafik interfeys yo‘q, shuning uchun uni masofadan boshqarib bo‘lmaydi.","a":false,"e":"Aksincha: u masofadan (Server Manager, Windows Admin Center, PowerShell Remoting) boshqarish uchun mo‘ljallangan."},
+   {"s":"OU — bu xavfsizlik guruhi, unga papka huquqini berish mumkin.","a":false,"e":"OU — boshqaruv konteyneri (GPO, delegatsiya). Huquq guruhlarga beriladi."},
+   {"s":"Global guruhga faqat o‘sha domendagi hisoblar a’zo bo‘la oladi.","a":true,"e":"Shuning uchun u «odamlarni yig‘ish» uchun ishlatiladi."},
+   {"s":"Share = Change, NTFS = Read bo‘lsa, tarmoq orqali foydalanuvchi faylni o‘zgartira oladi.","a":false,"e":"min(Change, Read) = Read."},
+   {"s":"Aniq berilgan Deny ruxsati Allow’dan ustun turadi.","a":true,"e":"Shuning uchun Deny’ni kam va o‘ylab ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Ko‘p virtual mashina ishlatiladigan ma’lumotlar markazi uchun qaysi nashr mos?","o":["Datacenter","Essentials","Standard","Home"],"a":0,"e":"Datacenter cheksiz VM huquqini beradi."},
+   {"q":"Rol va xususiyatlarni PowerShell’da o‘rnatuvchi buyruq?","o":["Install-WindowsFeature","New-ADUser","Add-Role","Enable-Server"],"a":0,"e":"Masalan: <code>Install-WindowsFeature DHCP -IncludeManagementTools</code>."},
+   {"q":"Active Directory’da obyektlarni bo‘limlar bo‘yicha guruhlab, ularga GPO biriktirish uchun nima ishlatiladi?","o":["OU","Global guruh","Sayt","Share"],"a":0,"e":"OU — tashkiliy birlik."},
+   {"q":"AD bazasini saqlovchi va autentifikatsiya qiluvchi server?","o":["Domen kontrolleri","Fayl server","DHCP server","Print server"],"a":0,"e":"DC — NTDS.dit bazasi bilan."},
+   {"q":"AD’da asosiy autentifikatsiya protokoli?","o":["Kerberos","FTP","SNMP","SMTP"],"a":0,"e":"Kerberos, port 88."},
+   {"q":"AGDLP’da huquq (Permission) qaysi guruhga beriladi?","o":["Domain Local","Global","Universal","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions."},
+   {"q":"Qulflangan hisobni ochuvchi buyruq?","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable — o‘chirilgan hisobni yoqadi; qulf boshqa holat."},
+   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","Kirish yo‘q"],"a":0,"e":"Eng qattig‘i olinadi."},
+   {"q":"SMB protokoli qaysi portda ishlaydi?","o":["TCP 445","TCP 80","UDP 53","TCP 3389"],"a":0,"e":"3389 — RDP, 53 — DNS."},
+   {"q":"GPO’lar qo‘llanish tartibi qanday?","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","Tartib yo‘q"],"a":0,"e":"LSDOU; oxirgi qo‘llangani (eng yaqin OU) ustun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Windows Server nashrlari va o‘rnatish variantlarini taqqoslang.</summary><p>Essentials (kichik firma), Standard (2 VM huquqi), Datacenter (cheksiz VM, S2D, SDN). O‘rnatish: Server Core (GUI’siz, xavfsizroq) va Desktop Experience (GUI).</p></details>
+    <details class="qa"><summary>Yangi serverni domen kontrolleriga aylantirish qadamlarini ayting.</summary><p>Nom berish, statik IP va DNS, yangilanishlar, AD DS + DNS rollari, <code>Install-ADDSForest</code> (yoki mavjud domenga <code>Install-ADDSDomainController</code>), tekshiruv (<code>dcdiag</code>).</p></details>
+    <details class="qa"><summary>O‘rmon, daraxt, domen va OU farqi nimada?</summary><p>O‘rmon — eng yuqori chegara; daraxt — umumiy nom fazosidagi domenlar; domen — umumiy baza va siyosat; OU — domen ichida boshqaruv va GPO uchun konteyner.</p></details>
+    <details class="qa"><summary>Guruh turlari va doiralarini sanang.</summary><p>Turlari: Security, Distribution. Doiralari: Domain Local, Global, Universal.</p></details>
+    <details class="qa"><summary>AGDLP tamoyilini misol bilan tushuntiring.</summary><p>Buxgalterlar → <code>GG_Buxgalteriya</code> (Global) → <code>DL_FS01_Bux_Modify</code> (Domain Local) → papkaga Modify ruxsati. Yangi xodim faqat Global guruhga qo‘shiladi.</p></details>
+    <details class="qa"><summary>Xodim ishdan ketganda ma’mur nima qiladi?</summary><p>Hisobni bloklaydi (<code>Disable-ADAccount</code>), guruhlardan chiqaradi, alohida OU’ga ko‘chiradi, ma’lumotlarini topshiradi va belgilangan muddatdan keyin o‘chiradi.</p></details>
+    <details class="qa"><summary>Share va NTFS ruxsatlarining farqi va birgalikdagi ta’siri?</summary><p>Share — faqat tarmoq orqali, 3 daraja; NTFS — har doim, batafsil. Tarmoq orqali samarali huquq — ikkalasining eng kichigi.</p></details>
+    <details class="qa"><summary>GPO nima va u qanday tartibda qo‘llanadi?</summary><p>Sozlamalar to‘plami bo‘lib, sayt/domen/OU’ga biriktiriladi; LSDOU tartibida qo‘llanadi; tekshirish — <code>gpupdate /force</code>, <code>gpresult /r</code>.</p></details>
+    <details class="qa"><summary>Fayl serverida qanday qo‘shimcha imkoniyatlar foydali?</summary><p>ABE, yashirin share’lar, DFS Namespaces, FSRM kvota va fayl filtrlari, Shadow Copies, Print Management.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Windows Serverda foydalanuvchi va guruhlarni boshqarish bo‘yicha amaliy ko‘nikmalarni mustaqil bajarish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Hyper-V yoki VirtualBox’da Windows Server (sinov versiyasi) o‘rnating, uni domen kontrolleriga aylantiring.</li>
+    <li>Variantingizdagi tashkilot uchun OU tuzilmasi va guruhlarni (AGDLP bo‘yicha) loyihalang va PowerShell skripti bilan yarating.</li>
+    <li>Kamida 10 foydalanuvchini CSV fayldan skript bilan yarating, guruhlarga qo‘shing.</li>
+    <li>Bitta umumiy papka yarating, share va NTFS ruxsatlarini sozlang; ikki xil foydalanuvchi bilan tekshirib, skrinshot oling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Universitet fakulteti: dekanat, 4 kafedra, talabalar; har kafedra uchun umumiy papka.","Tuman hokimligi: rahbariyat, 5 bo‘lim, murojaatlar bilan ishlash bo‘limi; bo‘lim papkalari.","Bank filiali: boshqaruv, kredit bo‘limi, kassa, IT; kredit hujjatlari papkasi (qattiq huquqlar).","Maktab: ma’muriyat, o‘qituvchilar (fanlar bo‘yicha), kompyuter sinfi o‘quvchilari.","Shifoxona: bosh shifokor, bo‘limlar (terapiya, jarrohlik, laboratoriya), registratura.","IT Park startapi: dasturchilar, dizaynerlar, buxgalteriya, HR; loyiha papkalari.","Uzum ombori ofisi: rahbariyat, logistika, ombor operatorlari (smenalar), IT.","Internet-kafe zanjiri: 3 filial OU’si, kassirlar, texnik xodimlar.","Mehmonxona: qabulxona, xizmat ko‘rsatish, restoran, buxgalteriya.","Zavod: ofis, ishlab chiqarish ustalari, sifat nazorati, omborxona.","Notarial idora: notariuslar, yordamchilar, arxiv (faqat o‘qish).","Kollej: direksiya, o‘qituvchilar, guruh sardorlari, kutubxona."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Domen ishlaydi, OU tuzilmasi mantiqan to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Guruhlar AGDLP bo‘yicha, foydalanuvchilar skript (CSV) bilan yaratilgan</td><td>2</td></tr>
+    <tr><td>Share va NTFS ruxsatlari to‘g‘ri, ikki foydalanuvchi bilan tekshirilgan</td><td>1</td></tr>
+    <tr><td>Hisobot: skript matni, skrinshotlar, izohlar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Windows Server</b>Rollar bilan vazifa oladi: AD DS, DNS, DHCP, File, Hyper-V, IIS, NPS, WSUS.</div>
+    <div><b>Server Core</b>GUI’siz, xavfsizroq; masofadan PowerShell/WAC bilan boshqariladi.</div>
+    <div><b>Active Directory</b>Yagona hisob, markazlashgan autentifikatsiya (Kerberos) va siyosat (GPO).</div>
+    <div><b>Tuzilma</b>O‘rmon → domen → OU → obyektlar; kamida 2 ta DC.</div>
+    <div><b>Guruhlar</b>Global (kim?), Domain Local (nimaga?), Universal; AGDLP.</div>
+    <div><b>PowerShell</b>Hisob hayot sikli: New → Add-ADGroupMember → Unlock/Reset → Disable.</div>
+    <div><b>Resurslar</b>SMB share + NTFS; tarmoqda samarali huquq = eng qattiq.</div>
+    <div><b>Eng kam imtiyoz</b>Har kimga faqat ishiga kerakli huquq; Deny — ehtiyotkorlik bilan.</div>
+  </div>
+</section>

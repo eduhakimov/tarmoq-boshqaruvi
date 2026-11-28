@@ -1,0 +1,466 @@
+<!--meta
+{
+  "lead": "Nega videoqo‘ng‘iroqda tasvir bir lahza «qotib» qolsa ham suhbat davom etadi, fayl yuklashda esa bitta bayt ham yo‘qolmaydi? Javob — TCP/IP stekining transport qatlamida: <b>TCP</b> har bir baytni sanaydi va tasdiqlaydi, <b>UDP</b> esa tezlik uchun kafolatdan voz kechadi. Bugun siz TCP ulanishini qo‘l berishishdan yopilishigacha Seq/Ack raqamlari bilan kuzatasiz, yo‘qolgan segment qanday qayta yuborilishini ko‘rasiz, serverdagi <code>netstat</code> natijasidan shubhali ulanishlarni topasiz va TCP holat mashinasini Python’da yozasiz.",
+  "goals": [
+    "TCP/IP stekining to‘rt qatlamida qaysi protokollar ishlashini va ular qanday hamkorlik qilishini tushuntira olasiz",
+    "TCP va UDP ni ishonchlilik, tezlik va qo‘llanish sohasi bo‘yicha taqqoslay olasiz",
+    "uch tomonlama qo‘l berishish, ma’lumot uzatish va ulanishni yopishda Seq/Ack qiymatlarini hisoblay olasiz",
+    "yo‘qolgan segment, takroriy ACK va qayta uzatish mexanizmini tushuntira olasiz",
+    "netstat, Get-NetTCPConnection, ss, Test-NetConnection natijalaridan ulanish holatlari va jarayonlarni aniqlay olasiz",
+    "TCP holatlari (LISTEN, SYN_SENT, ESTABLISHED, TIME_WAIT …) bo‘yicha diagnostika va xavfsizlik xulosalari chiqara olasiz"
+  ],
+  "z": "Har bir bayt sanaladi",
+  "pyto": "Seq/Ack hisobidagi yagona qoida: <b>Ack = qarshi tomonning Seq + Len</b>, va SYN hamda FIN — har biri 1 «bayt» sifatida sanaladi. Shu qoidani yodda tutsangiz, istalgan Wireshark yozuvidagi raqamlarni oldindan ayta olasiz."
+}
+-->
+<div class="hook"><b class="q">Telegram’da fayl 99% da «qotib» qoldi. Qayerda yo‘qoldi?</b><p>Internet orqali ketayotgan har bir faylni minglab bo‘laklarga (segmentlarga) bo‘lib yuboriladi. Ularning bir nechtasi yo‘lda yo‘qolishi — oddiy hol. Lekin fayl baribir aynan asl nusxadek yetib keladi. Buni TCP ta’minlaydi: u har bir baytga tartib raqami qo‘yadi, qabul qiluvchi nimani olganini tasdiqlaydi, yo‘qolganini esa qayta so‘raydi. Ma’mur bu mexanizmni bilsa, «sekin ishlayapti», «ulanish uzilyapti», «server javob bermayapti» kabi shikoyatlarning sababini tez topadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Soket (socket)","d":"Ulanishning bir uchi: IP manzil + port + protokol. TCP ulanish to‘rtlik bilan aniqlanadi: manba IP, manba port, manzil IP, manzil port."},
+   {"t":"Efemer (dinamik) port","d":"Mijoz ulanish uchun vaqtincha oladigan port. IANA bo‘yicha 49152–65535; Windows ham shu oraliqdan foydalanadi, Linux’da odatda 32768–60999."},
+   {"t":"Uch tomonlama qo‘l berishish","d":"Three-way handshake: SYN → SYN-ACK → ACK. Ikkala tomon boshlang‘ich tartib raqamlarini (ISN) almashib, ulanishni o‘rnatadi."},
+   {"t":"Seq / Ack","d":"Seq — segmentdagi birinchi baytning tartib raqami. Ack — qabul qiluvchi kutayotgan keyingi bayt raqami (hammasi shu raqamgacha olindi)."},
+   {"t":"Oyna (window)","d":"Qabul qiluvchi tasdiqsiz qabul qila oladigan baytlar miqdori. Oqimni boshqarish (flow control) shu orqali amalga oshadi."},
+   {"t":"Qayta uzatish (retransmission)","d":"Tasdiq kelmagan segmentni qayta yuborish: taymer tugaganda (RTO) yoki 3 ta takroriy ACK kelganda (fast retransmit)."},
+   {"t":"TIME_WAIT","d":"Ulanishni birinchi bo‘lib yopgan tomonning yakuniy holati: kechikkan segmentlar adashib yangi ulanishga tushmasligi uchun bir muddat kutadi."},
+   {"t":"MSS / MTU","d":"MTU — kanal qatlami bir kadrda tashiy oladigan maksimal IP paket (Ethernet’da 1500 bayt). MSS — bitta TCP segmentidagi foydali ma’lumot (odatda 1460 = 1500 − 20 IP − 20 TCP)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">3.1-jadval. TCP/IP stekining qatlamlari va ma’murning vazifasi</div>
+  <table><thead><tr><th>Qatlam</th><th>Protokollar</th><th>Manzillash</th><th>Ma’mur nimani sozlaydi / kuzatadi</th></tr></thead><tbody>
+    <tr><td>Ilova</td><td>HTTP(S), DNS, DHCP, SMTP, SSH, SNMP, RDP</td><td>nomlar, URL</td><td>xizmatlar, DNS yozuvlari, sertifikatlar</td></tr>
+    <tr><td>Transport</td><td>TCP, UDP</td><td>portlar</td><td>ochiq portlar, firewall qoidalari, ulanishlar holati</td></tr>
+    <tr><td>Internet</td><td>IPv4, IPv6, ICMP, ARP*</td><td>IP manzillar</td><td>IP-reja, marshrutlar, MTU</td></tr>
+    <tr><td>Kanal</td><td>Ethernet, Wi-Fi, PPP</td><td>MAC manzillar</td><td>kommutatorlar, VLAN, Wi-Fi</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">3.2-jadval. TCP va UDP</div>
+  <table><thead><tr><th>Xususiyat</th><th>TCP</th><th>UDP</th></tr></thead><tbody>
+    <tr><td>Ulanish</td><td>Ulanish o‘rnatiladi (handshake)</td><td>Ulanishsiz — darhol yuboriladi</td></tr>
+    <tr><td>Ishonchlilik</td><td>Tasdiq, qayta uzatish, tartib kafolati</td><td>Kafolat yo‘q, yo‘qolgani — yo‘qoldi</td></tr>
+    <tr><td>Sarlavha</td><td>20–60 bayt</td><td>8 bayt</td></tr>
+    <tr><td>Oqim va tirbandlik nazorati</td><td>Bor (oyna, congestion control)</td><td>Yo‘q (ilova o‘zi hal qiladi)</td></tr>
+    <tr><td>Misollar</td><td>HTTP/1.1–2, SSH, SMTP, RDP, SMB, fayl yuklash</td><td>DNS so‘rovlari, DHCP, VoIP, onlayn o‘yinlar, video striming, QUIC (HTTP/3)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Port oraliqlari (IANA)</span><p><b>0–1023</b> — tizim (well-known) portlari: 22, 53, 80, 443. <b>1024–49151</b> — ro‘yxatdan o‘tgan (registered): 1433 MS SQL, 3306 MySQL, 3389 RDP, 5432 PostgreSQL. <b>49152–65535</b> — dinamik (efemer) portlar: mijoz tomonida vaqtincha ishlatiladi.</p></div>
+</section>
+
+<section class="sec" data-toc="TCP/IP amaliyoti" data-sub="3-amaliy">
+  <h2>TCP/IP modelining ishlash tamoyillarini amaliy o‘rganish</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ish maqsadi</h4><p>TCP/IP stekining transport va internet qatlamlari ishini real buyruqlar va trafik misolida o‘rganish: soketlar, portlar, TCP ulanishining hayot sikli, ishonchli yetkazish mexanizmlari va ulanishlar holatini tahlil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Dasturlar</h4><p>Windows PowerShell (Get-NetTCPConnection, Test-NetConnection), CMD (netstat, tasklist), Linux (ss, nc, curl), Wireshark; ushbu sahifadagi TCP simulyatori va netstat analizatori.</p></div>
+  </div>
+
+  <h3>Namunaviy topshiriq 1. Kim qaysi portda? Soketlar va jarayonlar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tinglayotgan portlar</div><p>Server qaysi xizmatlarni taklif qilyapti? <code>netstat -ano | findstr LISTENING</code> yoki <code>Get-NetTCPConnection -State Listen</code>. Linux: <code>ss -tlnp</code>.</p></li>
+    <li><div class="st-title">PID → jarayon</div><p>Oxirgi ustundagi PID bo‘yicha dastur nomi: <code>tasklist /fi "PID eq 2964"</code> yoki <code>Get-Process -Id 2964</code>.</p></li>
+    <li><div class="st-title">0.0.0.0 va 127.0.0.1 farqi</div><p><code>0.0.0.0:443</code> — barcha interfeyslarda (tarmoqdan kirish mumkin). <code>127.0.0.1:5432</code> — faqat shu kompyuterning o‘zidan. Ma’lumotlar bazasini «0.0.0.0» da qoldirish — keng tarqalgan xavfsizlik xatosi.</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — SRV-APP01</span></div><pre>PS C:\&gt; Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
+          Select-Object LocalAddress, LocalPort, OwningProcess,
+          @{n='Jarayon';e={(Get-Process -Id $_.OwningProcess).ProcessName}}
+
+LocalAddress LocalPort OwningProcess Jarayon
+------------ --------- ------------- -------
+0.0.0.0             80          2964 nginx
+0.0.0.0            443          2964 nginx
+0.0.0.0            445             4 System
+0.0.0.0           3389          1104 svchost
+127.0.0.1         5432          3380 postgres</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash — Linux server</span></div><pre>admin@srv-web:~$ sudo ss -tlnp
+State   Recv-Q  Send-Q   Local Address:Port   Peer Address:Port  Process
+LISTEN  0       511            0.0.0.0:80          0.0.0.0:*      users:(("nginx",pid=812,fd=6))
+LISTEN  0       4096         127.0.0.1:5432        0.0.0.0:*      users:(("postgres",pid=901,fd=5))
+LISTEN  0       128            0.0.0.0:22          0.0.0.0:*      users:(("sshd",pid=640,fd=3))
+admin@srv-web:~$ nc -zv 10.20.0.40 443
+Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
+
+  <h3>Namunaviy topshiriq 2. TCP ulanishining hayot sikli</h3>
+  <p>Brauzer kutubxona serveriga ulanmoqda. Mijozning boshlang‘ich tartib raqami (ISN) — 4000, serverniki — 9000. Mijoz 300 baytli so‘rov yuboradi, server 2600 baytli javobni uchta segmentda (1000 + 1000 + 600) qaytaradi, so‘ng mijoz ulanishni yopadi.</p>
+  <ol class="steps">
+    <li><div class="st-title">SYN</div><p>Mijoz: <code>Seq=4000</code>. SYN bitta «bayt» sifatida sanaladi, shuning uchun mijozning keyingi raqami — 4001.</p></li>
+    <li><div class="st-title">SYN-ACK</div><p>Server: <code>Seq=9000, Ack=4001</code> («4001-baytni kutyapman»).</p></li>
+    <li><div class="st-title">ACK</div><p>Mijoz: <code>Seq=4001, Ack=9001</code>. Ulanish o‘rnatildi — ikkala tomon ESTABLISHED.</p></li>
+    <li><div class="st-title">Ma’lumot</div><p>Mijoz 300 bayt: <code>Seq=4001</code> → server tasdiqlaydi <code>Ack=4301</code>. Server 1000 bayt: <code>Seq=9001</code>, keyingisi <code>Seq=10001</code>, keyin <code>11001</code>; mijoz hammasini olgach <code>Ack=11601</code>.</p></li>
+    <li><div class="st-title">Yopish</div><p>Mijoz FIN: <code>Seq=4301</code> → server <code>Ack=4302</code>; server FIN <code>Seq=11601</code> → mijoz <code>Ack=11602</code> va TIME_WAIT ga o‘tadi.</p></li>
+  </ol>
+
+  <h3>Laboratoriya 1: TCP ulanish simulyatori</h3>
+  <p>«Keyingi segment» tugmasi bilan ulanishni qadamma-qadam kuzating: chiziqlar — segmentlar, chetlarda — har ikki tomonning TCP holati. «Yo‘qotish» rejimida 7-segment yo‘lda yo‘qoladi: takroriy ACK va qayta uzatishni kuzating. Pastdagi jadvalda esa so‘roq belgisi o‘rniga qiymatlarni o‘zingiz hisoblang (oddiy rejim uchun).</p>
+
+  <div class="card" id="a03-tcp">
+    <style>
+      #a03-tcp .a03-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+      #a03-tcp svg{width:100%;height:auto;background:#05080F;border:1px solid #1B2440;border-radius:12px}
+      #a03-tcp .a03-msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);min-height:44px;font-size:.92rem}
+      #a03-tcp table{width:100%;border-collapse:collapse;font:12px var(--f-mono);margin-top:10px}
+      #a03-tcp th,#a03-tcp td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left}
+      #a03-tcp td input{width:6.2em;font:12px var(--f-mono);padding:3px 6px;border-radius:6px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a03-tcp td input.ok{border-color:#34D399;background:rgba(52,211,153,.14)} #a03-tcp td input.no{border-color:#FB7185;background:rgba(251,113,133,.12)}
+      #a03-tcp .a03-tw{max-height:340px;overflow:auto}
+    </style>
+    <h4 style="margin-top:0">:ik-yuborish: TCP: noutbuk (10.20.5.37:51544) ↔ kutubxona serveri (10.20.0.40:80)</h4>
+    <div class="a03-bar"><button class="btn sm primary a03-nx" type="button">Keyingi segment ▶</button><button class="btn sm a03-all" type="button">Hammasini ko‘rsatish</button><button class="btn sm a03-rs" type="button">Boshidan</button><label style="font-size:.9rem;margin-left:auto"><input type="checkbox" class="a03-loss"> Yo‘qotish rejimi (7-segment yo‘qoladi)</label></div>
+    <svg class="a03-svg" viewBox="0 0 640 560" role="img" aria-label="TCP segmentlar ketma-ketligi diagrammasi"></svg>
+    <div class="a03-msg"></div>
+    <div class="a03-tw"><table><thead><tr><th>№</th><th>Yo‘nalish</th><th>Bayroqlar</th><th>Seq</th><th>Ack</th><th>Len</th></tr></thead><tbody class="a03-tb"></tbody></table></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary a03-ch" type="button">:ik-tekshir: Jadvalni tekshirish</button><span class="a03-r" style="font-family:var(--f-mono)"></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-tcp'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg', svg=w.querySelector('.a03-svg');
+    var N=[ // d: 1 = C->S, -1 = S->C ; q: fields hidden for practice
+      {d:1,f:'SYN',s:4000,a:0,l:0,cs:'SYN_SENT',ss:'SYN_RECEIVED',m:'Mijoz ulanish so‘raydi. ISN=4000. Server LISTEN holatidan SYN_RECEIVED ga o‘tadi.'},
+      {d:-1,f:'SYN, ACK',s:9000,a:4001,l:0,q:['a'],m:'Server rozi: o‘z ISN=9000 ni yuboradi va mijozning SYN ini tasdiqlaydi: Ack = 4000 + 1.'},
+      {d:1,f:'ACK',s:4001,a:9001,l:0,cs:'ESTABLISHED',ss:'ESTABLISHED',q:['s','a'],m:'Uch tomonlama qo‘l berishish tugadi. Ikkala tomon ESTABLISHED.'},
+      {d:1,f:'PSH, ACK',s:4001,a:9001,l:300,q:['s'],m:'HTTP so‘rov: 300 bayt. ACK-only segment Seq ni oshirmagan, shuning uchun Seq hamon 4001.'},
+      {d:-1,f:'ACK',s:9001,a:4301,l:0,q:['a'],m:'Server 300 baytni oldi: Ack = 4001 + 300 = 4301.'},
+      {d:-1,f:'ACK',s:9001,a:4301,l:1000,m:'Javobning 1-bo‘lagi: 1000 bayt, Seq=9001.'},
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,q:['s'],m:'2-bo‘lak: Seq = 9001 + 1000 = 10001.'},
+      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,q:['s'],m:'3-bo‘lak: 600 bayt, Seq = 10001 + 1000 = 11001.'},
+      {d:1,f:'ACK',s:4301,a:11601,l:0,q:['s','a'],m:'Mijoz hammasini oldi — bitta yig‘ma tasdiq (cumulative ACK): Ack = 11001 + 600 = 11601.'},
+      {d:1,f:'FIN, ACK',s:4301,a:11601,l:0,cs:'FIN_WAIT_1',m:'Mijoz yopishni boshlaydi (FIN). FIN ham 1 «bayt» sifatida sanaladi.'},
+      {d:-1,f:'ACK',s:11601,a:4302,l:0,cs:'FIN_WAIT_2',ss:'CLOSE_WAIT',q:['a'],m:'Server FIN ni tasdiqladi: Ack = 4301 + 1. Server ilovasi o‘z ishini tugatguncha CLOSE_WAIT.'},
+      {d:-1,f:'FIN, ACK',s:11601,a:4302,l:0,ss:'LAST_ACK',m:'Server ham yopadi.'},
+      {d:1,f:'ACK',s:4302,a:11602,l:0,cs:'TIME_WAIT',ss:'CLOSED',q:['s','a'],m:'Mijoz oxirgi ACK ni yuborib TIME_WAIT da kutadi (Windows’da odatda 2 daqiqagacha), so‘ng CLOSED.'}
+    ];
+    var LS=N.slice(0,6).concat([
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,lost:1,m:'2-bo‘lak yo‘lda yo‘qoldi (masalan, Wi-Fi shovqini yoki tirband router).'},
+      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,m:'3-bo‘lak yetib keldi, lekin u «navbatdan tashqari»: mijoz 10001 ni kutyapti.'},
+      {d:1,f:'ACK',s:4301,a:10001,l:0,dup:1,m:'Mijoz yana Ack=10001 yuboradi — «10001 dan boshlab hali yo‘q». Bu takroriy ACK (dup ACK). 11001–11600 baytlar buferda saqlanadi.'},
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,re:1,m:'Server yo‘qolgan segmentni qayta yuboradi (retransmission): taymer tugashi yoki takroriy ACK lar sababli.'},
+      {d:1,f:'ACK',s:4301,a:11601,l:0,m:'Bo‘shliq to‘ldi: mijoz endi hammasini birdan tasdiqlaydi — Ack=11601 (11001–11600 qayta yuborilmadi!).'}
+    ]).concat(N.slice(9));
+    var seq=N, step=0, CST='CLOSED', SST='LISTEN';
+    function el(t,a){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); return e; }
+    function txt(x,y,s,c,anc,sz){ var t=el('text',{x:x,y:y,fill:c||'#EDF1F7','font-size':sz||11,'font-family':'IBM Plex Mono, monospace','text-anchor':anc||'middle',stroke:'#05080F','stroke-width':3,'paint-order':'stroke'}); t.textContent=s; svg.appendChild(t); return t; }
+    function draw(){
+      while(svg.firstChild) svg.removeChild(svg.firstChild);
+      var X1=150, X2=490, Y0=48, DY=Math.min(36,(560-70)/seq.length);
+      svg.setAttribute('viewBox','0 0 640 '+(Y0+DY*seq.length+30));
+      txt(X1,20,'Noutbuk (mijoz)','#FBBF24','middle',12); txt(X2,20,'Server :80','#22D3EE','middle',12);
+      svg.appendChild(el('line',{x1:X1,y1:30,x2:X1,y2:Y0+DY*seq.length+10,stroke:'#FBBF24','stroke-width':2}));
+      svg.appendChild(el('line',{x1:X2,y1:30,x2:X2,y2:Y0+DY*seq.length+10,stroke:'#22D3EE','stroke-width':2}));
+      var cs='CLOSED', ss='LISTEN';
+      txt(X1-8,Y0-6,cs,'#748094','end',10); txt(X2+8,Y0-6,ss,'#748094','start',10);
+      for(var i=0;i<step;i++){ var g=seq[i], y=Y0+DY*i, y2=y+DY*0.8, a=g.d>0?X1:X2, b=g.d>0?X2:X1;
+        var col=g.lost?'#FB7185':(g.re?'#FBBF24':(g.dup?'#F472B6':(g.d>0?'#FDE68A':'#67E8F9')));
+        if(g.lost){ var mx=(a+b)/2, my=(y+y2)/2; svg.appendChild(el('line',{x1:a,y1:y,x2:mx,y2:my,stroke:col,'stroke-width':2,'stroke-dasharray':'5 4'})); txt(mx,my+5,'✕','#FB7185','middle',18); }
+        else { svg.appendChild(el('line',{x1:a,y1:y,x2:b,y2:y2,stroke:col,'stroke-width':2})); var ang=Math.atan2(y2-y,b-a); svg.appendChild(el('path',{d:'M'+b+','+y2+' l'+(-9*Math.cos(ang-0.4))+','+(-9*Math.sin(ang-0.4))+' l'+(9*Math.cos(ang-0.4)-9*Math.cos(ang+0.4))+','+(9*Math.sin(ang-0.4)-9*Math.sin(ang+0.4))+'z',fill:col})); }
+        txt((a+b)/2,y+(y2-y)/2-5,(i+1)+'. ['+g.f+'] Seq='+g.s+(g.f.indexOf('ACK')>=0?' Ack='+g.a:'')+' Len='+g.l+(g.re?' (qayta)':'')+(g.dup?' (dup)':''),col,'middle',10);
+        if(g.cs){ cs=g.cs; txt(X1-8,y2+4,cs,'#FBBF24','end',10); } if(g.ss){ ss=g.ss; txt(X2+8,y2+4,ss,'#22D3EE','start',10); }
+      }
+      if(step===seq.length&&cs==='TIME_WAIT') txt(X1-8,Y0+DY*seq.length+8,'→ CLOSED','#748094','end',10);
+      w.querySelector('.a03-msg').innerHTML=step?('<b>'+step+'-segment.</b> '+seq[step-1].m):'Mijoz CLOSED, server 80-portda LISTEN. «Keyingi segment» ni bosing.';
+    }
+    function table(){ var tb=w.querySelector('.a03-tb'); tb.innerHTML='';
+      N.forEach(function(g,i){ var tr=document.createElement('tr');
+        function cell(k,v){ var td=document.createElement('td'); if(g.q&&g.q.indexOf(k)>=0){ var inp=document.createElement('input'); inp.dataset.v=v; inp.setAttribute('aria-label',(i+1)+'-segment '+k); td.appendChild(inp); } else td.textContent=v; return td; }
+        var c0=document.createElement('td'); c0.textContent=i+1; tr.appendChild(c0);
+        var c1=document.createElement('td'); c1.textContent=g.d>0?'mijoz → server':'server → mijoz'; tr.appendChild(c1);
+        var c2=document.createElement('td'); c2.textContent=g.f; tr.appendChild(c2);
+        tr.appendChild(cell('s',g.s)); tr.appendChild(cell('a',g.f.indexOf('ACK')>=0?g.a:'—')); var c5=document.createElement('td'); c5.textContent=g.l; tr.appendChild(c5);
+        tb.appendChild(tr); }); }
+    w.querySelector('.a03-ch').addEventListener('click',function(){ var ins=w.querySelectorAll('.a03-tb input'), ok=0;
+      ins.forEach(function(x){ var good=String(x.value).trim()===String(x.dataset.v); x.className=good?'ok':'no'; if(good) ok++; });
+      w.querySelector('.a03-r').textContent=ok+' / '+ins.length+' to‘g‘ri';
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-tcp',ok,ins.length,'TCP Seq/Ack jadvali'); if(ok===ins.length&&window.KG) window.KG.toast(':ik-kubok: Seq/Ack hisobi mukammal!'); });
+    w.querySelector('.a03-nx').addEventListener('click',function(){ if(step<seq.length){ step++; draw(); } });
+    w.querySelector('.a03-all').addEventListener('click',function(){ step=seq.length; draw(); });
+    w.querySelector('.a03-rs').addEventListener('click',function(){ step=0; draw(); });
+    w.querySelector('.a03-loss').addEventListener('change',function(){ seq=this.checked?LS:N; step=0; draw(); });
+    table(); draw();
+  })();
+  </script>
+
+  <h3>Laboratoriya 2: server ulanishlarini tahlil qilish</h3>
+  <p>Ertalab soat 10:15. Monitoring tizimi SRV-APP01 (10.20.0.25) serverida ochiq ulanishlar soni keskin oshganini ko‘rsatdi. Navbatchi ma’mur <code>netstat -ano</code> natijasini oldi. Holat tugmalari bilan filtrlang va savollarga javob bering.</p>
+  <div class="card" id="a03-ns">
+    <style>
+      #a03-ns .a03n-b{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+      #a03-ns .a03n-b button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+      #a03-ns pre{background:#05080F;color:#D1FAE5;border:1px solid #1B2440;border-radius:10px;padding:8px 10px;font:11.5px/1.5 var(--f-mono);max-height:300px;overflow:auto;margin:0}
+      #a03-ns .a03n-q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;margin-top:10px}
+      @media (max-width:720px){#a03-ns .a03n-q{grid-template-columns:minmax(0,1fr)}}
+      #a03-ns label{display:block;font-size:.85rem;margin-bottom:2px}
+      #a03-ns .a03n-q input{width:100%;font:12px var(--f-mono);padding:4px 8px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a03-ns .a03n-q input.ok{border-color:#34D399;background:rgba(52,211,153,.12)} #a03-ns .a03n-q input.no{border-color:#FB7185}
+      #a03-ns .a03n-x{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem;display:none}
+    </style>
+    <h4 style="margin-top:0">:ik-server: SRV-APP01 — netstat -ano <span class="a03n-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span></h4>
+    <div class="a03n-b"></div>
+    <pre class="a03n-o"></pre>
+    <div class="a03n-q"></div>
+    <div class="a03n-x"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-ns'); if(!w) return;
+    var R=[['TCP','0.0.0.0:80','0.0.0.0:0','LISTENING','2964'],['TCP','0.0.0.0:443','0.0.0.0:0','LISTENING','2964'],['TCP','0.0.0.0:445','0.0.0.0:0','LISTENING','4'],['TCP','0.0.0.0:3389','0.0.0.0:0','LISTENING','1104'],['TCP','127.0.0.1:5432','0.0.0.0:0','LISTENING','3380'],
+      ['TCP','10.20.0.25:443','10.20.5.37:51544','ESTABLISHED','2964'],['TCP','10.20.0.25:443','10.20.5.41:50112','ESTABLISHED','2964'],['TCP','10.20.0.25:443','10.30.7.15:49822','ESTABLISHED','2964'],['TCP','10.20.0.25:3389','10.20.1.15:50110','ESTABLISHED','1104'],['TCP','10.20.0.25:53110','10.20.0.11:389','ESTABLISHED','688'],
+      ['TCP','10.20.0.25:443','10.20.5.52:51002','TIME_WAIT','0'],['TCP','10.20.0.25:443','10.20.5.60:50990','TIME_WAIT','0'],['TCP','10.20.0.25:443','10.30.2.9:61200','TIME_WAIT','0'],
+      ['TCP','10.20.0.25:443','198.51.100.77:40112','SYN_RECEIVED','2964'],['TCP','10.20.0.25:443','198.51.100.77:40113','SYN_RECEIVED','2964'],['TCP','10.20.0.25:443','198.51.100.77:40114','SYN_RECEIVED','2964'],['TCP','10.20.0.25:443','198.51.100.77:40115','SYN_RECEIVED','2964'],['TCP','10.20.0.25:443','203.0.113.9:55001','SYN_RECEIVED','2964'],
+      ['UDP','0.0.0.0:123','*:*','','1408'],['UDP','0.0.0.0:161','*:*','','2210']];
+    var ST=['Hammasi','LISTENING','ESTABLISHED','TIME_WAIT','SYN_RECEIVED','UDP'], cur='Hammasi';
+    function pad(s,n){ s=String(s); while(s.length<n) s+=' '; return s; }
+    function render(){ var s='Active Connections\n\n  Proto  Local Address          Foreign Address        State           PID\n';
+      R.filter(function(r){ return cur==='Hammasi'||(cur==='UDP'?r[0]==='UDP':r[3]===cur); }).forEach(function(r){ s+='  '+pad(r[0],7)+pad(r[1],23)+pad(r[2],23)+pad(r[3],16)+r[4]+'\n'; });
+      w.querySelector('.a03n-o').textContent=s; w.querySelectorAll('.a03n-b button').forEach(function(b){ b.classList.toggle('on',b.textContent===cur); }); }
+    ST.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x; b.addEventListener('click',function(){ cur=x; render(); }); w.querySelector('.a03n-b').appendChild(b); });
+    var Q=[['443-portni qaysi PID tinglayapti?','2964'],['Nechta ESTABLISHED ulanish bor?','5'],['Qaysi tashqi IP dan eng ko‘p yarim ochiq (SYN_RECEIVED) ulanish?','198.51.100.77'],['RDP (3389) qaysi lokal manzilda tinglanmoqda?','0.0.0.0'],['Nechta ulanish TIME_WAIT holatida?','3'],['Qaysi port faqat shu serverning o‘zidan (lokal) ochiq?','5432']];
+    var DONE={}, box=w.querySelector('.a03n-q');
+    Q.forEach(function(q,i){ var d=document.createElement('div'); d.innerHTML='<label>'+(i+1)+'. '+q[0]+'</label><input aria-label="'+q[0]+'" spellcheck="false">'; var inp=d.querySelector('input');
+      inp.addEventListener('change',function(){ if(inp.value.trim()===q[1]){ inp.className='ok'; inp.disabled=true; DONE[i]=1; } else inp.className='no';
+        var n=Object.keys(DONE).length; w.querySelector('.a03n-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ns',n,6,'netstat tahlili');
+        if(n===6){ var x=w.querySelector('.a03n-x'); x.style.display='block'; x.innerHTML=':ik-qalqon: <b>Xulosa (ma’mur hisoboti uchun):</b> 198.51.100.77 manzilidan 443-portga ko‘plab yarim ochiq ulanishlar — SYN-flood yoki skanerlash belgisi; firewall’da cheklash va monitoringni kuchaytirish kerak (15-ma’ruza). RDP 0.0.0.0 da ochiq — faqat VPN yoki boshqaruv tarmog‘idan ruxsat bering. PostgreSQL faqat 127.0.0.1 da — to‘g‘ri sozlangan.'; if(window.KG) window.KG.toast(':ik-kubok: Tahlil tayyor!'); } });
+      box.appendChild(d); });
+    render();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="TCP va UDP xatti-harakati"><script type="application/json">
+  [{"t":"Firewall SYN ni tashlaydi","task":"<p>Serverda 3389-port uchun ruxsat yo‘q, firewall kelgan SYN ni indamay tashlaydi (drop). Ma’mur <code>Test-NetConnection 10.20.0.25 -Port 3389</code> bajaradi.</p>","predict":{"q":"Natija qanday ko‘rinadi?","o":["Bir necha soniya kutib, TcpTestSucceeded: False","Darhol «Connection refused»","TcpTestSucceeded: True","PingSucceeded: False har doim"],"a":0},"result":"WARNING: TCP connect to 10.20.0.25:3389 failed — TcpTestSucceeded: False (taymaut bilan)","why":"Drop — javob yo‘q, mijoz SYN ni bir necha bor qayta yuborib, taymautga qadar kutadi. Agar port shunchaki yopiq bo‘lsa (firewall yo‘q), server RST qaytaradi va rad javobi darhol keladi."},
+   {"t":"DNS va katta javob","task":"<p>Oddiy <code>nslookup</code> so‘rovi va DNS serverlar orasidagi zona ko‘chirish (AXFR) solishtiriladi.</p>","predict":{"q":"Qaysi transport ishlatiladi?","o":["Oddiy so‘rov — UDP 53, zona ko‘chirish — TCP 53","Ikkalasi ham UDP","Ikkalasi ham TCP","So‘rov TCP, ko‘chirish UDP"],"a":0},"result":"UDP 53 — kichik so‘rov/javob; TCP 53 — katta hajm va zona ko‘chirish","why":"Kichik so‘rovda handshake ortiqcha vaqt. Katta va to‘liq yetkazilishi shart bo‘lgan ma’lumot uchun TCP ishlatiladi (javob UDP ga sig‘masa ham TCP ga o‘tiladi)."},
+   {"t":"VoIP da yo‘qolgan paket","task":"<p>IP-telefon suhbatida (RTP/UDP) bitta paket yo‘qoldi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Qisqa «chirsillash» yoki ovoz uzilishi — qayta yuborilmaydi","Paket qayta yuborilib, suhbat 2 soniya to‘xtaydi","Qo‘ng‘iroq uziladi","Hech narsa sezilmaydi, chunki UDP qayta yuboradi"],"a":0},"result":"Yo‘qolgan 20 ms ovoz shunchaki tashlab ketiladi","why":"Real vaqt ilovalari uchun kechikkan ma’lumot keraksiz. Shuning uchun UDP tanlanadi; ishonchlilik o‘rniga — bufer va xatolarni yashirish (packet loss concealment)."},
+   {"t":"Juda ko‘p TIME_WAIT","task":"<p>Yuklama sinovi paytida mijoz serverida minglab <code>TIME_WAIT</code> ulanishlar paydo bo‘ldi.</p>","predict":{"q":"Bu nimani anglatadi?","o":["Ulanishlarni birinchi bo‘lib shu tomon yopgan; ko‘p qisqa ulanishlar bo‘lsa — efemer portlar tugashi xavfi","Server buzilgan","Bu hujum belgisi, darhol bloklash kerak","Ulanishlar hali ochiq va ma’lumot uzatilmoqda"],"a":0},"result":"TIME_WAIT — normal yopilish izi; ko‘p bo‘lsa, keep-alive yoki ulanishlar hovuzi (pooling) kerak","why":"Har bir qisqa ulanish ma’lum vaqt TIME_WAIT da port band qiladi. Efemer portlar tugasa, yangi ulanishlar xato beradi. Yechim — ulanishlarni qayta ishlatish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin. Python topshiriqlarida <code>input()</code> ni taklifsiz ishlating va <b>Tekshirish</b> tugmasini bosing.</p>
+
+  <div class="w-match" data-title="1. Xizmat → transport va port"><script type="application/json">
+  [["Veb-sahifa (HTTPS, HTTP/2)","TCP 443"],["Oddiy DNS so‘rovi","UDP 53"],["DHCP mijoz","UDP 68"],["Linux serverga masofaviy boshqaruv","TCP 22"],["Vaqtni sinxronlash (NTP)","UDP 123"],["Windows umumiy papkalari (SMB)","TCP 445"]]
+  </script></div>
+
+  <div class="w-order" data-title="2. TCP ulanishni yopish tartibi (mijoz boshlaydi)"><script type="application/json">
+  ["Mijoz FIN yuboradi → FIN_WAIT_1","Server ACK yuboradi → mijoz FIN_WAIT_2, server CLOSE_WAIT","Server ilovasi tugatadi va FIN yuboradi → LAST_ACK","Mijoz ACK yuboradi → TIME_WAIT","Server ACK ni oladi → CLOSED","Mijoz kutish muddatidan so‘ng → CLOSED"]
+  </script></div>
+
+  <div class="w-py" data-title="3. Port toifasi" data-desc="Birinchi qatorda N, keyingi qatorda N ta port (bo‘sh joy bilan). Har biri uchun: «443 — tizim» (0–1023), «3389 — ro‘yxatdan o‘tgan» (1024–49151), «51544 — dinamik» (49152–65535), boshqasi — «70000 — noto‘g‘ri»." data-stdin="4\n443 3389 51544 70000">
+  <script type="text/plain" class="kod">
+n = int(input())
+portlar = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\n443 3389 51544 70000","out":"443 — tizim\n3389 — ro‘yxatdan o‘tgan\n51544 — dinamik\n70000 — noto‘g‘ri"},{"in":"5\n0 1023 1024 49151 49152","out":"0 — tizim\n1023 — tizim\n1024 — ro‘yxatdan o‘tgan\n49151 — ro‘yxatdan o‘tgan\n49152 — dinamik","nom":"chegaralar"},{"in":"2\n65535 -1","out":"65535 — dinamik\n-1 — noto‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+portlar = list(map(int, input().split()))
+for p in portlar:
+    if 0 <= p <= 1023:
+        t = "tizim"
+    elif 1024 <= p <= 49151:
+        t = "ro‘yxatdan o‘tgan"
+    elif 49152 <= p <= 65535:
+        t = "dinamik"
+    else:
+        t = "noto‘g‘ri"
+    print(f"{p} — {t}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Seq va Ack kalkulyatori" data-desc="Kiritiladi: mijoz ISN; keyingi qatorda handshake’dan keyin mijoz ketma-ket yuborgan segmentlar uzunliklari (bo‘sh joy bilan). Har segment uchun «Segment k: Seq=… Len=… -> Ack=…» (Ack — server javobi) va oxirida «FIN: Seq=… -> Ack=…» chiqaring. Eslatma: SYN va FIN har biri 1 ga oshiradi." data-stdin="4000\n300 200">
+  <script type="text/plain" class="kod">
+isn = int(input())
+uzunliklar = list(map(int, input().split()))
+seq = isn + 1   # SYN 1 ta raqamni «egallaydi»
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4000\n300 200","out":"Segment 1: Seq=4001 Len=300 -> Ack=4301\nSegment 2: Seq=4301 Len=200 -> Ack=4501\nFIN: Seq=4501 -> Ack=4502"},{"in":"0\n1460 1460 80","out":"Segment 1: Seq=1 Len=1460 -> Ack=1461\nSegment 2: Seq=1461 Len=1460 -> Ack=2921\nSegment 3: Seq=2921 Len=80 -> Ack=3001\nFIN: Seq=3001 -> Ack=3002","nom":"nisbiy raqamlar"},{"in":"1799295138\n517","out":"Segment 1: Seq=1799295139 Len=517 -> Ack=1799295656\nFIN: Seq=1799295656 -> Ack=1799295657","nom":"haqiqiy (raw) ISN"}]</script>
+  <script type="text/plain" class="yechim">
+isn = int(input())
+uzunliklar = list(map(int, input().split()))
+seq = isn + 1
+for i, ln in enumerate(uzunliklar, 1):
+    print(f"Segment {i}: Seq={seq} Len={ln} -> Ack={seq + ln}")
+    seq += ln
+print(f"FIN: Seq={seq} -> Ack={seq + 1}")
+  </script></div>
+
+  <div class="w-py" data-title="5. TCP bayroqlari bayti" data-desc="TCP sarlavhasining 13-bayti (bayroqlar) o‘n oltilik ko‘rinishda kiritiladi (0x12 yoki 12). Bayroqlarni SYN, FIN, RST, PSH, ACK, URG tartibida vergul va bo‘sh joy bilan chiqaring. Hech biri bo‘lmasa — «Bayroq yo‘q». Qiymatlar: FIN=0x01, SYN=0x02, RST=0x04, PSH=0x08, ACK=0x10, URG=0x20." data-stdin="0x12">
+  <script type="text/plain" class="kod">
+b = int(input().strip(), 16)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"0x12","out":"SYN, ACK"},{"in":"0x02","out":"SYN"},{"in":"18","out":"PSH, ACK","nom":"0x18"},{"in":"0x11","out":"FIN, ACK"},{"in":"0x14","out":"RST, ACK"},{"in":"0x00","out":"Bayroq yo‘q"},{"in":"0x29","out":"FIN, PSH, URG","nom":"«Xmas»ga o‘xshash skan"}]</script>
+  <script type="text/plain" class="yechim">
+b = int(input().strip(), 16)
+tartib = [("SYN", 0x02), ("FIN", 0x01), ("RST", 0x04), ("PSH", 0x08), ("ACK", 0x10), ("URG", 0x20)]
+nomlar = [n for n, m in tartib if b & m]
+print(", ".join(nomlar) if nomlar else "Bayroq yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. netstat hisoboti" data-desc="Birinchi qatorda N, keyin N qator «Proto Lokal Tashqi Holat PID» (faqat TCP). Avval holatlar bo‘yicha sonini holat nomi alifbo tartibida «HOLAT: son» ko‘rinishida, so‘ng «Tinglanayotgan portlar: 80, 443» (LISTENING portlari o‘sish tartibida, takrorsiz) chiqaring." data-stdin="5\nTCP 0.0.0.0:443 0.0.0.0:0 LISTENING 2964\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1104\nTCP 10.20.0.25:443 10.20.5.37:51544 ESTABLISHED 2964\nTCP 10.20.0.25:443 10.20.5.52:51002 TIME_WAIT 0\nTCP 10.20.0.25:443 198.51.100.77:40112 SYN_RECEIVED 2964">
+  <script type="text/plain" class="kod">
+n = int(input())
+holatlar = {}
+portlar = set()
+for _ in range(n):
+    proto, lokal, tashqi, holat, pid = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nTCP 0.0.0.0:443 0.0.0.0:0 LISTENING 2964\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1104\nTCP 10.20.0.25:443 10.20.5.37:51544 ESTABLISHED 2964\nTCP 10.20.0.25:443 10.20.5.52:51002 TIME_WAIT 0\nTCP 10.20.0.25:443 198.51.100.77:40112 SYN_RECEIVED 2964","out":"ESTABLISHED: 1\nLISTENING: 2\nSYN_RECEIVED: 1\nTIME_WAIT: 1\nTinglanayotgan portlar: 443, 3389"},{"in":"4\nTCP 0.0.0.0:80 0.0.0.0:0 LISTENING 812\nTCP [::]:80 [::]:0 LISTENING 812\nTCP 127.0.0.1:5432 0.0.0.0:0 LISTENING 901\nTCP 10.0.0.5:80 10.0.0.9:50000 ESTABLISHED 812","out":"ESTABLISHED: 1\nLISTENING: 3\nTinglanayotgan portlar: 80, 5432","nom":"IPv6 va takroriy port"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+holatlar = {}
+portlar = set()
+for _ in range(n):
+    proto, lokal, tashqi, holat, pid = input().split()
+    holatlar[holat] = holatlar.get(holat, 0) + 1
+    if holat == "LISTENING":
+        portlar.add(int(lokal.rsplit(":", 1)[1]))
+for h in sorted(holatlar):
+    print(f"{h}: {holatlar[h]}")
+print("Tinglanayotgan portlar:", ", ".join(str(p) for p in sorted(portlar)))
+  </script></div>
+
+  <div class="w-py" data-title="7. Fayl nechta segmentda yetib boradi?" data-desc="Kiritiladi: fayl hajmi (bayt) va MSS. Chiqaring: «Segmentlar: …» (yuqoriga yaxlitlangan), «Sarlavhalar: … bayt» (har segmentga 40 bayt: IP 20 + TCP 20), «Samaradorlik: …%» (fayl / (fayl + sarlavhalar) × 100, 1 xona aniqlikda)." data-stdin="1000000\n1460">
+  <script type="text/plain" class="kod">
+hajm = int(input())
+mss = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n1460","out":"Segmentlar: 685\nSarlavhalar: 27400 bayt\nSamaradorlik: 97.3%"},{"in":"1460\n1460","out":"Segmentlar: 1\nSarlavhalar: 40 bayt\nSamaradorlik: 97.3%","nom":"aynan bitta segment"},{"in":"100\n536","out":"Segmentlar: 1\nSarlavhalar: 40 bayt\nSamaradorlik: 71.4%","nom":"kichik so‘rov"},{"in":"5000000\n1360","out":"Segmentlar: 3677\nSarlavhalar: 147080 bayt\nSamaradorlik: 97.1%","nom":"VPN ichida kichikroq MSS"}]</script>
+  <script type="text/plain" class="yechim">
+hajm = int(input())
+mss = int(input())
+seg = (hajm + mss - 1) // mss
+sar = seg * 40
+print("Segmentlar:", seg)
+print("Sarlavhalar:", sar, "bayt")
+print(f"Samaradorlik: {hajm / (hajm + sar) * 100:.1f}%")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Nima uchun noto‘g‘ri</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Ack — oxirgi olingan bayt raqami»</td><td>Ack — <b>keyingi kutilayotgan</b> bayt raqami</td><td>Ack = Seq + Len (SYN/FIN uchun +1)</td></tr>
+    <tr><td>SYN va FIN ni sanamaslik</td><td>Ular ma’lumotsiz bo‘lsa ham 1 raqam egallaydi</td><td>SYN Seq=4000 dan keyin birinchi ma’lumot Seq=4001</td></tr>
+    <tr><td>«UDP — eskirgan va keraksiz»</td><td>DNS, DHCP, VoIP, o‘yinlar, QUIC (HTTP/3) UDP da ishlaydi</td><td>Vazifaga qarab: ishonchlilik — TCP, real vaqt — UDP</td></tr>
+    <tr><td>Firewall’da faqat TCP 53 ni ochish</td><td>DNS so‘rovlari asosan UDP 53 da</td><td>DNS uchun UDP va TCP 53 ikkalasi</td></tr>
+    <tr><td>Ma’lumotlar bazasini <code>0.0.0.0</code> da tinglatish</td><td>Tarmoqdagi istalgan kishi portga ulanishga urinishi mumkin</td><td>127.0.0.1 yoki faqat ilova serveri IP si + firewall</td></tr>
+    <tr><td>Ko‘p TIME_WAIT ni hujum deb o‘ylash</td><td>Bu normal yopilish izi</td><td>Hujum belgisi — bitta manbadan ko‘p SYN_RECEIVED</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: TCP holat mashinasi (mijoz tomoni)</h3>
+    <p>Birinchi qatorda N, keyin N ta hodisa. Boshlang‘ich holat <code>CLOSED</code>. Har bir hodisadan keyin <code>hodisa -&gt; HOLAT</code> chiqaring. Ruxsat etilmagan hodisa kelsa — <code>Xato: HOLAT holatida «hodisa» kutilmagan</code> deb chiqaring va to‘xtang. O‘tishlar jadvali: <span class="xp">+60 XP</span></p>
+    <div class="table-wrap"><table><thead><tr><th>Holat</th><th>Hodisa</th><th>Yangi holat</th></tr></thead><tbody>
+      <tr><td>CLOSED</td><td>send SYN</td><td>SYN_SENT</td></tr>
+      <tr><td>SYN_SENT</td><td>recv SYN,ACK / recv RST</td><td>ESTABLISHED / CLOSED</td></tr>
+      <tr><td>ESTABLISHED</td><td>send DATA, recv DATA / send FIN / recv FIN / recv RST</td><td>ESTABLISHED / FIN_WAIT_1 / CLOSE_WAIT / CLOSED</td></tr>
+      <tr><td>FIN_WAIT_1</td><td>recv ACK / recv FIN / recv FIN,ACK</td><td>FIN_WAIT_2 / CLOSING / TIME_WAIT</td></tr>
+      <tr><td>FIN_WAIT_2</td><td>recv FIN</td><td>TIME_WAIT</td></tr>
+      <tr><td>CLOSING</td><td>recv ACK</td><td>TIME_WAIT</td></tr>
+      <tr><td>CLOSE_WAIT</td><td>send FIN</td><td>LAST_ACK</td></tr>
+      <tr><td>LAST_ACK</td><td>recv ACK</td><td>CLOSED</td></tr>
+      <tr><td>TIME_WAIT</td><td>timeout</td><td>CLOSED</td></tr>
+    </tbody></table></div>
+    <div class="w-py" data-title="TCP holat mashinasi" data-stdin="7\nsend SYN\nrecv SYN,ACK\nsend DATA\nsend FIN\nrecv ACK\nrecv FIN\ntimeout" data-rows="18">
+    <script type="text/plain" class="kod">
+n = int(input())
+holat = "CLOSED"
+# O‘tishlarni lug‘atda saqlash qulay: {("CLOSED", "send SYN"): "SYN_SENT", ...}
+    </script>
+    <script type="application/json" class="testlar">[{"in":"7\nsend SYN\nrecv SYN,ACK\nsend DATA\nsend FIN\nrecv ACK\nrecv FIN\ntimeout","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nsend DATA -> ESTABLISHED\nsend FIN -> FIN_WAIT_1\nrecv ACK -> FIN_WAIT_2\nrecv FIN -> TIME_WAIT\ntimeout -> CLOSED","nom":"faol yopish"},{"in":"5\nsend SYN\nrecv SYN,ACK\nrecv FIN\nsend FIN\nrecv ACK","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nrecv FIN -> CLOSE_WAIT\nsend FIN -> LAST_ACK\nrecv ACK -> CLOSED","nom":"passiv yopish"},{"in":"2\nsend SYN\nrecv RST","out":"send SYN -> SYN_SENT\nrecv RST -> CLOSED","nom":"port yopiq (RST)"},{"in":"3\nsend SYN\nsend DATA\nrecv ACK","out":"send SYN -> SYN_SENT\nXato: SYN_SENT holatida «send DATA» kutilmagan","nom":"handshake’siz ma’lumot"},{"in":"5\nsend SYN\nrecv SYN,ACK\nsend FIN\nrecv FIN\nrecv ACK","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nsend FIN -> FIN_WAIT_1\nrecv FIN -> CLOSING\nrecv ACK -> TIME_WAIT","nom":"bir vaqtda yopish"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+holat = "CLOSED"
+otish = {
+    ("CLOSED", "send SYN"): "SYN_SENT",
+    ("SYN_SENT", "recv SYN,ACK"): "ESTABLISHED",
+    ("SYN_SENT", "recv RST"): "CLOSED",
+    ("ESTABLISHED", "send DATA"): "ESTABLISHED",
+    ("ESTABLISHED", "recv DATA"): "ESTABLISHED",
+    ("ESTABLISHED", "send FIN"): "FIN_WAIT_1",
+    ("ESTABLISHED", "recv FIN"): "CLOSE_WAIT",
+    ("ESTABLISHED", "recv RST"): "CLOSED",
+    ("FIN_WAIT_1", "recv ACK"): "FIN_WAIT_2",
+    ("FIN_WAIT_1", "recv FIN"): "CLOSING",
+    ("FIN_WAIT_1", "recv FIN,ACK"): "TIME_WAIT",
+    ("FIN_WAIT_2", "recv FIN"): "TIME_WAIT",
+    ("CLOSING", "recv ACK"): "TIME_WAIT",
+    ("CLOSE_WAIT", "send FIN"): "LAST_ACK",
+    ("LAST_ACK", "recv ACK"): "CLOSED",
+    ("TIME_WAIT", "timeout"): "CLOSED",
+}
+for _ in range(n):
+    hodisa = input().strip()
+    yangi = otish.get((holat, hodisa))
+    if yangi is None:
+        print(f"Xato: {holat} holatida «{hodisa}» kutilmagan")
+        break
+    holat = yangi
+    print(f"{hodisa} -> {holat}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Mijoz Seq=7000, Len=500 segment yubordi. Server qanday Ack qaytaradi?","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — keyingi kutilayotgan bayt."},
+   {"q":"Server mijozning FIN segmentiga ACK yubordi, lekin o‘z ilovasi hali FIN yubormagan. Server qaysi holatda?","o":["CLOSE_WAIT","TIME_WAIT","FIN_WAIT_2","LISTEN"],"a":0,"e":"Qarshi tomon FIN yubordi, bu tomon ilova yopishini kutmoqda."},
+   {"q":"Qaysi xizmat odatda UDP dan foydalanadi?","o":["DNS so‘rovlari","SSH","RDP","SMB"],"a":0,"e":"DNS so‘rovlari kichik va tez — UDP 53."},
+   {"q":"Bitta tashqi IP dan 443-portga yuzlab SYN_RECEIVED ulanish. Bu nimaning belgisi?","o":["SYN-flood hujumi yoki skanerlash","Normal yopilish","Tarmoq kabeli uzilgan","DNS xatosi"],"a":0,"e":"Yarim ochiq ulanishlar navbatini to‘ldirish — klassik DoS usuli."},
+   {"q":"Ethernet MTU 1500 bo‘lsa, odatiy TCP MSS qancha?","o":["1460","1500","1480","1518"],"a":0,"e":"1500 − 20 (IP) − 20 (TCP) = 1460."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>TCP/IP stekining qatlamlarini va har birining asosiy protokollarini ayting.</summary><p>Kanal — Ethernet, Wi-Fi; Internet — IPv4/IPv6, ICMP; Transport — TCP, UDP; Ilova — HTTP(S), DNS, DHCP, SSH, SMTP, SNMP.</p></details>
+    <details class="qa"><summary>TCP va UDP ning asosiy farqlarini va qo‘llanish misollarini keltiring.</summary><p>TCP — ulanishli, ishonchli, tartibli, oqim nazorati bilan (veb, SSH, fayl). UDP — ulanishsiz, kafolatsiz, kam sarlavha, tez (DNS, DHCP, VoIP, o‘yinlar, QUIC).</p></details>
+    <details class="qa"><summary>Uch tomonlama qo‘l berishishni Seq/Ack qiymatlari bilan tushuntiring.</summary><p>SYN (Seq=x) → SYN-ACK (Seq=y, Ack=x+1) → ACK (Seq=x+1, Ack=y+1).</p></details>
+    <details class="qa"><summary>Yo‘qolgan segment qanday aniqlanadi va qayta yuboriladi?</summary><p>Qabul qiluvchi kutilgan baytni olmaguncha bir xil Ack (takroriy ACK) yuboradi; yuboruvchi 3 ta takroriy ACK yoki taymer (RTO) tugashi bilan segmentni qayta yuboradi. Keyin yig‘ma ACK barcha olingan ma’lumotni tasdiqlaydi.</p></details>
+    <details class="qa"><summary>TCP ulanishni yopishdagi holatlar ketma-ketligini ayting.</summary><p>Faol tomon: ESTABLISHED → FIN_WAIT_1 → FIN_WAIT_2 → TIME_WAIT → CLOSED. Passiv tomon: ESTABLISHED → CLOSE_WAIT → LAST_ACK → CLOSED.</p></details>
+    <details class="qa"><summary>Port toifalarini (IANA) va efemer port vazifasini tushuntiring.</summary><p>0–1023 tizim, 1024–49151 ro‘yxatdan o‘tgan, 49152–65535 dinamik. Efemer port — mijozning vaqtinchalik porti; har bir chiquvchi ulanish uchun alohida olinadi.</p></details>
+    <details class="qa"><summary>netstat natijasidagi 0.0.0.0:3389 va 127.0.0.1:5432 nimani anglatadi?</summary><p>RDP barcha interfeyslarda (tarmoqdan) ochiq; PostgreSQL faqat lokal — tarmoqdan kirib bo‘lmaydi. Birinchisini firewall/VPN bilan cheklash kerak.</p></details>
+    <details class="qa"><summary>Test-NetConnection -Port natijasi False bo‘lsa, qanday sabablar bo‘lishi mumkin?</summary><p>Xizmat ishlamayapti (port yopiq — RST), firewall SYN ni tashlayapti (taymaut), marshrut yo‘q yoki noto‘g‘ri manzil/nom.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Asosiy tarmoq protokollari (DNS, DHCP, HTTP, FTP, SMTP, SNMP) bo‘yicha referat tayyorlash.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi protokol bo‘yicha 6–8 betlik referat: vazifasi, TCP/IP stekidagi o‘rni, transport va port, xabar formati, ishlash ketma-ketligi (sxema bilan), xavfsizlik muammolari va himoyalangan versiyasi.</li>
+    <li>Protokol trafigini Wireshark’da yozib oling va 2–3 ta kadrni qatlamlar bo‘yicha izohlang; TCP bo‘lsa — Seq/Ack ketma-ketligini jadvalda ko‘rsating.</li>
+    <li>Ma’mur uchun «tezkor yo‘riqnoma»: protokolni tekshirish va nosozliklarni aniqlash buyruqlari (Windows va Linux).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq: protokol"><script type="application/json">
+  ["DNS: rekursiv va iterativ so‘rovlar, A/AAAA/MX/CNAME yozuvlari","DHCP: DORA, ijara muddati, relay agent","HTTP/1.1 va HTTP/2: so‘rov usullari, holat kodlari","HTTPS va TLS 1.3: qo‘l berishish, sertifikatlar","FTP: faol va passiv rejim, 20/21-portlar, SFTP/FTPS","SMTP: pochta yuborish yo‘li, 25/587-portlar, SPF/DKIM","IMAP va POP3: pochtani o‘qish, 993/995-portlar","SNMP v2c va v3: GET, WALK, TRAP, jamoalar va xavfsizlik","SSH: kalitlar bilan autentifikatsiya, port yo‘naltirish","NTP: vaqt sinxronlash va uning xavfsizlik uchun ahamiyati","DNS over HTTPS / DNS over TLS: maxfiylik va ma’mur nazorati","QUIC va HTTP/3: nega UDP ustida?"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Referat mazmuni to‘liq va aniq: vazifa, qatlam, port, format, ketma-ketlik sxemasi</td><td>2</td></tr>
+    <tr><td>Wireshark tahlili (kadrlar izohi, kerak bo‘lsa Seq/Ack jadvali)</td><td>1</td></tr>
+    <tr><td>Xavfsizlik muammolari va himoyalangan muqobili yoritilgan</td><td>1</td></tr>
+    <tr><td>Ma’mur yo‘riqnomasi va manbalar ro‘yxati</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>To‘rt qatlam</b>Kanal, Internet, Transport, Ilova — har birining manzili: MAC, IP, port, nom.</div>
+    <div><b>TCP vs UDP</b>Ishonchlilik va tartib yoki tezlik va soddalik — vazifaga qarab.</div>
+    <div><b>Handshake</b>SYN → SYN-ACK → ACK; SYN va FIN 1 raqam egallaydi.</div>
+    <div><b>Seq/Ack</b>Ack = Seq + Len — keyingi kutilayotgan bayt.</div>
+    <div><b>Yo‘qotish</b>Takroriy ACK → qayta uzatish → yig‘ma ACK.</div>
+    <div><b>Holatlar</b>LISTEN, ESTABLISHED, FIN_WAIT, CLOSE_WAIT, TIME_WAIT — diagnostika kaliti.</div>
+    <div><b>Asboblar</b>netstat -ano, Get-NetTCPConnection, ss -tlnp, Test-NetConnection -Port, nc -zv.</div>
+    <div><b>Xavfsizlik</b>Bir manbadan ko‘p SYN_RECEIVED — hujum belgisi; keraksiz portlarni 0.0.0.0 da qoldirmang.</div>
+  </div>
+</section>
