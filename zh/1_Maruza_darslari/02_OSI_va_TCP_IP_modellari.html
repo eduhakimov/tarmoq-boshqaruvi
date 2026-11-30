@@ -1,0 +1,1435 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讲座 2. OSI与TCP/IP模型 — 计算机网络管理</title>
+<meta name="description" content="一名学生打来电话：“HEMIS 打不开！”新手管理员随机检查一通，浪费了一个小时。有经验的管理员 3 分钟就找到了原因：线缆没问题，有 IP，网关能 ping 通，但名称无法解析成 IP——所以是 DNS。这个速度秘诀的名字就是分层模型。 ">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/02_OSI_va_TCP_IP_modellari.html">
+<meta name="theme-color" content="#0A0E14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tb26:theme')||'dark')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «NOC — tarmoq monitoring markazi va sysadmin konsoli» mavzusi */
+:root{--accent:#FBBF24;--accent-2:#22D3EE;--accent-rgb:251,191,36;--bg:#0A0E14;--bg-2:#111722;--text:#EDF1F7;--text-2:#AEB8C8;--muted:#748094;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Oxanium","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#B45309;--accent-2:#0E7490;--accent-rgb:180,83,9;--bg:#F6F7F9;--bg-2:#E9ECF1;--text:#121826;--text-2:#3D475A;--muted:#6C7689;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(1000px 460px at 50% -20%,rgba(251,191,36,.09),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:""!important;display:inline-block;width:1.6em;height:1.6em;background:center/contain no-repeat url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FBBF24' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5h18v12H3zM8 21h8M12 17v4M7 9l3 2-3 2M12 13h4'/></svg>")}
+[data-theme="light"] .pyto:before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B45309' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 5h18v12H3zM8 21h8M12 17v4M7 9l3 2-3 2M12 13h4'/></svg>")}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+h2{letter-spacing:.01em}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/02_OSI_va_TCP_IP_modellari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/02_OSI_va_TCP_IP_modellari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/02_OSI_va_TCP_IP_modellari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/02_OSI_va_TCP_IP_modellari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/02_OSI_va_TCP_IP_modellari.html">
+</head>
+<body data-prog="tmb">
+<script type="application/json" id="lesson-meta">{"id": "M02", "kind": "maruza", "num": 2, "prog": "tmb", "title": "OSI与TCP/IP模型", "lead": "一名学生打来电话：“HEMIS 打不开！”新手管理员随机检查一通，浪费了一个小时。有经验的管理员 3 分钟就找到了原因：线缆没问题，有 IP，网关能 ping 通，但名称无法解析成 IP——所以是 DNS。这个速度秘诀的名字就是<b>分层模型</b>。在这一讲中，你要把 OSI 和 TCP/IP 模型当作<b>故障排查地图</b>来学，而不是一张“用来死记硬背的表”。", "duration": "2 个学时（80 分钟）", "goals": ["你将能够说明 OSI 模型的 7 层，以及每一层的功能、PDU 名称、协议和设备", "你将能够在头部（header）层面解释封装和解封装的过程", "你将能够把 TCP/IP 模型与 OSI 比较，指出各层的对应关系和主要区别", "你将能够按层和端口对主要协议（Ethernet、ARP、IP、ICMP、TCP、UDP、DNS、DHCP、HTTP/HTTPS、SSH、SNMP）进行归类", "你将能够使用检查每一层的 Windows、Linux 和 Cisco IOS 命令", "你将能够用“自下而上”的方法逐层定位故障"], "plan": ["OSI模型的各层及其任务", "TCP/IP模型与OSI模型之间的差异", "主要协议及其功能", "模型的实际应用"], "file": "02_OSI_va_TCP_IP_modellari.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
+  <span class="crumb">/ 讲座 / 第2讲</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握程度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">讲座 · 网络管理</span>
+  <h1>OSI与TCP/IP模型</h1>
+  <p class="lead">一名学生打来电话：“HEMIS 打不开！”新手管理员随机检查一通，浪费了一个小时。有经验的管理员 3 分钟就找到了原因：线缆没问题，有 IP，网关能 ping 通，但名称无法解析成 IP——所以是 DNS。这个速度秘诀的名字就是<b>分层模型</b>。在这一讲中，你要把 OSI 和 TCP/IP 模型当作<b>故障排查地图</b>来学，而不是一张“用来死记硬背的表”。</p>
+  <div class="meta">
+    <span class="chip">:ik-kitob: <b>第2讲</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">:ik-terminal: <b>控制台模拟器</b> · 监控</span>
+    <span class="chip">⚡ 分层——管理员的地图</span>
+  </div>
+  <div class="num">02</div>
+</header>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你将能够说明 OSI 模型的 7 层，以及每一层的功能、PDU 名称、协议和设备</li><li>你将能够在头部（header）层面解释封装和解封装的过程</li><li>你将能够把 TCP/IP 模型与 OSI 比较，指出各层的对应关系和主要区别</li><li>你将能够按层和端口对主要协议（Ethernet、ARP、IP、ICMP、TCP、UDP、DNS、DHCP、HTTP/HTTPS、SSH、SNMP）进行归类</li><li>你将能够使用检查每一层的 Windows、Linux 和 Cisco IOS 命令</li><li>你将能够用“自下而上”的方法逐层定位故障</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>OSI模型的各层及其任务</li><li>TCP/IP模型与OSI模型之间的差异</li><li>主要协议及其功能</li><li>模型的实际应用</li></ol></div></div><div class="pyto"><p>给每一层绑定一条“检查命令”来记忆：线缆指示灯 → <code>show interfaces</code> → <code>arp -a</code> → <code>ping</code> → <code>Test-NetConnection -Port</code> → <code>nslookup</code> → 浏览器。这样，模型就不再是一张表，而是一件工作工具。</p></div></section>
+<div class="hook"><b class="q">为什么不同厂商的设备能够“互相理解”？</b><p>教研室里有一台 Lenovo 笔记本电脑、一台 Cisco 交换机、一台 MikroTik 路由器、一个 Huawei Wi-Fi 接入点和一台 Linux 服务器。它们由不同国家的不同公司制造。即便如此，笔记本电脑发出的一个请求仍能穿过所有这些设备到达服务器。秘诀在于<b>分层架构</b>：每台设备只遵守自己所在层的规则，其他层对它来说是“黑盒”。</p></div>
+
+<section class="sec" data-toc="关键术语" data-sub="术语表">
+  <h2>关键术语</h2>
+  <p class="lead-p">点击卡片进行检测。请特别牢记 PDU 的名称——它们在 Wireshark 和 Cisco 文档中随处可见。</p>
+  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  [
+   {"t":"OSI 模型（Open Systems Interconnection，开放系统互连）","d":"由 ISO 在 1984 年标准化的 7 层参考模型（ISO 7498）。用于解释网络功能和排查故障的“通用语言”。"},
+   {"t":"TCP/IP 模型","d":"互联网实际使用的协议栈。经典形式有 4 层：链路层（link）、互联网层（internet）、传输层、应用层（RFC 1122）。"},
+   {"t":"Qatlam (layer)","d":"一组特定的功能。每一层使用下层提供的服务，并为上层提供服务。"},
+   {"t":"Inkapsulyatsiya (encapsulation)","d":"数据自上而下传递时，每一层都给它加上自己的头部（header）。"},
+   {"t":"PDU（Protocol Data Unit，协议数据单元）","d":"各层中数据单元的名称：数据（data）→ 段/数据报 → 数据包 → 帧（frame）→ 比特。"},
+   {"t":"Sarlavha (header)","d":"各层添加的控制信息：地址、端口、序号、校验和。"},
+   {"t":"MAC manzil","d":"第 2 层（数据链路层）地址，48 位：<code>3C-52-82-1A-7F-07</code>。仅在本地网段内使用。"},
+   {"t":"IP manzil","d":"3-qatlam (tarmoq) manzili: <code>10.20.5.37</code>. Paketni tarmoqlar orasida yetkazish uchun."},
+   {"t":"Port","d":"第 4 层（传输层）的编号，0–65535：表示数据属于哪个应用或服务（443——HTTPS，22——SSH）。"},
+   {"t":"Soket (socket)","d":"IP manzil + port + protokol juftligi: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Bitta ulanishni aniq belgilaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="OSI 的各层" data-sub="主题 2.1">
+  <h2>OSI模型的各层及其任务</h2>
+  <p class="lead-p">想想通过邮局寄信：你写信（内容），装进信封，写上地址，邮局分拣，车辆运送。每个环节的工作人员只知道自己的那份工作。OSI 模型同样把网络的工作划分成 7 个“部门”。</p>
+
+  <div class="callout def"><span class="ct">定义</span><p><strong>OSI 参考模型</strong>是一项国际标准（ISO/IEC 7498-1），为实现开放系统互连，把网络功能划分为 7 个逻辑层。该模型规定的不是具体的协议，而是<b>每一层应当做什么</b>。</p></div>
+
+  <div class="table-wrap"><div class="cap">表 2.1。OSI 各层：管理员的完整地图</div>
+  <table><thead><tr><th>№</th><th>层</th><th>作用</th><th>PDU</th><th>协议 / 标准</th><th>设备</th><th>检查命令</th></tr></thead><tbody>
+    <tr><td>7</td><td><b>应用层</b>（Application）</td><td>为用户应用程序提供网络服务</td><td>数据</td><td>HTTP, DNS, DHCP, SMTP, FTP, SSH, SNMP, LDAP</td><td>服务器、代理、L7 firewall</td><td><code>nslookup</code>, <code>curl -I</code></td></tr>
+    <tr><td>6</td><td><b>表示层</b>（Presentation）</td><td>编码、压缩、加密（对格式进行“翻译”）</td><td>数据</td><td>TLS/SSL, UTF-8, JPEG, MPEG</td><td>—</td><td>查看证书：<code>openssl s_client</code></td></tr>
+    <tr><td>5</td><td><b>会话层</b>（Session）</td><td>会话的建立、维持和关闭；同步</td><td>数据</td><td>NetBIOS、RPC、SMB 会话</td><td>—</td><td><code>net session</code>, <code>Get-SmbSession</code></td></tr>
+    <tr><td>4</td><td><b>传输层</b></td><td>进程到进程的传输、端口、可靠性、流量控制</td><td>段（TCP）/ 数据报（UDP）</td><td>TCP, UDP</td><td>L4 firewall、负载均衡器</td><td><code>netstat -ano</code>, <code>Test-NetConnection -Port</code></td></tr>
+    <tr><td>3</td><td><b>网络层</b>（Network）</td><td>逻辑寻址（IP）、路由</td><td>Paket</td><td>IPv4, IPv6, ICMP, OSPF, BGP</td><td>Router、L3 switch</td><td><code>ping</code>, <code>tracert</code>, <code>show ip route</code></td></tr>
+    <tr><td>2</td><td><b>数据链路层</b>（Data Link）</td><td>物理寻址（MAC）、成帧、错误检测（FCS）、VLAN</td><td>Kadr (frame)</td><td>Ethernet 802.3, Wi-Fi 802.11, ARP*, 802.1Q, STP</td><td>交换机、AP、网卡</td><td><code>arp -a</code>, <code>show mac address-table</code></td></tr>
+    <tr><td>1</td><td><b>物理层</b>（Physical）</td><td>把比特作为信号传输：电压、光、无线电</td><td>Bit</td><td>UTP Cat6、光纤、RJ-45、1000BASE-T</td><td>线缆、连接器、集线器（hub）、媒体转换器</td><td>端口指示灯、<code>show interfaces</code>、线缆测试仪</td></tr>
+  </tbody></table></div>
+  <p style="font-size:.88rem;color:var(--muted)">* ARP 把 IP 地址与 MAC 绑定，因此许多资料称其为“第 2.5 层”。</p>
+
+  <div class="callout tip"><span class="ct">记忆方法</span><p>自下而上的英文口诀：“<b>P</b>lease <b>D</b>o <b>N</b>ot <b>T</b>hrow <b>S</b>ausage <b>P</b>izza <b>A</b>way”（Physical、Data link、Network、Transport、Session、Presentation、Application）。中文口诀：“物数网传会表应”——<b>物</b>理层、<b>数</b>据链路层、<b>网</b>络层、<b>传</b>输层、<b>会</b>话层、<b>表</b>示层、<b>应</b>用层。</p></div>
+
+  <h3>封装：信封里的信封</h3>
+  <p>你在浏览器里打开了 uzum.uz。请求从第 7 层向第 1 层下传时，每一层都会给它加上自己的“信封”——头部。在接收方则是相反的过程——<b>解封装</b>：每一层读取自己的头部并去掉，再把其余部分向上传递。请在模拟器中逐步观察。</p>
+
+  <div class="card" id="m02-enc">
+    <style>
+      #m02-enc .m02e-stack{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+      #m02-enc .m02e-row{display:flex;align-items:center;gap:8px;opacity:.35;transition:opacity .25s}
+      #m02-enc .m02e-row.on{opacity:1}
+      #m02-enc .m02e-row.cur .m02e-ln{background:var(--accent);color:var(--bg)}
+      #m02-enc .m02e-ln{flex:0 0 150px;font:600 12px var(--f-mono);padding:5px 8px;border-radius:8px;background:var(--surface-2)}
+      @media (max-width:640px){#m02-enc .m02e-ln{flex-basis:96px;font-size:11px}}
+      #m02-enc .m02e-pdu{flex:1;display:flex;min-width:0;overflow:hidden;border-radius:8px;font:11px var(--f-mono)}
+      #m02-enc .m02e-pdu span{padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#0A0E14;font-weight:600}
+      #m02-enc .m02e-msg{background:var(--surface-2);border-radius:10px;padding:10px 12px;min-height:72px}
+      #m02-enc .m02e-hex{background:#05080F;color:#A7F3D0;border-radius:10px;padding:8px 10px;font:11.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;margin:8px 0 0;max-height:150px;overflow:auto}
+      #m02-enc .m02e-st{font-family:var(--f-mono);font-size:.85rem;color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">:ik-quti: 封装模拟器：笔记本电脑 → uzum.uz</h4>
+    <div class="row"><button class="btn sm m02e-back" type="button">◀ 返回</button><button class="btn sm primary m02e-next" type="button">下一步 ▶</button><button class="btn sm m02e-reset" type="button">从头开始</button><span class="m02e-side" style="font-family:var(--f-mono);margin-left:auto"></span></div>
+    <div class="m02e-stack"></div>
+    <div class="m02e-msg"></div>
+    <pre class="m02e-hex"></pre>
+    <div class="m02e-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-enc'); if(!w) return;
+    var C={d:'#FDE68A',t:'#C4B5FD',s:'#A5B4FC',tcp:'#5EEAD4',ip:'#93C5FD',eth:'#FDBA74',fcs:'#FCA5A5',bit:'#86EFAC'};
+    var L=['7 Ilova','6 Taqdimot','5 Seans','4 Transport','3 Tarmoq','2 Kanal','1 Fizik'];
+    var PDU=[
+      [['d','HTTP: GET / Host: uzum.uz',420]],
+      [['t','TLS 记录头部',5],['d','加密的 HTTP（不可读）',444]],
+      [['s','TLS seansi #a91f',0],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
+      [['tcp','TCP 51544→443',20],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
+      [['ip','IP 10.20.5.37→203.0.113.10',20],['tcp','TCP',20],['d','TLS + ma’lumot',449]],
+      [['eth','Eth 3C:52..→00:1A:2B..',14],['ip','IP',20],['tcp','TCP',20],['d','TLS + ma’lumot',449],['fcs','FCS',4]],
+      [['bit','01010101 … 前导码 + 帧的比特 … 1011',0]]
+    ];
+    var TXT=[
+      ['<b>7 — Ilova.</b> Brauzer HTTP so‘rovini tuzadi: <code>GET / HTTP/1.1</code>, <code>Host: uzum.uz</code>. Undan oldin DNS ham ishlagan: «uzum.uz» nomi IP manzilga aylantirilgan.','GET / HTTP/1.1\r\nHost: uzum.uz\r\nUser-Agent: Mozilla/5.0 ...\r\nAccept: text/html'],
+      ['<b>6 — 表示层。</b>由于是 HTTPS，TLS 会对数据加密。现在路径上的任何人（无论是 Wi-Fi 的主人还是运营商）都读不到请求的内容。编码（UTF-8）和压缩也是这一层的任务。','17 03 03 01 bc   ← TLS: 0x17 = ilova ma’lumoti, 0x0303 = TLS 1.2/1.3 yozuv formati\n8f 2a c1 9e 44 07 b3 ... (shifrlangan baytlar)'],
+      ['<b>5 — 会话层。</b>浏览器与服务器之间的会话被维持：TLS 会话密钥被重复使用，一个 TCP 连接上发送多个请求。在实际的 TCP/IP 中，这项任务由应用程序和 TLS 完成。','Seans: client_random=5f1c..., kalitlar kelishilgan\nKeep-Alive: bitta ulanishda bir nechta so‘rov'],
+      ['<b>4 — 传输层。</b>加上 TCP 头部：源端口是随机的（51544），目的端口是 443（HTTPS）。序号（seq）、确认号（ack）和窗口（window）用于可靠传输。现在它是一个<b>段</b>。','c9 58  01 bb   ← manba port 51544, manzil port 443\n6b 3f 10 a2   ← seq\n00 00 a8 11   ← ack\n50 18 01 f6   ← sarlavha uzunligi=20, bayroqlar PSH+ACK, oyna=502'],
+      ['<b>3 — Tarmoq.</b> IP sarlavhasi: manba 10.20.5.37 (noutbuk), manzil 203.0.113.10 (server; hujjatlar uchun ajratilgan misol manzil). TTL=128, protokol=6 (TCP). Endi bu <b>paket</b> — routerlar faqat shu sarlavhaga qaraydi.','45 00 01 e9   ← versiya 4, sarlavha 20 bayt, umumiy uzunlik 489\n1c 46 40 00   ← identifikator, DF bayrog‘i\n80 06 .. ..   ← TTL=128, protokol=6 (TCP), nazorat yig‘indisi\n0a 14 05 25   ← manba 10.20.5.37\ncb 00 71 0a   ← manzil 203.0.113.10'],
+      ['<b>2 — Kanal.</b> Ethernet sarlavhasi: manzil MAC — <b>serverniki emas, shlyuz (router)niki</b>! Server boshqa tarmoqda, kadr faqat keyingi «sakrash»gacha boradi. EtherType 0x0800 = IPv4. Oxiriga FCS (CRC-32) qo‘shiladi. Endi bu <b>kadr</b>.','00 1a 2b 3c 4d 01   ← manzil MAC (shlyuz 10.20.5.1)\n3c 52 82 1a 7f 07   ← manba MAC (noutbuk)\n08 00              ← EtherType: IPv4\n... IP paket ...\nd4 1e 7a 0c        ← FCS (CRC-32)'],
+      ['<b>1 — 物理层。</b>帧变成比特，在线缆上以电信号、在光纤中以光、在 Wi-Fi 中以无线电波的形式传输。前面加上 7 字节的前导码和 1 字节的 SFD——便于接收方同步。','10101010 10101010 ... 10101011   ← preambula + SFD\n00000000 00011010 00101011 ...   ← kadr bitlari\n1000BASE-T: 4 juft sim, 125 Mbod har juftda']
+    ];
+    var step=0, recv=false, stack=w.querySelector('.m02e-stack');
+    L.forEach(function(n,i){ var r=document.createElement('div'); r.className='m02e-row'; r.innerHTML='<div class="m02e-ln">'+n+'</div><div class="m02e-pdu"></div>'; stack.appendChild(r); });
+    function render(){
+      var rows=stack.querySelectorAll('.m02e-row'), idx=recv?6-step:step;
+      rows.forEach(function(r,i){
+        var vis=recv?(i>=idx):(i<=idx);
+        r.className='m02e-row'+(vis?' on':'')+(i===idx?' cur':'');
+        var p=r.querySelector('.m02e-pdu'); p.innerHTML='';
+        if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bayt)':''); p.appendChild(s); }); }
+      });
+      var t=TXT[idx];
+      w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Qabul qiluvchi:</b> '+['服务器的 Web 应用程序收到了请求，正在准备响应。','TLS 解密数据——现在可以看到 HTTP 文本了。','会话上下文被恢复。','TCP 看到端口（443），把段交给 Web 服务器进程，并发送 ACK。','IP 地址属于该服务器——数据包被向上传递。','服务器的网卡检查 FCS，MAC 地址是自己的——头部被去掉。','信号被接收并转换为比特。'][idx]+'<br><span style="color:var(--muted)">发送时，在这一层：</span> ':'')+t[0];
+      w.querySelector('.m02e-hex').textContent=t[1];
+      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Yuborish: inkapsulyatsiya';
+      var over=14+4+20+20+5;
+      w.querySelector('.m02e-st').textContent=(!recv&&step===6)?'帧总长：420 字节有效数据 + '+over+' 字节头部（TLS+TCP+IP+Ethernet+FCS）+ 24 字节加密开销。效率 ≈ '+Math.round(420/(420+over+24)*100)+'%':'步骤 '+(step+1)+' / 7';
+      if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Inkapsulyatsiya simulyatori');
+    }
+    w.querySelector('.m02e-next').addEventListener('click',function(){ if(step<6) step++; else if(!recv){ recv=true; step=0; } render(); });
+    w.querySelector('.m02e-back').addEventListener('click',function(){ if(step>0) step--; else if(recv){ recv=false; step=6; } render(); });
+    w.querySelector('.m02e-reset').addEventListener('click',function(){ step=0; recv=false; render(); });
+    render();
+  })();
+  </script>
+
+  <div class="callout warn"><span class="ct">要点</span><p>帧在途中的每一台路由器上都会被<b>重新生成</b>：MAC 地址在每一“跳”（hop）都会改变，而 IP 地址（没有 NAT 时）直到终点都保持不变。如果你在 Wireshark 里找不到服务器的 MAC 地址，那不是错误——帧里放的是网关的 MAC 地址。</p></div>
+
+  <div class="w-order" data-title="把 OSI 各层从下到上排序"><script type="application/json">
+  ["Fizik (Physical)","数据链路层（Data Link）","Tarmoq (Network)","Transport","Seans (Session)","Taqdimot (Presentation)","Ilova (Application)"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="TCP/IP 及其与 OSI 的区别" data-sub="主题 2.2">
+  <h2>TCP/IP模型与OSI模型之间的差异</h2>
+  <p class="lead-p">OSI 是“应当如何”的理想地图。TCP/IP 是“互联网实际如何运作”的真实路径。管理员两者都懂：用 OSI 的语言描述故障，用 TCP/IP 的协议完成配置。</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 300" role="img" aria-label="OSI 与 TCP/IP 各层的对应关系">
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <text x="120" y="20" fill="#FBBF24" text-anchor="middle" font-weight="700">OSI (7)</text>
+        <text x="520" y="20" fill="#22D3EE" text-anchor="middle" font-weight="700">TCP/IP (4)</text>
+        <g fill="#111722" stroke="#FBBF24">
+          <rect x="30" y="32" width="180" height="32" rx="6"/><rect x="30" y="68" width="180" height="32" rx="6"/><rect x="30" y="104" width="180" height="32" rx="6"/>
+          <rect x="30" y="140" width="180" height="32" rx="6"/><rect x="30" y="176" width="180" height="32" rx="6"/><rect x="30" y="212" width="180" height="32" rx="6"/><rect x="30" y="248" width="180" height="32" rx="6"/>
+        </g>
+        <g fill="#EDF1F7" text-anchor="middle">
+          <text x="120" y="53">7 Ilova</text><text x="120" y="89">6 Taqdimot</text><text x="120" y="125">5 会话层</text><text x="120" y="161">4 Transport</text><text x="120" y="197">3 Tarmoq</text><text x="120" y="233">2 Kanal</text><text x="120" y="269">1 Fizik</text>
+        </g>
+        <g fill="#111722" stroke="#22D3EE">
+          <rect x="430" y="32" width="180" height="104" rx="6"/><rect x="430" y="140" width="180" height="32" rx="6"/><rect x="430" y="176" width="180" height="32" rx="6"/><rect x="430" y="212" width="180" height="68" rx="6"/>
+        </g>
+        <g fill="#EDF1F7" text-anchor="middle">
+          <text x="520" y="80">应用程序</text><text x="520" y="98" font-size="11" fill="#AEB8C8">HTTP DNS DHCP SSH TLS</text>
+          <text x="520" y="161">Transport</text><text x="520" y="197">互联网</text>
+          <text x="520" y="242">链路层（Link）</text><text x="520" y="260" font-size="11" fill="#AEB8C8">Ethernet, Wi-Fi, ARP</text>
+        </g>
+        <g stroke="#748094" stroke-dasharray="4 4"><line x1="210" y1="84" x2="430" y2="84"/><line x1="210" y1="156" x2="430" y2="156"/><line x1="210" y1="192" x2="430" y2="192"/><line x1="210" y1="246" x2="430" y2="246"/></g>
+        <text x="320" y="78" fill="#748094" text-anchor="middle" font-size="11">7+6+5 → 1</text>
+        <text x="320" y="240" fill="#748094" text-anchor="middle" font-size="11">2+1 → 1</text>
+        <text x="320" y="296" fill="#748094" text-anchor="middle" font-size="11">许多教材采用 5 层“混合”模型：物理层和数据链路层分开</text>
+      </g>
+    </svg>
+    <figcaption><b>图 2.1。</b>OSI 与 TCP/IP 各层的对应关系</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">表 2.2。OSI 与 TCP/IP：主要区别</div>
+  <table><thead><tr><th>标准</th><th>OSI</th><th>TCP/IP</th></tr></thead><tbody>
+    <tr><td>层数</td><td>7</td><td>4（教材中为 5）</td></tr>
+    <tr><td>起源</td><td>ISO：先制定模型，后制定协议</td><td>ARPANET/DARPA：先有协议在运行，后来才描述出模型</td></tr>
+    <tr><td>地位</td><td>法定（de jure）标准，教学和诊断的“语言”</td><td>事实（de facto）标准——互联网就运行在它之上</td></tr>
+    <tr><td>会话层和表示层</td><td>独立的层</td><td>并入应用层（TLS、编码、会话都是应用程序的事）</td></tr>
+    <tr><td>Transport</td><td>面向连接和无连接的服务都在理论上有所描述</td><td>具体：TCP（可靠、面向连接）和 UDP（快速、无连接）</td></tr>
+    <tr><td>网络层</td><td>面向连接和无连接两种模式</td><td>只有无连接的 IP（“尽力而为”——best effort）</td></tr>
+    <tr><td>对管理员而言</td><td>描述故障：“问题出在第 2 层”</td><td>实际配置：IP、TCP 端口、DNS、DHCP</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">你知道吗？</span><p>20 世纪 80 年代，一些国家和公司曾试图把 OSI 协议（例如 X.400 邮件、CLNP）推行为正式标准。但 TCP/IP 免费、可用且已经普及——结果在“模型之争”中 TCP/IP 获胜，OSI 则留作教学和诊断模型。不过 OSI 的编号至今仍活在“L2 switch”“L3 switch”“L7 firewall”这样的术语中。</p></div>
+
+  <div class="w-match" data-title="把 OSI 层与 TCP/IP 层对应起来"><script type="application/json">
+  [["OSI 7、6、5（应用层、表示层、会话层）","TCP/IP 应用层"],["OSI 4 (Transport)","TCP/IP 传输层"],["OSI 3 (Tarmoq)","TCP/IP 互联网层"],["OSI 2 和 1（数据链路层、物理层）","TCP/IP 链路层"]]
+  </script></div>
+  <div class="w-tf" data-title="快速检测：主题 2.2"><script type="application/json">
+  [{"s":"TCP/IP 模型中有独立的表示层。","a":false,"e":"在 TCP/IP 中，表示和会话的任务归入应用层。"},
+   {"s":"IP 协议保证数据包一定送达。","a":false,"e":"IP 是“尽力而为”。保证由其上层的 TCP 提供（通过确认和重传）。"},
+   {"s":"OSI 模型先是作为理论模型制定的，然后才有适用于它的协议。","a":true,"e":"TCP/IP 则正相反：协议先在运行，模型是后来才被规范化的。"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="主要协议" data-sub="主题 2.3">
+  <h2>主要协议及其功能</h2>
+  <p class="lead-p">管理员不仅按名称认识协议，还知道它们的<b>端口</b>和<b>检查方法</b>。编写 firewall 规则、配置监控、判断端口是否开放——这一切都以这张表为依据。</p>
+
+  <div class="table-wrap"><div class="cap">表 2.3。每个管理员都应背熟的协议</div>
+  <table><thead><tr><th>协议</th><th>层</th><th>传输 / 端口</th><th>作用</th><th>检查</th></tr></thead><tbody>
+    <tr><td>Ethernet (802.3)</td><td>2</td><td>EtherType</td><td>LAN 中的帧传输、MAC 寻址</td><td><code>show interfaces</code></td></tr>
+    <tr><td>ARP</td><td>2–3</td><td>EtherType 0x0806</td><td>IP → MAC 映射</td><td><code>arp -a</code>, <code>ip neigh</code></td></tr>
+    <tr><td>IPv4 / IPv6</td><td>3</td><td>EtherType 0x0800 / 0x86DD</td><td>逻辑地址、路由</td><td><code>ipconfig</code>, <code>ip a</code></td></tr>
+    <tr><td>ICMP</td><td>3</td><td>IP 协议号 1</td><td>错误报告、ping、traceroute</td><td><code>ping</code>, <code>tracert</code></td></tr>
+    <tr><td>TCP</td><td>4</td><td>IP 协议号 6</td><td>可靠、有序的传输</td><td><code>netstat -ano</code></td></tr>
+    <tr><td>UDP</td><td>4</td><td>IP 协议号 17</td><td>快速、无连接（DNS、VoIP、视频）</td><td><code>netstat -ano -p udp</code></td></tr>
+    <tr><td>DNS</td><td>7</td><td>UDP/TCP 53</td><td>名称 → IP</td><td><code>nslookup</code>, <code>Resolve-DnsName</code></td></tr>
+    <tr><td>DHCP</td><td>7</td><td>UDP 67（服务器）、68（客户端）</td><td>自动分配 IP 配置</td><td><code>ipconfig /renew</code></td></tr>
+    <tr><td>HTTP / HTTPS</td><td>7</td><td>TCP 80 / 443</td><td>网页</td><td><code>curl -I</code></td></tr>
+    <tr><td>SSH</td><td>7</td><td>TCP 22</td><td>安全的远程管理</td><td><code>ssh admin@10.20.0.2</code></td></tr>
+    <tr><td>SMTP / IMAP</td><td>7</td><td>TCP 25, 587 / 143, 993</td><td>发送 / 读取邮件</td><td><code>Test-NetConnection -Port 587</code></td></tr>
+    <tr><td>SNMP</td><td>7</td><td>UDP 161，trap——162</td><td>设备监控</td><td><code>snmpwalk</code></td></tr>
+    <tr><td>RDP / SMB</td><td>7</td><td>TCP 3389 / 445</td><td>远程桌面 / 文件共享</td><td><code>mstsc</code>, <code>net use</code></td></tr>
+  </tbody></table></div>
+
+  <p>查看服务器在哪些端口上“监听”（LISTENING）以及与谁建立了连接（ESTABLISHED），是管理员的日常工作：</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: cmd.exe — SRV-DC01</span></div><pre>C:\&gt; netstat -ano | findstr /i "listening established"
+  TCP    0.0.0.0:53             0.0.0.0:0              LISTENING       2716   ← DNS
+  TCP    0.0.0.0:88             0.0.0.0:0              LISTENING       812    ← Kerberos
+  TCP    0.0.0.0:389            0.0.0.0:0              LISTENING       812    ← LDAP (Active Directory)
+  TCP    0.0.0.0:445            0.0.0.0:0              LISTENING       4      ← SMB
+  TCP    0.0.0.0:3389           0.0.0.0:0              LISTENING       1104   ← RDP
+  TCP    10.20.0.11:389         10.20.5.37:51822       ESTABLISHED     812
+  TCP    10.20.0.11:3389        10.20.1.15:50110       ESTABLISHED     1104
+
+C:\&gt; tasklist /fi "PID eq 2716"
+Image Name                     PID Session Name        Session#    Mem Usage
+dns.exe                       2716 Services                   0     98,412 K</pre></div>
+
+  <div class="w-match" data-title="把服务与其端口对应起来"><script type="application/json">
+  [["SSH","TCP 22"],["DNS","UDP/TCP 53"],["DHCP server","UDP 67"],["HTTPS","TCP 443"],["SNMP so‘rovlari","UDP 161"],["RDP","TCP 3389"],["SMB（共享文件夹）","TCP 445"]]
+  </script></div>
+
+  <div class="w-trials" data-title="预测：哪个协议起了作用？"><script type="application/json">
+  [{"t":"一台新计算机接入了网络","task":"<p>Kompyuter tarmoq kabeli ulangan zahoti, hech narsa sozlanmasdan <code>10.20.5.41</code> manzilini, shlyuz va DNS ni oldi.</p>","predict":{"q":"哪个协议起了作用？","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP：Discover → Offer → Request → Acknowledge（DORA）","why":"DHCP UDP 67/68 orqali IP sozlamalarini avtomatik beradi. Agar DHCP server javob bermasa, Windows 169.254.x.x (APIPA) manzil oladi."},
+   {"t":"Birinchi ping","task":"<p>Ma’mur <code>arp -d *</code> bilan ARP keshini tozalab, <code>ping 10.20.5.1</code> yubordi. Wireshark’da ICMP dan oldin yana bitta so‘rov ko‘rindi.</p>","predict":{"q":"ICMP 之前发送的是哪个请求？","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS so‘rovi","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"发送帧需要网关的 MAC 地址。缓存是空的——所以先发起 ARP 请求。"},
+   {"t":"网站名称与 IP","task":"<p><code>ping 8.8.8.8</code> javob beradi, lekin <code>ping google.com</code> — «Ping request could not find host».</p>","predict":{"q":"哪个协议（服务）出了问题？","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS——名称无法解析成 IP","why":"IP darajasida aloqa bor (8.8.8.8 ga ping o‘tyapti). Muammo — nomlarni hal qilishda: DNS server manzili noto‘g‘ri yoki DNS server ishlamayapti."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="实际应用" data-sub="主题 2.4">
+  <h2>模型的实际应用</h2>
+  <p class="lead-p">这个模型给管理员带来三项实际好处：<b>查找故障</b>（troubleshooting）、<b>选择设备和安全工具</b>（L2/L3/L7），以及与同事<b>使用共同语言交流</b>（“问题出在第 1 层，换根线缆”）。</p>
+
+  <h3>排障的三种方法</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">↑</div><h4>自下而上</h4><p>Bottom-up：线缆 → 端口 → MAC → IP → 端口 → 应用。适用于物理问题可能性大的情况（新装机、“什么都不工作”）。</p></div>
+    <div class="feature"><div class="ic">↓</div><h4>自上而下</h4><p>Top-down：从应用开始。适用于只有一项服务不工作而其他都正常的情况（“邮件打不开，上网正常”）。</p></div>
+    <div class="feature"><div class="ic">↔</div><h4>分而治之</h4><p>Divide and conquer：从中间开始，通常用 <code>ping</code>（第 3 层）。根据结果向上或向下继续。有经验的管理员常常从这里入手。</p></div>
+  </div>
+
+  <h3>真实案例：“HEMIS 打不开”</h3>
+  <ol class="steps">
+    <li><div class="st-title">第 1 层：物理连接是否正常？</div><p>计算机上的端口指示灯亮着吗？在 Windows 中：<code>Get-NetAdapter</code> → <code>Status: Up</code>、<code>LinkSpeed: 1 Gbps</code>。在交换机上：<code>show interfaces gi0/14 status</code> → <code>connected</code>。</p></li>
+    <li><div class="st-title">第 2 层：交换机能看到 MAC 吗？</div><p><code>show mac address-table interface gi0/14</code>——计算机的 MAC 地址是否在正确的 VLAN 中？在计算机上用 <code>arp -a</code>——是否有网关的 MAC 地址？</p></li>
+    <li><div class="st-title">第 3 层：IP 与路由</div><p><code>ipconfig</code>——地址是不是 169.254.x.x？<code>ping 10.20.5.1</code>（网关）→ <code>ping 10.20.0.30</code>（HEMIS 服务器）→ <code>tracert</code> 在哪里中断？</p></li>
+    <li><div class="st-title">第 4 层：端口是否开放？</div><p><code>Test-NetConnection 10.20.0.30 -Port 443</code> → <code>TcpTestSucceeded : True</code>？如果是 False——说明 firewall 阻挡了，或服务已停止。</p></li>
+    <li><div class="st-title">第 5–7 层：名称、证书、应用</div><p><code>nslookup hemis.adu.local</code>——返回的 IP 对吗？浏览器是否显示证书错误（有效期、系统时间）？服务器是否返回 500/503？</p></li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — 诊断</span></div><pre>PS C:\&gt; Test-NetConnection hemis.adu.local -Port 443
+
+ComputerName     : hemis.adu.local
+RemoteAddress    : 10.20.0.30
+RemotePort       : 443
+InterfaceAlias   : Ethernet
+SourceAddress    : 10.20.5.37
+PingSucceeded    : True        ← 第 3 层正常
+TcpTestSucceeded : False       ← 第 4 层：端口关闭或服务未运行</pre></div>
+
+  <h3>训练器：问题出在哪一层？</h3>
+  <p>下面是 NOC 值班员收到的 12 个看起来很真实的工单（ticket）。请为每个工单选择故障位于 OSI 的哪一层。回答后会出现说明。</p>
+  <div class="card" id="m02-tri">
+    <style>
+      #m02-tri .m02t-tk{background:#05080F;border:1px solid #1B2440;border-radius:12px;padding:12px 14px;font:13px/1.55 var(--f-mono);color:#E5E7EB;min-height:90px}
+      #m02-tri .m02t-tk .h{color:#FBBF24;font-weight:600;display:block;margin-bottom:4px}
+      #m02-tri .m02t-bt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+      @media (max-width:640px){#m02-tri .m02t-bt{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      #m02-tri .m02t-bt button{padding:8px 2px;font:600 12px var(--f-mono)}
+      #m02-tri .m02t-bt button.ok{background:var(--ok);color:#0A0E14;border-color:var(--ok)}
+      #m02-tri .m02t-bt button.no{background:var(--bad);color:#0A0E14;border-color:var(--bad)}
+      #m02-tri .m02t-ex{min-height:44px;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+      #m02-tri .m02t-pr{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+      #m02-tri .m02t-pr i{width:18px;height:6px;border-radius:3px;background:var(--line-2)}
+      #m02-tri .m02t-pr i.ok{background:var(--ok)} #m02-tri .m02t-pr i.no{background:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">:ik-qongiroq: NOC 值班员：工单队列</h4>
+    <div class="m02t-tk"></div>
+    <div class="m02t-bt"></div>
+    <div class="m02t-ex">Qatlamni tanlang.</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary m02t-nx" type="button" disabled>Keyingi tiket ▶</button><span class="m02t-sc" style="margin-left:auto;font-family:var(--f-mono)"></span></div>
+    <div class="m02t-pr"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-tri'); if(!w) return;
+    var N=['L1 Fizik','L2 Kanal','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Taqdim.','L7 Ilova'];
+    var T=[
+      ['#4102 · 214-xona','计算机提示“网络电缆被拔出”。线缆已插在插座上，但网卡上的指示灯完全不亮。',1,'没有信号——线缆、连接器、墙上插座或交换机端口。使用线缆测试仪和 <code>show interfaces status</code>（notconnect）。'],
+      ['#4103 · Kommutator jurnali','%SW_MATM-4-MACFLAP_NOTIF: Host 3c52.821a.7f07 in vlan 10 is flapping between port Gi0/5 and port Gi0/6',2,'同一个 MAC 在两个端口之间“跳来跳去”——这是第 2 层存在环路（loop）的迹象。检查 STP 状态和线缆连接。'],
+      ['#4104 · Buxgalteriya','Windows xabari: «Windows has detected an IP address conflict». Ikki kompyuterda ham 10.20.5.37 manzili.',3,'IP 地址属于第 3 层。有人把一个静态地址设成了 DHCP 地址池里的地址。请在 DHCP 中设置排除（exclusion）或保留。'],
+      ['#4105 · Masofaviy ish','<code>ping 10.20.0.25</code> javob beradi, lekin <code>Test-NetConnection 10.20.0.25 -Port 3389</code> → TcpTestSucceeded: False',4,'第 3 层正常，TCP 端口是关闭的：Windows Firewall 规则或 RDP 服务被关闭。这是第 4 层的迹象。'],
+      ['#4106 · Kutubxona sayti','Brauzer: NET::ERR_CERT_DATE_INVALID. Boshqa saytlar ishlaydi.',6,'证书和 TLS 加密在 OSI 中属于表示层。服务器证书已过期，或计算机的时钟不对。'],
+      ['#4107 · Dekanat','<code>ping 8.8.8.8</code> ishlaydi, <code>ping hemis.adu.local</code> → «could not find host».',7,'把名称解析成 IP 是 DNS，一种应用层服务。检查 <code>ipconfig /all</code> 中的 DNS 服务器地址。'],
+      ['#4108 · Server xonasi','Optik modul: <code>Rx power: -32.5 dBm</code> (me’yor −1 … −14 dBm). Port tez-tez down/up bo‘lyapti.',1,'光信号太弱——连接器脏污或光纤损坏。纯粹的第 1 层问题。'],
+      ['#4109 · 3-qavat','Port <code>err-disabled</code> holatida. Jurnal: %PORT_SECURITY-2-PSECURE_VIOLATION … caused by MAC address a8db.0326.5e90',2,'端口安全（port-security）发现了未经授权的 MAC 地址——这是数据链路层的机制。'],
+      ['#4110 · Filial routeri','<code>show ip route</code> da 10.30.0.0/16 (Asaka filiali) tarmog‘iga yozuv yo‘q. Filialga ping — «Destination host unreachable».',3,'缺少路由属于网络层。添加静态路由，或检查动态路由的邻居。'],
+      ['#4111 · 1C foydalanuvchilari','空闲 30 分钟后，应用程序提示“会话已结束”，要求重新登录。网络并没有断。',5,'维持和结束会话是会话层的任务（会话超时设置）。'],
+      ['#4112 · Pochta','邮件中显示的不是正常文本，而是类似“Ð¡Ð°Ð»Ð¾Ð¼”的字符。',6,'字符编码（UTF-8 与其他编码不一致）——表示层。'],
+      ['#4113 · Veb-portal','页面没有出现，而是显示“503 Service Unavailable”。端口连接正常，TLS 证书也正确。',7,'连接和加密都正常，响应是应用程序自己返回的——Web 应用程序或其背后的服务已停止。']
+    ];
+    var i=0, sc=0, ans=[], bt=w.querySelector('.m02t-bt'), pr=w.querySelector('.m02t-pr');
+    N.forEach(function(n,k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=n; b.addEventListener('click',function(){ pick(k+1,b); }); bt.appendChild(b); });
+    T.forEach(function(){ pr.appendChild(document.createElement('i')); });
+    function show(){
+      var t=T[i]; w.querySelector('.m02t-tk').innerHTML='<span class="h">Tiket '+t[0]+' ('+(i+1)+'/'+T.length+')</span>'+t[1];
+      bt.querySelectorAll('button').forEach(function(b){ b.disabled=false; b.className='btn sm'; });
+      w.querySelector('.m02t-ex').textContent='Qatlamni tanlang.'; w.querySelector('.m02t-nx').disabled=true;
+      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+    }
+    function pick(k,b){
+      var t=T[i], ok=(k===t[2]); if(ok) sc++; ans[i]=ok;
+      bt.querySelectorAll('button').forEach(function(x,j){ x.disabled=true; if(j+1===t[2]) x.className='btn sm ok'; });
+      if(!ok) b.className='btn sm no';
+      pr.children[i].className=ok?'ok':'no';
+      w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>To‘g‘ri.</b> ':':ik-xato: <b>To‘g‘ri javob: '+N[t[2]-1]+'.</b> ')+t[3];
+      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+      var nx=w.querySelector('.m02t-nx'); nx.disabled=false;
+      if(i===T.length-1){ nx.textContent='Qaytadan boshlash'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'按层分类的工单'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: Siz tayyor NOC navbatchisisiz!'); }
+    }
+    w.querySelector('.m02t-nx').addEventListener('click',function(){ if(i<T.length-1){ i++; } else { i=0; sc=0; pr.querySelectorAll('i').forEach(function(x){ x.className=''; }); this.textContent='Keyingi tiket ▶'; } show(); });
+    show();
+  })();
+  </script>
+
+  <h3>选择设备和安全工具</h3>
+  <div class="table-wrap"><div class="cap">表 2.4。“L”后的数字表示设备的能力</div>
+  <table><thead><tr><th>术语</th><th>关注什么</th><th>示例任务</th></tr></thead><tbody>
+    <tr><td>L2 switch</td><td>MAC 地址、VLAN 标签</td><td>把教研室的计算机连在同一网段</td></tr>
+    <tr><td>L3 switch / router</td><td>IP 地址、路由表</td><td>在学生和教职工 VLAN 之间进行路由</td></tr>
+    <tr><td>L4 firewall（ACL）</td><td>IP + 端口 + 协议</td><td>只允许学生网络访问服务器的 443 端口</td></tr>
+    <tr><td>L7 firewall（NGFW）、WAF</td><td>应用内容：URL、应用类型、SQL 查询</td><td>上课时段限制社交网络，拦截 SQL 注入</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">Cisco IOS — 第 4 层 ACL：学生（10.30.0.0/16）只能通过 HTTPS 访问 HEMIS</span>ip access-list extended TALABA-SERVER
+ <span class="tc">! 允许：学生 → HEMIS 服务器，仅 TCP 443</span>
+ permit tcp 10.30.0.0 0.0.255.255 host 10.20.0.30 eq 443
+ <span class="tc">! 拒绝：学生发往服务器网络的所有其他流量</span>
+ deny   ip  10.30.0.0 0.0.255.255 10.20.0.0 0.0.0.255
+ permit ip  any any
+<span class="tk">interface</span> Vlan30
+ ip access-group TALABA-SERVER in</pre>
+</section>
+
+<section class="sec" data-toc="常见错误" data-sub="注意">
+  <h2>常见错误</h2>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>为什么错误</th><th>正确答案</th></tr></thead><tbody>
+    <tr><td>“路由器是第 2 层设备”</td><td>路由器根据 IP 地址进行路由</td><td>路由器是第 3 层；普通交换机是第 2 层</td></tr>
+    <tr><td>“帧里的地址永远是服务器的 MAC 地址”</td><td>发往其他网络的帧里放的是网关的 MAC 地址</td><td>MAC 在每一跳都会改变，IP（没有 NAT 时）则不会</td></tr>
+    <tr><td>“ping 能通——所以服务正常”</td><td>ping 只检查第 3 层（ICMP）</td><td>单独检查端口：<code>Test-NetConnection -Port</code></td></tr>
+    <tr><td>“ping 不通——所以服务器关机了”</td><td>许多服务器上 firewall 会拦截 ICMP</td><td>通过端口检查，或查看 ARP 表</td></tr>
+    <tr><td>把 DNS 当作第 4 层协议</td><td>DNS 使用 53 端口，但它是应用层协议</td><td>端口号表示的不是层，而是传输层的“地址”</td></tr>
+    <tr><td>总是从第 7 层开始查找</td><td>线缆断了还去摆弄应用设置，纯属浪费时间</td><td>根据症状选择方法；通常从 <code>ping</code> 开始</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="巩固" data-sub="练习">
+  <h2>巩固</h2>
+  <div class="minut"><h4>// 1 分钟记住</h4><ol>
+    <li>OSI：1 物理层、2 数据链路层、3 网络层、4 传输层、5 会话层、6 表示层、7 应用层。</li>
+    <li>PDU：比特 → 帧 → 数据包 → 段/数据报 → 数据。</li>
+    <li>TCP/IP：链路层（Link）、互联网层（Internet）、传输层（Transport）、应用层（Application）；OSI 5–7 → 应用层，OSI 1–2 → 链路层。</li>
+    <li>端口：22 SSH，53 DNS，67/68 DHCP，80/443 Web，161 SNMP，445 SMB，3389 RDP。</li>
+    <li>诊断：指示灯 → <code>arp -a</code> → <code>ping</code>/<code>tracert</code> → <code>Test-NetConnection -Port</code> → <code>nslookup</code> → 应用。</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">:ik-xat:</span><b>邮政信封</b>信是数据，信封是头部，邮递员只读信封上的地址（路由器只读 IP 头部）。</div>
+    <div><span class="e">:ik-mashina:</span><b>Yandex Go</b>应用程序下订单（L7）；GPS 和互联网连接（L3–L1）对它来说是看不见的“管道”。</div>
+    <div><span class="e">:ik-qulf:</span><b>在 Payme 中付款</b>银行卡信息用 TLS 加密（L6）——即使 Wi-Fi 的主人能看到流量，也读不懂。</div>
+  </div>
+  <div class="w-match" data-title="把设备与 OSI 层对应起来"><script type="application/json">
+  [["Hub (konsentrator)","1 — Fizik"],["Kommutator (L2 switch)","2 — Kanal"],["Marshrutizator (router)","3 — Tarmoq"],["按端口过滤的 firewall（ACL）","4 — Transport"],["Web 应用防火墙（WAF）","7 — Ilova"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="结业测试" data-sub="检测">
+  <h2>结业测试</h2>
+  <div class="w-quiz" data-title="讲座 2 结业测试"><script type="application/json">
+  [{"q":"OSI 模型的哪一层负责路由和逻辑（IP）寻址？","o":["3 — Tarmoq","2 — Kanal","4 — Transport","5 — Seans"],"a":0,"e":"路由器恰好工作在第 3 层。"},
+   {"q":"第 2 层的 PDU 叫什么？","o":["Kadr (frame)","Paket","Segment","Bit"],"a":0,"e":"数据链路层把数据封装成帧。"},
+   {"q":"TCP/IP 模型的应用层对应 OSI 的哪些层？","o":["5, 6 va 7","faqat 7","4 va 7","6 va 7"],"a":0,"e":"会话、表示和应用的任务被合并成了一层。"},
+   {"q":"在发往另一个网络中服务器的帧里，目的地址是谁的 MAC 地址？","o":["网关（路由器）接口的","Serverniki","Broadcast ff:ff:ff:ff:ff:ff","DNS serverniki"],"a":0,"e":"帧只会传到下一跳。"},
+   {"q":"DHCP 服务器使用哪个端口和传输协议？","o":["UDP 67","TCP 67","UDP 53","TCP 443"],"a":0,"e":"服务器使用 UDP 67，客户端使用 UDP 68。"},
+   {"q":"<code>ping</code> 有应答，但 <code>Test-NetConnection -Port 443</code> 返回 False。问题最可能出在哪一层？","o":["4 — 传输层（端口关闭 / 服务未运行）","1 — Fizik","2 — Kanal","3 — Tarmoq"],"a":0,"e":"IP 通信正常，TCP 端口没有响应。"},
+   {"q":"在 OSI 模型中，TLS 加密通常归入哪一层？","o":["6 — Taqdimot","3 — Tarmoq","2 — Kanal","1 — Fizik"],"a":0,"e":"加密、编码和压缩是表示层的任务。"},
+   {"q":"IP sarlavhasidagi «protokol=6» nimani bildiradi?","o":["里面是 TCP 段","里面是 UDP 数据报","里面是 ICMP 消息","IPv6 paketi"],"a":0,"e":"1——ICMP，6——TCP，17——UDP。"},
+   {"q":"由于违反 port-security，端口进入了 err-disabled 状态。这是哪一层的机制？","o":["2 — 数据链路层（按 MAC 地址）","3 — Tarmoq","4 — Transport","7 — Ilova"],"a":0,"e":"Port-security 控制的是 MAC 地址。"},
+   {"q":"在“分而治之”方法中，诊断通常从什么开始？","o":["从第 3 层——用 ping","Kabelni almashtirishdan","清除浏览器缓存","重启服务器"],"a":0,"e":"根据 ping 的结果向上或向下继续。"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="复习题" data-sub="问答">
+  <h2>复习题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>什么是 OSI 模型？它有什么用？</summary><p>由 ISO 标准化的 7 层参考模型。它为描述网络功能、使不同厂商的产品相互兼容以及系统地查找故障提供了共同语言。</p></details>
+    <details class="qa"><summary>请列出 OSI 的各层，并用一句话说明每一层的功能。</summary><p>物理层——把比特作为信号传输；数据链路层——帧和 MAC 寻址；网络层——IP 寻址和路由；传输层——端口、可靠传输；会话层——会话管理；表示层——编码、加密；应用层——为用户应用程序提供服务。</p></details>
+    <details class="qa"><summary>请解释封装和解封装的过程。</summary><p>发送时，每一层都给上层传来的数据加上自己的头部（数据 → 段 → 数据包 → 帧 → 比特）。接收时，每一层读取自己的头部并去掉，再把其余部分向上传递。</p></details>
+    <details class="qa"><summary>请说出各层的 PDU 名称。</summary><p>1——比特，2——帧，3——数据包，4——段（TCP）或数据报（UDP），5–7——数据。</p></details>
+    <details class="qa"><summary>TCP/IP 模型与 OSI 有什么不同？</summary><p>4 层（OSI 是 7 层）；会话层和表示层并入应用层；先创建了协议，后来才描述出模型；互联网的事实标准；网络层只有无连接的 IP。</p></details>
+    <details class="qa"><summary>为什么帧中的 MAC 地址在每台路由器上都会改变，而 IP 地址不会？</summary><p>MAC 地址只用于本地网段内的递送；路由器拆开帧，把 IP 数据包装进新的帧，再发往下一个网段。IP 地址表示最终目的地，（没有 NAT 时）不会改变。</p></details>
+    <details class="qa"><summary>请说出 DNS、DHCP、HTTPS、SSH、SNMP、RDP 的端口。</summary><p>DNS——53（UDP/TCP），DHCP——UDP 67/68，HTTPS——TCP 443，SSH——TCP 22，SNMP——UDP 161（trap 162），RDP——TCP 3389。</p></details>
+    <details class="qa"><summary>即使 ping 成功，服务也可能不工作吗？为什么？</summary><p>可能。ping 只检查第 3 层（ICMP）。服务端口可能被 firewall 关闭，或服务已停止——端口测试能发现这一点。</p></details>
+    <details class="qa"><summary>请解释排障的三种方法，以及各自在什么情况下方便。</summary><p>自下而上——可能是物理问题时；自上而下——只有一个应用程序不工作时；分而治之——用 ping 从中间开始，根据结果选择方向。</p></details>
+    <details class="qa"><summary>请举例说明 L2 switch、L3 switch、L4 firewall 和 L7 firewall 的区别。</summary><p>L2——按 MAC/VLAN 转发；L3——按 IP 路由；L4 firewall——按 IP、端口、协议过滤（ACL）；L7——分析应用内容（URL、应用类型）。</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="自主学习" data-sub="任务">
+  <h2>自主学习</h2>
+  <p>课程大纲中的自主学习主题：<b>“用表格比较 OSI 和 TCP/IP 模型的各层及其功能。”</b>（6 学时）。</p>
+  <ol class="num-list">
+    <li>制作对比表：OSI 层 → TCP/IP 层 → 功能 → PDU → 2 个协议 → 设备 → 检查命令（Windows、Linux、Cisco IOS）。</li>
+    <li>在自己的计算机上访问你所选题目对应的服务，并把检查每一层的命令输出截图加入表格（<code>Get-NetAdapter</code>、<code>arp -a</code>、<code>ping</code>、<code>tracert</code>、<code>Test-NetConnection -Port</code>、<code>nslookup</code>）。</li>
+    <li>假设你所选题目对应的服务不工作了，写出一份 5 步的“自下而上”诊断方案。</li>
+  </ol>
+  <div class="w-variant" data-title="个人作业：被检查的服务"><script type="application/json">
+  ["my.gov.uz portali (HTTPS)","大学 HEMIS 系统","Telegram veb-versiyasi","大学 Wi-Fi 网络与 DHCP","企业邮件（SMTP 587 / IMAP 993）","通过远程桌面（RDP 3389）连接服务器","Umumiy papka (SMB 445) — \\\\srv-files\\kafedra","Uzum Market 网站","Payme veb-kabineti","图书馆电子目录（Web）","网络打印机（IPP 631 / RAW 9100）","通过 SSH 连接 Linux 服务器（TCP 22）"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">评分标准</div>
+  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>对比表完整且无错误（全部 7 层、PDU、协议、设备）</td><td>2</td></tr>
+    <tr><td>每一层都附有真实的命令输出（截图）</td><td>1</td></tr>
+    <tr><td>诊断方案合乎逻辑，各层的顺序正确</td><td>1</td></tr>
+    <tr><td>有小结和来源；作业按时提交</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="小结" data-sub="总结">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>OSI——7 层</b>物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。</div>
+    <div><b>封装</b>每一层都加上自己的头部；接收方按相反顺序把它们去掉。</div>
+    <div><b>PDU</b>比特、帧、数据包、段/数据报、数据。</div>
+    <div><b>TCP/IP——4 层</b>链路层、互联网层、传输层、应用层——互联网实际使用的协议栈。</div>
+    <div><b>地址</b>MAC 每一跳都变；IP 直到终点不变；端口标识应用。</div>
+    <div><b>端口</b>22、53、67/68、80、443、161、445、3389——管理员要背得滚瓜烂熟。</div>
+    <div><b>诊断</b>逐层检查：根据症状，自下而上、自上而下，或从 ping 开始。</div>
+    <div><b>L2–L7</b>设备或安全工具的“L”编号表示它关注的是哪一层。</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你的本课成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有章节，完成练习和任务。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="01_Kompyuter_tarmoqlarining_mohiyati_va_rivojlanish_bosqichlari.html"><small>← 上一课</small><b>讲座 1. 计算机网络的本质及其发展阶段</b></a><a class="next" href="03_Tarmoq_topologiyalari.html"><small>下一课 →</small><b>讲座 3. 网络拓扑</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106）· 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'tb26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'tb26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('tb26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('tb26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'章节'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个章节'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'测试','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一页'); var nextBtn=el('button','btn sm primary','下一页 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'结果':'下一页 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'测试'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'优秀！你已经很好地掌握了本主题。':p>=71?'成绩不错。回顾一下你答错的题目。':p>=56?'及格。请再读一遍本主题。':'请重新阅读本主题，然后再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'正确 / 错误','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'正确/错误'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 再来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'匹配','配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'匹配'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连对：<b>'+streak+'</b></span><span>最佳：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面导览','点击各个圆点进行了解');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','查找你的题目');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题目 — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 号：按列表循环，对应第 '+(k+1)+' 题。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','已完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'已完成'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读章节</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实践步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手完成</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 查看结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'已完成')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'已完成'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+
+</body>
+</html>
