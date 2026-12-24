@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лекция 8. Виртуальная локальная сеть (VLAN) — Административное управление компьютерными сетями</title>
-<meta name="description" content="На 2-м этаже здания университета стоит один коммутатор: к нему подключены бухгалтерия, деканат, компьютерный класс студентов и IP-камеры. Вирус на ноутбуке одного студента остановил весь этаж «широковещательным штормом», а компьютеры бухгалтерии оказались «видны» студентам. Администратор решил проблему за 15 минут, не покупая новый коммутатор.">
+<title>Лекция 8. Виртуальная локальная сеть (VLAN) — Администрирование компьютерных сетей</title>
+<meta name="description" content="На 2-м этаже университетского здания стоит один коммутатор: к нему подключены бухгалтерия, деканат, студенческий компьютерный класс и IP-камеры. Вирус на ноутбуке одного студента остановил весь этаж «широковещательным штормом», а компьютеры бухгалтерии «видны» студентам.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/08_Virtual_LAN_VLAN.html">
 <meta name="theme-color" content="#0A0E14">
@@ -612,10 +612,10 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "Виртуальная локальная сеть (VLAN)", "lead": "Universitet binosining 2-qavatida bitta switch turibdi: unga buxgalteriya, dekanat, talabalar kompyuter xonasi va IP-kameralar ulangan. Bitta talabaning noutbukidagi virus butun qavatni «broadcast bo‘roni» bilan to‘xtatib qo‘ydi, buxgalteriya kompyuterlari esa talabalarga «ko‘rinib» turibdi. Ma’mur yangi switch sotib olmasdan muammoni 15 daqiqada hal qildi — <b>VLAN</b> yordamida. Bu darsda VLAN nima uchun kerakligini, 802.1Q teg qanday ishlashini, Cisco IOS’da VLAN, access va trunk portlarni qanday sozlashni konsol simulyatorida bajarasiz.", "duration": "2 академических часа (80 минут)", "goals": ["Вы сможете объяснить понятие VLAN через широковещательный домен и перечислить проблемы «плоской» сети", "802.1Q tegining tuzilishini (TPID, PCP, DEI, VID) bilasiz va kadrdan VLAN raqamini o‘qiy olasiz", "Вы различаете понятия access, trunk и native VLAN", "Вы умеете применять команды Cisco IOS для создания VLAN, привязки портов к VLAN и настройки trunk", "Вы умеете выбирать между двумя способами маршрутизации между VLAN (router-on-a-stick, SVI на L3-коммутаторе)", "Вы можете обосновать преимущества VLAN и правила безопасности (против VLAN hopping)"], "plan": ["Понятие и необходимость VLAN", "VLAN konfiguratsiyasi", "VLANning afzalliklari"], "file": "08_Virtual_LAN_VLAN.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "Виртуальная локальная сеть (VLAN)", "lead": "На 2-м этаже университетского здания стоит один коммутатор: к нему подключены бухгалтерия, деканат, студенческий компьютерный класс и IP-камеры. Вирус на ноутбуке одного студента остановил весь этаж «широковещательным штормом», а компьютеры бухгалтерии «видны» студентам. Администратор решил проблему за 15 минут, не покупая новый коммутатор, — с помощью <b>VLAN</b>. В этом уроке вы узнаете, зачем нужна VLAN, как работает тег 802.1Q, и настроите VLAN, порты access и trunk в Cisco IOS в симуляторе консоли.", "duration": "2 академических часа (80 минут)", "goals": ["Вы сможете объяснить понятие VLAN через широковещательный домен и перечислить проблемы «плоской» сети", "знать структуру тега 802.1Q (TPID, PCP, DEI, VID) и уметь читать номер VLAN из кадра", "Вы различаете понятия access, trunk и native VLAN", "Вы умеете применять команды Cisco IOS для создания VLAN, привязки портов к VLAN и настройки trunk", "Вы умеете выбирать между двумя способами маршрутизации между VLAN (router-on-a-stick, SVI на L3-коммутаторе)", "Вы можете обосновать преимущества VLAN и правила безопасности (против VLAN hopping)"], "plan": ["Понятие и необходимость VLAN", "VLAN konfiguratsiyasi", "Преимущества VLAN"], "file": "08_Virtual_LAN_VLAN.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Административное управление компьютерными сетями</span></a>
+  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
   <span class="crumb">/ Лекция / Лекция 8</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
@@ -634,7 +634,7 @@ h2{letter-spacing:.01em}
 <header class="hero">
   <span class="kicker">Лекция · Сетевое администрирование</span>
   <h1>Виртуальная локальная сеть (VLAN)</h1>
-  <p class="lead">Universitet binosining 2-qavatida bitta switch turibdi: unga buxgalteriya, dekanat, talabalar kompyuter xonasi va IP-kameralar ulangan. Bitta talabaning noutbukidagi virus butun qavatni «broadcast bo‘roni» bilan to‘xtatib qo‘ydi, buxgalteriya kompyuterlari esa talabalarga «ko‘rinib» turibdi. Ma’mur yangi switch sotib olmasdan muammoni 15 daqiqada hal qildi — <b>VLAN</b> yordamida. Bu darsda VLAN nima uchun kerakligini, 802.1Q teg qanday ishlashini, Cisco IOS’da VLAN, access va trunk portlarni qanday sozlashni konsol simulyatorida bajarasiz.</p>
+  <p class="lead">На 2-м этаже университетского здания стоит один коммутатор: к нему подключены бухгалтерия, деканат, студенческий компьютерный класс и IP-камеры. Вирус на ноутбуке одного студента остановил весь этаж «широковещательным штормом», а компьютеры бухгалтерии «видны» студентам. Администратор решил проблему за 15 минут, не покупая новый коммутатор, — с помощью <b>VLAN</b>. В этом уроке вы узнаете, зачем нужна VLAN, как работает тег 802.1Q, и настроите VLAN, порты access и trunk в Cisco IOS в симуляторе консоли.</p>
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Лекция 8</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
@@ -643,7 +643,7 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы сможете объяснить понятие VLAN через широковещательный домен и перечислить проблемы «плоской» сети</li><li>802.1Q tegining tuzilishini (TPID, PCP, DEI, VID) bilasiz va kadrdan VLAN raqamini o‘qiy olasiz</li><li>Вы различаете понятия access, trunk и native VLAN</li><li>Вы умеете применять команды Cisco IOS для создания VLAN, привязки портов к VLAN и настройки trunk</li><li>Вы умеете выбирать между двумя способами маршрутизации между VLAN (router-on-a-stick, SVI на L3-коммутаторе)</li><li>Вы можете обосновать преимущества VLAN и правила безопасности (против VLAN hopping)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Понятие и необходимость VLAN</li><li>Конфигурация VLAN</li><li>VLANning afzalliklari</li></ol></div></div><div class="pyto"><p>Правило администратора: VLAN — это <b>стены внутри коммутатора</b>. Дверь между стенами открывает только маршрутизатор (или L3-коммутатор). Проверяйте каждую команду в симуляторе с помощью <code>show vlan brief</code> — в реальной работе делают так же.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы сможете объяснить понятие VLAN через широковещательный домен и перечислить проблемы «плоской» сети</li><li>знать структуру тега 802.1Q (TPID, PCP, DEI, VID) и уметь читать номер VLAN из кадра</li><li>Вы различаете понятия access, trunk и native VLAN</li><li>Вы умеете применять команды Cisco IOS для создания VLAN, привязки портов к VLAN и настройки trunk</li><li>Вы умеете выбирать между двумя способами маршрутизации между VLAN (router-on-a-stick, SVI на L3-коммутаторе)</li><li>Вы можете обосновать преимущества VLAN и правила безопасности (против VLAN hopping)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Понятие и необходимость VLAN</li><li>Конфигурация VLAN</li><li>Преимущества VLAN</li></ol></div></div><div class="pyto"><p>Правило администратора: VLAN — это <b>стены внутри коммутатора</b>. Дверь между стенами открывает только маршрутизатор (или L3-коммутатор). Проверяйте каждую команду в симуляторе с помощью <code>show vlan brief</code> — в реальной работе делают так же.</p></div></section>
 <div class="hook"><b class="q">Почему ноутбук одного студента «завесил» бухгалтерию на всём этаже?</b><p>Обычный коммутатор объединяет все порты в <b>один широковещательный домен</b>: если кто-то отправит ARP- или DHCP-запрос (широковещательный), он дойдёт до <b>всех</b> 48 устройств, подключённых к коммутатору. Если вирус шлёт тысячи широковещательных пакетов в секунду, все устройства вынуждены их обрабатывать. К тому же студент «видит» сервер бухгалтерии и может попытаться к нему подключиться. Решение — <b>логически</b> разделить коммутатор на несколько отдельных сетей. Кабели и коммутатор остаются прежними, меняется только конфигурация.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -847,7 +847,7 @@ SW-2Q(config-vlan)# <span class="tb">exit</span></pre>
       <p>Имя VLAN не обязательно, но для администратора очень удобно: в <code>show vlan brief</code> вместо «VLAN0010» вы увидите «BUXGALTERIYA».</p>
     </div>
     <div class="tab" data-label="2. Access portlar">
-      <pre class="code"><span class="code-cap">bir nechta portni birdaniga</span>SW-2Q(config)# <span class="tb">interface range</span> fa0/1 - 4
+      <pre class="code"><span class="code-cap">несколько портов сразу</span>SW-2Q(config)# <span class="tb">interface range</span> fa0/1 - 4
 SW-2Q(config-if-range)# <span class="tb">description</span> Buxgalteriya xonasi 214
 SW-2Q(config-if-range)# <span class="tb">switchport mode access</span>
 SW-2Q(config-if-range)# <span class="tb">switchport access vlan</span> <span class="tn">10</span>
@@ -856,7 +856,7 @@ SW-2Q(config-if-range)# <span class="tb">exit</span></pre>
       <p><code>switchport mode access</code> жёстко делает порт «только access» — он не договаривается с другим устройством о trunk (DTP). А <code>portfast</code> обеспечивает, что при включении компьютера порт начинает работать сразу, не ожидая 30 секунд.</p>
     </div>
     <div class="tab" data-label="3. Trunk">
-      <pre class="code"><span class="code-cap">switchlararo kabel</span>SW-2Q(config)# <span class="tb">vlan</span> <span class="tn">99</span>
+      <pre class="code"><span class="code-cap">кабель между коммутаторами</span>SW-2Q(config)# <span class="tb">vlan</span> <span class="tn">99</span>
 SW-2Q(config-vlan)# <span class="tb">name</span> NATIVE
 SW-2Q(config-vlan)# <span class="tb">interface</span> gi0/1
 SW-2Q(config-if)# <span class="tb">switchport mode trunk</span>
@@ -1035,7 +1035,7 @@ Gi0/1       10,20,30,99</pre></div>
   <h3>Как VLAN общаются друг с другом?</h3>
   <p>А если деканату нужно отправить документ в бухгалтерию? Поскольку VLAN — это отдельные подсети, между ними нужна <b>маршрутизация</b>. Есть два распространённых способа:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Router-on-a-stick</h4><pre class="code"><span class="code-cap">R1 — kichik ofis, filial</span>R1(config)# <span class="tb">interface</span> g0/0
+    <div class="card"><h4 style="margin-top:0">Router-on-a-stick</h4><pre class="code"><span class="code-cap">R1 — небольшой офис, филиал</span>R1(config)# <span class="tb">interface</span> g0/0
 R1(config-if)# <span class="tb">no shutdown</span>
 R1(config-if)# <span class="tb">interface</span> g0/0.<span class="tn">10</span>
 R1(config-subif)# <span class="tb">encapsulation dot1Q</span> <span class="tn">10</span>
@@ -1045,7 +1045,7 @@ R1(config-subif)# <span class="tb">encapsulation dot1Q</span> <span class="tn">2
 R1(config-subif)# <span class="tb">ip address</span> 10.10.20.1 255.255.255.0
 R1(config-subif)# <span class="tb">interface</span> g0/0.<span class="tn">99</span>
 R1(config-subif)# <span class="tb">encapsulation dot1Q</span> <span class="tn">99</span> <span class="tb">native</span></pre><p style="margin:0">Порт коммутатора, к которому подключён маршрутизатор, — <b>trunk</b>. Дёшево, но весь межVLAN-трафик проходит по одному кабелю дважды.</p></div>
-    <div class="card"><h4 style="margin-top:0">L3 switch (SVI)</h4><pre class="code"><span class="code-cap">CORE-SW — universitet yadrosi</span>CORE(config)# <span class="tb">ip routing</span>
+    <div class="card"><h4 style="margin-top:0">L3 switch (SVI)</h4><pre class="code"><span class="code-cap">CORE-SW — ядро сети университета</span>CORE(config)# <span class="tb">ip routing</span>
 CORE(config)# <span class="tb">interface vlan</span> <span class="tn">10</span>
 CORE(config-if)# <span class="tb">ip address</span> 10.10.10.1 255.255.255.0
 CORE(config-if)# <span class="tb">no shutdown</span>
@@ -1069,7 +1069,7 @@ CORE(config-if)# <span class="tb">ip helper-address</span> 10.10.99.5</pre><p st
 </section>
 
 <section class="sec" data-toc="Преимущества VLAN" data-sub="Тема 8.3">
-  <h2>VLANning afzalliklari</h2>
+  <h2>Преимущества VLAN</h2>
   <p class="lead-p">VLAN — самый дешёвый и самый мощный инструмент сетевого администратора: он делает сеть безопаснее, быстрее и удобнее в управлении без покупки нового оборудования.</p>
   <div class="grid c3">
     <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Безопасность</h4><p>Студенты не видят сервер бухгалтерии. Трафик между VLAN контролируется на маршрутизаторе с помощью ACL или межсетевого экрана.</p></div>
@@ -1086,7 +1086,7 @@ CORE(config-if)# <span class="tb">ip helper-address</span> 10.10.99.5</pre><p st
     <tr><td>10</td><td>РУКОВОДСТВО</td><td>10.20.10.0/24</td><td>Хоким, заместители</td><td>Доступ ко всем серверам</td></tr>
     <tr><td>20</td><td>СОТРУДНИКИ</td><td>10.20.20.0/24</td><td>Сотрудники отделов</td><td>Файловый сервер, Интернет</td></tr>
     <tr><td>30</td><td>ОБРАЩЕНИЯ</td><td>10.20.30.0/24</td><td>Киоски приёмной для граждан</td><td>Только my.gov.uz и внутренний портал</td></tr>
-    <tr><td>40</td><td>КАМЕРЫ</td><td>10.20.40.0/24</td><td>IP-камеры, NVR</td><td>Выхода в Интернет нет</td></tr>
+    <tr><td>40</td><td>КАМЕРА</td><td>10.20.40.0/24</td><td>IP-камеры, NVR</td><td>Выхода в Интернет нет</td></tr>
     <tr><td>50</td><td>ГОСТЕВОЙ-WIFI</td><td>10.20.50.0/24</td><td>Гости</td><td>Только Интернет, внутренняя сеть запрещена</td></tr>
     <tr><td>99</td><td>MGMT</td><td>10.20.99.0/24</td><td>Управление коммутаторами, точками доступа, принтерами</td><td>Только администраторы</td></tr>
     <tr><td>999</td><td>BLACKHOLE</td><td>—</td><td>Неиспользуемые порты</td><td>Нет пути никуда</td></tr>
@@ -1243,7 +1243,7 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
 <nav class="pager"><a class="prev" href="07_Marshrutlash_usullari.html"><small>← Предыдущее занятие</small><b>Лекция 7. Методы маршрутизации</b></a><a class="next" href="09_VPN_texnologiyasi.html"><small>Следующее занятие →</small><b>Лекция 9. Технология VPN</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе дисциплины «Административное управление компьютерными сетями» (KTMB1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Администрирование компьютерных сетей» (KTMB1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exercise 19 - Creating a virtual machine and configuring network settings Administrative management of computer networks</title>
-<meta name="description" content="A whole network lab on one laptop: Windows Server domain manager, Ubuntu web server, Attacker Kali Linux and pfSense router. all of these are virtual machines. today you create a VM (via GUI, VBoxManage and Hyper-V PowerShell), select its network mode, and host ">
+<title>Practical class 19. Creating a virtual machine and configuring network parameters — Computer Network Administration</title>
+<meta name="description" content="A whole network lab on one laptop: a Windows Server domain controller, an Ubuntu web server, an “attacker” Kali Linux and a pfSense router. All of them are virtual machines.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html">
 <meta name="theme-color" content="#0A0E14">
@@ -612,11 +612,11 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "tmb", "title": "Create a virtual machine and configure network settings", "lead": "A whole network lab on one laptop: Windows Server domain manager, Ubuntu web server, Attacker Kali Linux and the pfSense router. all of these are virtual machines. <b>the network mode</b> You'll be able to select and configure the IP addresses inside the host OS, but more importantly you'll have a clear answer as to why there is an Internet in the VM, but the host can't ping it.", "duration": "2 academic hours (80 minutes)", "goals": ["In VirtualBox, you can use GUI and VBoxManage commands to create VMs, connect memory, CPU, disk, and ISO", "You can differentiate between NAT, Network, Bridged, Host-only and Internal connectivity", "you can choose one or two network adapter modes of the VM depending on the task", "You can set up SSH/RDP connections from a host to a VM via NAT port forwarding and Host-only network", "You can configure static IP, gateway and DNS on Ubuntu (netplan) and Windows (PowerShell) guest OT", "In Hyper-V, you can create a virtual switch and VM with PowerShell and connect to the network"], "plan": ["Create a virtual machine and configure network settings"], "file": "19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "tmb", "title": "Creating a virtual machine and configuring network parameters", "lead": "A whole network lab on one laptop: a Windows Server domain controller, an Ubuntu web server, an “attacker” Kali Linux and a pfSense router. All of them are virtual machines. Today you will create a VM (via the GUI, VBoxManage and Hyper-V PowerShell), choose its <b>network mode</b> and configure IP parameters inside the guest OS. Most importantly, you will find a clear answer to the question of why “the VM has Internet, but the host can't ping it”.", "duration": "2 academic hours (80 minutes)", "goals": ["In VirtualBox, you can use GUI and VBoxManage commands to create VMs, connect memory, CPU, disk, and ISO", "You can differentiate between NAT, Network, Bridged, Host-only and Internal connectivity", "you can choose one or two network adapter modes of the VM depending on the task", "You can set up SSH/RDP connections from a host to a VM via NAT port forwarding and Host-only network", "You can configure static IP, gateway and DNS on Ubuntu (netplan) and Windows (PowerShell) guest OT", "In Hyper-V, you can create a virtual switch and VM with PowerShell and connect to the network"], "plan": ["Creating a virtual machine and configuring network parameters"], "file": "19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer network management</span></a>
-  <span class="crumb">/ Practical training / Practice 19</span>
+  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
+  <span class="crumb">/ Practical class / Practical class 19</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -632,19 +632,19 @@ h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Practical training · Network administration</span>
-  <h1>Create a virtual machine and configure network settings</h1>
-  <p class="lead">A whole network lab on one laptop: Windows Server domain manager, Ubuntu web server, Attacker Kali Linux and the pfSense router. all of these are virtual machines. <b>the network mode</b> You'll be able to select and configure the IP addresses inside the host OS, but more importantly you'll have a clear answer as to why there is an Internet in the VM, but the host can't ping it.</p>
+  <span class="kicker">Practical class · Network administration</span>
+  <h1>Creating a virtual machine and configuring network parameters</h1>
+  <p class="lead">A whole network lab on one laptop: a Windows Server domain controller, an Ubuntu web server, an “attacker” Kali Linux and a pfSense router. All of them are virtual machines. Today you will create a VM (via the GUI, VBoxManage and Hyper-V PowerShell), choose its <b>network mode</b> and configure IP parameters inside the guest OS. Most importantly, you will find a clear answer to the question of why “the VM has Internet, but the host can't ping it”.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>19th practical training</b></span>
+    <span class="chip">:ik-kitob: <b>Practical class 19</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">The second terminal: <b>Console trainers</b> · monitoring</span>
-    <span class="chip">The entire network on one laptop</span>
+    <span class="chip">:ik-terminal: <b>Console trainers</b> · monitoring</span>
+    <span class="chip">⚡ A whole network on one laptop</span>
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>In VirtualBox, you can use GUI and VBoxManage commands to create VMs, connect memory, CPU, disk, and ISO</li><li>You can differentiate between NAT, Network, Bridged, Host-only and Internal connectivity</li><li>you can choose one or two network adapter modes of the VM depending on the task</li><li>You can set up SSH/RDP connections from a host to a VM via NAT port forwarding and Host-only network</li><li>You can configure static IP, gateway and DNS on Ubuntu (netplan) and Windows (PowerShell) guest OT</li><li>In Hyper-V, you can create a virtual switch and VM with PowerShell and connect to the network</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Create a virtual machine and configure network settings</li></ol></div></div><div class="pyto"><p>Eighty percent of all VM networking problems can be traced back to a single question: <b>What mode is the adapter in?</b> If Ping doesn't work, first check the hypervisor settings instead of checking the settings inside the guest computer.</p></div></section>
-<div class="hook"><b class="q">If the VM has Internet, why can't the host ping it?</b><p>The student has installed Ubuntu Server on VirtualBox: <code>the apt update</code> Successfully, you have Internet. You want to SSH with PuTTY from a Windows host VM's IP address <code>10.0.2.15</code>And the same thing happens in a classmate's VM. <b>10.0.2.15</b>They ' re right: VirtualBox is silent <b>NAT</b> In the virtual world, each VM lives behind its own home router, and today we're going to explore these modes in simulators as well as real-world commands.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>In VirtualBox, you can use GUI and VBoxManage commands to create VMs, connect memory, CPU, disk, and ISO</li><li>You can differentiate between NAT, Network, Bridged, Host-only and Internal connectivity</li><li>you can choose one or two network adapter modes of the VM depending on the task</li><li>You can set up SSH/RDP connections from a host to a VM via NAT port forwarding and Host-only network</li><li>You can configure static IP, gateway and DNS on Ubuntu (netplan) and Windows (PowerShell) guest OT</li><li>In Hyper-V, you can create a virtual switch and VM with PowerShell and connect to the network</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating a virtual machine and configuring network parameters</li></ol></div></div><div class="pyto"><p>Eighty percent of all VM networking problems can be traced back to a single question: <b>What mode is the adapter in?</b> If Ping doesn't work, first check the hypervisor settings instead of checking the settings inside the guest computer.</p></div></section>
+<div class="hook"><b class="q">If the VM has Internet, why can't the host ping it?</b><p>The student has installed Ubuntu Server on VirtualBox: <code>apt update</code> Successfully, you have Internet. You want to SSH with PuTTY from a Windows host VM's IP address <code>10.0.2.15</code>And the same thing happens in a classmate's VM. <b>10.0.2.15</b>They ' re right: VirtualBox is silent <b>NAT</b> In the virtual world, each VM lives behind its own home router, and today we're going to explore these modes in simulators as well as real-world commands.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -662,8 +662,8 @@ h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>Recall from lesson 14: VirtualBox Type 2 hypervisor, Hyper-V Type 1. Each network adapter of the VM (up to 4 in VirtualBox) operates in a separate mode.</p>
   <div class="table-wrap"><div class="cap">Table 19.1.VirtualBox network modes: who sees whom?</div>
   <table><thead><tr><th>Mode</th><th>VM → Internet</th><th>VM by VM</th><th>Host → VM</th><th>LAN to VM</th><th>Similarity in Hyper-V</th></tr></thead><tbody>
@@ -677,12 +677,12 @@ h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="VM and Network Configuration" data-sub="Practical 19">
-  <h2>Create a virtual machine and configure network settings</h2>
+  <h2>Creating a virtual machine and configuring network parameters</h2>
   <p class="lead-p">Function: for the laboratory of department <b>The SRV-WEB01</b> (Ubuntu Server 22.04) Create a VM that can load packets from the Internet (NAT), host access it via SSH (Host-only, static IP 192.168.56.10), and other students cannot see it on LAN.</p>
 
   <h3>Example task 1. create a virtual machine using the VirtualBox GUI</h3>
   <ol class="steps">
-    <li><div class="st-title">New VM</div><p><b>Machine is New</b>Name of <code>The SRV-WEB01</code>and ISO <code>This is a list of Ubuntu-based operating systems .</code>, type Linux / Ubuntu (64-bit). Delete Unattended installation You will have to manage the installation yourself.</p></li>
+    <li><div class="st-title">New VM</div><p><b>Machine is New</b>Name of <code>SRV-WEB01</code>and ISO <code>ubuntu-22.04-live-server-amd64.iso</code>, type Linux / Ubuntu (64-bit). Delete Unattended installation You will have to manage the installation yourself.</p></li>
     <li><div class="st-title">Resources</div><p>RAM: 2048 MB, CPU: 2. The host must have at least 4 GB of RAM left for itself otherwise everything will be slow.</p></li>
     <li><div class="st-title">Disk</div><p>The VDI, dynamic expansion, 20 GB.</p></li>
     <li><div class="st-title">The network: adapter 1</div><p><b>Settings → Network → Adapter 1</b>Attached to: <b>NAT</b> (For the Internet)</p></li>
@@ -691,45 +691,69 @@ h2{letter-spacing:.01em}
   </ol>
 
   <h3>Sample task 2 . The same with VBoxManage (script)</h3>
-  <p>If an administrator needs to create the same VM for 30 students, it will not print scripts in GUI 30 times. <code>This is a list of programs that support C:\Program Files\Oracle\VirtualBox</code> in the folder.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>This is a list of programs that support C:\Program Files\Oracle\VirtualBox.&gt;</span></div><pre>&gt; .\ VBoxManage createvm --name "SRV-WEB01" --ostype Ubuntu_64 --register is the name of the file
-&gt; of VBoxManage.
-&gt; .\VBoxManage createmedium disk --filename "D:\VMs\SRV-WEB01.vdi" --size 20480 This is the file name of the media
+  <p>If an administrator needs to create the same VM for 30 students, it will not print scripts in GUI 30 times. <code>C:\Program Files\Oracle\VirtualBox\</code> in the folder.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>This is a list of programs that support C:\Program Files\Oracle\VirtualBox.&gt;</span></div><pre>&gt; .\VBoxManage createvm --name "SRV-WEB01" --ostype Ubuntu_64 --register
+&gt; .\VBoxManage modifyvm "SRV-WEB01" --memory 2048 --cpus 2
+&gt; .\VBoxManage createmedium disk --filename "D:\VMs\SRV-WEB01.vdi" --size 20480
 &gt; .\VBoxManage storagectl "SRV-WEB01" --name "SATA" --add sata --controller IntelAhci
 &gt; .\VBoxManage storageattach "SRV-WEB01" --storagectl "SATA" --port 0 --device 0 --type hdd --medium "D:\VMs\SRV-WEB01.vdi"
-&gt; file types that can be installed on Windows XP.
-&gt; .\VBoxManage modifyvm "SRV-WEB01" --nic1 nat --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter" is the name of a virtual box that can only be used to connect two hosts.
-&gt; .\VBoxManage modified by "SRV-WEB01" --natpf1 "ssh,tcp,,2222,,22"
-&gt; .\VBoxManage startvm "SRV-WEB01" --type headless Waiting for VM "SRV- WEB01" to power on... VM "SRV-WEB02" has been successfully started.
-&gt; .\VBoxManage showvminfo "SRV-WEB01" --machine readable Select-String Forwarding to the server is easy.</pre></div>
-  <p><code>--natpf1 "ssh,tcp,,2222,,22" is the</code> format: <code>name, protocol, host_IP, host_port, guest_IP, and guest_port</code>. Empty IP all. Now from host <code>ssh -p 2222 student @ 127.0.0.1 is hereby appointed</code> through NAT, <code>ssh student@ 192.168.56.10 is hereby terminated .</code> It's host-only.</p>
+&gt; .\VBoxManage storageattach "SRV-WEB01" --storagectl "SATA" --port 1 --device 0 --type dvddrive --medium "D:\ISO\ubuntu-22.04-live-server-amd64.iso"
+&gt; .\VBoxManage modifyvm "SRV-WEB01" --nic1 nat --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"
+&gt; .\VBoxManage modifyvm "SRV-WEB01" --natpf1 "ssh,tcp,,2222,,22"
+&gt; .\VBoxManage startvm "SRV-WEB01" --type headless
+Waiting for VM "SRV-WEB01" to power on...
+VM "SRV-WEB01" has been successfully started.
+&gt; .\VBoxManage showvminfo "SRV-WEB01" --machinereadable | Select-String "nic|natpf"
+nic1="nat"
+nic2="hostonly"
+Forwarding(0)="ssh,tcp,,2222,,22"</pre></div>
+  <p><code>--natpf1 "ssh,tcp,,2222,,22"</code> format: <code>nom,protokol,xost_IP,xost_port,mehmon_IP,mehmon_port</code>. Empty IP all. Now from host <code>ssh -p 2222 talaba@127.0.0.1</code> through NAT, <code>ssh talaba@192.168.56.10</code> It's host-only.</p>
 
   <h3>Task 3 Configuring the IP within a guest computer</h3>
   <div class="tabs">
     <div class="tab" data-label="Ubuntu (netplan)">
-  <pre class="code"><span class="code-cap">/etc/netplan/00-installer-config.yaml is not supported</span>network: version: 2 ethernets: enp0s3: not supported              <span class="tc"># 1 adapter, NAT from DHCP 10.0.2.15</span>
-      dhcp4: true enp0s8:              <span class="tc"># 2 adapter, Host-only static</span>
-      dhcp4: false addresses: [192.168.56.10/24]</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>student@srv-web01:~$ is not an option</span></div><pre>$ sudo netplan try # If you don't confirm within 120 s, the old setting will be reverted $ sudo netplan apply $ ip -br a lo UNKNOWN 127.0.0.1/8::1/128 enp0s3 UP 10.0.2.15/24 enp0s8 UP 192.168.56.10/24 $ ip route default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100 10.0.2.0/24 dev enp0s4 proto kernel scope link src 10.0.2.25 192.168.55.0/24 dev enp 0s8 proto kernel scope Link src 192.168.56,10 $ resolvectl status enp0s3 20 grep "DNS Servers" DNS Servers: and 10.0.2.3</pre></div>
+  <pre class="code"><span class="code-cap">/etc/netplan/00-installer-config.yaml</span>network:
+  version: 2
+  ethernets:
+    enp0s3:              <span class="tc"># 1-adapter, NAT — DHCP dan 10.0.2.15</span>
+      dhcp4: true
+    enp0s8:              <span class="tc"># 2-adapter, Host-only — statik</span>
+      dhcp4: false
+      addresses: [192.168.56.10/24]</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>student@srv-web01:~$ is not an option</span></div><pre>$ sudo netplan try          # 120 s ichida tasdiqlamasangiz, eski sozlama qaytadi
+$ sudo netplan apply
+$ ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+enp0s3           UP             10.0.2.15/24
+enp0s8           UP             192.168.56.10/24
+$ ip route
+default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100
+10.0.2.0/24 dev enp0s3 proto kernel scope link src 10.0.2.15
+192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.10
+$ resolvectl status enp0s3 | grep "DNS Servers"
+       DNS Servers: 10.0.2.3</pre></div>
   <p>Note: The host-only adapter is <b>we didn ' t give a lock</b>Otherwise, there are two default routes in the VM and all Internet traffic can be diverted to a Host-only network without an Internet connection.</p>
     </div>
     <div class="tab" data-label="Windows Server (PowerShell)">
-  <pre class="code"><span class="code-cap">Host: Windows Server 2022 2nd adapter Host-only</span>Get-NetAdapter Select-Object Name, InterfaceDescription, Status, MacAddress New-NetIPAddress -InterfaceAlias <span class="ts">" Ethernet 2" is</span> - IPAddress is <span class="tn">192.168.56.20</span> -Prefix Length <span class="tn">24</span>
-<span class="tc"># no gateway: through the Internet 1 adapter (NAT)</span>
-Set-DnsClientServerAddress -InterfaceAlias <span class="ts">" Ethernet 2" is</span> -Addresses of the server <span class="tn">192.168.56.20</span>
-This is the configuration
-<span class="tc"># ICMP (ping) authorization Windows does not respond to ping by default</span>
-Enable-NetFirewallRule -DisplayName <span class="ts">" File and Printer Sharing (Echo Request - ICMPv4-In) " is the</span></pre>
+  <pre class="code"><span class="code-cap">Guest: Windows Server 2022 — adapter 2 Host-only</span>Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, MacAddress
+New-NetIPAddress -InterfaceAlias <span class="ts">"Ethernet 2"</span> -IPAddress <span class="tn">192.168.56.20</span> -PrefixLength <span class="tn">24</span>
+<span class="tc"># shlyuz yo‘q: Internet 1-adapter (NAT) orqali</span>
+Set-DnsClientServerAddress -InterfaceAlias <span class="ts">"Ethernet 2"</span> -ServerAddresses <span class="tn">192.168.56.20</span>
+Get-NetIPConfiguration
+<span class="tc"># ICMP (ping) ga ruxsat — Windows sukut bo‘yicha ping’ga javob bermaydi</span>
+Enable-NetFirewallRule -DisplayName <span class="ts">"File and Printer Sharing (Echo Request - ICMPv4-In)"</span></pre>
     </div>
     <div class="tab" data-label="Hyper-V (PowerShell)">
-  <pre class="code"><span class="code-cap">Hosted by Windows 11 Pro / Windows Server, Administrator</span><span class="tc"># Internal commutator for the lab Host-only similarity</span>
-New-VMSwitch -Name <span class="ts">"LAB-Int"</span> -SwitchType Internal New-NetIPAddress -InterfaceAlias which is used by <span class="ts">This is the "vEthernet (LAB-Int) "</span> - IPAddress is <span class="tn">192.168.100.1</span> -Prefix Length <span class="tn">24</span>
-<span class="tc"># Optional: NAT for this network (to connect VMs to the Internet)</span>
-New-NetNat -Name is the name <span class="ts">"LAB-NAT"</span> - Internal IP Interface Address Prefix is used <span class="ts">"192.168.100.0/24"</span>
--Name of the new VM <span class="ts">"SRV-DC01"</span> -Generation <span class="tn">2</span> -MemoryStartupBytes is used <span class="tn">4GB</span> ' -NewVHDPath <span class="ts">"D:\Hyper-V\SRV-DC01.vhdx"</span> -NewVHDSizeBytes is the <span class="tn">60GB</span> -Name of the file <span class="ts">"LAB-Int"</span>
+  <pre class="code"><span class="code-cap">Host: Windows 11 Pro / Windows Server, Administrator</span><span class="tc"># Laboratoriya uchun ichki (Internal) kommutator — Host-only o‘xshashi</span>
+New-VMSwitch -Name <span class="ts">"LAB-Int"</span> -SwitchType Internal
+New-NetIPAddress -InterfaceAlias <span class="ts">"vEthernet (LAB-Int)"</span> -IPAddress <span class="tn">192.168.100.1</span> -PrefixLength <span class="tn">24</span>
+<span class="tc"># Ixtiyoriy: shu tarmoq uchun NAT (VM lar Internetga chiqsin)</span>
+New-NetNat -Name <span class="ts">"LAB-NAT"</span> -InternalIPInterfaceAddressPrefix <span class="ts">"192.168.100.0/24"</span>
+New-VM -Name <span class="ts">"SRV-DC01"</span> -Generation <span class="tn">2</span> -MemoryStartupBytes <span class="tn">4GB</span> `
+  -NewVHDPath <span class="ts">"D:\Hyper-V\SRV-DC01.vhdx"</span> -NewVHDSizeBytes <span class="tn">60GB</span> -SwitchName <span class="ts">"LAB-Int"</span>
 Add-VMDvdDrive -VMName <span class="ts">"SRV-DC01"</span> -Path <span class="ts">"D:\ISO\WinServer2022.iso"</span>
-The name of the program <span class="ts">"SRV-DC01"</span> -Name of the file <span class="ts">"LAB-Int"</span>
-The name of the program <span class="ts">"SRV-DC01"</span> The name of the object is VMName, SwitchName, MacAddress, IPAaddresses</pre>
+Connect-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> -SwitchName <span class="ts">"LAB-Int"</span>
+Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object VMName, SwitchName, MacAddress, IPAddresses</pre>
     </div>
   </div>
 
@@ -751,7 +775,7 @@ The name of the program <span class="ts">"SRV-DC01"</span> The name of the objec
       #a19-net .a19n-out{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.9rem;white-space:pre-wrap;min-height:40px}
       #a19-net .a19n-desc{margin-top:8px;font-size:.92rem}
     </style>
-    <h4 style="margin-top:0">: ip-network: VirtualBox networking lab</h4>
+    <h4 style="margin-top:0">:ik-tarmoq: VirtualBox network lab</h4>
     <div class="a19n-vms"></div>
     <div class="table-wrap"><table class="a19n-mx"></table></div>
     <div class="a19n-task"><select class="a19n-sel" aria-label="Assignment"></select><button class="btn sm primary a19n-chk" type="button">:ik-tekshir: Check</button></div>
@@ -821,8 +845,8 @@ The name of the program <span class="ts">"SRV-DC01"</span> The name of the objec
   </script></div>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
   <p class="lead-p">Block one <b>command trainer</b>: type one complete command for each task (VM name SRV-WEB01, Hyper-V's SRV-DC01). no capitalization or punctuation. then three computational tasks that are automatically checked with Python.</p>
   <div class="card" id="a19-cli">
     <style>
@@ -833,7 +857,7 @@ The name of the program <span class="ts">"SRV-DC01"</span> The name of the objec
       #a19-cli .a19c-f{margin-top:6px;font:600 .85rem var(--f-mono);white-space:pre-wrap}
       #a19-cli .a19c-sum{font:700 1rem var(--f-mono);color:var(--accent)}
     </style>
-    <h4 style="margin-top:0">: ik-terminal: The command trainer <span class="a19c-sum"></span></h4>
+    <h4 style="margin-top:0">:ik-terminal: Command trainer <span class="a19c-sum"></span></h4>
     <div class="a19c-list"></div>
   </div>
   <script>
@@ -975,8 +999,14 @@ for _ in range(n):
   <div class="boss">
     <h3>Boss level: the virtual office behind pfSense</h3>
     <p>The above <b>network mode simulator</b>in BOSS: choose the office task behind pfSense and match all three VM adapters to requirements. <span class="xp">+ 50 of XP</span></p>
-    <p>Then build the same design in the actual VirtualBox: VM1 pfSense (WAN: NAT, LAN: Internal ofis, 192.168.10.1/24, DHCP enabled), VM2 Ubuntu Desktop, VM3 Windows 10/11 (both of which are Internal offic). From VM2 <code>ping is 192.168.10.1</code>, <code>ping is 8.8.8.8</code> and <code>the traceroute 8.8.8.8</code> screenshot the results: first hop should be 192.168.10.1.</p>
-    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>student@ofis-pc2:~$</span></div><pre>$ ip route default via 192.168.10.1 dev enp0s3 proto dhcp metric 100 192.168.10.0/24 dev enp0s4 proto kernel scope link src 192.168.10.101 $ traceroute -n 8.8.8.8 1 192.168.10.1. 0.512 ms 0.433 ms 0.401 ms 2 10.0.2.2 0.981 ms 0.902 ms 0.877 ms 3 ... is the name of the path to the root directory</pre></div>
+    <p>Then build the same design in the actual VirtualBox: VM1 pfSense (WAN: NAT, LAN: Internal ofis, 192.168.10.1/24, DHCP enabled), VM2 Ubuntu Desktop, VM3 Windows 10/11 (both of which are Internal offic). From VM2 <code>ping 192.168.10.1</code>, <code>ping 8.8.8.8</code> and <code>traceroute 8.8.8.8</code> screenshot the results: first hop should be 192.168.10.1.</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>student@ofis-pc2:~$</span></div><pre>$ ip route
+default via 192.168.10.1 dev enp0s3 proto dhcp metric 100
+192.168.10.0/24 dev enp0s3 proto kernel scope link src 192.168.10.101
+$ traceroute -n 8.8.8.8
+ 1  192.168.10.1  0.512 ms  0.433 ms  0.401 ms
+ 2  10.0.2.2      0.981 ms  0.902 ms  0.877 ms
+ 3  ...</pre></div>
   </div>
 </section>
 
@@ -996,9 +1026,9 @@ for _ in range(n):
   <div class="qa-list">
     <details class="qa"><summary>Name five network modes of VirtualBox, and describe the key features for each.</summary><p>NAT There is Internet, VMs are isolated; NAT Network VMs interconnected + Internet; Bridged Like a regular computer on LAN; Host-only Hosts and VMs without Internet; Internal Only VMs interconnected.</p></details>
     <details class="qa"><summary>Why would two NAT VMs have the same 10.0.2.15 address?</summary><p>Each NAT VM is on its own separate virtual NAT network; addresses are meaningful only within that network.</p></details>
-    <details class="qa"><summary>When is port forwarding needed and how is it configured?</summary><p>For external access to the VM behind the NAT/NAT Network. GUI: Adapter → Advanced → Port Forwarding; CLI: <code>--natpf1 "name,tcp,,host_port,,guest_port" is the default</code>.</p></details>
+    <details class="qa"><summary>When is port forwarding needed and how is it configured?</summary><p>For external access to the VM behind the NAT/NAT Network. GUI: Adapter → Advanced → Port Forwarding; CLI: <code>--natpf1 "nom,tcp,,xost_port,,mehmon_port"</code>.</p></details>
     <details class="qa"><summary>What are the basic steps to create a VM with VBoxManage?</summary><p>createvm --register → modifyvm (RAM, CPU, adapters) → createmedium disk → storagectl → storageattach (disk and ISO) → startvm.</p></details>
-    <details class="qa"><summary>How do I give a static IP on Ubuntu through netplan?</summary><p>/etc/netplan/*. for the interface in the motherboard file <code>dhcp4: false</code>, <code>addresses</code>, if needed <code>and routes</code> and <code>name servers</code>; then <code>try with netplan</code>/<code>netplan apply</code>.</p></details>
+    <details class="qa"><summary>How do I give a static IP on Ubuntu through netplan?</summary><p>/etc/netplan/*. for the interface in the motherboard file <code>dhcp4: false</code>, <code>addresses</code>, if needed <code>routes</code> and <code>nameservers</code>; then <code>netplan try</code>/<code>netplan apply</code>.</p></details>
     <details class="qa"><summary>Why isn't the Host-only adapter given a default gate?</summary><p>There is no Internet on a host-only network; the second default route may redirect Internet traffic in the wrong direction.</p></details>
     <details class="qa"><summary>Which VirtualBox modes are compatible with Hyper-V's External, Internal and Private switches?</summary><p>External is Bridged, Internal is Host-only, Private is Internal network.</p></details>
     <details class="qa"><summary>If a Windows guest doesn't ping to the OT, what is the first thing you check?</summary><p>Adapter mode and IP correctness, followed by the Echo Request ICMPv4-In rule in Windows Defender Firewall.</p></details>
@@ -1012,7 +1042,7 @@ for _ in range(n):
     <li>Build your version of the lab in VirtualBox or Hyper-V (at least 3 VMs).</li>
     <li>Give a table of the adapters and IP plans for each VM, explaining your reasons for choosing them.</li>
     <li>Attach a script to create the VM (either VBoxManage or PowerShell).</li>
-    <li>Screenshots to prove the connection: <code>ip to</code>/<code>config name</code>, <code>ping name</code>, <code>traceroute</code>/<code>the tracert</code>and SSH/RDP session.</li>
+    <li>Screenshots to prove the connection: <code>ip a</code>/<code>ipconfig</code>, <code>ping</code>, <code>traceroute</code>/<code>tracert</code>and SSH/RDP session.</li>
     <li>Presentation (10×12 slides) and defense.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
@@ -1049,8 +1079,8 @@ for _ in range(n):
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"><small>← Previous lesson</small><b>Exercise 18 - Modeling the infrastructure of a data center</b></a><a class="next" href="20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><small>Next class →</small><b>Exercise 20 - Connecting to cloud services and using virtual network resources</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the scientific program of Administrative Management of Computer Networks (KTMB1106) · Andijan State University <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"><small>← Previous lesson</small><b>Practical class 18. Modeling data center infrastructure</b></a><a class="next" href="20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><small>Next lesson →</small><b>Practical class 20. Connecting to cloud services and using virtual network resources</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Computer Network Administration” course syllabus (KTMB1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

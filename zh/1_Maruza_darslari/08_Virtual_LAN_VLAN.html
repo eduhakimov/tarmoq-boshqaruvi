@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>讲座 8. 虚拟局域网（VLAN） — 计算机网络管理</title>
-<meta name="description" content="大学教学楼2层只有一台交换机，会计室、教务处、学生机房和IP摄像头都连在上面。一名学生笔记本电脑上的病毒用“广播风暴”让整层楼瘫痪，而会计室的电脑却能被学生“看到”。管理员没有购买新交换机，15分钟就解决了问题。">
+<meta name="description" content="大学楼的2层有一台交换机：财务处、院长办公室、学生机房和IP摄像头都连在上面。某个学生笔记本上的病毒用“广播风暴”让整层楼瘫痪，而且学生能“看到”财务处的电脑。管理员没有购买新交换机，15分钟就解决了问题——靠的是VLAN。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/08_Virtual_LAN_VLAN.html">
 <meta name="theme-color" content="#0A0E14">
@@ -612,11 +612,11 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "虚拟局域网（VLAN）", "lead": "Universitet binosining 2-qavatida bitta switch turibdi: unga buxgalteriya, dekanat, talabalar kompyuter xonasi va IP-kameralar ulangan. Bitta talabaning noutbukidagi virus butun qavatni «broadcast bo‘roni» bilan to‘xtatib qo‘ydi, buxgalteriya kompyuterlari esa talabalarga «ko‘rinib» turibdi. Ma’mur yangi switch sotib olmasdan muammoni 15 daqiqada hal qildi — <b>VLAN</b> yordamida. Bu darsda VLAN nima uchun kerakligini, 802.1Q teg qanday ishlashini, Cisco IOS’da VLAN, access va trunk portlarni qanday sozlashni konsol simulyatorida bajarasiz.", "duration": "2 个学时（80 分钟）", "goals": ["你能通过广播域来解释VLAN的概念，并列举“扁平”网络的问题", "802.1Q tegining tuzilishini (TPID, PCP, DEI, VID) bilasiz va kadrdan VLAN raqamini o‘qiy olasiz", "你能区分access、trunk和native VLAN", "你能运用Cisco IOS命令创建VLAN、把端口划入VLAN并配置trunk", "你能在两种VLAN间路由方式（router-on-a-stick、L3交换机SVI）之间做出选择", "你能论证VLAN的优点和安全规则（防范VLAN hopping）"], "plan": ["VLAN的概念与必要性", "VLAN konfiguratsiyasi", "VLANning afzalliklari"], "file": "08_Virtual_LAN_VLAN.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "虚拟局域网（VLAN）", "lead": "大学楼的2层有一台交换机：财务处、院长办公室、学生机房和IP摄像头都连在上面。某个学生笔记本上的病毒用“广播风暴”让整层楼瘫痪，而且学生能“看到”财务处的电脑。管理员没有购买新交换机，15分钟就解决了问题——靠的是<b>VLAN</b>。本课你将了解为什么需要VLAN、802.1Q标签如何工作，并在控制台模拟器中练习在Cisco IOS上配置VLAN、access端口和trunk端口。", "duration": "2 个学时（80 分钟）", "goals": ["你能通过广播域来解释VLAN的概念，并列举“扁平”网络的问题", "掌握802.1Q标签的结构（TPID、PCP、DEI、VID），并能从帧中读出VLAN号", "你能区分access、trunk和native VLAN", "你能运用Cisco IOS命令创建VLAN、把端口划入VLAN并配置trunk", "你能在两种VLAN间路由方式（router-on-a-stick、L3交换机SVI）之间做出选择", "你能论证VLAN的优点和安全规则（防范VLAN hopping）"], "plan": ["VLAN的概念与必要性", "VLAN konfiguratsiyasi", "VLAN的优点"], "file": "08_Virtual_LAN_VLAN.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
-  <span class="crumb">/ 讲座 / 讲座8</span>
+  <span class="crumb">/ 讲座 / 讲座 8</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -634,22 +634,22 @@ h2{letter-spacing:.01em}
 <header class="hero">
   <span class="kicker">讲座 · 网络管理</span>
   <h1>虚拟局域网（VLAN）</h1>
-  <p class="lead">Universitet binosining 2-qavatida bitta switch turibdi: unga buxgalteriya, dekanat, talabalar kompyuter xonasi va IP-kameralar ulangan. Bitta talabaning noutbukidagi virus butun qavatni «broadcast bo‘roni» bilan to‘xtatib qo‘ydi, buxgalteriya kompyuterlari esa talabalarga «ko‘rinib» turibdi. Ma’mur yangi switch sotib olmasdan muammoni 15 daqiqada hal qildi — <b>VLAN</b> yordamida. Bu darsda VLAN nima uchun kerakligini, 802.1Q teg qanday ishlashini, Cisco IOS’da VLAN, access va trunk portlarni qanday sozlashni konsol simulyatorida bajarasiz.</p>
+  <p class="lead">大学楼的2层有一台交换机：财务处、院长办公室、学生机房和IP摄像头都连在上面。某个学生笔记本上的病毒用“广播风暴”让整层楼瘫痪，而且学生能“看到”财务处的电脑。管理员没有购买新交换机，15分钟就解决了问题——靠的是<b>VLAN</b>。本课你将了解为什么需要VLAN、802.1Q标签如何工作，并在控制台模拟器中练习在Cisco IOS上配置VLAN、access端口和trunk端口。</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>讲座8</b></span>
-    <span class="chip">⏱ <b>2学时（80分钟）</b></span>
-    <span class="chip">:ik-terminal: <b>控制台训练器</b> · 监控</span>
-    <span class="chip">⚡ 一台交换机 — 多个网络</span>
+    <span class="chip">:ik-kitob: <b>讲座 8</b></span>
+    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
+    <span class="chip">:ik-terminal: <b>控制台练习器</b> · 监控</span>
+    <span class="chip">⚡ 一台交换机，多个网络</span>
   </div>
   <div class="num">08</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能通过广播域来解释VLAN的概念，并列举“扁平”网络的问题</li><li>802.1Q tegining tuzilishini (TPID, PCP, DEI, VID) bilasiz va kadrdan VLAN raqamini o‘qiy olasiz</li><li>你能区分access、trunk和native VLAN</li><li>你能运用Cisco IOS命令创建VLAN、把端口划入VLAN并配置trunk</li><li>你能在两种VLAN间路由方式（router-on-a-stick、L3交换机SVI）之间做出选择</li><li>你能论证VLAN的优点和安全规则（防范VLAN hopping）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>VLAN的概念与必要性</li><li>VLAN配置</li><li>VLANning afzalliklari</li></ol></div></div><div class="pyto"><p>管理员法则：VLAN就是<b>交换机内部的墙</b>。只有路由器（或L3交换机）能在墙之间开一扇门。请用<code>show vlan brief</code>检查模拟器中的每条命令——实际工作中也是这样做的。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你能通过广播域来解释VLAN的概念，并列举“扁平”网络的问题</li><li>掌握802.1Q标签的结构（TPID、PCP、DEI、VID），并能从帧中读出VLAN号</li><li>你能区分access、trunk和native VLAN</li><li>你能运用Cisco IOS命令创建VLAN、把端口划入VLAN并配置trunk</li><li>你能在两种VLAN间路由方式（router-on-a-stick、L3交换机SVI）之间做出选择</li><li>你能论证VLAN的优点和安全规则（防范VLAN hopping）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>VLAN的概念与必要性</li><li>VLAN配置</li><li>VLAN的优点</li></ol></div></div><div class="pyto"><p>管理员法则：VLAN就是<b>交换机内部的墙</b>。只有路由器（或L3交换机）能在墙之间开一扇门。请用<code>show vlan brief</code>检查模拟器中的每条命令——实际工作中也是这样做的。</p></div></section>
 <div class="hook"><b class="q">为什么一个学生的笔记本电脑会让整层楼的会计室“卡死”？</b><p>普通交换机把所有端口合并为<b>一个广播域</b>：只要有人发出ARP或DHCP请求（广播），它就会到达连接在交换机上的<b>全部</b>48台设备。如果病毒每秒发送数千个广播，所有设备都不得不处理它们。此外，学生还能“看到”会计服务器并尝试连接它。解决办法是把交换机<b>在逻辑上</b>划分为几个独立的网络。线缆和交换机都不变，只改配置。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">先试着自己回想术语的含义，再点击卡片核对。</p>
-  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
   [
    {"t":"VLAN（Virtual LAN）","d":"在一台或多台物理交换机内部，从逻辑上隔离出来的独立局域网。每个VLAN都是一个独立的广播域。"},
    {"t":"Broadcast domeni","d":"Bitta broadcast kadr (masalan, ARP so‘rovi, manzil <code>FF:FF:FF:FF:FF:FF</code>) yetib boradigan qurilmalar to‘plami. Uni faqat router yoki VLAN chegaralaydi."},
@@ -675,7 +675,7 @@ h2{letter-spacing:.01em}
   <div class="table-wrap"><div class="cap">表8.1. 没有VLAN的（扁平）网络中的问题</div>
   <table><thead><tr><th>问题</th><th>会发生什么</th><th>生活实例</th></tr></thead><tbody>
     <tr><td>广播负载</td><td>每个ARP、DHCP、NetBIOS广播都会到达所有设备；设备越多，有效流量的占比越小</td><td>一个有500台电脑的子网里出现“网速慢”的投诉</td></tr>
-    <tr><td>安全</td><td>所有人互相可见：扫描、ARP欺骗、窃取密码都很容易</td><td>学生试图连接会计服务器</td></tr>
+    <tr><td>安全性</td><td>所有人互相可见：扫描、ARP欺骗、窃取密码都很容易</td><td>学生试图连接会计服务器</td></tr>
     <tr><td>故障范围</td><td>一台设备上的环路或病毒会使整个网络瘫痪</td><td>有人把一根线缆的两端都插进了同一台交换机</td></tr>
     <tr><td>管理困难</td><td>部门搬到别的楼层，线缆就得重新布</td><td>教务处搬到3层，但必须留在自己的网络里</td></tr>
     <tr><td>没有策略</td><td>谁能做什么——流量无法分组，就写不了ACL/QoS</td><td>下载视频时IP电话的通话声音中断</td></tr>
@@ -847,7 +847,7 @@ SW-2Q(config-vlan)# <span class="tb">exit</span></pre>
       <p>VLAN名称不是必需的，但对管理员非常方便：在<code>show vlan brief</code>中看到的是“BUXGALTERIYA”，而不是“VLAN0010”。</p>
     </div>
     <div class="tab" data-label="2. Access portlar">
-      <pre class="code"><span class="code-cap">bir nechta portni birdaniga</span>SW-2Q(config)# <span class="tb">interface range</span> fa0/1 - 4
+      <pre class="code"><span class="code-cap">一次处理多个端口</span>SW-2Q(config)# <span class="tb">interface range</span> fa0/1 - 4
 SW-2Q(config-if-range)# <span class="tb">description</span> Buxgalteriya xonasi 214
 SW-2Q(config-if-range)# <span class="tb">switchport mode access</span>
 SW-2Q(config-if-range)# <span class="tb">switchport access vlan</span> <span class="tn">10</span>
@@ -856,7 +856,7 @@ SW-2Q(config-if-range)# <span class="tb">exit</span></pre>
       <p><code>switchport mode access</code>把端口固定为“仅access”——它不会与其他设备协商trunk（DTP）。而<code>portfast</code>保证电脑开机时端口立即工作，不必等待30秒。</p>
     </div>
     <div class="tab" data-label="3. Trunk">
-      <pre class="code"><span class="code-cap">switchlararo kabel</span>SW-2Q(config)# <span class="tb">vlan</span> <span class="tn">99</span>
+      <pre class="code"><span class="code-cap">交换机之间的网线</span>SW-2Q(config)# <span class="tb">vlan</span> <span class="tn">99</span>
 SW-2Q(config-vlan)# <span class="tb">name</span> NATIVE
 SW-2Q(config-vlan)# <span class="tb">interface</span> gi0/1
 SW-2Q(config-if)# <span class="tb">switchport mode trunk</span>
@@ -1035,7 +1035,7 @@ Gi0/1       10,20,30,99</pre></div>
   <h3>VLAN之间如何通信？</h3>
   <p>如果教务处需要给会计室发送文件怎么办？由于VLAN是各自独立的子网，它们之间需要<b>路由</b>。常见的方式有两种：</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Router-on-a-stick</h4><pre class="code"><span class="code-cap">R1 — kichik ofis, filial</span>R1(config)# <span class="tb">interface</span> g0/0
+    <div class="card"><h4 style="margin-top:0">Router-on-a-stick</h4><pre class="code"><span class="code-cap">R1 — 小型办公室、分支机构</span>R1(config)# <span class="tb">interface</span> g0/0
 R1(config-if)# <span class="tb">no shutdown</span>
 R1(config-if)# <span class="tb">interface</span> g0/0.<span class="tn">10</span>
 R1(config-subif)# <span class="tb">encapsulation dot1Q</span> <span class="tn">10</span>
@@ -1045,7 +1045,7 @@ R1(config-subif)# <span class="tb">encapsulation dot1Q</span> <span class="tn">2
 R1(config-subif)# <span class="tb">ip address</span> 10.10.20.1 255.255.255.0
 R1(config-subif)# <span class="tb">interface</span> g0/0.<span class="tn">99</span>
 R1(config-subif)# <span class="tb">encapsulation dot1Q</span> <span class="tn">99</span> <span class="tb">native</span></pre><p style="margin:0">交换机上连接路由器的端口是<b>trunk</b>。便宜，但所有VLAN间的流量都要在同一根线缆上往返两次。</p></div>
-    <div class="card"><h4 style="margin-top:0">L3 switch (SVI)</h4><pre class="code"><span class="code-cap">CORE-SW — universitet yadrosi</span>CORE(config)# <span class="tb">ip routing</span>
+    <div class="card"><h4 style="margin-top:0">L3 switch (SVI)</h4><pre class="code"><span class="code-cap">CORE-SW — 大学核心交换机</span>CORE(config)# <span class="tb">ip routing</span>
 CORE(config)# <span class="tb">interface vlan</span> <span class="tn">10</span>
 CORE(config-if)# <span class="tb">ip address</span> 10.10.10.1 255.255.255.0
 CORE(config-if)# <span class="tb">no shutdown</span>
@@ -1069,10 +1069,10 @@ CORE(config-if)# <span class="tb">ip helper-address</span> 10.10.99.5</pre><p st
 </section>
 
 <section class="sec" data-toc="VLAN的优点" data-sub="主题 8.3">
-  <h2>VLANning afzalliklari</h2>
+  <h2>VLAN的优点</h2>
   <p class="lead-p">VLAN是网络管理员最便宜也最强大的工具：无需购买新设备，就能让网络更安全、更快、更易管理。</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>安全</h4><p>学生看不到会计服务器。VLAN之间的流量在路由器上通过ACL或防火墙进行控制。</p></div>
+    <div class="feature"><div class="ic">:ik-qalqon:</div><h4>安全性</h4><p>学生看不到会计服务器。VLAN之间的流量在路由器上通过ACL或防火墙进行控制。</p></div>
     <div class="feature"><div class="ic">:ik-tez:</div><h4>生产率</h4><p>广播域变小：每个VLAN中是50–100台设备，而不是500台。ARP/DHCP“噪声”减少。</p></div>
     <div class="feature"><div class="ic">:ik-sozlama:</div><h4>灵活性</h4><p>教务处搬到3层，改的不是线缆，而是端口配置（几条命令）。</p></div>
     <div class="feature"><div class="ic">:ik-tanga:</div><h4>节约成本</h4><p>不必为每个部门配一台单独的交换机，一台交换机就能服务多个逻辑网络。</p></div>
@@ -1168,8 +1168,8 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
   </script></div>
 </section>
 
-<section class="sec" data-toc="结业测试" data-sub="检测">
-  <h2>结业测试</h2>
+<section class="sec" data-toc="总测验" data-sub="考核">
+  <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
   [{"q":"VLAN的主要作用是什么？","o":["在逻辑上把交换机划分为多个广播域","提高网速","自动分配IP地址","增加线缆长度"],"a":0,"e":"每个VLAN都是一个独立的广播域。"},
    {"q":"802.1Q tegining hajmi qancha?","o":["4 bayt","2 bayt","12 bit","8 bayt"],"a":0,"e":"TPID（2字节）+ TCI（2字节：PCP、DEI、VID）。"},
@@ -1192,7 +1192,7 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
     <details class="qa"><summary>列出802.1Q标签的字段。</summary><p>TPID（0x8100，16位）、PCP（优先级，3位）、DEI（1位）、VID（VLAN编号，12位）。共4字节。</p></details>
     <details class="qa"><summary>Access端口和trunk端口有什么区别？</summary><p>Access——一个VLAN，连接终端设备，帧不带标签。Trunk——多个VLAN，连接交换机/路由器/服务器，帧带标签（native VLAN除外）。</p></details>
     <details class="qa"><summary>什么是native VLAN？为什么不应让它留在VLAN 1？</summary><p>在trunk上不带标签发送的VLAN。如果它留在VLAN 1，就会为double tagging攻击以及管理流量与用户流量混在一起打开通道。</p></details>
-    <details class="qa"><summary>写出在交换机上创建VLAN并为其划入端口的命令。</summary><p><code>vlan 10</code>, <code>name BUX</code>, <code>interface range fa0/1 - 4</code>, <code>switchport mode access</code>, <code>switchport access vlan 10</code>.</p></details>
+    <details class="qa"><summary>写出在交换机上创建VLAN并为其划入端口的命令。</summary><p><code>vlan 10</code>、<code>name BUX</code>、<code>interface range fa0/1 - 4</code>、<code>switchport mode access</code>、<code>switchport access vlan 10</code>。</p></details>
     <details class="qa"><summary>VLAN间路由有哪些方式？</summary><p>Router-on-a-stick（子接口 + <code>encapsulation dot1Q</code>）、L3交换机SVI（<code>ip routing</code>、<code>interface vlan N</code>），以及过时的方式——为每个VLAN使用一个单独的路由器端口。</p></details>
     <details class="qa"><summary>说明VLAN hopping攻击的两种类型及其防护。</summary><p>Switch spoofing（通过DTP打开trunk）——<code>switchport mode access</code>、<code>nonegotiate</code>。Double tagging——把native VLAN设为未使用的VLAN，给native打标签。</p></details>
     <details class="qa"><summary>为什么要在trunk上明确写出<code>allowed vlan</code>列表？</summary><p>不需要的VLAN（及其广播）不会扩散到其他交换机，攻击面也随之减小。</p></details>
@@ -1242,8 +1242,8 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
-<nav class="pager"><a class="prev" href="07_Marshrutlash_usullari.html"><small>← 上一课</small><b>讲座 7. 路由方法</b></a><a class="next" href="09_VPN_texnologiyasi.html"><small>下一课 →</small><b>讲座 9. VPN技术</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106） · 安集延国立大学 · <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="07_Marshrutlash_usullari.html"><small>← 上一课</small><b>讲座 7. 路由方法</b></a><a class="next" href="09_VPN_texnologiyasi.html"><small>下一课 →</small><b>讲座 9. VPN 技术</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

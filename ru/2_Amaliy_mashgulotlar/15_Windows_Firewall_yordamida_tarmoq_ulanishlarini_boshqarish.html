@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Урок 15: Управление сетевыми подключениями с помощью Windows Firewall Администрация компьютерных сетей</title>
-<meta name="description" content="Сервер BANK-APP01 в банковском филиале: к нему подключаются кассы через порт 443, администраторы заходят по RDP, все остальное должно быть закрыто. В этом уроке вы будете управлять Windows Defender Firewall с помощью графической консоли (wf.msc), PowerShell и netsh: профили, правила входа/выхода, IP и приложение">
+<title>Практическое занятие 15. Управление сетевыми подключениями с помощью Windows Firewall — Администрирование компьютерных сетей</title>
+<meta name="description" content="Сервер BANK-APP01 в филиале банка: кассы подключаются к нему по порту 443, администраторы заходят по RDP, всё остальное должно быть закрыто.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
 <meta name="theme-color" content="#0A0E14">
@@ -612,11 +612,11 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "Управление сетевыми соединениями с помощью Firewall Windows", "lead": "Bank filialidagi <code>BANK-APP01</code> serveri: unga kassalar 443-port orqali ulanadi, ma’murlar RDP bilan kiradi, qolgan hamma narsa yopiq bo‘lishi kerak. Bu darsda Windows Defender Firewall’ni grafik konsol (<code>wf.msc</code>), <b>PowerShell</b> va <code>netsh</code> orqali boshqarasiz: profillar, kiruvchi/chiquvchi qoidalar, IP va dastur bo‘yicha cheklash, jurnallash va qoidalarni sinash — barchasi brauzerdagi firewall simulyatorida avtomatik tekshiriladi.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить профили брандмауэра Windows (домен, частный, общественный) и стандартные действия (входящий блокировать, исходящий разрешать).", "Вы можете предсказать судьбу пакета, зная, в каком порядке будут оцениваться правила (отчётливое блокирование → четкое разрешение → стандартное действие)", "С помощью New-NetFirewallRule и advfirewall вы можете создавать правила по портам, протоколам, IP адресам, профилям и приложениям", "Вы можете управлять профилями с помощью Set-NetFirewallProfile и обновлять журнал заблокированных соединений", "pfirewall.log jurnalini tahlil qilib, hujum belgilarini aniqlay olasiz", "вы можете проверить правила с помощью Test-NetConnection и симулятора"], "plan": ["Управление сетевыми соединениями с помощью Firewall Windows"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "Управление сетевыми подключениями с помощью Windows Firewall", "lead": "Сервер <code>BANK-APP01</code> в филиале банка: кассы подключаются к нему по порту 443, администраторы заходят по RDP, всё остальное должно быть закрыто. В этом уроке вы будете управлять Windows Defender Firewall через графическую консоль (<code>wf.msc</code>), <b>PowerShell</b> и <code>netsh</code>: профили, входящие/исходящие правила, ограничение по IP и программам, журналирование и проверка правил — всё автоматически проверяется в симуляторе firewall в браузере.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить профили брандмауэра Windows (домен, частный, общественный) и стандартные действия (входящий блокировать, исходящий разрешать).", "Вы можете предсказать судьбу пакета, зная, в каком порядке будут оцениваться правила (отчётливое блокирование → четкое разрешение → стандартное действие)", "С помощью New-NetFirewallRule и advfirewall вы можете создавать правила по портам, протоколам, IP адресам, профилям и приложениям", "Вы можете управлять профилями с помощью Set-NetFirewallProfile и обновлять журнал заблокированных соединений", "уметь анализировать журнал pfirewall.log и выявлять признаки атаки", "вы можете проверить правила с помощью Test-NetConnection и симулятора"], "plan": ["Управление сетевыми подключениями с помощью Windows Firewall"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администратор компьютерных сетей</span></a>
-  <span class="crumb">/ Практическое занятие / 15</span>
+  <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
+  <span class="crumb">/ Практическое занятие / Практическое занятие 15</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -632,18 +632,18 @@ h2{letter-spacing:.01em}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Практическое занятие · Администрация сети</span>
-  <h1>Управление сетевыми соединениями с помощью Firewall Windows</h1>
-  <p class="lead">Bank filialidagi <code>BANK-APP01</code> serveri: unga kassalar 443-port orqali ulanadi, ma’murlar RDP bilan kiradi, qolgan hamma narsa yopiq bo‘lishi kerak. Bu darsda Windows Defender Firewall’ni grafik konsol (<code>wf.msc</code>), <b>PowerShell</b> va <code>netsh</code> orqali boshqarasiz: profillar, kiruvchi/chiquvchi qoidalar, IP va dastur bo‘yicha cheklash, jurnallash va qoidalarni sinash — barchasi brauzerdagi firewall simulyatorida avtomatik tekshiriladi.</p>
+  <span class="kicker">Практическое занятие · Сетевое администрирование</span>
+  <h1>Управление сетевыми подключениями с помощью Windows Firewall</h1>
+  <p class="lead">Сервер <code>BANK-APP01</code> в филиале банка: кассы подключаются к нему по порту 443, администраторы заходят по RDP, всё остальное должно быть закрыто. В этом уроке вы будете управлять Windows Defender Firewall через графическую консоль (<code>wf.msc</code>), <b>PowerShell</b> и <code>netsh</code>: профили, входящие/исходящие правила, ограничение по IP и программам, журналирование и проверка правил — всё автоматически проверяется в симуляторе firewall в браузере.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Практическое занятие No 15</b></span>
+    <span class="chip">:ik-kitob: <b>Практическое занятие 15</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">: ик- терминал: <b>Консольные тренажеры</b> · мониторинг</span>
-    <span class="chip">Закрытая дверь, ясные ключи</span>
+    <span class="chip">:ik-terminal: <b>Консольные тренажёры</b> · мониторинг</span>
+    <span class="chip">⚡ Закрытая дверь, точные ключи</span>
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить профили брандмауэра Windows (домен, частный, общественный) и стандартные действия (входящий блокировать, исходящий разрешать).</li><li>Вы можете предсказать судьбу пакета, зная, в каком порядке будут оцениваться правила (отчётливое блокирование → четкое разрешение → стандартное действие)</li><li>С помощью New-NetFirewallRule и advfirewall вы можете создавать правила по портам, протоколам, IP адресам, профилям и приложениям</li><li>Вы можете управлять профилями с помощью Set-NetFirewallProfile и обновлять журнал заблокированных соединений</li><li>pfirewall.log jurnalini tahlil qilib, hujum belgilarini aniqlay olasiz</li><li>вы можете проверить правила с помощью Test-NetConnection и симулятора</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление сетевыми соединениями с помощью Firewall Windows</li></ol></div></div><div class="pyto"><p>Перед написанием политики брандмауэра ответьте на три вопроса: <b>кто</b> (от какого источника), <b>на что</b> (какой порт/приложение), <b>в какой отрасли</b> (профиль). Все, все порты правило не правило, а дыра.</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить профили брандмауэра Windows (домен, частный, общественный) и стандартные действия (входящий блокировать, исходящий разрешать).</li><li>Вы можете предсказать судьбу пакета, зная, в каком порядке будут оцениваться правила (отчётливое блокирование → четкое разрешение → стандартное действие)</li><li>С помощью New-NetFirewallRule и advfirewall вы можете создавать правила по портам, протоколам, IP адресам, профилям и приложениям</li><li>Вы можете управлять профилями с помощью Set-NetFirewallProfile и обновлять журнал заблокированных соединений</li><li>уметь анализировать журнал pfirewall.log и выявлять признаки атаки</li><li>вы можете проверить правила с помощью Test-NetConnection и симулятора</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление сетевыми подключениями с помощью Windows Firewall</li></ol></div></div><div class="pyto"><p>Перед написанием политики брандмауэра ответьте на три вопроса: <b>кто</b> (от какого источника), <b>на что</b> (какой порт/приложение), <b>в какой отрасли</b> (профиль). Все, все порты правило не правило, а дыра.</p></div></section>
 <div class="hook"><b class="q">Почему я отключил брандмауэр?</b><p>Если новая программа не работает, многие сотрудники первыми отключают брандмауэр. Программа работает и компьютер теперь имеет все порты открытыми в сети, такие как 445, 3389, 5985. Задача администратора заключается не в том, чтобы отключить брандмауэр, а именно в том, <b>одну дверь</b>, как раз то , что нужно <b>для людей</b> Это то, что мы сегодня обсудим.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -677,10 +677,10 @@ h2{letter-spacing:.01em}
         <path d="M130 105 H165" stroke="#AEB8C8" stroke-width="2"/>
         <rect x="165" y="70" width="150" height="70" rx="10" fill="#FB7185" fill-opacity=".12" stroke="#FB7185"/><text x="240" y="98" fill="#FB7185" font-weight="700">1.Правило блока</text><text x="240" y="116" fill="#AEB8C8" font-size="11">Как вам это понравилось?</text>
         <text x="240" y="168" fill="#FB7185" font-weight="700">да → БЛОК</text><path d="M240 140 V152" stroke="#FB7185" stroke-width="2"/>
-        <path d="M315 105 H350" stroke="#AEB8C8" stroke-width="2"/><text x="332" y="96" fill="#AEB8C8" font-size="11">yo‘q</text>
+        <path d="M315 105 H350" stroke="#AEB8C8" stroke-width="2"/><text x="332" y="96" fill="#AEB8C8" font-size="11">нет</text>
         <rect x="350" y="70" width="150" height="70" rx="10" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="98" fill="#34D399" font-weight="700">Правило Allow</text><text x="425" y="116" fill="#AEB8C8" font-size="11">Как вам это понравилось?</text>
         <text x="425" y="168" fill="#34D399" font-weight="700">да → РАЗРЕШЕНО</text><path d="M425 140 V152" stroke="#34D399" stroke-width="2"/>
-        <path d="M500 105 H535" stroke="#AEB8C8" stroke-width="2"/><text x="517" y="96" fill="#AEB8C8" font-size="11">yo‘q</text>
+        <path d="M500 105 H535" stroke="#AEB8C8" stroke-width="2"/><text x="517" y="96" fill="#AEB8C8" font-size="11">нет</text>
         <rect x="535" y="70" width="175" height="70" rx="10" fill="#FBBF24" fill-opacity=".12" stroke="#FBBF24"/><text x="622" y="96" fill="#FBBF24" font-weight="700">3 . Стандарт профиля</text><text x="622" y="114" fill="#AEB8C8" font-size="11">Входящий: Block</text><text x="622" y="130" fill="#AEB8C8" font-size="11">Выходящий: Allow</text>
         <text x="360" y="30" fill="#EDF1F7" font-weight="700" font-size="14">Правила оцениваются по ТУР, а не по порядку в списке</text>
         <text x="360" y="50" fill="#748094" font-size="12">(Правила bypass , аутентифицированные с помощью IPsec , используются еще реже)</text>
@@ -689,7 +689,7 @@ h2{letter-spacing:.01em}
     <figcaption><b>Рисунок 15.1 .</b> В отличие от Cisco ACL, в Windows Firewall используется принцип "блок всегда побеждает", а не "первое соответствие".</figcaption>
   </figure>
   <div class="callout warn"><span class="ct">Не путать с ACL</span><p>В Cisco ACL порядок строк имеет значение (первое совпадение). Совместимость с Windows Firewall <b>одно правило блока</b> отменяет все правила allow. Поэтому логика блокировать всех, разрешить администратору не может быть построена на двух правилах (Block Any + Allow admin) и администратор будет заблокирован. Правильный путь: не блокируйте, только ссылайтесь на нужный ресурс <b>позволить</b> Все остальное блокируется стандартным движением.</p></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"По умолчанию выходящие соединения разрешены в брандмауэре Windows.","a":true,"e":"Разрешить DefaultOutboundAction для всех трех профилей (если GPO не изменен)."},
    {"s":"Чтобы открыть страницу, браузер должен получить доступ к порту 443.","a":false,"e":"Brauzer chiquvchi ulanish ochadi; javob paketlarini stateful firewall o‘zi o‘tkazadi."},
    {"s":"Если есть правило block и allow для одного и того же трафика, то в списке вышеописанное работает.","a":false,"e":"Блок выигрывает независимо от порядка."},
@@ -698,29 +698,57 @@ h2{letter-spacing:.01em}
 </section>
 
 <section class="sec" data-toc="Практика Windows Firewall" data-sub="Практическое занятие 15">
-  <h2>Управление сетевыми соединениями с помощью Firewall Windows</h2>
-  <p class="lead-p">Сервер: <code>BANK-APP01 ~ ~ ~ Назначение</code>, IP <code>10.40.1.10/24</code>, домен <code>bank.local (на английском языке)</code>. Сеть касс <code>10.40.3.0/24</code>, администраторы <code>10.40.99.0/24</code>, общий диапазон филиалов <code>10.40.0.0/16</code>.</p>
+  <h2>Управление сетевыми подключениями с помощью Windows Firewall</h2>
+  <p class="lead-p">Сервер: <code>BANK-APP01</code>, IP <code>10.40.1.10/24</code>, домен <code>bank.local</code>. Сеть касс <code>10.40.3.0/24</code>, администраторы <code>10.40.99.0/24</code>, общий диапазон филиалов <code>10.40.0.0/16</code>.</p>
 
   <h3>Типовое задание 1 . Разрешить ping на графической консоли</h3>
   <ol class="steps">
-    <li><div class="st-title">Открыть консоль</div><p><kbd>С помощью Win</kbd>+<kbd>R (по умолчанию)</kbd> → <code>wf.msc</code>. В левой панели: <b>Входящие правила</b>, <b>Выходящие правила</b>, <b>Мониторинг</b>.</p></li>
+    <li><div class="st-title">Открыть консоль</div><p><kbd>Win</kbd>+<kbd>R</kbd> → <code>wf.msc</code>. В левой панели: <b>Входящие правила</b>, <b>Выходящие правила</b>, <b>Мониторинг</b>.</p></li>
     <li><div class="st-title">Новое правило</div><p>Входящие правила → <b>Новое правило...</b> → <b>Custom (приспособленный)</b> → Все программы → Тип протокола: <b>ICMPv4</b> → Customize (настраивать) → <b>Запрос Эхо</b>.</p></li>
     <li><div class="st-title">Кого?</div><p>Диапазон → Удаленный IP: <b>Эти IP- адреса</b> → <code>10.40.0.0/16</code>. Только филиальные сети могут пинг.</p></li>
-    <li><div class="st-title">Действия и профиль</div><p>Allow the connection → только <b>Домены</b> профиль → имя: <code>Филиалы ICMP Echo</code>.</p></li>
-    <li><div class="st-title">Проверить</div><p>С кассового компьютера: <code>пинг 10.40.1.10</code> Ответ есть; от другой сети Request timed out.</p></li>
+    <li><div class="st-title">Действия и профиль</div><p>Allow the connection → только <b>Домены</b> профиль → имя: <code>ICMP Echo filiallar</code>.</p></li>
+    <li><div class="st-title">Проверить</div><p>С кассового компьютера: <code>ping 10.40.1.10</code> Ответ есть; от другой сети Request timed out.</p></li>
   </ol>
 
   <h3>Примерная задача 2 . То же самое с PowerShell и netsh</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt; (как администратор)</span></div><pre>PS C:\&gt; New-NetFirewallRule -DisplayName " ICMP Echo филиалы" -Direction Inbound ʼ -Protocol ICMPv4 -IcmpType 8 -RemoteAddress 10.40.0.0/16 -Profile Domain -Action Allow PS C:\&gt; New-NetFirewallRule -DisplayName " Администраторы RDP" -Direction Inbound -Protocol TCP ʼ -LocalPort 3389 -RemoteAddress 10.40.99.0/24 -Profile Domain -Action Allow PS C:\&gt; New-NetFirewallRule -DisplayName Приложение для банковского счета HTTPS -Direction Inbound -Protocol TCP ʼ -LocalPort 443 -Profile Domain -Action Allow PS C:\&gt; Get-NetFirewallRule -DisplayName " RDP* " Get-NetFire WallAddressFilter RemoteAddress: 10.40.99.0/255.255.255.0 LocalAddress: Any PS C:\&gt; Test-NetConnection 10.40.1.10 - порт 3389     <span class="tc"># с компьютера админа</span>
-ComputerName: 10.40.1.10 RemotePort: 3389 TcpTestSucceeded: Верно</pre></div>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; netsh (встречается в старых скриптах)</span></div><pre>C:\&gt; netsh advfirewall firewall add rule name="RDP adminlar" dir=in action=allow protocol=TCP localport=3389 remoteip=10.40.99.0/24 profile=domain ОК. C:\&gt; netsh advfirewall firewall add rule name="ICMP Echo" dir=in action=allow protocol=icmpv4:8,any remoteip=10.40.0.0/16 Хорошо. C:\&gt; netsh advfirewall set publicprofile state on C:\&gt; netsh advfirewall показывать все профили state</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt; (как администратор)</span></div><pre>PS C:\&gt; New-NetFirewallRule -DisplayName "ICMP Echo filiallar" -Direction Inbound `
+          -Protocol ICMPv4 -IcmpType 8 -RemoteAddress 10.40.0.0/16 -Profile Domain -Action Allow
+
+PS C:\&gt; New-NetFirewallRule -DisplayName "RDP adminlar" -Direction Inbound -Protocol TCP `
+          -LocalPort 3389 -RemoteAddress 10.40.99.0/24 -Profile Domain -Action Allow
+
+PS C:\&gt; New-NetFirewallRule -DisplayName "Bank ilovasi HTTPS" -Direction Inbound -Protocol TCP `
+          -LocalPort 443 -Profile Domain -Action Allow
+
+PS C:\&gt; Get-NetFirewallRule -DisplayName "RDP*" | Get-NetFirewallAddressFilter
+
+RemoteAddress : 10.40.99.0/255.255.255.0
+LocalAddress  : Any
+
+PS C:\&gt; Test-NetConnection 10.40.1.10 -Port 3389     <span class="tc"># admin kompyuteridan</span>
+ComputerName     : 10.40.1.10
+RemotePort       : 3389
+TcpTestSucceeded : True</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; netsh (встречается в старых скриптах)</span></div><pre>C:\&gt; netsh advfirewall firewall add rule name="RDP adminlar" dir=in action=allow protocol=TCP localport=3389 remoteip=10.40.99.0/24 profile=domain
+Ok.
+C:\&gt; netsh advfirewall firewall add rule name="ICMP Echo" dir=in action=allow protocol=icmpv4:8,any remoteip=10.40.0.0/16
+Ok.
+C:\&gt; netsh advfirewall set publicprofile state on
+C:\&gt; netsh advfirewall show allprofiles state</pre></div>
 
   <h3>Типовое задание 3 . Профиль и журнал</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt;</span></div><pre>PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True ʼ -DefaultInboundAction Block -DefaultOutboundAction Allow PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True -LogMaxSizeKilobytes 16384 ʼ -LogFileName "%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log" PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail 3 2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52 S 1882374 0 64240 - - - RECEIVE 2026-11-28 10: 15:04 DROP TCP 92.200.14.7 10.35.510 51547 445 52 S 1882391 0 64240 -</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt;</span></div><pre>PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True `
+          -DefaultInboundAction Block -DefaultOutboundAction Allow
+PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True -LogMaxSizeKilobytes 16384 `
+          -LogFileName "%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log"
+PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail 3
+2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52 S 1882374 0 64240 - - - RECEIVE
+2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52 S 1882391 0 64240 - - - RECEIVE
+2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78 - - - - - - - RECEIVE</pre></div>
   <div class="callout tip"><span class="ct">Много компьютеров один GPO</span><p>Не создавайте правила вручную на 50 кассовых компьютерах . Group Policy: <b>Computer Configuration → Policies → Windows Settings → Security Settings → Брандмауэр защитника Windows с расширенной безопасностью</b>Правила, созданные здесь, распространяются на все компьютеры домена и пользователь не может их удалить.</p></div>
 
   <h3>Лаборатория: Симулятор брандмауэра Windows</h3>
-  <p>Слева <code>BANK-APP01 ~ ~ ~ Назначение</code> Консоль (администратор) PowerShell сервера . Настроить правила и профили с помощью команд: <code>New- NetFirewallRule (по умолчанию)</code>, <code>Remove-NetFirewallRule (по умолчанию)</code>, <code>Включить/Отказать NetFirewallRule</code>, <code>Get-NetFirewallRule (по умолчанию)</code>, <code>Настройка / получение FirewallProfile</code>, а также <code>netsh advfirewall firewall добавлять правила ...</code>. Справа проверщик пакетов. 6 заданий ниже автоматически проверяются после каждой команды.</p>
+  <p>Слева <code>BANK-APP01</code> Консоль (администратор) PowerShell сервера . Настроить правила и профили с помощью команд: <code>New-NetFirewallRule</code>, <code>Remove-NetFirewallRule</code>, <code>Enable-/Disable-NetFirewallRule</code>, <code>Get-NetFirewallRule</code>, <code>Set-/Get-NetFirewallProfile</code>, а также <code>netsh advfirewall firewall add rule …</code>. Справа проверщик пакетов. 6 заданий ниже автоматически проверяются после каждой команды.</p>
   <div class="card" id="a15-fw">
     <style>
       #a15-fw .a15-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:14px}
@@ -740,10 +768,10 @@ ComputerName: 10.40.1.10 RemotePort: 3389 TcpTestSucceeded: Верно</pre></di
     <div class="a15-g">
       <div>
         <div class="a15-term"><div class="a15-out"></div><div class="a15-line"><span class="a15-pr">PS C:\&gt;</span><input class="a15-in" spellcheck="false" autocomplete="off" aria-label="Команда PowerShell"></div></div>
-        <div class="row" style="margin-top:8px"><button class="btn sm a15-rst" type="button">↺ Исходное состояние</button><button class="btn sm a15-ex" type="button">Решение: Примерная команда</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm a15-rst" type="button">↺ Исходное состояние</button><button class="btn sm a15-ex" type="button">:ik-yechim: Пример команды</button></div>
       </div>
       <div class="a15-pk">
-        <h4 style="margin:0">:ik-shield: Испытатель пакетов</h4>
+        <h4 style="margin:0">:ik-qalqon: Тестер пакетов</h4>
         <label>Профиль</label><select class="a15-p"><option>Domain</option><option>Private</option><option>Public</option></select>
         <label>Направление</label><select class="a15-d"><option value="Inbound">Входящий сервер</option><option value="Outbound">Выходящий (с сервера)</option></select>
         <label>Протокол</label><select class="a15-pr2"><option>TCP</option><option>UDP</option><option>ICMPv4</option></select>
@@ -875,7 +903,7 @@ ComputerName: 10.40.1.10 RemotePort: 3389 TcpTestSucceeded: Верно</pre></di
     fresh();
   })();
   </script>
-  <div class="callout info"><span class="ct">Симулятор и настоящая Windows</span><p>Синтаксис команд в симуляторе такой же, как и в настоящем PowerShell попробуйте выполнять их на виртуальной машине Windows Server. Упрощение: программа сравнивается только по полной строке, ICMP-тест всегда является echo request (type 8), порт в исходящих правилах <code>-RemotePort</code> bilan beriladi.</p></div>
+  <div class="callout info"><span class="ct">Симулятор и настоящая Windows</span><p>Синтаксис команд в симуляторе такой же, как в настоящем PowerShell, — выполните их и в Windows Server на виртуальной машине. Упрощения: программа сравнивается только по полному пути, проверка ICMP всегда «echo request» (type 8), в outbound-правилах порт задаётся через <code>-RemotePort</code>.</p></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Судьба пакета"><script type="application/json">
@@ -916,13 +944,13 @@ print(f"Noyob manbalar: {len(manbalar)}")
   </script></div>
 
   <div class="w-match" data-title="8. netsh PowerShell"><script type="application/json">
-  [["netsh advfirewall set allprofiles state on","Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True (профиль домена, частного, общего пользователя)"],["netsh advfirewall firewall add rule name=\"Web\" dir=in action=allow protocol=TCP localport=443","New-NetFirewallRule -DisplayName \"Web\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow"],["netsh advfirewall firewall delete rule name=\"Web\"","Remove-NetFirewallRule -DisplayName \"Web\""],["netsh advfirewall показать все профили","Get-NetFirewallProfile"],["netsh advfirewall set publicprofile firewallpolicy blockinbound,allowoutbound","Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block -DefaultOutboundAction Allow (Блокировать и разрешать выходящие действия по умолчанию)"]]
+  [["netsh advfirewall set allprofiles state on","Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True (профиль домена, частного, общего пользователя)"],["netsh advfirewall firewall add rule name=\"Web\" dir=in action=allow protocol=TCP localport=443","New-NetFirewallRule -DisplayName \"Web\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow"],["netsh advfirewall firewall delete rule name=\"Web\"","Remove-NetFirewallRule -DisplayName \"Web\""],["netsh advfirewall show allprofiles","Get-NetFirewallProfile"],["netsh advfirewall set publicprofile firewallpolicy blockinbound,allowoutbound","Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block -DefaultOutboundAction Allow (Блокировать и разрешать выходящие действия по умолчанию)"]]
   </script></div>
 
   <div class="w-quiz" data-title="9. Выберите правильную команду"><script type="application/json">
   [{"q":"SQL Server (TCP 1433) ga faqat ilova serveri 10.40.1.20 ulanishi kerak. Qaysi qoida?","o":["New-NetFirewallRule -DisplayName \"SQL app\" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress 10.40.1.20 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Outbound -Protocol TCP -RemotePort 1433 -Action Allow","Set-NetFirewallProfile -Enabled False (Недопустимо)"],"a":0,"e":"Manba bilan cheklangan kiruvchi allow; qolganlarini standart Block yopadi."},
    {"q":"Включить журнал заблокированных соединений:","o":["Set-NetFirewallProfile -Profile Domain -LogBlocked Правильно","Get-NetFirewallRule -Log","Enable-NetFirewallRule -DisplayName Log","сбросить advfirewall"],"a":0,"e":"Параметр профиля LogBlocked (и LogAllowed , если требуется)."},
-   {"q":"Включить готовые правила в группе Remote Desktop одной командой:","o":["Enable-NetFirewallRule -DisplayGroup \"Remote Desktop\"","New-NetFirewallRule -Group RDP (по умолчанию)","Set-NetFirewallProfile -RDP On","netsh rdp enable"],"a":0,"e":"Предварительно определенные правила объединены в группы."},
+   {"q":"Включить готовые правила в группе Remote Desktop одной командой:","o":["Enable-NetFirewallRule -DisplayGroup \"Remote Desktop\"","New-NetFirewallRule -Group RDP","Set-NetFirewallProfile -RDP On","netsh rdp enable"],"a":0,"e":"Предварительно определенные правила объединены в группы."},
    {"q":"Проверка открытости серверных портов:","o":["Test-NetConnection 10.40.1.10 -Port 443","ping -p 443 10.40.1.10","Get-NetFirewallProfile -Port 443","ipconfig /port 443"],"a":0,"e":"TcpTestSucceeded: Верно/Неверно"}]
   </script></div>
 </section>
@@ -932,8 +960,8 @@ print(f"Noyob manbalar: {len(manbalar)}")
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td>В случае возникновения проблем , полностью отключить брандмауэр</td><td>Все сервисы остаются открытыми, никто не помнит кто их отключил</td><td>Включить журнал, найти блокирующий порт и записать четкое правило</td></tr>
     <tr><td>Пара Block Any + Allow admin</td><td>Админ также заблокирован</td><td>Только правила allow, стандартный блок закрывает все остальное</td></tr>
-    <tr><td>Правило <code>-Профиль Any</code> bilan, <code>-RemoteAddress (удалённый адрес)</code>вы</td><td>В Wi-Fi кафе подключаются и незнакомцы</td><td>Ограничить профиль и источник</td></tr>
-    <tr><td>Порт предоставлен, протокол не предоставлен</td><td>The port is only valid for TCP or UDP Ошибка</td><td><code>-Протокол TCP</code> либо <code>UDP</code></td></tr>
+    <tr><td>Правило с <code>-Profile Any</code>, без <code>-RemoteAddress</code></td><td>В Wi-Fi кафе подключаются и незнакомцы</td><td>Ограничить профиль и источник</td></tr>
+    <tr><td>Порт предоставлен, протокол не предоставлен</td><td>The port is only valid for TCP or UDP Ошибка</td><td><code>-Protocol TCP</code> либо <code>UDP</code></td></tr>
     <tr><td>В исходящем правиле <code>-LocalPort</code> использован</td><td>Правило не работает (случайный локальный порт)</td><td>Для исходящего соединения <code>-RemotePort</code></td></tr>
     <tr><td>Правила вручную на каждом компьютере</td><td>Нет различий между компьютерами, нет контроля</td><td>Централизованное управление через GPO</td></tr>
   </tbody></table></div>
@@ -943,7 +971,7 @@ print(f"Noyob manbalar: {len(manbalar)}")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Уровень босса: собственный двигатель брандмауэра</h3>
-    <p>Напишите логику Windows Firewall на Python. сначала число правил R и правило R: <code>nom;harakat;yo‘nalish;protokol;port;manzil</code> (Действие: Allow/Block; маршрут: In/Out; протокол: TCP/UDP/Any; порт: number или Any; адрес: CIDR или Any). Затем количество пакетов P и число пакетов по P: <code>yo‘nalish;protokol;port;ip</code>. За каждый пакет <code>Блок (название правила)</code>, <code>Allow (название правила)</code> либо <code>Блок (стандартный)</code> / <code>Allow (стандартный)</code> вывести. Порядок: соответствующий block → соответствующий allow (первый в списке) → стандартный (In Block, Out Allow). <code>ipaddress (адрес)</code> используйте модуль. <span class="xp">+ 60 ОК</span></p>
+    <p>Напишите логику Windows Firewall на Python. сначала число правил R и правило R: <code>nom;harakat;yo‘nalish;protokol;port;manzil</code> (Действие: Allow/Block; маршрут: In/Out; протокол: TCP/UDP/Any; порт: number или Any; адрес: CIDR или Any). Затем количество пакетов P и число пакетов по P: <code>yo‘nalish;protokol;port;ip</code>. За каждый пакет <code>Block (qoida nomi)</code>, <code>Allow (qoida nomi)</code> либо <code>Block (standart)</code> / <code>Allow (standart)</code> вывести. Порядок: соответствующий block → соответствующий allow (первый в списке) → стандартный (In Block, Out Allow). <code>ipaddress</code> используйте модуль. <span class="xp">+ 60 ОК</span></p>
     <div class="w-py" id="py-2" data-title="Двигатель брандмауэра" data-stdin="3\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nTelnet out;Block;Out;TCP;23;Any\nWeb;Allow;In;TCP;443;Any\n4\nIn;TCP;3389;10.40.99.10\nIn;TCP;3389;10.40.3.23\nOut;TCP;23;8.8.8.8\nOut;UDP;53;10.40.1.53" data-rows="16">
     <script type="text/plain" class="kod">
 import ipaddress
@@ -1010,8 +1038,8 @@ for pk in paketlar:
     <details class="qa"><summary>В каком порядке оцениваются правила?</summary><p>Правила аутентификационного обхода → явное блокирование → явное разрешение → стандартное действие профиля.</p></details>
     <details class="qa"><summary>Почему браузер не нуждается в правиле 443-го порта для входа?</summary><p>Firewall stateful: Пакеты ответа, полученные при авторизованном исходящем соединении, будут автоматически переданы.</p></details>
     <details class="qa"><summary>Перечислите основные параметры New-NetFirewallRule .</summary><p>-DisplayName, -Direction, -Protocol, -LocalPort/-RemotePort, -RemoteAddress, -Program, -Profile, -Action, -Enabled, -IcmpType. По умолчанию эти параметры не должны быть указаны ни в одной строке.</p></details>
-    <details class="qa"><summary>Как блокировать исходящий трафик по приложению?</summary><p><code>New-NetFirewallRule -DisplayName "..." -Direction Outbound</code>.</p></details>
-    <details class="qa"><summary>Как вы включаете файловый журнал брандмауэра и что вы узнаёте из него?</summary><p><code>Set-NetFirewallProfile -LogBlocked Правильно</code>. Журнал показывает время, источник/адрес IP и порты заблокированных соединений сканирование или brute force.</p></details>
+    <details class="qa"><summary>Как блокировать исходящий трафик по приложению?</summary><p><code>New-NetFirewallRule -DisplayName "…" -Direction Outbound -Program "C:\…\app.exe" -Action Block</code>.</p></details>
+    <details class="qa"><summary>Как вы включаете файловый журнал брандмауэра и что вы узнаёте из него?</summary><p><code>Set-NetFirewallProfile -LogBlocked True</code>. Журнал показывает время, источник/адрес IP и порты заблокированных соединений сканирование или brute force.</p></details>
     <details class="qa"><summary>Как вы настраиваете одни и те же правила на нескольких компьютерах?</summary><p>Group Policy (отдел Firewall Windows Defender с расширенной защитой) или через скрипт PowerShell/Intune.</p></details>
     <details class="qa"><summary>Разница между методами netsh и PowerShell?</summary><p>Оба управляют одним и тем же брандмауэром; netsh старый, текстовый; PowerShell (модуль NetSecurity) объектный, удобный для фильтрации и автоматизации, рекомендуемый Microsoft.</p></details>
   </div>
@@ -1022,8 +1050,8 @@ for pk in paketlar:
   <p>Тема самостоятельного образования в программе предмета: <b>Изучение основ сетевой безопасности и подготовка аналитической статьи о главных угрозах.</b> (6 часов).</p>
   <ol class="num-list">
     <li>Составьте список угроз для выбранного компьютера или сервера (которые порты и приложения являются поверхностями атак).</li>
-    <li>В виртуальной машине Windows установка правил брандмауэра может быть выполнена с помощью скрипта PowerShell (<code>.ps1</code>) и выполнять; <code>Get-NetFirewallRule (по умолчанию)</code> и ~ ~ ~ статьями <code>Test-NetConnection (по умолчанию)</code> Снимайте результаты.</li>
-    <li>Запустите журнал, сканируйте порты с другой виртуальной машины (например, <code>Test-NetConnection (по умолчанию)</code> цикла) и <code>pfirewall.log (по умолчанию)</code> Проанализируйте запись в "Коммерсанте".</li>
+    <li>В виртуальной машине Windows установка правил брандмауэра может быть выполнена с помощью скрипта PowerShell (<code>.ps1</code>) и выполнять; <code>Get-NetFirewallRule</code> и <code>Test-NetConnection</code> Снимайте результаты.</li>
+    <li>Запустите журнал, сканируйте порты с другой виртуальной машины (например, <code>Test-NetConnection</code> цикла) и <code>pfirewall.log</code> Проанализируйте запись в "Коммерсанте".</li>
     <li>23 страницы аналитической записки: какие угрозы были защищены, какие правила были установлены против них, какие не будут закрыты брандмауэром хоста и почему.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
@@ -1061,8 +1089,8 @@ for pk in paketlar:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><small>← Предыдущий урок</small><b>Практическое занятие No 14: Настройка средств сетевой безопасности и разработка политики безопасности</b></a><a class="next" href="16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><small>Следующий урок →</small><b>Практическое занятие No 16 - Мониторинг и диагностика сети</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Административное управление компьютерными сетями (КТБ1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><small>← Предыдущее занятие</small><b>Практическое занятие 14. Настройка средств сетевой безопасности и разработка политики безопасности</b></a><a class="next" href="16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><small>Следующее занятие →</small><b>Практическое занятие 16. Выполнение мониторинга и диагностики сети</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Администрирование компьютерных сетей» (KTMB1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
