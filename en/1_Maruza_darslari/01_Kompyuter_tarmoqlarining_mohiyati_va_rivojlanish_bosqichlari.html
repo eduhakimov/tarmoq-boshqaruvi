@@ -655,10 +655,10 @@ h2{letter-spacing:.01em}
    {"t":"Node (host)","d":"Any device connected to the network and having an address: computer, server, printer, router, IP camera, smartphone."},
    {"t":"Transmission medium","d":"The physical path the signal travels along: twisted pair (UTP), optical fiber, radio waves (Wi-Fi, LTE/5G)."},
    {"t":"Protokol (protocol)","d":"A set of rules by which devices \"talk\" to each other: message format, order, reaction to errors. For example, TCP, IP, DNS, HTTP."},
-   {"t":"LAN / WAN","d":"LAN (Local Area Network) — bitta bino yoki xona ichidagi tarmoq; WAN (Wide Area Network) — shaharlar va mamlakatlarni bog‘lovchi keng hududiy tarmoq."},
+   {"t":"LAN / WAN","d":"LAN (Local Area Network) is a network within one building or room; WAN (Wide Area Network) is a wide-area network linking cities and countries."},
    {"t":"Mijoz-server (client-server)","d":"The service is provided by a central server, and clients send requests. Management, backup and security are centralized."},
    {"t":"Network administrator","d":"The specialist responsible for designing, configuring, monitoring, protecting, troubleshooting and documenting the network."},
-   {"t":"Mavjudlik (availability)","d":"The share of time a service is up, in percent. 99.9% allows about 8 hours 46 minutes of downtime per year."},
+   {"t":"Availability","d":"The share of time a service is up, in percent. 99.9% allows about 8 hours 46 minutes of downtime per year."},
    {"t":"SLA (Service Level Agreement)","d":"A service level agreement: a document that specifies availability, response time, recovery time after a failure and penalties."},
    {"t":"NOC (Network Operations Center)","d":"The network monitoring center: screens, alerts and on-duty engineers watching the state of the network 24/7."}
   ]
@@ -760,7 +760,7 @@ default via 10.20.0.1 dev ens18 proto static
   [{"s":"A switch is an end device.","a":false,"e":"A switch is an intermediary device: it does not create data, it only passes it between end devices."},
    {"s":"Two computers in one room form a network even without a common protocol.","a":false,"e":"Connecting a cable is not enough: if the devices do not work by the same rules (protocols), data is not exchanged."},
    {"s":"A peer-to-peer network does not need a central server.","a":true,"e":"Every computer plays the role of both client and server."},
-   {"s":"The \"Default Gateway\" in the <code>ipconfig /all</code> output is the address of the router the computer contacts to reach other networks.","a":true,"e":"The gateway is the \"door\" that gives a way out of the local network."}]
+   {"s":"“Default Gateway” in the output of <code>ipconfig /all</code> is the address of the router the computer turns to in order to reach other networks.","a":true,"e":"The gateway is the \"door\" that gives a way out of the local network."}]
   </script></div>
 </section>
 
@@ -830,14 +830,14 @@ default via 10.20.0.1 dev ens18 proto static
       var a={prn:r*3.5, inet:r*0.25*12*Y, time:n*fa*D*Y*(4/60)*h/1000, sw:0, adm:0};
       var nPr=Math.max(1,Math.ceil(n/15)), ports=n+nPr+2, sw=Math.ceil(ports/24);
       var b={prn:nPr*8, inet:(n<=30?0.9:(n<=100?1.8:3.2))*12*Y, time:n*fa*D*Y*(10/3600)*h/1000, sw:sw*4.5+n*0.35+1.2, adm:0};
-      var rows=[['Printerlar',a.prn,b.prn],['Internet (3 yil)',a.inet,b.inet],['Time spent on file exchange',a.time,b.time],['Switches, cable, router',a.sw,b.sw]];
+      var rows=[['Printers',a.prn,b.prn],['Internet (3 yil)',a.inet,b.inet],['Time spent on file exchange',a.time,b.time],['Switches, cable, router',a.sw,b.sw]];
       var ta=0,tb=0, html='';
       rows.forEach(function(x){ ta+=x[1]; tb+=x[2]; html+='<tr><td>'+x[0]+'</td><td>'+f1(x[1])+'</td><td>'+f1(x[2])+'</td></tr>'; });
       html+='<tr><th>Jami</th><th>'+f1(ta)+'</th><th>'+f1(tb)+'</th></tr>';
       q('.m01s-tb').innerHTML=html;
       var mx=Math.max(ta,tb,1), pairs=n*(n-1)/2;
-      q('.m01s-big').innerHTML='Tarmoqsiz<div class="m01s-bar"><i style="width:'+(ta/mx*100)+'%"></i></div>Tarmoq bilan<div class="m01s-bar n"><i style="width:'+(tb/mx*100)+'%"></i></div>'+
-        (ta>tb?':ik-osish: Tejash: <b>'+f1(ta-tb)+' mln so‘m</b> ('+Math.round((ta-tb)/ta*100)+'%)':':ik-ogoh: Bunday kichik hajmda tarmoq hali o‘zini oqlamaydi — lekin xavfsizlik va boshqaruv foydasini unutmang')+
+      q('.m01s-big').innerHTML='Without a network<div class="m01s-bar"><i style="width:'+(ta/mx*100)+'%"></i></div>With a network<div class="m01s-bar n"><i style="width:'+(tb/mx*100)+'%"></i></div>'+
+        (ta>tb?':ik-osish: Savings: <b>'+f1(ta-tb)+' million soum</b> ('+Math.round((ta-tb)/ta*100)+'%)':':ik-ogoh: At such a small scale a network does not pay for itself yet, but do not forget the security and management benefits')+
         '<br>Possible pairs between computers (Metcalfe): <b>'+pairs.toLocaleString('ru-RU')+'</b><br>24-port switches needed: <b>'+sw+'</b> ta';
     }
     w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); });
@@ -854,7 +854,7 @@ default via 10.20.0.1 dev ens18 proto static
     <span class="tb">Write-Output</span> (<span class="ts">"{0,-12} {1}"</span> -f <span class="tk">$pc</span>.Name, $(<span class="tk">if</span> (<span class="tk">$ok</span>) {<span class="ts">"ONLINE"</span>} <span class="tk">else</span> {<span class="ts">"OFFLINE"</span>}))
 }</pre>
   <div class="w-quiz" data-title="Which need is it?"><script type="application/json">
-  [{"q":"Five people in accounting working in one 1C database is an example of which reason for building a network?","o":["Centralized data (a single database)","Masofaviy ish","Fizik xavfsizlik","Simsiz aloqa"],"a":0,"e":"Everyone works in one database — a single correct copy of the data."},
+  [{"q":"Five people in accounting working in one 1C database is an example of which reason for building a network?","o":["Centralized data (a single database)","Masofaviy ish","Physical security","Wireless"],"a":0,"e":"Everyone works in one database — a single correct copy of the data."},
    {"q":"The administrator forbade USB flash drives on 400 computers through GPO. Which advantage is this?","o":["Centralized management and security","Resource sharing","Speed of data exchange","Increasing channel bandwidth"],"a":0,"e":"One policy spreads across the whole domain."},
    {"q":"How many possible pairs are there among 20 computers?","o":["190","400","20","380"],"a":0,"e":"n(n−1)/2 = 20·19/2 = 190."}]
   </script></div>
@@ -901,17 +901,17 @@ default via 10.20.0.1 dev ens18 proto static
     var w=document.getElementById('m01-tl'); if(!w) return;
     var P=[
       ['1969','ARPANET','At the order of the US Department of Defense\'s ARPA agency, the computers of 4 universities (UCLA, SRI, UCSB, Utah) were connected by packet switching. The first message was sent on 29 October 1969.','Problem: sharing expensive computers remotely. The administrator was an engineer who monitored the IMP (Interface Message Processor) nodes by hand.','# 1969: buyruq satri yo‘q, IMP jurnali qog‘ozda\n# Birinchi urinish: "LOGIN" so‘zi\n# Yetib bordi: "LO" ... keyin tizim qotib qoldi'],
-      ['1973','Ethernet','Xerox PARC’da Robert Metkalf Ethernet g‘oyasini taklif qildi: umumiy kabelga ulangan kompyuterlar to‘qnashuvni sezib, qayta uzatadi (CSMA/CD). 1983-yilda IEEE 802.3 standarti bo‘ldi.','Problem: connecting the computers in one building cheaply and quickly. Even today almost all LANs are Ethernet.','# Bugungi Cisco kommutatorida Ethernet porti:\nSW1# show interfaces gi0/1 | include line|duplex\nGigabitEthernet0/1 is up, line protocol is up\n  Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX'],
-      ['1983','TCP/IP and DNS','1-yanvarda ARPANET rasman TCP/IP protokollariga o‘tdi. Shu yili hosts.txt faylini almashtiruvchi DNS (domen nomlari tizimi) taklif qilindi.','Problem: uniting different networks into one "network of networks" and managing thousands of names without a central file.','C:\\> nslookup adu.uz\nServer:  dns.adu.local\nAddress: 10.20.0.11\n\nNon-authoritative answer:\nName:    adu.uz\nAddress: ...'],
+      ['1973','Ethernet','At Xerox PARC, Robert Metcalfe proposed the idea of Ethernet: computers connected to a shared cable detect a collision and retransmit (CSMA/CD). In 1983 it became the IEEE 802.3 standard.','Problem: connecting the computers in one building cheaply and quickly. Even today almost all LANs are Ethernet.','# Bugungi Cisco kommutatorida Ethernet porti:\nSW1# show interfaces gi0/1 | include line|duplex\nGigabitEthernet0/1 is up, line protocol is up\n  Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX'],
+      ['1983','TCP/IP and DNS','On 1 January ARPANET officially switched to the TCP/IP protocols. The same year DNS (Domain Name System) was proposed to replace the hosts.txt file.','Problem: uniting different networks into one "network of networks" and managing thousands of names without a central file.','C:\\> nslookup adu.uz\nServer:  dns.adu.local\nAddress: 10.20.0.11\n\nNon-authoritative answer:\nName:    adu.uz\nAddress: ...'],
       ['1984','Cisco and routers','Stanford University staff founded Cisco Systems. Multiprotocol routers created the market for connecting different networks.','The administrator now configures the router through the command-line interface (CLI) — this skill remains fundamental today.','Router> enable\nRouter# configure terminal\nRouter(config)# hostname ADU-EDGE\nADU-EDGE(config)# interface gi0/0\nADU-EDGE(config-if)# ip address 10.20.0.1 255.255.255.0\nADU-EDGE(config-if)# no shutdown'],
       ['1990','SNMP monitoring','The SNMP (Simple Network Management Protocol) standard (RFC 1157) was adopted: a central station polls devices for their state and counters.','Problem: hundreds of devices cannot be checked one by one. The idea of the NOC and monitoring begins here.','$ snmpget -v2c -c public 10.20.0.2 sysUpTime.0\nDISMAN-EVENT-MIB::sysUpTimeInstance = Timeticks: (412356700) 47 days, 17:26:07.00'],
       ['1991','World Wide Web','The web (HTTP, HTML, URL), created by Tim Berners-Lee at CERN, was opened to the public. The Internet turned from a network of scientists into everyone\'s network.','Web servers, proxies and traffic accounting were added to the administrator\'s duties.','$ curl -I https://my.gov.uz\nHTTP/2 200\ncontent-type: text/html; charset=UTF-8\n...'],
       ['1995','SSH','Telnet sent passwords in clear text. SSH (Secure Shell) encrypted remote management.','The rule still holds today: manage devices only over SSH, turn Telnet off.','R1(config)# ip domain-name adu.local\nR1(config)# crypto key generate rsa modulus 2048\nR1(config)# line vty 0 4\nR1(config-line)# transport input ssh\nR1(config-line)# login local'],
-      ['1997','Wi-Fi','IEEE 802.11 standarti qabul qilindi (dastlab 2 Mbit/s). Bugungi Wi-Fi 6/6E/7 o‘nlab barobar tezroq.','Radio coverage, channel planning, a guest network and WPA2/WPA3 encryption were added to the administrator\'s tasks.','C:\\> netsh wlan show interfaces\n    SSID                   : ADU-Talaba\n    Radio type             : 802.11ax\n    Authentication         : WPA2-Enterprise\n    Signal                 : 86%'],
+      ['1997','Wi-Fi','The IEEE 802.11 standard was adopted (initially 2 Mbit/s). Today\'s Wi-Fi 6/6E/7 is tens of times faster.','Radio coverage, channel planning, a guest network and WPA2/WPA3 encryption were added to the administrator\'s tasks.','C:\\> netsh wlan show interfaces\n    SSID                   : ADU-Talaba\n    Radio type             : 802.11ax\n    Authentication         : WPA2-Enterprise\n    Signal                 : 86%'],
       ['2000','Active Directory','The Active Directory directory service appeared with Windows 2000 Server: users, computers and policies live in a single domain database.','The administrator now manages thousands of accounts from the center (in detail in Lecture 10).','PS C:\\> New-ADUser -Name "Aziz Karimov" -SamAccountName akarimov `\n   -Path "OU=Talabalar,DC=adu,DC=local" -Enabled $true `\n   -AccountPassword (Read-Host -AsSecureString "Parol")'],
-      ['2006','Bulut','Amazon Web Services launched public cloud services (S3, EC2). Instead of buying a server, it became possible to rent one by the minute.','The administrator began to work with virtual networks (VPC), security groups and "pay-as-you-go" resources.','$ aws ec2 describe-instances --query "Reservations[].Instances[].State.Name"\n[\n    "running",\n    "stopped"\n]'],
-      ['2011','SDN','Open Networking Foundation tashkil topdi; OpenFlow orqali boshqaruv tekisligi (control plane) uzatish tekisligidan (data plane) ajratildi.','The administrator programs hundreds of switches through one controller and an API.','# Ansible: barcha kommutatorlarga bir xil NTP sozlamasi\n- name: NTP sozlash\n  cisco.ios.ios_config:\n    lines:\n      - ntp server 10.20.0.11'],
-      ['2019','5G va IoT','5G tarmoqlarining tijoriy ishga tushirilishi boshlandi; milliardlab IoT qurilmalar (datchiklar, kameralar, aqlli hisoblagichlar) tarmoqqa ulanmoqda.','New problems for the administrator: the number of devices has grown sharply and many of them are poorly protected — segmentation and Zero Trust are needed.','# IoT kameralarni alohida VLAN ga ajratish\nSW1(config)# vlan 40\nSW1(config-vlan)# name IOT-KAMERA\nSW1(config)# interface range gi0/10 - 20\nSW1(config-if-range)# switchport access vlan 40']
+      ['2006','Cloud','Amazon Web Services launched public cloud services (S3, EC2). Instead of buying a server, it became possible to rent one by the minute.','The administrator began to work with virtual networks (VPC), security groups and "pay-as-you-go" resources.','$ aws ec2 describe-instances --query "Reservations[].Instances[].State.Name"\n[\n    "running",\n    "stopped"\n]'],
+      ['2011','SDN','The Open Networking Foundation was established; with OpenFlow the control plane was separated from the data plane.','The administrator programs hundreds of switches through one controller and an API.','# Ansible: barcha kommutatorlarga bir xil NTP sozlamasi\n- name: NTP sozlash\n  cisco.ios.ios_config:\n    lines:\n      - ntp server 10.20.0.11'],
+      ['2019','5G and IoT','The commercial rollout of 5G networks began; billions of IoT devices (sensors, cameras, smart meters) are connecting to the network.','New problems for the administrator: the number of devices has grown sharply and many of them are poorly protected — segmentation and Zero Trust are needed.','# IoT kameralarni alohida VLAN ga ajratish\nSW1(config)# vlan 40\nSW1(config-vlan)# name IOT-KAMERA\nSW1(config)# interface range gi0/10 - 20\nSW1(config-if-range)# switchport access vlan 40']
     ];
     var line=w.querySelector('.m01t-line'), seen={};
     w.querySelector('.m01t-all').textContent=P.length;
@@ -921,11 +921,11 @@ default via 10.20.0.1 dev ens18 proto static
       line.querySelectorAll('button').forEach(function(b,j){ b.className='m01t-p'+(j===i?' on':'')+(seen[j]?' seen':''); });
       w.querySelector('.m01t-h').textContent=p[0]+' — '+p[1];
       w.querySelector('.m01t-d').textContent=p[2];
-      w.querySelector('.m01t-a').innerHTML='<b>Ma’mur uchun:</b> '+p[3].replace(/</g,'&lt;');
+      w.querySelector('.m01t-a').innerHTML='<b>For the administrator:</b> '+p[3].replace(/</g,'&lt;');
       w.querySelector('.m01t-c').textContent=p[4];
       var n=Object.keys(seen).length; w.querySelector('.m01t-n').textContent=n;
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m01-tl',n,P.length,'Tarmoqlar tarixi');
-      if(n===P.length&&window.KG&&!w.dataset.t){ w.dataset.t=1; window.KG.toast(':ik-kubok: Barcha davrlarni ko‘rib chiqdingiz!'); }
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m01-tl',n,P.length,'History of networks');
+      if(n===P.length&&window.KG&&!w.dataset.t){ w.dataset.t=1; window.KG.toast(':ik-kubok: You have gone through all the eras!'); }
     }
     show(0);
   })();
@@ -934,7 +934,7 @@ default via 10.20.0.1 dev ens18 proto static
   <div class="callout note"><span class="ct">In Uzbekistan</span><p>In the republic the Internet began to spread widely from the second half of the 1990s, and in the 2000s–2010s fiber backbone networks and mobile internet developed. Today, under the "Digital Uzbekistan – 2030" strategy, public services (my.gov.uz), education (HEMIS, online platforms) and payment systems (Payme, Click, Uzcard, Humo) depend entirely on the network. This sharply raises the demand for qualified network administrators.</p></div>
 
   <div class="w-order" data-title="Put the events in chronological order"><script type="application/json">
-  ["The first message was transmitted on ARPANET","The idea of Ethernet was proposed","ARPANET switched to TCP/IP","The SNMP monitoring standard (RFC 1157)","The World Wide Web was opened to the public","IEEE 802.11 (Wi-Fi) standarti","Active Directory appeared","The commercial launch of 5G networks"]
+  ["The first message was transmitted on ARPANET","The idea of Ethernet was proposed","ARPANET switched to TCP/IP","The SNMP monitoring standard (RFC 1157)","The World Wide Web was opened to the public","IEEE 802.11 (Wi-Fi) standard","Active Directory appeared","The commercial launch of 5G networks"]
   </script></div>
 </section>
 
@@ -1004,7 +1004,7 @@ default via 10.20.0.1 dev ens18 proto static
   <script>
   (function(){
     var w=document.getElementById('m01-sla'); if(!w) return;
-    var AV=[99,99.5,99.9,99.95,99.99,99.999], SEC=[['Internet-kafe',0.3],['Universitet (HEMIS)',4],['Uzum ombori',60],['Bank filiali',25],['Protsessing markazi',900]];
+    var AV=[99,99.5,99.9,99.95,99.99,99.999], SEC=[['Internet-kafe',0.3],['University (HEMIS)',4],['Uzum ombori',60],['Bank branch',25],['Processing centre',900]];
     var av=99.9, sec=1;
     function fmt(min){ if(min>=1440) return (min/1440).toFixed(1)+' kun'; if(min>=60){ var h=Math.floor(min/60), m=Math.round(min%60); return h+' soat '+m+' daq'; } if(min>=1) return min.toFixed(1)+' daq'; return Math.round(min*60)+' soniya'; }
     function btns(box,arr,lab,cb){ arr.forEach(function(x,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=lab(x); b.addEventListener('click',function(){ cb(i); upd(); }); box.appendChild(b); }); }
@@ -1017,13 +1017,13 @@ default via 10.20.0.1 dev ens18 proto static
       w.querySelectorAll('.m01a-av button').forEach(function(b,i){ b.classList.toggle('on',AV[i]===av); });
       w.querySelectorAll('.m01a-sec button').forEach(function(b,i){ b.classList.toggle('on',i===sec); });
       var loss=Y*down/60*SEC[sec][1];
-      w.querySelector('.m01a-out').innerHTML=':ik-pul: <b>'+SEC[sec][0]+'</b>: '+String(av).replace('.',',')+'% availability, annual downtime loss ≈ <b>'+(loss>=1000?(loss/1000).toFixed(2)+' mlrd':loss.toFixed(1)+' mln')+' so‘m</b>'+
-        (av>=99.99?'<br>:ik-info: Bunday darajaga faqat ortiqcha (redundant) qurilmalar, ikki provayder va avtomatik almashuv (failover) bilan erishiladi.':'');
+      w.querySelector('.m01a-out').innerHTML=':ik-pul: <b>'+SEC[sec][0]+'</b>: '+String(av).replace('.',',')+'% availability, annual downtime loss ≈ <b>'+(loss>=1000?(loss/1000).toFixed(2)+' mlrd':loss.toFixed(1)+' mln')+' soum</b>'+
+        (av>=99.99?'<br>:ik-info: This level is reached only with redundant devices, two ISPs and automatic failover.':'');
     }
     w.querySelector('.m01a-ch').addEventListener('click',function(){
       var v=parseFloat(String(w.querySelector('.m01a-in').value).replace(',','.')), r=w.querySelector('.m01a-r');
-      if(Math.abs(v-4.38)<=0.05){ r.innerHTML=':ik-ok: To‘g‘ri: 8760 × 0,0005 = 4,38 soat (≈ 4 soat 23 daqiqa)'; r.style.color='var(--ok)'; if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sla',1,1,'SLA hisobi'); }
-      else { r.innerHTML=':ik-xato: Yo‘q. Yildagi soatlar (365 × 24) ni to‘xtash ulushiga (100 − 99,95)% ko‘paytiring.'; r.style.color='var(--bad)'; if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sla',0,1,'SLA hisobi'); }
+      if(Math.abs(v-4.38)<=0.05){ r.innerHTML=':ik-ok: Correct: 8760 × 0.0005 = 4.38 hours (≈ 4 hours 23 minutes)'; r.style.color='var(--ok)'; if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sla',1,1,'SLA calculation'); }
+      else { r.innerHTML=':ik-xato: No. Multiply the number of hours in a year (365 × 24) by the downtime share (100 − 99.95)%.'; r.style.color='var(--bad)'; if(window.KG&&window.KG.setScore) window.KG.setScore('m01-sla',0,1,'SLA calculation'); }
     });
     upd();
   })();
@@ -1035,7 +1035,7 @@ default via 10.20.0.1 dev ens18 proto static
     <div><span class="e">:ik-kamera:</span><b>Safe city</b>Images from cameras at intersections flow over the network to the monitoring center.</div>
   </div>
   <div class="w-quiz" data-title="Requirement suited to the field"><script type="application/json">
-  [{"q":"At the Uzum warehouse the connection drops when handheld scanners move among the shelves. What does the administrator check first?","o":["Wi-Fi coverage and roaming between access points","The time zone of the DNS server","ATM VPN tunnel","Printer drayverlari"],"a":0,"e":"For moving devices, radio coverage and seamless handover between points (roaming) are decisive."},
+  [{"q":"At the Uzum warehouse the connection drops when handheld scanners move among the shelves. What does the administrator check first?","o":["Wi-Fi coverage and roaming between access points","The time zone of the DNS server","ATM VPN tunnel","Printer drivers"],"a":0,"e":"For moving devices, radio coverage and seamless handover between points (roaming) are decisive."},
    {"q":"At a bank branch, the cash-desk computers and the guest Wi-Fi for customers are on one network. What is the main risk?","o":["No segmentation: a guest device could reach the cash-desk system","Link speed drops, there is no other risk","DHCP addresses run out","There is no risk"],"a":0,"e":"Devices with different levels of trust must be separated by separate VLANs and firewall rules."},
    {"q":"Which administrative measure is most important for IoT devices (cameras, sensors)?","o":["A separate network segment and changing default passwords","Giving them public IPs","Putting them in the same VLAN as the servers","Turning updates off"],"a":0,"e":"IoT devices are often vulnerable — they must be isolated and hardened."}]
   </script></div>
@@ -1081,9 +1081,9 @@ default via 10.20.0.1 dev ens18 proto static
    {"q":"How many possible pairs are there among 30 devices (Metcalfe)?","o":["435","900","870","60"],"a":0,"e":"30·29/2 = 435."},
    {"q":"Where and by whom was the idea of Ethernet proposed?","o":["Xerox PARC, Robert Metcalfe","CERN, Tim Berners-Lee","UCLA, Leonard Kleinrock","Cisco, Len Bosack"],"a":0,"e":"1973, Xerox PARC."},
    {"q":"What is the main reason for using SSH instead of Telnet?","o":["SSH encrypts traffic, including passwords","SSH works faster","Telnet works only on Linux","SSH does not need a password"],"a":0,"e":"Telnet sends everything in clear text."},
-   {"q":"At 99.9% availability, roughly how much downtime is permitted per year?","o":["8,76 soat","52,6 daqiqa","5,26 daqiqa","3,65 kun"],"a":0,"e":"8760 soat × 0,001 = 8,76 soat."},
-   {"q":"What is the SNMP protocol mainly used for?","o":["Monitoring and managing network devices","Veb-sahifalarni uzatish","Sending e-mail","Assigning an IP address"],"a":0,"e":"Simple Network Management Protocol — it polls for state and counters."},
-   {"q":"What does \"Default Gateway\" in the <code>ipconfig /all</code> output mean?","o":["The router address for reaching other networks","The DNS server address","The computer’s MAC address","The name of the DHCP server"],"a":0,"e":"The gateway is the door out of the local network."},
+   {"q":"At 99.9% availability, roughly how much downtime is permitted per year?","o":["8.76 hours","52.6 minutes","5.26 minutes","3,65 kun"],"a":0,"e":"8760 soat × 0,001 = 8,76 soat."},
+   {"q":"What is the SNMP protocol mainly used for?","o":["Monitoring and managing network devices","Transferring web pages","Sending e-mail","Assigning an IP address"],"a":0,"e":"Simple Network Management Protocol — it polls for state and counters."},
+   {"q":"What does “Default Gateway” in the output of <code>ipconfig /all</code> mean?","o":["The router address for reaching other networks","The DNS server address","The computer’s MAC address","The name of the DHCP server"],"a":0,"e":"The gateway is the door out of the local network."},
    {"q":"What is the essence of the SDN concept?","o":["Separating the control plane from the data plane and managing the network through software","Using only optical cable","Replacing all routers with Wi-Fi","Switching off the Internet and working only on the LAN"],"a":0,"e":"A central controller programs the network through an API."}]
   </script></div>
 </section>
@@ -1457,7 +1457,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

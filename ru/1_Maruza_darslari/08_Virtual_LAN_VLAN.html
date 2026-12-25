@@ -652,14 +652,14 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"VLAN (Virtual LAN)","d":"Отдельная локальная сеть, логически выделенная внутри одного или нескольких физических коммутаторов. Каждый VLAN — отдельный широковещательный домен."},
-   {"t":"Broadcast domeni","d":"Bitta broadcast kadr (masalan, ARP so‘rovi, manzil <code>FF:FF:FF:FF:FF:FF</code>) yetib boradigan qurilmalar to‘plami. Uni faqat router yoki VLAN chegaralaydi."},
-   {"t":"Access port","d":"Faqat bitta VLAN’ga tegishli switch porti. Kompyuter, printer, kamera ulanadi; kadrlar tegsiz yuboriladi."},
-   {"t":"Trunk port","d":"Bir nechta VLAN kadrlarini bitta kabel orqali olib o‘tuvchi port (switch–switch, switch–router, switch–server). Kadrlar 802.1Q teg bilan belgilanadi."},
+   {"t":"Широковещательный домен","d":"Набор устройств, до которых доходит один широковещательный кадр (например, ARP-запрос, адрес <code>FF:FF:FF:FF:FF:FF</code>). Его ограничивает только маршрутизатор или VLAN."},
+   {"t":"Access-порт","d":"Порт коммутатора, принадлежащий только одной VLAN. К нему подключают компьютер, принтер, камеру; кадры передаются без тега."},
+   {"t":"Trunk port","d":"Порт, передающий кадры нескольких VLAN по одному кабелю (switch–switch, switch–router, switch–server). Кадры помечаются тегом 802.1Q."},
    {"t":"IEEE 802.1Q","d":"Стандарт тегирования VLAN: в Ethernet-кадр после MAC-адреса источника добавляется 4-байтовый тег. В теге есть 12-битный номер VLAN (VID)."},
    {"t":"VID (VLAN ID)","d":"Номер VLAN, 12 бит: 0–4095. 0 и 4095 зарезервированы, используются номера 1–4094."},
    {"t":"Native VLAN","d":"VLAN, который передаётся по trunk-порту <b>без тега</b>. В Cisco по умолчанию это VLAN 1. На обоих концах должен совпадать."},
    {"t":"SVI (Switch Virtual Interface)","d":"Виртуальный интерфейс VLAN на L3-коммутаторе: <code>interface vlan 10</code>. Адрес шлюза для VLAN находится здесь."},
-   {"t":"Router-on-a-stick","d":"Bitta router porti va subinterfeyslar (<code>G0/0.10</code>, <code>G0/0.20</code>) yordamida VLAN’lararo marshrutlash usuli."},
+   {"t":"Router-on-a-stick","d":"Способ маршрутизации между VLAN с помощью одного порта маршрутизатора и подынтерфейсов (<code>G0/0.10</code>, <code>G0/0.20</code>)."},
    {"t":"VLAN hopping","d":"Тип атаки, при которой злоумышленник пытается из своего VLAN попасть в другой VLAN (switch spoofing, double tagging)."}
   ]
   </script></div>
@@ -745,7 +745,7 @@ h2{letter-spacing:.01em}
     var flat=W.querySelector('.m08b-flat');
     function vl(i){ return flat.checked?1:+W.querySelector('.m08b-pc[data-i="'+i+'"] select').value; }
     function allowed(v){ if(flat.checked) return true; var c=W.querySelector('.m08b-tr input[data-v="'+v+'"]'); return c&&c.checked; }
-    function upd(){ var n=0; for(var k in tested) n++; W.querySelector('.m08b-st').textContent='Sinalgan holatlar: '+Math.min(n,3)+' / 3'; if(window.KG&&window.KG.setScore) window.KG.setScore('m08-bc',Math.min(n,3),3,'Симулятор широковещательного домена'); }
+    function upd(){ var n=0; for(var k in tested) n++; W.querySelector('.m08b-st').textContent='Проверенные случаи: '+Math.min(n,3)+' / 3'; if(window.KG&&window.KG.setScore) window.KG.setScore('m08-bc',Math.min(n,3),3,'Симулятор широковещательного домена'); }
     W.addEventListener('change',function(){ W.querySelectorAll('.m08b-pc').forEach(function(x){x.classList.remove('src','rx');}); });
     W.addEventListener('click',function(e){ var b=e.target.closest('.m08b-pc button'); if(!b) return;
       var me=+b.parentNode.getAttribute('data-i'), v=vl(me), rx=[], skip=0;
@@ -754,7 +754,7 @@ h2{letter-spacing:.01em}
       PCS.forEach(function(p,i){ if(i===me) return; var ok=vl(i)===v&&(p[1]===PCS[me][1]||allowed(v)); if(ok){ rx.push(p[0]); W.querySelector('.m08b-pc[data-i="'+i+'"]').classList.add('rx'); } else skip++; });
       var why='';
       if(!flat.checked&&!allowed(v)){ var other=PCS.filter(function(p,i){return i!==me&&p[1]!==PCS[me][1]&&vl(i)===v;}).length; if(other) why=' Внимание: на другом этаже тоже есть компьютер VLAN'+v+', но на trunk VLAN'+v+' не разрешён — он не получит ни broadcast, ни вообще какие-либо кадры!'; }
-      W.querySelector('.m08b-log').innerHTML='<b>'+PCS[me][0]+'</b> (VLAN '+v+') отправил broadcast → получили:'+(rx.length?rx.join(', '):'hech kim')+'. Bezovta qilinmadi: '+skip+' ta.'+why;
+      W.querySelector('.m08b-log').innerHTML='<b>'+PCS[me][0]+'</b> (VLAN '+v+') отправил broadcast → получили:'+(rx.length?rx.join(', '):'никто')+'. Не побеспокоены: '+skip+' ta.'+why;
       tested[(flat.checked?'f':'v')+(allowed(v)?'a':'n')]=1; upd(); });
     upd();
   })();
@@ -822,9 +822,9 @@ else:
 
   <div class="w-tf" data-title="Быстрая проверка: тема 8.1"><script type="application/json">
   [{"s":"Каждый VLAN — отдельный широковещательный домен.","a":true,"e":"Broadcast в VLAN 10 не проходит в VLAN 20 — в этом и есть главный смысл VLAN."},
-   {"s":"Access portga ulangan kompyuter 802.1Q teg qo‘yib yuboradi.","a":false,"e":"Oddiy kompyuter tegsiz kadr yuboradi; VLAN’ni switch portga qarab aniqlaydi. Teg trunkda qo‘shiladi."},
-   {"s":"802.1Q tegidagi VID 12 bitli, shuning uchun 4094 ta VLAN ishlatish mumkin.","a":true,"e":"2^12 = 4096; 0 va 4095 zaxirada qoladi."},
-   {"s":"Если компьютеры из разных VLAN подключены к одному коммутатору, они могут напрямую пинговать друг друга.","a":false,"e":"Ular turli tarmoqlarda; ular o‘rtasida router yoki L3 switch kerak."},
+   {"s":"Компьютер на access-порту отправляет кадры с тегом 802.1Q.","a":false,"e":"Обычный компьютер шлёт кадры без тега; коммутатор определяет VLAN по порту. Тег добавляется на trunk."},
+   {"s":"VID в теге 802.1Q — 12-битный, поэтому можно использовать 4094 VLAN.","a":true,"e":"2^12 = 4096; 0 и 4095 зарезервированы."},
+   {"s":"Если компьютеры из разных VLAN подключены к одному коммутатору, они могут напрямую пинговать друг друга.","a":false,"e":"Они в разных сетях; между ними нужен маршрутизатор или L3-коммутатор."},
    {"s":"Если какой-то VLAN не разрешён на trunk, участники этого VLAN на другом коммутаторе не видят друг друга.","a":true,"e":"Кадры VLAN, которых нет в списке <code>switchport trunk allowed vlan</code>, через trunk не передаются."}]
   </script></div>
 </section>
@@ -963,7 +963,7 @@ Gi0/1       10,20,30,99</pre></div>
         if(p.mode==='trunk'){ if(p.nat!==1) x.push(' switchport trunk native vlan '+p.nat); if(p.allow!=='ALL') x.push(' switchport trunk allowed vlan '+fmtList(p.allow)); x.push(' switchport mode trunk'); if(p.noneg) x.push(' switchport nonegotiate'); }
         if(p.shut) x.push(' shutdown'); L=L.concat(x,'!'); });
       L.push('end'); say(L.join('\n')); }
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m08c-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('m08-cli',n,7,'SW-2Q: конфигурация VLAN'); if(n===7&&window.KG) window.KG.toast(':ik-kubok: SW-2Q tayyor: uchta VLAN, trunk va yopilgan portlar!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m08c-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('m08-cli',n,7,'SW-2Q: конфигурация VLAN'); if(n===7&&window.KG) window.KG.toast(':ik-kubok: SW-2Q готов: три VLAN, trunk и закрытые порты!'); }
     function rng(a,b){ var r=[]; for(var i=a;i<=b;i++) r.push('Fa0/'+i); return r; }
     function accOk(list,v){ return list.every(function(n){ return P[n].mode==='access'&&P[n].acc===v; }); }
     function check(){
@@ -983,8 +983,8 @@ Gi0/1       10,20,30,99</pre></div>
     function help(){ say({exec:'enable | show vlan brief | show interfaces trunk | show interfaces status',
       priv:'configure terminal | show vlan brief | show interfaces trunk | show interfaces status | show running-config | copy running-config startup-config | write memory | disable',
       conf:'vlan N | no vlan N | interface fa0/N | interface range fa0/A - B | hostname NOM | end | exit | do show ...',
-      vlan:'name NOM | exit | end | (global buyruqlar ham ishlaydi)',
-      ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan RO‘YXAT | add N | remove N | switchport nonegotiate | description MATN | shutdown | no shutdown | exit | end'}[mode],'c'); }
+      vlan:'name ИМЯ | exit | end | (глобальные команды тоже работают)',
+      ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan СПИСОК | add N | remove N | switchport nonegotiate | description ТЕКСТ | shutdown | no shutdown | exit | end'}[mode],'c'); }
     function global(t,raw){
       if(Wd(t[0],'vlan',2)&&t[1]){ var v=+t[1]; if(!(v>=1&&v<=4094)||!/^\d+$/.test(t[1])){ say('% Bad VLAN list','e'); return true; } if(v>=1002&&v<=1005){ say('% Default VLAN '+v+' may not have its parameters modified.','e'); return true; } if(!V[v]) V[v]='VLAN'+('000'+v).slice(-4); curV=v; mode='vlan'; prompt(); check(); return true; }
       if(Wd(t[0],'no')&&Wd(t[1]||'','vlan',2)&&t[2]){ var w=+t[2]; if(w===1||(w>=1002&&w<=1005)){ say('% Default VLAN '+w+' may not be deleted.','e'); return true; } delete V[w]; say('# VLAN '+w+' удалён. Назначенные ему порты не входят ни в один VLAN — они перестанут работать!','c'); check(); return true; }
@@ -1000,7 +1000,7 @@ Gi0/1       10,20,30,99</pre></div>
         if(Wd(t[0],'show',2)){ show(t.slice(1)); return; }
         if(mode==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); mode='conf'; prompt(); return; }
         if(mode==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ mode='exec'; prompt(); return; }
-        if(mode!=='exec'&&(Wd(t[0],'write',2)||(Wd(t[0],'copy',2)&&Wd(t[1]||'','running-config',3)&&Wd(t[2]||'','startup-config',3)))){ say('Building configuration...\n[OK]'); if(Object.keys(DONE).length>=6) done('wr'); else say('# Saqlandi. Lekin topshiriqlar hali to‘liq emas — oxirida yana saqlang.','c'); return; }
+        if(mode!=='exec'&&(Wd(t[0],'write',2)||(Wd(t[0],'copy',2)&&Wd(t[1]||'','running-config',3)&&Wd(t[2]||'','startup-config',3)))){ say('Building configuration...\n[OK]'); if(Object.keys(DONE).length>=6) done('wr'); else say('# Сохранено. Но задания ещё не выполнены полностью — в конце сохраните снова.','c'); return; }
         say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ mode='priv'; cur=[]; prompt(); return; }
       if(Wd(t[0],'exit',3)){ mode=(mode==='conf')?'priv':'conf'; if(mode==='conf') cur=[]; prompt(); return; }
@@ -1008,8 +1008,8 @@ Gi0/1       10,20,30,99</pre></div>
       if(mode==='ifc'){
         var sp=Wd(t[0],'switchport',2);
         if(sp&&Wd(t[1]||'','mode',2)&&t[2]){ if(Wd(t[2],'access',2)) cur.forEach(function(n){ P[n].mode='access'; }); else if(Wd(t[2],'trunk',2)) cur.forEach(function(n){ P[n].mode='trunk'; }); else if(Wd(t[2],'dynamic',2)) cur.forEach(function(n){ P[n].mode='dynamic'; }); else { say('% Invalid input','e'); return; } check(); return; }
-        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return; } if(!V[a]){ V[a]='VLAN'+('000'+a).slice(-4); say('% Access VLAN does not exist. Creating vlan '+a,'e'); } cur.forEach(function(n){ P[n].acc=a; }); if(cur.some(function(n){return P[n].mode==='dynamic';})) say('# Eslatma: port rejimi hali «dynamic». switchport mode access ni ham yozing.','c'); check(); return; }
-        if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','native',2)&&Wd(t[3]||'','vlan',1)&&t[4]){ var nv=+t[4]; if(!(nv>=1&&nv<=4094)){ say('% Invalid VLAN','e'); return; } cur.forEach(function(n){ P[n].nat=nv; }); if(!V[nv]) say('# VLAN '+nv+' ещё не создан — создайте и его командой vlan'+nv+' bilan yarating.','c'); check(); return; }
+        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return; } if(!V[a]){ V[a]='VLAN'+('000'+a).slice(-4); say('% Access VLAN does not exist. Creating vlan '+a,'e'); } cur.forEach(function(n){ P[n].acc=a; }); if(cur.some(function(n){return P[n].mode==='dynamic';})) say('# Примечание: режим порта всё ещё «dynamic». Введите также switchport mode access.','c'); check(); return; }
+        if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','native',2)&&Wd(t[3]||'','vlan',1)&&t[4]){ var nv=+t[4]; if(!(nv>=1&&nv<=4094)){ say('% Invalid VLAN','e'); return; } cur.forEach(function(n){ P[n].nat=nv; }); if(!V[nv]) say('# VLAN '+nv+' ещё не создан — создайте и его командой vlan'+nv+' , чтобы создать его.','c'); check(); return; }
         if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','allowed',2)&&Wd(t[3]||'','vlan',1)&&t[4]){ var op=t[4], rest=t.slice(5).join(''), cur0;
           if(op==='all'){ cur.forEach(function(n){ P[n].allow='ALL'; }); check(); return; }
           if(op==='none'){ cur.forEach(function(n){ P[n].allow=[]; }); check(); return; }
@@ -1018,7 +1018,7 @@ Gi0/1       10,20,30,99</pre></div>
               else if(op==='remove'){ if(base===null){ base=[]; for(var x=1;x<=4094;x++) if(l2.indexOf(x)<0) base.push(x); P[n].allow=base; } else P[n].allow=base.filter(function(x){ return l2.indexOf(x)<0; }); }
               else { var b2=[]; for(var y=1;y<=4094;y++) if(l2.indexOf(y)<0) b2.push(y); P[n].allow=b2; } }); check(); return; }
           var l=vlist(t.slice(4).join('')); if(!l){ say('% Bad VLAN list','e'); return; } cur.forEach(function(n){ P[n].allow=l.slice(); }); check(); return; }
-        if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','encapsulation',2)){ say('# 2960 faqat 802.1Q ni qo‘llaydi — bu buyruq shart emas (3560 kabi L3 switchlarda kerak).','c'); return; }
+        if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','encapsulation',2)){ say('# 2960 поддерживает только 802.1Q — эта команда не нужна (она нужна на L3-коммутаторах вроде 3560).','c'); return; }
         if(sp&&Wd(t[1]||'','nonegotiate',2)){ if(cur.some(function(n){return P[n].mode==='dynamic';})){ say('% Conflict between nonegotiate and dynamic status on this interface.','e'); return; } cur.forEach(function(n){ P[n].noneg=true; }); return; }
         if(Wd(t[0],'description',4)){ var d=R.slice(1).join(' '); cur.forEach(function(n){ P[n].desc=d; }); return; }
         if(Wd(t[0],'shutdown',4)){ cur.forEach(function(n){ if(!P[n].shut){ P[n].shut=true; say('%LINK-5-CHANGED: Interface '+n+', changed state to administratively down','c'); } }); check(); return; }
@@ -1028,7 +1028,7 @@ Gi0/1       10,20,30,99</pre></div>
       if(global(t,line)) return;
       say("% Invalid input detected at '^' marker.",'e'); }
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
-    say('SW-2Q con0 is now available\n\nPress RETURN to get started.\n# Simulyator: «?» — joriy rejimdagi buyruqlar. Avval: enable → configure terminal.','c'); prompt();
+    say('SW-2Q con0 is now available\n\nPress RETURN to get started.\n# Симулятор: «?» — команды текущего режима. Сначала: enable → configure terminal.','c'); prompt();
   })();
   </script>
 
@@ -1160,8 +1160,8 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
     <div><span class="e">:ik-oyin:</span><b>Интернет-кафе</b>Игровые компьютеры, компьютер кассира и гостевой Wi-Fi — в отдельных VLAN: один клиент не может просканировать компьютер другого.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"<code>show vlan brief</code> показывает и trunk-порты.","a":false,"e":"Trunk portlar bu ro‘yxatda yo‘q; ular <code>show interfaces trunk</code>da."},
-   {"s":"Команда <code>switchport trunk allowed vlan 40</code> добавляет 40 к существующему списку.","a":false,"e":"U ro‘yxatni to‘liq almashtiradi; qo‘shish uchun <code>add</code> kerak."},
+  [{"s":"<code>show vlan brief</code> показывает и trunk-порты.","a":false,"e":"Trunk-портов в этом списке нет; они в <code>show interfaces trunk</code>."},
+   {"s":"Команда <code>switchport trunk allowed vlan 40</code> добавляет 40 к существующему списку.","a":false,"e":"Она полностью заменяет список; для добавления нужно <code>add</code>."},
    {"s":"В router-on-a-stick порт коммутатора, к которому подключён маршрутизатор, должен быть trunk.","a":true,"e":"Маршрутизатор получает по одному кабелю кадры всех VLAN с тегами."},
    {"s":"Кадры native VLAN на trunk передаются без тега.","a":true,"e":"Поэтому он должен совпадать на обоих концах и не должен быть пользовательским VLAN."},
    {"s":"Для маршрутизации между VLAN на L3-коммутаторе должен быть включён <code>ip routing</code>.","a":true,"e":"Иначе SVI остаются лишь интерфейсами управления."}]
@@ -1172,15 +1172,15 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 8"><script type="application/json">
   [{"q":"Какова основная задача VLAN?","o":["Логически разделить коммутатор на несколько широковещательных доменов","Увеличение скорости интернета","Автоматически выдавать IP-адреса","Увеличить длину кабеля"],"a":0,"e":"Каждый VLAN — отдельный широковещательный домен."},
-   {"q":"802.1Q tegining hajmi qancha?","o":["4 bayt","2 bayt","12 bit","8 bayt"],"a":0,"e":"TPID (2 байта) + TCI (2 байта: PCP, DEI, VID)."},
-   {"q":"802.1Q tegidagi VID maydoni necha bitli?","o":["12","8","16","3"],"a":0,"e":"12 бит → 4096 значений, используются 1–4094."},
-   {"q":"Как называется порт, передающий по одному кабелю кадры нескольких VLAN?","o":["Trunk","Access","Console","Native"],"a":0,"e":"Trunk port kadrlarni 802.1Q teg bilan belgilaydi."},
+   {"q":"Каков размер тега 802.1Q?","o":["4 байта","2 байта","12 бит","8 байт"],"a":0,"e":"TPID (2 байта) + TCI (2 байта: PCP, DEI, VID)."},
+   {"q":"Сколько бит занимает поле VID в теге 802.1Q?","o":["12","8","16","3"],"a":0,"e":"12 бит → 4096 значений, используются 1–4094."},
+   {"q":"Как называется порт, передающий по одному кабелю кадры нескольких VLAN?","o":["Trunk","Access","Console","Native"],"a":0,"e":"Trunk-порт помечает кадры тегом 802.1Q."},
    {"q":"Какая команда привязывает порт Fa0/5 к VLAN 20?","o":["switchport access vlan 20","vlan 20 access","switchport trunk vlan 20","ip vlan 20"],"a":0,"e":"В режиме интерфейса: <code>switchport mode access</code> и <code>switchport access vlan 20</code>."},
    {"q":"Какой командой просматриваются trunk-порты?","o":["show interfaces trunk","show vlan brief","show ip route","show mac address-table"],"a":0,"e":"<code>show vlan brief</code> trunk не показывает."},
-   {"q":"Что произойдёт, если native VLAN не совпадают?","o":["Трафик без тега попадёт не в тот VLAN, CDP предупредит","Коммутатор перезагрузится","Все VLAN отключатся","Hech narsa"],"a":0,"e":"Кадр native VLAN с одной стороны «перескакивает» в другой VLAN на второй стороне."},
+   {"q":"Что произойдёт, если native VLAN не совпадают?","o":["Трафик без тега попадёт не в тот VLAN, CDP предупредит","Коммутатор перезагрузится","Все VLAN отключатся","Ничего"],"a":0,"e":"Кадр native VLAN с одной стороны «перескакивает» в другой VLAN на второй стороне."},
    {"q":"Какая команда нужна на подынтерфейсе VLAN 30 в router-on-a-stick?","o":["encapsulation dot1Q 30","switchport access vlan 30","vlan 30","ip helper-address 30"],"a":0,"e":"Подынтерфейс узнаёт номер тега именно из этой команды."},
-   {"q":"Что из перечисленного НЕ является защитой от VLAN hopping?","o":["Оставить все порты в VLAN 1","switchport mode access","switchport nonegotiate","Перенести native VLAN в неиспользуемый VLAN"],"a":0,"e":"VLAN 1 — sukut bo‘yicha VLAN; uni foydalanuvchilar uchun ishlatmaslik tavsiya etiladi."},
-   {"q":"Где на L3-коммутаторе указывается адрес шлюза для VLAN 10?","o":["interface vlan 10 (SVI)","interface fa0/10","vlan 10 bo‘limiga","line vty 0 15"],"a":0,"e":"SVI — виртуальный интерфейс 3-го уровня для VLAN."}]
+   {"q":"Что из перечисленного НЕ является защитой от VLAN hopping?","o":["Оставить все порты в VLAN 1","switchport mode access","switchport nonegotiate","Перенести native VLAN в неиспользуемый VLAN"],"a":0,"e":"VLAN 1 — VLAN по умолчанию; для пользователей её использовать не рекомендуется."},
+   {"q":"Где на L3-коммутаторе указывается адрес шлюза для VLAN 10?","o":["interface vlan 10 (SVI)","interface fa0/10","в раздел vlan 10","line vty 0 15"],"a":0,"e":"SVI — виртуальный интерфейс 3-го уровня для VLAN."}]
   </script></div>
 </section>
 
@@ -1553,7 +1553,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

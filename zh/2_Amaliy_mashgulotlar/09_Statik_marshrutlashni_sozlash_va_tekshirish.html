@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "tmb", "title": "配置并检查静态路由", "lead": "银行网络：安集延分行、塔什干总部和数据中心。接口已经配置好，但路由器彼此“不知道”对方的局域网。今天你将在三台路由器的控制台上编写静态路由和默认路由，用ping和traceroute检查两个方向，然后为4G备份链路配置浮动静态路由，并尝试“切断”主链路。最后——编写一个自动计算整个网络路由的脚本。", "duration": "2 个学时（80 分钟）", "goals": ["根据拓扑和地址规划确定每台路由器需要哪些路由", "在 Cisco IOS 中配置和删除下一跳、出接口、默认及浮动静态路由", "用 show ip route、show ip route &lt;地址&gt;、show ip interface brief、ping（指定 source）和 traceroute 检查配置", "根据症状识别“有去无回”、路由环路和“黑洞”错误", "用浮动静态路由实现主链路中断时自动切换到备用链路", "用 Python 实现最长前缀匹配、AD 选路、路由表分析和配置生成器"], "plan": ["配置并检查静态路由"], "file": "09_Statik_marshrutlashni_sozlash_va_tekshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "tmb", "title": "配置并检查静态路由", "lead": "银行网络：安集延分行、塔什干总部和数据中心。接口已经配置好，但路由器彼此“不知道”对方的局域网。今天你将在三台路由器的控制台上编写静态路由和默认路由，用ping和traceroute检查两个方向，然后为4G备份链路配置浮动静态路由，并尝试“切断”主链路。最后——编写一个自动计算整个网络路由的脚本。", "duration": "2课时（80分钟）", "goals": ["根据拓扑和地址规划确定每台路由器需要哪些路由", "在 Cisco IOS 中配置和删除下一跳、出接口、默认及浮动静态路由", "用 show ip route、show ip route &lt;地址&gt;、show ip interface brief、ping（指定 source）和 traceroute 检查配置", "根据症状识别“有去无回”、路由环路和“黑洞”错误", "用浮动静态路由实现主链路中断时自动切换到备用链路", "用 Python 实现最长前缀匹配、AD 选路、路由表分析和配置生成器"], "plan": ["配置并检查静态路由"], "file": "09_Statik_marshrutlashni_sozlash_va_tekshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"柱状 （垂直） 网","d":"一个网络只有一条路径 （比如分支机构） 连接到外部世界，只有一个标准的路线."},
-   {"t":"Next-hop marshrut","d":"<code>ip route TARMOQ MASKA 10.0.12.2</code> — paket qo‘shni routerning manziliga topshiriladi. Ethernet’da tavsiya etiladi."},
-   {"t":"输出界面的路径","d":"<code>ip route TARMOQ MASKA Serial0/0/1</code> 包将被安装在接口上."},
-   {"t":"Rekursiv qidiruv","d":"路由器将从表中查找下一个接口来访问Next-hop的地址. 如果 Next-hop无法到达，那么静态路径就会被删除."},
-   {"t":"Floating static","d":"AD 是一个很大的备份路径 （例如，200）.只有当主路线消失时才会出现在表中."},
-   {"t":"Qaytish yo‘li (return path)","d":"答案包的路径. 它可能不同于请求包，但它必须存在."},
-   {"t":"Extended ping","d":"Manba interfeysini tanlab ping: <code>ping 192.168.3.10 source g0/0</code>. LAN’dan LAN’ga aloqani router’dan turib tekshiradi."},
-   {"t":"traceroute","d":"通过 1，2，3... 的 TTL 来识别路由器. 在 Windows <code>tracert</code>在 Cisco 和 Linux 上 <code>traceroute</code>."}
+   {"t":"末梢（stub）网络","d":"只通过一条路径与外部连接的网络（例如分支机构）。一条默认路由就足够了。"},
+   {"t":"Next-hop marshrut","d":"<code>ip route 网络 掩码 10.0.12.2</code>——数据包交给相邻路由器的地址。在 Ethernet 上推荐使用。"},
+   {"t":"出接口路由","d":"<code>ip route 网络 掩码 Serial0/0/1</code>——数据包直接“丢”到接口上。只在点对点链路上方便。"},
+   {"t":"递归查找","d":"路由器会在路由表中再次查找通过哪个接口到达下一跳地址。如果下一跳不可达，静态路由会从表中移除。"},
+   {"t":"Floating static","d":"AD 值较大（例如 200）的备份路由。只有主路径丢失时才进入路由表。"},
+   {"t":"返回路径（return path）","d":"应答包走的路径。它可以与请求路径不同，但必须存在。"},
+   {"t":"Extended ping","d":"指定源接口的 ping：<code>ping 192.168.3.10 source g0/0</code>。直接在路由器上检测 LAN 到 LAN 的连通性。"},
+   {"t":"traceroute","d":"依次以 TTL 1、2、3……发送数据包，找出路径上的每一台路由器。Windows 上用 <code>tracert</code>，Cisco 和 Linux 上用 <code>traceroute</code>。"}
   ]
   </script></div>
 </section>
@@ -685,10 +685,10 @@ New-NetRoute -DestinationPrefix 192.168.3.0/24 `
 Find-NetRoute -RemoteIPAddress 192.168.3.10</pre></div>
   </div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"你必须为中心的每个网络写一个单独的路由器.","a":false,"e":"Filial — stub: bitta <code>ip route 0.0.0.0 0.0.0.0 &lt;markaz&gt;</code> yetarli."},
-   {"s":"下一站的地址必须在与路由器直接连接的网络上.","a":true,"e":"否则，路由器就不会知道它需要通过哪个接口来访问路由器，并且路由将无法在时间表中显示."},
-   {"s":"如果静态路径的next-hop失效 （即频道被切断），则该路径将从表中退出.","a":true,"e":"如果输出界面是down，那么它所依赖的静态记录将被从表中删除.  floating static就是这样做的."},
-   {"s":"如果没有从PC1发送到服务器的ping，那么错误一定是PC1端的路由器.","a":false,"e":"答案可能在路线的任何地方断开. 我们需要测试Traceroute和相反的一面."}]
+  [{"s":"分支路由器必须为总部的每个网络单独写一条路由。","a":false,"e":"分支是末梢网络（stub）：一条 <code>ip route 0.0.0.0 0.0.0.0 &lt;总部&gt;</code> 就够了。"},
+   {"s":"下一跳地址必须位于与路由器直连的网络中。","a":true,"e":"否则路由器不知道通过哪个接口到达它，该路由不会进入路由表。"},
+   {"s":"如果静态路由的下一跳失效（链路中断），该路由会从表中移除。","a":true,"e":"如果出接口处于 down 状态，依赖它的静态条目会从表中删除——浮动静态路由利用的正是这一点。"},
+   {"s":"如果从 PC1 ping 服务器不通，错误一定在 PC1 一侧的路由器上。","a":false,"e":"返回路径可能在途中任何位置中断。需要用 traceroute，并从对端反向测试。"}]
   </script></div>
 </section>
 
@@ -784,7 +784,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     </svg>
     <div class="a09-g">
       <div>
-        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">Optikani uzish</button></div>
+        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">切断光纤</button></div>
         <div class="a09-t"><pre class="a09-o on" data-d="R1"></pre><pre class="a09-o" data-d="R2"></pre><pre class="a09-o" data-d="R3"></pre>
           <div class="a09-in"><span class="a09-p"></span><input aria-label="IOS 命令" autocomplete="off" spellcheck="false"></div></div>
       </div>
@@ -852,40 +852,40 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     function ret(r,src){ return r==='ISP'?walk('R2',src):walk(r,src); }
     function back(end,src){ if(end.kind==='host') return end.host==='NET'?walk('R2',src):fromHost(end.host,src); return ret(end.r,src); }
     var DONE={};
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'银行网络：静态路由'); if(n===6&&window.KG) KG.toast(':ik-kubok: Bank tarmog‘i to‘liq va zaxiralangan!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'银行网络：静态路由'); if(n===6&&window.KG) KG.toast(':ik-kubok: 银行网络已完整连通并做好备份！'); }
     function hasSt(r,net,p,nh,minAd){ return ST[r].some(function(s){ return s.net===ip2n(net)&&s.p===p&&s.nh===ip2n(nh)&&s.ad>minAd; }); }
     function sync(){
       ['L12','B12','L23','WAN'].forEach(function(l){ var e=W.querySelector('.a09-'+l); if(e) e.setAttribute('class','lk a09-'+l+(l==='B12'?' bk':'')+(linkUp(l)?'':' dn')); });
-      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' jadvalda'; });
-      $('.a09-cut').textContent=CUT.L12?'Optikani tiklash':'Optikani uzish';
+      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' 在表中'; });
+      $('.a09-cut').textContent=CUT.L12?'恢复光纤链路':'切断光纤';
       if(hasSt('R1','0.0.0.0',0,'10.0.21.2',1)&&hasSt('R2','192.168.1.0',24,'10.0.21.1',1)) done('o4'); }
     /* ---- xostlar paneli ---- */
     var HN={'192.168.1.10':'PC1','192.168.2.10':'SRV','192.168.3.10':'DB','8.8.8.8':'NET'};
     function hostPing(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> ping '+ds,'','Pinging '+ds+' with 32 bytes of data:'], line, rec=4, ok=false, note='';
       if(f.ok){ var b=back(f.end,h.ip); if(b.ok){ ok=true; var it=f.end.kind==='host'?HOST[f.end.host].ttl:255; line='Reply from '+ds+': bytes=32 time='+(2+f.hops.length*3)+'ms TTL='+(it-b.hops.length); }
-        else { line='Request timed out.'; rec=0; note='So‘rov '+ds+' 但没有回复： '+(b.at==='ISP'?'答案在 R2 中默认地传送给提供商 '+n2ip(h.ip)+' 没有明确的方法.':(b.at?b.at+' da '+n2ip(h.ip)+' 没有路可走.':'没有返回的路.')); } }
-      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' 路由器返回 ICMP 不可到达.'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' 他甚至无法回复任何消息.'; } }
-      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='路由器链接：一个数据包在路由器之间传输，结束TTL.'; }
-      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='门没有响应 （LAN接口是否已关闭？）.'; }
-      else { line='Request timed out.'; rec=0; note=(f.at||'')+' 没有找到下一个跳转 （连接中断或 next- hop 错误）.'; }
+        else { line='Request timed out.'; rec=0; note='请求到 '+ds+' 已到达，但应答没有返回： '+(b.at==='ISP'?'应答在 R2 上按默认路由发给了运营商——R2 上到 '+n2ip(h.ip)+' 没有明确的路由。':(b.at?b.at+' da '+n2ip(h.ip)+' 没有路可走.':'返回路径已中断。')); } }
+      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' 没有路由——路由器返回了 ICMP “unreachable”。'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' 没有路由，它甚至无法回送消息。'; } }
+      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='路由环路：数据包在路由器之间打转，TTL 耗尽。请用 tracert 查看。'; }
+      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='网关没有响应（LAN 接口是否关闭？）。'; }
+      else { line='Request timed out.'; rec=0; note=(f.at||'')+' 上找不到下一跳（链路中断或 next-hop 错误）。'; }
       for(var i=0;i<4;i++) L.push(line);
-      L.push('','用于ping统计数据 '+ds+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),');
+      L.push('','Ping statistics for '+ds+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),');
       $('.a09-ho').innerHTML=esc(L.join('\n'))+(note?'\n<span style="color:#FDE68A"># '+esc(note)+'</span>':'');
       if(ok){ if(hk==='PC1'&&ds==='192.168.2.10') done('o1'); if(hk==='PC1'&&ds==='192.168.3.10'){ done('o2'); if(!linkUp('L12')) done('o5'); } if(hk==='DB'&&ds==='8.8.8.8') done('o3'); } }
-    function hostTr(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> tracert -d '+ds,'','Tracing route to '+ds+' 在最多 30 跳',''], k=0;
+    function hostTr(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> tracert -d '+ds,'','Tracing route to '+ds+' over a maximum of 30 hops',''], k=0;
       function row(ip){ k++; L.push(('  '+k).slice(-3)+'    1 ms     1 ms     1 ms  '+ip); }
       function star(){ k++; L.push(('  '+k).slice(-3)+'     *        *        *     Request timed out.'); }
       var hs=f.hops.slice(0,8);
       hs.forEach(function(x){ if(ret(x.r,h.ip).ok) row(n2ip(x.ip)); else star(); });
-      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  ... （没有回复 检查返回路径）'); } }
-      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  报告：目的地网络无法访问.'); } else star(); }
-      else if(!f.ok&&f.why==='ttl') L.push('  ... （重复使用相同的地址  MARSHRUT HALK）');
+      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  …（应答未返回——请检查返回路径）'); } }
+      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  reports: Destination net unreachable.'); } else star(); }
+      else if(!f.ok&&f.why==='ttl') L.push('  …（相同的地址不断重复——路由环路）');
       else if(!f.ok){ star(); star(); }
       L.push('','Trace complete.'); $('.a09-ho').textContent=L.join('\n');
       if(f.ok&&hk==='PC1'&&ds==='192.168.3.10'&&DONE.o5&&linkUp('L12')&&f.hops.some(function(x){return n2ip(x.ip)==='10.0.12.2';})) done('o6'); }
     $('.a09-hp').addEventListener('click',function(){ hostPing($('.a09-hs').value,$('.a09-hd').value); });
     $('.a09-hr').addEventListener('click',function(){ hostTr($('.a09-hs').value,$('.a09-hd').value); });
-    $('.a09-cut').addEventListener('click',function(){ CUT.L12=!CUT.L12; ['R1','R2'].forEach(function(r){ say(CUT.L12?'%LINEPROTO-5-UPDOWN： 在接口上的线程协议 Serial0/0/0， 已改变状态至下方':'%LINEPROTO-5-UPDOWN： 在接口上的线程协议 Serial0/0/0， 已更改为上方状态','c',r); }); sync(); });
+    $('.a09-cut').addEventListener('click',function(){ CUT.L12=!CUT.L12; ['R1','R2'].forEach(function(r){ say(CUT.L12?'%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, changed state to down':'%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, changed state to up','c',r); }); sync(); });
     /* ---- Cisco CLI ---- */
     var cur='R1', MODE={R1:'exec',R2:'exec',R3:'exec'}, IFC={}, HIST={R1:[],R2:[],R3:[]}, hi=0;
     function out(r){ return W.querySelector('.a09-o[data-d="'+r+'"]'); }
@@ -895,73 +895,73 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     function ifName(s){ s=(s||'').toLowerCase().replace(/\s+/g,''); var m=s.match(/^(s|se|ser|seri|serial)(\d\/\d\/\d)$/); if(m) return 'Serial'+m[2]; m=s.match(/^(g|gi|gig|giga|gigabit|gigabitethernet)(\d\/\d)$/); if(m) return 'GigabitEthernet'+m[2]; return null; }
     function findIf(r,n){ for(var i=0;i<RT[r].length;i++) if(RT[r][i].n===n) return RT[r][i]; return null; }
     function showRoute(r,only){ var R=routes(r), dflt=R.filter(function(x){return x.p===0;})[0];
-      var L=['代码：L - 当地，C - 连接，S - 静态，R - RIP，M - 移动，B - BGP','       在 - OSPF， * - 候选者默认','','最后手段的网关是 '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
+      var L=['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP','       O - OSPF, * - candidate default','','Gateway of last resort is '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
       R.slice().sort(function(a,b){ return a.p===0?-1:b.p===0?1:(a.net-b.net)||(a.p-b.p); }).forEach(function(x){
         if(only&&x.c==='C') return;
-        if(x.c==='C'){ L.push('C        '+n2ip(x.net)+'/'+x.p+' is 直接连接， '+x.ifc.n); L.push('L        '+n2ip(x.ifc.ip)+'/32 is directly connected, '+x.ifc.n); }
-        else L.push((x.c+'        ').slice(0,9)+n2ip(x.net)+'/'+x.p+(x.nh!==null?' ['+x.ad+'/0] via '+n2ip(x.nh):' is 直接连接， '+x.ifc.n)); });
+        if(x.c==='C'){ L.push('C        '+n2ip(x.net)+'/'+x.p+' is directly connected, '+x.ifc.n); L.push('L        '+n2ip(x.ifc.ip)+'/32 is directly connected, '+x.ifc.n); }
+        else L.push((x.c+'        ').slice(0,9)+n2ip(x.net)+'/'+x.p+(x.nh!==null?' ['+x.ad+'/0] via '+n2ip(x.nh):' is directly connected, '+x.ifc.n)); });
       say(L.join('\n')); }
-    function showRouteFor(r,d){ var x=lookup(r,d); if(!x){ say('% 网络不在表中'); return; }
-      say('对于路由条目 '+n2ip(x.net)+'/'+x.p+(x.p===0?', supernet':'')+'\n  Known via "'+(x.c==='C'?'connected':'static')+'", distance '+x.ad+', metric 0'+(x.c==='C'?' (connected, via interface)':'')+'\n  Routing Descriptor Blocks:\n  * '+(x.c==='C'?'directly connected，通过 '+x.ifc.n:(x.nh!==null?n2ip(x.nh):'directly connected，通过 '+x.ifc.n))+'\n      Route metric is 0, traffic share count is 1'); }
-    function brief(r){ var L=['接口 IP 地址 OK？']; RT[r].forEach(function(i){ var st=!i.up?'在管理层下面    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
+    function showRouteFor(r,d){ var x=lookup(r,d); if(!x){ say('% Network not in table'); return; }
+      say('Routing entry for '+n2ip(x.net)+'/'+x.p+(x.p===0?', supernet':'')+'\n  Known via "'+(x.c==='C'?'connected':'static')+'", distance '+x.ad+', metric 0'+(x.c==='C'?' (connected, via interface)':'')+'\n  Routing Descriptor Blocks:\n  * '+(x.c==='C'?'directly connected, via '+x.ifc.n:(x.nh!==null?n2ip(x.nh):'directly connected, via '+x.ifc.n))+'\n      Route metric is 0, traffic share count is 1'); }
+    function brief(r){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; RT[r].forEach(function(i){ var st=!i.up?'administratively down down    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
     function runCfg(r){ var L=['hostname '+r,'!']; RT[r].forEach(function(i){ L.push('interface '+i.n,' ip address '+n2ip(i.ip)+' '+n2ip(mk(i.p))+(i.up?'':'\n shutdown'),'!'); }); ST[r].forEach(function(s){ L.push('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); L.push('!','end'); say(L.join('\n')); }
     function doShow(t,raw){ if(Wd(t[0],'ip')&&Wd(t[1],'route',2)){ if(t[2]&&Wd(t[2],'static',2)){ showRoute(cur,true); return; } if(t[2]&&ip2n(t[2])!==null){ showRouteFor(cur,ip2n(t[2])); return; } showRoute(cur,false); return; }
       if(Wd(t[0],'ip')&&Wd(t[1],'interface',3)&&Wd(t[2],'brief')){ brief(cur); return; }
       if(Wd(t[0],'running-config',3)){ if(raw.indexOf('include')>=0||raw.indexOf('| i')>=0){ ST[cur].forEach(function(s){ say('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); return; } runCfg(cur); return; }
-      say("在 '^' 标记中检测到 % 的无效输入.",'e'); }
-    function rPing(d,srcIf){ var D=ip2n(d); if(D===null){ say('% 未识别的主机或地址，或协议没有运行.','e'); return; }
-      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('% 不有效的源接口','e'); return; } src=fi.ip; }
+      say("% Invalid input detected at '^' marker.",'e'); }
+    function rPing(d,srcIf){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; }
+      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('% Invalid source interface','e'); return; } src=fi.ip; }
       else { var o=owns(cur,D); if(o) src=D; else { var x=lookup(cur,D); src=x?x.ifc.ip:null; } }
       var f=walk(cur,D), ok=f.ok&&src!==null&&back(f.end,src).ok, res;
       if(ok) res=f.end.kind==='host'&&f.hops.length===0?'.!!!!':'!!!!!'; else if(!f.ok&&f.why==='unr'&&f.at!==cur&&ret(f.at,src||0).ok) res='U.U.U'; else res='.....';
       var okN=(res.match(/!/g)||[]).length;
-      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+'， 截止时间为2秒：'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
-      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' 没有路由 （show ip route）.','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' da marshrut yo‘q — «U» = unreachable o‘sha router qaytardi.','c'); else if(f.ok) say('# So‘rov yetdi, javob qaytmadi: qarshi tomonda '+n2ip(src)+' 没有路可走.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
-    function rTrace(d){ var D=ip2n(d); if(D===null){ say('% 不识别的主机或地址','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['类型逃脱序列到中止','追踪到的路由 '+d,'VRF info： （vrf in name/id， vrf out name/id） 没有任何文件'], k=0;
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+', timeout is 2 seconds:'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
+      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' 没有路由（show ip route）。','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' 上没有路由——“U” = unreachable 就是该路由器返回的。','c'); else if(f.ok) say('# 请求已到达，应答未返回：对端 '+n2ip(src)+' 没有路可走.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
+    function rTrace(d){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['Type escape sequence to abort.','Tracing the route to '+d,'VRF info: (vrf in name/id, vrf out name/id)'], k=0;
       f.hops.slice(0,8).forEach(function(h){ k++; L.push(('  '+k).slice(-3)+' '+(src!==null&&ret(h.r,src).ok?n2ip(h.ip)+' 2 msec 1 msec 2 msec':'*  *  *')); });
       if(f.ok&&f.end.kind==='host'){ k++; L.push(('  '+k).slice(-3)+' '+(back(f.end,src).ok?d+' 2 msec 2 msec 3 msec':'*  *  *')); }
       if(!f.ok){ k++; L.push(('  '+k).slice(-3)+' '+(f.why==='unr'&&f.at!==cur?n2ip(f.hops[f.hops.length-1].ip)+' !N  !N  !N':'*  *  *')); }
-      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# Manzillar takrorlanadi — marshrut halqasi.','c'); }
+      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# 地址重复出现——路由环路。','c'); }
     function ipRoute(t,neg){ var n=ip2n(t[0]), m=ip2n(t[1]); if(n===null||m===null){ say('% Incomplete command.','e'); return; }
-      if(!maskOk(m)){ say('不一致的地址和掩码','e'); return; } var p=m2p(m);
-      if(((n&m)>>>0)!==n){ say('不一致的地址和掩码','e'); return; }
+      if(!maskOk(m)){ say('%Inconsistent address and mask','e'); return; } var p=m2p(m);
+      if(((n&m)>>>0)!==n){ say('%Inconsistent address and mask','e'); return; }
       var nh=null, ifn=null, ad=1, rest=t.slice(2);
       if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); }
       else if(rest[0]&&ifName(rest[0])){ ifn=ifName(rest[0]); if(!findIf(cur,ifn)){ say('% Invalid input detected at \'^\' marker.','e'); return; } rest=rest.slice(1); if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); } }
       else if(!neg){ say('% Incomplete command.','e'); return; }
       if(rest[0]&&/^\d+$/.test(rest[0])){ ad=+rest[0]; if(ad<1||ad>255){ say('% Invalid input detected at \'^\' marker.','e'); return; } }
-      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('没有匹配的路径删除','e'); sync(); return; }
+      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('%No matching route to delete','e'); sync(); return; }
       if(nh!==null&&owns(cur,nh)){ say('%Invalid next hop address (it\'s this router)','e'); return; }
       ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&s.nh===nh&&s.ifn===ifn); });
       ST[cur].push({net:n,p:p,nh:nh,ifn:(nh!==null&&ifn)?null:ifn,ad:ad});
-      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# Diqqat: next-hop '+n2ip(nh)+' 现在，路线不会出现在表中，而不是直接连接到网络.','w');
-      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# Ethernet interfeysiga next-hop siz marshrut — router har bir manzil uchun ARP so‘raydi. Next-hop qo‘shish tavsiya etiladi.','w');
+      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# 注意：next-hop '+n2ip(nh)+' 目前不在直连网络中——该路由不会进入路由表。','w');
+      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# 指向 Ethernet 接口但没有 next-hop 的路由：路由器会为每个地址发送 ARP 请求。建议加上 next-hop。','w');
       sync(); }
     function cmd(raw){ var line=raw.trim(); if(!line) return; var t=line.toLowerCase().split(/\s+/), md=MODE[cur];
-      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route TARMOQ MASKA NEXT-HOP|INTERFEYS [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'关闭，没有关闭，退出，结束，做节目...'}[md],'c'); return; }
+      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route 网络 掩码 NEXT-HOP|接口 [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'shutdown, no shutdown, exit, end, do show …'}[md],'c'); return; }
       if((md==='conf'||md==='ifc')&&t[0]==='do'){ t=t.slice(1); line=line.replace(/^do\s+/i,''); if(Wd(t[0],'show',2)){ doShow(t.slice(1),line); return; } if(Wd(t[0],'ping')){ rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; } if(Wd(t[0],'traceroute',4)){ rTrace(t[1]); return; } }
       if(md==='exec'||md==='priv'){
         if(md==='exec'&&Wd(t[0],'enable',2)){ MODE[cur]='priv'; return; }
-        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("在 '^' 标记中检测到 % 的无效输入.",'e'); return; } doShow(t.slice(1),line); return; }
-        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('% 不有效的源接口','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
+        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker.",'e'); return; } doShow(t.slice(1),line); return; }
+        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('% Invalid source interface','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
         if(Wd(t[0],'traceroute',4)||t[0]==='tracert'){ rTrace(t[1]); return; }
-        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('输入配置命令，每行一个. End with CNTL/Z'); MODE[cur]='conf'; return; }
+        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); MODE[cur]='conf'; return; }
         if(md==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ MODE[cur]='exec'; return; }
         if(md==='priv'&&(Wd(t[0],'write',2)||Wd(t[0],'copy',2))){ say('Destination filename [startup-config]? \nBuilding configuration...\n[OK]'); return; }
-        say("在 '^' 标记中检测到 % 的无效输入.",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ MODE[cur]='priv'; return; }
       if(Wd(t[0],'exit',3)){ MODE[cur]=md==='ifc'?'conf':'priv'; return; }
       if(md==='conf'){
         if(Wd(t[0],'ip')&&Wd(t[1],'route',3)){ ipRoute(t.slice(2),false); return; }
         if(Wd(t[0],'no')&&Wd(t[1],'ip')&&Wd(t[2],'route',3)){ ipRoute(t.slice(3),true); return; }
-        if(Wd(t[0],'interface',3)){ var nm=ifName(t.slice(1).join('')); if(!nm||!findIf(cur,nm)){ say('% 不有效的接口类型和号码','e'); return; } IFC[cur]=nm; MODE[cur]='ifc'; return; }
-        say("在 '^' 标记中检测到 % 的无效输入.",'e'); return; }
+        if(Wd(t[0],'interface',3)){ var nm=ifName(t.slice(1).join('')); if(!nm||!findIf(cur,nm)){ say('% Invalid interface type and number','e'); return; } IFC[cur]=nm; MODE[cur]='ifc'; return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(md==='ifc'){ var fi=findIf(cur,IFC[cur]);
-        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('%LINK-5-CHANGED： 接口 '+fi.n+'， 已更改状态','c'); if(linkUp(fi.lk)) say('%LINEPROTO-5-UPDOWN： 在界面上的线程协议 '+fi.n+'， 已更改状态','c'); } sync(); return; }
-        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('%LINK-5-CHANGED： 接口 '+fi.n+'， 已更改为管理上下载','c'); say('%LINEPROTO-5-UPDOWN： 在界面上的线程协议 '+fi.n+'， 已改变状态','c'); } sync(); return; }
-        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# Bu mashqda interfeys manzillari tayyor — faqat marshrutlar bilan ishlaymiz.','c'); return; }
+        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to up','c'); if(linkUp(fi.lk)) say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to up','c'); } sync(); return; }
+        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to administratively down','c'); say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to down','c'); } sync(); return; }
+        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# 本练习中接口地址已配置好——我们只处理路由。','c'); return; }
         if(Wd(t[0],'description',4)) return;
-        say("在 '^' 标记中检测到 % 的无效输入.",'e'); } }
+        say("% Invalid input detected at '^' marker.",'e'); } }
     var inp=$('.a09-in input');
     function setP(){ $('.a09-p').textContent=prm()+' '; }
     inp.addEventListener('keydown',function(e){ var H=HIST[cur];
@@ -969,17 +969,17 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=H[hi]; } e.preventDefault(); }
       else if(e.key==='ArrowDown'){ if(hi<H.length-1){ hi++; inp.value=H[hi]; } else { hi=H.length; inp.value=''; } e.preventDefault(); } });
     W.querySelectorAll('.a09-dev button[data-d]').forEach(function(b){ b.addEventListener('click',function(){ cur=b.getAttribute('data-d'); hi=HIST[cur].length; W.querySelectorAll('.a09-dev button[data-d]').forEach(function(x){ x.classList.toggle('on',x===b); }); W.querySelectorAll('.a09-o').forEach(function(o){ o.classList.toggle('on',o.getAttribute('data-d')===cur); }); setP(); inp.focus(); }); });
-    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# Simulyator: «?» — joriy rejim buyruqlari. Interfeyslar sozlangan, marshrutlar yo‘q.','c',r); });
+    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# 模拟器：“?” 显示当前模式的命令。接口已配置，尚无路由。','c',r); });
     setP(); sync();
   })();
   </script>
 
   <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"仅限目的地","task":"<p>Toza holatda faqat R1 ga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> va R2 ga <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code> yozing. PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out 响应在 R3 中消失","Destination host unreachable","Javob keladi","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov DB ga yetadi. DB javobni R3 ga beradi, R3 da 192.168.1.0/24 ga ham, default ga ham yozuv yo‘q — paket tashlanadi. R3 hatto xabar ham qaytara olmaydi (unga ham yo‘l yo‘q).","more":"在tracert上，我们看到12跳跃 （R1， R2是否响应，或者它们是否有通往PC1的路径），剩下的就是*."},
-   {"t":"Marshrut halqasi","task":"<p>R2 dagi default’ni o‘chirib, o‘rniga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> yozing (R1 ham R2 ga default qilgan). PC1 → 8.8.8.8 ping.</p>","predict":{"q":"什么是Windows？","o":["TTL 在传输中已过期","Request timed out","Destination host unreachable","Javob keladi"],"a":0},"result":"<i>回复来自 ...： TTL 在传输中已过期</i>","why":"R1将数据包发送给R2，而R2则发送给R1. 每次跳转，TTL都会减少，当它达到0时，路由器就会发送一个\"时间过去了\"的消息.","more":"tracert da ikki manzil navbatma-navbat takrorlanadi: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — halqaning klassik belgisi."},
-   {"t":"浮动您的连接","task":"<p>这里写有5个基本路径，没有备份. 点击\"切断光学\"，PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","答案是 ，我们有4G.","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"Serial interfeys down — unga tayangan default (next-hop 10.0.12.2) jadvaldan chiqdi. R1 da DB uchun hech qanday yozuv qolmadi va R1 PC1 ga «yo‘l yo‘q» deb javob qaytaradi.","more":"备份通道是物理上运行的，但是路由器不知道如何使用它浮动静态就是为什么."},
-   {"t":"Yarim zaxira","task":"<p>Faqat R1 ga floating default (<code>… 10.0.21.2 200</code>) yozing, R2 ga zaxira qaytish marshrutini yozmang. Optikani uzib, PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out","Javob keladi","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov 4G orqali R2 ga, so‘ng R3 ga va DB ga yetadi. Javob R2 ga qaytadi, lekin R2 dagi 192.168.1.0/24 marshrutining next-hop’i (10.0.12.1) endi yetib bo‘lmaydi — marshrut yo‘qolgan, default esa Internetga qaraydi.","more":"始终备份 <b>双边协议</b> 它们会被调整."}]
+  [{"t":"只有去程路径","task":"<p>在初始状态下，只在 R1 上写 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code>，在 R2 上写 <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code>。执行 ping PC1 → DB。</p>","predict":{"q":"Natija?","o":["Request timed out——应答在 R3 上丢失","Destination host unreachable","收到应答","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"请求到达了 DB。DB 把应答交给 R3，但 R3 上既没有 192.168.1.0/24 的条目，也没有默认路由——数据包被丢弃。R3 甚至无法回送消息（它同样没有到发送方的路径）。","more":"在 tracert 中也能看到第 1–2 跳（检查 R1、R2 是否应答——它们有没有到 PC1 的路径），其余显示“*”。"},
+   {"t":"Marshrut halqasi","task":"<p>删除 R2 上的默认路由，改写为 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code>（R1 的默认路由也指向 R2）。执行 ping PC1 → 8.8.8.8。</p>","predict":{"q":"Windows 会显示什么？","o":["TTL expired in transit","Request timed out","Destination host unreachable","收到应答"],"a":0},"result":"<i>Reply from …: TTL expired in transit.</i>","why":"R1 把数据包发给 R2，R2 又发回给 R1——每经过一跳 TTL 减 1，减到 0 时路由器就发送“超时”消息。","more":"tracert 中两个地址交替重复：192.168.1.1、10.0.12.2、10.0.12.1、10.0.12.2……——这是环路的典型特征。"},
+   {"t":"没有浮动路由时的中断","task":"<p>已写好 5 条主路由，没有备份路由。点击“切断光纤”，然后执行 ping PC1 → DB。</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","会收到应答——不是还有 4G 嘛","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"串行接口 down 了——依赖它的默认路由（next-hop 10.0.12.2）已从表中移除。R1 上没有任何到 DB 的条目，于是 R1 向 PC1 回应“没有路由”。","more":"备份链路在物理上是正常的，但路由器并不“知道”要使用它——浮动静态路由正是为此而设。"},
+   {"t":"部分备份","task":"<p>只在 R1 上写浮动默认路由（<code>… 10.0.21.2 200</code>），不要在 R2 上写备份回程路由。切断光纤后执行 ping PC1 → DB。</p>","predict":{"q":"Natija?","o":["Request timed out","收到应答","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"请求经 4G 到达 R2，再到 R3，最后到达 DB。应答回到 R2，但 R2 上 192.168.1.0/24 路由的下一跳（10.0.12.1）已不可达——该路由消失了，而默认路由指向 Internet。","more":"备份总是要<b>双向</b>配置。"}]
   </script></div>
 </section>
 
@@ -1236,11 +1236,11 @@ for r in nomlar:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"支部路由器只能通过中心输出. 这是正确的设置吗？","o":["一个默认路由到中心","对于中心的每个网络单独的路线","没有任何东西可以连接到","Floating static"],"a":0,"e":"只有一个默认的Stub网络，并且很容易管理."},
-   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["不一致的地址和掩码","Marshrut qo‘shiladi","Next-hop xatosi","Interfeys o‘chadi"],"a":0,"e":"网络地址不匹配面罩 （包含主机位）."},
-   {"q":"tracert natijasida <code>10.0.12.1</code> va <code>10.0.12.2</code> navbatma-navbat takrorlanmoqda. Bu nima?","o":["Marshrut halqasi","没有回程路径","Kanal yuklangan","DNS xatosi"],"a":0,"e":"两个路由器正在互相指向，在 TTL 结束时旋转."},
-   {"q":"在R1中，我们已经为备份通道设置了浮动默认. 还有什么条件？","o":["在对面路由器上备份回归路径","在R1中，第二个是默认的AD 1","Hech narsa","OSPF yoqish"],"a":0,"e":"答案包也必须通过备份通道返回."},
-   {"q":"要检查路由器的LAN-to-LAN连接，使用什么命令？","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"取一个源LAN接口，然后将响应返回到 LAN1 地址，也就是说检测返回路径."}]
+  [{"q":"分支路由器只能经由总部访问外部。最合适的配置是什么？","o":["一条指向总部的默认路由","为总部的每个网络单独配置路由","什么都不用——直连路由就够了","Floating static"],"a":0,"e":"对末梢网络来说，一条默认路由就足够，而且易于管理。"},
+   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["%Inconsistent address and mask","添加路由","next-hop 错误","接口关闭"],"a":0,"e":"网络地址与掩码不匹配（包含主机位）。"},
+   {"q":"tracert 结果中 <code>10.0.12.1</code> 和 <code>10.0.12.2</code> 交替重复出现。这是什么情况？","o":["Marshrut halqasi","没有回程路径","链路拥塞","DNS xatosi"],"a":0,"e":"两台路由器互相转发——数据包一直打转，直到 TTL 耗尽。"},
+   {"q":"已在 R1 上为备份链路写了浮动默认路由。还必须做什么？","o":["在对端路由器上配置备份回程路由","在 R1 上再加一条 AD 为 1 的默认路由","什么都没有","启用 OSPF"],"a":0,"e":"应答包也必须能经由备份链路返回。"},
+   {"q":"在路由器上检测 LAN 到 LAN 的连通性，用哪条命令？","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"以 LAN 接口作为源地址——应答必须返回到 LAN1 的地址，因此返回路径也一并得到检验。"}]
   </script></div>
 </section>
 
@@ -1268,18 +1268,18 @@ for r in nomlar:
     <li>将配置与你的 Boss level 脚本生成的结果进行比较。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Zanjir: Andijon — Namangan — Toshkent, har birida LAN; Toshkentda Internet; Andijon–Toshkent zaxira kanal.",
-   "Yulduz: markaz va 3 filial (Farg‘ona, Qo‘qon, Marg‘ilon); filiallar faqat markaz orqali.",
-   "Uchburchak: 3 ta ombor routeri o‘zaro to‘liq bog‘langan; har bir LAN ga eng qisqa yo‘l va bitta zaxira.",
-   "Zanjir 4 router: A — B — C — D; A va D da LAN, B da server farmi, C da Internet.",
-   "大学：核心路由器和3个楼宇路由器 （星），1号楼与2号楼之间的备用通道.",
-   "Bank: bosh ofis, ma’lumotlar markazi va 2 filial; har filialda optika + 4G zaxira.",
-   "Hokimiyat: viloyat markazi va 4 tuman; ikki tuman o‘zaro ham ulangan.",
-   "网络咖啡馆： 3个房间的路由器连接到总部，总部有提供商.",
-   "Klinikalar: bosh klinika, laboratoriya va 2 filial; laboratoriyaga ikki yo‘l.",
-   "IT Park： 2 个建筑 （每一个有2个LAN），两个提供商 （一个是主，一个是备用）.",
-   "后勤：塔什干萨马尔坎德布哈罗链路和塔什干布哈罗储备运河.",
-   "Kollej: 2 korpus va yotoqxona, Internet korpus 1 da; yotoqxonadan korpus 2 ga zaxira."]
+  ["链形：安集延—纳曼干—塔什干，每地各有一个 LAN；Internet 在塔什干；安集延与塔什干之间有备份链路。",
+   "星形：总部和 3 个分支（费尔干纳、浩罕、马尔吉兰）；分支之间只经由总部互通。",
+   "三角形：3 台仓库路由器两两互连；到每个 LAN 走最短路径，并有一条备份。",
+   "4 台路由器组成链形：A — B — C — D；A 和 D 有 LAN，B 有服务器群，C 接 Internet。",
+   "大学：一台核心路由器和 3 台楼宇路由器（星形），1 号楼与 2 号楼之间有备份链路。",
+   "银行：总行、数据中心和 2 个分行；每个分行有光纤 + 4G 备份。",
+   "政府（hokimiyat）：州中心和 4 个区；其中两个区之间也直接相连。",
+   "网吧网络：3 个大厅的路由器连接到总部，运营商接入在总部。",
+   "诊所：总院、化验室和 2 个分院；到化验室有两条路径。",
+   "IT Park：2 栋楼（每栋 2 个 LAN），两家运营商（一主一备）。",
+   "物流：塔什干—撒马尔罕—布哈拉链形线路，外加塔什干—布哈拉备份链路。",
+   "学院：2 栋教学楼和一栋宿舍，Internet 在 1 号楼；宿舍到 2 号楼有备份链路。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1476,7 +1476,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1490,7 +1490,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1622,7 +1622,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

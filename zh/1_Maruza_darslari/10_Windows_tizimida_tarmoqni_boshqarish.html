@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/10_Windows_tizimida_tarmoqni_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/10_Windows_tizimida_tarmoqni_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/10_Windows_tizimida_tarmoqni_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/10_Windows_tizimida_tarmoqni_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/10_Windows_tizimida_tarmoqni_boshqarish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "tmb", "title": "在 Windows 系统中管理网络", "lead": "一所大学有1500台电脑和12 000名用户。如果每台电脑各用一个单独的“admin/123”密码，既混乱又危险。因此各单位会建立一个统一的中心：<b>Windows Server</b>和<b>Active Directory</b>。管理员只需创建一次用户——用户即可用自己的密码登录任意电脑，看到自己的文件夹和打印机；离职时一条命令即可从所有地方断开。本课你将在模拟器中练习Windows Server角色、AD结构、用PowerShell管理用户和组，以及为共享文件夹授权。", "duration": "2 个学时（80 分钟）", "goals": ["区分Windows Server的版本、安装选项（Server Core、Desktop Experience）和主要角色", "用PowerShell命令完成服务器的准备步骤（名称、静态IP、角色）", "解释Active Directory的结构（域、域树、林、OU、DC、GC）", "用PowerShell（New-ADUser、New-ADGroup、Add-ADGroupMember、Unlock-ADAccount）管理用户和组", "运用组的作用域和AGDLP原则合理规划权限", "根据共享文件夹（share）权限和NTFS权限计算有效权限"], "plan": ["Windows Server操作系统", "Active Directory与用户管理", "分配网络资源"], "file": "10_Windows_tizimida_tarmoqni_boshqarish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "tmb", "title": "在 Windows 系统中管理网络", "lead": "一所大学有1500台电脑和12 000名用户。如果每台电脑各用一个单独的“admin/123”密码，既混乱又危险。因此各单位会建立一个统一的中心：<b>Windows Server</b>和<b>Active Directory</b>。管理员只需创建一次用户——用户即可用自己的密码登录任意电脑，看到自己的文件夹和打印机；离职时一条命令即可从所有地方断开。本课你将在模拟器中练习Windows Server角色、AD结构、用PowerShell管理用户和组，以及为共享文件夹授权。", "duration": "2课时（80分钟）", "goals": ["区分Windows Server的版本、安装选项（Server Core、Desktop Experience）和主要角色", "用PowerShell命令完成服务器的准备步骤（名称、静态IP、角色）", "解释Active Directory的结构（域、域树、林、OU、DC、GC）", "用PowerShell（New-ADUser、New-ADGroup、Add-ADGroupMember、Unlock-ADAccount）管理用户和组", "运用组的作用域和AGDLP原则合理规划权限", "根据共享文件夹（share）权限和NTFS权限计算有效权限"], "plan": ["Windows Server操作系统", "Active Directory与用户管理", "分配网络资源"], "file": "10_Windows_tizimida_tarmoqni_boshqarish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先试着自己回想术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Rol (role)","d":"Serverning asosiy vazifasi: AD DS, DNS, DHCP, File Server, Hyper-V, IIS va h.k. Server Manager yoki <code>Install-WindowsFeature</code> bilan o‘rnatiladi."},
+   {"t":"Rol (role)","d":"服务器的主要职能：AD DS、DNS、DHCP、File Server、Hyper-V、IIS 等。通过 Server Manager 或 <code>Install-WindowsFeature</code> 安装。"},
    {"t":"Active Directory（AD DS）","d":"Microsoft的目录服务：集中存储用户、计算机、组和策略，并对其进行认证。"},
-   {"t":"Domen (domain)","d":"Umumiy AD bazasi va xavfsizlik siyosatiga ega obyektlar guruhi, DNS nomi bilan ataladi: <code>adu.local</code>."},
-   {"t":"域控制器（DC）","d":"AD bazasini (NTDS.dit) saqlovchi va foydalanuvchilarni autentifikatsiya qiluvchi server. Ishonchlilik uchun kamida 2 ta bo‘ladi."},
+   {"t":"域（domain）","d":"拥有共同 AD 数据库和安全策略的一组对象，用 DNS 名称标识：<code>adu.local</code>。"},
+   {"t":"域控制器（DC）","d":"存储 AD 数据库（NTDS.dit）并对用户进行身份验证的服务器。为保证可靠性，至少部署 2 台。"},
    {"t":"OU（Organizational Unit）","d":"AD内部的“文件夹”：用于按部门对对象分组，并为其链接GPO或委派管理。"},
-   {"t":"Guruh (group)","d":"Foydalanuvchilar to‘plami. Huquq odamga emas, guruhga beriladi. Turi: Security yoki Distribution; doirasi: Domain Local, Global, Universal."},
+   {"t":"Guruh (group)","d":"用户的集合。权限授予组而不是个人。类型：Security 或 Distribution；作用域：Domain Local、Global、Universal。"},
    {"t":"GPO（Group Policy Object）","d":"组策略：把密码要求、映射磁盘、禁用USB等设置自动应用到成千上万台电脑。"},
    {"t":"Kerberos","d":"AD中的主要认证协议（TCP/UDP 88）：用户不在网络上发送密码，而是获得一张“票据”（ticket）。"},
-   {"t":"Share（共享资源）","d":"Tarmoq orqali ochilgan papka yoki printer: <code>\\\\fs01\\Buxgalteriya</code>. SMB protokoli (TCP 445) orqali ishlaydi."},
-   {"t":"NTFS ruxsatlari","d":"文件系统级别的权限（Read、Modify、Full Control……）。本地访问和网络访问时都生效。"}
+   {"t":"Share（共享资源）","d":"通过网络共享的文件夹或打印机：<code>\\\\fs01\\Buxgalteriya</code>。通过 SMB 协议（TCP 445）工作。"},
+   {"t":"NTFS 权限","d":"文件系统级别的权限（Read、Modify、Full Control……）。本地访问和网络访问时都生效。"}
   ]
   </script></div>
 </section>
@@ -683,7 +683,7 @@ h2{letter-spacing:.01em}
 
   <h3>主要角色</h3>
   <div class="w-match" data-title="角色 → 作用"><script type="application/json">
-  [["AD DS","用户和计算机账户、认证"],["DNS Server","Nomlarni IP manzilga aylantirish; AD uchun majburiy"],["DHCP Server","自动为计算机分配IP、掩码、网关、DNS"],["File and Storage Services","共享文件夹、配额、DFS"],["Hyper-V","虚拟机宿主"],["Web Server (IIS)","内部门户和Web应用"],["NPS","RADIUS：为Wi-Fi和VPN通过AD进行认证"],["WSUS","集中分发Windows更新"]]
+  [["AD DS","用户和计算机账户、认证"],["DNS Server","将名称解析为 IP 地址；AD 必需"],["DHCP Server","自动为计算机分配IP、掩码、网关、DNS"],["File and Storage Services","共享文件夹、配额、DFS"],["Hyper-V","虚拟机宿主"],["Web Server (IIS)","内部门户和Web应用"],["NPS","RADIUS：为Wi-Fi和VPN通过AD进行认证"],["WSUS","集中分发Windows更新"]]
   </script></div>
 
   <h3>准备新服务器：管理员的第一个小时</h3>
@@ -710,7 +710,7 @@ The target server will be configured as a domain controller and restarted...</pr
   <p>路由器上，该VLAN接口还必须配置<code>ip helper-address 10.10.99.10</code>——否则学生的DHCP广播请求到不了服务器。</p>
 
   <div class="w-order" data-title="新DC：正确的顺序" data-desc="请把从全新安装的服务器创建域控制器的步骤排好顺序。"><script type="application/json">
-  ["给服务器起一个有意义的名称（Rename-Computer）并重启","Statik IP, shlyuz va DNS (127.0.0.1) sozlash","安装更新，校正时区","安装AD DS和DNS角色（Install-WindowsFeature）","用Install-ADDSForest创建新林和新域","重启后检查dcdiag和DNS记录"]
+  ["给服务器起一个有意义的名称（Rename-Computer）并重启","配置静态 IP、网关和 DNS（127.0.0.1）","安装更新，校正时区","安装AD DS和DNS角色（Install-WindowsFeature）","用Install-ADDSForest创建新林和新域","重启后检查dcdiag和DNS记录"]
   </script></div>
 </section>
 
@@ -835,7 +835,7 @@ The target server will be configured as a domain controller and restarted...</pr
     var o=W.querySelector('.m10a-o'), inp=W.querySelector('input'), tr=W.querySelector('.m10a-tree'), hist=[], hi=0, DONE={}, FL={}, fresh={};
     var ROOT='dc=adu,dc=local';
     var C={}; function addC(name,type,parent){ var dn=(type==='ou'?'ou=':'cn=')+name.toLowerCase()+','+parent; C[dn]={name:name,type:type,parent:parent}; return dn; }
-    addC('Users','cn',ROOT); addC('Computers','cn',ROOT); var rek=addC('Rektorat','ou',ROOT); var kaf=addC('Kafedralar','ou',ROOT); var ki=addC('KompInj','ou',kaf); var tal=addC('Talabalar','ou',ROOT);
+    addC('Users','cn',ROOT); addC('Computers','cn',ROOT); var rek=addC('Rektorat','ou',ROOT); var kaf=addC('Kafedralar','ou',ROOT); var ki=addC('KompInj','ou',kaf); var tal=addC('学生','ou',ROOT);
     var U={}, G={};
     function addU(sam,name,par,en,lock){ U[sam.toLowerCase()]={sam:sam,name:name,parent:par,enabled:en,locked:!!lock}; }
     addU('r.karimov','Rustam Karimov',rek,true); addU('b.nazarov','Bobur Nazarov',ki,true); addU('m.tursunova','Malika Tursunova',ki,true); addU('t.aliyev','Timur Aliyev',tal,true,true); addU('s.qodirova','Sevara Qodirova',tal,true);
@@ -853,7 +853,7 @@ The target server will be configured as a domain controller and restarted...</pr
           Object.keys(G).filter(function(g){return G[g].parent===k;}).forEach(function(g){ h.push(pad+'&nbsp;&nbsp;&nbsp;<span class="g'+(fresh['g:'+g]?' new':'')+'">:ik-odamlar: '+esc(G[g].name)+' ('+G[g].members.length+')</span>'); });
           Object.keys(U).filter(function(u){return U[u].parent===k;}).forEach(function(u){ var x=U[u]; h.push(pad+'&nbsp;&nbsp;&nbsp;<span class="'+(!x.enabled?'x':x.locked?'x':'')+(fresh['u:'+u]?' new':'')+'">:ik-odam: '+esc(x.sam)+(x.enabled?'':' [o‘chirilgan]')+(x.locked?' [qulflangan]':'')+'</span>'); }); }); }
       walk(ROOT,1); tr.innerHTML=h.join('<br>'); }
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m10a-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('m10-ad',n,6,'AD：工单队列'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: Barcha chiptalar yopildi!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m10a-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('m10-ad',n,6,'AD：工单队列'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: 所有工单已关闭！'); }
     var BUX='ou=buxgalteriya,'+ROOT;
     function check(){ if(C[BUX]) done('ou'); var d=U['d.rahimova']; if(d&&d.parent===BUX&&d.enabled) done('u'); var g=G['gg_buxgalteriya']; if(g&&g.parent===BUX&&g.scope==='Global'&&g.cat==='Security') done('g'); if(g&&g.members.indexOf('d.rahimova')>=0&&d) done('m'); if(!U['t.aliyev'].locked&&FL.seen) done('un'); if(!U['b.nazarov'].enabled) done('dis'); }
     function tok(line){ var t=[], i=0, s=line;
@@ -875,7 +875,7 @@ The target server will be configured as a domain controller and restarted...</pr
       say(L.join('\n')); }
     function table(rows,cols){ var w=cols.map(function(c,i){ return Math.max(c.length,Math.max.apply(null,rows.map(function(r){return String(r[i]).length;}).concat([0]))); }); function ln(r){ return r.map(function(v,i){ v=String(v); while(v.length<w[i]) v+=' '; return v; }).join(' '); } say(['',ln(cols),ln(w.map(function(n){return new Array(n+1).join('-');}))].concat(rows.map(ln)).concat(['']).join('\n')); }
     var H={
-      'get-help':function(){ say('Qo‘llanadigan buyruqlar:\n  Get-ADUser -Identity X [-Properties *] | Get-ADUser -Filter * [-SearchBase "OU=..,DC=adu,DC=local"]\n  New-ADOrganizationalUnit -Name X -Path "DC=adu,DC=local"\n  New-ADUser -Name "Ism Familiya" -SamAccountName x -Path "OU=..." -AccountPassword (...) -Enabled $true\n  New-ADGroup -Name X -GroupScope Global -GroupCategory Security -Path "OU=..."\n  Add-ADGroupMember -Identity GURUH -Members x | Remove-ADGroupMember | Get-ADGroupMember -Identity GURUH\n  Search-ADAccount -LockedOut | Unlock-ADAccount -Identity x\n  Disable-ADAccount -Identity x | Enable-ADAccount -Identity x\n  Set-ADAccountPassword -Identity x -Reset -NewPassword (...)\n  Get-ADOrganizationalUnit -Filter * | Get-ADGroup -Filter * | cls','c'); },
+      'get-help':function(){ say('支持的命令：\n  Get-ADUser -Identity X [-Properties *] | Get-ADUser -Filter * [-SearchBase "OU=..,DC=adu,DC=local"]\n  New-ADOrganizationalUnit -Name X -Path "DC=adu,DC=local"\n  New-ADUser -Name "名 姓" -SamAccountName x -Path "OU=..." -AccountPassword (...) -Enabled $true\n  New-ADGroup -Name X -GroupScope Global -GroupCategory Security -Path "OU=..."\n  Add-ADGroupMember -Identity 组 -Members x | Remove-ADGroupMember | Get-ADGroupMember -Identity 组\n  Search-ADAccount -LockedOut | Unlock-ADAccount -Identity x\n  Disable-ADAccount -Identity x | Enable-ADAccount -Identity x\n  Set-ADAccountPassword -Identity x -Reset -NewPassword (...)\n  Get-ADOrganizationalUnit -Filter * | Get-ADGroup -Filter * | cls','c'); },
       'get-aduser':function(a){ if(a.P.identity||a.pos[0]){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Get-ADUser',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } showU(x,!!a.P.properties); return; }
         if(a.P.filter){ var base=a.P.searchbase?normDN(a.P.searchbase):null; if(base&&!C[base]&&base!==ROOT){ err('Get-ADUser','Directory object not found'); return; }
           var f=String(a.P.filter), m=f.match(/(\w+)\s+-(eq|like)\s+['"‘’]?([^'"‘’]+)/i); var list=Object.keys(U).map(function(k){return U[k];}).filter(function(x){ if(!base) return true; var p=x.parent; while(p){ if(p===base) return true; if(p===ROOT) break; p=(C[p]||{}).parent; } return base===ROOT; });
@@ -886,14 +886,14 @@ The target server will be configured as a domain controller and restarted...</pr
       'new-adorganizationalunit':function(a){ var nm=a.P.name||a.pos[0], path=normDN(a.P.path||ROOT); if(!nm){ say('New-ADOrganizationalUnit : 需要-Name','e'); return; } if(path!==ROOT&&!C[path]){ err('New-ADOrganizationalUnit','Directory object not found'); return; } var dn='ou='+String(nm).toLowerCase()+','+path; if(C[dn]){ err('New-ADOrganizationalUnit','An attempt was made to add an object to the directory with a name that is already in use','ResourceExists'); return; } addC(nm,'ou',path); fresh[dn]=1; },
       'new-aduser':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADUser : 需要-Name','e'); return; } var sam=a.P.samaccountname||nm; var path=normDN(a.P.path||('cn=users,'+ROOT)); if(path!==ROOT&&!C[path]){ err('New-ADUser','Directory object not found'); return; }
         if(U[String(sam).toLowerCase()]){ err('New-ADUser','The specified account already exists','ResourceExists'); return; }
-        if(/\s/.test(sam)){ say('# Diqqat: SamAccountName bo‘sh joysiz bo‘lishi kerak — -SamAccountName d.rahimova kabi bering.','y'); }
-        var en=bool(a.P.enabled); if(en&&!a.P.accountpassword){ err('New-ADUser','The password does not meet the length, complexity, or history requirement of the domain.','InvalidData'); say('# Yoqilgan hisob uchun -AccountPassword (Read-Host -AsSecureString) yoki (ConvertTo-SecureString "..." -AsPlainText -Force) bering.','c'); return; }
-        addU(String(sam),String(nm),path,en); fresh['u:'+String(sam).toLowerCase()]=1; G['domain users'].members.push(String(sam).toLowerCase()); if(!en) say('# Hisob yaratildi, lekin o‘chirilgan holatda (Enabled = False). Sukut bo‘yicha New-ADUser hisobni o‘chiq yaratadi!','y'); },
-      'new-adgroup':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADGroup : 需要-Name','e'); return; } var sc=a.P.groupscope; if(!sc){ say('cmdlet New-ADGroup at command pipeline position 1\nSupply values for the following parameters:\nGroupScope: (simulyator: -GroupScope Global|DomainLocal|Universal bering)','e'); return; }
+        if(/\s/.test(sam)){ say('# 注意：SamAccountName 不能含空格，应像 -SamAccountName d.rahimova 这样指定。','y'); }
+        var en=bool(a.P.enabled); if(en&&!a.P.accountpassword){ err('New-ADUser','The password does not meet the length, complexity, or history requirement of the domain.','InvalidData'); say('# 要创建启用状态的账户，请提供 -AccountPassword (Read-Host -AsSecureString) 或 (ConvertTo-SecureString "..." -AsPlainText -Force)。','c'); return; }
+        addU(String(sam),String(nm),path,en); fresh['u:'+String(sam).toLowerCase()]=1; G['domain users'].members.push(String(sam).toLowerCase()); if(!en) say('# 账户已创建，但处于禁用状态（Enabled = False）。默认情况下 New-ADUser 创建的账户是禁用的！','y'); },
+      'new-adgroup':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADGroup : 需要-Name','e'); return; } var sc=a.P.groupscope; if(!sc){ say('cmdlet New-ADGroup at command pipeline position 1\nSupply values for the following parameters:\nGroupScope: （模拟器：请指定 -GroupScope Global|DomainLocal|Universal）','e'); return; }
         var scope={global:'Global',domainlocal:'DomainLocal',universal:'通用','0':'DomainLocal','1':'Global','2':'通用'}[String(sc).toLowerCase()]; if(!scope){ say("New-ADGroup : Cannot convert value '"+sc+"' to type GroupScope.",'e'); return; }
         var cat={security:'Security',distribution:'Distribution'}[String(a.P.groupcategory||'Security').toLowerCase()]||'Security'; var path=normDN(a.P.path||('cn=users,'+ROOT)); if(path!==ROOT&&!C[path]){ err('New-ADGroup','Directory object not found'); return; }
         if(G[String(nm).toLowerCase()]){ err('New-ADGroup','The specified group already exists','ResourceExists'); return; } G[String(nm).toLowerCase()]={name:String(nm),scope:scope,cat:cat,parent:path,members:[]}; fresh['g:'+String(nm).toLowerCase()]=1; },
-      'add-adgroupmember':function(a,rm){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } var ms=String(a.P.members||a.pos[1]||'').split(',').map(function(s){return s.trim();}).filter(Boolean); if(!ms.length){ say('-Members kerak','e'); return; }
+      'add-adgroupmember':function(a,rm){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } var ms=String(a.P.members||a.pos[1]||'').split(',').map(function(s){return s.trim();}).filter(Boolean); if(!ms.length){ say('需要 -Members','e'); return; }
         for(var i=0;i<ms.length;i++){ var x=findU(ms[i]); if(!x){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+ms[i]+"' under: 'DC=adu,DC=local'."); return; } var s=x.sam.toLowerCase(), ix=g.members.indexOf(s); if(rm){ if(ix>=0) g.members.splice(ix,1); } else if(ix<0) g.members.push(s); } },
       'remove-adgroupmember':function(a){ H['add-adgroupmember'](a,true); },
       'get-adgroupmember':function(a){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err('Get-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } table(g.members.map(function(s){ var x=U[s]; return [x.name,x.sam,'user']; }),['name','SamAccountName','objectClass']); },
@@ -906,16 +906,16 @@ The target server will be configured as a domain controller and restarted...</pr
       'unlock-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Unlock-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } FL.seen=1; x.locked=false; },
       'disable-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Disable-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } x.enabled=false; },
       'enable-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Enable-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } x.enabled=true; },
-      'set-adaccountpassword':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADAccountPassword',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(!a.P.newpassword){ say('Please enter the desired password for \''+x.name+'\'\nPassword: ********  (simulyator)','c'); } if(x.locked) say('# Parol yangilandi, lekin hisob hali qulflangan — Unlock-ADAccount ham kerak.','y'); },
+      'set-adaccountpassword':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADAccountPassword',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(!a.P.newpassword){ say('Please enter the desired password for \''+x.name+'\'\nPassword: ********  （模拟器）','c'); } if(x.locked) say('# 密码已更新，但账户仍处于锁定状态，还需要执行 Unlock-ADAccount。','y'); },
       'set-aduser':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADUser',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(a.P.enabled!==undefined) x.enabled=bool(a.P.enabled); },
       'cls':function(){ o.innerHTML=''; }, 'clear-host':function(){ o.innerHTML=''; },
       'import-module':function(){ }
     };
     function run(line){ say('PS C:\\> '+line); if(!line.trim()) return; hist.push(line); hi=hist.length; fresh={};
-      var a=parse(tok(line)); var f=H[a.cmd]; if(!f){ say(a.raw+" : The term '"+a.raw+"' is not recognized as the name of a cmdlet, function, script file, or operable program.\n# Get-Help — simulyatordagi buyruqlar ro‘yxati.",'e'); return; }
+      var a=parse(tok(line)); var f=H[a.cmd]; if(!f){ say(a.raw+" : The term '"+a.raw+"' is not recognized as the name of a cmdlet, function, script file, or operable program.\n# Get-Help — 模拟器中的命令列表。",'e'); return; }
       f(a); check(); render(); }
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
-    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n# DC01.adu.local — ActiveDirectory moduli yuklangan. Get-Help — buyruqlar ro‘yxati.','c'); render();
+    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n# DC01.adu.local — 已加载 ActiveDirectory 模块。Get-Help — 命令列表。','c'); render();
   })();
   </script>
 
@@ -978,16 +978,16 @@ C:\&gt; gpresult /r | findstr /i "Applied"
   (function(){
     var W=document.getElementById('m10-perm'); if(!W) return;
     var GR=['Domain Users','GG_Buxgalteriya','GG_Amaliyotchi'];
-    var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny (hammasi)'];
+    var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny（全部）'];
     var st={sh:[3,0,0],nt:[2,3,0]};
-    var US=[['Dilnoza (buxgalter)',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
-    var LV=['Kirish yo‘q','Faqat o‘qish','O‘zgartirish','To‘liq nazorat'];
+    var US=[['Dilnoza（会计）',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
+    var LV=['无访问权限','只读','修改','完全控制'];
     W.querySelector('.m10p-b').innerHTML=GR.map(function(g,i){ return '<tr><td><code>'+g+'</code></td><td><select data-t="sh" data-i="'+i+'">'+SH.map(function(x,j){return '<option value="'+j+'"'+(st.sh[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td><td><select data-t="nt" data-i="'+i+'">'+NT.map(function(x,j){return '<option value="'+j+'"'+(st.nt[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td></tr>'; }).join('');
     function calc(){ var okN=0;
       var html=US.map(function(u){ var s=0,n=0,deny=false; u[1].forEach(function(g){ s=Math.max(s,st.sh[g]); if(st.nt[g]===4) deny=true; else n=Math.max(n,st.nt[g]); }); if(deny) n=0; var e=Math.min(s,n), good=e===u[2]; if(good) okN++;
-        return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>kerak: '+LV[u[2]]+'</small></div>'; }).join('');
+        return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>要求： '+LV[u[2]]+'</small></div>'; }).join('');
       var noFull=st.nt.indexOf(3)<0; W.querySelector('.m10p-r').innerHTML=html;
-      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Mukammal!</b> Eng kam imtiyoz tamoyili bajarildi. E’tibor bering: Deny yagona yo‘l edi, chunki amaliyotchi ham Domain Users a’zosi.':'Holat: '+sc+' / 4 shart bajarildi.'+(noFull?'':' NTFS中仍有Full Control。'));
+      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>完美！</b>符合最小权限原则。请注意：只能使用 Deny，因为实习生同时也是 Domain Users 的成员。':'Holat: '+sc+' / 4 个条件已满足。'+(noFull?'':' NTFS中仍有Full Control。'));
       if(window.KG&&window.KG.setScore) window.KG.setScore('m10-perm',sc,4,'有效权限：share + NTFS'); }
     W.addEventListener('change',function(e){ var s=e.target; if(!s.getAttribute('data-t')) return; st[s.getAttribute('data-t')][+s.getAttribute('data-i')]=+s.value; calc(); });
     calc();
@@ -1044,9 +1044,9 @@ for _ in range(n):
   </script></div>
 
   <div class="w-trials" data-title="先预测，再在计算器中验证"><script type="application/json">
-  [{"t":"Share Read，NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Sevara通过网络能做什么？","o":["To‘liq nazorat","Faqat o‘qish","Kirish yo‘q","O‘zgartirish"],"a":1},"result":"Faqat o‘qish","why":"Tarmoq orqali samarali huquq — share va NTFS’ning kichigi: min(Read, Full) = Read.","more":"如果Sevara走到服务器前本地登录，则NTFS中的Full Control生效（share权限只对网络有效）。"},
-   {"t":"两个组的叠加","task":"<p>Dilnoza: Domain Users (NTFS Read) va GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Natija?","o":["Faqat o‘qish","O‘zgartirish","Kirish yo‘q","To‘liq nazorat"],"a":1},"result":"O‘zgartirish","why":"Bir darajadagi guruh ruxsatlari qo‘shiladi: NTFS = max(Read, Modify) = Modify; share = Change → min = O‘zgartirish."},
-   {"t":"Deny与成员关系","task":"<p>GG_Amaliyotchi uchun NTFS = Deny, Domain Users NTFS = Modify, share Domain Users = Change.</p>","predict":{"q":"Timur能做什么？","o":["O‘zgartirish","Faqat o‘qish","Kirish yo‘q","Faqat yozish"],"a":2},"result":"Kirish yo‘q","why":"明确的Deny优先于任何Allow。请谨慎使用Deny：当一个人属于多个组时，它可能导致意想不到的封锁。"}]
+  [{"t":"Share Read，NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Sevara通过网络能做什么？","o":["完全控制","只读","无访问权限","修改"],"a":1},"result":"只读","why":"通过网络访问的有效权限是共享与 NTFS 中较小者：min(Read, Full) = Read。","more":"如果Sevara走到服务器前本地登录，则NTFS中的Full Control生效（share权限只对网络有效）。"},
+   {"t":"两个组的叠加","task":"<p>Dilnoza：Domain Users（NTFS Read）和 GG_Buxgalteriya（NTFS Modify）；share Domain Users = Change。</p>","predict":{"q":"Natija?","o":["只读","修改","无访问权限","完全控制"],"a":1},"result":"修改","why":"同一级别的组权限叠加：NTFS = max(Read, Modify) = Modify；share = Change → min = 更改。"},
+   {"t":"Deny与成员关系","task":"<p>GG_Amaliyotchi 的 NTFS = Deny，Domain Users 的 NTFS = Modify，share Domain Users = Change。</p>","predict":{"q":"Timur能做什么？","o":["修改","只读","无访问权限","仅写入"],"a":2},"result":"无访问权限","why":"明确的Deny优先于任何Allow。请谨慎使用Deny：当一个人属于多个组时，它可能导致意想不到的封锁。"}]
   </script></div>
 </section>
 
@@ -1081,7 +1081,7 @@ for _ in range(n):
   [{"s":"Server Core没有图形界面，因此无法远程管理。","a":false,"e":"恰恰相反：它就是为远程管理（Server Manager、Windows Admin Center、PowerShell Remoting）而设计的。"},
    {"s":"OU是一种安全组，可以给它授予文件夹权限。","a":false,"e":"OU是管理容器（GPO、委派）。权限授予的是组。"},
    {"s":"Global组只能包含同一个域的账户。","a":true,"e":"因此它被用于“汇集人员”。"},
-   {"s":"Share = Change, NTFS = Read bo‘lsa, tarmoq orqali foydalanuvchi faylni o‘zgartira oladi.","a":false,"e":"min(Change, Read) = Read."},
+   {"s":"当 Share = Change、NTFS = Read 时，用户可以通过网络修改文件。","a":false,"e":"min(Change, Read) = Read."},
    {"s":"明确授予的Deny权限优先于Allow。","a":true,"e":"因此要少用、慎用Deny。"}]
   </script></div>
 </section>
@@ -1091,14 +1091,14 @@ for _ in range(n):
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
   [{"q":"运行大量虚拟机的数据中心适合哪种版本？","o":["Datacenter","Essentials","Standard","Home"],"a":0,"e":"Datacenter授权无限数量的虚拟机。"},
    {"q":"在PowerShell中安装角色和功能的命令是什么？","o":["Install-WindowsFeature","New-ADUser","Add-Role","Enable-Server"],"a":0,"e":"例如：<code>Install-WindowsFeature DHCP -IncludeManagementTools</code>。"},
-   {"q":"在Active Directory中，用什么来按部门对对象分组并为其链接GPO？","o":["OU","Global guruh","Sayt","共享"],"a":0,"e":"OU——组织单位。"},
-   {"q":"哪台服务器存储AD数据库并进行认证？","o":["Domen kontrolleri","Fayl server","DHCP server","Print server"],"a":0,"e":"DC — NTDS.dit bazasi bilan."},
+   {"q":"在Active Directory中，用什么来按部门对对象分组并为其链接GPO？","o":["OU","Global guruh","网站","共享"],"a":0,"e":"OU——组织单位。"},
+   {"q":"哪台服务器存储AD数据库并进行认证？","o":["域控制器","Fayl server","DHCP server","Print server"],"a":0,"e":"DC，它带有 NTDS.dit 数据库。"},
    {"q":"AD中的主要认证协议是什么？","o":["Kerberos","FTP","SNMP","SMTP"],"a":0,"e":"Kerberos, port 88."},
    {"q":"在AGDLP中，权限（Permission）授予哪种组？","o":["Domain Local","Global","通用","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions。"},
-   {"q":"哪条命令用于解锁被锁定的账户？","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable — o‘chirilgan hisobni yoqadi; qulf boshqa holat."},
-   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","Kirish yo‘q"],"a":0,"e":"取最严格的。"},
+   {"q":"哪条命令用于解锁被锁定的账户？","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable 用于启用被禁用的账户；锁定是另一种状态。"},
+   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","无访问权限"],"a":0,"e":"取最严格的。"},
    {"q":"SMB协议运行在哪个端口？","o":["TCP 445","TCP 80","UDP 53","TCP 3389"],"a":0,"e":"3389 — RDP, 53 — DNS."},
-   {"q":"GPO的应用顺序是什么？","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","Tartib yo‘q"],"a":0,"e":"LSDOU; oxirgi qo‘llangani (eng yaqin OU) ustun."}]
+   {"q":"GPO的应用顺序是什么？","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","没有顺序"],"a":0,"e":"按 LSDOU 顺序；最后应用的（最近的 OU）优先。"}]
   </script></div>
 </section>
 
@@ -1127,7 +1127,7 @@ for _ in range(n):
     <li>创建一个共享文件夹，配置share和NTFS权限；用两个不同的用户测试并截图。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Universitet fakulteti: dekanat, 4 kafedra, talabalar; har kafedra uchun umumiy papka.","Tuman hokimligi: rahbariyat, 5 bo‘lim, murojaatlar bilan ishlash bo‘limi; bo‘lim papkalari.","Bank filiali: boshqaruv, kredit bo‘limi, kassa, IT; kredit hujjatlari papkasi (qattiq huquqlar).","学校：行政部门、教师（按学科）、计算机课学生。","医院：主任医师、各科室（内科、外科、检验科）、挂号处。","IT Park startapi: dasturchilar, dizaynerlar, buxgalteriya, HR; loyiha papkalari.","Uzum仓库办公室：领导层、物流、仓库操作员（轮班）、IT。","网吧连锁：3家分店的OU、收银员、技术人员。","酒店：前台、客房服务、餐厅、会计室。","工厂：办公室、生产班组长、质量控制、仓库。","公证处：公证员、助理、档案（只读）。","学院：领导班子、教师、班长、图书馆。"]
+  ["大学学院：院长办公室、4 个教研室、学生；每个教研室一个共享文件夹。","区政府：领导层、5 个部门、信访处理部门；各部门文件夹。","银行分行：管理层、信贷部、出纳、IT；贷款文件夹（严格权限）。","学校：行政部门、教师（按学科）、计算机课学生。","医院：主任医师、各科室（内科、外科、检验科）、挂号处。","IT Park 初创公司：开发人员、设计师、财务、HR；项目文件夹。","Uzum仓库办公室：领导层、物流、仓库操作员（轮班）、IT。","网吧连锁：3家分店的OU、收银员、技术人员。","酒店：前台、客房服务、餐厅、会计室。","工厂：办公室、生产班组长、质量控制、仓库。","公证处：公证员、助理、档案（只读）。","学院：领导班子、教师、班长、图书馆。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1325,7 +1325,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1339,7 +1339,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1471,7 +1471,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

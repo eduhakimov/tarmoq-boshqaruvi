@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/14_Virtualizatsiya_va_bulutli_texnologiyalar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/14_Virtualizatsiya_va_bulutli_texnologiyalar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/14_Virtualizatsiya_va_bulutli_texnologiyalar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/14_Virtualizatsiya_va_bulutli_texnologiyalar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/14_Virtualizatsiya_va_bulutli_texnologiyalar.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "tmb", "title": "虚拟化与云计算技术", "lead": "上一课我们了解了数据中心的“硬件”一面。现在我们要<b>用软件把这些硬件分割开来</b>：一台物理服务器上运行几十台虚拟机，按一下按钮就有一台新服务器，五分钟搭好整个网络——这就是虚拟化和云。今天我们将专门从<b>虚拟化与云</b>数据中心的角度，审视数据中心的概念、架构以及能源和安全要求。", "duration": "2 个学时（80 分钟）", "goals": ["区分物理、虚拟化、软件定义（SDDC）和云数据中心", "解释 NIST 定义的云的 5 个特征、IaaS/PaaS/SaaS 以及部署模型", "比较 1 型和 2 型虚拟机监控程序、虚拟机的组成、虚拟交换机和容器", "使用 Hyper-V（PowerShell）、KVM（virsh）和云 CLI 命令创建和查看虚拟资源", "计算服务器整合带来的节能量和集群的 N+1 冗余", "运用虚拟和云基础设施的安全威胁知识以及责任共担模型"], "plan": ["数据中心的概念", "架构与组成部分", "能源与安全要求"], "file": "14_Virtualizatsiya_va_bulutli_texnologiyalar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "tmb", "title": "虚拟化与云计算技术", "lead": "上一课我们了解了数据中心的“硬件”一面。现在我们要<b>用软件把这些硬件分割开来</b>：一台物理服务器上运行几十台虚拟机，按一下按钮就有一台新服务器，五分钟搭好整个网络——这就是虚拟化和云。今天我们将专门从<b>虚拟化与云</b>数据中心的角度，审视数据中心的概念、架构以及能源和安全要求。", "duration": "2课时（80分钟）", "goals": ["区分物理、虚拟化、软件定义（SDDC）和云数据中心", "解释 NIST 定义的云的 5 个特征、IaaS/PaaS/SaaS 以及部署模型", "比较 1 型和 2 型虚拟机监控程序、虚拟机的组成、虚拟交换机和容器", "使用 Hyper-V（PowerShell）、KVM（virsh）和云 CLI 命令创建和查看虚拟资源", "计算服务器整合带来的节能量和集群的 N+1 冗余", "运用虚拟和云基础设施的安全威胁知识以及责任共担模型"], "plan": ["数据中心的概念", "架构与组成部分", "能源与安全要求"], "file": "14_Virtualizatsiya_va_bulutli_texnologiyalar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Virtualizatsiya (virtualization)","d":"一个物理资源 （服务器，磁盘，网络） 分为几个逻辑上独立的资源."},
-   {"t":"虚拟机监控器（hypervisor, VMM）","d":"它是创建虚拟机并分配物理CPU，RAM，磁盘和网络的软件层."},
-   {"t":"虚拟机（VM）","d":"拥有自己的操作系统，vCPU，vRAM，虚拟磁盘和虚拟网卡的\"软件计算机\"."},
-   {"t":"主机 / 客户端","d":"Xost — gipervizor o‘rnatilgan jismoniy server; mehmon — uning ichidagi virtual mashina operatsion tizimi."},
-   {"t":"虚拟交换机 （vSwitch）","d":"超级网络中的软件交换机：将虚拟机连接到实体网络，并支持VLAN."},
-   {"t":"Konteyner (container)","d":"主机是一个轻量级的隔离环境 （Docker），它可以将OT核心分开运行.比VM更轻，但其隔离性较弱."},
-   {"t":"IaaS / PaaS / SaaS 服务","d":"云服务模式：基础架构 （VM，网络），平台 （现成环境，数据库），预制软件 （Gmail，微软365）."},
-   {"t":"SDDC","d":"软件定义数据中心 （Software-Defined Data Center） 是一个完全虚拟的，由软件控制的计算，网络和存储中心."},
-   {"t":"热迁移（live migration）","d":"移动一个正在运行的虚拟机，而不要停止它 （vMotion， Hyper- V Live Migration）."},
-   {"t":"整体责任模式","d":"云中的安全性由供应商和客户共享：提供商是\"云本身\"，而客户则是\"云上的东西\"."}
+   {"t":"Virtualizatsiya (virtualization)","d":"把一个物理资源（服务器、磁盘、网络）划分为多个彼此隔离的逻辑资源的技术。"},
+   {"t":"虚拟机监控器（hypervisor, VMM）","d":"创建虚拟机并向其分配物理 CPU、RAM、磁盘和网络的软件层。"},
+   {"t":"虚拟机（VM）","d":"一台“软件计算机”，拥有自己的操作系统、vCPU、vRAM、虚拟磁盘和虚拟网卡。"},
+   {"t":"宿主机 / 客户机（host / guest）","d":"宿主机是安装了虚拟机监控程序的物理服务器；客户机是其中虚拟机的操作系统。"},
+   {"t":"虚拟交换机（vSwitch）","d":"虚拟机监控程序内部的软件交换机：连接虚拟机彼此及物理网络，支持 VLAN。"},
+   {"t":"Konteyner (container)","d":"共享宿主机操作系统内核的轻量级隔离环境（Docker）。比虚拟机轻，但隔离性较弱。"},
+   {"t":"IaaS / PaaS / SaaS","d":"云服务模型：基础设施（虚拟机、网络）、平台（现成环境、数据库）、现成软件（Gmail、Microsoft 365）。"},
+   {"t":"SDDC","d":"Software-Defined Data Center（软件定义数据中心）：计算、网络和存储全部虚拟化并由软件管理的数据中心。"},
+   {"t":"热迁移（live migration）","d":"在不停机的情况下把运行中的虚拟机从一台主机迁移到另一台（vMotion、Hyper-V Live Migration）。"},
+   {"t":"责任共担模型","d":"云中的安全由服务商和客户分担：服务商负责“云本身”，客户负责“云内部”的内容。"}
   ]
   </script></div>
 </section>
@@ -701,16 +701,16 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <p><b>部署模型：</b><b>公有云</b>（public——AWS、Azure、Google Cloud、Yandex Cloud）、<b>私有云</b>（private——组织自有的云平台，例如基于 OpenStack 或 VMware）、<b>社区云</b>（community——同一行业的组织共用）、<b>混合云</b>（hybrid——私有云与公有云结合使用，例如个人数据放在本地数据中心，网站放在公有云）。</p>
   <div class="w-match" data-title="判断服务模型"><script type="application/json">
-  [["学生使用微软365邮件","SaaS"],["管理员在云端创建 Ubuntu VM 并安装 Nginx","IaaS"],["程序员加载代码，提供商管理服务器和OT","PaaS"],["银行将在自己的服务器上管理虚拟化集群","On-premise (xususiy)"],["一部分在本地DC，另一部分在公共云.","Gibrid bulut"]]
+  [["学生使用大学的 Microsoft 365 邮箱","SaaS"],["管理员在云中创建 Ubuntu 虚拟机并安装 Nginx","IaaS"],["开发者上传代码，服务器和操作系统由服务商管理","PaaS"],["银行管理自己大楼内服务器上的虚拟化集群","On-premise (xususiy)"],["系统一部分在本地数据中心，一部分在公有云","混合云"]]
   </script></div>
 
   <div class="callout info"><span class="ct">乌兹别克斯坦背景</span><p>由于要求个人数据必须存储在境内，许多组织选择<b>混合</b>模式：客户数据库放在本地数据中心的私有云中，而对外网站、CDN 或测试环境放在公有云中。管理员必须能够把两个世界当作一个网络来管理（通过 VPN 或专线）。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 14.1"><script type="application/json">
-  [{"s":"在 IaaS 中，更新操作系统是客户的任务.","a":true,"e":"IaaS da provayder virtualizatsiyagacha bo‘lgan qatlamlarni boshqaradi; OT, patchlar, ilovalar — mijozda."},
-   {"s":"在SaaS中，客户端可以自行配置服务器的操作系统.","a":false,"e":"在SaaS中，客户只能使用应用程序并负责自己的数据和用户帐户."},
-   {"s":"快速弹性：根据负载自动增加和减少资源.","a":true,"e":"例如，在折扣日，服务器的数量自动从4个增加到20个."},
-   {"s":"在SDDC中，只有服务器是虚拟化的，而网络仍然是物理的.","a":false,"e":"SDDC 计算，网络 （SDN） 和存储 （SDS） 这三种都是软件定义的."}]
+  [{"s":"在 IaaS 中，更新操作系统是客户的任务。","a":true,"e":"在 IaaS 中，服务商管理到虚拟化为止的各层；操作系统、补丁和应用由客户负责。"},
+   {"s":"在 SaaS 中，客户自己配置服务器的操作系统。","a":false,"e":"在 SaaS 中，客户只使用软件，并对自己的数据和用户账户负责。"},
+   {"s":"快速弹性：根据负载自动增加和减少资源。","a":true,"e":"例如，在促销日 Web 服务器数量自动从 4 台增加到 20 台。"},
+   {"s":"在 SDDC 中只有服务器被虚拟化，网络仍然是物理的。","a":false,"e":"SDDC：计算、网络（SDN）和存储（SDS）三者都由软件定义。"}]
   </script></div>
 </section>
 
@@ -846,23 +846,23 @@ az vm list -g rg-andijan -o table</pre>
   (function(){
     var w=document.getElementById('m14-hv'); if(!w) return;
     var CORES=16, RAM=128;
-    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'Baza (SQL)',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'Pochta',c:4,r:16},hemis:{n:'HEMIS ilova',c:6,r:24}};
+    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'数据库（SQL）',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'邮件',c:4,r:16},hemis:{n:'HEMIS 应用',c:6,r:24}};
     var hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}], seq=0;
     var pal=w.querySelector('.m14-pal'), box=w.querySelector('.m14-hosts'), log=w.querySelector('.m14-log');
     Object.keys(TPL).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+TPL[k].n+' ('+TPL[k].c+' vCPU, '+TPL[k].r+' GB)';b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
     function load(h){return h.vms.reduce(function(a,v){a.c+=TPL[v.k].c;a.r+=TPL[v.k].r;return a;},{c:0,r:0});}
     function best(need){var bi=-1,bf=-1;hosts.forEach(function(h,i){if(!h.up)return;var l=load(h),free=RAM-l.r;if(free>=need&&free>bf){bf=free;bi=i;}});return bi;}
-    function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' uchun '+TPL[k].r+' 没有GB RAM 的运行主机.';return false;}
-      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' (eng ko‘p bo‘sh RAM).';draw();return true;}
+    function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' 对应 '+TPL[k].r+' GB 空闲 RAM 的运行中主机不存在。';return false;}
+      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' （空闲 RAM 最多）。';draw();return true;}
     function fail(i){
-      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' 重启. 机器人将保持在位 （可手动重平衡）.';draw();return;}
+      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' 已重新启动。虚拟机留在原处（之后可手动迁回以实现均衡）。';draw();return;}
       var up=hosts.filter(function(h){return h.up;}).length;
-      if(up<=1){log.innerHTML=':ik-ogoh: Oxirgi xostni o‘chirib bo‘lmaydi.';return;}
+      if(up<=1){log.innerHTML=':ik-ogoh: 不能关闭最后一台主机。';return;}
       hosts[i].up=false; var orphan=hosts[i].vms; hosts[i].vms=[]; var lost=[];
       orphan.sort(function(a,b){return TPL[b.k].r-TPL[a.k].r;}).forEach(function(v){var j=best(TPL[v.k].r);if(j<0){lost.push(TPL[v.k].n);}else{v.mig=true;hosts[j].vms.push(v);}});
-      var m=':ik-ogoh: <b>Xost-'+(i+1)+' 没有了！</b> HA 在其它主机上重新启动了它的虚拟机 （蓝色）.';
-      if(lost.length) m+='<br>:ik-yoq: <b>Sig‘madi:</b> '+lost.join(', ')+' 这些服务停止了. 该集群无法满足N+1的要求：每个主机的RAM占用量约为 '+Math.round((up-1)/up*100)+'不应该超过百分比.';
-      else m+='<br>:ik-ok: Barcha VM lar sig‘di — klaster N+1 ga mos.';
+      var m=':ik-ogoh: <b>Xost-'+(i+1)+' 发生故障！</b> HA 已在其余主机上重启它的虚拟机（蓝色显示）。';
+      if(lost.length) m+='<br>:ik-yoq: <b>放不下：</b> '+lost.join(', ')+' ，这些服务已停止。集群不满足 N+1 要求：每台主机的 RAM 占用率本应不超过约 '+Math.round((up-1)/up*100)+'%。';
+      else m+='<br>:ik-ok: 所有虚拟机都放得下，集群符合 N+1。';
       log.innerHTML=m; draw();
     }
     function draw(){
@@ -871,17 +871,17 @@ az vm list -g rg-andijan -o table</pre>
         var l=load(h), d=document.createElement('div'); d.className='m14-h'+(h.up?'':' down');
         var rp=l.r/RAM*100, cp=l.c/CORES;
         var rc=rp>90?'var(--bad)':rp>70?'var(--warn)':'var(--ok)';
-        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' (o‘chiq)')+'</span><button type="button">'+(h.up?'Ishdan chiqdi':'Qayta yoqish')+'</button></h5>'+
+        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' （已关闭）')+'</span><button type="button">'+(h.up?'故障':'重新开启')+'</button></h5>'+
           '<div class="m14-s">RAM '+l.r+' / '+RAM+' GB</div><div class="m14-bar"><i style="width:'+Math.min(100,rp)+'%;background:'+rc+'"></i></div>'+
-          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' yadro → nisbat '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
+          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' 核心 → 比值 '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
         var vv=d.querySelector('.m14-v');
-        h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='O‘chirish';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
+        h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='删除';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
         d.querySelector('h5 button').addEventListener('click',function(){fail(i);});
         box.appendChild(d);
       });
     }
-    w.querySelector('.m14-demo').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];['db','db','hemis','hemis','web','web','web','mail','mail','dc','dc','dc','file','file'].forEach(function(k){add(k,true);});log.innerHTML='模板已安装.现在，在任意主机上点击"终止".所有虚拟机都能容纳吗？';draw();});
-    w.querySelector('.m14-clr').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];log.innerHTML='Klaster bo‘sh.';draw();});
+    w.querySelector('.m14-demo').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];['db','db','hemis','hemis','web','web','web','mail','mail','dc','dc','dc','file','file'].forEach(function(k){add(k,true);});log.innerHTML='示例已部署。现在在任意主机上点击“故障”，看看所有虚拟机能否放得下？';draw();});
+    w.querySelector('.m14-clr').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];log.innerHTML='集群为空。';draw();});
     draw();
   })();
   </script>
@@ -943,9 +943,9 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
     <li><div class="st-title">日志与监控</div><p>开启所有 API 调用日志（CloudTrail、Azure Activity Log）并发送到 SIEM；配置费用告警。</p></li>
   </ol>
   <div class="w-quiz" data-title="情境题"><script type="application/json">
-  [{"q":"在云端的Ubuntu虚拟机 （IaaS） 中发现了OpenSSH漏洞. 谁需要更新？","o":["客户端 （VM 管理员）","Bulut provayderi","开发人员自行安装Ubuntu","没有人 云自动保护"],"a":0,"e":"在IaaS中，客户负责客户的OT."},
-   {"q":"Security group’da 3389-port 0.0.0.0/0 uchun ochiq. Eng to‘g‘ri harakat?","o":["将源限制为办公IP或VPN子网","将端口更改为3390并保持在此状态","只需更长的密码","没有任何东西 RDP 安全"],"a":0,"e":"互联网上的RDP是密码收集攻击的常见目标."},
-   {"q":"哪个工具可以在同一主机上控制两个虚拟机之间的流量？","o":["vSwitch VLAN 和分布式 （微分段） 防火墙","仅限建筑物边界防火墙","Antivirus","UPS"],"a":0,"e":"这种流量可能不会进入实体网络."}]
+  [{"q":"云中的 Ubuntu 虚拟机（IaaS）发现了 OpenSSH 漏洞。应由谁更新？","o":["客户（虚拟机管理员）","云提供商","Ubuntu 开发商会自行安装","无需任何人，云会自动防护"],"a":0,"e":"在 IaaS 中，客户机操作系统由客户负责。"},
+   {"q":"安全组中 3389 端口对 0.0.0.0/0 开放。最正确的做法是什么？","o":["把来源限制为办公室 IP 或 VPN 子网","把端口改为 3390 后保持原样","把密码改长一些就够了","什么都不做，RDP 是安全的"],"a":0,"e":"向互联网开放的 RDP 是密码爆破攻击的长期目标。"},
+   {"q":"哪种手段可以控制同一主机上两台虚拟机之间的流量？","o":["vSwitch 的 VLAN 和分布式（微分段）防火墙","只有大楼的边界防火墙","Antivirus","UPS"],"a":0,"e":"这类流量可能根本不会进入物理网络。"}]
   </script></div>
 </section>
 
@@ -978,27 +978,27 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
     <div><span class="e">:ik-kompyuter:</span><b>学生</b>笔记本上的VirtualBox：Windows Server、Ubuntu和Kali Linux——一台电脑上的整个网络实验室。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"KVM  1 是一个超视器，它是 Linux 内核的一部分.","a":true,"e":"KVM是一个核心模块，它将Linux变成一个硬质的超级浏览器."},
-   {"s":"每个容器都带有一个独立的OT核心.","a":false,"e":"Konteynerlar xost yadrosini bo‘lishadi; alohida yadro — VM xususiyati."},
-   {"s":"连接到Hyper-V的私有交换机后，虚拟机也可以与主机通信.","a":false,"e":"只有虚拟机可以使用私有.需要Internal才能与主机连接."},
-   {"s":"快照可以替代完整的备份.","a":false,"e":"截图将被存储在该存储系统中，而不会对其进行破坏."},
-   {"s":"在云中设置安全组规则是客户端的任务.","a":true,"e":"这就是云端的安全性，也就是客户责任."}]
+  [{"s":"KVM 是 1 型虚拟机监控程序，是 Linux 内核的一部分。","a":true,"e":"KVM 是一个内核模块，它把 Linux 变成裸金属虚拟机监控程序。"},
+   {"s":"每个容器都运行在独立的操作系统内核上。","a":false,"e":"容器共享宿主机内核；独立内核是虚拟机的特性。"},
+   {"s":"连接到 Hyper-V Private 交换机的虚拟机也可以与宿主机通信。","a":false,"e":"Private 只允许虚拟机之间通信。与宿主机通信需要 Internal。"},
+   {"s":"快照可以代替完整备份。","a":false,"e":"快照存放在同一存储系统上，无法防范该系统损坏。"},
+   {"s":"在云中配置安全组规则是客户的任务。","a":true,"e":"这属于“云内部”的安全，即客户的责任。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 14 结业测试"><script type="application/json">
-  [{"q":"虚拟化的核心思想是什么？","o":["将一个物理资源分成几个孤立的逻辑资源","通过连接服务器","Ma’lumotlarni siqish","在一个 OT 中运行所有应用程序"],"a":0,"e":"超级浏览器将CPU，RAM，磁盘和网络分为虚拟机."},
-   {"q":"什么是第二类 （托管） 的超视频？","o":["Oracle VirtualBox","VMware ESXi","微软的 Hyper- V 服务器","KVM"],"a":0,"e":"虚拟盒可以在普通的OT上运行."},
-   {"q":"根据 NIST 的定义 ，云的特性不是：","o":["强制使用单用户物理服务器","快速弹性伸缩","可计量服务","自助服务"],"a":0,"e":"相反，云是基于资源库和多租户."},
-   {"q":"程序员只能下载代码，提供商管理OT和运行时.这是什么模型？","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"作为一个服务的平台."},
-   {"q":"在Hyper-V中，切换器的类型是将虚拟机输入物理网络吗？","o":["External","Internal","Private","Loopback"],"a":0,"e":"连接到外部物理网络卡."},
-   {"q":"虚拟磁盘文件扩展名 Hyper-V？","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
-   {"q":"如何将正在运行的虚拟机移动到另一个主机而不会停止？","o":["热迁移（live migration）","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"移动，Hyper-V直播迁移， virsh --live的迁移"},
-   {"q":"在一个有4个主机的集群中，每个主机的RAM容量应该不超过多少？","o":["75%","50%","95%","25%"],"a":0,"e":"Bitta xost o‘chsa, uning yuki qolgan 3 taga taqsimlanadi: (n−1)/n = 3/4."},
-   {"q":"什么是虚拟机逃生？","o":["不经授权的退出客户端","将虚拟机迁移到另一个主机","关闭虚拟机","从虚拟机上访问网络"],"a":0,"e":"这种隔离的破坏是最危险的威胁之一."},
-   {"q":"供应商在共同责任模式中负责的是什么？","o":["数据中心，物理服务器和超级浏览器的安全性","Mijozning parollari","客户端的安全组规则","在客户机上进行OT更新"],"a":0,"e":"云端本身就是提供者，而云端内部则是客户."}]
+  [{"q":"虚拟化的基本思想是什么？","o":["把一个物理资源划分为多个隔离的逻辑资源","用网线把服务器相互连接起来","压缩数据","在同一个操作系统中运行所有程序"],"a":0,"e":"虚拟机监控程序把 CPU、RAM、磁盘和网络分配给各虚拟机。"},
+   {"q":"下列哪个是 2 型（托管型）虚拟机监控程序？","o":["Oracle VirtualBox","VMware ESXi","Microsoft Hyper-V Server","KVM"],"a":0,"e":"VirtualBox 作为程序运行在普通操作系统之上。"},
+   {"q":"按照 NIST 的定义，下列哪项不是云的特征：","o":["必须为单个用户分配专用物理服务器","快速弹性伸缩","可计量服务","自助服务"],"a":0,"e":"恰恰相反，云建立在资源池和多租户之上。"},
+   {"q":"开发者只上传代码，操作系统和运行时由服务商管理。这是哪种模型？","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"平台即服务。"},
+   {"q":"Hyper-V 中哪种交换机类型把虚拟机接入物理局域网？","o":["External","Internal","Private","Loopback"],"a":0,"e":"External 绑定到物理网卡。"},
+   {"q":"Hyper-V 虚拟磁盘文件的扩展名是什么？","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
+   {"q":"在不停机的情况下把运行中的虚拟机迁到另一台主机叫什么？","o":["热迁移（live migration）","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"vMotion、Hyper-V Live Migration、virsh migrate --live。"},
+   {"q":"在 4 台主机的集群中，要满足 N+1，每台主机的 RAM 占用率大约不应超过多少？","o":["75%","50%","95%","25%"],"a":0,"e":"一台主机宕机后，它的负载分摊到其余 3 台上：(n−1)/n = 3/4。"},
+   {"q":"什么是虚拟机逃逸（VM escape）？","o":["从客户机操作系统未授权地“逃逸”到虚拟机监控程序或宿主机","把虚拟机迁移到另一台主机","关闭虚拟机","从虚拟机访问互联网"],"a":0,"e":"这破坏了隔离性，是最危险的威胁之一。"},
+   {"q":"在责任共担模型中，服务商负责什么？","o":["数据中心、物理服务器和虚拟机监控程序的安全","客户的密码","客户的安全组规则","客户虚拟机中的操作系统更新"],"a":0,"e":"“云本身”归服务商，“云内部”归客户。"}]
   </script></div>
 </section>
 
@@ -1029,7 +1029,7 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
     <li>安全部分：责任共担表、IAM、MFA、security group 规则、备份。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["省政府：将20个旧服务器整合到Hyper-V集群中.","大学：将LMS和HEMIS迁移到一个拥有3个主机的Proxmox VE （KVM） 集群.","互联网咖啡馆：将25个工作位转换为虚拟办公桌.","商业银行分支机构：混合模式，客户数据在本地，内部门户公开云.","像葡萄一样的市场：通过自动扩展将Web层迁移到云端.","创业公司IT Park：一个全云 （IaaS+PaaS） 的开发，测试和生产环境.","私人诊所：医疗服务的私有云和加密需求.","学校网络：该地区15所学校的集中虚拟服务器.","物流公司：边缘虚拟机和中心云为仓储系统.","电视：使用GPU进行视频编辑的虚拟工作站.","公共服务中心：集装箱 （Docker） 和虚拟机的协同应用.","校园实验室：一个基于VirtualBox/Hyper-V的学生网络实验室."]
+  ["州政府：把 20 台旧服务器整合到 Hyper-V 集群。","大学：把 LMS 和 HEMIS 迁移到 3 台主机的 Proxmox VE（KVM）集群。","网吧：把 25 个工位迁移到 VDI（虚拟桌面）的方案构想。","商业银行分行：混合模型，客户数据留在本地，内部门户部署在公有云。","类似 Uzum 的电商平台：把 Web 层迁到云端并启用自动伸缩。","IT Park 初创公司：开发、测试和生产环境全部上云（IaaS + PaaS）。","私立诊所：在私有云中部署医疗系统及加密要求。","学校网络：为全区 15 所学校建设集中式虚拟服务器。","物流公司：用于仓储系统的边缘虚拟机和中心云。","电视台：用于视频剪辑的 GPU 虚拟工作站。","政务服务中心：容器（Docker）与虚拟机结合使用。","职业学院实验室：基于 VirtualBox/Hyper-V 的学生网络实验室。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1228,7 +1228,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1242,7 +1242,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1374,7 +1374,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

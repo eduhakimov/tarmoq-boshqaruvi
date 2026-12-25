@@ -736,17 +736,17 @@ h2{letter-spacing:.01em}
       var p=W.querySelector('.m09t-p').value, s=Math.max(64,Math.min(1500,+W.querySelector('.m09t-s').value||1500)), mtu=Math.max(576,+W.querySelector('.m09t-m').value||1500);
       var B=[], col={ip:'#60A5FA',udp:'#A78BFA',esp:'#FBBF24',gre:'#F97316',wg:'#22D3EE',pay:'#34D399',tr:'#FB7185'};
       function esp(payload){ var iv=8, pad=(4-((payload+2)%4))%4; B.push(['ESP 8','esp',8],['IV 8','esp',iv]); B.push(['shifrlangan '+payload,'pay',payload]); B.push(['pad '+pad+' + 2','tr',pad+2],['ICV 16','tr',16]); }
-      if(p==='esp'){ B.push(['yangi IP 20','ip',20]); esp(s); }
-      else if(p==='espn'){ B.push(['yangi IP 20','ip',20],['UDP 8','udp',8]); esp(s); }
+      if(p==='esp'){ B.push(['новый IP 20','ip',20]); esp(s); }
+      else if(p==='espn'){ B.push(['новый IP 20','ip',20],['UDP 8','udp',8]); esp(s); }
       else if(p==='espt'){ B.push(['asl IP 20','ip',20]); esp(s-20); }
-      else if(p==='gre'){ B.push(['yangi IP 20','ip',20],['GRE 4','gre',4],['ichki paket '+s,'pay',s]); }
-      else if(p==='greips'){ B.push(['yangi IP 20','ip',20]); var g=s+4; var pad=(4-((g+2)%4))%4; B.push(['ESP 8','esp',8],['IV 8','esp',8],['GRE 4 + paket '+s,'pay',g],['pad '+pad+' + 2','tr',pad+2],['ICV 16','tr',16]); }
-      else { B.push(['yangi IP 20','ip',20],['UDP 8','udp',8],['WG 16','wg',16],['shifrlangan '+s,'pay',s],['tag 16','tr',16]); }
+      else if(p==='gre'){ B.push(['новый IP 20','ip',20],['GRE 4','gre',4],['внутренний пакет '+s,'pay',s]); }
+      else if(p==='greips'){ B.push(['новый IP 20','ip',20]); var g=s+4; var pad=(4-((g+2)%4))%4; B.push(['ESP 8','esp',8],['IV 8','esp',8],['GRE 4 + пакет '+s,'pay',g],['pad '+pad+' + 2','tr',pad+2],['ICV 16','tr',16]); }
+      else { B.push(['новый IP 20','ip',20],['UDP 8','udp',8],['WG 16','wg',16],['shifrlangan '+s,'pay',s],['tag 16','tr',16]); }
       var tot=B.reduce(function(a,b){return a+b[2];},0), over=tot-s;
       W.querySelector('.m09t-bar').innerHTML=B.map(function(b){ return '<div style="flex:'+Math.max(b[2],26)+';background:'+col[b[1]]+'">'+b[0]+'</div>'; }).join('');
       var fits=tot<=mtu, inner=mtu-over, mss=inner-40;
-      W.querySelector('.m09t-r').innerHTML='<div>Qo‘shimcha (overhead)<b>'+over+' B</b></div><div>Tashqi paket<b>'+tot+' B</b></div><div>Sig‘adimi (MTU '+mtu+')?<b style="color:'+(fits?'var(--ok)':'var(--bad)')+'">'+(fits?'ha':'yo‘q')+'</b></div><div>Рекомендация: внутренний MTU / MSS<b>'+inner+' / '+mss+'</b></div>';
-      W.querySelector('.m09t-n').innerHTML=(fits?':ik-ok: Paket butunligicha ketadi.':':ik-ogoh: '+tot+' &gt; '+mtu+': paket fragmentatsiyaga uchraydi yoki (DF bayrog‘i bo‘lsa) tashlanadi. Belgisi: ping ishlaydi, lekin katta fayllar va ba’zi saytlar «osilib qoladi».')+' В Cisco: <code>ip tcp adjust-mss'+mss+'</code>'+(p==='wg'?'; WireGuard’da odatda <code>MTU = 1420</code> qo‘yiladi (IPv6 ustidagi 80 baytli overhead hisobga olingan).':'')+(p==='gre'?'; diqqat: GRE shifrlamaydi — u faqat tunnel!':'');
+      W.querySelector('.m09t-r').innerHTML='<div>Накладные расходы (overhead)<b>'+over+' B</b></div><div>Внешний пакет<b>'+tot+' Б</b></div><div>Помещается ли (MTU '+mtu+')?<b style="color:'+(fits?'var(--ok)':'var(--bad)')+'">'+(fits?'ha':'нет')+'</b></div><div>Рекомендация: внутренний MTU / MSS<b>'+inner+' / '+mss+'</b></div>';
+      W.querySelector('.m09t-n').innerHTML=(fits?':ik-ok: Пакет уходит целиком.':':ik-ogoh: '+tot+' &gt; '+mtu+': пакет фрагментируется или (при флаге DF) отбрасывается. Признак: ping проходит, а большие файлы и некоторые сайты «зависают».')+' В Cisco: <code>ip tcp adjust-mss'+mss+'</code>'+(p==='wg'?'; в WireGuard обычно задают <code>MTU = 1420</code> (учтён overhead 80 байт поверх IPv6).':'')+(p==='gre'?'; внимание: GRE не шифрует — это только туннель!':'');
       seen[p]=1; var n=Object.keys(seen).length; if(window.KG&&window.KG.setScore) window.KG.setScore('m09-tun',Math.min(n,4),4,'Калькулятор инкапсуляции: 4 протокола');
     }
     W.addEventListener('input',calc); W.addEventListener('change',calc); calc();
@@ -756,8 +756,8 @@ h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Слово «VPN» сегодня используется в двух значениях: (1) <b>корпоративный VPN</b> — подключение сотрудника или филиала к сети компании (тема этого занятия); (2) <b>потребительские VPN-сервисы</b> — приложения на вашем телефоне, которые выводят трафик через чужой сервер. В этом случае вы доверяете свой трафик не провайдеру, а VPN-компании — это не всегда безопаснее.</p></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 9.1"><script type="application/json">
-  [{"s":"В туннеле VPN IP-адреса внутреннего пакета видны маршрутизаторам на пути.","a":false,"e":"Tunnel rejimida ichki paket to‘liq shifrlanadi; routerlar faqat tashqi sarlavhani (shlyuzlar manzillarini) ko‘radi."},
-   {"s":"Туннель GRE сам по себе шифрует трафик.","a":false,"e":"GRE faqat inkapsulyatsiya qiladi; himoya uchun uni IPsec ichiga olishadi (GRE over IPsec)."},
+  [{"s":"В туннеле VPN IP-адреса внутреннего пакета видны маршрутизаторам на пути.","a":false,"e":"В туннельном режиме внутренний пакет шифруется полностью; маршрутизаторы видят только внешний заголовок (адреса шлюзов)."},
+   {"s":"Туннель GRE сам по себе шифрует трафик.","a":false,"e":"GRE только инкапсулирует; для защиты его помещают внутрь IPsec (GRE over IPsec)."},
    {"s":"Из-за заголовков туннеля могут возникать проблемы с MTU.","a":true,"e":"Поэтому MSS уменьшают или задают меньший MTU на интерфейсе туннеля."},
    {"s":"Алгоритм Diffie-Hellman позволяет получить общий ключ, не передавая его по сети.","a":true,"e":"Каждая сторона обменивается открытым значением, а общий секрет вычисляет у себя."}]
   </script></div>
@@ -937,9 +937,9 @@ for _ in range(n):
   <script>
   (function(){
     var W=document.getElementById('m09-ike'); if(!W) return;
-    var F=[['enc','Shifrlash',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','DH guruhi',['14','19','20','5','2']],['psk','PSK','text'],['peer','Peer manzili','text'],['loc','Lokal tarmoq','text'],['rem','Masofaviy tarmoq','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','yo‘q']]];
+    var F=[['enc','Шифрование',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','Группа DH',['14','19','20','5','2']],['psk','PSK','text'],['peer','Адрес пира','text'],['loc','Локальная сеть','text'],['rem','Masofaviy tarmoq','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','нет']]];
     var T0={enc:'aes-cbc-256',int:'sha256',dh:'14',psk:'Uz-Bank!Filial#2026',peer:'203.0.113.20',loc:'10.1.0.0/16',rem:'10.2.0.0/16',ts:'esp-aes 256 esp-sha256-hmac',pfs:'group14'};
-    var A0={enc:'aes-cbc-256',int:'sha1',dh:'5',psk:'Uz-Bank!Filial#2026 ',peer:'198.51.100.1',loc:'10.2.0.0/16',rem:'10.1.0.0/24',ts:'esp-3des esp-md5-hmac',pfs:'yo‘q'};
+    var A0={enc:'aes-cbc-256',int:'sha1',dh:'5',psk:'Uz-Bank!Filial#2026 ',peer:'198.51.100.1',loc:'10.2.0.0/16',rem:'10.1.0.0/24',ts:'esp-3des esp-md5-hmac',pfs:'нет'};
     function build(side,vals,ro){ var box=W.querySelector('[data-s="'+side+'"]'); var h=box.querySelector('h5').outerHTML;
       box.innerHTML=h+F.map(function(f){ var v=vals[f[0]], inp;
         if(f[2]==='text') inp='<input data-f="'+f[0]+'" value="'+v.replace(/"/g,'&quot;')+'"'+(ro?' disabled':'')+' spellcheck="false">';
@@ -954,23 +954,23 @@ for _ in range(n):
       function ln(s,c){ L.push(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s)); }
       ln('GW-A# ping 10.1.1.10 source 10.2.0.1');
       ln('%CRYPTO-6: interesting traffic matched, initiating IKEv2 to '+a.peer);
-      if(a.peer.trim()!=='198.51.100.10'){ ln('IKEv2: sending IKE_SA_INIT to '+a.peer+':500 ... no response (retransmit 1..5)','e'); ln('# Peer manzili noto‘g‘ri: Toshkent shlyuzining tashqi manzili 198.51.100.10 (GW-T konfiguratsiyasida peer = 203.0.113.20 — bu Andijonning o‘zi).','w'); fin(); return; }
+      if(a.peer.trim()!=='198.51.100.10'){ ln('IKEv2: sending IKE_SA_INIT to '+a.peer+':500 ... no response (retransmit 1..5)','e'); ln('# Неверный адрес peer: внешний адрес ташкентского шлюза 198.51.100.10 (в конфигурации GW-T peer = 203.0.113.20 — это сам Андижан).','w'); fin(); return; }
       ln('IKE_SA_INIT  → proposal: '+a.enc+'/'+a.int+'/group '+a.dh);
-      if(a.enc!==t.enc||a.int!==t.int||a.dh!==t.dh){ var d=[]; if(a.enc!==t.enc) d.push('shifrlash'); if(a.int!==t.int) d.push('yaxlitlik'); if(a.dh!==t.dh) d.push('DH guruhi');
-        ln('IKE_SA_INIT  ← NOTIFY: NO_PROPOSAL_CHOSEN','e'); ln('# 1-faza: takliflar mos emas ('+d.join(', ')+'). Хотя бы одно одинаковое предложение (proposal) должно быть у обеих сторон.','w'); fin(); return; }
+      if(a.enc!==t.enc||a.int!==t.int||a.dh!==t.dh){ var d=[]; if(a.enc!==t.enc) d.push('shifrlash'); if(a.int!==t.int) d.push('yaxlitlik'); if(a.dh!==t.dh) d.push('Группа DH');
+        ln('IKE_SA_INIT  ← NOTIFY: NO_PROPOSAL_CHOSEN','e'); ln('# Фаза 1: предложения не совпадают ('+d.join(', ')+'). Хотя бы одно одинаковое предложение (proposal) должно быть у обеих сторон.','w'); fin(); return; }
       ln('IKE_SA_INIT  ← OK, DH group '+a.dh+' kelishildi','k');
-      if(a.psk!==t.psk){ ln('IKE_AUTH     → AUTH (pre-share)'); ln('IKE_AUTH     ← NOTIFY: AUTHENTICATION_FAILED','e'); ln('# PSK mos emas. Belgilar, katta-kichik harf va oxiridagi bo‘sh joyni tekshiring!','w'); fin(); return; }
+      if(a.psk!==t.psk){ ln('IKE_AUTH     → AUTH (pre-share)'); ln('IKE_AUTH     ← NOTIFY: AUTHENTICATION_FAILED','e'); ln('# PSK не совпадает. Проверьте символы, регистр букв и пробел в конце!','w'); fin(); return; }
       ln('IKE_AUTH     ← OK: IKE SA READY (фаза 1 готова)','k');
       function norm(s){ return s.trim(); }
-      if(norm(a.loc)!==norm(t.rem)||norm(a.rem)!==norm(t.loc)){ ln('CREATE_CHILD: TSi='+a.loc+' TSr='+a.rem); ln('CREATE_CHILD ← NOTIFY: TS_UNACCEPTABLE','e'); ln('# 2-faza: «qiziqarli trafik» ACL’lari bir-birining ko‘zgusi bo‘lishi kerak (A: lokal 10.2.0.0/16 → masofaviy 10.1.0.0/16).','w'); fin(); return; }
+      if(norm(a.loc)!==norm(t.rem)||norm(a.rem)!==norm(t.loc)){ ln('CREATE_CHILD: TSi='+a.loc+' TSr='+a.rem); ln('CREATE_CHILD ← NOTIFY: TS_UNACCEPTABLE','e'); ln('# Фаза 2: ACL «интересного трафика» должны быть зеркальными (A: локальная 10.2.0.0/16 → удалённая 10.1.0.0/16).','w'); fin(); return; }
       if(a.ts!==t.ts){ ln('CREATE_CHILD ← NOTIFY: NO_PROPOSAL_CHOSEN (transform-set)','e'); ln('# 2-faza: ESP transform-set mos emas.','w'); fin(); return; }
-      if(a.pfs!==t.pfs){ ln('CREATE_CHILD ← NOTIFY: NO_PROPOSAL_CHOSEN (PFS / DH)','e'); ln('# 2-faza: PFS sozlamasi bir tomonda bor, ikkinchisida yo‘q.','w'); fin(); return; }
-      ln('CHILD_SA     ← OK: SPI in 0x5A1C3E07 / out 0xC93B2210','k'); ln('Sending 5, 100-byte ICMP Echos to 10.1.1.10:'); ln('.!!!!   Success rate is 80 percent (4/5)','k'); ln('# Birinchi paket tunnel qurilayotganda tashlandi — bu normal.'); up=true; fin();
-      function fin(){ var warn=[]; if(up){ if(a.enc==='3des') warn.push('3DES'); if(a.int==='md5'||a.int==='sha1') warn.push(a.int.toUpperCase()); if(a.dh==='2'||a.dh==='5') warn.push('DH '+a.dh); if(a.ts.indexOf('3des')>=0||a.ts.indexOf('md5')>=0) warn.push('ESP 3DES/MD5'); if(a.pfs!=='group14') warn.push('PFS yo‘q'); if(a.psk.length<16) warn.push('qisqa PSK');
-          ln(''); ln('== Xavfsizlik auditi =='); if(warn.length) ln('Zaif: '+warn.join(', '),'w'); else ln('Все параметры сильные: AES, SHA-2, DH ≥ 14, PFS.','k'); }
+      if(a.pfs!==t.pfs){ ln('CREATE_CHILD ← NOTIFY: NO_PROPOSAL_CHOSEN (PFS / DH)','e'); ln('# Фаза 2: настройка PFS есть на одной стороне и отсутствует на другой.','w'); fin(); return; }
+      ln('CHILD_SA     ← OK: SPI in 0x5A1C3E07 / out 0xC93B2210','k'); ln('Sending 5, 100-byte ICMP Echos to 10.1.1.10:'); ln('.!!!!   Success rate is 80 percent (4/5)','k'); ln('# Первый пакет отброшен, пока строился туннель, — это нормально.'); up=true; fin();
+      function fin(){ var warn=[]; if(up){ if(a.enc==='3des') warn.push('3DES'); if(a.int==='md5'||a.int==='sha1') warn.push(a.int.toUpperCase()); if(a.dh==='2'||a.dh==='5') warn.push('DH '+a.dh); if(a.ts.indexOf('3des')>=0||a.ts.indexOf('md5')>=0) warn.push('ESP 3DES/MD5'); if(a.pfs!=='group14') warn.push('Без PFS'); if(a.psk.length<16) warn.push('короткий PSK');
+          ln(''); ln('== Аудит безопасности =='); if(warn.length) ln('Слабые места: '+warn.join(', '),'w'); else ln('Все параметры сильные: AES, SHA-2, DH ≥ 14, PFS.','k'); }
         W.querySelector('.m09i-log').innerHTML=L.join('\n');
         var sc=up?(warn.length?1:2):0; if(window.KG&&window.KG.setScore) window.KG.setScore('m09-ike',sc,2,'IKEv2: туннель UP и сильные параметры');
-        if(up&&!warn.length&&window.KG) window.KG.toast(':ik-kubok: Tunnel ko‘tarildi va audit toza!'); }
+        if(up&&!warn.length&&window.KG) window.KG.toast(':ik-kubok: Туннель поднят и аудит чист!'); }
     });
     reset();
   })();
@@ -1016,9 +1016,9 @@ for l in shubhali:
   </script></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте в симуляторе"><script type="application/json">
-  [{"t":"Только пробел в конце PSK","task":"<p>В симуляторе IKE исправьте peer и предложения на GW-A, но оставьте пробел в конце PSK.</p>","predict":{"q":"На каком этапе остановится?","o":["IKE_SA_INIT — NO_PROPOSAL_CHOSEN","IKE_AUTH — AUTHENTICATION_FAILED","CREATE_CHILD — TS_UNACCEPTABLE","Tunnel ko‘tariladi"],"a":1},"result":"<code>AUTHENTICATION_FAILED</code>","why":"Предложения совпадают, DH согласован, но при аутентификации значения, вычисленные двумя сторонами, различаются: даже один пробел в PSK означает другой ключ.","more":"На настоящих маршрутизаторах эта ошибка часто появляется при копировании конфигурации из текстового редактора."},
-   {"t":"Masofaviy tarmoq /24","task":"<p>Barcha 1-faza parametrlari to‘g‘ri, faqat «Masofaviy tarmoq» = <code>10.1.0.0/24</code>.</p>","predict":{"q":"Natija?","o":["Tunnel UP","Фаза 1 успешна, фаза 2 TS_UNACCEPTABLE","1-faza NO_PROPOSAL_CHOSEN","Peer не отвечает"],"a":1},"result":"IKE SA READY, затем <code>TS_UNACCEPTABLE</code>","why":"Traffic selector’lar (ACL) bir-birining aniq ko‘zgusi bo‘lishi kerak: Toshkent 10.1.0.0/16 ↔ 10.2.0.0/16 kutmoqda."},
-   {"t":"«Работает» с 3DES","task":"<p>Исправьте на GW-A peer, параметры фазы 1, PSK и сети, но оставьте transform-set в виде <code>esp-3des esp-md5-hmac</code> (сторона Ташкента не меняется).</p>","predict":{"q":"Tunnel ko‘tariladimi?","o":["Да, но аудит говорит о слабости","Нет: в фазе 2 NO_PROPOSAL_CHOSEN","Нет: AUTHENTICATION_FAILED","Да, аудит зелёный"],"a":1},"result":"<code>NO_PROPOSAL_CHOSEN (transform-set)</code>","why":"Ташкент принимает только AES-256/SHA-256. Если бы 3DES было с обеих сторон, туннель бы поднялся — и это самый опасный случай: «работает», но слабо."}]
+  [{"t":"Только пробел в конце PSK","task":"<p>В симуляторе IKE исправьте peer и предложения на GW-A, но оставьте пробел в конце PSK.</p>","predict":{"q":"На каком этапе остановится?","o":["IKE_SA_INIT — NO_PROPOSAL_CHOSEN","IKE_AUTH — AUTHENTICATION_FAILED","CREATE_CHILD — TS_UNACCEPTABLE","Туннель поднимется"],"a":1},"result":"<code>AUTHENTICATION_FAILED</code>","why":"Предложения совпадают, DH согласован, но при аутентификации значения, вычисленные двумя сторонами, различаются: даже один пробел в PSK означает другой ключ.","more":"На настоящих маршрутизаторах эта ошибка часто появляется при копировании конфигурации из текстового редактора."},
+   {"t":"Masofaviy tarmoq /24","task":"<p>Все параметры фазы 1 верны, только «Удалённая сеть» = <code>10.1.0.0/24</code>.</p>","predict":{"q":"Natija?","o":["Tunnel UP","Фаза 1 успешна, фаза 2 TS_UNACCEPTABLE","1-faza NO_PROPOSAL_CHOSEN","Peer не отвечает"],"a":1},"result":"IKE SA READY, затем <code>TS_UNACCEPTABLE</code>","why":"Traffic selector (ACL) должны быть точным зеркалом друг друга: Ташкент ожидает 10.1.0.0/16 ↔ 10.2.0.0/16."},
+   {"t":"«Работает» с 3DES","task":"<p>Исправьте на GW-A peer, параметры фазы 1, PSK и сети, но оставьте transform-set в виде <code>esp-3des esp-md5-hmac</code> (сторона Ташкента не меняется).</p>","predict":{"q":"Поднимется ли туннель?","o":["Да, но аудит говорит о слабости","Нет: в фазе 2 NO_PROPOSAL_CHOSEN","Нет: AUTHENTICATION_FAILED","Да, аудит зелёный"],"a":1},"result":"<code>NO_PROPOSAL_CHOSEN (transform-set)</code>","why":"Ташкент принимает только AES-256/SHA-256. Если бы 3DES было с обеих сторон, туннель бы поднялся — и это самый опасный случай: «работает», но слабо."}]
   </script></div>
 </section>
 
@@ -1051,10 +1051,10 @@ for l in shubhali:
     <div><span class="e">:ik-bulut:</span><b>Облако</b>Офисная сеть объединяется с виртуальной сетью в облаке в «одну сеть» с помощью Site-to-Site IPsec (14-я лекция).</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Протокол AH шифрует данные.","a":false,"e":"AH faqat yaxlitlik va haqiqiylikni ta’minlaydi; shifrlash — ESP vazifasi."},
+  [{"s":"Протокол AH шифрует данные.","a":false,"e":"AH обеспечивает только целостность и подлинность; шифрование — задача ESP."},
    {"s":"Устройства IPsec за NAT используют UDP 4500 через NAT-T.","a":true,"e":"У ESP нет поля портов, поэтому его оборачивают в UDP."},
    {"s":"При split tunneling весь Интернет-трафик сотрудника проходит через корпоративный межсетевой экран.","a":false,"e":"Это full tunnel. При split в туннель идут только внутренние сети."},
-   {"s":"PPTP сегодня считается безопасным решением для Remote Access.","a":false,"e":"PPTP/MS-CHAPv2 ancha oldin buzilgan; IKEv2, SSL VPN yoki WireGuard ishlating."},
+   {"s":"PPTP сегодня считается безопасным решением для Remote Access.","a":false,"e":"PPTP/MS-CHAPv2 давно взломаны; используйте IKEv2, SSL VPN или WireGuard."},
    {"s":"При включённом PFS для каждой новой IPsec SA выполняется отдельный обмен DH.","a":true,"e":"Поэтому раскрытие одного ключа не открывает прежние сессии."}]
   </script></div>
 </section>
@@ -1067,10 +1067,10 @@ for l in shubhali:
    {"q":"Какой порт использует IKE (без NAT)?","o":["UDP 500","TCP 443","UDP 1194","TCP 1723"],"a":0,"e":"Через NAT — UDP 4500."},
    {"q":"Какой протокол IPsec шифрует трафик?","o":["ESP","AH","IKE","GRE"],"a":0,"e":"ESP (IP-протокол 50) — шифрование и целостность."},
    {"q":"В гостинице открыт только порт 443. Какой VPN, скорее всего, заработает?","o":["SSL/TLS VPN","IPsec IKEv1","PPTP","L2TP"],"a":0,"e":"TLS VPN использует тот же порт, что и HTTPS."},
-   {"q":"Что означает сообщение <code>NO_PROPOSAL_CHOSEN</code>?","o":["Стороны не смогли договориться о наборе алгоритмов","PSK noto‘g‘ri","Peer не ответил","MTU слишком большой"],"a":0,"e":"Не совпадает шифр, hash или группа DH."},
-   {"q":"Какой из следующих параметров слабый (устаревший)?","o":["MD5","SHA-256","AES-256","DH guruhi 19"],"a":0,"e":"От MD5 и SHA-1 отказались."},
-   {"q":"Что даёт PFS?","o":["Даже если один ключ раскрыт, прежние сессии остаются защищёнными","Увеличивает скорость туннеля","Не требует PSK","MTU’ni kamaytiradi"],"a":0,"e":"Независимый обмен DH для каждой SA."},
-   {"q":"Туннель UP, ping проходит, но большие файлы не копируются. Какая причина наиболее вероятна?","o":["Проблема MTU/MSS","PSK xato","Не совпадает группа DH","ACL не зеркальны"],"a":0,"e":"Tunnel sarlavhalari paketni 1500 baytdan oshiradi; MSS’ni kamaytiring."},
+   {"q":"Что означает сообщение <code>NO_PROPOSAL_CHOSEN</code>?","o":["Стороны не смогли договориться о наборе алгоритмов","Неверный PSK","Peer не ответил","MTU слишком большой"],"a":0,"e":"Не совпадает шифр, hash или группа DH."},
+   {"q":"Какой из следующих параметров слабый (устаревший)?","o":["MD5","SHA-256","AES-256","Группа DH 19"],"a":0,"e":"От MD5 и SHA-1 отказались."},
+   {"q":"Что даёт PFS?","o":["Даже если один ключ раскрыт, прежние сессии остаются защищёнными","Увеличивает скорость туннеля","Не требует PSK","Уменьшает MTU"],"a":0,"e":"Независимый обмен DH для каждой SA."},
+   {"q":"Туннель UP, ping проходит, но большие файлы не копируются. Какая причина наиболее вероятна?","o":["Проблема MTU/MSS","Неверный PSK","Не совпадает группа DH","ACL не зеркальны"],"a":0,"e":"Заголовки туннеля увеличивают пакет сверх 1500 байт; уменьшите MSS."},
    {"q":"Что такое split tunneling?","o":["Через VPN идёт только трафик внутренней сети, остальное — напрямую","Весь трафик идёт через VPN","Одновременное подключение к двум серверам VPN","Разделение туннеля на две фазы"],"a":0,"e":"Противоположность — full tunnel."}]
   </script></div>
 </section>
@@ -1100,7 +1100,7 @@ for l in shubhali:
     <li>Постройте туннель в Packet Tracer (или с WireGuard на двух виртуальных машинах Linux) и приложите результат <code>show crypto ipsec sa</code> / <code>wg show</code>.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Банк: головной офис в Ташкенте + филиалы в Андижане и Намангане (hub-and-spoke IPsec), 15 удалённых сотрудников.","Университет: кампус + 2 учебных корпуса, преподаватели заходят в админ-панель HEMIS из дома (SSL VPN + MFA).","Районный хокимият: хокимият + 5 офисов махалли, доступ только к системе документооборота.","Стартап IT Park: офис + виртуальная сеть в облаке (Site-to-Site IPsec) + 20 разработчиков (WireGuard).","Сеть больницы: центральная больница + 3 поликлиники, доступ к серверу PACS, врачи из дома.","Торговая сеть: кассы 10 магазинов к центральному серверу (Site-to-Site), Remote Access для аудиторов.","Logistika (Uzum ombori modeli): ombor, saralash markazi, ofis; skaner qurilmalari ofis serverlariga.","Школы: районный отдел народного образования + 8 школ, доступ к серверу электронного журнала.","Сеть гостиниц: гостиницы Самарканда, Бухары и Хивы подключаются к системе бронирования.","Zavod: ishlab chiqarish sexi (SCADA) va ofis; pudratchi muhandis uchun vaqtinchalik cheklangan VPN.","Нотариальные конторы: 4 конторы к единому серверу реестра, аутентификация только по сертификату.","Для клиентов интернет-провайдера: схема предложения корпоративному клиенту услуги Site-to-Site."]
+  ["Банк: головной офис в Ташкенте + филиалы в Андижане и Намангане (hub-and-spoke IPsec), 15 удалённых сотрудников.","Университет: кампус + 2 учебных корпуса, преподаватели заходят в админ-панель HEMIS из дома (SSL VPN + MFA).","Районный хокимият: хокимият + 5 офисов махалли, доступ только к системе документооборота.","Стартап IT Park: офис + виртуальная сеть в облаке (Site-to-Site IPsec) + 20 разработчиков (WireGuard).","Сеть больницы: центральная больница + 3 поликлиники, доступ к серверу PACS, врачи из дома.","Торговая сеть: кассы 10 магазинов к центральному серверу (Site-to-Site), Remote Access для аудиторов.","Logistika (Uzum ombori modeli): ombor, saralash markazi, ofis; skaner qurilmalari ofis serverlariga.","Школы: районный отдел народного образования + 8 школ, доступ к серверу электронного журнала.","Сеть гостиниц: гостиницы Самарканда, Бухары и Хивы подключаются к системе бронирования.","Завод: производственный цех (SCADA) и офис; временный ограниченный VPN для инженера подрядчика.","Нотариальные конторы: 4 конторы к единому серверу реестра, аутентификация только по сертификату.","Для клиентов интернет-провайдера: схема предложения корпоративному клиенту услуги Site-to-Site."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1444,7 +1444,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

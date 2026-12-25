@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Stubby network","d":"A network with a single path to the outside world (such as a branch office) that is served by one standard route."},
-   {"t":"Next-hop marshrut","d":"<code>ip route TARMOQ MASKA 10.0.12.2</code> — paket qo‘shni routerning manziliga topshiriladi. Ethernet’da tavsiya etiladi."},
-   {"t":"Path to the exit interface","d":"<code>ip route TARMOQ MASKA Serial0/0/1</code> The packet is connected to the interface. Only available on point-to-point channels."},
-   {"t":"Rekursiv qidiruv","d":"Next-hop looks at the table again to see which interface the router should use to reach the destination. static route is removed from the table if Next-hop cannot be reached."},
-   {"t":"Floating static","d":"An AD is a large (e.g., 200) backup route that only appears when the primary path disappears."},
-   {"t":"Qaytish yo‘li (return path)","d":"The path of the response packet. It may be different from the request path, but it must exist."},
-   {"t":"Extended ping","d":"Manba interfeysini tanlab ping: <code>ping 192.168.3.10 source g0/0</code>. LAN’dan LAN’ga aloqani router’dan turib tekshiradi."},
-   {"t":"traceroute","d":"Identify each router in the path by sending TTL as 1, 2, 3... <code>tracert</code>, Cisco and Linux <code>traceroute</code>."}
+   {"t":"Stub (dead-end) network","d":"A network connected to the outside world by a single path (for example, a branch office). One default route is enough for it."},
+   {"t":"Next-hop marshrut","d":"<code>ip route NETWORK MASK 10.0.12.2</code> — the packet is handed to the neighbouring router's address. Recommended on Ethernet."},
+   {"t":"Exit-interface route","d":"<code>ip route NETWORK MASK Serial0/0/1</code> — the packet is “thrown” onto the interface. Convenient only on point-to-point links."},
+   {"t":"Recursive lookup","d":"The router looks up in the table again which interface leads to the next-hop address. If the next-hop becomes unreachable, the static route is removed from the table."},
+   {"t":"Floating static","d":"A backup route with a high AD (for example, 200). It enters the table only when the main path is lost."},
+   {"t":"Return path","d":"The route of the reply packet. It may differ from the request path, but it must exist."},
+   {"t":"Extended ping","d":"Ping with a chosen source interface: <code>ping 192.168.3.10 source g0/0</code>. It tests LAN-to-LAN connectivity from the router itself."},
+   {"t":"traceroute","d":"Sending packets with TTL 1, 2, 3… to identify every router along the path. <code>tracert</code> on Windows, <code>traceroute</code> on Cisco and Linux."}
   ]
   </script></div>
 </section>
@@ -685,10 +685,10 @@ New-NetRoute -DestinationPrefix 192.168.3.0/24 `
 Find-NetRoute -RemoteIPAddress 192.168.3.10</pre></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"The branch router must write a separate route for each network in the hub.","a":false,"e":"Filial — stub: bitta <code>ip route 0.0.0.0 0.0.0.0 &lt;markaz&gt;</code> yetarli."},
-   {"s":"The Next-hop address must be on a network directly connected to the router.","a":true,"e":"Otherwise, the router doesn't know which interface to go through and the route won't be mapped."},
-   {"s":"If the next-hop of a static route fails (the channel breaks), the route exits the table.","a":true,"e":"When the output interface is down, any static entries that rely on it are removed from the table. floating static uses exactly this."},
-   {"s":"If there is no ping from PC1 to the server, then it's probably the router on the PC1 side.","a":false,"e":"The answer path can be broken at any point along the trace. The traceroute and the opposite side need testing."}]
+  [{"s":"A branch router must have a separate route for every network at headquarters.","a":false,"e":"The branch is a stub: a single <code>ip route 0.0.0.0 0.0.0.0 &lt;HQ&gt;</code> is enough."},
+   {"s":"The next-hop address must be in a network directly connected to the router.","a":true,"e":"Otherwise the router does not know which interface leads to it, and the route is not installed in the table."},
+   {"s":"If a static route's next-hop stops working (the link goes down), the route is removed from the table.","a":true,"e":"If the exit interface goes down, the static entries that rely on it are removed from the table — this is exactly what a floating static route uses."},
+   {"s":"If a ping from PC1 to the server fails, the fault is definitely on the router on PC1's side.","a":false,"e":"The return path may be broken anywhere along the way. You need traceroute and a test from the opposite side."}]
   </script></div>
 </section>
 
@@ -784,7 +784,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     </svg>
     <div class="a09-g">
       <div>
-        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">Optikani uzish</button></div>
+        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">Cut the fibre</button></div>
         <div class="a09-t"><pre class="a09-o on" data-d="R1"></pre><pre class="a09-o" data-d="R2"></pre><pre class="a09-o" data-d="R3"></pre>
           <div class="a09-in"><span class="a09-p"></span><input aria-label="IOS command" autocomplete="off" spellcheck="false"></div></div>
       </div>
@@ -852,22 +852,22 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     function ret(r,src){ return r==='ISP'?walk('R2',src):walk(r,src); }
     function back(end,src){ if(end.kind==='host') return end.host==='NET'?walk('R2',src):fromHost(end.host,src); return ret(end.r,src); }
     var DONE={};
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'Banking network: static routing'); if(n===6&&window.KG) KG.toast(':ik-kubok: Bank tarmog‘i to‘liq va zaxiralangan!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'Bank network: static routing'); if(n===6&&window.KG) KG.toast(':ik-kubok: The bank network is complete and has a backup!'); }
     function hasSt(r,net,p,nh,minAd){ return ST[r].some(function(s){ return s.net===ip2n(net)&&s.p===p&&s.nh===ip2n(nh)&&s.ad>minAd; }); }
     function sync(){
       ['L12','B12','L23','WAN'].forEach(function(l){ var e=W.querySelector('.a09-'+l); if(e) e.setAttribute('class','lk a09-'+l+(l==='B12'?' bk':'')+(linkUp(l)?'':' dn')); });
-      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' jadvalda'; });
-      $('.a09-cut').textContent=CUT.L12?'Optikani tiklash':'Optikani uzish';
+      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' in the table'; });
+      $('.a09-cut').textContent=CUT.L12?'Restoring the fiber link':'Cut the fibre';
       if(hasSt('R1','0.0.0.0',0,'10.0.21.2',1)&&hasSt('R2','192.168.1.0',24,'10.0.21.1',1)) done('o4'); }
     /* ---- xostlar paneli ---- */
     var HN={'192.168.1.10':'PC1','192.168.2.10':'SRV','192.168.3.10':'DB','8.8.8.8':'NET'};
     function hostPing(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> ping '+ds,'','Pinging '+ds+' with 32 bytes of data:'], line, rec=4, ok=false, note='';
       if(f.ok){ var b=back(f.end,h.ip); if(b.ok){ ok=true; var it=f.end.kind==='host'?HOST[f.end.host].ttl:255; line='Reply from '+ds+': bytes=32 time='+(2+f.hops.length*3)+'ms TTL='+(it-b.hops.length); }
-        else { line='Request timed out.'; rec=0; note='So‘rov '+ds+' reached, but did not return ANSWER: '+(b.at==='ISP'?'The response went to the default provider in R2 In R2 '+n2ip(h.ip)+' There\'s no clear path to it.':(b.at?b.at+' da '+n2ip(h.ip)+' There\'s no way to do that.':'The path of return is broken.')); } }
-      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' There is no route for router ICMP returned unreachable.'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' There\'s no route for him, and he can\'t even return a message.'; } }
-      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='MARSHRUT SYSTEM: The packet is passed between routers and the TTL expires. see tracert.'; }
-      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='The gateway is not responding (is the LAN interface off?).'; }
-      else { line='Request timed out.'; rec=0; note=(f.at||'')+' failed to find next hop (channel broken or next-hop error).'; }
+        else { line='Request timed out.'; rec=0; note='Request to '+ds+' arrived, but the REPLY did not come back: '+(b.at==='ISP'?'at R2 the reply went off to the provider via the default route — on R2, for '+n2ip(h.ip)+' there is no specific route.':(b.at?b.at+' da '+n2ip(h.ip)+' There\'s no way to do that.':'the return path is broken.')); } }
+      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' has no route — the router returned ICMP “unreachable”.'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' has no route, and it could not even send a message back.'; } }
+      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='ROUTING LOOP: the packet circled between routers and the TTL expired. Check with tracert.'; }
+      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='The gateway did not respond (is the LAN interface down?).'; }
+      else { line='Request timed out.'; rec=0; note=(f.at||'')+' : next hop not found (the link is down or the next-hop is wrong).'; }
       for(var i=0;i<4;i++) L.push(line);
       L.push('','Ping statistics for '+ds+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),');
       $('.a09-ho').innerHTML=esc(L.join('\n'))+(note?'\n<span style="color:#FDE68A"># '+esc(note)+'</span>':'');
@@ -877,9 +877,9 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       function star(){ k++; L.push(('  '+k).slice(-3)+'     *        *        *     Request timed out.'); }
       var hs=f.hops.slice(0,8);
       hs.forEach(function(x){ if(ret(x.r,h.ip).ok) row(n2ip(x.ip)); else star(); });
-      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  ... (no response check the return path)'); } }
-      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  reports: Destination net is unreachable.'); } else star(); }
-      else if(!f.ok&&f.why==='ttl') L.push('  ... (the same address is repeated MARSHRUT HALK)');
+      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  … (no reply comes back — check the return path)'); } }
+      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  reports: Destination net unreachable.'); } else star(); }
+      else if(!f.ok&&f.why==='ttl') L.push('  … (the same addresses keep repeating — ROUTING LOOP)');
       else if(!f.ok){ star(); star(); }
       L.push('','Trace complete.'); $('.a09-ho').textContent=L.join('\n');
       if(f.ok&&hk==='PC1'&&ds==='192.168.3.10'&&DONE.o5&&linkUp('L12')&&f.hops.some(function(x){return n2ip(x.ip)==='10.0.12.2';})) done('o6'); }
@@ -895,7 +895,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     function ifName(s){ s=(s||'').toLowerCase().replace(/\s+/g,''); var m=s.match(/^(s|se|ser|seri|serial)(\d\/\d\/\d)$/); if(m) return 'Serial'+m[2]; m=s.match(/^(g|gi|gig|giga|gigabit|gigabitethernet)(\d\/\d)$/); if(m) return 'GigabitEthernet'+m[2]; return null; }
     function findIf(r,n){ for(var i=0;i<RT[r].length;i++) if(RT[r][i].n===n) return RT[r][i]; return null; }
     function showRoute(r,only){ var R=routes(r), dflt=R.filter(function(x){return x.p===0;})[0];
-      var L=['Codes: L is local, C is connected, S is static, R is RIP, M is mobile, B is BGP','       O is for OSPF, * is for candidate','','Gateway of last resort is '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
+      var L=['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP','       O - OSPF, * - candidate default','','Gateway of last resort is '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
       R.slice().sort(function(a,b){ return a.p===0?-1:b.p===0?1:(a.net-b.net)||(a.p-b.p); }).forEach(function(x){
         if(only&&x.c==='C') return;
         if(x.c==='C'){ L.push('C        '+n2ip(x.net)+'/'+x.p+' is directly connected, '+x.ifc.n); L.push('L        '+n2ip(x.ifc.ip)+'/32 is directly connected, '+x.ifc.n); }
@@ -903,65 +903,65 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       say(L.join('\n')); }
     function showRouteFor(r,d){ var x=lookup(r,d); if(!x){ say('% Network not in table'); return; }
       say('Routing entry for '+n2ip(x.net)+'/'+x.p+(x.p===0?', supernet':'')+'\n  Known via "'+(x.c==='C'?'connected':'static')+'", distance '+x.ad+', metric 0'+(x.c==='C'?' (connected, via interface)':'')+'\n  Routing Descriptor Blocks:\n  * '+(x.c==='C'?'directly connected, via '+x.ifc.n:(x.nh!==null?n2ip(x.nh):'directly connected, via '+x.ifc.n))+'\n      Route metric is 0, traffic share count is 1'); }
-    function brief(r){ var L=['Interface IP-Address is OK? Method Status Protocol']; RT[r].forEach(function(i){ var st=!i.up?'administratively down down    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
+    function brief(r){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; RT[r].forEach(function(i){ var st=!i.up?'administratively down down    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
     function runCfg(r){ var L=['hostname '+r,'!']; RT[r].forEach(function(i){ L.push('interface '+i.n,' ip address '+n2ip(i.ip)+' '+n2ip(mk(i.p))+(i.up?'':'\n shutdown'),'!'); }); ST[r].forEach(function(s){ L.push('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); L.push('!','end'); say(L.join('\n')); }
     function doShow(t,raw){ if(Wd(t[0],'ip')&&Wd(t[1],'route',2)){ if(t[2]&&Wd(t[2],'static',2)){ showRoute(cur,true); return; } if(t[2]&&ip2n(t[2])!==null){ showRouteFor(cur,ip2n(t[2])); return; } showRoute(cur,false); return; }
       if(Wd(t[0],'ip')&&Wd(t[1],'interface',3)&&Wd(t[2],'brief')){ brief(cur); return; }
       if(Wd(t[0],'running-config',3)){ if(raw.indexOf('include')>=0||raw.indexOf('| i')>=0){ ST[cur].forEach(function(s){ say('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); return; } runCfg(cur); return; }
-      say("% Invalid input detected at '^' marker",'e'); }
+      say("% Invalid input detected at '^' marker.",'e'); }
     function rPing(d,srcIf){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; }
-      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('% Invalid source interface is used','e'); return; } src=fi.ip; }
+      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('% Invalid source interface','e'); return; } src=fi.ip; }
       else { var o=owns(cur,D); if(o) src=D; else { var x=lookup(cur,D); src=x?x.ifc.ip:null; } }
       var f=walk(cur,D), ok=f.ok&&src!==null&&back(f.end,src).ok, res;
       if(ok) res=f.end.kind==='host'&&f.hops.length===0?'.!!!!':'!!!!!'; else if(!f.ok&&f.why==='unr'&&f.at!==cur&&ret(f.at,src||0).ok) res='U.U.U'; else res='.....';
       var okN=(res.match(/!/g)||[]).length;
       say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+', timeout is 2 seconds:'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
-      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' show ip route is missing .','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' da marshrut yo‘q — «U» = unreachable o‘sha router qaytardi.','c'); else if(f.ok) say('# So‘rov yetdi, javob qaytmadi: qarshi tomonda '+n2ip(src)+' There\'s no way to do that.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
+      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' has no route (show ip route).','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' has no route — “U” = unreachable was returned by that router.','c'); else if(f.ok) say('# The request arrived, but no reply came back: on the far side '+n2ip(src)+' There\'s no way to do that.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
     function rTrace(d){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['Type escape sequence to abort.','Tracing the route to '+d,'VRF info: (vrf in name/id, vrf out name/id)'], k=0;
       f.hops.slice(0,8).forEach(function(h){ k++; L.push(('  '+k).slice(-3)+' '+(src!==null&&ret(h.r,src).ok?n2ip(h.ip)+' 2 msec 1 msec 2 msec':'*  *  *')); });
       if(f.ok&&f.end.kind==='host'){ k++; L.push(('  '+k).slice(-3)+' '+(back(f.end,src).ok?d+' 2 msec 2 msec 3 msec':'*  *  *')); }
       if(!f.ok){ k++; L.push(('  '+k).slice(-3)+' '+(f.why==='unr'&&f.at!==cur?n2ip(f.hops[f.hops.length-1].ip)+' !N  !N  !N':'*  *  *')); }
-      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# Manzillar takrorlanadi — marshrut halqasi.','c'); }
+      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# The addresses repeat — a routing loop.','c'); }
     function ipRoute(t,neg){ var n=ip2n(t[0]), m=ip2n(t[1]); if(n===null||m===null){ say('% Incomplete command.','e'); return; }
-      if(!maskOk(m)){ say('% Inconsistent address and mask','e'); return; } var p=m2p(m);
-      if(((n&m)>>>0)!==n){ say('% Inconsistent address and mask','e'); return; }
+      if(!maskOk(m)){ say('%Inconsistent address and mask','e'); return; } var p=m2p(m);
+      if(((n&m)>>>0)!==n){ say('%Inconsistent address and mask','e'); return; }
       var nh=null, ifn=null, ad=1, rest=t.slice(2);
       if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); }
       else if(rest[0]&&ifName(rest[0])){ ifn=ifName(rest[0]); if(!findIf(cur,ifn)){ say('% Invalid input detected at \'^\' marker.','e'); return; } rest=rest.slice(1); if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); } }
       else if(!neg){ say('% Incomplete command.','e'); return; }
       if(rest[0]&&/^\d+$/.test(rest[0])){ ad=+rest[0]; if(ad<1||ad>255){ say('% Invalid input detected at \'^\' marker.','e'); return; } }
-      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('% No matching route to delete','e'); sync(); return; }
+      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('%No matching route to delete','e'); sync(); return; }
       if(nh!==null&&owns(cur,nh)){ say('%Invalid next hop address (it\'s this router)','e'); return; }
       ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&s.nh===nh&&s.ifn===ifn); });
       ST[cur].push({net:n,p:p,nh:nh,ifn:(nh!==null&&ifn)?null:ifn,ad:ad});
-      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# Diqqat: next-hop '+n2ip(nh)+' Now, if you\'re not directly connected to a network, the route doesn\'t show up.','w');
-      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# Ethernet interfeysiga next-hop siz marshrut — router har bir manzil uchun ARP so‘raydi. Next-hop qo‘shish tavsiya etiladi.','w');
+      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# Attention: next-hop '+n2ip(nh)+' is not currently in a directly connected network — the route will not be installed in the table.','w');
+      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# A route to an Ethernet interface without a next-hop: the router will send an ARP request for every address. Adding a next-hop is recommended.','w');
       sync(); }
     function cmd(raw){ var line=raw.trim(); if(!line) return; var t=line.toLowerCase().split(/\s+/), md=MODE[cur];
-      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route TARMOQ MASKA NEXT-HOP|INTERFEYS [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'shutdown, no shutdown, exit, end, do the show ...'}[md],'c'); return; }
+      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route NETWORK MASK NEXT-HOP|INTERFACE [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'shutdown, no shutdown, exit, end, do show …'}[md],'c'); return; }
       if((md==='conf'||md==='ifc')&&t[0]==='do'){ t=t.slice(1); line=line.replace(/^do\s+/i,''); if(Wd(t[0],'show',2)){ doShow(t.slice(1),line); return; } if(Wd(t[0],'ping')){ rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; } if(Wd(t[0],'traceroute',4)){ rTrace(t[1]); return; } }
       if(md==='exec'||md==='priv'){
         if(md==='exec'&&Wd(t[0],'enable',2)){ MODE[cur]='priv'; return; }
-        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker",'e'); return; } doShow(t.slice(1),line); return; }
-        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('% Invalid source interface is used','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
+        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker.",'e'); return; } doShow(t.slice(1),line); return; }
+        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('% Invalid source interface','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
         if(Wd(t[0],'traceroute',4)||t[0]==='tracert'){ rTrace(t[1]); return; }
-        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line. End with CNTL/Z'); MODE[cur]='conf'; return; }
+        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); MODE[cur]='conf'; return; }
         if(md==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ MODE[cur]='exec'; return; }
         if(md==='priv'&&(Wd(t[0],'write',2)||Wd(t[0],'copy',2))){ say('Destination filename [startup-config]? \nBuilding configuration...\n[OK]'); return; }
-        say("% Invalid input detected at '^' marker",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ MODE[cur]='priv'; return; }
       if(Wd(t[0],'exit',3)){ MODE[cur]=md==='ifc'?'conf':'priv'; return; }
       if(md==='conf'){
         if(Wd(t[0],'ip')&&Wd(t[1],'route',3)){ ipRoute(t.slice(2),false); return; }
         if(Wd(t[0],'no')&&Wd(t[1],'ip')&&Wd(t[2],'route',3)){ ipRoute(t.slice(3),true); return; }
         if(Wd(t[0],'interface',3)){ var nm=ifName(t.slice(1).join('')); if(!nm||!findIf(cur,nm)){ say('% Invalid interface type and number','e'); return; } IFC[cur]=nm; MODE[cur]='ifc'; return; }
-        say("% Invalid input detected at '^' marker",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(md==='ifc'){ var fi=findIf(cur,IFC[cur]);
-        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('% LINK-5-CHANGED: Interface is not working '+fi.n+', changed state to up','c'); if(linkUp(fi.lk)) say('% LINE PROTO-5-UPDOWN: Line protocol on Interface is not supported '+fi.n+', changed state to up','c'); } sync(); return; }
-        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('% LINK-5-CHANGED: Interface is not working '+fi.n+', changed state to administratively down','c'); say('% LINE PROTO-5-UPDOWN: Line protocol on Interface is not supported '+fi.n+', changed state to down','c'); } sync(); return; }
-        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# Bu mashqda interfeys manzillari tayyor — faqat marshrutlar bilan ishlaymiz.','c'); return; }
+        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to up','c'); if(linkUp(fi.lk)) say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to up','c'); } sync(); return; }
+        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to administratively down','c'); say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to down','c'); } sync(); return; }
+        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# In this exercise the interface addresses are ready — we work only with routes.','c'); return; }
         if(Wd(t[0],'description',4)) return;
-        say("% Invalid input detected at '^' marker",'e'); } }
+        say("% Invalid input detected at '^' marker.",'e'); } }
     var inp=$('.a09-in input');
     function setP(){ $('.a09-p').textContent=prm()+' '; }
     inp.addEventListener('keydown',function(e){ var H=HIST[cur];
@@ -969,17 +969,17 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=H[hi]; } e.preventDefault(); }
       else if(e.key==='ArrowDown'){ if(hi<H.length-1){ hi++; inp.value=H[hi]; } else { hi=H.length; inp.value=''; } e.preventDefault(); } });
     W.querySelectorAll('.a09-dev button[data-d]').forEach(function(b){ b.addEventListener('click',function(){ cur=b.getAttribute('data-d'); hi=HIST[cur].length; W.querySelectorAll('.a09-dev button[data-d]').forEach(function(x){ x.classList.toggle('on',x===b); }); W.querySelectorAll('.a09-o').forEach(function(o){ o.classList.toggle('on',o.getAttribute('data-d')===cur); }); setP(); inp.focus(); }); });
-    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# Simulyator: «?» — joriy rejim buyruqlari. Interfeyslar sozlangan, marshrutlar yo‘q.','c',r); });
+    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# Simulator: “?” lists the commands of the current mode. The interfaces are configured, there are no routes.','c',r); });
     setP(); sync();
   })();
   </script>
 
   <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Go to path only","task":"<p>Toza holatda faqat R1 ga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> va R2 ga <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code> yozing. PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out response disappears in R3","Destination host unreachable","Javob keladi","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov DB ga yetadi. DB javobni R3 ga beradi, R3 da 192.168.1.0/24 ga ham, default ga ham yozuv yo‘q — paket tashlanadi. R3 hatto xabar ham qaytara olmaydi (unga ham yo‘l yo‘q).","more":"tracert also has a 12 jump (R1, R2, see if they respond have access to PC1), and the rest is *."},
-   {"t":"Marshrut halqasi","task":"<p>R2 dagi default’ni o‘chirib, o‘rniga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> yozing (R1 ham R2 ga default qilgan). PC1 → 8.8.8.8 ping.</p>","predict":{"q":"What does Windows say?","o":["TTL expired in transit","Request timed out","Destination host unreachable","Javob keladi"],"a":0},"result":"<i>TTL expired in transit.</i>","why":"R1 sends the packet back to R2, and R2 sends it back to R1. Each time TTL drops, the router sends a message that \"time is up\" when it reaches 0.","more":"tracert da ikki manzil navbatma-navbat takrorlanadi: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — halqaning klassik belgisi."},
-   {"t":"Floating when you disconnect","task":"<p>There are 5 main routes written, no backup . Click on the Optical Disconnect button and ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","The answer is 4G available","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"Serial interfeys down — unga tayangan default (next-hop 10.0.12.2) jadvaldan chiqdi. R1 da DB uchun hech qanday yozuv qolmadi va R1 PC1 ga «yo‘l yo‘q» deb javob qaytaradi.","more":"The backup channel is physically active, but the router doesn't know how to use it floating static that's why."},
-   {"t":"Yarim zaxira","task":"<p>Faqat R1 ga floating default (<code>… 10.0.21.2 200</code>) yozing, R2 ga zaxira qaytish marshrutini yozmang. Optikani uzib, PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out","Javob keladi","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov 4G orqali R2 ga, so‘ng R3 ga va DB ga yetadi. Javob R2 ga qaytadi, lekin R2 dagi 192.168.1.0/24 marshrutining next-hop’i (10.0.12.1) endi yetib bo‘lmaydi — marshrut yo‘qolgan, default esa Internetga qaraydi.","more":"Always back up <b>two-way</b> It's going to be fine."}]
+  [{"t":"Forward path only","task":"<p>Starting from a clean state, add only <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> on R1 and <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code> on R2. Ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Request timed out — the reply is lost at R3","Destination host unreachable","A reply arrives","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"The request reaches DB. DB hands the reply to R3, but R3 has no entry for 192.168.1.0/24 and no default route either — the packet is dropped. R3 cannot even send a message back (it has no route to the sender).","more":"In tracert you also see hops 1–2 (check whether R1 and R2 reply — do they have a route to PC1?), the rest show “*”."},
+   {"t":"Marshrut halqasi","task":"<p>Delete the default route on R2 and add <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> instead (R1 already points its default at R2). Ping PC1 → 8.8.8.8.</p>","predict":{"q":"What does Windows say?","o":["TTL expired in transit","Request timed out","Destination host unreachable","A reply arrives"],"a":0},"result":"<i>Reply from …: TTL expired in transit.</i>","why":"R1 sends the packet to R2, and R2 sends it back to R1 — the TTL drops at every hop, and when it reaches 0 the router sends a “time exceeded” message.","more":"In tracert two addresses alternate: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — the classic sign of a loop."},
+   {"t":"Outage without a floating route","task":"<p>The 5 main routes are configured, but there is no backup. Press “Cut the fibre” and ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","The reply arrives — after all, there is 4G","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"The serial interface went down — the default route relying on it (next-hop 10.0.12.2) left the table. R1 now has no entry at all for DB, so R1 answers PC1 with “no route”.","more":"The backup link is physically working, but the router does not “know” how to use it — that is exactly what a floating static route is for."},
+   {"t":"Partial backup","task":"<p>Add the floating default (<code>… 10.0.21.2 200</code>) on R1 only and do not add the backup return route on R2. Cut the fibre and ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Request timed out","A reply arrives","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"The request travels over 4G to R2, then to R3 and on to DB. The reply returns to R2, but the next-hop (10.0.12.1) of R2's route to 192.168.1.0/24 is no longer reachable — the route is gone, and the default points to the Internet.","more":"A backup is always configured <b>in both directions</b>."}]
   </script></div>
 </section>
 
@@ -1236,11 +1236,11 @@ for r in nomlar:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The branch router only exits through the hub.","o":["One default route to the center","A separate route for each branch in the center","Nothing is connected","Floating static"],"a":0,"e":"A single default is enough for a stub network, and it's easy to manage."},
-   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["% Inconsistent address and mask","Marshrut qo‘shiladi","Next-hop xatosi","Interfeys o‘chadi"],"a":0,"e":"The network address does not match the mask (there are host bits)."},
-   {"q":"tracert natijasida <code>10.0.12.1</code> va <code>10.0.12.2</code> navbatma-navbat takrorlanmoqda. Bu nima?","o":["Marshrut halqasi","No return path","Kanal yuklangan","DNS xatosi"],"a":0,"e":"The two routers are redirecting to each other rotating until the end of TTL."},
-   {"q":"Floating default is written in R1 for the backup channel.","o":["Back up path on the opposite router","R1 with second default AD 1","Hech narsa","OSPF yoqish"],"a":0,"e":"The response packets must also return through the backup channel."},
-   {"q":"What is the command to check LAN-to-LAN connection from a router?","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"Taking a LAN interface as the source The response should return to the LAN1 address, which means that the return path is also tested."}]
+  [{"q":"A branch router reaches the outside only through headquarters. What is the most appropriate setup?","o":["One default route to headquarters","A separate route for every network at headquarters","Nothing — connected routes are enough","Floating static"],"a":0,"e":"For a stub network a single default route is sufficient and easy to manage."},
+   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["%Inconsistent address and mask","The route is added","Next-hop error","The interface goes down"],"a":0,"e":"The network address does not match the mask (host bits are set)."},
+   {"q":"In the tracert output <code>10.0.12.1</code> and <code>10.0.12.2</code> keep alternating. What is this?","o":["Marshrut halqasi","No return path","Link overloaded","DNS xatosi"],"a":0,"e":"Two routers are forwarding to each other — the packet circles until the TTL runs out."},
+   {"q":"A floating default for the backup link has been added on R1. What else is required?","o":["A backup return route on the far-side router","A second default route with AD 1 on R1","Nothing","Enabling OSPF"],"a":0,"e":"Reply packets must also be able to return over the backup link."},
+   {"q":"Which command checks LAN-to-LAN connectivity from the router?","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"The LAN interface is used as the source — the reply has to return to the LAN1 address, so the return path is tested as well."}]
   </script></div>
 </section>
 
@@ -1268,18 +1268,18 @@ for r in nomlar:
     <li>Compare the configuration with what your Boss level script produces.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Zanjir: Andijon — Namangan — Toshkent, har birida LAN; Toshkentda Internet; Andijon–Toshkent zaxira kanal.",
-   "Yulduz: markaz va 3 filial (Farg‘ona, Qo‘qon, Marg‘ilon); filiallar faqat markaz orqali.",
-   "Uchburchak: 3 ta ombor routeri o‘zaro to‘liq bog‘langan; har bir LAN ga eng qisqa yo‘l va bitta zaxira.",
-   "Zanjir 4 router: A — B — C — D; A va D da LAN, B da server farmi, C da Internet.",
-   "University: core router and 3 building routers (star), backup channel between building 1 and building 2.",
-   "Bank: bosh ofis, ma’lumotlar markazi va 2 filial; har filialda optika + 4G zaxira.",
-   "Hokimiyat: viloyat markazi va 4 tuman; ikki tuman o‘zaro ham ulangan.",
-   "Network of Internet cafes: 3 hall routers connected to the head office, a provider in the head office.",
-   "Klinikalar: bosh klinika, laboratoriya va 2 filial; laboratoriyaga ikki yo‘l.",
-   "IT Park: 2 buildings (each with 2 LANs), two providers (one main, one backup).",
-   "Logistics: The Tashkent Samarkand Bukhara chain and the Tashkent Bukhara reserve channel.",
-   "Kollej: 2 korpus va yotoqxona, Internet korpus 1 da; yotoqxonadan korpus 2 ga zaxira."]
+  ["Chain: Andijan — Namangan — Tashkent, each with a LAN; Internet in Tashkent; a backup link between Andijan and Tashkent.",
+   "Star: headquarters and 3 branches (Fergana, Kokand, Margilan); the branches connect only through headquarters.",
+   "Triangle: 3 warehouse routers fully meshed; the shortest path to every LAN plus one backup.",
+   "A chain of 4 routers: A — B — C — D; LANs at A and D, a server farm at B, the Internet at C.",
+   "University: a core router and 3 building routers (star), with a backup link between building 1 and building 2.",
+   "Bank: head office, data centre and 2 branches; each branch has fibre plus a 4G backup.",
+   "Khokimiyat: the regional centre and 4 districts; two of the districts are also connected to each other.",
+   "Internet café network: 3 hall routers connected to the head office, with the provider at the head office.",
+   "Clinics: the main clinic, a laboratory and 2 branches; two paths to the laboratory.",
+   "IT Park: 2 buildings (2 LANs in each), two providers (one primary, one backup).",
+   "Logistics: a Tashkent — Samarkand — Bukhara chain plus a Tashkent — Bukhara backup link.",
+   "College: 2 academic buildings and a dormitory, Internet in building 1; a backup from the dormitory to building 2."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1622,7 +1622,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

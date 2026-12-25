@@ -653,14 +653,14 @@ h2{letter-spacing:.01em}
   [
    {"t":"Модель OSI (Open Systems Interconnection)","d":"Эталонная 7-уровневая модель, стандартизованная ISO в 1984 году (ISO 7498). «Общий язык» для объяснения функций сети и поиска неисправностей."},
    {"t":"Модель TCP/IP","d":"Стек протоколов, на котором реально работает Интернет. В классическом виде 4 уровня: канальный (link), межсетевой (internet), транспортный, прикладной (RFC 1122)."},
-   {"t":"Qatlam (layer)","d":"Набор определённых функций. Каждый уровень использует услугу нижележащего уровня и обслуживает вышележащий."},
+   {"t":"Слой (layer)","d":"Набор определённых функций. Каждый уровень использует услугу нижележащего уровня и обслуживает вышележащий."},
    {"t":"Inkapsulyatsiya (encapsulation)","d":"Добавление каждым уровнем своего заголовка (header) к данным при их движении сверху вниз."},
    {"t":"PDU (Protocol Data Unit)","d":"Название единицы данных на уровне: данные (data) → сегмент/датаграмма → пакет → кадр (frame) → биты."},
-   {"t":"Sarlavha (header)","d":"Служебная информация, которую добавляет уровень: адреса, порты, порядковые номера, контрольная сумма."},
+   {"t":"Заголовок (header)","d":"Служебная информация, которую добавляет уровень: адреса, порты, порядковые номера, контрольная сумма."},
    {"t":"MAC manzil","d":"Адрес 2-го уровня (канального), 48 бит: <code>3C-52-82-1A-7F-07</code>. Используется только внутри локального сегмента."},
-   {"t":"IP manzil","d":"3-qatlam (tarmoq) manzili: <code>10.20.5.37</code>. Paketni tarmoqlar orasida yetkazish uchun."},
+   {"t":"IP-адрес","d":"Адрес 3-го (сетевого) уровня: <code>10.20.5.37</code>. Для доставки пакета между сетями."},
    {"t":"Port","d":"Номер 4-го уровня (транспортного), 0–65535: показывает, к какому приложению или службе относится сегмент (443 — HTTPS, 22 — SSH)."},
-   {"t":"Soket (socket)","d":"IP manzil + port + protokol juftligi: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Bitta ulanishni aniq belgilaydi."}
+   {"t":"Soket (socket)","d":"Пара «IP-адрес + порт + протокол»: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Она однозначно определяет одно соединение."}
   ]
   </script></div>
 </section>
@@ -717,20 +717,20 @@ h2{letter-spacing:.01em}
     var PDU=[
       [['d','HTTP: GET / Host: uzum.uz',420]],
       [['t','Заголовок записи TLS',5],['d','зашифрованный HTTP (нечитаемый)',444]],
-      [['s','TLS seansi #a91f',0],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
-      [['tcp','TCP 51544→443',20],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
-      [['ip','IP 10.20.5.37→203.0.113.10',20],['tcp','TCP',20],['d','TLS + ma’lumot',449]],
-      [['eth','Eth 3C:52..→00:1A:2B..',14],['ip','IP',20],['tcp','TCP',20],['d','TLS + ma’lumot',449],['fcs','FCS',4]],
+      [['s','TLS seansi #a91f',0],['t','TLS',5],['d','зашифрованные данные',444]],
+      [['tcp','TCP 51544→443',20],['t','TLS',5],['d','зашифрованные данные',444]],
+      [['ip','IP 10.20.5.37→203.0.113.10',20],['tcp','TCP',20],['d','TLS + данные',449]],
+      [['eth','Eth 3C:52..→00:1A:2B..',14],['ip','IP',20],['tcp','TCP',20],['d','TLS + данные',449],['fcs','FCS',4]],
       [['bit','01010101 … преамбула + биты кадра … 1011',0]]
     ];
     var TXT=[
-      ['<b>7 — Ilova.</b> Brauzer HTTP so‘rovini tuzadi: <code>GET / HTTP/1.1</code>, <code>Host: uzum.uz</code>. Undan oldin DNS ham ishlagan: «uzum.uz» nomi IP manzilga aylantirilgan.','GET / HTTP/1.1\r\nHost: uzum.uz\r\nUser-Agent: Mozilla/5.0 ...\r\nAccept: text/html'],
-      ['<b>6 — Представления.</b> Поскольку это HTTPS, TLS шифрует данные. Теперь никто на пути (ни владелец Wi-Fi, ни провайдер) не может прочитать содержимое запроса. Кодирование (UTF-8) и сжатие — тоже задачи этого уровня.','17 03 03 01 bc   ← TLS: 0x17 = ilova ma’lumoti, 0x0303 = TLS 1.2/1.3 yozuv formati\n8f 2a c1 9e 44 07 b3 ... (shifrlangan baytlar)'],
-      ['<b>5 — Сеансовый.</b> Сеанс между браузером и сервером поддерживается: ключи сеанса TLS используются повторно, по одному TCP-соединению отправляется много запросов. На практике в TCP/IP эту задачу выполняют приложение и TLS.','Seans: client_random=5f1c..., kalitlar kelishilgan\nKeep-Alive: bitta ulanishda bir nechta so‘rov'],
-      ['<b>4 — Транспортный.</b> Добавляется заголовок TCP: порт источника случайный (51544), порт назначения 443 (HTTPS). Порядковый номер (seq), подтверждение (ack), окно (window) служат надёжной доставке. Теперь это <b>сегмент</b>.','c9 58  01 bb   ← manba port 51544, manzil port 443\n6b 3f 10 a2   ← seq\n00 00 a8 11   ← ack\n50 18 01 f6   ← sarlavha uzunligi=20, bayroqlar PSH+ACK, oyna=502'],
-      ['<b>3 — Tarmoq.</b> IP sarlavhasi: manba 10.20.5.37 (noutbuk), manzil 203.0.113.10 (server; hujjatlar uchun ajratilgan misol manzil). TTL=128, protokol=6 (TCP). Endi bu <b>paket</b> — routerlar faqat shu sarlavhaga qaraydi.','45 00 01 e9   ← versiya 4, sarlavha 20 bayt, umumiy uzunlik 489\n1c 46 40 00   ← identifikator, DF bayrog‘i\n80 06 .. ..   ← TTL=128, protokol=6 (TCP), nazorat yig‘indisi\n0a 14 05 25   ← manba 10.20.5.37\ncb 00 71 0a   ← manzil 203.0.113.10'],
-      ['<b>2 — Kanal.</b> Ethernet sarlavhasi: manzil MAC — <b>serverniki emas, shlyuz (router)niki</b>! Server boshqa tarmoqda, kadr faqat keyingi «sakrash»gacha boradi. EtherType 0x0800 = IPv4. Oxiriga FCS (CRC-32) qo‘shiladi. Endi bu <b>kadr</b>.','00 1a 2b 3c 4d 01   ← manzil MAC (shlyuz 10.20.5.1)\n3c 52 82 1a 7f 07   ← manba MAC (noutbuk)\n08 00              ← EtherType: IPv4\n... IP paket ...\nd4 1e 7a 0c        ← FCS (CRC-32)'],
-      ['<b>1 — Физический.</b> Кадр превращается в биты и передаётся электрическим сигналом по кабелю, светом по оптике, радиоволной в Wi-Fi. Спереди добавляются 7 байт преамбулы и 1 байт SFD — чтобы приёмник мог синхронизироваться.','10101010 10101010 ... 10101011   ← preambula + SFD\n00000000 00011010 00101011 ...   ← kadr bitlari\n1000BASE-T: 4 juft sim, 125 Mbod har juftda']
+      ['<b>7 — Прикладной.</b> Браузер формирует HTTP-запрос: <code>GET / HTTP/1.1</code>, <code>Host: uzum.uz</code>. Перед этим уже сработал DNS: имя «uzum.uz» преобразовано в IP-адрес.','GET / HTTP/1.1\r\nHost: uzum.uz\r\nUser-Agent: Mozilla/5.0 ...\r\nAccept: text/html'],
+      ['<b>6 — Представления.</b> Поскольку это HTTPS, TLS шифрует данные. Теперь никто на пути (ни владелец Wi-Fi, ни провайдер) не может прочитать содержимое запроса. Кодирование (UTF-8) и сжатие — тоже задачи этого уровня.','17 03 03 01 bc   ← TLS: 0x17 = прикладные данные, 0x0303 = формат записи TLS 1.2/1.3\n8f 2a c1 9e 44 07 b3 ... (зашифрованные байты)'],
+      ['<b>5 — Сеансовый.</b> Сеанс между браузером и сервером поддерживается: ключи сеанса TLS используются повторно, по одному TCP-соединению отправляется много запросов. На практике в TCP/IP эту задачу выполняют приложение и TLS.','Сеанс: client_random=5f1c..., ключи согласованы\nKeep-Alive: несколько запросов по одному соединению'],
+      ['<b>4 — Транспортный.</b> Добавляется заголовок TCP: случайный порт источника (51544), порт назначения 443 (HTTPS). Порядковый номер (seq), подтверждение (ack), окно (window) — для надёжной доставки. Теперь это <b>сегмент</b>.','c9 58  01 bb   ← порт источника 51544, порт назначения 443\n6b 3f 10 a2   ← seq\n00 00 a8 11   ← ack\n50 18 01 f6   ← длина заголовка=20, флаги PSH+ACK, окно=502'],
+      ['<b>3 — Сетевой.</b> Заголовок IP: источник 10.20.5.37 (ноутбук), назначение 203.0.113.10 (сервер; пример адреса, зарезервированного для документации). TTL=128, протокол=6 (TCP). Теперь это <b>пакет</b> — маршрутизаторы смотрят только на этот заголовок.','45 00 01 e9   ← версия 4, заголовок 20 байт, общая длина 489\n1c 46 40 00   ← идентификатор, флаг DF\n80 06 .. ..   ← TTL=128, протокол=6 (TCP), контрольная сумма\n0a 14 05 25   ← источник 10.20.5.37\ncb 00 71 0a   ← назначение 203.0.113.10'],
+      ['<b>2 — Канальный.</b> Заголовок Ethernet: MAC назначения — <b>не сервера, а шлюза (маршрутизатора)</b>! Сервер в другой сети, поэтому кадр идёт только до следующего «прыжка». EtherType 0x0800 = IPv4. В конец добавляется FCS (CRC-32). Теперь это <b>кадр</b>.','00 1a 2b 3c 4d 01   ← MAC назначения (шлюз 10.20.5.1)\n3c 52 82 1a 7f 07   ← MAC источника (ноутбук)\n08 00              ← EtherType: IPv4\n... IP-пакет ...\nd4 1e 7a 0c        ← FCS (CRC-32)'],
+      ['<b>1 — Физический.</b> Кадр превращается в биты и передаётся электрическим сигналом по кабелю, светом по оптике, радиоволной в Wi-Fi. Спереди добавляются 7 байт преамбулы и 1 байт SFD — чтобы приёмник мог синхронизироваться.','10101010 10101010 ... 10101011   ← преамбула + SFD\n00000000 00011010 00101011 ...   ← биты кадра\n1000BASE-T: 4 пары проводов, 125 Мбод на каждой паре']
     ];
     var step=0, recv=false, stack=w.querySelector('.m02e-stack');
     L.forEach(function(n,i){ var r=document.createElement('div'); r.className='m02e-row'; r.innerHTML='<div class="m02e-ln">'+n+'</div><div class="m02e-pdu"></div>'; stack.appendChild(r); });
@@ -743,12 +743,12 @@ h2{letter-spacing:.01em}
         if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bayt)':''); p.appendChild(s); }); }
       });
       var t=TXT[idx];
-      w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Qabul qiluvchi:</b> '+['Веб-приложение сервера получило запрос и готовит ответ.','TLS расшифровывает данные — теперь виден текст HTTP.','Контекст сеанса восстанавливается.','TCP видит порт (443), передаёт сегмент процессу веб-сервера и отправляет ACK.','IP-адрес принадлежит серверу — пакет передаётся наверх.','Сетевая карта сервера проверяет FCS, MAC свой — заголовок снимается.','Сигнал принят и преобразован в биты.'][idx]+'<br><span style="color:var(--muted)">При отправке на этом уровне:</span> ':'')+t[0];
+      w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Получатель:</b> '+['Веб-приложение сервера получило запрос и готовит ответ.','TLS расшифровывает данные — теперь виден текст HTTP.','Контекст сеанса восстанавливается.','TCP видит порт (443), передаёт сегмент процессу веб-сервера и отправляет ACK.','IP-адрес принадлежит серверу — пакет передаётся наверх.','Сетевая карта сервера проверяет FCS, MAC свой — заголовок снимается.','Сигнал принят и преобразован в биты.'][idx]+'<br><span style="color:var(--muted)">При отправке на этом уровне:</span> ':'')+t[0];
       w.querySelector('.m02e-hex').textContent=t[1];
-      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Yuborish: inkapsulyatsiya';
+      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Отправка: инкапсуляция';
       var over=14+4+20+20+5;
       w.querySelector('.m02e-st').textContent=(!recv&&step===6)?'Всего в кадре: 420 байт полезных данных + '+over+' байт заголовков (TLS+TCP+IP+Ethernet+FCS) + 24 байта накладных расходов на шифрование. Эффективность ≈ '+Math.round(420/(420+over+24)*100)+'%':'Шаг '+(step+1)+' / 7';
-      if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Inkapsulyatsiya simulyatori');
+      if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Симулятор инкапсуляции');
     }
     w.querySelector('.m02e-next').addEventListener('click',function(){ if(step<6) step++; else if(!recv){ recv=true; step=0; } render(); });
     w.querySelector('.m02e-back').addEventListener('click',function(){ if(step>0) step--; else if(recv){ recv=false; step=6; } render(); });
@@ -760,7 +760,7 @@ h2{letter-spacing:.01em}
   <div class="callout warn"><span class="ct">Важный момент</span><p>Кадр на пути <b>создаётся заново</b> на каждом маршрутизаторе: MAC-адреса меняются на каждом «переходе» (hop), а IP-адреса (без NAT) остаются неизменными до конца. Если в Wireshark вы не можете найти MAC-адрес сервера — это не ошибка: в кадре стоит MAC-адрес шлюза.</p></div>
 
   <div class="w-order" data-title="Расположите уровни OSI снизу вверх"><script type="application/json">
-  ["Fizik (Physical)","Канальный (Data Link)","Tarmoq (Network)","Транспорт","Seans (Session)","Taqdimot (Presentation)","Ilova (Application)"]
+  ["Физический (Physical)","Канальный (Data Link)","Tarmoq (Network)","Транспорт","Seans (Session)","Представления (Presentation)","Прикладной (Application)"]
   </script></div>
 </section>
 
@@ -856,13 +856,13 @@ Image Name                     PID Session Name        Session#    Mem Usage
 dns.exe                       2716 Services                   0     98,412 K</pre></div>
 
   <div class="w-match" data-title="Сопоставьте службу с её портом"><script type="application/json">
-  [["SSH","TCP 22"],["DNS","UDP/TCP 53"],["DHCP server","UDP 67"],["HTTPS","TCP 443"],["SNMP so‘rovlari","UDP 161"],["RDP","TCP 3389"],["SMB (общие папки)","TCP 445"]]
+  [["SSH","TCP 22"],["DNS","UDP/TCP 53"],["DHCP server","UDP 67"],["HTTPS","TCP 443"],["Запросы SNMP","UDP 161"],["RDP","TCP 3389"],["SMB (общие папки)","TCP 445"]]
   </script></div>
 
   <div class="w-trials" data-title="Предскажите: какой протокол сработал?"><script type="application/json">
-  [{"t":"Новый компьютер подключился к сети","task":"<p>Kompyuter tarmoq kabeli ulangan zahoti, hech narsa sozlanmasdan <code>10.20.5.41</code> manzilini, shlyuz va DNS ni oldi.</p>","predict":{"q":"Какой протокол сработал?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP UDP 67/68 orqali IP sozlamalarini avtomatik beradi. Agar DHCP server javob bermasa, Windows 169.254.x.x (APIPA) manzil oladi."},
-   {"t":"Birinchi ping","task":"<p>Ma’mur <code>arp -d *</code> bilan ARP keshini tozalab, <code>ping 10.20.5.1</code> yubordi. Wireshark’da ICMP dan oldin yana bitta so‘rov ko‘rindi.</p>","predict":{"q":"Какой запрос был отправлен перед ICMP?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS so‘rovi","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"Для отправки кадра нужен MAC-адрес шлюза. Кеш пуст — сначала выполняется запрос ARP."},
-   {"t":"Имя сайта и IP","task":"<p><code>ping 8.8.8.8</code> javob beradi, lekin <code>ping google.com</code> — «Ping request could not find host».</p>","predict":{"q":"Какой протокол (служба) не работает?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — имя не превращается в IP","why":"IP darajasida aloqa bor (8.8.8.8 ga ping o‘tyapti). Muammo — nomlarni hal qilishda: DNS server manzili noto‘g‘ri yoki DNS server ishlamayapti."}]
+  [{"t":"Новый компьютер подключился к сети","task":"<p>Как только подключили сетевой кабель, компьютер без всякой настройки получил адрес <code>10.20.5.41</code>, шлюз и DNS.</p>","predict":{"q":"Какой протокол сработал?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP автоматически выдаёт IP-настройки по UDP 67/68. Если DHCP-сервер не отвечает, Windows получает адрес 169.254.x.x (APIPA)."},
+   {"t":"Первый ping","task":"<p>Администратор очистил ARP-кэш командой <code>arp -d *</code> и отправил <code>ping 10.20.5.1</code>. В Wireshark перед ICMP был виден ещё один запрос.</p>","predict":{"q":"Какой запрос был отправлен перед ICMP?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS-запрос","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"Для отправки кадра нужен MAC-адрес шлюза. Кеш пуст — сначала выполняется запрос ARP."},
+   {"t":"Имя сайта и IP","task":"<p><code>ping 8.8.8.8</code> получает ответ, а <code>ping google.com</code> — «Ping request could not find host».</p>","predict":{"q":"Какой протокол (служба) не работает?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — имя не превращается в IP","why":"На уровне IP связь есть (ping до 8.8.8.8 проходит). Проблема в разрешении имён: неверный адрес DNS-сервера или DNS-сервер не работает."}]
   </script></div>
 </section>
 
@@ -921,17 +921,17 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
   <script>
   (function(){
     var w=document.getElementById('m02-tri'); if(!w) return;
-    var N=['L1 Fizik','L2 Kanal','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Taqdim.','L7 Ilova'];
+    var N=['L1 Физический','L2 Канальный','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Представл.','L7 Прикладной'];
     var T=[
       ['#4102 · 214-xona','Компьютер сообщает «Сетевой кабель не подключён». Кабель вставлен в розетку, но индикатор на сетевой карте не горит вообще.',1,'Нет сигнала — кабель, коннектор, розетка или порт коммутатора. Кабельный тестер и <code>show interfaces status</code> (notconnect).'],
       ['#4103 · Kommutator jurnali','%SW_MATM-4-MACFLAP_NOTIF: Host 3c52.821a.7f07 in vlan 10 is flapping between port Gi0/5 and port Gi0/6',2,'Один MAC «прыгает» между двумя портами — признак петли на 2-м уровне. Проверьте состояние STP и подключения кабелей.'],
-      ['#4104 · Buxgalteriya','Windows xabari: «Windows has detected an IP address conflict». Ikki kompyuterda ham 10.20.5.37 manzili.',3,'IP-адрес — 3-й уровень. Кто-то задал статический адрес из пула DHCP. Сделайте в DHCP исключение (exclusion) или резервирование.'],
-      ['#4105 · Masofaviy ish','<code>ping 10.20.0.25</code> javob beradi, lekin <code>Test-NetConnection 10.20.0.25 -Port 3389</code> → TcpTestSucceeded: False',4,'3-й уровень в порядке, порт TCP закрыт: правило Windows Firewall или служба RDP отключена. Это признак 4-го уровня.'],
-      ['#4106 · Kutubxona sayti','Brauzer: NET::ERR_CERT_DATE_INVALID. Boshqa saytlar ishlaydi.',6,'Сертификат и шифрование TLS — по OSI уровень представления. Срок действия сертификата сервера истёк, или часы компьютера неверны.'],
-      ['#4107 · Dekanat','<code>ping 8.8.8.8</code> ishlaydi, <code>ping hemis.adu.local</code> → «could not find host».',7,'Превращение имени в IP — это DNS, служба прикладного уровня. Проверьте адрес DNS-сервера в <code>ipconfig /all</code>.'],
-      ['#4108 · Server xonasi','Optik modul: <code>Rx power: -32.5 dBm</code> (me’yor −1 … −14 dBm). Port tez-tez down/up bo‘lyapti.',1,'Световой сигнал слишком слабый — загрязнённый коннектор или повреждённое волокно. Чисто проблема 1-го уровня.'],
+      ['#4104 · Buxgalteriya','Сообщение Windows: «Windows has detected an IP address conflict». У двух компьютеров один адрес 10.20.5.37.',3,'IP-адрес — 3-й уровень. Кто-то задал статический адрес из пула DHCP. Сделайте в DHCP исключение (exclusion) или резервирование.'],
+      ['#4105 · Masofaviy ish','<code>ping 10.20.0.25</code> получает ответ, но <code>Test-NetConnection 10.20.0.25 -Port 3389</code> → TcpTestSucceeded: False',4,'3-й уровень в порядке, порт TCP закрыт: правило Windows Firewall или служба RDP отключена. Это признак 4-го уровня.'],
+      ['#4106 · Kutubxona sayti','Браузер: NET::ERR_CERT_DATE_INVALID. Остальные сайты работают.',6,'Сертификат и шифрование TLS — по OSI уровень представления. Срок действия сертификата сервера истёк, или часы компьютера неверны.'],
+      ['#4107 · Dekanat','<code>ping 8.8.8.8</code> работает, <code>ping hemis.adu.local</code> → «could not find host».',7,'Преобразование имени в IP — это DNS, служба прикладного уровня. Проверьте адрес DNS-сервера в <code>ipconfig /all</code>.'],
+      ['#4108 · Server xonasi','Оптический модуль: <code>Rx power: -32.5 dBm</code> (норма −1 … −14 дБм). Порт часто переходит в down/up.',1,'Световой сигнал слишком слабый — загрязнённый коннектор или повреждённое волокно. Чисто проблема 1-го уровня.'],
       ['#4109 · 3-qavat','Port <code>err-disabled</code> holatida. Jurnal: %PORT_SECURITY-2-PSECURE_VIOLATION … caused by MAC address a8db.0326.5e90',2,'Port security поймала несанкционированный MAC-адрес — механизм канального уровня.'],
-      ['#4110 · Filial routeri','<code>show ip route</code> da 10.30.0.0/16 (Asaka filiali) tarmog‘iga yozuv yo‘q. Filialga ping — «Destination host unreachable».',3,'Отсутствие маршрута — сетевой уровень. Добавьте статический маршрут или проверьте соседа динамической маршрутизации.'],
+      ['#4110 · Filial routeri','В <code>show ip route</code> нет записи для сети 10.30.0.0/16 (филиал в Асаке). Ping до филиала — «Destination host unreachable».',3,'Отсутствие маршрута — сетевой уровень. Добавьте статический маршрут или проверьте соседа динамической маршрутизации.'],
       ['#4111 · 1C foydalanuvchilari','После 30 минут бездействия приложение сообщает «сеанс завершён» и просит войти снова. Сеть не пропадала.',5,'Поддержание и завершение сеанса — задача сеансового уровня (настройка таймаута сессии).'],
       ['#4112 · Pochta','В письмах вместо текста видны символы вроде «Ð¡Ð°Ð»Ð¾Ð¼».',6,'Кодировка символов (несоответствие UTF-8 и другой кодировки) — уровень представления.'],
       ['#4113 · Veb-portal','Вместо страницы появляется «503 Service Unavailable». Соединение с портом есть, сертификат TLS верный.',7,'Соединение и шифрование работают, ответ возвращает само приложение — веб-приложение или служба за ним остановлены.']
@@ -950,10 +950,10 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
       bt.querySelectorAll('button').forEach(function(x,j){ x.disabled=true; if(j+1===t[2]) x.className='btn sm ok'; });
       if(!ok) b.className='btn sm no';
       pr.children[i].className=ok?'ok':'no';
-      w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>To‘g‘ri.</b> ':':ik-xato: <b>To‘g‘ri javob: '+N[t[2]-1]+'.</b> ')+t[3];
+      w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>Верно.</b> ':':ik-xato: <b>Правильный ответ: '+N[t[2]-1]+'.</b> ')+t[3];
       w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
       var nx=w.querySelector('.m02t-nx'); nx.disabled=false;
-      if(i===T.length-1){ nx.textContent='Qaytadan boshlash'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Тикеты по уровням'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: Siz tayyor NOC navbatchisisiz!'); }
+      if(i===T.length-1){ nx.textContent='Начать заново'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Тикеты по уровням'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: Вы — готовый дежурный инженер NOC!'); }
     }
     w.querySelector('.m02t-nx').addEventListener('click',function(){ if(i<T.length-1){ i++; } else { i=0; sc=0; pr.querySelectorAll('i').forEach(function(x){ x.className=''; }); this.textContent='Следующий тикет ▶'; } show(); });
     show();
@@ -1005,23 +1005,23 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
     <div><span class="e">:ik-qulf:</span><b>Платёж в Payme</b>Данные карты шифруются TLS (L6) — даже если владелец Wi-Fi видит трафик, он не может его прочитать.</div>
   </div>
   <div class="w-match" data-title="Сопоставьте устройство с уровнем OSI"><script type="application/json">
-  [["Hub (konsentrator)","1 — Fizik"],["Kommutator (L2 switch)","2 — Kanal"],["Marshrutizator (router)","3 — Tarmoq"],["Firewall, фильтрующий по порту (ACL)","4 — Transport"],["Firewall веб-приложений (WAF)","7 — Ilova"]]
+  [["Hub (konsentrator)","1 — Физический"],["Коммутатор (L2 switch)","2 — Канальный"],["Marshrutizator (router)","3 — Сетевой"],["Firewall, фильтрующий по порту (ACL)","4 — Transport"],["Firewall веб-приложений (WAF)","7 — Прикладной"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 2"><script type="application/json">
-  [{"q":"Какой уровень модели OSI отвечает за маршрутизацию и логическую (IP) адресацию?","o":["3 — Tarmoq","2 — Kanal","4 — Transport","5 — Seans"],"a":0,"e":"Маршрутизатор работает именно на 3-м уровне."},
+  [{"q":"Какой уровень модели OSI отвечает за маршрутизацию и логическую (IP) адресацию?","o":["3 — Сетевой","2 — Канальный","4 — Transport","5 — Seans"],"a":0,"e":"Маршрутизатор работает именно на 3-м уровне."},
    {"q":"Как называется PDU на 2-м уровне?","o":["Кадр (frame)","Пакет","Segment","Bit"],"a":0,"e":"Канальный уровень упаковывает данные в кадры."},
-   {"q":"Каким уровням OSI соответствует прикладной уровень модели TCP/IP?","o":["5, 6 va 7","faqat 7","4 va 7","6 va 7"],"a":0,"e":"Задачи сеансового, представления и прикладного уровней объединены в один уровень."},
+   {"q":"Каким уровням OSI соответствует прикладной уровень модели TCP/IP?","o":["5, 6 и 7","только 7","4 и 7","6 и 7"],"a":0,"e":"Задачи сеансового, представления и прикладного уровней объединены в один уровень."},
    {"q":"В кадре, идущем на сервер в другой сети, чей MAC-адрес указан в качестве адреса назначения?","o":["Интерфейса шлюза (маршрутизатора)","Serverniki","Broadcast ff:ff:ff:ff:ff:ff","DNS serverniki"],"a":0,"e":"Кадр идёт только до следующего перехода."},
    {"q":"Какой порт и транспорт использует DHCP-сервер?","o":["UDP 67","TCP 67","UDP 53","TCP 443"],"a":0,"e":"Сервер — UDP 67, клиент — UDP 68."},
-   {"q":"<code>ping</code> отвечает, но <code>Test-NetConnection -Port 443</code> даёт False. На каком уровне вероятнее всего проблема?","o":["4 — Транспортный (порт закрыт / служба не работает)","1 — Fizik","2 — Kanal","3 — Tarmoq"],"a":0,"e":"IP-связь есть, порт TCP не отвечает."},
-   {"q":"К какому уровню модели OSI обычно относят шифрование TLS?","o":["6 — Taqdimot","3 — Tarmoq","2 — Kanal","1 — Fizik"],"a":0,"e":"Шифрование, кодирование и сжатие — задачи уровня представления."},
-   {"q":"IP sarlavhasidagi «protokol=6» nimani bildiradi?","o":["Внутри TCP-сегмент","Внутри UDP-датаграмма","Внутри сообщение ICMP","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
-   {"q":"Порт перешёл в err-disabled из-за нарушения port-security. Механизм какого уровня это?","o":["2 — Канальный (по MAC-адресу)","3 — Tarmoq","4 — Transport","7 — Ilova"],"a":0,"e":"Port-security контролирует MAC-адреса."},
-   {"q":"С чего обычно начинается диагностика методом «разделяй и властвуй»?","o":["С 3-го уровня — с ping","Kabelni almashtirishdan","Очистки кеша браузера","Перезагрузки сервера"],"a":0,"e":"В зависимости от результата ping идут вверх или вниз."}]
+   {"q":"<code>ping</code> отвечает, но <code>Test-NetConnection -Port 443</code> даёт False. На каком уровне вероятнее всего проблема?","o":["4 — Транспортный (порт закрыт / служба не работает)","1 — Физический","2 — Канальный","3 — Сетевой"],"a":0,"e":"IP-связь есть, порт TCP не отвечает."},
+   {"q":"К какому уровню модели OSI обычно относят шифрование TLS?","o":["6 — Представления","3 — Сетевой","2 — Канальный","1 — Физический"],"a":0,"e":"Шифрование, кодирование и сжатие — задачи уровня представления."},
+   {"q":"Что означает «protocol=6» в заголовке IP?","o":["Внутри TCP-сегмент","Внутри UDP-датаграмма","Внутри сообщение ICMP","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
+   {"q":"Порт перешёл в err-disabled из-за нарушения port-security. Механизм какого уровня это?","o":["2 — Канальный (по MAC-адресу)","3 — Сетевой","4 — Transport","7 — Прикладной"],"a":0,"e":"Port-security контролирует MAC-адреса."},
+   {"q":"С чего обычно начинается диагностика методом «разделяй и властвуй»?","o":["С 3-го уровня — с ping","С замены кабеля","Очистки кеша браузера","Перезагрузки сервера"],"a":0,"e":"В зависимости от результата ping идут вверх или вниз."}]
   </script></div>
 </section>
 
@@ -1050,7 +1050,7 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
     <li>Предположив, что служба вашего варианта перестала работать, составьте 5-шаговый план диагностики «снизу вверх».</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: проверяемая служба"><script type="application/json">
-  ["my.gov.uz portali (HTTPS)","Университетская система HEMIS","Telegram veb-versiyasi","Университетская сеть Wi-Fi и DHCP","Корпоративная почта (SMTP 587 / IMAP 993)","Подключение к серверу по удалённому рабочему столу (RDP 3389)","Umumiy papka (SMB 445) — \\\\srv-files\\kafedra","Сайт Uzum Market","Payme veb-kabineti","Электронный каталог библиотеки (веб)","Сетевой принтер (IPP 631 / RAW 9100)","Подключение к серверу Linux по SSH (TCP 22)"]
+  ["my.gov.uz portali (HTTPS)","Университетская система HEMIS","Веб-версия Telegram","Университетская сеть Wi-Fi и DHCP","Корпоративная почта (SMTP 587 / IMAP 993)","Подключение к серверу по удалённому рабочему столу (RDP 3389)","Общая папка (SMB 445) — \\\\srv-files\\kafedra","Сайт Uzum Market","Payme veb-kabineti","Электронный каталог библиотеки (веб)","Сетевой принтер (IPP 631 / RAW 9100)","Подключение к серверу Linux по SSH (TCP 22)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценки</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1283,7 +1283,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1394,7 +1394,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

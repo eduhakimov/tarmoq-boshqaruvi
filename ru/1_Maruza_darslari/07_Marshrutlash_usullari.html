@@ -657,8 +657,8 @@ h2{letter-spacing:.01em}
    {"t":"Правило наибольшего префикса","d":"Longest prefix match: если адресу соответствует несколько записей, выбирается запись с самым длинным (наиболее точным) префиксом: /28 &gt; /24 &gt; /0."},
    {"t":"Административная дистанция (AD)","d":"Степень доверия к источнику маршрута (0–255, меньше — лучше): connected 0, static 1, eBGP 20, OSPF 110, RIP 120, iBGP 200."},
    {"t":"Metrika (metric)","d":"Мера сравнения путей внутри одного протокола: RIP — число прыжков, OSPF — cost (зависит от пропускной способности)."},
-   {"t":"Yaqinlashish (convergence)","d":"Время, которое проходит после изменения топологии, пока таблицы всех маршрутизаторов снова не станут одинаковыми и верными."},
-   {"t":"Маршрут по умолчанию (default route)","d":"<code>0.0.0.0/0</code> — boshqa hech bir yozuv mos kelmaganda ishlatiladigan «oxirgi chora» yo‘li. Cisco: Gateway of last resort."},
+   {"t":"Сходимость (convergence)","d":"Время, которое проходит после изменения топологии, пока таблицы всех маршрутизаторов снова не станут одинаковыми и верными."},
+   {"t":"Маршрут по умолчанию (default route)","d":"<code>0.0.0.0/0</code> — маршрут «последней надежды», используемый, когда не подходит ни одна другая запись. Cisco: Gateway of last resort."},
    {"t":"Автономная система (AS)","d":"Совокупность сетей с единой политикой маршрутизации (провайдер, крупная организация). Внутри — IGP (OSPF), между ними — EGP (BGP)."},
    {"t":"Floating static","d":"Резервный статический маршрут с намеренно завышенной AD: попадает в таблицу, только когда основной (динамический или статический) путь пропал."}
   ]
@@ -752,20 +752,20 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     function paint(res){ W.querySelectorAll('.m07-rows tr').forEach(function(tr){ var i=+tr.getAttribute('data-i'); tr.className=(i===res.best?'win':(res.m.indexOf(i)>=0?'mt':'')); }); }
     var Q=['10.1.20.200','10.1.20.77','10.1.99.5','10.0.0.2','192.168.10.44','8.8.8.8','10.2.0.1'];
     var opts='<option value="">— tanlang —</option>'+RT.map(function(r,i){return '<option value="'+i+'">'+r.lab+'</option>';}).join('');
-    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' uchun yozuv">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
+    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' : запись">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
     $('.m07-chk').addEventListener('click',function(){
       var ok=0, done=0;
       W.querySelectorAll('.m07-q select').forEach(function(s){ var k=+s.getAttribute('data-k'), b=lookup(ip2n(Q[k])).best, mkx=W.querySelector('.m07-mk[data-k="'+k+'"]');
         if(s.value===''){ mkx.textContent=''; return; } done++; if(+s.value===b){ ok++; mkx.innerHTML='<b style="color:var(--ok)">✓</b>'; } else mkx.innerHTML='<b style="color:var(--bad)">✗</b>'; });
-      $('.m07-log').innerHTML=(done<Q.length?'Выбраны ещё не все. ':'')+'To‘g‘ri: <b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' Введите отмеченный как неверный адрес в свободный поиск ниже и посмотрите кандидатов.':' :ik-kubok: Barakalla — eng uzun prefiks qoidasi o‘zlashtirildi!');
+      $('.m07-log').innerHTML=(done<Q.length?'Выбраны ещё не все. ':'')+'Верно: <b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' Введите отмеченный как неверный адрес в свободный поиск ниже и посмотрите кандидатов.':' :ik-kubok: Отлично — правило самого длинного префикса усвоено!');
       if(done===Q.length&&window.KG&&KG.setScore) KG.setScore('m07-rt',ok,Q.length,'Наибольший префикс: R-Toshkent');
     });
     function go(){ var s=$('.m07-in').value.trim(), d=ip2n(s), log=$('.m07-log');
       if(d===null){ log.textContent='IP-адрес неверен.'; return; }
       var r=lookup(d); paint(r);
       var L=['Manzil '+s+' — подходящие записи (синие):'];
-      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   (prefiks uzunligi '+RT[i].p+')'); });
-      var b=RT[r.best]; L.push('G‘olib (sariq): '+b.net+'/'+b.p+' → '+b.via+'  — самый длинный префикс /'+b.p+'.');
+      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   (длина префикса '+RT[i].p+')'); });
+      var b=RT[r.best]; L.push('Победитель (жёлтый): '+b.net+'/'+b.p+' → '+b.via+'  — самый длинный префикс /'+b.p+'.');
       if(b.p===0) L.push('Для этого адреса нет точной записи: пакет уходит в Интернет по «последней надежде» — маршруту по умолчанию.');
       if(r.m.length>2&&b.p!==0) L.push('Обратите внимание: AD (1 или 110) здесь не важна — префиксы разные, сначала сравнивается длина.');
       log.textContent=L.join('\n'); }
@@ -779,9 +779,9 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     <div class="card"><h4 style="margin-top:0;color:var(--bad)">Недостатки</h4><ul><li>При обрыве канала сама не переключается на другой путь</li><li>Каждая новая сеть — ручная запись на каждом маршрутизаторе</li><li>Ошибочная запись может создать петлю маршрутизации или «чёрную дыру»</li><li>В сети из 50 маршрутизаторов ею невозможно управлять</li></ul></div>
   </div>
   <div class="w-tf" data-title="Быстрая проверка: тема 7.1"><script type="application/json">
-  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> — standart marshrut.","a":true,"e":"Префикс /0 подходит к любому адресу, но, будучи самым коротким, используется, только когда нет другой записи."},
+  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> — маршрут по умолчанию.","a":true,"e":"Префикс /0 подходит к любому адресу, но, будучи самым коротким, используется, только когда нет другой записи."},
    {"s":"Если адресу подходят записи <code>/16</code> и <code>/24</code>, выбирается та, у которой AD меньше.","a":false,"e":"Если префиксы разные, решает только длина: выбирается /24. AD сравнивается только для <b>одного и того же префикса</b>."},
-   {"s":"Если к <code>route add</code> в Windows не добавить <code>-p</code>, маршрут пропадёт при перезагрузке.","a":true,"e":"<code>-p</code> (persistent) записывает маршрут в реестр."},
+   {"s":"В Windows без <code>-p</code> в команде <code>route add</code> маршрут пропадает после перезагрузки.","a":true,"e":"<code>-p</code> (persistent) записывает маршрут в реестр."},
    {"s":"Floating static маршруту задают AD меньше, чем у основного маршрута.","a":false,"e":"Наоборот — больше: пока основной путь есть, резервный не должен попадать в таблицу."}]
   </script></div>
 </section>
@@ -832,9 +832,9 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
   </div>
 
   <div class="w-trials" data-title="Сделайте прогноз"><script type="application/json">
-  [{"t":"Три источника — один префикс","task":"<p>R1 <code>10.5.0.0/16</code> ni RIP dan (2 sakrash), OSPF dan (cost 300) va statik marshrutdan oladi.</p>","predict":{"q":"Какой из них попадёт в таблицу?","o":["Statik (AD 1)","OSPF (AD 110)","RIP — у него меньшая метрика","Uchalasi ham"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"Префикс одинаков — сначала сравнивается AD: 1 &lt; 110 &lt; 120. Метрики (2 и 300) вообще не сравниваются.","more":"Если статический удалить — OSPF, если пропадёт и он — в таблицу попадёт RIP. Маршруты RIP и OSPF продолжают храниться во внутренних базах протоколов."},
-   {"t":"Floating static","task":"<p>R1 da: OSPF orqali <code>10.5.0.0/16</code> bor va <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code> yozilgan.</p>","predict":{"q":"Какая запись в таблице в нормальном состоянии?","o":["OSPF (110)","Statik (130)","Обе — нагрузка распределяется","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110 — резервный маршрут ждёт. Если OSPF-сосед пропадёт, статический [130/0] автоматически попадёт в таблицу.","more":"Если бы AD была задана 100, статический всегда побеждал бы, и OSPF не использовался бы — ситуация с банком во вступлении именно такая."},
-   {"t":"Turli prefikslar","task":"<p>R1 da: <code>S 10.0.0.0/8 [1/0]</code> va <code>R 10.1.1.0/24 [120/3]</code>. Manzil — <code>10.1.1.9</code>.</p>","predict":{"q":"По какой записи пойдёт пакет?","o":["RIP /24","Статический /8 — AD меньше","Default","Tashlanadi"],"a":0},"result":"Запись RIP, потому что /24","why":"Обе записи есть в таблице (префиксы разные). При передаче побеждает самый длинный префикс — AD на этом этапе не играет роли.","more":"Не путайте два правила: AD — решение о <b>внесении</b> в таблицу, наибольший префикс — решение о <b>передаче</b>."}]
+  [{"t":"Три источника — один префикс","task":"<p>R1 получает <code>10.5.0.0/16</code> из RIP (2 прыжка), OSPF (cost 300) и статического маршрута.</p>","predict":{"q":"Какой из них попадёт в таблицу?","o":["Статический (AD 1)","OSPF (AD 110)","RIP — у него меньшая метрика","Все три"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"Префикс одинаков — сначала сравнивается AD: 1 &lt; 110 &lt; 120. Метрики (2 и 300) вообще не сравниваются.","more":"Если статический удалить — OSPF, если пропадёт и он — в таблицу попадёт RIP. Маршруты RIP и OSPF продолжают храниться во внутренних базах протоколов."},
+   {"t":"Floating static","task":"<p>На R1: есть <code>10.5.0.0/16</code> через OSPF и записано <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code>.</p>","predict":{"q":"Какая запись в таблице в нормальном состоянии?","o":["OSPF (110)","Статический (130)","Обе — нагрузка распределяется","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110 — резервный маршрут ждёт. Если OSPF-сосед пропадёт, статический [130/0] автоматически попадёт в таблицу.","more":"Если бы AD была задана 100, статический всегда побеждал бы, и OSPF не использовался бы — ситуация с банком во вступлении именно такая."},
+   {"t":"Разные префиксы","task":"<p>На R1: <code>S 10.0.0.0/8 [1/0]</code> и <code>R 10.1.1.0/24 [120/3]</code>. Адрес — <code>10.1.1.9</code>.</p>","predict":{"q":"По какой записи пойдёт пакет?","o":["RIP /24","Статический /8 — AD меньше","Default","Отбрасывается"],"a":0},"result":"Запись RIP, потому что /24","why":"Обе записи есть в таблице (префиксы разные). При передаче побеждает самый длинный префикс — AD на этом этапе не играет роли.","more":"Не путайте два правила: AD — решение о <b>внесении</b> в таблицу, наибольший префикс — решение о <b>передаче</b>."}]
   </script></div>
 </section>
 
@@ -958,7 +958,7 @@ for tugun in sorted(masofa, key=masofa.get):
     var W=document.getElementById('m07-path'); if(!W) return;
     var $=function(s){return W.querySelector(s);};
     var NS='http://www.w3.org/2000/svg';
-    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'Farg‘ona',x:430,y:250},Q:{n:'Qo‘qon',x:230,y:250}};
+    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'Фергана',x:430,y:250},Q:{n:'Коканд',x:230,y:250}};
     var E=[{a:'A',b:'Na',bw:1000},{a:'Na',b:'T',bw:1000},{a:'A',b:'F',bw:100},{a:'F',b:'Q',bw:100},{a:'Q',b:'T',bw:1000},{a:'A',b:'T',bw:2}];
     E.forEach(function(e){ e.up=true; });
     var keys=Object.keys(N);
@@ -979,20 +979,20 @@ for tugun in sorted(masofa, key=masofa.get):
       var gl=$('.m07p-l'), gp=$('.m07p-pt'), gn=$('.m07p-n'); gl.innerHTML=''; gp.innerHTML=''; gn.innerHTML='';
       E.forEach(function(e,i){ var a=N[e.a], b=N[e.b], mx=(a.x+b.x)/2, my=(a.y+b.y)/2+(e.bw===2?-8:0);
         var ln=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'ln'+(e.up?'':' down')}); gl.appendChild(ln);
-        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · UZILGAN'); gl.appendChild(t);
+        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · ОБРЫВ'); gl.appendChild(t);
         var h=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'hit'}); h.addEventListener('click',function(){ e.up=!e.up; draw(); }); var tt=el('title',{}); tt.textContent='Нажмите: оборвать/восстановить канал'; h.appendChild(tt); gl.appendChild(h); });
       var s=$('.m07p-s').value, d=$('.m07p-d').value;
       var r=best(s,d,function(){return 1;}), o=best(s,d,cost);
       function poly(res,cls,off){ if(!res) return; var pts=res.path.map(function(k){return (N[k].x+off)+','+(N[k].y+off);}).join(' '); gp.appendChild(el('polyline',{points:pts,'class':cls})); }
       poly(o,'ospf',0); poly(r,'rip',4);
       keys.forEach(function(k){ var g=el('g',{'class':'nd'}); g.appendChild(el('rect',{x:N[k].x-52,y:N[k].y-16,width:104,height:32,rx:8})); var t=el('text',{x:N[k].x,y:N[k].y+4,'text-anchor':'middle'}); t.textContent='R-'+N[k].n; g.appendChild(t); gn.appendChild(g); });
-      function txt(res,name,unit){ if(s===d) return name+': manba va manzil bir xil.'; if(!res) return name+': yo‘l yo‘q — tarmoq bo‘lingan!\nJadvalda marshrut yo‘q → «Destination unreachable».';
+      function txt(res,name,unit){ if(s===d) return name+': источник и назначение совпадают.'; if(!res) return name+': пути нет — сеть разделена!\nНет маршрута в таблице → «Destination unreachable».';
         var minbw=Math.min.apply(null,res.es.map(function(e){return e.bw;}));
-        return name+'\n  Yo‘l: '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
-      $('.m07p-r').textContent=txt(r,'RIP (sakrashlar)','sakrash');
+        return name+'\n  Путь: '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
+      $('.m07p-r').textContent=txt(r,'RIP (прыжки)','sakrash');
       var ot=txt(o,'OSPF (cost)','cost');
-      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\nYo‘llar farq qiladi: RIP kanal tezligini bilmaydi, faqat sakrashlarni sanaydi.';
-      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\nreference 100 Mbit/s da 1 Gbit/s va 100 Mbit/s bir xil cost=1 oladi — OSPF ularni farqlamaydi.';
+      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\nПути различаются: RIP не знает скорости канала, считает только прыжки.';
+      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\nПри reference 100 Мбит/с каналы 1 Гбит/с и 100 Мбит/с получают одинаковый cost=1 — OSPF их не различает.';
       $('.m07p-o').textContent=ot;
     }
     $('.m07p-s').addEventListener('change',draw); $('.m07p-d').addEventListener('change',draw); $('.m07p-ref').addEventListener('change',draw);
@@ -1002,8 +1002,8 @@ for tugun in sorted(masofa, key=masofa.get):
   </script>
   <div class="w-trials" data-title="Проверьте в симуляторе"><script type="application/json">
   [{"t":"Медленный прямой канал","task":"<p>Андижан → Ташкент, все каналы работают, reference 10 Гбит/с.</p>","predict":{"q":"Какой путь выберет RIP?","o":["Андижан → Ташкент (2 Мбит/с)","Андижан → Наманган → Ташкент","Андижан → Фергана → Коканд → Ташкент","Yuklamani taqsimlaydi"],"a":0},"result":"RIP: 1 sakrash, 2 Mbit/s kanal orqali; OSPF: Namangan orqali, cost 20","why":"Для RIP 1 прыжок всегда лучше 2 прыжков — скорость не учитывается. Пользователи жалуются, что «Интернет завис».","more":"Поэтому RIP не применяют в сетях с каналами разной скорости."},
-   {"t":"Канал на Наманган оборвался","task":"<p>Нажмите на канал Андижан–Наманган, чтобы оборвать его.</p>","predict":{"q":"Какой путь теперь выберет OSPF?","o":["Через Фергану → Коканд (cost 210)","Напрямую, 2 Мбит/с (cost 5000)","Yo‘l yo‘q","Всё равно через Наманган"],"a":0},"result":"Andijon → Farg‘ona → Qo‘qon → Toshkent, cost 100+100+10 = 210","why":"210 &lt; 5000: путь из трёх прыжков, но быстрый лучше медленного прямого канала.","more":"В OSPF это переключение происходит за секунды: LSA об оборванном канале распространяется, и каждый маршрутизатор пересчитывает SPF."},
-   {"t":"Старый reference bandwidth","task":"<p>Восстановите все каналы, установите reference 100 Мбит/с и оборвите канал Андижан–Наманган.</p>","predict":{"q":"Каким будет cost пути OSPF?","o":["3","210","50","2"],"a":0},"result":"Farg‘ona → Qo‘qon orqali cost 1+1+1 = 3; to‘g‘ridan-to‘g‘ri kanal cost 50","why":"100/1000 и 100/100 — оба дают cost 1 (минимум 1). OSPF перестаёт различать 1 Гбит/с и 100 Мбит/с.","more":"Привычка администратора: устанавливать <code>auto-cost reference-bandwidth</code> одинаковым на всех маршрутизаторах."}]
+   {"t":"Канал на Наманган оборвался","task":"<p>Нажмите на канал Андижан–Наманган, чтобы оборвать его.</p>","predict":{"q":"Какой путь теперь выберет OSPF?","o":["Через Фергану → Коканд (cost 210)","Напрямую, 2 Мбит/с (cost 5000)","Пути нет","Всё равно через Наманган"],"a":0},"result":"Андижан → Фергана → Коканд → Ташкент, cost 100+100+10 = 210","why":"210 &lt; 5000: путь из трёх прыжков, но быстрый лучше медленного прямого канала.","more":"В OSPF это переключение происходит за секунды: LSA об оборванном канале распространяется, и каждый маршрутизатор пересчитывает SPF."},
+   {"t":"Старый reference bandwidth","task":"<p>Восстановите все каналы, установите reference 100 Мбит/с и оборвите канал Андижан–Наманган.</p>","predict":{"q":"Каким будет cost пути OSPF?","o":["3","210","50","2"],"a":0},"result":"Через Фергану → Коканд cost 1+1+1 = 3; прямой канал cost 50","why":"100/1000 и 100/100 — оба дают cost 1 (минимум 1). OSPF перестаёт различать 1 Гбит/с и 100 Мбит/с.","more":"Привычка администратора: устанавливать <code>auto-cost reference-bandwidth</code> одинаковым на всех маршрутизаторах."}]
   </script></div>
 </section>
 
@@ -1125,7 +1125,7 @@ print("Jami:", jami)
     <div><span class="e">:ik-globus:</span><b>Местные сайты</b>Провайдеры устанавливают peering через BGP на точке обмена — трафик к местным ресурсам остаётся внутри страны.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"RIP считает сеть в 16 прыжках «недостижимой».","a":true,"e":"Maksimal metrika 15; 16 — cheksizlik."},
+  [{"s":"RIP считает сеть в 16 прыжках «недостижимой».","a":true,"e":"Максимальная метрика 15; 16 — бесконечность."},
    {"s":"Маршрутизаторы OSPF отправляют соседям всю таблицу маршрутизации каждые 30 секунд.","a":false,"e":"Это свойство RIP. OSPF отправляет LSA только при изменении, а пакеты Hello нужны для поддержания смежности."},
    {"s":"BGP-сосед обнаруживается автоматически с помощью пакетов Hello.","a":false,"e":"В BGP сосед задаётся вручную командой <code>neighbor … remote-as …</code>, а сессия идёт поверх TCP 179."},
    {"s":"Маршрут eBGP превосходит маршрут OSPF по AD.","a":true,"e":"eBGP — 20, OSPF — 110."},
@@ -1136,16 +1136,16 @@ print("Jami:", jami)
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 7"><script type="application/json">
-  [{"q":"Manzil <code>10.1.20.130</code>. Jadvalda <code>10.1.0.0/16</code>, <code>10.1.20.0/24</code>, <code>10.1.20.128/25</code>, <code>0.0.0.0/0</code>. Qaysi yozuv ishlatiladi?","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"Самый длинный подходящий префикс — /25."},
+  [{"q":"Адрес <code>10.1.20.130</code>. В таблице <code>10.1.0.0/16</code>, <code>10.1.20.0/24</code>, <code>10.1.20.128/25</code>, <code>0.0.0.0/0</code>. Какая запись используется?","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"Самый длинный подходящий префикс — /25."},
    {"q":"Какова стандартная AD статического маршрута в Cisco?","o":["1","0","110","120"],"a":0,"e":"Connected — 0, static — 1."},
    {"q":"Какая команда добавляет постоянный статический маршрут в Windows?","o":["route -p add 10.5.0.0 mask 255.255.0.0 10.0.0.2","ip route 10.5.0.0 255.255.0.0 10.0.0.2","route add -net 10.5.0.0/16 gw 10.0.0.2 -persistent","netsh route add 10.5.0.0"],"a":0,"e":"<code>-p</code> — persistent. Второй вариант — синтаксис Cisco."},
    {"q":"По какому алгоритму OSPF вычисляет кратчайший путь?","o":["Dijkstra (SPF)","Bellman–Ford","Path-vector","Kruskal"],"a":0,"e":"Протоколы link-state выполняют алгоритм Дейкстры на общей карте."},
-   {"q":"Что является метрикой RIP?","o":["Sakrashlar soni","Kanal tezligi","Комбинация задержки и скорости","Длина AS_PATH"],"a":0,"e":"Hop count, максимум 15."},
+   {"q":"Что является метрикой RIP?","o":["Число прыжков","Скорость канала","Комбинация задержки и скорости","Длина AS_PATH"],"a":0,"e":"Hop count, максимум 15."},
    {"q":"По какому транспорту и порту работает BGP?","o":["TCP 179","UDP 520","IP protokol 89","UDP 179"],"a":0,"e":"UDP 520 — RIP, IP 89 — OSPF."},
    {"q":"Если reference bandwidth равна 100 Мбит/с, каков OSPF cost интерфейса 1 Гбит/с?","o":["1","10","0","1000"],"a":0,"e":"100/1000 = 0,1 → kamida 1."},
    {"q":"Какая AD верна для floating static маршрута, если основной путь — OSPF?","o":["200","1","90","110"],"a":0,"e":"AD резерва должна быть больше, чем у основного протокола (110)."},
    {"q":"Что из перечисленного не является механизмом против петель маршрутизации в протоколах distance-vector:","o":["Выборы DR/BDR","Split horizon","Route poisoning","Таймер hold-down"],"a":0,"e":"DR/BDR — механизм OSPF на сегментах с множественным доступом."},
-   {"q":"<code>10.17.0.0/24 … 10.17.3.0/24</code> uchun summar marshrut?","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 ta /24 = 2 bit → /22."}]
+   {"q":"Суммарный маршрут для <code>10.17.0.0/24 … 10.17.3.0/24</code>?","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 сети /24 = 2 бита → /22."}]
   </script></div>
 </section>
 
@@ -1175,17 +1175,17 @@ print("Jami:", jami)
     <li>Краткий вывод: какой метод вы рекомендуете для этой организации и почему.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Bank: Toshkent markaz + Andijon va Namangan filiallari; har filialda asosiy optika va zaxira 4G kanal.",
-   "Universitet: 3 ta bino halqa shaklida ulangan, markaziy binoda Internet chiqishi; har binoda 2 ta subnet.",
+  ["Банк: центр в Ташкенте + филиалы в Андижане и Намангане; в каждом филиале основная оптика и резервный канал 4G.",
+   "Университет: 3 здания соединены кольцом, выход в интернет в центральном здании; в каждом здании 2 подсети.",
    "Областная администрация: центр и 4 района (звезда), районы выходят только через центр.",
-   "Internet-kafelar tarmog‘i: 3 ta zal, har birida router; bosh ofis orqali bitta provayder.",
+   "Сеть интернет-кафе: 3 зала, в каждом маршрутизатор; один провайдер через головной офис.",
    "Склады Uzum: склады в Ташкенте, Самарканде и Фергане полностью связаны (треугольник), в каждом по 2 ЛВС.",
-   "Klinikalar tarmog‘i: bosh klinika va 2 ta filial; laboratoriya serveri bosh klinikada, zaxira kanal filiallar o‘rtasida.",
-   "IT Park: 2 ta bino, ikkita turli provayder; o‘z umumiy IP bloki bilan (eBGP sxemasi).",
+   "Сеть клиник: главная клиника и 2 филиала; сервер лаборатории в главной клинике, резервный канал между филиалами.",
+   "IT Park: 2 здания, два разных провайдера; с собственным публичным IP-блоком (схема eBGP).",
    "Сеть школ: районный отдел народного образования + 5 школ, школы выходят только через отдел.",
    "Логистическая компания: цепочка Андижан–Коканд–Ташкент, медленный резервный канал Андижан–Ташкент.",
-   "Mehmonxonalar tarmog‘i: 3 ta mehmonxona va markaziy bron serveri; har mehmonxonada mehmon va xodim subnetlari.",
-   "Soliq boshqarmasi: viloyat markazi va 6 ta tuman; ikki tuman o‘zaro ham ulangan (zaxira).",
+   "Сеть гостиниц: 3 гостиницы и центральный сервер бронирования; в каждой подсети гостей и персонала.",
+   "Налоговое управление: областной центр и 6 районов; два района соединены и между собой (резерв).",
    "Кампус колледжа: 4 корпуса, два магистральных маршрутизатора внутри кампуса, Интернет через двух провайдеров."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
@@ -1530,7 +1530,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

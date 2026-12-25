@@ -652,15 +652,15 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Hub (konsentrator)","d":"A layer 1 (physical) device: it repeats a signal arriving on one port to <b>all</b> other ports. All ports are one collision domain, half duplex only."},
-   {"t":"Switch (kommutator)","d":"A layer 2 (data link) device: it forwards a frame only to the needed port, based on the <b>MAC</b> address. Each port is a separate collision domain."},
+   {"t":"Switch","d":"A layer 2 (data link) device: it forwards a frame only to the needed port, based on the <b>MAC</b> address. Each port is a separate collision domain."},
    {"t":"Router (marshrutizator)","d":"A layer 3 (network) device: it forwards a packet to another network based on the <b>IP</b> address and the routing table. Each of its interfaces is a separate broadcast domain."},
-   {"t":"MAC table (CAM table)","d":"Switch xotirasidagi «MAC → port» yozuvlari. Kadrning <b>manba</b> MAC’idan o‘rganiladi; Cisco’da yozuv 300 soniya ishlatilmasa o‘chadi (aging)."},
-   {"t":"Collision domain","d":"Bir vaqtda ikki qurilma uzatsa signallar to‘qnashadigan segment. Hub — bitta katta domen; switch’da har port alohida."},
-   {"t":"Broadcast domain","d":"Bitta broadcast kadr (<code>FF:FF:FF:FF:FF:FF</code>) yetib boradigan qurilmalar to‘plami. Router (va VLAN) uni bo‘ladi."},
+   {"t":"MAC table (CAM table)","d":"The “MAC → port” entries in switch memory. They are learned from the frame's <b>source</b> MAC; on Cisco an entry is removed after 300 seconds without use (aging)."},
+   {"t":"Collision domain","d":"A segment where signals collide if two devices transmit at once. A hub is one big domain; on a switch every port is separate."},
+   {"t":"Broadcast domain","d":"The set of devices reached by a single broadcast frame (<code>FF:FF:FF:FF:FF:FF</code>). A router (and a VLAN) divides it."},
    {"t":"Firewall","d":"A device/program that passes or blocks traffic based on a security policy (rules). Types: packet filter, stateful, NGFW."},
    {"t":"Access Point","d":"A layer 2 device that connects wireless (Wi-Fi) clients to the wired network. It broadcasts an SSID and is often powered through PoE."},
    {"t":"Modem / ONT","d":"A device that converts the signal on the provider's line (telephone wire, optics, radio) into digital Ethernet and back. With optics — a GPON ONT."},
-   {"t":"Konsol porti","d":"A port for managing a device directly over a cable, without a network (RJ-45 or USB, usually 9600 baud). A new device is configured through it the first time."}
+   {"t":"Console port","d":"A port for managing a device directly over a cable, without a network (RJ-45 or USB, usually 9600 baud). A new device is configured through it the first time."}
   ]
   </script></div>
 </section>
@@ -791,15 +791,15 @@ Total Mac Addresses for this criterion: 4</pre></div>
     function table(){
       var dev=$('.m04s-dev').value, tb=$('.m04s-tb');
       if(dev==='hub'){ $('.m04s-tt').textContent='Hub: no table'; tb.innerHTML='<tr><td colspan="2">A hub does not read MAC addresses</td></tr>'; return; }
-      if(dev==='r'){ $('.m04s-tt').textContent='Marshrutlash jadvali'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
+      if(dev==='r'){ $('.m04s-tt').textContent='Routing table'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
       $('.m04s-tt').textContent='MAC table (CAM)';
-      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">bo‘sh</td></tr>'; return; }
+      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">empty</td></tr>'; return; }
       tb.innerHTML=k.map(function(m){ return '<tr><td>'+m+'</td><td>Fa0/'+CAM[m]+'</td></tr>'; }).join('');
     }
     function devLabel(){
       var d=$('.m04s-dev').value;
       $('.m04s-dn').textContent=d==='hub'?'HUB':d==='sw'?'SWITCH':'ROUTER';
-      $('.m04s-dd').textContent=d==='hub'?'1-qatlam · 1 kolliziya d.':d==='sw'?'2-qatlam · 4 kolliziya d.':'3-qatlam · 4 broadcast d.';
+      $('.m04s-dd').textContent=d==='hub'?'Layer 1 · 1 collision dom.':d==='sw'?'Layer 2 · 4 collision dom.':'Layer 3 · 4 broadcast dom.';
       ['a','b','c','d'].forEach(function(x,i){ var n=NAMES[i]; $('.m04s-i'+x).textContent=(d==='r'?PC[n].ip:'…:0'+x.toUpperCase()+' · p'+(i+1)); });
       table();
     }
@@ -813,26 +813,26 @@ Total Mac Addresses for this criterion: 4</pre></div>
       var src=w.querySelector('.ln[data-p="'+sp+'"]'); src.setAttribute('class','ln ok');
       var st=w.querySelector('.st[data-s="'+s+'"]'); st.textContent='yubordi'; st.setAttribute('fill','#34D399');
       var dm=t==='BC'?'FF:FF:FF:FF:FF:FF':PC[t].mac;
-      log.push(s+' → kadr: src '+PC[s].mac+', dst '+dm);
+      log.push(s+' → frame: src '+PC[s].mac+', dst '+dm);
       timer=setTimeout(function(){
         if(d==='hub'){
           log.push('Hub: signal '+sp+': signal arrived → repeated to all ports among 1, 2, 3, 4 except this one.');
           for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
             if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','received and dropped','#F59E0B'); } }
-          log.push('Result: 3 PCs received the frame; it was meant for '+(t==='BC'?'hammasi':'faqat 1 tasi')+'. Meanwhile nobody else can transmit (a single collision domain).');
+          log.push('Result: 3 PCs received the frame; it was meant for '+(t==='BC'?'hammasi':'only 1 of them')+'. Meanwhile nobody else can transmit (a single collision domain).');
           if(t!=='BC') done('hub');
         } else if(d==='sw'){
           var was=CAM[PC[s].mac]; CAM[PC[s].mac]=sp;
-          log.push('1) O‘rganish: '+PC[s].mac+' → Fa0/'+sp+(was?' (yozuv yangilandi)':' (yangi yozuv)'));
+          log.push('1) Learning: '+PC[s].mac+' → Fa0/'+sp+(was?' (entry updated)':' (new entry)'));
           var flood=(t==='BC'||!(dm in CAM));
           if(flood){
-            log.push('2) '+(t==='BC'?'Broadcast':'Unknown unicast (the table has no entry for '+dm+' yo‘q)')+' → FLOOD: '+sp+'.');
+            log.push('2) '+(t==='BC'?'Broadcast':'Unknown unicast (the table has no entry for '+dm+' missing)')+' → FLOOD: '+sp+'.');
             for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
               if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','received and dropped','#F59E0B'); } }
           } else {
             var op=CAM[dm];
             if(op===sp){ log.push('2) The destination is on the very same port → FILTER (dropped).'); }
-            else { log.push('2) Jadvalda bor: '+dm+' → Fa0/'+op+' → FORWARD to this port only.'); mark(op,'ok','qabul qildi','#34D399');
+            else { log.push('2) Found in the table: '+dm+' → Fa0/'+op+' → FORWARD to this port only.'); mark(op,'ok','qabul qildi','#34D399');
               if(Object.keys(CAM).length===4) done('full'); }
           }
           table();
@@ -844,7 +844,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
           } else {
             var dp=PC[t].p;
             log.push('Router G0/'+sp+' received a packet: dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
-            log.push('Kadr sarlavhasi qayta yoziladi: src MAC = routerning G0/'+dp+' MAC’i, dst MAC = '+PC[t].mac+' (ARP orqali). IP manzillar o‘zgarmaydi, TTL 64 → 63.');
+            log.push('The frame header is rewritten: src MAC = the router\'s G0/'+dp+' MAC, dst MAC = '+PC[t].mac+' (via ARP). IP addresses do not change, TTL 64 → 63.');
             mark(dp,'ok','qabul qildi','#34D399');
           }
         }
@@ -865,7 +865,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
   [{"s":"20 computers are connected to a 24-port hub. This network has 20 collision domains.","a":false,"e":"All ports of a hub form a single collision domain. There would be 20 domains with a switch."},
    {"s":"A switch learns its MAC table from the frame's destination MAC.","a":false,"e":"It learns from the source MAC — it is the source that tells which port the frame came from."},
    {"s":"A router does not forward broadcast frames to its other interfaces.","a":true,"e":"That is why a router (and a VLAN) separates broadcast domains."},
-   {"s":"When a packet passes through a router, the source and destination IP addresses change.","a":false,"e":"NAT bo‘lmasa, IP manzillar o‘zgarmaydi; har bir sakrashda kanal sarlavhasi (MAC manzillar) qayta yoziladi va TTL kamayadi."}]
+   {"s":"When a packet passes through a router, the source and destination IP addresses change.","a":false,"e":"Without NAT, IP addresses do not change; at every hop the link header (MAC addresses) is rewritten and TTL decreases."}]
   </script></div>
 
   <h3>Switch logic in Python</h3>
@@ -1011,10 +1011,10 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       {z:'inside',s:'10.10.3.25',d:'8.8.8.8',pr:'udp',p:53,st:'new',n:'An operator\'s computer is sending a DNS query',why:'Rule 5: DNS is allowed from the inside.'},
       {z:'outside',s:'91.240.118.4',d:'10.10.3.25',pr:'tcp',p:3389,st:'new',n:'An unknown address is trying to connect to an internal computer via RDP',why:'Rule 3: RDP is blocked and logged — this is the typical start of a ransomware attack.'},
       {z:'outside',s:'142.250.184.110',d:'10.10.3.25',pr:'tcp',p:51544,st:'est',n:'A reply packet from a Google server to a browser inside',why:'Rule 1: the connection was started by the computer inside and is in the state table (ESTABLISHED) → the reply passes. The main advantage of a stateful firewall.'},
-      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'SSH from an ordinary operator\'s computer to the DMZ server',why:'6-qoida faqat 10.10.5.0/24 uchun; 10.10.3.25 unga kirmaydi. 4-qoida faqat 80/443. → 7-qoida DENY.'},
+      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'SSH from an ordinary operator\'s computer to the DMZ server',why:'Rule 6 is only for 10.10.5.0/24; 10.10.3.25 does not fall into it. Rule 4 covers only 80/443. → Rule 7 DENY.'},
       {z:'inside',s:'10.10.5.7',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'SSH from the admin\'s computer to the DMZ server',why:'Rule 6: the admin network, exactly this server and port.'},
       {z:'dmz',s:'172.16.1.10',d:'10.10.3.25',pr:'tcp',p:445,st:'new',n:'The DMZ server is trying to reach an internal computer\'s file-sharing (SMB) port',why:'There is no rule for a new connection from the DMZ to the inside → DENY. Even if the server is compromised, the attack does not spread inward.'},
-      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'An operator\'s computer opens a direct SMTP (port 25) connection to an external mail server',why:'Ichkaridan faqat 80/443 va DNS ruxsat. Ish stantsiyasidan 25-port ochilishi — spam-bot belgisi; pochta faqat korporativ server orqali.'}
+      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'An operator\'s computer opens a direct SMTP (port 25) connection to an external mail server',why:'From inside only 80/443 and DNS are allowed. A workstation opening port 25 is a sign of a spam bot; mail goes only through the corporate server.'}
     ];
     function match(r,k){
       if(r.st==='est'&&k.st!=='est') return false;
@@ -1029,7 +1029,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     function show(){
       var k=P[i]; answered=false;
       w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
-      $('.m04f-pk').textContent='Paket '+(i+1)+'/9 — '+k.n+'\n  zona: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (javob)':'NEW (new connection)');
+      $('.m04f-pk').textContent='Packet '+(i+1)+'/9 — '+k.n+'\n  zone: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (reply)':'NEW (new connection)');
       $('.m04f-r').textContent='Choose your prediction.'; $('.m04f-nx').disabled=true;
     }
     function ans(g){
@@ -1037,10 +1037,10 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       var k=P[i], hit=-1; for(var j=0;j<R.length;j++){ if(match(R[j],k)){ hit=j; break; } }
       var row=w.querySelector('tr[data-i="'+hit+'"]'); if(row) row.className='hit';
       var real=R[hit].act, good=(g===real); if(good) ok++;
-      $('.m04f-r').innerHTML=(good?':ik-ok: <b>To‘g‘ri!</b> ':':ik-xato: <b>Noto‘g‘ri.</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'TAQIQ')+'</b>, '+(hit+1)+'-qoida. '+k.why;
+      $('.m04f-r').innerHTML=(good?':ik-ok: <b>Correct!</b> ':':ik-xato: <b>Wrong.</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'DENY')+'</b>, '+(hit+1)+'-rule. '+k.why;
       $('.m04f-sc').textContent=ok+' / 9';
       if(window.KG&&window.KG.setScore) window.KG.setScore('m04-fw',ok,9,'Firewall rules: prediction');
-      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>Yakun: '+ok+' / 9.</b> '+(ok===9?'You can think like a firewall!':'Compare the packets you got wrong with the rules table again.');
+      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>Result: '+ok+' / 9.</b> '+(ok===9?'You can think like a firewall!':'Compare the packets you got wrong with the rules table again.');
     }
     $('.m04f-al').addEventListener('click',function(){ans('allow');});
     $('.m04f-de').addEventListener('click',function(){ans('deny');});
@@ -1103,7 +1103,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   (function(){
     var w=document.getElementById('m04-wifi'); if(!w) return;
     var sel=w.querySelectorAll('select'), init=[6,6,6], col=['#F59E0B','#38BDF8','#34D399'];
-    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'-kanal'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
+    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'-channel'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
     var pairs=[[0,1,'AP-1 ↔ AP-2'],[1,2,'AP-2 ↔ AP-3'],[0,2,'AP-1 ↔ AP-3']];
     function upd(){
       var ch=[].map.call(sel,function(s){return +s.value;});
@@ -1113,11 +1113,11 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       g.innerHTML=h;
       var msg=[], bad=0;
       pairs.forEach(function(p){ var d=Math.abs(ch[p[0]]-ch[p[1]]);
-        if(d===0){ bad++; msg.push(p[2]+': bir xil kanal — havo navbat bilan bo‘lishiladi (co-channel), tezlik ikkala AP’da pasayadi.'); }
-        else if(d<5){ bad+=2; msg.push(p[2]+': kanallar qisman ustma-ust ('+d+' apart) — adjacent-channel interference, the worst case.'); }
-        else msg.push(p[2]+': ✓ ustma-ust tushmaydi.'); });
+        if(d===0){ bad++; msg.push(p[2]+': same channel, so the air is shared in turns (co-channel), and speed drops on both APs.'); }
+        else if(d<5){ bad+=2; msg.push(p[2]+': the channels partly overlap ('+d+' apart) — adjacent-channel interference, the worst case.'); }
+        else msg.push(p[2]+': ✓ no overlap.'); });
       var r=w.querySelector('.m04w-r');
-      if(!bad){ r.innerHTML=':ik-ok: <b>A’lo reja!</b> '+msg.join(' ')+' Klassik yechim — 1, 6, 11.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'Wi-Fi channel plan'); }
+      if(!bad){ r.innerHTML=':ik-ok: <b>Excellent plan!</b> '+msg.join(' ')+' The classic solution is 1, 6, 11.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'Wi-Fi channel plan'); }
       else r.innerHTML=':ik-ogoh: '+msg.join('<br>');
     }
     upd();
@@ -1282,7 +1282,7 @@ FILIAL-R1# copy running-config startup-config</pre>
       var t=a[1]||'';
       if(!t){ inc(); return; }
       if(W(t,'running-config',3)){ if(mode==='exec'){ bad(); return; } say(runCfg()); return; }
-      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'(saqlangan nusxa)\n'+runCfg():'startup-config is not present'); return; }
+      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'(saved copy)\n'+runCfg():'startup-config is not present'); return; }
       if(W(t,'version',1)){ say('Cisco IOS Software, ISR Software (C2900-UNIVERSALK9-M), Version 15.4(3)M\nROM: System Bootstrap\n'+D.host+' uptime is 12 minutes\ncisco C2911 (revision 1.0) with 491520K/32768K bytes of memory.\n2 Gigabit Ethernet interfaces\n255K bytes of non-volatile configuration memory.\nConfiguration register is 0x2102'); return; }
       if(W(t,'ip',2)&&W(a[2],'interface',3)&&W(a[3],'brief',2)){ say(brief()); return; }
       if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(D.rsa&&D.sshv?'SSH Enabled - version 2.0\nAuthentication timeout: 120 secs; Authentication retries: 3':'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).'); return; }
@@ -1377,7 +1377,7 @@ FILIAL-R1# copy running-config startup-config</pre>
       P(); hint();
     }
     var HINTS={host:'in global mode: hostname FILIAL-R1',sec:'in global mode: enable secret &lt;password&gt;',con:'line console 0 → password &lt;password&gt; → login',if:'interface g0/0 → ip address 192.168.1.1 255.255.255.0 → no shutdown',ssh:'ip domain-name …, crypto key generate rsa modulus 2048, username admin secret …, line vty 0 4 → login local, transport input ssh',hard:'service password-encryption; banner motd #matn#',save:'in privileged mode: copy running-config startup-config (or wr)'};
-    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: Keyingi qadam: <code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='You are in user mode (&gt;). To configure, type <code>enable</code>.'; else hb.innerHTML='Rejim: <code>'+pr.textContent+'</code>. Keyingi topshiriq: '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: Barcha topshiriqlar bajarildi. <code>show running-config</code> bilan natijani ko‘zdan kechiring.'; }
+    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: Next step: <code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='You are in user mode (&gt;). To configure, type <code>enable</code>.'; else hb.innerHTML='Mode: <code>'+pr.textContent+'</code>. Next task: '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: All tasks are completed. Review the result with <code>show running-config</code>.'; }
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend) { hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
       else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
@@ -1395,9 +1395,9 @@ FILIAL-R1# copy running-config startup-config</pre>
   </script></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"The forgotten no shutdown","task":"<p>Routerda <code>interface g0/0</code> va <code>ip address 192.168.1.1 255.255.255.0</code> yozildi, keyin <code>show ip interface brief</code>.</p>","predict":{"q":"G0/0 holati qanday?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco router interfaces are shut down by default. The IP address does not work until you give <code>no shutdown</code>.","more":"Switch ports, on the other hand, are usually enabled by default — which is why this mistake is common specifically on routers."},
-   {"t":"Hostname’siz RSA","task":"<p>On a new router <code>crypto key generate rsa</code> was entered right away.</p>","predict":{"q":"Nima bo‘ladi?","o":["Kalit yaratiladi","Error: a hostname and a domain name are needed first","The router reboots","SSH turns off automatically"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"RSA kalit nomi <code>hostname.domain</code> dan tuziladi. Shuning uchun avval nom va <code>ip domain-name</code>.","more":"Order: hostname → ip domain-name → crypto key → username → line vty."},
-   {"t":"Saqlanmagan konfiguratsiya","task":"<p>The administrator worked for an hour but did not run <code>copy run start</code>. At night the power went out.</p>","predict":{"q":"With what configuration does the router boot in the morning?","o":["With all of yesterday's changes","With the last saved startup-config","With the factory settings, always","Yuklanmaydi"],"a":1},"result":"With the <b>startup-config</b> from NVRAM","why":"running-config was in RAM and disappeared along with the power. If there is no startup-config at all — the factory state.","more":"Amaliy odat: har bir muhim o‘zgarishdan keyin <code>wr</code>; katta o‘zgarishdan oldin esa <code>copy run tftp</code> bilan zaxira nusxa."},
+  [{"t":"The forgotten no shutdown","task":"<p>On the router <code>interface g0/0</code> and <code>ip address 192.168.1.1 255.255.255.0</code> were entered, then <code>show ip interface brief</code>.</p>","predict":{"q":"What is the status of G0/0?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco router interfaces are shut down by default. The IP address does not work until you give <code>no shutdown</code>.","more":"Switch ports, on the other hand, are usually enabled by default — which is why this mistake is common specifically on routers."},
+   {"t":"RSA without a hostname","task":"<p>On a new router <code>crypto key generate rsa</code> was entered right away.</p>","predict":{"q":"What happens?","o":["The key is created","Error: a hostname and a domain name are needed first","The router reboots","SSH turns off automatically"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"The RSA key name is built from <code>hostname.domain</code>. So set the name and <code>ip domain-name</code> first.","more":"Order: hostname → ip domain-name → crypto key → username → line vty."},
+   {"t":"Unsaved configuration","task":"<p>The administrator worked for an hour but did not run <code>copy run start</code>. At night the power went out.</p>","predict":{"q":"With what configuration does the router boot in the morning?","o":["With all of yesterday's changes","With the last saved startup-config","With the factory settings, always","Yuklanmaydi"],"a":1},"result":"With <b>startup-config</b> in NVRAM","why":"running-config was in RAM and disappeared along with the power. If there is no startup-config at all — the factory state.","more":"Practical habit: <code>wr</code> after every important change; before a major change, make a backup with <code>copy run tftp</code>."},
    {"t":"type 7 parol","task":"<p><code>service password-encryption</code> is enabled. <code>show run</code> shows <code>password 7 0822455D0A16</code>.</p>","predict":{"q":"How well is this password protected?","o":["Very strong, cannot be broken","Weak: type 7 is reversed instantly, it only protects against \"shoulder surfing\"","It is a hash, it cannot be reversed","The password is not stored at all"],"a":1},"result":"Weak — online tools decode it in seconds","why":"Type 7 is a simple reversible encoding. A real hash is <code>secret</code> (type 5/8/9).","more":"That is why use <b>secret</b> for enable and <b>username … secret</b> for users."}]
   </script></div>
 </section>
@@ -1432,10 +1432,10 @@ FILIAL-R1# copy running-config startup-config</pre>
     <div><span class="e">:ik-kompyuter:</span><b>Internet café</b>One router, a 24-port switch, 2 APs; guest Wi-Fi on a separate SSID, and clients cannot see each other.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"An L3 switch can perform routing between VLANs.","a":true,"e":"L3-switch 3-qatlam funksiyalariga ega; kampus yadrosida aynan shuning uchun ishlatiladi."},
+  [{"s":"An L3 switch can perform routing between VLANs.","a":true,"e":"An L3 switch has Layer 3 functions; that is exactly why it is used in the campus core."},
    {"s":"On a stateful firewall, a separate \"outside → inside 443\" rule is needed for the reply to an HTTPS connection opened from inside.","a":false,"e":"The state table passes the reply automatically (ESTABLISHED). Such a rule would, on the contrary, be dangerous."},
    {"s":"An access point usually works at layer 2 and does not route IP itself.","a":true,"e":"An AP is a bridge between wireless and wired Ethernet. Routing is done on a router or an L3 switch."},
-   {"s":"To connect through the console, the device must have an IP address configured.","a":false,"e":"Konsol — tarmoqdan tashqari (out-of-band) ulanish; IP kerak emas. Shuning uchun birinchi sozlash konsoldan qilinadi."},
+   {"s":"To connect through the console, the device must have an IP address configured.","a":false,"e":"The console is an out-of-band connection; no IP is needed. That is why the initial setup is done via the console."},
    {"s":"service password-encryption reliably hashes all passwords.","a":false,"e":"It only hides them with type 7, which is easy to reverse. A reliable option is secret (type 5/8/9)."}]
   </script></div>
 </section>
@@ -1443,16 +1443,16 @@ FILIAL-R1# copy running-config startup-config</pre>
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
-  [{"q":"16 computers are connected to a 16-port switch, no VLANs. How many collision domains and how many broadcast domains are there?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"Switch’da har port — alohida kolliziya domeni; VLAN bo‘lmasa, hammasi bitta broadcast domenida."},
-   {"q":"If the destination MAC is not found in the switch's MAC table, what does the switch do with the frame?","o":["Sends it to all ports except the one it arrived on (flood)","Tashlab yuboradi","Routerga yuboradi","Returns it to the source port"],"a":0,"e":"Noma’lum unicast flood qilinadi; javob kelganda switch manzilni o‘rganib oladi."},
-   {"q":"What changes when a packet passes through a router (no NAT)?","o":["Source/destination MAC and TTL","Source and destination IP","Only the destination port","Hech narsa"],"a":0,"e":"Har sakrashda yangi kanal sarlavhasi yoziladi va TTL 1 ga kamayadi; IP manzillar o‘zgarmaydi."},
-   {"q":"Which type of firewall automatically passes replies to connections started from inside?","o":["Stateful","Stateless packet filter","Hub","Faqat WAF"],"a":0,"e":"The state table recognizes ESTABLISHED connections."},
-   {"q":"Firewall qoidalari: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Internetdan saytga murojaat nima bo‘ladi?","o":["It is blocked — the first rule matched","It passes — rule 2 is more specific","Tasodifiy","It is logged and passes"],"a":0,"e":"The first match wins. Because the general deny is on top, rule 2 never fires."},
+  [{"q":"16 computers are connected to a 16-port switch, no VLANs. How many collision domains and how many broadcast domains are there?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"On a switch every port is a separate collision domain; without VLANs they are all in one broadcast domain."},
+   {"q":"If the destination MAC is not found in the switch's MAC table, what does the switch do with the frame?","o":["Sends it to all ports except the one it arrived on (flood)","Drops it","Sends it to the router","Returns it to the source port"],"a":0,"e":"An unknown unicast is flooded; when the reply arrives, the switch learns the address."},
+   {"q":"What changes when a packet passes through a router (no NAT)?","o":["Source/destination MAC and TTL","Source and destination IP","Only the destination port","Nothing"],"a":0,"e":"At every hop a new link header is written and TTL decreases by 1; IP addresses do not change."},
+   {"q":"Which type of firewall automatically passes replies to connections started from inside?","o":["Stateful","Stateless packet filter","Hub","WAF only"],"a":0,"e":"The state table recognizes ESTABLISHED connections."},
+   {"q":"Firewall rules: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. What happens to a request to the site from the internet?","o":["It is blocked — the first rule matched","It passes — rule 2 is more specific","Tasodifiy","It is logged and passes"],"a":0,"e":"The first match wins. Because the general deny is on top, rule 2 never fires."},
    {"q":"Why is a DMZ needed?","o":["To separate public servers from the internal network and limit the damage if one is compromised","To increase Wi-Fi speed","To save IP addresses","To shrink the switch's table"],"a":0,"e":"Even if a server in the DMZ is compromised, new DMZ → inside connections are forbidden."},
    {"q":"What is the best set of channels for three neighboring APs at 2.4 GHz?","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"Only 1, 6, 11 do not overlap with each other."},
-   {"q":"PoE+ (802.3at) bitta portga taxminan qancha quvvat beradi?","o":["30 W gacha","5 W gacha","15,4 W gacha","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
-   {"q":"Which command sequence satisfies the two conditions required to enable SSH?","o":["hostname and ip domain-name, then crypto key generate rsa","enable password and service password-encryption","no shutdown and ip address","banner motd and line console 0"],"a":0,"e":"RSA kalit nomi hostname va domendan tuziladi; kalitsiz SSH ishlamaydi."},
-   {"q":"Which command keeps the configuration even after a reboot?","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config RAM’da; uni NVRAM’dagi startup-config’ga nusxalash kerak."}]
+   {"q":"About how much power does PoE+ (802.3at) deliver to one port?","o":["Up to 30 W","Up to 5 W","Up to 15.4 W","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
+   {"q":"Which command sequence satisfies the two conditions required to enable SSH?","o":["hostname and ip domain-name, then crypto key generate rsa","enable password and service password-encryption","no shutdown and ip address","banner motd and line console 0"],"a":0,"e":"The RSA key name is built from the hostname and domain; without a key SSH does not work."},
+   {"q":"Which command keeps the configuration even after a reboot?","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config is in RAM; it must be copied to startup-config in NVRAM."}]
   </script></div>
 </section>
 
@@ -1827,7 +1827,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

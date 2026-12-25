@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "tmb", "title": "TCP/IP 模型工作原理的实践学习", "lead": "为什么视频通话时画面即使“卡住”一瞬间，对话仍能继续，而上传文件时却连一个字节都不会丢失？答案在TCP/IP协议栈的传输层：<b>TCP</b>对每个字节计数并确认，而<b>UDP</b>为了速度放弃了可靠性保证。今天你将借助Seq/Ack序号跟踪一条TCP连接从握手到关闭的全过程，观察丢失的报文段如何重传，从服务器上<code>netstat</code>的输出中找出可疑连接，并用Python编写TCP状态机。", "duration": "2 个学时（80 分钟）", "goals": ["解释 TCP/IP 协议栈四层中分别运行哪些协议、它们如何协作", "从可靠性、速度和应用领域比较 TCP 和 UDP", "计算三次握手、数据传输和连接关闭过程中的 Seq/Ack 值", "解释报文段丢失、重复 ACK 和重传的机制", "根据 netstat、Get-NetTCPConnection、ss、Test-NetConnection 的输出判断连接状态和进程", "依据 TCP 状态（LISTEN、SYN_SENT、ESTABLISHED、TIME_WAIT……）做出诊断和安全方面的结论"], "plan": ["TCP/IP 模型工作原理的实践学习"], "file": "03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "tmb", "title": "TCP/IP 模型工作原理的实践学习", "lead": "为什么视频通话时画面即使“卡住”一瞬间，对话仍能继续，而上传文件时却连一个字节都不会丢失？答案在TCP/IP协议栈的传输层：<b>TCP</b>对每个字节计数并确认，而<b>UDP</b>为了速度放弃了可靠性保证。今天你将借助Seq/Ack序号跟踪一条TCP连接从握手到关闭的全过程，观察丢失的报文段如何重传，从服务器上<code>netstat</code>的输出中找出可疑连接，并用Python编写TCP状态机。", "duration": "2课时（80分钟）", "goals": ["解释 TCP/IP 协议栈四层中分别运行哪些协议、它们如何协作", "从可靠性、速度和应用领域比较 TCP 和 UDP", "计算三次握手、数据传输和连接关闭过程中的 Seq/Ack 值", "解释报文段丢失、重复 ACK 和重传的机制", "根据 netstat、Get-NetTCPConnection、ss、Test-NetConnection 的输出判断连接状态和进程", "依据 TCP 状态（LISTEN、SYN_SENT、ESTABLISHED、TIME_WAIT……）做出诊断和安全方面的结论"], "plan": ["TCP/IP 模型工作原理的实践学习"], "file": "03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Soket (socket)","d":"连接的一端是：IP地址+端口+协议. TCP连接是由四元体定义的：源 IP，源端口，地址 IP，地址端口."},
-   {"t":"暂时端口 （动态）","d":"Mijoz ulanish uchun vaqtincha oladigan port. IANA bo‘yicha 49152–65535; Windows ham shu oraliqdan foydalanadi, Linux’da odatda 32768–60999."},
-   {"t":"三方合作","d":"三路握手：SYN → SYN-ACK → ACK. 双方交换了ISN，建立了连接."},
-   {"t":"Seq / Ack","d":"序号是Seq 段中的第一个字节. Ack 接收者所期待的下一个字节数 （直到这个数字）."},
-   {"t":"Oyna (window)","d":"接收者可以在没有验证的情况下接收的字节数. 这就是流量控制的方式."},
-   {"t":"重播 （转发）","d":"转发未经验证的段落： 当定时器结束 （RTO） 或 3 次重复ACK到来 （fast retransmit）."},
-   {"t":"TIME_WAIT","d":"首先关闭连接的终端状态：等待一段时间，以免迟到的部分误入新的连接."},
-   {"t":"MSS / MTU","d":"MTU — kanal qatlami bir kadrda tashiy oladigan maksimal IP paket (Ethernet’da 1500 bayt). MSS — bitta TCP segmentidagi foydali ma’lumot (odatda 1460 = 1500 − 20 IP − 20 TCP)."}
+   {"t":"Soket (socket)","d":"连接的一端：IP 地址 + 端口 + 协议。TCP 连接由四元组确定：源 IP、源端口、目的 IP、目的端口。"},
+   {"t":"临时（动态）端口","d":"客户端为建立连接临时占用的端口。按 IANA 为 49152–65535；Windows 也使用该范围，Linux 通常为 32768–60999。"},
+   {"t":"三次握手","d":"三次握手：SYN → SYN-ACK → ACK。双方交换初始序号（ISN）并建立连接。"},
+   {"t":"Seq / Ack","d":"Seq 是报文段中第一个字节的序号。Ack 是接收方期望的下一个字节序号（此前的数据都已收到）。"},
+   {"t":"窗口（window）","d":"接收方在未确认情况下可接收的字节数。流量控制（flow control）正是通过它实现的。"},
+   {"t":"重传（retransmission）","d":"重新发送未被确认的报文段：在定时器超时（RTO）或收到 3 个重复 ACK 时（快速重传）。"},
+   {"t":"TIME_WAIT","d":"最先关闭连接一方的最后状态：等待一段时间，避免迟到的报文段误入新连接。"},
+   {"t":"MSS / MTU","d":"MTU 是数据链路层一帧能承载的最大 IP 数据包（以太网为 1500 字节）。MSS 是一个 TCP 报文段中的有效数据（通常 1460 = 1500 − 20 IP − 20 TCP）。"}
   ]
   </script></div>
 </section>
@@ -750,26 +750,26 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
     var w=document.getElementById('a03-tcp'); if(!w) return;
     var NS='http://www.w3.org/2000/svg', svg=w.querySelector('.a03-svg');
     var N=[ // d: 1 = C->S, -1 = S->C ; q: fields hidden for practice
-      {d:1,f:'SYN',s:4000,a:0,l:0,cs:'SYN_SENT',ss:'SYN_RECEIVED',m:'Mijoz ulanish so‘raydi. ISN=4000. Server LISTEN holatidan SYN_RECEIVED ga o‘tadi.'},
-      {d:-1,f:'SYN, ACK',s:9000,a:4001,l:0,q:['a'],m:'Server rozi: o‘z ISN=9000 ni yuboradi va mijozning SYN ini tasdiqlaydi: Ack = 4000 + 1.'},
-      {d:1,f:'ACK',s:4001,a:9001,l:0,cs:'ESTABLISHED',ss:'ESTABLISHED',q:['s','a'],m:'三人握手结束了. 双方都在ESTABLISHED'},
-      {d:1,f:'PSH, ACK',s:4001,a:9001,l:300,q:['s'],m:'HTTP请求：300字节. ACK-only段没有超过Seq，因此Seq仍然是4001.'},
+      {d:1,f:'SYN',s:4000,a:0,l:0,cs:'SYN_SENT',ss:'SYN_RECEIVED',m:'客户端请求连接。ISN=4000。服务器从 LISTEN 状态进入 SYN_RECEIVED。'},
+      {d:-1,f:'SYN, ACK',s:9000,a:4001,l:0,q:['a'],m:'服务器同意：发送自己的 ISN=9000，并确认客户端的 SYN：Ack = 4000 + 1。'},
+      {d:1,f:'ACK',s:4001,a:9001,l:0,cs:'ESTABLISHED',ss:'ESTABLISHED',q:['s','a'],m:'三次握手完成。双方均为 ESTABLISHED。'},
+      {d:1,f:'PSH, ACK',s:4001,a:9001,l:300,q:['s'],m:'HTTP 请求：300 字节。纯 ACK 报文段不增加 Seq，因此 Seq 仍为 4001。'},
       {d:-1,f:'ACK',s:9001,a:4301,l:0,q:['a'],m:'Server 300 baytni oldi: Ack = 4001 + 300 = 4301.'},
-      {d:-1,f:'ACK',s:9001,a:4301,l:1000,m:'Javobning 1-bo‘lagi: 1000 bayt, Seq=9001.'},
-      {d:-1,f:'ACK',s:10001,a:4301,l:1000,q:['s'],m:'2-bo‘lak: Seq = 9001 + 1000 = 10001.'},
-      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,q:['s'],m:'3-bo‘lak: 600 bayt, Seq = 10001 + 1000 = 11001.'},
-      {d:1,f:'ACK',s:4301,a:11601,l:0,q:['s','a'],m:'Mijoz hammasini oldi — bitta yig‘ma tasdiq (cumulative ACK): Ack = 11001 + 600 = 11601.'},
-      {d:1,f:'FIN, ACK',s:4301,a:11601,l:0,cs:'FIN_WAIT_1',m:'客户端开始关闭 （FIN）.'},
-      {d:-1,f:'ACK',s:11601,a:4302,l:0,cs:'FIN_WAIT_2',ss:'CLOSE_WAIT',q:['a'],m:'Server FIN ni tasdiqladi: Ack = 4301 + 1. Server ilovasi o‘z ishini tugatguncha CLOSE_WAIT.'},
-      {d:-1,f:'FIN, ACK',s:11601,a:4302,l:0,ss:'LAST_ACK',m:'服务器也会关闭.'},
-      {d:1,f:'ACK',s:4302,a:11602,l:0,cs:'TIME_WAIT',ss:'CLOSED',q:['s','a'],m:'客户端发送最后一个 ACK，在 TIME_WAIT （通常为 2 分钟） 等待，然后 CLOSED.'}
+      {d:-1,f:'ACK',s:9001,a:4301,l:1000,m:'响应第 1 部分：1000 字节，Seq=9001。'},
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,q:['s'],m:'第 2 部分：Seq = 9001 + 1000 = 10001。'},
+      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,q:['s'],m:'第 3 部分：600 字节，Seq = 10001 + 1000 = 11001。'},
+      {d:1,f:'ACK',s:4301,a:11601,l:0,q:['s','a'],m:'客户端全部收到，发送一个累积确认（cumulative ACK）：Ack = 11001 + 600 = 11601。'},
+      {d:1,f:'FIN, ACK',s:4301,a:11601,l:0,cs:'FIN_WAIT_1',m:'客户端开始关闭连接（FIN）。FIN 也按 1 个“字节”计算。'},
+      {d:-1,f:'ACK',s:11601,a:4302,l:0,cs:'FIN_WAIT_2',ss:'CLOSE_WAIT',q:['a'],m:'服务器确认了 FIN：Ack = 4301 + 1。在服务器应用完成工作之前处于 CLOSE_WAIT。'},
+      {d:-1,f:'FIN, ACK',s:11601,a:4302,l:0,ss:'LAST_ACK',m:'服务器也关闭连接。'},
+      {d:1,f:'ACK',s:4302,a:11602,l:0,cs:'TIME_WAIT',ss:'CLOSED',q:['s','a'],m:'客户端发送最后一个 ACK，并在 TIME_WAIT 中等待（Windows 中通常最长 2 分钟），然后进入 CLOSED。'}
     ];
     var LS=N.slice(0,6).concat([
-      {d:-1,f:'ACK',s:10001,a:4301,l:1000,lost:1,m:'2 部分在路线上丢失 （例如，Wi-Fi噪音或路由器的地址）.'},
-      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,m:'第三件已经来了，但是它是"排队外的"：客户正在等待10001.'},
-      {d:1,f:'ACK',s:4301,a:10001,l:0,dup:1,m:'Mijoz yana Ack=10001 yuboradi — «10001 dan boshlab hali yo‘q». Bu takroriy ACK (dup ACK). 11001–11600 baytlar buferda saqlanadi.'},
-      {d:-1,f:'ACK',s:10001,a:4301,l:1000,re:1,m:'服务器将重新传送丢失的段落：由于时间过剩或重复ACK.'},
-      {d:1,f:'ACK',s:4301,a:11601,l:0,m:'Bo‘shliq to‘ldi: mijoz endi hammasini birdan tasdiqlaydi — Ack=11601 (11001–11600 qayta yuborilmadi!).'}
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,lost:1,m:'第 2 部分在途中丢失（例如 Wi-Fi 干扰或路由器拥塞）。'},
+      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,m:'第 3 部分到达了，但它是“乱序”的：客户端正在等 10001。'},
+      {d:1,f:'ACK',s:4301,a:10001,l:0,dup:1,m:'客户端再次发送 Ack=10001，表示“从 10001 起还没收到”。这是重复 ACK（dup ACK）。11001–11600 字节保存在缓冲区中。'},
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,re:1,m:'由于定时器超时或收到重复 ACK，服务器重传丢失的报文段（retransmission）。'},
+      {d:1,f:'ACK',s:4301,a:11601,l:0,m:'缺口已填补：客户端现在一次性确认全部数据，Ack=11601（11001–11600 没有重传！）。'}
     ]).concat(N.slice(9));
     var seq=N, step=0, CST='CLOSED', SST='LISTEN';
     function el(t,a){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); return e; }
@@ -778,7 +778,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       while(svg.firstChild) svg.removeChild(svg.firstChild);
       var X1=150, X2=490, Y0=48, DY=Math.min(36,(560-70)/seq.length);
       svg.setAttribute('viewBox','0 0 640 '+(Y0+DY*seq.length+30));
-      txt(X1,20,'Noutbuk (mijoz)','#FBBF24','middle',12); txt(X2,20,'Server :80','#22D3EE','middle',12);
+      txt(X1,20,'笔记本电脑（客户端）','#FBBF24','middle',12); txt(X2,20,'Server :80','#22D3EE','middle',12);
       svg.appendChild(el('line',{x1:X1,y1:30,x2:X1,y2:Y0+DY*seq.length+10,stroke:'#FBBF24','stroke-width':2}));
       svg.appendChild(el('line',{x1:X2,y1:30,x2:X2,y2:Y0+DY*seq.length+10,stroke:'#22D3EE','stroke-width':2}));
       var cs='CLOSED', ss='LISTEN';
@@ -791,20 +791,20 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
         if(g.cs){ cs=g.cs; txt(X1-8,y2+4,cs,'#FBBF24','end',10); } if(g.ss){ ss=g.ss; txt(X2+8,y2+4,ss,'#22D3EE','start',10); }
       }
       if(step===seq.length&&cs==='TIME_WAIT') txt(X1-8,Y0+DY*seq.length+8,'→ CLOSED','#748094','end',10);
-      w.querySelector('.a03-msg').innerHTML=step?('<b>'+step+'-segment.</b> '+seq[step-1].m):'客户端关闭，服务器在 80 端口上听. 点击"下一个段落".';
+      w.querySelector('.a03-msg').innerHTML=step?('<b>'+step+'-segment.</b> '+seq[step-1].m):'客户端处于 CLOSED，服务器在 80 端口 LISTEN。请点击“下一个报文段”。';
     }
     function table(){ var tb=w.querySelector('.a03-tb'); tb.innerHTML='';
       N.forEach(function(g,i){ var tr=document.createElement('tr');
         function cell(k,v){ var td=document.createElement('td'); if(g.q&&g.q.indexOf(k)>=0){ var inp=document.createElement('input'); inp.dataset.v=v; inp.setAttribute('aria-label',(i+1)+'-segment '+k); td.appendChild(inp); } else td.textContent=v; return td; }
         var c0=document.createElement('td'); c0.textContent=i+1; tr.appendChild(c0);
-        var c1=document.createElement('td'); c1.textContent=g.d>0?'mijoz → server':'server → mijoz'; tr.appendChild(c1);
+        var c1=document.createElement('td'); c1.textContent=g.d>0?'mijoz → server':'服务器 → 客户端'; tr.appendChild(c1);
         var c2=document.createElement('td'); c2.textContent=g.f; tr.appendChild(c2);
         tr.appendChild(cell('s',g.s)); tr.appendChild(cell('a',g.f.indexOf('ACK')>=0?g.a:'—')); var c5=document.createElement('td'); c5.textContent=g.l; tr.appendChild(c5);
         tb.appendChild(tr); }); }
     w.querySelector('.a03-ch').addEventListener('click',function(){ var ins=w.querySelectorAll('.a03-tb input'), ok=0;
       ins.forEach(function(x){ var good=String(x.value).trim()===String(x.dataset.v); x.className=good?'ok':'no'; if(good) ok++; });
-      w.querySelector('.a03-r').textContent=ok+' / '+ins.length+' to‘g‘ri';
-      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-tcp',ok,ins.length,'TCP 的 Seq/Ack 表'); if(ok===ins.length&&window.KG) window.KG.toast(':ik-kubok: Seq/Ack hisobi mukammal!'); });
+      w.querySelector('.a03-r').textContent=ok+' / '+ins.length+' 正确';
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-tcp',ok,ins.length,'TCP Seq/Ack 表'); if(ok===ins.length&&window.KG) window.KG.toast(':ik-kubok: Seq/Ack 计算完美！'); });
     w.querySelector('.a03-nx').addEventListener('click',function(){ if(step<seq.length){ step++; draw(); } });
     w.querySelector('.a03-all').addEventListener('click',function(){ step=seq.length; draw(); });
     w.querySelector('.a03-rs').addEventListener('click',function(){ step=0; draw(); });
@@ -847,12 +847,12 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       R.filter(function(r){ return cur==='Hammasi'||(cur==='UDP'?r[0]==='UDP':r[3]===cur); }).forEach(function(r){ s+='  '+pad(r[0],7)+pad(r[1],23)+pad(r[2],23)+pad(r[3],16)+r[4]+'\n'; });
       w.querySelector('.a03n-o').textContent=s; w.querySelectorAll('.a03n-b button').forEach(function(b){ b.classList.toggle('on',b.textContent===cur); }); }
     ST.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x; b.addEventListener('click',function(){ cur=x; render(); }); w.querySelector('.a03n-b').appendChild(b); });
-    var Q=[['哪个PID正在监听443端口？','2964'],['有多少个ESTABLISHED连接？','5'],['哪个外部 IP 的半开放 （SYN_RECEIVED） 连接最多？','198.51.100.77'],['在哪个本地接收RDP （3389） ？','0.0.0.0'],['有多少连接在 TIME_WAIT 状态？','3'],['哪个端口仅在本服务器上 （局部） 开放？','5432']];
+    var Q=[['哪个 PID 在监听 443 端口？','2964'],['有多少个 ESTABLISHED 连接？','5'],['哪个外部 IP 的半开（SYN_RECEIVED）连接最多？','198.51.100.77'],['RDP（3389）在哪个本地地址上监听？','0.0.0.0'],['有多少个连接处于 TIME_WAIT 状态？','3'],['哪个端口只对本服务器自身（本地）开放？','5432']];
     var DONE={}, box=w.querySelector('.a03n-q');
     Q.forEach(function(q,i){ var d=document.createElement('div'); d.innerHTML='<label>'+(i+1)+'. '+q[0]+'</label><input aria-label="'+q[0]+'" spellcheck="false">'; var inp=d.querySelector('input');
       inp.addEventListener('change',function(){ if(inp.value.trim()===q[1]){ inp.className='ok'; inp.disabled=true; DONE[i]=1; } else inp.className='no';
-        var n=Object.keys(DONE).length; w.querySelector('.a03n-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ns',n,6,'netstat tahlili');
-        if(n===6){ var x=w.querySelector('.a03n-x'); x.style.display='block'; x.innerHTML=':ik-qalqon: <b>Xulosa (ma’mur hisoboti uchun):</b> 198.51.100.77 manzilidan 443-portga ko‘plab yarim ochiq ulanishlar — SYN-flood yoki skanerlash belgisi; firewall’da cheklash va monitoringni kuchaytirish kerak (15-ma’ruza). RDP 0.0.0.0 da ochiq — faqat VPN yoki boshqaruv tarmog‘idan ruxsat bering. PostgreSQL faqat 127.0.0.1 da — to‘g‘ri sozlangan.'; if(window.KG) window.KG.toast(':ik-kubok: Tahlil tayyor!'); } });
+        var n=Object.keys(DONE).length; w.querySelector('.a03n-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ns',n,6,'netstat 分析');
+        if(n===6){ var x=w.querySelector('.a03n-x'); x.style.display='block'; x.innerHTML=':ik-qalqon: <b>结论（用于管理员报告）：</b>来自 198.51.100.77 的大量到 443 端口的半开连接，是 SYN flood 或扫描的迹象；应在防火墙上加以限制并加强监控（第15讲）。RDP 在 0.0.0.0 上开放，应只允许来自 VPN 或管理网络的访问。PostgreSQL 仅监听 127.0.0.1，配置正确。'; if(window.KG) window.KG.toast(':ik-kubok: 分析完成！'); } });
       box.appendChild(d); });
     render();
   })();
@@ -860,10 +860,10 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="TCP 与 UDP 的行为"><script type="application/json">
-  [{"t":"防火墙会丢弃 SYN","task":"<p>Serverda 3389-port uchun ruxsat yo‘q, firewall kelgan SYN ni indamay tashlaydi (drop). Ma’mur <code>Test-NetConnection 10.20.0.25 -Port 3389</code> bajaradi.</p>","predict":{"q":"结果会是什么？","o":["等待几秒钟，TcpTestSucceeded： False","立即使用 连接被拒绝","TcpTestSucceeded: True","PingSucceeded： 始终是错误的"],"a":0},"result":"WARNING: TCP connect to 10.20.0.25:3389 failed — TcpTestSucceeded: False (taymaut bilan)","why":"Drop 没有回复，客户端将多次发送 SYN 并等待截止时间.如果端口仅仅是关闭 （无防火墙），服务器会返回 RST，并立即返回拒绝响应."},
-   {"t":"DNS 和大众响应","task":"<p>简单的 <code>nslookup</code> 在请求和DNS服务器之间进行区域移动 （AXFR） 匹配.</p>","predict":{"q":"如何使用交通工具？","o":["简单的查询  UDP 53 ，区域移动  TCP 53","两个都是 UDP","两者都是TCP","请求是TCP，传输是UDP"],"a":0},"result":"UDP 53 — kichik so‘rov/javob; TCP 53 — katta hajm va zona ko‘chirish","why":"小请求的手握时间过剩. 对于必须完全传递的大数据，TCP 会被使用 （即使响应不能容纳 UDP ，也会转换为 TCP）."},
-   {"t":"在VoIP上丢失的包","task":"<p>在IP通话中丢失了一个RTP/UDP数据包.</p>","predict":{"q":"Nima bo‘ladi?","o":["短暂的缩音或声音中断不会再发送","再发送数据包，对话暂停2秒","Qo‘ng‘iroq uziladi","没有什么可以检测到，因为UDP会重传"],"a":0},"result":"丢失的 20 ms 的声音将被抛弃","why":"Real vaqt ilovalari uchun kechikkan ma’lumot keraksiz. Shuning uchun UDP tanlanadi; ishonchlilik o‘rniga — bufer va xatolarni yashirish (packet loss concealment)."},
-   {"t":"太多的时间","task":"<p>在上传测试时 ，客户端服务器上有数千个 <code>TIME_WAIT</code> 通过互联网，</p>","predict":{"q":"这意味着什么？","o":["Ulanishlarni birinchi bo‘lib shu tomon yopgan; ko‘p qisqa ulanishlar bo‘lsa — efemer portlar tugashi xavfi","Server buzilgan","这是一个攻击信号，应该立即阻止.","连接仍在开放和传输数据"],"a":0},"result":"TIME_WAIT — normal yopilish izi; ko‘p bo‘lsa, keep-alive yoki ulanishlar hovuzi (pooling) kerak","why":"每个短暂连接都会在 TIME_WAIT 中占用一个端口.如果临时端口耗尽，新的连接将产生错误. 解决方案是重复使用连接."}]
+  [{"t":"防火墙丢弃 SYN","task":"<p>服务器上没有放行 3389 端口，防火墙默默丢弃（drop）收到的 SYN。管理员执行 <code>Test-NetConnection 10.20.0.25 -Port 3389</code>。</p>","predict":{"q":"结果会是什么样？","o":["等待几秒后显示 TcpTestSucceeded: False","立即显示“Connection refused”","TcpTestSucceeded: True","总是 PingSucceeded: False"],"a":0},"result":"WARNING: TCP connect to 10.20.0.25:3389 failed — TcpTestSucceeded: False（超时后）","why":"drop 时没有应答，客户端多次重发 SYN 并一直等到超时。如果端口只是关闭（没有防火墙），服务器会返回 RST，拒绝信息会立即到达。"},
+   {"t":"DNS 与大应答","task":"<p>比较普通的 <code>nslookup</code> 查询与 DNS 服务器之间的区域传送（AXFR）。</p>","predict":{"q":"使用哪种传输协议？","o":["普通查询用 UDP 53，区域传送用 TCP 53","两者都用 UDP","两者都用 TCP","查询用 TCP，传送用 UDP"],"a":0},"result":"UDP 53 用于小型查询/应答；TCP 53 用于大数据量和区域传送","why":"对小查询来说握手是多余的时间开销。必须完整送达的大量数据使用 TCP（应答放不进 UDP 时也改用 TCP）。"},
+   {"t":"VoIP 中丢失的数据包","task":"<p>IP 电话通话（RTP/UDP）中丢失了一个数据包。</p>","predict":{"q":"会发生什么？","o":["短暂的“杂音”或断音，不会重传","数据包被重传，通话停顿 2 秒","通话中断","毫无察觉，因为 UDP 会重传"],"a":0},"result":"丢失的 20 ms 语音直接被丢弃","why":"对实时应用来说，迟到的数据毫无用处。因此选用 UDP；用缓冲区和丢包隐藏（packet loss concealment）来代替可靠性。"},
+   {"t":"TIME_WAIT 过多","task":"<p>压力测试期间，客户端服务器上出现了数千个 <code>TIME_WAIT</code> 连接。</p>","predict":{"q":"这说明什么？","o":["是本端先关闭了连接；短连接过多有耗尽临时端口的风险","服务器坏了","这是攻击迹象，应立即封锁","连接仍然打开，数据正在传输"],"a":0},"result":"TIME_WAIT 是正常关闭的痕迹；数量多时需要 keep-alive 或连接池（pooling）","why":"每个短连接都会让端口在 TIME_WAIT 中占用一段时间。临时端口耗尽后，新连接会失败。解决办法是复用连接。"}]
   </script></div>
 </section>
 
@@ -872,11 +872,11 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
   <p class="lead-p">由易到难。Python 题目中使用不带提示的 <code>input()</code>，写完点击<b>检查</b>按钮。</p>
 
   <div class="w-match" data-title="1. 服务 → 传输协议与端口"><script type="application/json">
-  [["网页 （https，HTTP/2）","TCP 443"],["简单的 DNS 查询","UDP 53"],["DHCP mijoz","UDP 68"],["远程控制Linux服务器","TCP 22"],["时间同步 （NTP）","UDP 123"],["Windows 共有文件 （SMB）","TCP 445"]]
+  [["网页（HTTPS、HTTP/2）","TCP 443"],["普通 DNS 查询","UDP 53"],["DHCP mijoz","UDP 68"],["远程管理 Linux 服务器","TCP 22"],["时间同步（NTP）","UDP 123"],["Windows 共享文件夹（SMB）","TCP 445"]]
   </script></div>
 
   <div class="w-order" data-title="2. TCP 连接关闭顺序（客户端发起）"><script type="application/json">
-  ["客户端发送的是 FIN → FIN_WAIT_1","服务器发送 ACK → 客户端 FIN_WAIT_2， 服务器 CLOSE_WAIT","服务器终止应用程序并发送FIN → LAST_ACK","客户端发送一个 ACK → TIME_WAIT","接收服务器 ACK → CLOSED","客户端已过期 → CLOSED"]
+  ["客户端发送 FIN → FIN_WAIT_1","服务器发送 ACK → 客户端 FIN_WAIT_2，服务器 CLOSE_WAIT","服务器应用结束并发送 FIN → LAST_ACK","客户端发送 ACK → TIME_WAIT","服务器收到 ACK → CLOSED","客户端在等待期结束后 → CLOSED"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. 端口类别" data-desc="第一行是 N，下一行是 N 个端口（用空格分隔）。对每个端口输出：「443 — tizim」（0–1023）、「3389 — ro‘yxatdan o‘tgan」（1024–49151）、「51544 — dinamik」（49152–65535），其他情况输出「70000 — noto‘g‘ri」。" data-stdin="4\n443 3389 51544 70000">
@@ -1040,11 +1040,11 @@ for _ in range(n):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Mijoz Seq=7000, Len=500 segment yubordi. Server qanday Ack qaytaradi?","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — keyingi kutilayotgan bayt."},
-   {"q":"服务器已经向客户端的 FIN 分段发送了 ACK，但其应用程序尚未发送 FIN. 服务器在什么状态？","o":["CLOSE_WAIT","TIME_WAIT","FIN_WAIT_2","LISTEN"],"a":0,"e":"另一方发送了一个FIN，他们正在等待应用程序关闭."},
-   {"q":"哪些服务通常使用 UDP？","o":["DNS so‘rovlari","SSH","RDP","SMB"],"a":0,"e":"DNS 请求小而快速  UDP 53."},
-   {"q":"从一个外部 IP 连接到 443 端口的数百个 SYN_RECEIVED 连接. 这是一个什么标志？","o":["SYN- flood 攻击或扫描","Normal yopilish","网络电缆已断开","DNS xatosi"],"a":0,"e":"填充半开放连接的队列是一种经典的DoS方式."},
-   {"q":"如果以太网MTU为1500，那么一般的TCP MSS是多少？","o":["1460","1500","1480","1518"],"a":0,"e":"1500 − 20 (IP) − 20 (TCP) = 1460."}]
+  [{"q":"客户端发送了 Seq=7000、Len=500 的报文段。服务器返回的 Ack 是多少？","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — keyingi kutilayotgan bayt."},
+   {"q":"服务器已对客户端的 FIN 发送 ACK，但自己的应用尚未发送 FIN。服务器处于什么状态？","o":["CLOSE_WAIT","TIME_WAIT","FIN_WAIT_2","LISTEN"],"a":0,"e":"对方已发送 FIN，本端正在等待应用关闭。"},
+   {"q":"哪种服务通常使用 UDP？","o":["DNS 查询","SSH","RDP","SMB"],"a":0,"e":"DNS 查询小而快，使用 UDP 53。"},
+   {"q":"同一个外部 IP 到 443 端口有数百个 SYN_RECEIVED 连接。这是什么迹象？","o":["SYN flood 攻击或扫描","正常关闭","网线断开","DNS xatosi"],"a":0,"e":"占满半开连接队列是经典的 DoS 手法。"},
+   {"q":"以太网 MTU 为 1500 时，典型的 TCP MSS 是多少？","o":["1460","1500","1480","1518"],"a":0,"e":"1500 − 20 (IP) − 20 (TCP) = 1460."}]
   </script></div>
 </section>
 
@@ -1071,7 +1071,7 @@ for _ in range(n):
     <li>给管理员的“速查指南”：检查该协议和排查故障的命令（Windows 和 Linux）。</li>
   </ol>
   <div class="w-variant" data-title="个人作业：协议"><script type="application/json">
-  ["DNS：递归和代查询，A/AAAA/MX/CNAME记录","DHCP：DORA，租期，中继代理","HTTP/1.1 va HTTP/2: so‘rov usullari, holat kodlari","HTTPS va TLS 1.3: qo‘l berishish, sertifikatlar","FTP：主动和被动模式，20/21端口，SFTP/FTPS","SMTP： 邮件发送路径， 25/587端口， SPF/DKIM","IMAP 和 POP3： 读取邮件，993/995端口","SNMP v2c 和 v3： 获取，步行，追踪，社区和安全","SSH： 密钥身份验证，端口导航","NTP： 时间同步及其安全意义","通过 HTTPS 的 DNS / 通过 TLS 的 DNS： 隐私和管理控制","为什么要选择 QUIC 和 HTTP/3 而不是 UDP？"]
+  ["DNS：递归与迭代查询，A/AAAA/MX/CNAME 记录","DHCP：DORA、租期、中继代理","HTTP/1.1 与 HTTP/2：请求方法、状态码","HTTPS 与 TLS 1.3：握手、证书","FTP：主动与被动模式、20/21 端口、SFTP/FTPS","SMTP：邮件发送路径、25/587 端口、SPF/DKIM","IMAP 与 POP3：读取邮件、993/995 端口","SNMP v2c 与 v3：GET、WALK、TRAP、团体名与安全","SSH：密钥认证、端口转发","NTP：时间同步及其对安全的意义","DNS over HTTPS / DNS over TLS：隐私与管理员控制","QUIC 与 HTTP/3：为什么基于 UDP？"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1269,7 +1269,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1283,7 +1283,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1415,7 +1415,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

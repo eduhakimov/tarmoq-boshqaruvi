@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Quvvat byudjeti","d":"Максимальная электрическая мощность (кВт), выделяемая для колоды или зала, обычно составляет 80% от номинала автомата."},
-   {"t":"BTU/soat","d":"Issiqlik o‘lchov birligi: 1 W ≈ 3,412 BTU/soat. 12 000 BTU/soat = 1 «sovutish tonnasi»."},
-   {"t":"N+1","d":"На нужные N устройств добавляется один резервный: если требуется 4 кондиционера, устанавливаются 5."},
-   {"t":"Ketma-ket mavjudlik","d":"Komponentlar zanjiri: A = A1 × A2 × … Bittasi ishdan chiqsa, tizim to‘xtaydi."},
-   {"t":"Parallel mavjudlik","d":"Zaxiralangan komponentlar: A = 1 − (1 − A1)(1 − A2). Ikkalasi bir vaqtda buzilgandagina to‘xtaydi."},
-   {"t":"Leaf / Spine","d":"Leaf стоянка коммутатор (связывают серверы), spine магистральный коммутатор, соединяющий все лифы."},
-   {"t":"Oversubscription","d":"Leaf’ning serverlarga qaragan umumiy tezligi / spine’ga qaragan umumiy tezligi. 3:1 — keng tarqalgan qiymat."},
-   {"t":"OOB tarmog‘i","d":"Out-of-band iDRAC/iLO, PDU, отдельная сеть управления для консольных портов."}
+   {"t":"Бюджет мощности","d":"Максимальная электрическая мощность, выделенная на стойку или зал (кВт). Обычно берут 80% номинала автомата."},
+   {"t":"BTU/soat","d":"Единица измерения тепла: 1 W ≈ 3,412 BTU/ч. 12 000 BTU/ч = 1 «тонна охлаждения»."},
+   {"t":"N+1","d":"К нужным N устройствам добавляют одно резервное: если требуется 4 кондиционера, ставят 5."},
+   {"t":"Последовательная доступность","d":"Цепочка компонентов: A = A1 × A2 × … Если один выходит из строя, система останавливается."},
+   {"t":"Параллельная доступность","d":"Резервированные компоненты: A = 1 − (1 − A1)(1 − A2). Останавливается, только если оба сломаны одновременно."},
+   {"t":"Leaf / Spine","d":"Leaf — коммутатор стойки (к нему подключаются серверы), spine — магистральный коммутатор, связывающий все leaf."},
+   {"t":"Oversubscription","d":"Суммарная скорость leaf в сторону серверов / суммарная скорость в сторону spine. 3:1 — распространённое значение."},
+   {"t":"Сеть OOB","d":"Out-of-band — отдельная сеть управления для iDRAC/iLO, PDU и консольных портов."}
   ]
   </script></div>
 </section>
@@ -675,10 +675,10 @@ h2{letter-spacing:.01em}
     <tr><td>Oversubscription</td><td>(порты серверов × скорость) / (uplink × скорость)</td><td>48×25G / 4×100G = 3:1</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Два параллельных UPS (каждый 99%) вместе обеспечивают 99,99% доступности.","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
-   {"s":"Три последовательных 99% компонентов имеют 99% вероятность.","a":false,"e":"0,993 ≈ 0,9703 уменьшает наличие каждого последующего звена."},
-   {"s":"N+1 4 модуля для загрузки 100 кВт и 40 кВт.","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
-   {"s":"10 000 BTU/час кондиционера достаточно для загрузки ИТ мощностью 10 кВт.","a":false,"e":"10 кВт ≈ 34 120 БТУ/час требует около 2,84 тонн."}]
+  [{"s":"Два параллельных UPS (по 99% каждый) вместе дают доступность 99,99%.","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
+   {"s":"Цепочка из трёх последовательных компонентов по 99% имеет доступность 99%.","a":false,"e":"0,99³ ≈ 0,9703 — каждое последовательное звено снижает доступность."},
+   {"s":"Для нагрузки 100 kW и модулей по 40 kW схема N+1 — это 4 модуля.","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
+   {"s":"Для ИТ-нагрузки 10 kW достаточно кондиционера на 10 000 BTU/ч.","a":false,"e":"10 kW ≈ 34 120 BTU/ч — нужно около 2,84 тонны."}]
   </script></div>
 </section>
 
@@ -776,7 +776,7 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
   (function(){
     var w=document.getElementById('a18-dc'); if(!w) return;
     var STEPS=[0,3,5,8,12], load, flipB, out=w.querySelector('.a18-out');
-    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='Начальная ситуация: все стеллажи 3 кВт, строка В стоит спиной к строке А.';}
+    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='Начальное состояние: все стойки по 3 kW, ряд B стоит тыльной стороной к ряду A.';}
     function it(){return load[0].concat(load[1]).reduce(function(a,b){return a+b;},0);}
     function pue(){
       var I=it(); if(!I) return 0;
@@ -789,15 +789,15 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
         var row=w.querySelector('.a18-r'+r); row.innerHTML='';
         load[r].forEach(function(v,i){var d=document.createElement('div');d.className='a18-rk';
           var col=v===0?'var(--text-2)':v>8?'var(--bad)':v>5?'var(--warn)':'var(--ok)';
-          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'bo‘sh')+'</small>';
+          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'пусто')+'</small>';
           d.addEventListener('click',function(){var k=STEPS.indexOf(v);load[r][i]=STEPS[(k+1)%STEPS.length];draw();});
           row.appendChild(d);});
       });
-      w.querySelector('.a18-f0').textContent='Ряд А: спереди ↓ (вниз)';
-      w.querySelector('.a18-f1').textContent='Ряд Б: передняя '+(flipB?'↑ (yuqoriga)':'↓ (pastga)');
+      w.querySelector('.a18-f0').textContent='Ряд A: лицевая сторона ↓ (вниз)';
+      w.querySelector('.a18-f1').textContent='Ряд B: лицевая сторона '+(flipB?'↑ (вверх)':'↓ (вниз)');
       var ai=w.querySelector('.a18-aisle');
-      if(flipB){ai.textContent='СОЛДОЙ РАЙН оба ряда , передовые стороны смотрят сюда';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
-      else {ai.textContent='Предняя сторона А просит горячего воздуха сзади Б!';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
+      if(flipB){ai.textContent='ХОЛОДНЫЙ КОРИДОР — сюда смотрят лицевые стороны обоих рядов';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
+      else {ai.textContent='СМЕШАННЫЙ КОРИДОР — лицевая сторона A всасывает горячий воздух из тыла B!';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
       var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0;
       w.querySelector('.a18-it').textContent=I+' kW';
       w.querySelector('.a18-uc').textContent=(u*25)+' kW ('+u+' modul)';
@@ -810,11 +810,11 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
     w.querySelector('.a18-chk').addEventListener('click',function(){
       var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0, mx=Math.max.apply(null,load[0].concat(load[1])), p=pue();
       var needU=Math.ceil(I/25)+1, needC=Math.ceil(I/30)+1;
-      var T=[[I>=60&&I<=80,'Всего ИТ-груз 6080 кВт (текущий '+I+' kW)'],[mx<=8,'Ни одна стоянка не превышает 8 кВт (наибольшая '+mx+' kW)'],[flipB,'Линия фронтальных рядов холодный коридор'],[u>=needU,'UPS N+1: kerak ≥ '+needU+' modul, o‘rnatilgan '+u],[c>=needC,'Sovutish N+1: kerak ≥ '+needC+' blok, o‘rnatilgan '+c],[p>0&&p<=1.6,'Ориентировочный PUE ≤ 1,6 (ныне '+(p?p.toFixed(2):'—')+')']];
+      var T=[[I>=60&&I<=80,'Общая ИТ-нагрузка 60–80 kW (сейчас '+I+' kW)'],[mx<=8,'Ни одна стойка не превышает 8 kW (самая большая — '+mx+' kW)'],[flipB,'Ряды стоят лицевыми сторонами друг к другу — холодный коридор'],[u>=needU,'UPS N+1: нужно ≥ '+needU+' мод., установлено '+u],[c>=needC,'Охлаждение N+1: нужно ≥ '+needC+' бл., установлено '+c],[p>0&&p<=1.6,'Расчётный PUE ≤ 1,6 (сейчас '+(p?p.toFixed(2):'—')+')']];
       var ok=T.filter(function(t){return t[0];}).length, s=T.map(function(t){return (t[0]?'✓ ':'✗ ')+t[1];}).join('\n');
-      if(u>needU+1||c>needC+1) s+='\n(Eslatma: ortiqcha modul — ortiqcha xarajat va PUE yomonlashadi; N+1 yetarli.)';
-      s+='\n\n'+ok+' / 6 talab bajarildi.';
-      if(ok===6) s+='\n:ik-kubok: Loyiha qabul qilindi! +40 XP';
+      if(u>needU+1||c>needC+1) s+='\n(Примечание: лишний модуль — это лишние расходы и ухудшение PUE; N+1 достаточно.)';
+      s+='\n\n'+ok+' / 6 требований выполнено.';
+      if(ok===6) s+='\n:ik-kubok: Проект принят! +40 XP';
       out.innerHTML=s;
     });
     reset();
@@ -823,10 +823,10 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Два кондиционера, одна потеря","task":"<p>Зал имеет мощность 50 кВт. Установлено 2 охлаждающих блока 30 кВт каждый. Один из них остановлен на техническую службу.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ничего 60 кВт","Zal qiziydi: qolgan 30 kW < 50 kW","Охлаждение ускоряется вдвое","PUE снижается до 1,0"],"a":1},"result":"Повышение температуры в помещении","why":"⌈50/30⌉ = 2 blok — bu N. N+1 uchun 3 ta blok kerak edi.","more":"Техническое обслуживание - это то же самое, что и \"ремонт\" Основным требованием Tier III является возможность ремонта любой части."},
-   {"t":"PDU va 2N","task":"<p>Нагрузка стейки 7000 Вт, мощность PDU 2 × 32 А (А/В). Каждая PDU несет примерно половину нагрузки: 3500 Вт.</p>","predict":{"q":"A PDU o‘chsa-chi?","o":["B PDU поднимает 7000 Вт без проблем","Бюджет PDU B увеличивается (5888 Вт) может автоматически отключаться","Серверы работают на половину мощности","Ничего не изменится, потому что нагрузка будет разделена."],"a":1},"result":"ПДУ B перегружается","why":"Каждая сторона в 2N <b>в целом</b> 3500 + 3500 - это выглядит нормально, но это обман.","more":"Правило: сумма нагрузок A и B не должна превышать бюджет одного PDU."},
-   {"t":"Цепь и слабый сустав","task":"<p>Система: ввод 99,9% → АТС 99,99% → два параллельных UPS (каждый 99,9%).</p>","predict":{"q":"Что больше всего ограничивает существование?","o":["UPS lar","ATS","Shahar kiritishi","Hammasi teng"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Parallel UPS ≈ 99,9999%, ATS 99,99%; eng past ko‘rsatkich — yagona kiritish. Zanjir eng zaif bo‘g‘inidan kuchli bo‘lmaydi.","more":"Таким образом, центрам уровня III/IV требуются два независимых ввода и генератор."},
-   {"t":"Oversubscription","task":"<p>Leaf: 48 × 10G серверный порт, 2 × 40G uplink.</p>","predict":{"q":"Nisbat qancha?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. Bu juda yuqori — sharq–g‘arb trafigi ko‘p bo‘lsa tiqilishlar bo‘ladi.","more":"Odatda 3:1 dan yuqori bo‘lmasligi tavsiya etiladi; 4 × 40G uplink bilan 3:1 bo‘ladi."}]
+  [{"t":"Два кондиционера, одна потеря","task":"<p>Нагрузка зала 50 kW. Установлено 2 блока охлаждения по 30 kW. Один остановлен на техобслуживание.</p>","predict":{"q":"Что произойдёт?","o":["Ничего — 60 kW хватает","Зал перегреется: оставшиеся 30 кВт < 50 кВт","Охлаждение ускорится вдвое","PUE упадёт до 1,0"],"a":1},"result":"Температура в зале растёт","why":"⌈50/30⌉ = 2 блока — это N. Для N+1 нужно было 3 блока.","more":"Техобслуживание считается тем же «отказом» — это и есть главное требование Tier III: любую часть можно отключить и ремонтировать."},
+   {"t":"PDU и 2N","task":"<p>Нагрузка стойки 7000 W, PDU — 2 × 32 A (A/B). Каждый PDU несёт примерно половину нагрузки: 3500 W.</p>","predict":{"q":"А если отключится PDU A?","o":["PDU B примет 7000 W — проблем нет","Превышен бюджет PDU B (5888 W) — может выбить автомат","Серверы будут работать на половине мощности","Ничего не изменится, ведь нагрузка разделена"],"a":1},"result":"PDU B перегружен","why":"В 2N каждая сторона должна выдерживать <b>всю</b> нагрузку. 3500 + 3500 выглядит «нормально», но это обманчиво.","more":"Правило: сумма нагрузок A и B не должна превышать бюджет одного PDU."},
+   {"t":"Цепочка и слабое звено","task":"<p>Система: ввод 99,9% → ATS 99,99% → два параллельных UPS (по 99,9%).</p>","predict":{"q":"Что сильнее всего ограничивает доступность?","o":["UPS lar","ATS","Shahar kiritishi","Все равны"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Параллельные UPS ≈ 99,9999%, ATS 99,99%; самый низкий показатель — у единственного ввода. Цепь не прочнее своего самого слабого звена.","more":"Поэтому центры Tier III/IV требуют два независимых ввода и генератор."},
+   {"t":"Oversubscription","task":"<p>Leaf: 48 серверных портов 10G, 2 uplink по 40G.</p>","predict":{"q":"Какое соотношение?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. Это очень много — при большом трафике «восток–запад» будут перегрузки.","more":"Обычно рекомендуют не превышать 3:1; с 4 uplink по 40G получится 3:1."}]
   </script></div>
 </section>
 
@@ -1052,11 +1052,11 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Нагрузка на палку составляет 4,5 кВт.","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
-   {"q":"Зал мощностью 95 кВт, блок охлаждения 30 кВт. Сколько блоков по N+1?","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
-   {"q":"Два параллельных компонента, каждый из которых составляет 98%.","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
-   {"q":"Минимальный префикс (с шлюзом) подсети управления для 150 устройств ?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
-   {"q":"Какой будет расстояние между рядами, когда их передние стороны будут обращены друг к другу?","o":["Sovuq yo‘lak","Issiq yo‘lak","Kabel yo‘lagi","Aralash yo‘lak"],"a":0,"e":"Серверы запрашивают воздух спереди в середине подается холодный воздух."}]
+  [{"q":"Нагрузка стойки 4,5 kW. Сколько примерно тепла она выделяет?","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
+   {"q":"Нагрузка зала 95 kW, блок охлаждения 30 kW. Сколько блоков нужно по N+1?","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
+   {"q":"Два параллельных компонента по 98%. Совместная доступность?","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
+   {"q":"Наименьший префикс подсети управления для 150 устройств (вместе со шлюзом)?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
+   {"q":"Какой получается коридор между рядами, обращёнными друг к другу лицевыми сторонами?","o":["Холодный коридор","Горячий коридор","Кабельный коридор","Смешанный коридор"],"a":0,"e":"Серверы забирают воздух спереди — поэтому в середину подают холодный воздух."}]
   </script></div>
 </section>
 
@@ -1085,7 +1085,7 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
     <li>Расчётный PUE и годовые расходы на энергию.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Коммерческий банк: 10 струй × 5 кВт, Tier III, 2N UPS.","Universitet: 6 ta stoyka × 3,5 kW, N+1, OOB bloki 10.250.0.0/23.","Зал Colocation: 24 стойки × 4 кВт, спин-лиф 48×25G.","Marketpleys: 16 ta stoyka × 7 kW, oversubscription ≤ 3:1.","Лаборатория искусственного интеллекта: 4 GPU-стойки × 18 кВт (жидкостное охлаждение), 4 обычных × 4 кВт.","Серверное помещение власти: 2 стеллажа × 2,5 кВт, N+1 вместо одного кондиционера.","Мобильный оператор edge центр: 3 стойки в контейнере × 6 кВт.","Сеть клиник: 8 стоек, оптимальные системы хранения (по 4,5 кВт каждая).","Provayder: 30 ta stoyka × 3 kW, OOB bloki 10.200.0.0/22.","IT Park: 12 стульев × 5 кВт, с двумя разными сегментациями клиентов.","Телевидение: 6 стук × 6 кВт, видеоархив.","Портал государственных услуг: 20 стоек × 5 кВт, концепция Tier IV."]
+  ["Коммерческий банк: 10 стоек × 5 kW, Tier III, UPS 2N.","Университет: 6 стоек × 3,5 kW, N+1, блок OOB 10.250.0.0/23.","Colocation-зал: 24 стойки × 4 kW, spine-leaf 48×25G.","Маркетплейс: 16 стоек × 7 kW, oversubscription ≤ 3:1.","Лаборатория искусственного интеллекта: 4 GPU-стойки × 18 kW (жидкостное охлаждение), 4 обычные × 4 kW.","Серверная хокимията: 2 стойки × 2,5 kW, вместо одного кондиционера — N+1.","Edge-узел мобильного оператора: 3 стойки × 6 kW в контейнере.","Сеть клиник: 8 стоек, преобладают системы хранения (по 4,5 kW).","Провайдер: 30 стоек × 3 kW, блок OOB 10.200.0.0/22.","IT Park: 12 стоек × 5 kW, сегментация двух типов клиентов.","Телевидение: 6 стоек × 6 kW, видеоархив.","Портал государственных услуг: 20 стоек × 5 kW, концепция Tier IV."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1429,7 +1429,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

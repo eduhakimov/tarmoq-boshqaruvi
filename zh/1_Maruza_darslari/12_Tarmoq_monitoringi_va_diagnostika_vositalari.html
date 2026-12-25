@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/12_Tarmoq_monitoringi_va_diagnostika_vositalari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/12_Tarmoq_monitoringi_va_diagnostika_vositalari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/12_Tarmoq_monitoringi_va_diagnostika_vositalari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/12_Tarmoq_monitoringi_va_diagnostika_vositalari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/12_Tarmoq_monitoringi_va_diagnostika_vositalari.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "tmb", "title": "网络监控与诊断工具", "lead": "当用户打电话说“上不了网”时，管理员<b>不应该是此时才第一次听说这个问题</b>——他应该在10分钟前就已经在监控屏幕上看到了。本课你将以NOC（网络运营中心）值班员的视角，学习网络监控的目标与指标、Wireshark、Nagios和PRTG等工具，以及有条理地排查故障的方法。", "duration": "2 个学时（80 分钟）", "goals": ["说明监控的目的、主动与被动方式以及主要指标（可用性、延迟、抖动、丢包、利用率）", "根据 SLA 百分比计算允许的中断时间", "区分 SNMP（轮询和 trap）、syslog、NetFlow 和代理在监控中的作用", "比较 Wireshark、Nagios、PRTG 和 Zabbix 的功能，并为任务选择合适的工具", "使用 Nagios 状态（OK、WARNING、CRITICAL、UNKNOWN）和阈值", "用自下而上、自上而下和“分而治之”的方法逐步定位问题"], "plan": ["监控的概念与必要性", "监控工具（Wireshark、Nagios、PRTG）", "诊断方法"], "file": "12_Tarmoq_monitoringi_va_diagnostika_vositalari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "tmb", "title": "网络监控与诊断工具", "lead": "当用户打电话说“上不了网”时，管理员<b>不应该是此时才第一次听说这个问题</b>——他应该在10分钟前就已经在监控屏幕上看到了。本课你将以NOC（网络运营中心）值班员的视角，学习网络监控的目标与指标、Wireshark、Nagios和PRTG等工具，以及有条理地排查故障的方法。", "duration": "2课时（80分钟）", "goals": ["说明监控的目的、主动与被动方式以及主要指标（可用性、延迟、抖动、丢包、利用率）", "根据 SLA 百分比计算允许的中断时间", "区分 SNMP（轮询和 trap）、syslog、NetFlow 和代理在监控中的作用", "比较 Wireshark、Nagios、PRTG 和 Zabbix 的功能，并为任务选择合适的工具", "使用 Nagios 状态（OK、WARNING、CRITICAL、UNKNOWN）和阈值", "用自下而上、自上而下和“分而治之”的方法逐步定位问题"], "plan": ["监控的概念与必要性", "监控工具（Wireshark、Nagios、PRTG）", "诊断方法"], "file": "12_Tarmoq_monitoringi_va_diagnostika_vositalari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -652,7 +652,7 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Monitoring","d":"定期测量并保存网络设备、链路和服务状态，并在数值超出阈值时发出告警的过程。"},
-   {"t":"Mavjudlik (availability)","d":"服务正常运行时间所占的比例：<code>ishlagan vaqt / umumiy vaqt × 100%</code>。例如 99.9%。"},
+   {"t":"可用性（availability）","d":"服务正常运行时间所占的比例：<code>ishlagan vaqt / umumiy vaqt × 100%</code>。例如 99.9%。"},
    {"t":"SLA","d":"Service Level Agreement — 服务级别协议：可用性、响应时间和恢复时间。"},
    {"t":"延迟（latency）与抖动（jitter）","d":"数据包往返时间（RTT，毫秒）及其波动。抖动在语音和视频通信中尤为重要。"},
    {"t":"基线（baseline）","d":"网络在“正常”状态下的指标。异常是指明显偏离基线。"},
@@ -746,8 +746,8 @@ SNMPv2-MIB::sysName.0 = STRING: ADU-CORE-SW</pre></div>
     var w=document.getElementById('m12-sla'); if(!w) return;
     var inp=w.querySelector('.m12s-in'), g=w.querySelector('.m12s-g');
     function f(min){ if(min<1) return (min*60).toFixed(1)+' s'; if(min<120) return min.toFixed(1)+' daqiqa'; var h=min/60; if(h<48) return h.toFixed(2)+' soat'; return (h/24).toFixed(2)+' kun'; }
-    function up(){ var a=parseFloat(inp.value); if(isNaN(a)||a<0||a>100){ g.innerHTML='<div>0 – 100 oralig‘ida kiriting</div>'; return; }
-      var d=(100-a)/100, P=[['Yiliga',365*24*60],['Oyiga (30 kun)',30*24*60],['Haftasiga',7*24*60],['Kuniga',24*60]];
+    function up(){ var a=parseFloat(inp.value); if(isNaN(a)||a<0||a>100){ g.innerHTML='<div>请输入 0 – 100 之间的值</div>'; return; }
+      var d=(100-a)/100, P=[['Yiliga',365*24*60],['每月（30 天）',30*24*60],['每周',7*24*60],['每天',24*60]];
       g.innerHTML=P.map(function(p){ return '<div>'+p[0]+'<b>'+f(p[1]*d)+'</b></div>'; }).join(''); }
     inp.addEventListener('input',up);
     w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.getAttribute('data-v'); up(); }); });
@@ -926,12 +926,12 @@ $ echo $?
       tb.innerHTML=h;
       w.querySelector('.m12n-sum').innerHTML='<span style="color:var(--ok)">OK '+cnt[0]+'</span> · <span style="color:var(--warn)">WARN '+cnt[1]+'</span> · <span style="color:var(--bad)">CRIT '+cnt[2]+'</span>';
     }
-    var tips=['互联网链路：在 NetFlow 中查看哪个 IP 的流量最大（例如有人在下载大文件，或是被感染的主机）。使用 QoS 或扩容链路。','HEMIS CPU：登录服务器，找出占用 CPU 最多的进程（Task Manager / top）。是报表生成还是攻击？','交换机宕机：先查电源（UPS），再查上联线缆和上层交换机的端口状态（show interfaces status）。','Wi-Fi yo‘qotish: radio kanallar to‘qnashuvi, interferensiya, kontroller yuklamasi; WLC jurnalini tekshiring.'];
+    var tips=['互联网链路：在 NetFlow 中查看哪个 IP 的流量最大（例如有人在下载大文件，或是被感染的主机）。使用 QoS 或扩容链路。','HEMIS CPU：登录服务器，找出占用 CPU 最多的进程（Task Manager / top）。是报表生成还是攻击？','交换机宕机：先查电源（UPS），再查上联线缆和上层交换机的端口状态（show interfaces status）。','Wi-Fi 丢包：无线信道冲突、干扰、控制器负载；请检查 WLC 日志。'];
     w.querySelectorAll('[data-e]').forEach(function(b){ b.addEventListener('click',function(){ var e=+b.getAttribute('data-e');
       if(e===9){ ev={}; addLog('值班人员已排除所有事件。'); }
       else { ev[e]=true; addLog('<span style="color:#FBBF24">事件模拟已开始。提示：'+tips[e]+'</span>'); }
       tick(); }); });
-    w.querySelector('.m12n-pause').addEventListener('click',function(){ paused=!paused; this.textContent=paused?'▶ Davom':'暂停'; });
+    w.querySelector('.m12n-pause').addEventListener('click',function(){ paused=!paused; this.textContent=paused?'▶ 继续':'暂停'; });
     w.querySelectorAll('.m12n-th input').forEach(function(i){ i.addEventListener('input',tick); });
     tick(); setInterval(tick,1500);
   })();
@@ -1008,8 +1008,8 @@ $ echo $?
           ip:'PING: transmit failed. General failure.',
           dns:'*** Default servers are not available\nDNS request timed out.',
           tr:'Unable to contact IP driver. General failure.'},
-       a:['DHCP serverdan manzil olinmagan (APIPA 169.254.x.x) — portning VLAN’i yoki DHCP xizmati/relay muammosi','DNS 服务器不正确','服务商链路中断','Brauzerda virus'],c:0,
-       e:'169.254.x.x — APIPA: kompyuter DHCP serverdan javob olmay, o‘ziga manzil bergan. Ta’mirdan keyin kabel boshqa portga (boshqa VLAN’ga) ulangan bo‘lishi ehtimoli katta. Keyingi qadam: switch’da <code>show interfaces status</code>, port VLAN’i va <code>ip helper-address</code> ni tekshirish, keyin <code>ipconfig /renew</code>.'},
+       a:['未从 DHCP 服务器获得地址（APIPA 169.254.x.x）：端口 VLAN 或 DHCP 服务/中继有问题','DNS 服务器不正确','服务商链路中断','浏览器中有病毒'],c:0,
+       e:'169.254.x.x 是 APIPA：计算机没有收到 DHCP 服务器的应答，给自己分配了地址。很可能是维修后网线插到了另一个端口（另一个 VLAN）。下一步：在交换机上检查 <code>show interfaces status</code>、端口 VLAN 和 <code>ip helper-address</code>，然后执行 <code>ipconfig /renew</code>。'},
       {q:'<b>银行分支机构，3 号柜台。</b>柜员：“网站打不开，但内部银行程序（通过 IP 连接）能用。”',
        o:{ipconfig:'IPv4 Address. . . . . . : 10.40.3.23\n   Subnet Mask . . . . . . : 255.255.255.0\n   Default Gateway . . . . : 10.40.3.1\n   DNS Servers . . . . . . : 10.40.3.250',
           lo:'Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
@@ -1017,8 +1017,8 @@ $ echo $?
           ip:'Reply from 8.8.8.8: bytes=32 time=28ms TTL=117\nPackets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
           dns:'Server:  UnKnown\nAddress:  10.40.3.250\n\nDNS request timed out.\n    timeout was 2 seconds.\n*** Request to UnKnown timed-out',
           tr:'  1    1 ms  10.40.3.1\n  2    6 ms  10.40.0.1\n  3   14 ms  213.230.x.x\n  ...\n  9   28 ms  8.8.8.8\nTrace complete.'},
-       a:['DNS server (10.40.3.250) javob bermayapti — IP ulanish ishlaydi, nomlarni aniqlash yo‘q','Kabel uzilgan','Shlyuz noto‘g‘ri','计算机的 TCP/IP 协议栈已损坏'],c:0,
-       e:'IP darajasida hammasi joyida (8.8.8.8 ga ping o‘tadi), faqat nom → IP aylantirish ishlamaydi. Ichki dastur IP orqali ulangani uchun ishlayapti. DNS serverning xizmati va unga yo‘l (firewall, 53-port) tekshiriladi; vaqtincha ikkinchi DNS ko‘rsatilishi mumkin.'},
+       a:['DNS 服务器（10.40.3.250）无响应：IP 连通正常，但无法解析名称','网线断了','网关错误','计算机的 TCP/IP 协议栈已损坏'],c:0,
+       e:'IP 层面一切正常（能 ping 通 8.8.8.8），只是名称 → IP 解析失效。内部程序能用是因为它直接按 IP 连接。应检查 DNS 服务器的服务及到达它的路径（防火墙、53 端口）；可临时指定第二个 DNS。'},
       {q:'<b>网吧。</b>老板：“所有电脑都没有网络，但电脑之间能互相看到，游戏服务器在本地运行正常。”',
        o:{ipconfig:'IPv4 Address. . . . . . : 192.168.10.31\n   Subnet Mask . . . . . . : 255.255.255.0\n   Default Gateway . . . . : 192.168.10.1\n   DNS Servers . . . . . . : 192.168.10.1',
           lo:'Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)',
@@ -1035,7 +1035,7 @@ $ echo $?
       w.querySelector('.m12d-ans').innerHTML='<b>Tashxisingiz:</b>'+idx.map(function(i){ return '<button class="btn sm" type="button" data-a="'+i+'">'+s.a[i]+'</button>'; }).join('');
       w.querySelectorAll('[data-a]').forEach(function(b){ b.addEventListener('click',function(){
         if(done) return; done=true; var ok=(+b.getAttribute('data-a')===s.c);
-        w.querySelector('.m12d-res').innerHTML=(ok?'<span style="color:var(--ok)">✓ To‘g‘ri tashxis! '+(used<=3?'Atigi '+used+' 条命令——专业水准。':'Buyruqlar: '+used+'⌀。用更少的命令也能做到。')+'</span>':'<span style="color:var(--bad)">✗ Noto‘g‘ri.</span>')+'<br>'+s.e; }); });
+        w.querySelector('.m12d-res').innerHTML=(ok?'<span style="color:var(--ok)">✓ 诊断正确！ '+(used<=3?'仅 '+used+' 条命令——专业水准。':'命令： '+used+'⌀。用更少的命令也能做到。')+'</span>':'<span style="color:var(--bad)">✗ 错误。</span>')+'<br>'+s.e; }); });
     }
     w.querySelectorAll('[data-c]').forEach(function(b){ b.addEventListener('click',function(){ var c=b.getAttribute('data-c'); used++;
       term.textContent=term.textContent.replace(/_$/,'')+CMD[c]+'\n'+S[k].o[c]+'\n\nC:\\Users\\xodim> _'; term.scrollTop=term.scrollHeight; }); });
@@ -1046,9 +1046,9 @@ $ echo $?
   </script>
 
   <div class="w-trials" data-title="预测：诊断结果"><script type="application/json">
-  [{"t":"ping 127.0.0.1 ishlamasa","task":"<p>Kompyuterda <code>ping 127.0.0.1</code> «General failure» bilan tugadi.</p>","predict":{"q":"Muammo qayerda?","o":["在计算机本身：TCP/IP 协议栈或驱动程序","Switch’da","Provayderda","DNS serverda"],"a":0},"result":"本机 TCP/IP 协议栈","why":"127.0.0.1 — loopback; paket kompyuterdan chiqmaydi ham. U ishlamasa, kabel yoki tarmoq aybdor emas.","more":"解决：<code>netsh int ip reset</code>、<code>netsh winsock reset</code>，重新安装驱动程序。"},
-   {"t":"ping 通，但网站打不开","task":"<p><code>ping 10.10.1.10</code> muvaffaqiyatli, lekin brauzerda <code>https://10.10.1.10</code> ochilmayapti.</p>","predict":{"q":"下一步最合理的做法是什么？","o":["Test-NetConnection 10.10.1.10 -Port 443","ipconfig /release","Kabelni almashtirish","tracert 10.10.1.10"],"a":0},"result":"4-qatlamni tekshirish","why":"第 3 层正常。接下来：443 端口是否开放（防火墙、服务是否运行）——<code>Test-NetConnection</code> 会显示 TcpTestSucceeded 的值。","more":"Linux’da: <code>nc -zv 10.10.1.10 443</code> yoki <code>curl -vk https://10.10.1.10</code>."},
-   {"t":"CRC xatolari","task":"<p><code>show interfaces gi0/5</code>：“4123 input errors, 4098 CRC”，并且这个数字每分钟都在增长。</p>","predict":{"q":"最可能的原因？","o":["线缆、接头或端口故障（第 1 层）","DNS xatosi","IP 地址错误","ACL bloklayapti"],"a":0},"result":"Fizik qatlam","why":"CRC 表示帧在到达时已损坏。通常是线缆受损、RJ-45 压接不良、电磁干扰或双工模式不匹配。","more":"替换（swap）方法：用已知良好的线缆替换，用 <code>clear counters</code> 将计数器清零，然后观察。"}]
+  [{"t":"如果 ping 127.0.0.1 不通","task":"<p>在计算机上执行 <code>ping 127.0.0.1</code>，结果显示“General failure”。</p>","predict":{"q":"问题出在哪里？","o":["在计算机本身：TCP/IP 协议栈或驱动程序","在交换机上","Provayderda","DNS serverda"],"a":0},"result":"本机 TCP/IP 协议栈","why":"127.0.0.1 是环回地址；数据包根本不会离开计算机。如果它不通，问题不在网线或网络。","more":"解决：<code>netsh int ip reset</code>、<code>netsh winsock reset</code>，重新安装驱动程序。"},
+   {"t":"ping 通，但网站打不开","task":"<p><code>ping 10.10.1.10</code> 成功，但浏览器打不开 <code>https://10.10.1.10</code>。</p>","predict":{"q":"下一步最合理的做法是什么？","o":["Test-NetConnection 10.10.1.10 -Port 443","ipconfig /release","更换网线","tracert 10.10.1.10"],"a":0},"result":"检查第 4 层","why":"第 3 层正常。接下来：443 端口是否开放（防火墙、服务是否运行）——<code>Test-NetConnection</code> 会显示 TcpTestSucceeded 的值。","more":"在 Linux 上：<code>nc -zv 10.10.1.10 443</code> 或 <code>curl -vk https://10.10.1.10</code>。"},
+   {"t":"CRC 错误","task":"<p><code>show interfaces gi0/5</code>：“4123 input errors, 4098 CRC”，并且这个数字每分钟都在增长。</p>","predict":{"q":"最可能的原因？","o":["线缆、接头或端口故障（第 1 层）","DNS xatosi","IP 地址错误","ACL bloklayapti"],"a":0},"result":"物理层","why":"CRC 表示帧在到达时已损坏。通常是线缆受损、RJ-45 压接不良、电磁干扰或双工模式不匹配。","more":"替换（swap）方法：用已知良好的线缆替换，用 <code>clear counters</code> 将计数器清零，然后观察。"}]
   </script></div>
 </section>
 
@@ -1081,7 +1081,7 @@ $ echo $?
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"99.9% 的可用性每年允许约 8.8 小时的中断。","a":true,"e":"8760 soat × 0,001 ≈ 8,76 soat."},
    {"s":"SNMP trap 是管理器发送给设备的请求。","a":false,"e":"Trap 是设备（代理）主动发送给管理器的消息（UDP 162）。"},
-   {"s":"Wireshark 的显示过滤器不会改变已捕获的文件。","a":true,"e":"U faqat ko‘rinishni filtrlaydi; ushlash (capture) filtri esa paketni umuman yozmaydi."},
+   {"s":"Wireshark 的显示过滤器不会改变已捕获的文件。","a":true,"e":"它只过滤显示内容；而捕获（capture）过滤器根本不记录该数据包。"},
    {"s":"如果 Nagios 插件以代码 3 结束，则表示 CRITICAL 状态。","a":false,"e":"3 — UNKNOWN, 2 — CRITICAL."},
    {"s":"“分而治之”方法常常从第 3 层（ping）开始。","a":true,"e":"根据结果转向更高层或更低层。"}]
   </script></div>
@@ -1090,16 +1090,16 @@ $ echo $?
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 12 结业测试"><script type="application/json">
-  [{"q":"监控的主要目的是什么？","o":["在用户之前发现问题并快速找到原因","增加用户数量","自动提高上网速度","Parollarni saqlash"],"a":0,"e":"主动发现、快速诊断和规划。"},
-   {"q":"在 30 天的月份里，99.9% 的 SLA 允许多长的中断？","o":["≈ 43,2 daqiqa","≈ 4,3 daqiqa","≈ 7,2 soat","≈ 1 soniya"],"a":0,"e":"43 200 daqiqa × 0,001 = 43,2 daqiqa."},
+  [{"q":"监控的主要目的是什么？","o":["在用户之前发现问题并快速找到原因","增加用户数量","自动提高上网速度","密码存储"],"a":0,"e":"主动发现、快速诊断和规划。"},
+   {"q":"在 30 天的月份里，99.9% 的 SLA 允许多长的中断？","o":["≈ 43,2 daqiqa","≈ 4.3 分钟","≈ 7.2 小时","≈ 1 秒"],"a":0,"e":"43 200 daqiqa × 0,001 = 43,2 daqiqa."},
    {"q":"SNMP trap 通过哪个端口发送？","o":["UDP 162","UDP 161","TCP 22","UDP 514"],"a":0,"e":"161 — 请求（代理），162 — trap（管理器）。"},
    {"q":"为避免暴露配置，推荐使用哪个 SNMP 版本？","o":["SNMPv3 (authPriv)","SNMPv1","使用 public 的 SNMPv2c","不需要 SNMP"],"a":0,"e":"v3 提供认证和加密。"},
-   {"q":"Wireshark’da faqat 10.10.1.5 manzilli DNS paketlarini ko‘rsatuvchi display filtr?","o":["ip.addr == 10.10.1.5 && dns","host 10.10.1.5 and port 53","ip = 10.10.1.5 + dns","filter dns 10.10.1.5"],"a":0,"e":"第二个选项是捕获（BPF）过滤器语法。"},
-   {"q":"Nagios 插件的退出码 1 表示什么？","o":["WARNING","OK","CRITICAL","UNKNOWN"],"a":0,"e":"0 OK，1 WARNING，2 CRITICAL，3 UNKNOWN。"},
-   {"q":"PRTG 中的测量单位叫什么？","o":["Sensor","Plagin","Trigger","Agent"],"a":0,"e":"Har bir o‘lchanadigan qiymat — sensor; litsenziya ham sensorlar soni bo‘yicha."},
-   {"q":"Kompyuter 169.254.x.x manzil olgan. Eng ehtimolli sabab?","o":["DHCP 服务器没有响应","DNS 服务器不工作","服务商链路中断","Brauzer eskirgan"],"a":0,"e":"APIPA 是 DHCP 失败时 Windows 给自己分配的地址。"},
-   {"q":"ping 8.8.8.8 ishlaydi, nslookup kun.uz «timed out». Muammo qaysi qatlamda?","o":["应用层（DNS）","Fizik qatlam","Kanal qatlami","Shlyuz yo‘q"],"a":0,"e":"IP 连接存在，名称解析不工作。"},
-   {"q":"接口上的 CRC 错误持续增长。用哪种方法检查比较合理？","o":["自下而上：尝试更换线缆和端口","自上而下：更新浏览器","清除 DNS 缓存","ACL’ni o‘chirish"],"a":0,"e":"CRC 是第 1 层的迹象。"}]
+   {"q":"在 Wireshark 中，哪个显示过滤器只显示地址为 10.10.1.5 的 DNS 数据包？","o":["ip.addr == 10.10.1.5 && dns","host 10.10.1.5 and port 53","ip = 10.10.1.5 + dns","filter dns 10.10.1.5"],"a":0,"e":"第二个选项是捕获（BPF）过滤器语法。"},
+   {"q":"Nagios 插件的退出码 1 表示什么？","o":["WARNING","OK","CRITICAL","UNKNOWN"],"a":0,"e":"0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN."},
+   {"q":"PRTG 中的测量单位叫什么？","o":["传感器","Plagin","Trigger","Agent"],"a":0,"e":"每个测量值就是一个传感器；许可证也按传感器数量计算。"},
+   {"q":"计算机获得了 169.254.x.x 地址。最可能的原因是什么？","o":["DHCP 服务器没有响应","DNS 服务器不工作","服务商链路中断","浏览器版本过旧"],"a":0,"e":"APIPA 是 DHCP 失败时 Windows 给自己分配的地址。"},
+   {"q":"ping 8.8.8.8 正常，nslookup kun.uz 显示“timed out”。问题在哪一层？","o":["应用层（DNS）","物理层","数据链路层","没有网关"],"a":0,"e":"IP 连接存在，名称解析不工作。"},
+   {"q":"接口上的 CRC 错误持续增长。用哪种方法检查比较合理？","o":["自下而上：尝试更换线缆和端口","自上而下：更新浏览器","清除 DNS 缓存","删除 ACL"],"a":0,"e":"CRC 是第 1 层的迹象。"}]
   </script></div>
 </section>
 
@@ -1129,7 +1129,7 @@ $ echo $?
     <li>按照系统化诊断流程记录一个故障场景（来自您所选的方案）：假设、命令、结果、结论。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Talabalar turar joyi Wi-Fi tarmog‘i — kechqurun tezlik pasayishi; trafik: DNS va HTTPS","Bank filiali — kassa kompyuterlari sekin ulanmoqda; trafik: TCP qayta yuborishlar","Tuman hokimiyati — elektron hujjat aylanishi serveri; trafik: SMB (445) va DNS","Internet-kafe — o‘yin serverida «lag»; trafik: UDP va ICMP","Uzum ombori — skanerlar Wi-Fi’dan uzilib qolmoqda; trafik: DHCP va ARP","IT Park ofisi — VPN orqali ishlovchi xodimlar; trafik: TLS/IPsec","Shifoxona — rentgen tasvirlari serveri; trafik: katta fayllar (TCP oyna o‘lchami)","Maktab kompyuter sinfi — saytlar ochilmayapti; trafik: DNS javob kodlari","Onlayn do‘kon — veb-sayt javob vaqti oshdi; trafik: HTTP so‘rov va javoblar","Mehmonxona — IP-telefoniyada ovoz uzilmoqda; trafik: SIP/RTP, jitter","Zavod — ishlab chiqarish datchiklari; trafik: SNMP trap va syslog","Universitet — imtihon paytida HEMIS sekinlashdi; trafik: HTTPS va server CPU"]
+  ["学生宿舍 Wi-Fi 网络：晚上网速下降；流量：DNS 和 HTTPS","银行分行：收银电脑连接缓慢；流量：TCP 重传","区政府：电子公文流转服务器；流量：SMB（445）和 DNS","网吧：游戏服务器“卡顿”；流量：UDP 和 ICMP","Uzum 仓库：扫描器频繁掉线；流量：DHCP 和 ARP","IT Park 办公室：通过 VPN 办公的员工；流量：TLS/IPsec","医院：X 光影像服务器；流量：大文件（TCP 窗口大小）","学校计算机教室：网站打不开；流量：DNS 响应码","网上商店：网站响应时间变长；流量：HTTP 请求和响应","酒店：IP 电话语音断续；流量：SIP/RTP、抖动","工厂：生产传感器；流量：SNMP trap 和 syslog","大学：考试期间 HEMIS 变慢；流量：HTTPS 和服务器 CPU"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1328,7 +1328,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1342,7 +1342,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1474,7 +1474,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"VBoxManage","d":"VirtualBox command-line tool: Create, configure, run and manage VMs with scripts."},
-   {"t":"NAT (VirtualBox)","d":"VM xost orqali Internetga chiqadi (sukut: IP 10.0.2.15, shlyuz 10.0.2.2, DNS 10.0.2.3). Tashqaridan VM ga faqat port forwarding orqali kiriladi; VM lar bir-birini ko‘rmaydi."},
-   {"t":"NAT Network","d":"A common NAT network for multiple VMs: VMs see each other and go to the Internet, but from a host/LAN only with port forwarding."},
-   {"t":"Bridged (ko‘prik)","d":"The VM connects directly to the LAN through a physical host adapter and receives IP from DHCP on the LAN just like an ordinary computer."},
-   {"t":"Host-only","d":"Faqat xost va VM lar o‘rtasidagi xususiy tarmoq (sukut: 192.168.56.0/24, xost 192.168.56.1). Internet yo‘q."},
-   {"t":"Internal network","d":"Faqat bir xil nomdagi ichki tarmoqqa ulangan VM lar o‘zaro; xost ham ko‘rmaydi. DHCP yo‘q — IP qo‘lda beriladi."},
-   {"t":"Port forwarding","d":"Forwarding a connection from the host port to the VM port on the back of the NAT: e.g., host 2222 → VM 22."},
-   {"t":"Netplan","d":"A tool for writing network settings on Ubuntu using YAML files (/etc/netplan/*.yaml) and applying them with netplan apply."}
+   {"t":"VBoxManage","d":"VirtualBox's command-line tool: creating, configuring and starting VMs and managing networks with scripts."},
+   {"t":"NAT (VirtualBox)","d":"The VM reaches the Internet through the host (default: IP 10.0.2.15, gateway 10.0.2.2, DNS 10.0.2.3). From outside, the VM is reachable only via port forwarding; VMs cannot see each other."},
+   {"t":"NAT Network","d":"A shared NAT network for several VMs: the VMs see each other and reach the Internet, while the host/LAN can reach them only via port forwarding."},
+   {"t":"Bridged","d":"The VM connects directly to the LAN through the host's physical adapter and gets an IP from the LAN's DHCP like an ordinary computer."},
+   {"t":"Host-only","d":"A private network only between the host and the VMs (default: 192.168.56.0/24, host 192.168.56.1). No Internet."},
+   {"t":"Internal network","d":"Only VMs connected to an internal network with the same name communicate; even the host cannot see them. No DHCP — IPs are assigned manually."},
+   {"t":"Port forwarding","d":"Forwarding connections arriving at a host port to a port of a VM behind NAT: for example, host 2222 → VM 22."},
+   {"t":"Netplan","d":"A tool for writing network settings in Ubuntu through YAML files (/etc/netplan/*.yaml) and applying them with “netplan apply”."}
   ]
   </script></div>
 </section>
@@ -785,19 +785,19 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
   <script>
   (function(){
     var w=document.getElementById('a19-net'); if(!w) return;
-    var MODES={none:'— yo‘q —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
+    var MODES={none:'— none —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
     var cfg=[['nat','none'],['nat','none'],['nat','none']];
     var TASKS=[
-      {n:'1. Do not show two VMs to each other + Internet, LAN',d:'Let VM1 and VM2 see each other and go to the Internet, but don\'t let computers on your office LAN directly access them.',
-       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 and VM2 → Internet'],[lan(0)!=='y'&&lan(1)!=='y','LAN → VM1/VM2 not directly present']];}},
-      {n:'2 , Web server is open for LAN',d:'VM1 is a web server that colleagues in the office have to access directly from the LAN without port forwarding.',
+      {n:'1. Two VMs talk to each other + Internet, hidden from the LAN',d:'VM1 and VM2 must see each other and reach the Internet, but computers on the office LAN must not be able to access them directly. Ignore VM3.',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 and VM2 → Internet'],[lan(0)!=='y'&&lan(1)!=='y','No direct LAN → VM1/VM2']];}},
+      {n:'2. A web server open to the LAN',d:'VM1 is a web server. Office colleagues must reach it from the LAN directly, without port forwarding.',
        f:function(){return [[lan(0)==='y','LAN → VM1 directly'],[net(0)==='y','VM1 → Internet']];}},
-      {n:'3 . Laboratory for malware analysis',d:'Let VM1 and VM2 only see each other, let the host, LAN, and Internet not see them, and they don\'t go anywhere.',
-       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','The host cannot connect to them at all (nor port forwarding)'],[net(0)==='n'&&net(1)==='n','Internet yo‘q'],[lan(0)==='n'&&lan(1)==='n','LAN yo‘q']];}},
-      {n:'4. SSH + Internet from host, closed from LAN',d:'Let the host SSH VM1 without port forwarding, let VM1 load packets from the Internet, and let computers on the LAN not see VM1 directly.',
-       f:function(){return [[host(0)==='y','Host → VM1 directly'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','LAN → VM1 is not direct']];}},
-      {n:'BOSS: the office behind pfSense',d:'VM1 pfSense router: one adapter outlet (goes to the Internet), the other internal office network. VM2 and VM3 office computers: they are only on the internal network (they don\'t have direct access to the Internet via VM1 alone), can see each other and VM1, cannot be seen by host or LAN at all.',
-       f:function(){var r=[[net(0)==='y','VM1 (pfSense) → The Internet'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1 VM2, and VM1 VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 does not have a direct Internet adapter'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','Host and LAN do not see VM2/VM3']];return r;}}
+      {n:'3. Malware analysis lab',d:'VM1 (Windows) and VM2 (analysis tools) must see only each other. The host, the LAN and the Internet must not see them, and they must not reach anything either.',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','The host cannot connect to them at all (no port forwarding either)'],[net(0)==='n'&&net(1)==='n','No Internet'],[lan(0)==='n'&&lan(1)==='n','No LAN']];}},
+      {n:'4. SSH from the host + Internet, closed to the LAN',d:'The host must be able to SSH to VM1 without port forwarding, VM1 must be able to download packages from the Internet, and LAN computers must not see VM1 directly.',
+       f:function(){return [[host(0)==='y','Host → VM1 directly'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','No direct LAN → VM1']];}},
+      {n:'BOSS: an office behind pfSense',d:'VM1 is a pfSense router: one adapter is “outside” (reaches the Internet), the other is the internal office network. VM2 and VM3 are office computers: they are only on the internal network (Internet only through VM1, with no direct access of their own), they see each other and VM1, and the host and the LAN do not see them at all.',
+       f:function(){var r=[[net(0)==='y','VM1 (pfSense) → Internet'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1 VM2, and VM1 VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 have no direct Internet adapter'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','The host and the LAN do not see VM2/VM3']];return r;}}
     ];
     function M(i){return cfg[i].filter(function(m){return m!=='none';});}
     function has(i,a){return M(i).some(function(m){return a.indexOf(m)>=0;});}
@@ -806,7 +806,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     function lan(i){return has(i,['bridged'])?'y':(has(i,['nat','natnet'])?'p':'n');}
     function net(i){return has(i,['nat','natnet','bridged'])?'y':'n';}
     function ips(i){var r=[];cfg[i].forEach(function(m,k){if(m==='none')return;var a='Adapter '+(k+1)+': ';
-      if(m==='nat')a+='10.0.2.15 (har bir VM da bir xil!)';else if(m==='natnet')a+='10.0.2.'+(4+i)+' (umumiy NAT tarmog‘i)';else if(m==='bridged')a+='192.168.1.'+(50+i)+' (LAN DHCP dan)';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='Give no IP static';r.push(a);});return r.join('<br>')||'adapter yo‘q';}
+      if(m==='nat')a+='10.0.2.15 (the same on every VM!)';else if(m==='natnet')a+='10.0.2.'+(4+i)+' (shared NAT network)';else if(m==='bridged')a+='192.168.1.'+(50+i)+' (from LAN DHCP)';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='No IP — assign a static one';r.push(a);});return r.join('<br>')||'no adapter';}
     var box=w.querySelector('.a19n-vms');
     function build(){
       box.innerHTML='';
@@ -818,7 +818,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     function cell(v){return v==='y'?'<td class="y">✓</td>':v==='p'?'<td class="p">PF</td>':v==='x'?'<td class="x">—</td>':'<td class="n">✗</td>';}
     function draw(){
       box.querySelectorAll('.a19n-ip').forEach(function(e,i){e.innerHTML=ips(i);});
-      var h='<tr><th></th><th>VM1</th><th>VM2</th><th>VM3</th><th>Host name</th><th>LAN</th><th>The Internet</th></tr>';
+      var h='<tr><th></th><th>VM1</th><th>VM2</th><th>VM3</th><th>Host</th><th>LAN</th><th>Internet</th></tr>';
       for(var i=0;i<3;i++){h+='<tr><th>VM'+(i+1)+'</th>';for(var j=0;j<3;j++){h+=cell(i===j?'x':vv(i,j));}h+=cell(host(i))+cell(lan(i))+cell(net(i))+'</tr>';}
       w.querySelector('.a19n-mx').innerHTML=h;
     }
@@ -829,7 +829,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     w.querySelector('.a19n-chk').addEventListener('click',function(){
       var t=TASKS[+sel.value], r=t.f(), ok=r.filter(function(x){return x[0];}).length;
       var s=r.map(function(x){return (x[0]?'✓ ':'✗ ')+x[1];}).join('\n')+'\n\n';
-      s+= ok===r.length?':ik-ok: Topshiriq bajarildi! '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: Hali emas: '+ok+' / '+r.length+'. Jadvalga qarab qaysi rejim yetishmasligini o‘ylang.';
+      s+= ok===r.length?':ik-ok: Task completed! '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: Not yet: '+ok+' / '+r.length+'. Look at the table and think about which mode is missing.';
       w.querySelector('.a19n-out').innerHTML=s;
     });
     build(); draw(); desc();
@@ -838,10 +838,10 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Two NAT VMs","task":"<p>VM1 va VM2 ikkalasi ham <b>NAT</b> rejimida, ikkalasining IP si 10.0.2.15. VM1 dan <code>ping 10.0.2.15</code>.</p>","predict":{"q":"Who will answer?","o":["VM2","VM1 itself","Xost","No one IP conflict error"],"a":1},"result":"VM1 is self-replicating","why":"Har bir NAT VM o‘zining alohida virtual tarmog‘ida. 10.0.2.15 — VM1 ning o‘z manzili; VM2 umuman boshqa «dunyoda».","more":"NAT Network, Host-only or Internal is required to connect VMs."},
-   {"t":"Host-only and Internet","task":"<p>VM da faqat bitta adapter — <b>Host-only</b>. Ichida <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["Javob keladi","Destination unreachable / No reply","DNS xatosi","The host automatically NATs"],"a":1},"result":"Javob yo‘q","why":"Host-only networks do not have access to the Internet , so in practice two adapters are used: NAT (Internet) + Host-only (administration).","more":"On a Windows host, you can add NAT to an internal network with ICS or New-NetNat in Hyper-V."},
-   {"t":"Two default locks","task":"<p>Ubuntu VM: enp0s3 (NAT, DHCP) va enp0s8 (Host-only) ga netplan’da <code>routes: - to: default via: 192.168.56.1</code> ham yozildi.</p>","predict":{"q":"What could happen?","o":["Internet tezlashadi","Internet traffic can go to the Host-only side and get disconnected","Nothing changes","VM won ' t start"],"a":1},"result":"The Internet is down periodically or not at all","why":"Ikki default marshrutdan metrikasi kichigi tanlanadi; agar u Host-only bo‘lsa, Internetga yo‘l yo‘q.","more":"Rule: the default gateway is only on an adapter that connects to the Internet."},
-   {"t":"Port forwarding","task":"<p>NAT VM uchun <code>--natpf1 \"web,tcp,,8080,,80\"</code>. Xost brauzerida <code>http://127.0.0.1:8080</code>.</p>","predict":{"q":"Nima ochiladi?","o":["Web server in the VM (port 80)","Port 80 on the host itself","Nothing Cannot log into NAT","Port 8080 in the VM"],"a":0},"result":"The Nginx/Apache page in the VM","why":"A connection to the host's port 8080 is routed by VirtualBox to VM's port 80.","more":"LAN dagi boshqa kompyuter ham <code>http://XOST_IP:8080</code> orqali kira oladi, agar xost firewall’i ruxsat bersa."}]
+  [{"t":"Two NAT VMs","task":"<p>VM1 and VM2 are both in <b>NAT</b> mode, and both have the IP 10.0.2.15. From VM1: <code>ping 10.0.2.15</code>.</p>","predict":{"q":"Who replies?","o":["VM2","VM1 itself","Xost","Nobody — an IP conflict error"],"a":1},"result":"VM1 replies itself","why":"Each NAT VM is in its own separate virtual network. 10.0.2.15 is VM1's own address; VM2 is in a completely different “world”.","more":"To connect the VMs you need NAT Network, Host-only or Internal."},
+   {"t":"Host-only and the Internet","task":"<p>The VM has only one adapter — <b>Host-only</b>. Inside it: <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["A reply arrives","Destination unreachable / no reply","DNS xatosi","The host does NAT automatically"],"a":1},"result":"No reply","why":"A Host-only network has no way out to the Internet. That is why in practice two adapters are used: NAT (Internet) + Host-only (management).","more":"On a Windows host you can add NAT to an Internal network with ICS, or with New-NetNat in Hyper-V."},
+   {"t":"Two default gateways","task":"<p>Ubuntu VM: enp0s3 (NAT, DHCP), and in netplan <code>routes: - to: default via: 192.168.56.1</code> was also added for enp0s8 (Host-only).</p>","predict":{"q":"What can happen?","o":["The Internet becomes faster","Internet traffic may go to the Host-only side and get cut off","Nothing changes","The VM does not start"],"a":1},"result":"The Internet works intermittently or not at all","why":"Of two default routes the one with the lower metric is chosen; if that is Host-only, there is no way to the Internet.","more":"Rule: a default gateway only on the adapter that leads to the Internet."},
+   {"t":"Port forwarding","task":"<p>For a NAT VM: <code>--natpf1 \"web,tcp,,8080,,80\"</code>. In the host's browser: <code>http://127.0.0.1:8080</code>.</p>","predict":{"q":"What opens?","o":["The web server in the VM (port 80)","Port 80 of the host itself","Nothing — NAT cannot be entered","Port 8080 in the VM"],"a":0},"result":"The Nginx/Apache page in the VM","why":"VirtualBox forwards a connection arriving at the host's port 8080 to the VM's port 80.","more":"Another computer on the LAN can also get in via <code>http://HOST_IP:8080</code> if the host's firewall allows it."}]
   </script></div>
 </section>
 
@@ -865,28 +865,28 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     var w=document.getElementById('a19-cli'); if(!w) return;
     function N(s){return s.trim().replace(/^\.\\|^\.\//,'').replace(/vboxmanage\.exe/i,'vboxmanage').replace(/["']/g,'').replace(/\s+/g,' ').toLowerCase();}
     var T=[
-      {q:'Set the working memory of SRV-WEB01 to 4096 MB.',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --memory 4096'},
-      {q:'2 Switch the adapter 1 of SRV-WEB01 to NAT mode.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'VBoxManage modified by " SRV-WEB01 " --nic1'},
-      {q:'3. Host-only adapter 2 and connect it to the VirtualBox Host-Only Ethernet Adapter (in a single command).',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'The VBoxManage modifyvm "SRV-WEB01" --nic2 is hosted by --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"'},
-      {q:'4. rule named web for adapter 1 (NAT): TCP port 8080 of the host → port 80 of the VM.',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'The VBoxManage modification is called "SRV-WEB01" --natpf1 "web,tcp,,8080,,80"'},
-      {q:'5. «labnet» nomli NAT Network yarating: 10.10.10.0/24, DHCP yoqilgan, tarmoq faol.',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
-      {q:'6.Run SRV-WEB01 without a graphics window (in the background).',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'VBoxManage startvm "SRV-WEB01" --type is headless'},
-      {q:'7 . Hyper-V: Connect the network adapter of the SRV-DC01 VM to the LAN-Ext switch (PowerShell).',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'This is a list of all the files that can be installed on your computer.'},
-      {q:'Hyper-V: Create an internal virtual switch called LAB-Int.',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'This is the new VMSwitch -Name "LAB-Int" -SwitchType Internal'}
+      {q:'1. Set the RAM of SRV-WEB01 to 4096 MB.',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --memory 4096'},
+      {q:'2. Switch adapter 1 of SRV-WEB01 to NAT mode.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic1 nat'},
+      {q:'3. Make adapter 2 Host-only and attach it to “VirtualBox Host-Only Ethernet Adapter” (in one command).',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"'},
+      {q:'4. For adapter 1 (NAT), add a rule named “web”: host TCP port 8080 → VM port 80.',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'VBoxManage modifyvm "SRV-WEB01" --natpf1 "web,tcp,,8080,,80"'},
+      {q:'5. Create a NAT Network named “labnet”: 10.10.10.0/24, DHCP on, network enabled.',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
+      {q:'6. Start SRV-WEB01 without a graphical window (in the background).',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'VBoxManage startvm "SRV-WEB01" --type headless'},
+      {q:'7. Hyper-V: connect the network adapter of the VM SRV-DC01 to the “LAN-Ext” switch (PowerShell).',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'Connect-VMNetworkAdapter -VMName "SRV-DC01" -SwitchName "LAN-Ext"'},
+      {q:'8. Hyper-V: create an internal (Internal) virtual switch named “LAB-Int”.',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'New-VMSwitch -Name "LAB-Int" -SwitchType Internal'}
     ];
     var done={}, list=w.querySelector('.a19c-list');
     function sum(){var k=Object.keys(done).length;w.querySelector('.a19c-sum').textContent='('+k+' / '+T.length+')';}
     T.forEach(function(t,i){
       var d=document.createElement('div');d.className='a19c-t';
-      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="buyruqni yozing…"><button class="btn sm primary" type="button">Tekshirish</button><button class="btn sm" type="button">Yechim</button></div><div class="a19c-f"></div>';
+      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="type a command…"><button class="btn sm primary" type="button">Check</button><button class="btn sm" type="button">Solution</button></div><div class="a19c-f"></div>';
       var inp=d.querySelector('input'), b=d.querySelectorAll('button'), f=d.querySelector('.a19c-f'), tries=0;
-      function chk(){var s=N(inp.value);if(!s){f.textContent='Buyruqni yozing.';return;}tries++;
+      function chk(){var s=N(inp.value);if(!s){f.textContent='Type the command.';return;}tries++;
         var bad=t.re.filter(function(r){return !r.test(s);});
-        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: To‘g‘ri!';f.style.color='var(--ok)';}
-        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: Hali emas. '+(bad[0]===t.re[0]?'The beginning of the command (medium and subcommand, VM name) is invalid.':'One of the required parameters is missing or typed incorrectly.')+(tries>=2?' You can use the Solution button.':'');}
+        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: Correct!';f.style.color='var(--ok)';}
+        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: Not yet. '+(bad[0]===t.re[0]?'The start of the command (tool and subcommand, VM name) is wrong.':'One of the required parameters is missing or misspelled.')+(tries>=2?' You can use the “Solution” button.':'');}
         sum();}
       b[0].addEventListener('click',chk);inp.addEventListener('keydown',function(e){if(e.key==='Enter')chk();});
-      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='Namuna: '+t.a;});
+      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='Sample: '+t.a;});
       list.appendChild(d);
     });
     sum();
@@ -1013,11 +1013,11 @@ $ traceroute -n 8.8.8.8
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The VM should go to the Internet, and the host should SSH it directly, not see the LAN.","o":["NAT + Host-only","Faqat Bridged","Faqat Internal","Internal + Host-only"],"a":0,"e":"NAT — Internet, Host-only — xost bilan aloqa; ikkalasi LAN ga ochilmaydi."},
-   {"q":"What is the default VM port in VirtualBox NAT mode?","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
-   {"q":"A mode where only VMs can see each other, and no host?","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal for isolated labs."},
-   {"q":"«--natpf1 \"rdp,tcp,,13389,,3389\"» nima qiladi?","o":["Forwards host port 13389 to VM port 3389","Opens port 13389 of the VM","Disables the RDP","NATs the adapter 2"],"a":0,"e":"Format: name, protocol, host_IP, host_port, guest_IP, and guest_port"},
-   {"q":"What is the closest commutator type to VirtualBox Bridged Mode in Hyper-V?","o":["External","Internal","Private","Default Switch"],"a":0,"e":"It connects to an external physical adapter."}]
+  [{"q":"A VM must reach the Internet, the host must SSH into it directly, and the LAN must not see it. Which pair of adapters?","o":["NAT + Host-only","Bridged only","Internal only","Internal + Host-only"],"a":0,"e":"NAT gives the Internet, Host-only gives the link with the host; neither opens the VM to the LAN."},
+   {"q":"What is the VM's default gateway in VirtualBox NAT mode?","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
+   {"q":"Which mode lets only VMs talk to each other, with even the host unable to see them?","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal — for isolated labs."},
+   {"q":"What does “--natpf1 \"rdp,tcp,,13389,,3389\"” do?","o":["Forwards the host's port 13389 to the VM's port 3389","Opens port 13389 in the VM","Disables RDP","Sets adapter 2 to NAT"],"a":0,"e":"Format: name,protocol,host_IP,host_port,guest_IP,guest_port."},
+   {"q":"Which Hyper-V switch type is closest to VirtualBox Bridged mode?","o":["External","Internal","Private","Default Switch"],"a":0,"e":"External is bound to the physical adapter."}]
   </script></div>
 </section>
 
@@ -1046,7 +1046,7 @@ $ traceroute -n 8.8.8.8
     <li>Presentation (10–12 slides) and defence.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Windows Server DC + 2 is a Windows client, an internal network and the Internet over NAT (Hyper-V).","Ubuntu web server (Nginx) + Ubuntu base server, host-only and port forwarding 8080→80.","The pfSense router + 2 clients: WAN NAT, LAN Internal and the other two.","Kali Linux + weakly Metasploitable: a fully isolated internal lab.","NAT Network «labnet» 10.10.10.0/24: 3 ta Ubuntu VM, DHCP va statik IP aralash.","Bridged web server: an Apache site that teammates can access from a LAN.","Hyper-V: External and internal switches, 2 VMs with VLAN tags.","DNS Lab: On Ubuntu, bind9 (Host-only), which is the DNS used by client VMs.","DHCP Lab: VM with the isc-dhcp server or Windows DHCP role, distributes IP to clients on an Internal network.","File server: Samba (Ubuntu) + Windows client, Host-only networking is also available.","Two subnets and a Linux router VM: ip_forward and static routes.","Zabbix monitoring server VM + 2 is a monitored VM, NAT Network."]
+  ["A Windows Server DC + 2 Windows clients, an Internal network and Internet through NAT (Hyper-V).","An Ubuntu web server (Nginx) + an Ubuntu database server, Host-only and port forwarding 8080→80.","A pfSense router + 2 clients: WAN NAT, LAN Internal.","Kali Linux + the vulnerable Metasploitable: a fully isolated Internal lab.","NAT Network “labnet” 10.10.10.0/24: 3 Ubuntu VMs, a mix of DHCP and static IPs.","Bridged web server: an Apache site that groupmates can open from the LAN.","Hyper-V: External and Internal switches, 2 VMs with VLAN tags.","DNS lab: bind9 on Ubuntu (Host-only), client VMs use this DNS.","DHCP lab: a VM with isc-dhcp-server or the Windows DHCP role hands out IPs to clients on an Internal network.","File server: Samba (Ubuntu) + a Windows client, Host-only network.","Two subnets and a Linux router VM: ip_forward and static routes.","A Zabbix monitoring server VM + 2 monitored VMs, NAT Network."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1390,7 +1390,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

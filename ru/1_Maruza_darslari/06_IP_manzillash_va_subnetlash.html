@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">Сначала вспомните значение термина сами, затем нажмите на карточку, чтобы проверить.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"IPv4 manzil","d":"32 bitli mantiqiy manzil, 4 ta oktet (8 bitdan) nuqta bilan yoziladi: <code>192.168.10.77</code>. Har oktet 0–255."},
+   {"t":"Адрес IPv4","d":"32-битный логический адрес, записывается 4 октетами (по 8 бит) через точку: <code>192.168.10.77</code>. Каждый октет — 0–255."},
    {"t":"Сетевая и хостовая части","d":"Левая часть адреса обозначает сеть, правая — устройство (хост) в этой сети. Границу задаёт маска."},
-   {"t":"Маска сети (subnet mask)","d":"32 bitli son: chapda ketma-ket 1 lar (tarmoq bitlari), o‘ngda 0 lar (xost bitlari). <code>255.255.255.0</code> = 24 ta 1."},
+   {"t":"Маска сети (subnet mask)","d":"32-битное число: слева подряд 1 (биты сети), справа 0 (биты хоста). <code>255.255.255.0</code> = 24 единицы."},
    {"t":"CIDR prefiksi","d":"Classless Inter-Domain Routing: краткая запись числа единиц в маске — <code>/24</code>, <code>/26</code>. Основа бесклассовой адресации (1993)."},
-   {"t":"Tarmoq manzili","d":"Адрес, у которого все биты хоста равны 0. «Имя» сети; устройству не присваивается."},
+   {"t":"Адрес сети","d":"Адрес, у которого все биты хоста равны 0. «Имя» сети; устройству не присваивается."},
    {"t":"Broadcast manzil","d":"Адрес, у которого все биты хоста равны 1: всем устройствам этой сети. Устройству не присваивается."},
-   {"t":"Частный адрес (RFC 1918)","d":"Internetda marshrutlanmaydigan diapazonlar: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Tashqariga NAT orqali chiqiladi."},
+   {"t":"Частный адрес (RFC 1918)","d":"Диапазоны, не маршрутизируемые в интернете: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Выход наружу — через NAT."},
    {"t":"VLSM","d":"Variable Length Subnet Mask — деление сети на подсети разного размера: /25 для отдела со 100 хостами, /30 для канала между двумя маршрутизаторами."},
-   {"t":"IPv6","d":"128 bitli manzil, 8 ta 16 bitli guruh o‘n oltilikda: <code>2001:db8:acad:10::1</code>. Broadcast yo‘q, LAN odatda /64."},
-   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> — DHCP javob bermaganda Windows o‘ziga avtomatik beradigan manzil. Ma’mur uchun «DHCP ishlamayapti» signali."}
+   {"t":"IPv6","d":"128-битный адрес, 8 групп по 16 бит в шестнадцатеричном виде: <code>2001:db8:acad:10::1</code>. Broadcast нет, в LAN обычно /64."},
+   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> — адрес, который Windows назначает себе сама, когда DHCP не отвечает. Для администратора это сигнал «DHCP не работает»."}
   ]
   </script></div>
 </section>
@@ -731,7 +731,7 @@ h2{letter-spacing:.01em}
     <h4 style="margin-top:0">:ik-kalkulyator: Анализатор IPv4</h4>
     <div class="m06-row">
       <label>IP-адрес<input type="text" class="m06-ip" value="192.168.10.77" spellcheck="false" aria-label="IP-адрес"></label>
-      <label>Префикс: <b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="prefiks"></label>
+      <label>Префикс: <b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="префикс"></label>
       <button class="btn sm m06-cl" type="button">По классу</button>
     </div>
     <div class="m06-pre">
@@ -784,20 +784,20 @@ h2{letter-spacing:.01em}
       else if(p===31){ hosts='2 (RFC 3021: канал «точка–точка»)'; first=n2ip(net); last=n2ip(bc); }
       else { hosts=fmt(Math.pow(2,32-p)-2); first=n2ip(net+1); last=n2ip(bc-1); }
       var inv=(~m)>>>0;
-      var rows=[['Класс (старая система)',c[0]+' sinf'+(c[0]<'D'?', standart maska /'+c[1]:'')],
+      var rows=[['Класс (старая система)',c[0]+' sinf'+(c[0]<'D'?', стандартная маска /'+c[1]:'')],
         ['Вид','<b style="color:var(--'+kd[1]+')">'+kd[0]+'</b>'],
         ['Maska',  '<code>'+n2ip(m)+'</code> (/'+p+')'],
         ['Wildcard (ACL/OSPF)','<code>'+n2ip(inv)+'</code>'],
-        ['Tarmoq manzili','<code>'+n2ip(net)+'/'+p+'</code>'],
-        ['Broadcast',p>=31?'— (yo‘q)':'<code>'+n2ip(bc)+'</code>'],
+        ['Адрес сети','<code>'+n2ip(net)+'/'+p+'</code>'],
+        ['Broadcast',p>=31?'— (нет)':'<code>'+n2ip(bc)+'</code>'],
         ['Диапазон хостов','<code>'+first+'</code> – <code>'+last+'</code>'],
         ['Пригодные хосты',hosts],
-        ['Jami manzillar',fmt(Math.pow(2,32-p))]];
+        ['Всего адресов',fmt(Math.pow(2,32-p))]];
       $('.m06-tb').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
       var note='';
-      if(p<=30&&n===net) note=':ik-ogoh: Bu <b>tarmoq manzili</b> — uni kompyuterga berib bo‘lmaydi.';
-      else if(p<=30&&n===bc) note=':ik-ogoh: Bu <b>broadcast manzil</b> — uni kompyuterga berib bo‘lmaydi.';
-      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Prefiks sinf maskasidan farq qiladi ('+(p>c[1]?'subnetlash: '+(p-c[1])+' бит(ов) «позаимствовано» у хоста':'supernetlash/umumlashtirish')+').';
+      if(p<=30&&n===net) note=':ik-ogoh: Это <b>адрес сети</b> — его нельзя назначить компьютеру.';
+      else if(p<=30&&n===bc) note=':ik-ogoh: Это <b>широковещательный адрес</b> — его нельзя назначить компьютеру.';
+      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Префикс отличается от маски класса ('+(p>c[1]?'subnetlash: '+(p-c[1])+' бит(ов) «позаимствовано» у хоста':'supernetlash/umumlashtirish')+').';
       $('.m06-note').innerHTML=note;
     }
     ipI.addEventListener('input',render); pf.addEventListener('input',render);
@@ -808,12 +808,12 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-match" data-title="Адрес и его тип"><script type="application/json">
-  [["<code>172.20.5.9</code>","xususiy (172.16.0.0/12 ichida)"],["<code>172.40.5.9</code>","публичный (класс B, не частный)"],["<code>169.254.33.2</code>","APIPA — DHCP не ответил"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — внутренний адрес провайдера"]]
+  [["<code>172.20.5.9</code>","частный (внутри 172.16.0.0/12)"],["<code>172.40.5.9</code>","публичный (класс B, не частный)"],["<code>169.254.33.2</code>","APIPA — DHCP не ответил"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — внутренний адрес провайдера"]]
   </script></div>
   <div class="w-tf" data-title="Быстрая проверка: тема 6.1"><script type="application/json">
-  [{"s":"<code>191.255.0.1</code> — B sinfiga tegishli manzil.","a":true,"e":"Класс B: 128–191. Двоичное начало 191 — <code>10111111</code> — начинается с «10»."},
-   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"Xususiy B blok — <code>172.16.0.0/12</code>, ya’ni 172.16–172.31. 172.32 — umumiy manzil."},
-   {"s":"Kompyuterda <code>169.254.x.x</code> manzil ko‘rinsa, birinchi navbatda DHCP xizmatini va kabel/VLAN ni tekshirish kerak.","a":true,"e":"APIPA — компьютер отправил DHCP Discover, но ответа не получил."},
+  [{"s":"<code>191.255.0.1</code> — адрес класса B.","a":true,"e":"Класс B: 128–191. Двоичное начало 191 — <code>10111111</code> — начинается с «10»."},
+   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"Частный блок B — <code>172.16.0.0/12</code>, то есть 172.16–172.31. 172.32 — публичный адрес."},
+   {"s":"Если на компьютере виден адрес <code>169.254.x.x</code>, в первую очередь проверьте службу DHCP и кабель/VLAN.","a":true,"e":"APIPA — компьютер отправил DHCP Discover, но ответа не получил."},
    {"s":"Сегодняшние маршрутизаторы при выборе маршрута смотрят на класс адреса.","a":false,"e":"Современная маршрутизация бесклассовая (CIDR): каждый маршрут хранится со своим префиксом."}]
   </script></div>
 </section>
@@ -875,9 +875,9 @@ for s in ipaddress.ip_network("192.168.10.0/24").subnets(new_prefix=26):
   </script></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте в анализаторе"><script type="application/json">
-  [{"t":"/27 dagi xostlar","task":"<p>Tahlilchiga <code>10.5.5.100</code> yozing va prefiksni 27 ga qo‘ying.</p>","predict":{"q":"Каков адрес сети?","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"Blok = 256 − 224 = 32. Bloklar: 0, 32, 64, 96, 128… 100 — 96 bilan 128 orasida.","more":"Хосты: .97 – .126, всего 30."},
-   {"t":"Bir subnetdami?","task":"<p>Kompyuter A: <code>192.168.1.62/26</code>, kompyuter B: <code>192.168.1.66/26</code>. A dan B ga ping qilinadi.</p>","predict":{"q":"Кому A отправляет пакет?","o":["To‘g‘ridan-to‘g‘ri B ga","Шлюзу — B в другой подсети","Broadcast qiladi","Никому — ошибка"],"a":1},"result":"A: <code>192.168.1.0/26</code>, B: <code>192.168.1.64/26</code> — turli subnetlar","why":"Raqamlar yaqin bo‘lsa ham, chegara 64 da o‘tadi. A shlyuz orqali yuboradi; shlyuz yo‘q bo‘lsa — ulanish yo‘q.","more":"Это классическая причина жалобы «компьютеры стоят рядом, а ping не проходит»."},
-   {"t":"/23 maskaning uchinchi okteti","task":"<p>Tahlilchida <code>172.16.7.200</code> va /23 ni tekshiring.</p>","predict":{"q":"Tarmoq manzili?","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"/23 da qiziq oktet — uchinchi: 256 − 254 = 2. Bloklar: 0, 2, 4, 6, 8… 7 — 6-blok ichida.","more":"Demak, <code>172.16.7.0</code> bu tarmoqda oddiy xost manzili bo‘la oladi!"}]
+  [{"t":"Хостов в /27","task":"<p>Введите в анализатор <code>10.5.5.100</code> и установите префикс 27.</p>","predict":{"q":"Каков адрес сети?","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"Блок = 256 − 224 = 32. Блоки: 0, 32, 64, 96, 128… 100 — между 96 и 128.","more":"Хосты: .97 – .126, всего 30."},
+   {"t":"В одной подсети?","task":"<p>Компьютер A: <code>192.168.1.62/26</code>, компьютер B: <code>192.168.1.66/26</code>. С A выполняется ping до B.</p>","predict":{"q":"Кому A отправляет пакет?","o":["Напрямую к B","Шлюзу — B в другой подсети","Делает broadcast","Никому — ошибка"],"a":1},"result":"A: <code>192.168.1.0/26</code>, B: <code>192.168.1.64/26</code> — разные подсети","why":"Хотя числа близки, граница проходит по 64. A отправляет через шлюз; нет шлюза — нет связи.","more":"Это классическая причина жалобы «компьютеры стоят рядом, а ping не проходит»."},
+   {"t":"Третий октет маски /23","task":"<p>Проверьте в анализаторе <code>172.16.7.200</code> и /23.</p>","predict":{"q":"Адрес сети?","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"В /23 интересный октет — третий: 256 − 254 = 2. Блоки: 0, 2, 4, 6, 8… 7 — внутри блока 6.","more":"Значит, <code>172.16.7.0</code> может быть обычным адресом хоста в этой сети!"}]
   </script></div>
 
   <div class="boss">
@@ -1011,24 +1011,24 @@ $ ping -6 -c 3 2001:db8:acad:10::1</pre></div><p><code>ff:fe</code> в <code>fe8
     function next(){ cur=gen(); done=false; $('.m06v-q').textContent=mode()==='c'?cur:compress(cur); $('.m06v-in').value=''; $('.m06v-fb').innerHTML=mode()==='c'?'Запишите каноническую краткую форму.':'Запишите полную форму (8 групп, по 4 цифры в каждой).'; }
     function check(){
       var v=$('.m06v-in').value.trim().toLowerCase(), fb=$('.m06v-fb'), good=false;
-      if(!v){ fb.textContent='Javob yozing.'; return; }
+      if(!v){ fb.textContent='Напишите ответ.'; return; }
       if(mode()==='c'){
         var ex=expand(v);
-        if(ex===null) fb.innerHTML=':ik-xato: Sintaksis xato: bunday IPv6 yozuvi mumkin emas (<code>::</code> ikki marta yoki guruh 4 xonadan uzun?).';
-        else if(ex!==cur) fb.innerHTML=':ik-xato: Bu boshqa manzil. Kengaytirganda <code>'+ex+'</code> chiqadi.';
-        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin kanonik emas. RFC 5952 bo‘yicha: <code>'+compress(cur)+'</code> (boshlang‘ich nollar tashlanadi, <code>::</code> — eng uzun nol zanjiri o‘rniga, bitta nol guruhga emas).';
+        if(ex===null) fb.innerHTML=':ik-xato: Синтаксическая ошибка: такая запись IPv6 невозможна (<code>::</code> дважды или группа длиннее 4 знаков?).';
+        else if(ex!==cur) fb.innerHTML=':ik-xato: Это другой адрес. В развёрнутом виде <code>'+ex+'</code> получается.';
+        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: Адрес верный, но не канонический. По RFC 5952: <code>'+compress(cur)+'</code> (ведущие нули отбрасываются, <code>::</code> — вместо самой длинной цепочки нулей, а не одной нулевой группы).';
         else good=true;
       } else {
         if(v===cur) good=true;
-        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin to‘liq emas: har bir guruh 4 xonali va 8 ta bo‘lsin: <code>'+cur+'</code>.';
-        else fb.innerHTML=':ik-xato: Xato. Nechta nol guruh tushib qolganini sanang: 8 − (ko‘rinib turgan guruhlar soni).';
+        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: Адрес верный, но неполный: в каждой группе должно быть 4 знака, а групп — 8: <code>'+cur+'</code>.';
+        else fb.innerHTML=':ik-xato: Ошибка. Посчитайте, сколько нулевых групп пропущено: 8 − (число видимых групп).';
       }
-      if(good){ fb.innerHTML=':ik-ok: <b>To‘g‘ri!</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'Тренажёр сокращения IPv6'); if(ok===5&&window.KG) KG.toast(':ik-kubok: IPv6 trenajori bajarildi!'); } setTimeout(next,900); }
+      if(good){ fb.innerHTML=':ik-ok: <b>Верно!</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'Тренажёр сокращения IPv6'); if(ok===5&&window.KG) KG.toast(':ik-kubok: Тренажёр IPv6 пройден!'); } setTimeout(next,900); }
     }
     $('.m06v-ok').addEventListener('click',check);
     $('.m06v-in').addEventListener('keydown',function(e){ if(e.key==='Enter') check(); });
     $('.m06v-nx').addEventListener('click',next);
-    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='Javob: <code>'+(mode()==='c'?compress(cur):cur)+'</code> (bu savol hisobga olinmaydi)'; });
+    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='Ответ: <code>'+(mode()==='c'?compress(cur):cur)+'</code> (этот вопрос не учитывается)'; });
     W.querySelectorAll('input[name=m06v-m]').forEach(function(r){ r.addEventListener('change',next); });
     next();
   })();
@@ -1051,9 +1051,9 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: IPv6"><script type="application/json">
-  [{"s":"<code>2001:db8::1::5</code> — to‘g‘ri IPv6 yozuvi.","a":false,"e":"<code>::</code> faqat bir marta ishlatiladi, aks holda manzil bir ma’noli emas."},
+  [{"s":"<code>2001:db8::1::5</code> — правильная запись IPv6.","a":false,"e":"<code>::</code> используется только один раз, иначе адрес неоднозначен."},
    {"s":"На каждом интерфейсе IPv6 есть link-local-адрес <code>fe80::/10</code>.","a":true,"e":"Link-local создаётся автоматически и используется такими протоколами, как NDP и OSPFv3."},
-   {"s":"IPv6 da broadcast manzil <code>ffff:ffff:…</code> ko‘rinishida bo‘ladi.","a":false,"e":"IPv6 da broadcast yo‘q, uning vazifasini multicast (masalan, <code>ff02::1</code>) bajaradi."},
+   {"s":"В IPv6 широковещательный адрес имеет вид <code>ffff:ffff:…</code>.","a":false,"e":"В IPv6 нет broadcast, его роль выполняет multicast (например, <code>ff02::1</code>)."},
    {"s":"Если провайдер выдаёт организации /48, можно создать 65 536 ЛВС /64.","a":true,"e":"64 − 48 = 16 bit → 2<sup>16</sup> = 65 536 subnet."}]
   </script></div>
 </section>
@@ -1128,28 +1128,28 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
     var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C','#2DD4BF','#F87171','#A3E635','#E879F9'];
     function plan(){
       var b=$('.m06l-base').value.trim().split('/'), base=ip2n(b[0]), bp=+b[1], msg=$('.m06l-msg');
-      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">Blokni <code>10.15.0.0/22</code> ko‘rinishida yozing (prefiks 8–30).</span>'; return; }
+      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">Запишите блок в виде <code>10.15.0.0/22</code> (префикс 8–30).</span>'; return; }
       var size=Math.pow(2,32-bp); base=base-(base%size);
       var items=[];
       $('.m06l-ta').value.split('\n').forEach(function(l){ var m=l.match(/^\s*(.+?)\s*:\s*(\d+)\s*$/); if(m&&+m[2]>0) items.push({nom:m[1],need:+m[2]}); });
-      if(!items.length){ msg.textContent='Ro‘yxat bo‘sh.'; return; }
+      if(!items.length){ msg.textContent='Список пуст.'; return; }
       items.sort(function(x,y){ return y.need-x.need; });
       var ptr=base, end=base+size, rows=[], bar='', used=0, bad=[];
       items.forEach(function(it,i){
         var h=2; while(Math.pow(2,h)-2<it.need) h++; var sz=Math.pow(2,h), p=32-h;
         if(it.need===2){ sz=4; p=30; }
         if(ptr%sz) ptr+=sz-(ptr%sz);
-        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' kerak)'); return; }
+        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' требуется)'); return; }
         var c=COL[i%COL.length];
         rows.push('<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+esc(it.nom)+'</td><td>'+it.need+'</td><td><code>'+n2ip(ptr)+'/'+p+'</code></td><td><code>'+n2ip(ptr+1)+'</code></td><td><code>'+n2ip(ptr+1)+' – '+n2ip(ptr+sz-2)+'</code></td><td>'+(sz-2)+' ('+Math.round(it.need*100/(sz-2))+'%)</td></tr>');
         bar+='<span style="width:'+(sz*100/size)+'%;background:'+c+'" title="'+esc(it.nom)+' '+n2ip(ptr)+'/'+p+'">/'+p+'</span>';
         used+=sz; ptr+=sz;
       });
-      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">bo‘sh</span>';
+      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">пусто</span>';
       $('.m06l-bar').innerHTML=bar; $('.m06l-tb').innerHTML=rows.join('');
       var need=items.reduce(function(a,x){return a+x.need;},0);
-      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), bo‘sh: '+(size-used)+'. Haqiqiy ehtiyoj '+need+' хостов, остальное — резерв на рост и потери на «округление».';
-      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Sig‘madi: '+bad.map(esc).join(', ')+'.</span> Kattaroq blok kerak yoki ehtiyojni qayta ko‘rib chiqing.<br>'+t;
+      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), свободно: '+(size-used)+'. Реальная потребность '+need+' хостов, остальное — резерв на рост и потери на «округление».';
+      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Не поместилось: '+bad.map(esc).join(', ')+'.</span> Нужен блок побольше или пересмотрите потребности.<br>'+t;
       else t=':ik-ok: '+t;
       msg.innerHTML=t;
     }
@@ -1263,27 +1263,27 @@ else:
     <div><span class="e">:ik-kamera:</span><b>Камеры наблюдения</b>Отдельные подсеть и VLAN: камеры не видят офисные компьютеры, а сервер NVR видит всё.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"<code>10.1.1.0/25</code> va <code>10.1.1.128/25</code> — bitta /24 ning ikki yarmi.","a":true,"e":"/25 bloki 128: .0–.127 va .128–.255."},
-   {"s":"/28 subnetda 16 ta qurilmaga manzil berish mumkin.","a":false,"e":"2<sup>4</sup> − 2 = 14 ta xost."},
-   {"s":"<code>255.255.252.0</code> maskasi /22 ga teng.","a":true,"e":"8+8+6 = 22 ta bir (252 = 11111100)."},
-   {"s":"<code>2001:db8:0:0:8:800:200c:417a</code> ning kanonik ko‘rinishi <code>2001:db8::8:800:200c:417a</code>.","a":true,"e":"Две нулевые группы заменены на <code>::</code>."},
-   {"s":"Ikki filialda bir xil <code>192.168.1.0/24</code> bo‘lishi ular VPN bilan ulanganda muammo tug‘dirmaydi.","a":false,"e":"Маршрутизатор не знает, в какую сторону отправлять, — сети пересекаются. Можно «залатать» NAT-ом, но правильный путь — уникальный план."}]
+  [{"s":"<code>10.1.1.0/25</code> и <code>10.1.1.128/25</code> — две половины одной /24.","a":true,"e":"Блок /25 равен 128: .0–.127 и .128–.255."},
+   {"s":"В подсети /28 можно выдать адреса 16 устройствам.","a":false,"e":"2<sup>4</sup> − 2 = 14 хостов."},
+   {"s":"Маска <code>255.255.252.0</code> равна /22.","a":true,"e":"8+8+6 = 22 единицы (252 = 11111100)."},
+   {"s":"Каноническая запись <code>2001:db8:0:0:8:800:200c:417a</code> — <code>2001:db8::8:800:200c:417a</code>.","a":true,"e":"Две нулевые группы заменены на <code>::</code>."},
+   {"s":"Одинаковая сеть <code>192.168.1.0/24</code> в двух филиалах не создаёт проблем при их соединении через VPN.","a":false,"e":"Маршрутизатор не знает, в какую сторону отправлять, — сети пересекаются. Можно «залатать» NAT-ом, но правильный путь — уникальный план."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 6"><script type="application/json">
-  [{"q":"<code>130.45.12.9</code> qaysi sinfga tegishli?","o":["B","A","C","D"],"a":0,"e":"Первый октет в диапазоне 128–191 — класс B."},
-   {"q":"Какой адрес является частным (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"172.16.0.0/12 bloki 172.16–172.31 ni qamraydi."},
-   {"q":"<code>192.168.5.130/27</code> ning tarmoq manzili qaysi?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
-   {"q":"<code>/26</code> subnetda nechta xost bo‘ladi?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
-   {"q":"<code>255.255.255.240</code> qaysi prefiksga teng?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
-   {"q":"Kompyuterda <code>169.254.20.11</code> manzil ko‘rindi. Eng ehtimolli sabab?","o":["DHCP-сервер не ответил","Провайдер использует CGNAT","Компьютер в режиме loopback","Адрес правильно введён вручную"],"a":0,"e":"APIPA — выдаётся автоматически, когда DHCP Discover остаётся без ответа."},
-   {"q":"<code>2001:0db8:0000:0000:0000:0000:0001:0000</code> ning kanonik ko‘rinishi?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"Eng uzun nol zanjiri (4 ta) <code>::</code>; oxirgi bitta nol guruh <code>0</code> bo‘lib qoladi."},
-   {"q":"<code>fe80::1</code> qaysi turdagi IPv6 manzil?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 — link-local, через маршрутизатор не проходит."},
+  [{"q":"К какому классу относится <code>130.45.12.9</code>?","o":["B","A","C","D"],"a":0,"e":"Первый октет в диапазоне 128–191 — класс B."},
+   {"q":"Какой адрес является частным (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"Блок 172.16.0.0/12 охватывает 172.16–172.31."},
+   {"q":"Какой адрес сети у <code>192.168.5.130/27</code>?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
+   {"q":"Сколько хостов в подсети <code>/26</code>?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
+   {"q":"Какому префиксу соответствует <code>255.255.255.240</code>?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
+   {"q":"На компьютере виден адрес <code>169.254.20.11</code>. Самая вероятная причина?","o":["DHCP-сервер не ответил","Провайдер использует CGNAT","Компьютер в режиме loopback","Адрес правильно введён вручную"],"a":0,"e":"APIPA — выдаётся автоматически, когда DHCP Discover остаётся без ответа."},
+   {"q":"Какова каноническая запись <code>2001:0db8:0000:0000:0000:0000:0001:0000</code>?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"Самая длинная цепочка нулей (4 группы) — <code>::</code>; последняя одиночная нулевая группа остаётся <code>0</code>."},
+   {"q":"Какого типа IPv6-адрес <code>fe80::1</code>?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 — link-local, через маршрутизатор не проходит."},
    {"q":"Какая подсеть самая экономичная для отдела со 120 хостами?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 xost ≥ 120; /26 → 62 yetmaydi."},
-   {"q":"В каком порядке размещаются подсети в VLSM?","o":["В порядке убывания числа хостов","Alifbo tartibida","Kichikdan kattaga","Tasodifiy"],"a":0,"e":"Начало с самых больших сохраняет правильные границы и не оставляет пустых «дыр»."}]
+   {"q":"В каком порядке размещаются подсети в VLSM?","o":["В порядке убывания числа хостов","Alifbo tartibida","От меньшей к большей","Tasodifiy"],"a":0,"e":"Начало с самых больших сохраняет правильные границы и не оставляет пустых «дыр»."}]
   </script></div>
 </section>
 
@@ -1313,18 +1313,18 @@ else:
     <li>Для одного отдела напишите интерфейс Cisco, область DHCP Windows (PowerShell) и настройку Linux netplan.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Tuman hokimiyati, blok 10.15.0.0/22: devonxona 100, moliya 50, qurilish 28, kadrlar 12, kameralar 60, mehmon Wi-Fi 200, 2 ta router kanali.",
-   "Bank filiali, blok 10.17.24.0/24: kassa terminallari 20, operatorlar 40, bankomatlar 6, xavfsizlik kameralari 25, serverlar 10, 1 ta provayder kanali.",
-   "Universitet o‘quv binosi, blok 172.20.0.0/21: talabalar Wi-Fi 900, kompyuter sinflari 4×30, o‘qituvchilar 80, printerlar 15, 3 ta router kanali.",
-   "Internet-kafe tarmog‘i (3 ta zal), blok 192.168.40.0/24: 1-zal 40, 2-zal 25, 3-zal 15, kassa 3, Wi-Fi mijozlar 60.",
-   "Uzum buyurtmalarni topshirish punkti tarmog‘i, blok 10.60.8.0/23: skanerlar 120, xodimlar 45, kameralar 70, terminal-kioskalar 12, ofis 20.",
-   "IT Park rezidenti (startap ofisi), blok 172.18.32.0/22: dasturchilar 150, test serverlari 60, mehmon Wi-Fi 250, IP-telefonlar 40, VPN mijozlar 100.",
-   "Klinika, blok 10.30.0.0/23: shifokorlar 60, qabulxona 10, tibbiy uskunalar 35, kameralar 40, bemorlar Wi-Fi 200, laboratoriya 25.",
-   "Maktab, blok 192.168.100.0/22: o‘quvchilar planshetlari 400, informatika xonalari 3×25, o‘qituvchilar 60, ma’muriyat 12, kameralar 50.",
-   "Viloyat soliq boshqarmasi, blok 10.44.0.0/22: inspektorlar 220, call-markaz 60, serverlar 30, arxiv skanerlari 15, 4 ta tuman kanali.",
-   "Mehmonxona, blok 172.25.16.0/22: mehmon xonalari Wi-Fi 500, resepshn 8, restoran kassalari 12, xodimlar 50, IPTV 120.",
-   "Logistika ombori, blok 10.80.0.0/22: terminallar 180, RFID o‘quvchilar 90, ofis 35, kameralar 64, 2 ta router kanali.",
-   "Kollej, blok 192.168.64.0/22: talabalar 350, kompyuter xonalari 5×20, o‘qituvchilar 70, kutubxona 25, 1 ta provayder kanali."]
+  ["Районный хокимият, блок 10.15.0.0/22: канцелярия 100, финансы 50, строительство 28, кадры 12, камеры 60, гостевой Wi-Fi 200, 2 канала между маршрутизаторами.",
+   "Филиал банка, блок 10.17.24.0/24: кассовые терминалы 20, операторы 40, банкоматы 6, камеры безопасности 25, серверы 10, 1 канал провайдера.",
+   "Учебный корпус университета, блок 172.20.0.0/21: Wi-Fi студентов 900, компьютерные классы 4×30, преподаватели 80, принтеры 15, 3 канала между маршрутизаторами.",
+   "Сеть интернет-кафе (3 зала), блок 192.168.40.0/24: 1-й зал 40, 2-й зал 25, 3-й зал 15, касса 3, клиенты Wi-Fi 60.",
+   "Сеть пункта выдачи заказов Uzum, блок 10.60.8.0/23: сканеры 120, сотрудники 45, камеры 70, терминалы-киоски 12, офис 20.",
+   "Резидент IT Park (офис стартапа), блок 172.18.32.0/22: разработчики 150, тестовые серверы 60, гостевой Wi-Fi 250, IP-телефоны 40, VPN-клиенты 100.",
+   "Клиника, блок 10.30.0.0/23: врачи 60, регистратура 10, медицинское оборудование 35, камеры 40, Wi-Fi пациентов 200, лаборатория 25.",
+   "Школа, блок 192.168.100.0/22: планшеты учеников 400, кабинеты информатики 3×25, учителя 60, администрация 12, камеры 50.",
+   "Областное налоговое управление, блок 10.44.0.0/22: инспекторы 220, колл-центр 60, серверы 30, архивные сканеры 15, 4 районных канала.",
+   "Гостиница, блок 172.25.16.0/22: Wi-Fi в номерах 500, ресепшн 8, кассы ресторана 12, сотрудники 50, IPTV 120.",
+   "Логистический склад, блок 10.80.0.0/22: терминалы 180, RFID-считыватели 90, офис 35, камеры 64, 2 канала между маршрутизаторами.",
+   "Колледж, блок 192.168.64.0/22: студенты 350, компьютерные кабинеты 5×20, преподаватели 70, библиотека 25, 1 канал провайдера."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

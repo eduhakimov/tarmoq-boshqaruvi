@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Кабель прямой передачи","d":"UTP с двумя концами, сжатыми в одном стандарте (T568BT568B)."},
-   {"t":"Перерезанный кабель (crossover)","d":"Один конец T568A, другой - T568B. Для устройств одного типа: switch switch, PC PC, PC router (если нет Auto-MDIX)."},
-   {"t":"Auto-MDIX","d":"Порт автоматически переключает пары прием/распространение В современных устройствах тип кабеля практически не имеет значения."},
-   {"t":"Консольный кабель (rollover)","d":"Подключает компьютер (USB/COM) к консольному порту устройства. Сессия: 9600 бодов, 8 бит, без паритетности, 1 стоп-бит (8N1), без потокового управления."},
-   {"t":"СВИ (свиточный виртуальный интерфейс)","d":"Виртуальный интерфейс переключателя, например <code>interface vlan 1</code>. Именно сюда будет присваиваться IP-адрес управления 2-го уровня."},
-   {"t":"ip default-gateway","d":"Адрес шлюза (роутера), позволяющий коммутатору второго уровня общаться с администратором, находящимся за пределами его собственной сети. Без него невозможно сделать SSH к коммутатору из другой сети."},
-   {"t":"show ip interface brief","d":"Команда, показывающая IP-адрес и состояние интерфейсов в одной таблице. Статус / Протокол колонки первый шаг диагностики."},
-   {"t":"interface range","d":"Одновременное выполнение команд на нескольких портах: <code>interface range fa0/2 - 24</code>. С до 5 промежуточными запятыми в одном команде ."}
+   {"t":"Прямой кабель (straight-through)","d":"UTP, обжатый с обоих концов по одному стандарту (T568B–T568B). Для устройств разного типа: PC — switch, router — switch."},
+   {"t":"Перекрёстный кабель (crossover)","d":"Один конец T568A, другой T568B. Для устройств одного типа: switch — switch, PC — PC, PC — router (если нет Auto-MDIX)."},
+   {"t":"Auto-MDIX","d":"Порт автоматически меняет пары приёма/передачи — в современных устройствах тип кабеля почти не важен. Но для старых устройств и на экзамене знать обязательно."},
+   {"t":"Консольный (rollover) кабель","d":"Соединяет компьютер (USB/COM) с портом CONSOLE устройства. Сессия: 9600 бод, 8 бит, без чётности, 1 стоп-бит (8N1), без управления потоком."},
+   {"t":"SVI (Switched Virtual Interface)","d":"Виртуальный интерфейс коммутатора, например <code>interface vlan 1</code>. Именно сюда коммутатору 2-го уровня назначают IP-адрес управления."},
+   {"t":"ip default-gateway","d":"Адрес шлюза (маршрутизатора), чтобы коммутатор 2-го уровня мог общаться с администратором вне своей сети. Без него нельзя подключиться по SSH из другой сети."},
+   {"t":"show ip interface brief","d":"Команда, показывающая в одной таблице IP-адреса и состояние интерфейсов. Столбцы «Status / Protocol» — первый шаг диагностики."},
+   {"t":"interface range","d":"Команда сразу нескольким портам: <code>interface range fa0/2 - 24</code>. В одной команде до 5 диапазонов через запятую."}
   ]
   </script></div>
 </section>
@@ -678,7 +678,7 @@ h2{letter-spacing:.01em}
     <div class="feature"><div class="ic">:ik-kalit:</div><h4>Настройки консоли</h4><p>Windows: найдите номер COM в Диспетчере устройств → PuTTY → Serial → COM3, 9600. Linux: <code>screen /dev/ttyUSB0 9600</code>.</p></div>
   </div>
   <div class="w-match" data-title="Выберите кабель (без Auto-MDIX)"><script type="application/json">
-  [["Noutbuk — switch","прямой кабель"],["Switch switch (старая модель)","kesishgan kabel"],["Ноутбук USB switch CONSOLE","консольный кабель (rollover)"],["Маршрутизатор G0/0 switch Gi0/1","прямой кабель"],["Два ноутбука прямо","kesishgan kabel"]]
+  [["Ноутбук — коммутатор","прямой кабель"],["Switch — switch (старая модель)","перекрёстный кабель"],["USB ноутбука — CONSOLE коммутатора","консольный (rollover) кабель"],["Router G0/0 — switch Gi0/1","прямой кабель"],["Два ноутбука напрямую","перекрёстный кабель"]]
   </script></div>
 </section>
 
@@ -759,7 +759,7 @@ h2{letter-spacing:.01em}
     function maskok(s){ if(!ipok(s)) return false; var n=n32(s), inv=0xFFFFFFFF-n; return n>0&&((inv+1)&inv)===0; }
     function net(ip,m){ var a=ip.split('.'), b=m.split('.'); return a.map(function(x,i){return (+x)&(+b[i]);}).join('.'); }
     function same(a,b,m){ return net(a,m)===net(b,m); }
-    function bad(){ say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); }
+    function bad(){ say("% Invalid input detected at '^' marker.",'e'); }
     function inc(){ say('% Incomplete command.','e'); }
     function hash(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h.toString(36).toUpperCase(); }
     function ifName(d,s){ s=(s||'').replace(/\s+/g,'').toLowerCase(); var m=s.match(/^([a-z]+)(\d+(?:\/\d+)?)$/); if(!m) return null;
@@ -785,7 +785,7 @@ h2{letter-spacing:.01em}
     }
     function P(){ if(cur==='pc'){ pr.textContent='C:\\Users\\Xodim>'; return; } var d=D(); var m={exec:'>',priv:'#',conf:'(config)#',ifc:'(config-if)#',ifr:'(config-if-range)#',line:'(config-line)#'}[d.mode]; pr.textContent=d.host+m; }
     function sig(d){ var x=JSON.parse(JSON.stringify(d)); delete x.saved; delete x.mode; delete x.cur; delete x.pinged; return JSON.stringify(x); }
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a05-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('a05-lab',n,7,'Настройка SW1/R1'); if(n===7&&window.KG&&window.KG.toast) window.KG.toast('Лаборатория полностью готова!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a05-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('a05-lab',n,7,'Начальная настройка SW1/R1'); if(n===7&&window.KG&&window.KG.toast) window.KG.toast('Лабораторная выполнена полностью!'); }
     function check(){
       var s=DV.sw, r=DV.r;
       if(s.host==='SW1-IT'&&s.secret) done('swb');
@@ -798,12 +798,12 @@ h2{letter-spacing:.01em}
       if(pre&&s.saved&&s.saved===sig(s)&&r.saved&&r.saved===sig(r)) done('save');
     }
     function runCfg(d){
-      var r=['Building configuration...','','Текущая конфигурация: 1873 байт','!','version 15.2',(d.spe?'service password-encryption':'no service password-encryption (профилировать пароль)'),'!','hostname '+d.host,'!'];
+      var r=['Building configuration...','','Current configuration : 1873 bytes','!','version 15.2',(d.spe?'service password-encryption':'no service password-encryption'),'!','hostname '+d.host,'!'];
       if(d.secret) r.push('enable secret 5 $1$'+hash(d.secret)+'$'+hash(d.secret+'q'));
       if(d.epass) r.push('enable password '+(d.spe?'7 0822'+hash(d.epass):d.epass));
-      if(d.nolookup) r.push('no ip domain-lookup (просмотр)'); if(d.dom) r.push('ip domain-name '+d.dom);
+      if(d.nolookup) r.push('no ip domain-lookup'); if(d.dom) r.push('ip domain-name '+d.dom);
       Object.keys(d.users).forEach(function(u){ r.push('username '+u+' privilege 15 secret 5 $1$'+hash(d.users[u])); });
-      if(d.sshv) r.push('ip ssh версия 2'); r.push('!');
+      if(d.sshv) r.push('ip ssh version 2'); r.push('!');
       d.order.forEach(function(n){ var f=d.ifs[n]; r.push('interface '+n); if(f.desc) r.push(' description '+f.desc);
         if(d.t==='r'||n==='Vlan1') r.push(f.ip?' ip address '+f.ip+' '+f.mask:' no ip address'); if(f.shut) r.push(' shutdown'); r.push('!'); });
       if(d.gw) r.push('ip default-gateway '+d.gw);
@@ -811,34 +811,34 @@ h2{letter-spacing:.01em}
       r.push('!','line con 0'); if(d.con.pw) r.push(' password '+(d.spe?'7 0822'+hash(d.con.pw):d.con.pw)); if(d.con.login) r.push(d.con.login==='local'?' login local':' login');
       r.push('line vty 0 '+(d.t==='sw'?'15':'4')); if(d.vty.pw) r.push(' password '+(d.spe?'7 0822'+hash(d.vty.pw):d.vty.pw)); if(d.vty.login) r.push(d.vty.login==='local'?' login local':' login'); r.push(' transport input '+d.vty.tin);
       r.push('!','end'); return r.join('\n'); }
-    function brief(d){ var r=['IP-адрес интерфейса OK? Method Status Protocol'];
+    function brief(d){ var r=['Interface              IP-Address      OK? Method Status                Protocol'];
       d.order.forEach(function(n){ var f=d.ifs[n], s=stat(d,n); r.push((n+'                       ').slice(0,23)+((f.ip||'unassigned')+'                ').slice(0,16)+'YES '+(f.ip?'manual':'unset ')+' '+(s[0]+'                      ').slice(0,22)+s[1]); }); return r.join('\n'); }
     function show(d,a){
       var t=a[1]||''; if(!t){ inc(); return; }
       if(W(t,'running-config',3)){ if(d.mode==='exec'){ bad(); return; } say(runCfg(d)); return; }
-      if(W(t,'startup-config',3)){ if(d.mode==='exec'){ bad(); return; } say(d.saved?runCfg(JSON.parse(d.saved)):'startup-config is not present (не существует)'); return; }
+      if(W(t,'startup-config',3)){ if(d.mode==='exec'){ bad(); return; } say(d.saved?runCfg(JSON.parse(d.saved)):'startup-config is not present'); return; }
       if(W(t,'ip',2)&&W(a[2],'interface',3)&&W(a[3],'brief',2)){ say(brief(d)); return; }
-      if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(d.rsa?'SSH Enabled - версия '+(d.sshv?'2.0':'1.99'):'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH.'); return; }
+      if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(d.rsa?'SSH Enabled - version '+(d.sshv?'2.0':'1.99'):'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH.'); return; }
       if(W(t,'version',1)){ say(d.t==='sw'?'Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E8\n'+d.host+' uptime is 9 minutes\ncisco WS-C2960-24TT-L (PowerPC405) processor with 65536K bytes of memory.\n24 FastEthernet interfaces\n2 Gigabit Ethernet interfaces\nBase ethernet MAC Address : 00:1A:6C:4B:22:80':'Cisco IOS Software, ISR Software (C2900-UNIVERSALK9-M), Version 15.4(3)M\n'+d.host+' uptime is 9 minutes\ncisco C2911 with 491520K/32768K bytes of memory.\n2 Gigabit Ethernet interfaces'); return; }
       if(d.t==='sw'&&W(t,'vlan',1)){ var up=d.order.filter(function(n){return n!=='Vlan1';}).map(function(n){ return n.replace('FastEthernet','Fa').replace('GigabitEthernet','Gi'); }); var lines=[]; for(var i=0;i<up.length;i+=4) lines.push('                                                '+up.slice(i,i+4).join(', ')); lines[0]='1    default                          active    '+up.slice(0,4).join(', ');
         say('VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n'+lines.join('\n')+'\n1002 fddi-default                     act/unsup\n1003 token-ring-default               act/unsup'); return; }
       if(d.t==='sw'&&W(t,'mac',2)){ var rows=['          Mac Address Table','-------------------------------------------','Vlan    Mac Address       Type        Ports','----    -----------       --------    -----'];
-        if(d.pinged.pc&&toPC()) rows.push('   1    3c52.821a.7f07    DYNAMIC     Fa0/1'); if(d.pinged.r&&toR()) rows.push('   1    0019.e86b.21c0    DYNAMIC     Gi0/1'); say(rows.join('\n')+'\nTotal Mac Addresses for this criterion: '+(rows.length-4)+(rows.length===4?'\n(Jadval bo‘sh: hali hech kim kadr yubormagan. Ping qilib ko‘ring.)':'')); return; }
+        if(d.pinged.pc&&toPC()) rows.push('   1    3c52.821a.7f07    DYNAMIC     Fa0/1'); if(d.pinged.r&&toR()) rows.push('   1    0019.e86b.21c0    DYNAMIC     Gi0/1'); say(rows.join('\n')+'\nTotal Mac Addresses for this criterion: '+(rows.length-4)+(rows.length===4?'\n(Таблица пуста: кадры ещё никто не отправлял. Попробуйте ping.)':'')); return; }
       if(W(t,'interfaces',3)){ var n=ifName(d,a.slice(2).join('')); if(!n){ say(brief(d)); return; } var s=stat(d,n); say(n+' is '+s[0]+', line protocol is '+s[1]+(d.ifs[n].ip?'\n  Internet address is '+d.ifs[n].ip+'/'+d.ifs[n].mask.split('.').reduce(function(c,x){return c+(+x).toString(2).split('1').length-1;},0):'')); return; }
       bad(); }
-    function ping(d,from,a){ var ip=a[1]; if(!ipok(ip)){ say('% Неизвестный хост или адрес','e'); return; }
-      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+ip+', время ожидания = 2 seconds:');
+    function ping(d,from,a){ var ip=a[1]; if(!ipok(ip)){ say('% Unrecognized host or address.','e'); return; }
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+ip+', timeout is 2 seconds:');
       if(reach(from,ip)){ var first=!d.pinged[ip]; d.pinged[ip]=1; if(ip===PCIP) d.pinged.pc=1; if(from==='sw'&&ip===RIP()) { d.pinged.r=1; DV.sw.pinged.r=1; } if(from==='r') { DV.sw.pinged.r=1; if(ip===PCIP) DV.sw.pinged.pc=1; }
-        say((first?'.!!!!':'!!!!!')+'\nSuccess rate is '+(first?'80 percent (4/5)':'100 percent (5/5)')+', round-trip min/avg/max = 1/1/4 ms','g'); if(first) say('(Birinchi nuqta — ARP so‘rovi javobini kutish. Bu normal holat.)','c');
+        say((first?'.!!!!':'!!!!!')+'\nSuccess rate is '+(first?'80 percent (4/5)':'100 percent (5/5)')+', round-trip min/avg/max = 1/1/4 ms','g'); if(first) say('(Первая точка — ожидание ответа на ARP-запрос. Это нормально.)','c');
         if((from==='sw'&&ip===RIP())||(from==='r'&&ip===SVI())) { ST.ping=true; check(); } }
-      else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Maslahat: '+why+')','c'); } }
+      else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Подсказка: '+why+')','c'); } }
     function diag(from,ip){
-      if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'Нет IP- адресов для Vlan1'; if(v.shut) return 'interface vlan 1 открыт no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 o‘chirilgan'; if(!same(ip,v.ip,v.mask)) return 'Адрес в другой сети нужны маршруты в шлюзе и роутере'; }
-      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'Интерфейс G0 / 0 R1 открыт (administratively down)'; if(!g.ip) return 'Нет IP- адресов в R1 G0/0'; } }
-      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 открыто no shutdown'; if(!g2.ip) return 'Нет IP- адресов в G0/0'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 на стороне switch отключен'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'Открыт интерфейс Vlan1 switch'; }
+      if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'На Vlan1 нет IP'; if(v.shut) return 'interface vlan 1 выключен — no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 выключен'; if(!same(ip,v.ip,v.mask)) return 'адрес в другой сети — нужны шлюз и маршруты на маршрутизаторе'; }
+      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'Интерфейс G0/0 на R1 выключен (administratively down)'; if(!g.ip) return 'Нет IP- адресов в R1 G0/0'; } }
+      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 выключен — no shutdown'; if(!g2.ip) return 'Нет IP- адресов в G0/0'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'выключен Gi0/1 со стороны коммутатора'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'выключен интерфейс Vlan1 коммутатора'; }
       return ''; }
     function gen(d,b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } d.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 2 seconds)','g'); check(); }
-    var HELP={exec:'enable ping показывать выход',priv:'configure copy disable ping показать write выйти',conf:'banner crypto enable hostname interface ip line no service имя пользователя до конца exit',ifc:'description ip no shutdown switchport do end exit (не отключается , выходит)',ifr:'description no shutdown switchport do end exit (не отключается , выходит)',line:'login password transport exec-timeout логинг до конца выхода'};
+    var HELP={exec:'enable  ping  show  exit',priv:'configure  copy  disable  ping  show  write  exit',conf:'banner  crypto  enable  hostname  interface  ip  line  no  service  username  do  end  exit',ifc:'description  ip  no  shutdown  switchport  do  end  exit',ifr:'description  no  shutdown  switchport  do  end  exit',line:'login  password  transport  exec-timeout  logging  do  end  exit'};
     function exec(d,line){
       var a=line.trim().split(/\s+/), c=a[0];
       if(c==='?'){ say(HELP[d.mode],'c'); return; }
@@ -846,14 +846,14 @@ h2{letter-spacing:.01em}
       if(d.mode==='exec'){
         if(W(c,'enable',2)){ if(d.secret||d.epass){ pend={k:'en',d:d}; say('Password: ','c'); inp.type='password'; return; } d.mode='priv'; return; }
         if(W(c,'show',2)){ show(d,a); return; } if(W(c,'ping',2)){ ping(d,cur,a); return; }
-        if(W(c,'exit',3)){ say(d.host+' con0 доступен сейчас','c'); return; }
-        if(W(c,'configure',4)){ say('% enable сначала перейти в привилегированный режим .','e'); return; } bad(); return; }
+        if(W(c,'exit',3)){ say(d.host+' con0 is now available','c'); return; }
+        if(W(c,'configure',4)){ say('% Сначала enable — перейдите в привилегированный режим.','e'); return; } bad(); return; }
       if(d.mode==='priv'){
-        if(W(c,'configure',4)){ if(a[1]&&!W(a[1],'terminal',1)){ bad(); return; } say('Команды конфигурации, один на строку. End with CNTL/Z'); d.mode='conf'; return; }
+        if(W(c,'configure',4)){ if(a[1]&&!W(a[1],'terminal',1)){ bad(); return; } say('Enter configuration commands, one per line.  End with CNTL/Z.'); d.mode='conf'; return; }
         if(W(c,'show',2)){ show(d,a); return; } if(W(c,'ping',2)){ ping(d,cur,a); return; }
         if(W(c,'disable',4)){ d.mode='exec'; return; } if(W(c,'exit',3)){ d.mode='exec'; return; }
         if((W(c,'copy',2)&&W(a[1],'running-config',3)&&W(a[2],'startup-config',3))||(W(c,'write',2)&&(!a[1]||W(a[1],'memory',3)))){ say('Building configuration...\n[OK]','g'); d.saved=sig(d); check(); return; }
-        if(W(c,'reload',3)){ say('% Reload отключен в симуляторе.','e'); return; } bad(); return; }
+        if(W(c,'reload',3)){ say('% В симуляторе reload отключён.','e'); return; } bad(); return; }
       if(W(c,'end',3)){ d.mode='priv'; d.cur=null; return; }
       if(W(c,'exit',3)){ d.mode=(d.mode==='conf')?'priv':'conf'; d.cur=null; return; }
       if(d.mode==='conf'){ if(!gconf(d,a,c,line)) bad(); return; }
@@ -870,29 +870,29 @@ h2{letter-spacing:.01em}
     function gconf(d,a,c,line){
       if(W(c,'hostname',3)){ if(!a[1]){ inc(); return 1; } d.host=a[1]; check(); return 1; }
       if(W(c,'enable',2)&&W(a[1],'secret',3)){ var s=a.slice(2).join(' '); if(/^[05789] /.test(s)) s=s.slice(2); if(!s){ inc(); return 1; } d.secret=s; check(); return 1; }
-      if(W(c,'enable',2)&&W(a[1],'password',3)){ if(!a[2]){ inc(); return 1; } d.epass=a.slice(2).join(' '); say('% Примечание: enable secret безопаснее .','c'); return 1; }
+      if(W(c,'enable',2)&&W(a[1],'password',3)){ if(!a[2]){ inc(); return 1; } d.epass=a.slice(2).join(' '); say('% Примечание: enable secret безопаснее.','c'); return 1; }
       if(W(c,'service',3)&&W(a[1],'password-encryption',3)){ d.spe=true; return 1; }
-      if(W(c,'banner',3)&&W(a[1],'motd',2)){ var rest=line.trim().replace(/^\S+\s+\S+\s*/,''); var dl=rest[0], e=rest.indexOf(dl,1); if(!rest||e<0){ say('Вставить % banner motd в виде # textn#','e'); return 1; } d.banner=rest.slice(1,e); return 1; }
-      if(W(c,'line',2)){ if(W(a[1],'console',3)&&a[2]==='0'){ d.mode='line'; d.cur='con'; return 1; } if(W(a[1],'vty',1)&&a[2]==='0'&&(a[3]==='4'||a[3]==='15')){ if(d.t==='r'&&a[3]==='15'){ say('% Этот маршрутизатор имеет vty 0 4','e'); return 1; } d.mode='line'; d.cur='vty'; return 1; } bad(); return 1; }
-      if(W(c,'interface',3)){ if(W(a[1],'range',2)){ if(d.t!=='sw'){ say('% Интерфейс range только на симуляторе','e'); return 1; } var L=rng(d,a.slice(2)); if(!L){ say('% Invalid interface range (Недействительный интерфейс)','e'); return 1; } d.mode='ifr'; d.cur=L; return 1; }
-        var n=ifName(d,a.slice(1).join('')); if(!n){ say('% Недействительный тип интерфейса и номер','e'); return 1; } d.mode='ifc'; d.cur=n; return 1; }
+      if(W(c,'banner',3)&&W(a[1],'motd',2)){ var rest=line.trim().replace(/^\S+\s+\S+\s*/,''); var dl=rest[0], e=rest.indexOf(dl,1); if(!rest||e<0){ say('% введите в виде banner motd #текст#','e'); return 1; } d.banner=rest.slice(1,e); return 1; }
+      if(W(c,'line',2)){ if(W(a[1],'console',3)&&a[2]==='0'){ d.mode='line'; d.cur='con'; return 1; } if(W(a[1],'vty',1)&&a[2]==='0'&&(a[3]==='4'||a[3]==='15')){ if(d.t==='r'&&a[3]==='15'){ say('% На этом маршрутизаторе есть vty 0 4','e'); return 1; } d.mode='line'; d.cur='vty'; return 1; } bad(); return 1; }
+      if(W(c,'interface',3)){ if(W(a[1],'range',2)){ if(d.t!=='sw'){ say('% В симуляторе interface range только на коммутаторе','e'); return 1; } var L=rng(d,a.slice(2)); if(!L){ say('% Invalid interface range','e'); return 1; } d.mode='ifr'; d.cur=L; return 1; }
+        var n=ifName(d,a.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return 1; } d.mode='ifc'; d.cur=n; return 1; }
       if(W(c,'ip',2)&&W(a[1],'default-gateway',3)){ if(d.t!=='sw'){ bad(); return 1; } if(!ipok(a[2])){ inc(); return 1; } d.gw=a[2]; check(); return 1; }
       if(W(c,'ip',2)&&(W(a[1],'domain-name',8)||(W(a[1],'domain',3)&&W(a[2],'name',2)))){ var dm=W(a[1],'domain-name',8)?a[2]:a[3]; if(!dm){ inc(); return 1; } d.dom=dm; return 1; }
       if(W(c,'no',2)&&W(a[1],'ip',2)&&W(a[2],'domain-lookup',8)){ d.nolookup=true; return 1; }
-      if(W(c,'ip',2)&&W(a[1],'ssh',2)&&W(a[2],'version',3)){ if(!d.rsa){ say('Пожалуйста , создайте RSA- ключи для включения SSH (and of atleast 768 bits for SSH v2).','e'); return 1; } d.sshv=2; return 1; }
+      if(W(c,'ip',2)&&W(a[1],'ssh',2)&&W(a[2],'version',3)){ if(!d.rsa){ say('Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).','e'); return 1; } d.sshv=2; return 1; }
       if(W(c,'crypto',3)&&W(a[1],'key',3)&&W(a[2],'generate',3)&&W(a[3],'rsa',3)){
-        if(d.host==='Switch'||d.host==='Router'){ say('Пожалуйста , определите имя хоста , отличное от % '+d.host+'.','e'); return 1; } if(!d.dom){ say('% Please define a domain-name first (Сначала определите доменное имя).','e'); return 1; }
-        var mi=a.map(function(x){return x.toLowerCase();}).indexOf('modulus'); say('Название ключей будет: '+d.host+'.'+d.dom);
-        if(mi>0&&a[mi+1]){ gen(d,+a[mi+1]); return 1; } say('How many bits in the modulus [512]: Сколько бит в модуле ? ','c'); pend={k:'mod',d:d}; return 1; }
+        if(d.host==='Switch'||d.host==='Router'){ say('% Please define a hostname other than '+d.host+'.','e'); return 1; } if(!d.dom){ say('% Please define a domain-name first.','e'); return 1; }
+        var mi=a.map(function(x){return x.toLowerCase();}).indexOf('modulus'); say('The name for the keys will be: '+d.host+'.'+d.dom);
+        if(mi>0&&a[mi+1]){ gen(d,+a[mi+1]); return 1; } say('How many bits in the modulus [512]: ','c'); pend={k:'mod',d:d}; return 1; }
       if(W(c,'username',3)){ var si=a.map(function(x){return x.toLowerCase();}).indexOf('secret'), pi=a.map(function(x){return x.toLowerCase();}).indexOf('password');
         if(!a[1]){ inc(); return 1; } var k=si>0?si:pi; if(k>0&&a[k+1]){ d.users[a[1]]=a.slice(k+1).join(' '); return 1; } inc(); return 1; }
       return 0; }
     function ifcmd(d,a,c,list){
       var sw=function(f){ list.forEach(function(n){ f(d.ifs[n],n); }); };
-      if(W(c,'ip',2)&&W(a[1],'address',3)){ if(list.length!==1){ bad(); return 1; } var n=list[0]; if(d.t==='sw'&&n!=='Vlan1'){ say('IP- адрес не может быть присвоен порту % 2 . Управляющий IP интерфейс на vlan 1','e'); return 1; }
+      if(W(c,'ip',2)&&W(a[1],'address',3)){ if(list.length!==1){ bad(); return 1; } var n=list[0]; if(d.t==='sw'&&n!=='Vlan1'){ say('% Порту 2-го уровня IP не назначают. IP управления — на interface vlan 1.','e'); return 1; }
         if(!a[2]||!a[3]){ inc(); return 1; } if(!ipok(a[2])){ bad(); return 1; } if(!maskok(a[3])){ say('% Bad mask '+a[3]+' for address '+a[2],'e'); return 1; } d.ifs[n].ip=a[2]; d.ifs[n].mask=a[3]; check(); return 1; }
-      if(W(c,'no',2)&&W(a[1],'shutdown',4)){ sw(function(f,n){ if(f.shut){ f.shut=false; var s=stat(d,n); if(n==='Vlan1') say('%LINK-5-CHANGED: Interface Vlan1, changed state to up @ info'+(s[1]==='up'?'\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up':''),'g'); else if(s[0]==='up') say('% LINK-3-UPDOWN: Интерфейс '+n+', changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface '+n+', изменилось состояние','g'); else say('% LINK-3-UPDOWN: Интерфейс '+n+', изменено состояние вниз','c'); } }); check(); return 1; }
-      if(W(c,'shutdown',4)){ sw(function(f,n){ if(!f.shut){ f.shut=true; say('% LINK-5-CHANGED: Интерфейс '+n+', changed state to administratively down (проверено административно)','c'); } }); check(); return 1; }
+      if(W(c,'no',2)&&W(a[1],'shutdown',4)){ sw(function(f,n){ if(f.shut){ f.shut=false; var s=stat(d,n); if(n==='Vlan1') say('%LINK-5-CHANGED: Interface Vlan1, changed state to up'+(s[1]==='up'?'\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up':''),'g'); else if(s[0]==='up') say('%LINK-3-UPDOWN: Interface '+n+', changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface '+n+', changed state to up','g'); else say('%LINK-3-UPDOWN: Interface '+n+', changed state to down','c'); } }); check(); return 1; }
+      if(W(c,'shutdown',4)){ sw(function(f,n){ if(!f.shut){ f.shut=true; say('%LINK-5-CHANGED: Interface '+n+', changed state to administratively down','c'); } }); check(); return 1; }
       if(W(c,'description',4)){ sw(function(f){ f.desc=a.slice(1).join(' '); }); return 1; }
       if(W(c,'switchport',6)){ if(d.t!=='sw'){ bad(); return 1; } return 1; }
       return 0; }
@@ -909,12 +909,12 @@ h2{letter-spacing:.01em}
         if(reach('pc',ip)){ for(var i=0;i<4;i++) say('Reply from '+ip+': bytes=32 time<1ms TTL=255','g'); say('\nPing statistics for '+ip+':\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)'); DV.sw.pinged.pc=1; if(ip===RIP()) DV.sw.pinged.r=1; }
         else { for(var j=0;j<4;j++) say('Request timed out.','e'); say('\nPing statistics for '+ip+':\n    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)'); } return; }
       if(c==='ssh'){ var tgt=a[a.length-1], user=null; if(tgt.indexOf('@')>0){ user=tgt.split('@')[0]; tgt=tgt.split('@')[1]; } var li=a.indexOf('-l'); if(li>0) user=a[li+1];
-        if(!user){ say('usage: ssh user@host или ssh -l user host','e'); return; }
+        if(!user){ say('usage: ssh user@host  или  ssh -l user host','e'); return; }
         if(!reach('pc',tgt)){ say('ssh: connect to host '+tgt+' port 22: Connection timed out','e'); return; }
-        var dev=(tgt===SVI())?DV.sw:((tgt===RIP())?DV.r:null); if(!dev){ say('ssh: connect to host '+tgt+' порт 22: Connection refused','e'); return; }
-        if(!(dev.rsa>=768)){ say('ssh: connect to host '+tgt+' port 22: Connection refused\n(Qurilmada RSA kalit yo‘q — SSH server ishlamayapti.)','e'); return; }
-        if(!(dev.vty.tin.indexOf('ssh')>=0||dev.vty.tin==='all')){ say('Закрытое соединение '+tgt+' порт 22 (не допускается SSH в vty)','e'); return; }
-        if(dev.vty.login!=='local'||!dev.users[user]){ say(user+'@'+tgt+': Permission denied (password).\n('+(dev.vty.login!=='local'?'Нет логин локала в vty':'такого пользователя нет')+')','e'); return; }
+        var dev=(tgt===SVI())?DV.sw:((tgt===RIP())?DV.r:null); if(!dev){ say('ssh: connect to host '+tgt+' port 22: Connection refused','e'); return; }
+        if(!(dev.rsa>=768)){ say('ssh: connect to host '+tgt+' port 22: Connection refused\n(На устройстве нет RSA-ключа — SSH-сервер не работает.)','e'); return; }
+        if(!(dev.vty.tin.indexOf('ssh')>=0||dev.vty.tin==='all')){ say('Connection closed by '+tgt+' port 22 (на vty SSH не разрешён)','e'); return; }
+        if(dev.vty.login!=='local'||!dev.users[user]){ say(user+'@'+tgt+': Permission denied (password).\n('+(dev.vty.login!=='local'?'на vty нет login local':'такого пользователя нет')+')','e'); return; }
         pend={k:'ssh',dev:dev,user:user}; say(user+'@'+tgt+'\'s password: ','c'); inp.type='password'; return; }
       if(c==='telnet'){ var t2=a[1]; if(!t2||!reach('pc',t2)){ say('Connecting To '+(t2||'?')+'...Could not open connection to the host, on port 23: Connect failed','e'); return; }
         var dv=(t2===SVI())?DV.sw:((t2===RIP())?DV.r:null); if(!dv){ say('Connect failed','e'); return; }
@@ -922,14 +922,14 @@ h2{letter-spacing:.01em}
         if(!dv.vty.login){ say('\nPassword required, but none set\nConnection to host lost.','e'); return; }
         say('Trying '+t2+' ... Open\n\nUser Access Verification\n(Telnet sessiyasi ochildi — lekin parol tarmoqda OCHIQ MATNDA ketdi. transport input ssh qiling!)','e'); return; }
       if(c==='cls'){ OUT.pc=''; o.innerHTML=''; return; }
-      if(c==='help'||c==='?'){ say('ipconfig, ping IP, ssh admin@IP, и т. д. -l admin IP, telnet IP, cls','c'); return; }
+      if(c==='help'||c==='?'){ say('ipconfig, ping IP, ssh admin@IP, ssh -l admin IP, telnet IP, cls','c'); return; }
       say('\''+a[0]+'\' is not recognized as an internal or external command,\noperable program or batch file.','e');
     }
     function run(line){
       if(pend){ var p=pend; pend=null; inp.type='text'; say('');
         if(p.k==='en'){ if(line===p.d.secret||(!p.d.secret&&line===p.d.epass)) p.d.mode='priv'; else say('% Access denied','e'); P(); return; }
         if(p.k==='mod'){ gen(p.d,+(line||'512')); P(); return; }
-        if(p.k==='ssh'){ if(line===p.dev.users[p.user]){ say((p.dev.banner?p.dev.banner+'\n':'')+'\n'+p.dev.host+'>','g'); say('(SSH sessiyasi ochildi va shifrlangan. Simulyatorda sessiya shu yerda yopiladi.)','c'); if(p.dev===DV.sw){ ST.ssh=true; check(); } } else say('Permission denied, please try again.','e'); P(); return; } }
+        if(p.k==='ssh'){ if(line===p.dev.users[p.user]){ say((p.dev.banner?p.dev.banner+'\n':'')+'\n'+p.dev.host+'>','g'); say('(SSH-сессия открыта и зашифрована. В симуляторе на этом сессия закрывается.)','c'); if(p.dev===DV.sw){ ST.ssh=true; check(); } } else say('Permission denied, please try again.','e'); P(); return; } }
       say(pr.textContent+line);
       if(cur==='pc') pc(line); else if(line.trim()) exec(D(),line);
       P();
@@ -938,7 +938,7 @@ h2{letter-spacing:.01em}
     function boot(){ DV={sw:newDev('sw'),r:newDev('r')}; ST={ping:false,ssh:false}; OUT={sw:'',r:'',pc:''};
       cur='sw'; say('Switch Ports Model              SW Version\n------ -----                   ----------\n     1 26    WS-C2960-24TT-L   15.2(7)E8\n\nWould you like to enter the initial configuration dialog? [yes/no]: no\nPress RETURN to get started!','c');
       cur='r'; say('Cisco CISCO2911/K9 platform with 524288 Kbytes of main memory\n\nWould you like to enter the initial configuration dialog? [yes/no]: no\nPress RETURN to get started!','c');
-      cur='pc'; say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n(help — buyruqlar)','c'); sel('sw'); }
+      cur='pc'; say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n(help — команды)','c'); sel('sw'); }
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend){ hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
       else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
@@ -952,10 +952,10 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="Эксперименты: сначала прогноз, затем проверьте в симуляторе"><script type="application/json">
-  [{"t":"IP- адрес порта Switch","task":"<p>SW1 da <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code> yozing.</p>","predict":{"q":"Nima bo‘ladi?","o":["Прием IP- адреса","Ошибка: IP не присваивается порту 2-го уровня","Перезагрузка Switch","Port o‘chadi"],"a":1},"result":"<code>% Invalid input</code> (на симуляторе с комментарием )","why":"2-й уровень переключающих портов передает кадры, IP-адрес не относится к ним. <code>interface vlan 1</code> (СVI).","more":"На коммутаторах L3 <code>no switchport</code> Но это уже другая тема."},
-   {"t":"Shlyuzsiz switch","task":"<p>SW1 da faqat Vlan1 IP berildi, <code>ip default-gateway</code> yo‘q. Boshqa binodagi ma’mur (10.0.5.20) SSH qilmoqchi.</p>","predict":{"q":"Ulanish bo‘ladimi?","o":["Да, есть IP","Нет: switch не знает , куда отправить ответ в другую сеть","Только с помощью telnet","Пропускать только пинг"],"a":1},"result":"Не удалось подключиться (запрос поступил, ответ не вернулся)","why":"Switch 10.0.5.20 ga javob yuborish uchun shlyuzni bilishi kerak.","more":"Таким образом, многие проблемы с \"неработающим SSH\" на коммутаторах будут решены в одной строке."},
-   {"t":"Vlan1 вверх / вниз","task":"<p>В SW1 <code>interface vlan 1</code> на IP и <code>no shutdown</code> Да, но все физические порты были отключены.</p>","predict":{"q":"show ip int brief состояние Vlan1?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"Для того чтобы состояние протокола SVI было up, в этой VLAN должен быть как минимум один активный порт.","more":"Поэтому, когда вы отключаете порты, оставляйте включенной uplink (Gi0/1)!"},
-   {"t":"Telnet’ni yopish","task":"<p>SW1 da <code>line vty 0 15</code> → <code>transport input ssh</code>. PC1 dan <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet ochiladi","Подключение отклонено","Открыть SSH автоматически","Switch o‘chadi"],"a":1},"result":"<code>Connect failed</code> (порт 23 закрыт)","why":"vty теперь принимает только SSH.","more":"Это одна из первых вещей, которые мы проверяем при проведении аудита безопасности."}]
+  [{"t":"IP на порту коммутатора","task":"<p>На SW1 введите <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code>.</p>","predict":{"q":"Что произойдёт?","o":["IP принимается","Ошибка: порту 2-го уровня IP не назначают","Коммутатор перезагрузится","Порт выключится"],"a":1},"result":"<code>% Invalid input</code> (в симуляторе — с пояснением)","why":"Порты коммутатора 2-го уровня передают кадры, IP-адрес им не свойственен. Адрес управления — <code>interface vlan 1</code> (SVI).","more":"На L3-коммутаторах порт можно сделать маршрутизируемым командой <code>no switchport</code> — это другая тема."},
+   {"t":"Коммутатор без шлюза","task":"<p>На SW1 задан только IP на Vlan1, <code>ip default-gateway</code> нет. Администратор из другого здания (10.0.5.20) хочет подключиться по SSH.</p>","predict":{"q":"Будет ли соединение?","o":["Да, ведь IP есть","Нет: коммутатор не знает, куда слать ответ в другую сеть","Только по telnet","Проходит только ping"],"a":1},"result":"Не подключается (запрос приходит, ответ не возвращается)","why":"Чтобы ответить 10.0.5.20, коммутатор должен знать шлюз.","more":"Поэтому многие проблемы «SSH на коммутатор не работает» решаются одной строкой."},
+   {"t":"Vlan1 up/down","task":"<p>На SW1 для <code>interface vlan 1</code> заданы IP и <code>no shutdown</code>, но все физические порты выключены.</p>","predict":{"q":"Каково состояние Vlan1 в show ip int brief?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"Чтобы протокол SVI был «up», в этой VLAN должен быть хотя бы один активный порт.","more":"Поэтому, выключая порты, оставляйте uplink (Gi0/1) включённым!"},
+   {"t":"Закрыть Telnet","task":"<p>На SW1 <code>line vty 0 15</code> → <code>transport input ssh</code>. С PC1 — <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet откроется","Соединение отклоняется","SSH откроется автоматически","Коммутатор выключится"],"a":1},"result":"<code>Connect failed</code> (порт 23 закрыт)","why":"vty теперь принимает только SSH.","more":"Это один из первых пунктов проверки в аудите безопасности."}]
   </script></div>
 </section>
 
@@ -1085,7 +1085,7 @@ else:
   </script></div>
 
   <div class="w-order" data-title="6. Восстановление пароля маршрутизатора (password recovery)" data-desc="Администратор забыл enable-пароль (или прежний администратор не оставил документации). Расставьте в правильном порядке шаги восстановления пароля Cisco ISR, выполняемые через консоль."><script type="application/json">
-  ["Подключить консольный кабель, включить и выключить маршрутизатор и перейти в режим ROMMON нажатием клавиши Break (Ctrl+Break) во время загрузки","rommon> confreg 0x2142 — startup-config’ni e’tiborsiz yuklash","rommon> reset — qayta yuklash, initial dialog’ga «no»","enable → copy startup-config running-config сохранить старые настройки","conf t → enable secret Новый пароль изменение пароля","config-register 0x2102 возвращение в обычный режим загрузки","copy running-config startup-config Проверка с сохранением и перезагрузкой"]
+  ["Подключить консольный кабель, перезапустить маршрутизатор и при загрузке нажать Break (Ctrl+Break), чтобы войти в ROMMON","rommon> confreg 0x2142 — загрузка без startup-config","rommon> reset — перезагрузка, на initial dialog ответить «no»","enable → copy startup-config running-config — загрузить старую настройку в память","conf t → enable secret YangiParol — сменить пароль","config-register 0x2102 — вернуть обычный режим загрузки","copy running-config startup-config — сохранить и проверить через reload"]
   </script></div>
   <div class="callout warn"><span class="ct">С точки зрения безопасности</span><p>Восстановить пароль можно только при <b>физическом доступе</b>. Поэтому шкафы запирают, а вход в серверную регистрируют. Там, где требования очень высоки, эту возможность отключают командой <code>no service password-recovery</code> (тогда восстановление возможно только ценой удаления конфигурации).</p></div>
 </section>
@@ -1143,11 +1143,11 @@ for i in range(0, len(oraliq), 5):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Где будет присваиваться IP-адрес управления 2-го уровня?","o":["интерфейс влан 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Fizik portlar 2-qatlamda; IP — virtual interfeysda."},
-   {"q":"Что нужно для того, чтобы Switch смог ответить администратору компьютера в другой сети?","o":["ip default-gateway","ip routing","no shutdown fa0 / 1","service password-encryption"],"a":0,"e":"2-й уровень переключателя не маршрутизирует ему нужен шлюзный адрес."},
-   {"q":"Каковы стандартные параметры сеанса консоли?","o":["9600 пункт 8Н1 без управления потоком","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Консоль Cisco по умолчанию 9600 8N1."},
-   {"q":"show ip interface brief: up / down. Что это значит?","o":["Есть физическое соединение, но второй уровень (протокол) не работает","Интерфейс отключен вручную","Kabel ulanmagan","Hammasi joyida"],"a":0,"e":"Например, инкапсуляция не подходит или в СВИ нет активного порта."},
-   {"q":"Сколько интервалов можно записать в команде range?","o":["5 tagacha","1 ta","10 tagacha","cheklanmagan"],"a":0,"e":"Больше всего несколько команд или макросов."}]
+  [{"q":"Куда назначают IP-адрес управления коммутатору 2-го уровня?","o":["interface vlan 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Физические порты на 2-м уровне; IP — на виртуальном интерфейсе."},
+   {"q":"Что нужно, чтобы коммутатор мог ответить компьютеру администратора из другой сети?","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"Коммутатор 2-го уровня не маршрутизирует — ему нужен адрес шлюза."},
+   {"q":"Каковы стандартные параметры консольной сессии?","o":["9600 бод, 8N1, без управления потоком","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Консоль Cisco по умолчанию — 9600 8N1."},
+   {"q":"show ip interface brief: «up / down». Что это означает?","o":["Физически связь есть, но 2-й уровень (протокол) не работает","Интерфейс выключен вручную","Кабель не подключён","Всё в порядке"],"a":0,"e":"Например, не совпадает инкапсуляция или у SVI нет активного порта."},
+   {"q":"Сколько диапазонов можно указать в одной команде interface range?","o":["до 5","1 ta","до 10","cheklanmagan"],"a":0,"e":"Если больше — несколько команд или macro."}]
   </script></div>
 </section>
 
@@ -1175,7 +1175,7 @@ for i in range(0, len(oraliq), 5):
     <li>Проверьте конфигурацию каждого устройства скриптом аудита из задания 4 и приложите результат.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: топология"><script type="application/json">
-  ["Universitet kafedrasi: 1 router, 1 switch (24 port), 12 ta PC, boshqaruv tarmog‘i 10.10.1.0/24.","Bank filiali: 1 router, 2 switch (kassa va operatorlar), 16 PC, 172.16.20.0/24.","Hokimiyat bo‘limi: 1 router, 1 switch, 1 server, 10 PC, 192.168.50.0/24, faqat SSH.","Internet-kafe: 1 router, 2 switch (zallar), 20 PC, 192.168.1.0/24, bo‘sh portlar yopiq.","Uzum ombori: 1 router, 3 switch (zanjir emas — yulduz), 2 AP, 10.30.0.0/24.","IT Park ofisi: 1 router, 2 switch o‘zaro kesishgan kabel bilan, 14 PC, 10.50.5.0/24.","Maktab informatika xonasi: 1 router, 1 switch, 15 PC, printer, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Avtosalon: 1 router, 1 switch, 8 PC, 2 printer, 10.88.0.0/24, banner majburiy.","Kollej laboratoriyasi: 1 router, 2 switch, 24 PC, 10.15.0.0/24, ikki switch orasida ikki kabel (STP ni kuzating)."]
+  ["Кафедра университета: 1 маршрутизатор, 1 коммутатор (24 порта), 12 PC, сеть управления 10.10.1.0/24.","Филиал банка: 1 маршрутизатор, 2 коммутатора (касса и операторы), 16 PC, 172.16.20.0/24.","Отдел хокимията: 1 маршрутизатор, 1 коммутатор, 1 сервер, 10 PC, 192.168.50.0/24, только SSH.","Интернет-кафе: 1 маршрутизатор, 2 коммутатора (залы), 20 PC, 192.168.1.0/24, свободные порты закрыты.","Склад Uzum: 1 маршрутизатор, 3 коммутатора (не цепочка — звезда), 2 AP, 10.30.0.0/24.","Офис IT Park: 1 маршрутизатор, 2 коммутатора, соединённых кросс-кабелем, 14 PC, 10.50.5.0/24.","Школьный кабинет информатики: 1 маршрутизатор, 1 коммутатор, 15 ПК, принтер, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Автосалон: 1 маршрутизатор, 1 коммутатор, 8 ПК, 2 принтера, 10.88.0.0/24, баннер обязателен.","Лаборатория колледжа: 1 маршрутизатор, 2 коммутатора, 24 ПК, 10.15.0.0/24, два кабеля между коммутаторами (наблюдайте за STP)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1519,7 +1519,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

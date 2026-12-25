@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">Сначала попробуйте вспомнить значение термина сами, затем нажмите на карточку и проверьте.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Rol (role)","d":"Serverning asosiy vazifasi: AD DS, DNS, DHCP, File Server, Hyper-V, IIS va h.k. Server Manager yoki <code>Install-WindowsFeature</code> bilan o‘rnatiladi."},
+   {"t":"Rol (role)","d":"Основная задача сервера: AD DS, DNS, DHCP, File Server, Hyper-V, IIS и т. д. Устанавливается через Server Manager или <code>Install-WindowsFeature</code>."},
    {"t":"Active Directory (AD DS)","d":"Служба каталогов Microsoft: централизованно хранит пользователей, компьютеры, группы и политики и выполняет аутентификацию."},
-   {"t":"Domen (domain)","d":"Umumiy AD bazasi va xavfsizlik siyosatiga ega obyektlar guruhi, DNS nomi bilan ataladi: <code>adu.local</code>."},
-   {"t":"Контроллер домена (DC)","d":"AD bazasini (NTDS.dit) saqlovchi va foydalanuvchilarni autentifikatsiya qiluvchi server. Ishonchlilik uchun kamida 2 ta bo‘ladi."},
+   {"t":"Домен (domain)","d":"Группа объектов с общей базой AD и политикой безопасности, называется DNS-именем: <code>adu.local</code>."},
+   {"t":"Контроллер домена (DC)","d":"Сервер, хранящий базу AD (NTDS.dit) и аутентифицирующий пользователей. Для надёжности их минимум 2."},
    {"t":"OU (Organizational Unit)","d":"«Папка» внутри AD: для группировки объектов по отделам и привязки к ним GPO или делегирования управления."},
-   {"t":"Guruh (group)","d":"Foydalanuvchilar to‘plami. Huquq odamga emas, guruhga beriladi. Turi: Security yoki Distribution; doirasi: Domain Local, Global, Universal."},
+   {"t":"Guruh (group)","d":"Набор пользователей. Права дают не человеку, а группе. Тип: Security или Distribution; область: Domain Local, Global, Universal."},
    {"t":"GPO (Group Policy Object)","d":"Групповая политика: автоматически применяет к тысячам компьютеров такие настройки, как требования к паролям, подключение дисков, запрет USB."},
    {"t":"Kerberos","d":"Основной протокол аутентификации в AD (TCP/UDP 88): пользователь не отправляет пароль по сети, а получает «билет» (ticket)."},
-   {"t":"Share (общий ресурс)","d":"Tarmoq orqali ochilgan papka yoki printer: <code>\\\\fs01\\Buxgalteriya</code>. SMB protokoli (TCP 445) orqali ishlaydi."},
-   {"t":"NTFS ruxsatlari","d":"Права на уровне файловой системы (Read, Modify, Full Control…). Действуют и при локальном, и при сетевом доступе."}
+   {"t":"Share (общий ресурс)","d":"Папка или принтер, открытые по сети: <code>\\\\fs01\\Buxgalteriya</code>. Работает по протоколу SMB (TCP 445)."},
+   {"t":"Разрешения NTFS","d":"Права на уровне файловой системы (Read, Modify, Full Control…). Действуют и при локальном, и при сетевом доступе."}
   ]
   </script></div>
 </section>
@@ -683,7 +683,7 @@ h2{letter-spacing:.01em}
 
   <h3>Основные роли</h3>
   <div class="w-match" data-title="Роль → задача"><script type="application/json">
-  [["AD DS","Учётные записи пользователей и компьютеров, аутентификация"],["DNS Server","Nomlarni IP manzilga aylantirish; AD uchun majburiy"],["DHCP Server","Автоматическая выдача компьютерам IP, маски, шлюза, DNS"],["File and Storage Services","Общие папки, квоты, DFS"],["Hyper-V","Хост виртуальных машин"],["Web Server (IIS)","Внутренний портал и веб-приложения"],["NPS","RADIUS: аутентификация через AD для Wi-Fi и VPN"],["WSUS","Централизованное распространение обновлений Windows"]]
+  [["AD DS","Учётные записи пользователей и компьютеров, аутентификация"],["DNS Server","Преобразование имён в IP-адреса; обязательно для AD"],["DHCP Server","Автоматическая выдача компьютерам IP, маски, шлюза, DNS"],["File and Storage Services","Общие папки, квоты, DFS"],["Hyper-V","Хост виртуальных машин"],["Web Server (IIS)","Внутренний портал и веб-приложения"],["NPS","RADIUS: аутентификация через AD для Wi-Fi и VPN"],["WSUS","Централизованное распространение обновлений Windows"]]
   </script></div>
 
   <h3>Подготовка нового сервера: первый час администратора</h3>
@@ -710,7 +710,7 @@ The target server will be configured as a domain controller and restarted...</pr
   <p>На маршрутизаторе на интерфейсе этого VLAN должен быть прописан <code>ip helper-address 10.10.99.10</code> — иначе широковещательный DHCP-запрос студентов не дойдёт до сервера.</p>
 
   <div class="w-order" data-title="Новый DC: правильный порядок" data-desc="Расставьте по порядку шаги создания контроллера домена из чисто установленного сервера."><script type="application/json">
-  ["Дать серверу осмысленное имя (Rename-Computer) и перезагрузить","Statik IP, shlyuz va DNS (127.0.0.1) sozlash","Установить обновления, поправить часовой пояс","Установить роли AD DS и DNS (Install-WindowsFeature)","Создать новый лес и домен командой Install-ADDSForest","После перезагрузки проверить dcdiag и записи DNS"]
+  ["Дать серверу осмысленное имя (Rename-Computer) и перезагрузить","Настройка статического IP, шлюза и DNS (127.0.0.1)","Установить обновления, поправить часовой пояс","Установить роли AD DS и DNS (Install-WindowsFeature)","Создать новый лес и домен командой Install-ADDSForest","После перезагрузки проверить dcdiag и записи DNS"]
   </script></div>
 </section>
 
@@ -835,7 +835,7 @@ The target server will be configured as a domain controller and restarted...</pr
     var o=W.querySelector('.m10a-o'), inp=W.querySelector('input'), tr=W.querySelector('.m10a-tree'), hist=[], hi=0, DONE={}, FL={}, fresh={};
     var ROOT='dc=adu,dc=local';
     var C={}; function addC(name,type,parent){ var dn=(type==='ou'?'ou=':'cn=')+name.toLowerCase()+','+parent; C[dn]={name:name,type:type,parent:parent}; return dn; }
-    addC('Users','cn',ROOT); addC('Computers','cn',ROOT); var rek=addC('Rektorat','ou',ROOT); var kaf=addC('Kafedralar','ou',ROOT); var ki=addC('KompInj','ou',kaf); var tal=addC('Talabalar','ou',ROOT);
+    addC('Users','cn',ROOT); addC('Computers','cn',ROOT); var rek=addC('Rektorat','ou',ROOT); var kaf=addC('Kafedralar','ou',ROOT); var ki=addC('KompInj','ou',kaf); var tal=addC('Студенты','ou',ROOT);
     var U={}, G={};
     function addU(sam,name,par,en,lock){ U[sam.toLowerCase()]={sam:sam,name:name,parent:par,enabled:en,locked:!!lock}; }
     addU('r.karimov','Rustam Karimov',rek,true); addU('b.nazarov','Bobur Nazarov',ki,true); addU('m.tursunova','Malika Tursunova',ki,true); addU('t.aliyev','Timur Aliyev',tal,true,true); addU('s.qodirova','Sevara Qodirova',tal,true);
@@ -853,7 +853,7 @@ The target server will be configured as a domain controller and restarted...</pr
           Object.keys(G).filter(function(g){return G[g].parent===k;}).forEach(function(g){ h.push(pad+'&nbsp;&nbsp;&nbsp;<span class="g'+(fresh['g:'+g]?' new':'')+'">:ik-odamlar: '+esc(G[g].name)+' ('+G[g].members.length+')</span>'); });
           Object.keys(U).filter(function(u){return U[u].parent===k;}).forEach(function(u){ var x=U[u]; h.push(pad+'&nbsp;&nbsp;&nbsp;<span class="'+(!x.enabled?'x':x.locked?'x':'')+(fresh['u:'+u]?' new':'')+'">:ik-odam: '+esc(x.sam)+(x.enabled?'':' [o‘chirilgan]')+(x.locked?' [qulflangan]':'')+'</span>'); }); }); }
       walk(ROOT,1); tr.innerHTML=h.join('<br>'); }
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m10a-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('m10-ad',n,6,'AD: очередь заявок'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: Barcha chiptalar yopildi!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.m10a-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('m10-ad',n,6,'AD: очередь заявок'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: Все заявки закрыты!'); }
     var BUX='ou=buxgalteriya,'+ROOT;
     function check(){ if(C[BUX]) done('ou'); var d=U['d.rahimova']; if(d&&d.parent===BUX&&d.enabled) done('u'); var g=G['gg_buxgalteriya']; if(g&&g.parent===BUX&&g.scope==='Global'&&g.cat==='Security') done('g'); if(g&&g.members.indexOf('d.rahimova')>=0&&d) done('m'); if(!U['t.aliyev'].locked&&FL.seen) done('un'); if(!U['b.nazarov'].enabled) done('dis'); }
     function tok(line){ var t=[], i=0, s=line;
@@ -875,7 +875,7 @@ The target server will be configured as a domain controller and restarted...</pr
       say(L.join('\n')); }
     function table(rows,cols){ var w=cols.map(function(c,i){ return Math.max(c.length,Math.max.apply(null,rows.map(function(r){return String(r[i]).length;}).concat([0]))); }); function ln(r){ return r.map(function(v,i){ v=String(v); while(v.length<w[i]) v+=' '; return v; }).join(' '); } say(['',ln(cols),ln(w.map(function(n){return new Array(n+1).join('-');}))].concat(rows.map(ln)).concat(['']).join('\n')); }
     var H={
-      'get-help':function(){ say('Qo‘llanadigan buyruqlar:\n  Get-ADUser -Identity X [-Properties *] | Get-ADUser -Filter * [-SearchBase "OU=..,DC=adu,DC=local"]\n  New-ADOrganizationalUnit -Name X -Path "DC=adu,DC=local"\n  New-ADUser -Name "Ism Familiya" -SamAccountName x -Path "OU=..." -AccountPassword (...) -Enabled $true\n  New-ADGroup -Name X -GroupScope Global -GroupCategory Security -Path "OU=..."\n  Add-ADGroupMember -Identity GURUH -Members x | Remove-ADGroupMember | Get-ADGroupMember -Identity GURUH\n  Search-ADAccount -LockedOut | Unlock-ADAccount -Identity x\n  Disable-ADAccount -Identity x | Enable-ADAccount -Identity x\n  Set-ADAccountPassword -Identity x -Reset -NewPassword (...)\n  Get-ADOrganizationalUnit -Filter * | Get-ADGroup -Filter * | cls','c'); },
+      'get-help':function(){ say('Доступные команды:\n  Get-ADUser -Identity X [-Properties *] | Get-ADUser -Filter * [-SearchBase "OU=..,DC=adu,DC=local"]\n  New-ADOrganizationalUnit -Name X -Path "DC=adu,DC=local"\n  New-ADUser -Name "Имя Фамилия" -SamAccountName x -Path "OU=..." -AccountPassword (...) -Enabled $true\n  New-ADGroup -Name X -GroupScope Global -GroupCategory Security -Path "OU=..."\n  Add-ADGroupMember -Identity ГРУППА -Members x | Remove-ADGroupMember | Get-ADGroupMember -Identity ГРУППА\n  Search-ADAccount -LockedOut | Unlock-ADAccount -Identity x\n  Disable-ADAccount -Identity x | Enable-ADAccount -Identity x\n  Set-ADAccountPassword -Identity x -Reset -NewPassword (...)\n  Get-ADOrganizationalUnit -Filter * | Get-ADGroup -Filter * | cls','c'); },
       'get-aduser':function(a){ if(a.P.identity||a.pos[0]){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Get-ADUser',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } showU(x,!!a.P.properties); return; }
         if(a.P.filter){ var base=a.P.searchbase?normDN(a.P.searchbase):null; if(base&&!C[base]&&base!==ROOT){ err('Get-ADUser','Directory object not found'); return; }
           var f=String(a.P.filter), m=f.match(/(\w+)\s+-(eq|like)\s+['"‘’]?([^'"‘’]+)/i); var list=Object.keys(U).map(function(k){return U[k];}).filter(function(x){ if(!base) return true; var p=x.parent; while(p){ if(p===base) return true; if(p===ROOT) break; p=(C[p]||{}).parent; } return base===ROOT; });
@@ -886,14 +886,14 @@ The target server will be configured as a domain controller and restarted...</pr
       'new-adorganizationalunit':function(a){ var nm=a.P.name||a.pos[0], path=normDN(a.P.path||ROOT); if(!nm){ say('New-ADOrganizationalUnit : требуется -Name','e'); return; } if(path!==ROOT&&!C[path]){ err('New-ADOrganizationalUnit','Directory object not found'); return; } var dn='ou='+String(nm).toLowerCase()+','+path; if(C[dn]){ err('New-ADOrganizationalUnit','An attempt was made to add an object to the directory with a name that is already in use','ResourceExists'); return; } addC(nm,'ou',path); fresh[dn]=1; },
       'new-aduser':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADUser : требуется -Name','e'); return; } var sam=a.P.samaccountname||nm; var path=normDN(a.P.path||('cn=users,'+ROOT)); if(path!==ROOT&&!C[path]){ err('New-ADUser','Directory object not found'); return; }
         if(U[String(sam).toLowerCase()]){ err('New-ADUser','The specified account already exists','ResourceExists'); return; }
-        if(/\s/.test(sam)){ say('# Diqqat: SamAccountName bo‘sh joysiz bo‘lishi kerak — -SamAccountName d.rahimova kabi bering.','y'); }
-        var en=bool(a.P.enabled); if(en&&!a.P.accountpassword){ err('New-ADUser','The password does not meet the length, complexity, or history requirement of the domain.','InvalidData'); say('# Yoqilgan hisob uchun -AccountPassword (Read-Host -AsSecureString) yoki (ConvertTo-SecureString "..." -AsPlainText -Force) bering.','c'); return; }
-        addU(String(sam),String(nm),path,en); fresh['u:'+String(sam).toLowerCase()]=1; G['domain users'].members.push(String(sam).toLowerCase()); if(!en) say('# Hisob yaratildi, lekin o‘chirilgan holatda (Enabled = False). Sukut bo‘yicha New-ADUser hisobni o‘chiq yaratadi!','y'); },
-      'new-adgroup':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADGroup : требуется -Name','e'); return; } var sc=a.P.groupscope; if(!sc){ say('cmdlet New-ADGroup at command pipeline position 1\nSupply values for the following parameters:\nGroupScope: (simulyator: -GroupScope Global|DomainLocal|Universal bering)','e'); return; }
+        if(/\s/.test(sam)){ say('# Внимание: SamAccountName должен быть без пробелов — задавайте так: -SamAccountName d.rahimova.','y'); }
+        var en=bool(a.P.enabled); if(en&&!a.P.accountpassword){ err('New-ADUser','The password does not meet the length, complexity, or history requirement of the domain.','InvalidData'); say('# Для включённой учётной записи укажите -AccountPassword (Read-Host -AsSecureString) или (ConvertTo-SecureString "..." -AsPlainText -Force).','c'); return; }
+        addU(String(sam),String(nm),path,en); fresh['u:'+String(sam).toLowerCase()]=1; G['domain users'].members.push(String(sam).toLowerCase()); if(!en) say('# Учётная запись создана, но отключена (Enabled = False). По умолчанию New-ADUser создаёт отключённую запись!','y'); },
+      'new-adgroup':function(a){ var nm=a.P.name||a.pos[0]; if(!nm){ say('New-ADGroup : требуется -Name','e'); return; } var sc=a.P.groupscope; if(!sc){ say('cmdlet New-ADGroup at command pipeline position 1\nSupply values for the following parameters:\nGroupScope: (симулятор: укажите -GroupScope Global|DomainLocal|Universal)','e'); return; }
         var scope={global:'Global',domainlocal:'DomainLocal',universal:'Universal','0':'DomainLocal','1':'Global','2':'Universal'}[String(sc).toLowerCase()]; if(!scope){ say("New-ADGroup : Cannot convert value '"+sc+"' to type GroupScope.",'e'); return; }
         var cat={security:'Security',distribution:'Distribution'}[String(a.P.groupcategory||'Security').toLowerCase()]||'Security'; var path=normDN(a.P.path||('cn=users,'+ROOT)); if(path!==ROOT&&!C[path]){ err('New-ADGroup','Directory object not found'); return; }
         if(G[String(nm).toLowerCase()]){ err('New-ADGroup','The specified group already exists','ResourceExists'); return; } G[String(nm).toLowerCase()]={name:String(nm),scope:scope,cat:cat,parent:path,members:[]}; fresh['g:'+String(nm).toLowerCase()]=1; },
-      'add-adgroupmember':function(a,rm){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } var ms=String(a.P.members||a.pos[1]||'').split(',').map(function(s){return s.trim();}).filter(Boolean); if(!ms.length){ say('-Members kerak','e'); return; }
+      'add-adgroupmember':function(a,rm){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"' under: 'DC=adu,DC=local'."); return; } var ms=String(a.P.members||a.pos[1]||'').split(',').map(function(s){return s.trim();}).filter(Boolean); if(!ms.length){ say('Нужен -Members','e'); return; }
         for(var i=0;i<ms.length;i++){ var x=findU(ms[i]); if(!x){ err(rm?'Remove-ADGroupMember':'Add-ADGroupMember',"Cannot find an object with identity: '"+ms[i]+"' under: 'DC=adu,DC=local'."); return; } var s=x.sam.toLowerCase(), ix=g.members.indexOf(s); if(rm){ if(ix>=0) g.members.splice(ix,1); } else if(ix<0) g.members.push(s); } },
       'remove-adgroupmember':function(a){ H['add-adgroupmember'](a,true); },
       'get-adgroupmember':function(a){ var g=findG(a.P.identity||a.pos[0]); if(!g){ err('Get-ADGroupMember',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } table(g.members.map(function(s){ var x=U[s]; return [x.name,x.sam,'user']; }),['name','SamAccountName','objectClass']); },
@@ -906,16 +906,16 @@ The target server will be configured as a domain controller and restarted...</pr
       'unlock-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Unlock-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } FL.seen=1; x.locked=false; },
       'disable-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Disable-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } x.enabled=false; },
       'enable-adaccount':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Enable-ADAccount',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } x.enabled=true; },
-      'set-adaccountpassword':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADAccountPassword',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(!a.P.newpassword){ say('Please enter the desired password for \''+x.name+'\'\nPassword: ********  (simulyator)','c'); } if(x.locked) say('# Parol yangilandi, lekin hisob hali qulflangan — Unlock-ADAccount ham kerak.','y'); },
+      'set-adaccountpassword':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADAccountPassword',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(!a.P.newpassword){ say('Please enter the desired password for \''+x.name+'\'\nPassword: ********  (симулятор)','c'); } if(x.locked) say('# Пароль обновлён, но учётная запись всё ещё заблокирована — нужен и Unlock-ADAccount.','y'); },
       'set-aduser':function(a){ var x=findU(a.P.identity||a.pos[0]); if(!x){ err('Set-ADUser',"Cannot find an object with identity: '"+(a.P.identity||a.pos[0])+"'"); return; } if(a.P.enabled!==undefined) x.enabled=bool(a.P.enabled); },
       'cls':function(){ o.innerHTML=''; }, 'clear-host':function(){ o.innerHTML=''; },
       'import-module':function(){ }
     };
     function run(line){ say('PS C:\\> '+line); if(!line.trim()) return; hist.push(line); hi=hist.length; fresh={};
-      var a=parse(tok(line)); var f=H[a.cmd]; if(!f){ say(a.raw+" : The term '"+a.raw+"' is not recognized as the name of a cmdlet, function, script file, or operable program.\n# Get-Help — simulyatordagi buyruqlar ro‘yxati.",'e'); return; }
+      var a=parse(tok(line)); var f=H[a.cmd]; if(!f){ say(a.raw+" : The term '"+a.raw+"' is not recognized as the name of a cmdlet, function, script file, or operable program.\n# Get-Help — список команд симулятора.",'e'); return; }
       f(a); check(); render(); }
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
-    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n# DC01.adu.local — ActiveDirectory moduli yuklangan. Get-Help — buyruqlar ro‘yxati.','c'); render();
+    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n# DC01.adu.local — модуль ActiveDirectory загружен. Get-Help — список команд.','c'); render();
   })();
   </script>
 
@@ -978,16 +978,16 @@ C:\&gt; gpresult /r | findstr /i "Applied"
   (function(){
     var W=document.getElementById('m10-perm'); if(!W) return;
     var GR=['Domain Users','GG_Buxgalteriya','GG_Amaliyotchi'];
-    var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny (hammasi)'];
+    var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny (всё)'];
     var st={sh:[3,0,0],nt:[2,3,0]};
-    var US=[['Dilnoza (buxgalter)',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
-    var LV=['Kirish yo‘q','Faqat o‘qish','O‘zgartirish','To‘liq nazorat'];
+    var US=[['Дильноза (бухгалтер)',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
+    var LV=['Нет доступа','Только чтение','Изменение','Полный доступ'];
     W.querySelector('.m10p-b').innerHTML=GR.map(function(g,i){ return '<tr><td><code>'+g+'</code></td><td><select data-t="sh" data-i="'+i+'">'+SH.map(function(x,j){return '<option value="'+j+'"'+(st.sh[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td><td><select data-t="nt" data-i="'+i+'">'+NT.map(function(x,j){return '<option value="'+j+'"'+(st.nt[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td></tr>'; }).join('');
     function calc(){ var okN=0;
       var html=US.map(function(u){ var s=0,n=0,deny=false; u[1].forEach(function(g){ s=Math.max(s,st.sh[g]); if(st.nt[g]===4) deny=true; else n=Math.max(n,st.nt[g]); }); if(deny) n=0; var e=Math.min(s,n), good=e===u[2]; if(good) okN++;
-        return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>kerak: '+LV[u[2]]+'</small></div>'; }).join('');
+        return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>нужно: '+LV[u[2]]+'</small></div>'; }).join('');
       var noFull=st.nt.indexOf(3)<0; W.querySelector('.m10p-r').innerHTML=html;
-      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Mukammal!</b> Eng kam imtiyoz tamoyili bajarildi. E’tibor bering: Deny yagona yo‘l edi, chunki amaliyotchi ham Domain Users a’zosi.':'Holat: '+sc+' / 4 shart bajarildi.'+(noFull?'':' В NTFS всё ещё есть Full Control.'));
+      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Превосходно!</b> Принцип наименьших привилегий соблюдён. Обратите внимание: Deny был единственным путём, потому что практикант тоже входит в Domain Users.':'Holat: '+sc+' / 4 условий выполнено.'+(noFull?'':' В NTFS всё ещё есть Full Control.'));
       if(window.KG&&window.KG.setScore) window.KG.setScore('m10-perm',sc,4,'Эффективное право: share + NTFS'); }
     W.addEventListener('change',function(e){ var s=e.target; if(!s.getAttribute('data-t')) return; st[s.getAttribute('data-t')][+s.getAttribute('data-i')]=+s.value; calc(); });
     calc();
@@ -1044,9 +1044,9 @@ for _ in range(n):
   </script></div>
 
   <div class="w-trials" data-title="Предскажите, затем проверьте в калькуляторе"><script type="application/json">
-  [{"t":"Share Read, NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Что Sevara сможет делать по сети?","o":["To‘liq nazorat","Faqat o‘qish","Kirish yo‘q","O‘zgartirish"],"a":1},"result":"Faqat o‘qish","why":"Tarmoq orqali samarali huquq — share va NTFS’ning kichigi: min(Read, Full) = Read.","more":"Если Sevara придёт к серверу и войдёт локально, будет действовать Full Control в NTFS (разрешения share — только для сети)."},
-   {"t":"Сумма двух групп","task":"<p>Dilnoza: Domain Users (NTFS Read) va GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Natija?","o":["Faqat o‘qish","O‘zgartirish","Kirish yo‘q","To‘liq nazorat"],"a":1},"result":"O‘zgartirish","why":"Bir darajadagi guruh ruxsatlari qo‘shiladi: NTFS = max(Read, Modify) = Modify; share = Change → min = O‘zgartirish."},
-   {"t":"Deny и членство","task":"<p>GG_Amaliyotchi uchun NTFS = Deny, Domain Users NTFS = Modify, share Domain Users = Change.</p>","predict":{"q":"Что может делать Timur?","o":["O‘zgartirish","Faqat o‘qish","Kirish yo‘q","Faqat yozish"],"a":2},"result":"Kirish yo‘q","why":"Явный Deny сильнее любого Allow. Используйте Deny осторожно: когда человек состоит в нескольких группах, он может привести к неожиданным блокировкам."}]
+  [{"t":"Share Read, NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Что Sevara сможет делать по сети?","o":["Полный доступ","Только чтение","Нет доступа","Изменение"],"a":1},"result":"Только чтение","why":"Эффективное право по сети — меньшее из share и NTFS: min(Read, Full) = Read.","more":"Если Sevara придёт к серверу и войдёт локально, будет действовать Full Control в NTFS (разрешения share — только для сети)."},
+   {"t":"Сумма двух групп","task":"<p>Дильноза: Domain Users (NTFS Read) и GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Natija?","o":["Только чтение","Изменение","Нет доступа","Полный доступ"],"a":1},"result":"Изменение","why":"Разрешения групп одного уровня складываются: NTFS = max(Read, Modify) = Modify; share = Change → min = Изменение."},
+   {"t":"Deny и членство","task":"<p>Для GG_Amaliyotchi NTFS = Deny, Domain Users NTFS = Modify, share Domain Users = Change.</p>","predict":{"q":"Что может делать Timur?","o":["Изменение","Только чтение","Нет доступа","Только запись"],"a":2},"result":"Нет доступа","why":"Явный Deny сильнее любого Allow. Используйте Deny осторожно: когда человек состоит в нескольких группах, он может привести к неожиданным блокировкам."}]
   </script></div>
 </section>
 
@@ -1081,7 +1081,7 @@ for _ in range(n):
   [{"s":"В Server Core нет графического интерфейса, поэтому им нельзя управлять удалённо.","a":false,"e":"Наоборот: он рассчитан на удалённое управление (Server Manager, Windows Admin Center, PowerShell Remoting)."},
    {"s":"OU — это группа безопасности, ей можно выдавать права на папку.","a":false,"e":"OU — контейнер управления (GPO, делегирование). Права выдаются группам."},
    {"s":"Членами Global-группы могут быть только учётные записи этого же домена.","a":true,"e":"Поэтому она используется для «сбора людей»."},
-   {"s":"Share = Change, NTFS = Read bo‘lsa, tarmoq orqali foydalanuvchi faylni o‘zgartira oladi.","a":false,"e":"min(Change, Read) = Read."},
+   {"s":"Если Share = Change, а NTFS = Read, пользователь может изменить файл по сети.","a":false,"e":"min(Change, Read) = Read."},
    {"s":"Явно заданное разрешение Deny сильнее Allow.","a":true,"e":"Поэтому используйте Deny редко и обдуманно."}]
   </script></div>
 </section>
@@ -1091,14 +1091,14 @@ for _ in range(n):
   <div class="w-quiz" data-title="Итоговый тест по лекции 10"><script type="application/json">
   [{"q":"Какая редакция подходит для центра обработки данных, где работает много виртуальных машин?","o":["Datacenter","Essentials","Standard","Home"],"a":0,"e":"Datacenter даёт право на неограниченное число ВМ."},
    {"q":"Какая команда устанавливает роли и компоненты в PowerShell?","o":["Install-WindowsFeature","New-ADUser","Add-Role","Enable-Server"],"a":0,"e":"Например: <code>Install-WindowsFeature DHCP -IncludeManagementTools</code>."},
-   {"q":"Что используется в Active Directory, чтобы группировать объекты по отделам и привязывать к ним GPO?","o":["OU","Global guruh","Sayt","Share"],"a":0,"e":"OU — организационная единица."},
-   {"q":"Какой сервер хранит базу AD и выполняет аутентификацию?","o":["Domen kontrolleri","Fayl server","DHCP server","Print server"],"a":0,"e":"DC — NTDS.dit bazasi bilan."},
+   {"q":"Что используется в Active Directory, чтобы группировать объекты по отделам и привязывать к ним GPO?","o":["OU","Global guruh","Сайт","Share"],"a":0,"e":"OU — организационная единица."},
+   {"q":"Какой сервер хранит базу AD и выполняет аутентификацию?","o":["Контроллер домена","Fayl server","DHCP server","Print server"],"a":0,"e":"DC — с базой NTDS.dit."},
    {"q":"Какой основной протокол аутентификации в AD?","o":["Kerberos","FTP","SNMP","SMTP"],"a":0,"e":"Kerberos, port 88."},
    {"q":"В AGDLP какой группе выдаётся право (Permission)?","o":["Domain Local","Global","Universal","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions."},
-   {"q":"Какая команда разблокирует заблокированную учётную запись?","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable — o‘chirilgan hisobni yoqadi; qulf boshqa holat."},
-   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","Kirish yo‘q"],"a":0,"e":"Берётся самое строгое."},
+   {"q":"Какая команда разблокирует заблокированную учётную запись?","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable включает отключённую учётную запись; блокировка — это другое состояние."},
+   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","Нет доступа"],"a":0,"e":"Берётся самое строгое."},
    {"q":"На каком порту работает протокол SMB?","o":["TCP 445","TCP 80","UDP 53","TCP 3389"],"a":0,"e":"3389 — RDP, 53 — DNS."},
-   {"q":"В каком порядке применяются GPO?","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","Tartib yo‘q"],"a":0,"e":"LSDOU; oxirgi qo‘llangani (eng yaqin OU) ustun."}]
+   {"q":"В каком порядке применяются GPO?","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","Порядка нет"],"a":0,"e":"LSDOU; побеждает применённая последней (ближайшая OU)."}]
   </script></div>
 </section>
 
@@ -1127,7 +1127,7 @@ for _ in range(n):
     <li>Создайте одну общую папку, настройте разрешения share и NTFS; проверьте двумя разными пользователями и сделайте скриншот.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Universitet fakulteti: dekanat, 4 kafedra, talabalar; har kafedra uchun umumiy papka.","Tuman hokimligi: rahbariyat, 5 bo‘lim, murojaatlar bilan ishlash bo‘limi; bo‘lim papkalari.","Bank filiali: boshqaruv, kredit bo‘limi, kassa, IT; kredit hujjatlari papkasi (qattiq huquqlar).","Школа: администрация, учителя (по предметам), ученики компьютерного класса.","Больница: главный врач, отделения (терапия, хирургия, лаборатория), регистратура.","IT Park startapi: dasturchilar, dizaynerlar, buxgalteriya, HR; loyiha papkalari.","Офис склада Uzum: руководство, логистика, операторы склада (смены), IT.","Сеть интернет-кафе: OU для 3 филиалов, кассиры, технические сотрудники.","Гостиница: ресепшн, обслуживание, ресторан, бухгалтерия.","Завод: офис, мастера производства, контроль качества, склад.","Нотариальная контора: нотариусы, помощники, архив (только чтение).","Колледж: дирекция, преподаватели, старосты групп, библиотека."]
+  ["Факультет университета: деканат, 4 кафедры, студенты; общая папка для каждой кафедры.","Районный хокимият: руководство, 5 отделов, отдел работы с обращениями; папки отделов.","Филиал банка: управление, кредитный отдел, касса, IT; папка кредитных документов (строгие права).","Школа: администрация, учителя (по предметам), ученики компьютерного класса.","Больница: главный врач, отделения (терапия, хирургия, лаборатория), регистратура.","Стартап IT Park: разработчики, дизайнеры, бухгалтерия, HR; папки проектов.","Офис склада Uzum: руководство, логистика, операторы склада (смены), IT.","Сеть интернет-кафе: OU для 3 филиалов, кассиры, технические сотрудники.","Гостиница: ресепшн, обслуживание, ресторан, бухгалтерия.","Завод: офис, мастера производства, контроль качества, склад.","Нотариальная контора: нотариусы, помощники, архив (только чтение).","Колледж: дирекция, преподаватели, старосты групп, библиотека."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1471,7 +1471,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

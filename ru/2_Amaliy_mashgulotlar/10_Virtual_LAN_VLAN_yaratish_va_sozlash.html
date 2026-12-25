@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"vlan.dat","d":"Switch flash xotirasidagi VLAN bazasi (1–1005 VLAN’lar). <code>erase startup-config</code> uni o‘chirmaydi — <code>delete flash:vlan.dat</code> kerak."},
-   {"t":"interface range","d":"Настройка нескольких портов: <code>interface range fa0/1 - 10</code>."},
-   {"t":"DTP","d":"Dynamic Trunking Protocol Порты Cisco согласовывают друг с другом о стволе 2960 по умолчанию <code>dynamic auto</code>: если с обеих сторон авто, то багажник не поднимается."},
-   {"t":"Allowed VLAN","d":"Список VLAN, разрешенных к прохождению через ствол. <code>add</code>/<code>remove</code> bilan o‘zgartiriladi."},
-   {"t":"Subinterfeys","d":"Router fizik portining mantiqiy bo‘lagi: <code>G0/0.20</code>. Har biri bitta VLAN uchun shlyuz."},
-   {"t":"encapsulation dot1Q","d":"Указывает подинтерфейсу , какие теги VLAN принимать: <code>encapsulation dot1Q 20</code>."},
-   {"t":"показать интерфейсы","d":"Список портов ствола, их нативных ВЛЭН и разрешенных ВЛЭН."},
-   {"t":"VLSM","d":"Variable Length Subnet Mask Назначить субсети различной длины для каждой ВLAN."}
+   {"t":"vlan.dat","d":"База VLAN во флеш-памяти коммутатора (VLAN 1–1005). <code>erase startup-config</code> её не удаляет — нужна команда <code>delete flash:vlan.dat</code>."},
+   {"t":"interface range","d":"Настройка сразу нескольких портов: <code>interface range fa0/1 - 10</code>."},
+   {"t":"DTP","d":"Dynamic Trunking Protocol — порты Cisco договариваются друг с другом о trunk. На 2960 по умолчанию стоит <code>dynamic auto</code>: если обе стороны auto, trunk не поднимается."},
+   {"t":"Allowed VLAN","d":"Список VLAN, которым разрешено проходить по trunk. Изменяется с помощью <code>add</code>/<code>remove</code>."},
+   {"t":"Subinterfeys","d":"Логическая часть физического порта маршрутизатора: <code>G0/0.20</code>. Каждый служит шлюзом для одной VLAN."},
+   {"t":"encapsulation dot1Q","d":"Указывает субинтерфейсу, какой тег VLAN принимать: <code>encapsulation dot1Q 20</code>."},
+   {"t":"show interfaces trunk","d":"Список trunk-портов, их native VLAN и разрешённых VLAN."},
+   {"t":"VLSM","d":"Variable Length Subnet Mask — выделение каждой VLAN подсети по её размеру (разной длины)."}
   ]
   </script></div>
 </section>
@@ -787,19 +787,19 @@ h2{letter-spacing:.01em}
     function swShow(x,t){
       if(Wd(t[0],'vlan',1)&&(!t[1]||Wd(t[1],'brief',2))){ var L=['VLAN Name                             Status    Ports','---- -------------------------------- --------- -------------------------------'];
         Object.keys(x.V).map(Number).sort(function(a,b){return a-b;}).forEach(function(v){ var ps=Object.keys(x.P).filter(function(n){ return x.P[n].mode!=='trunk'&&x.P[n].acc===v; }); var lines=[]; for(var i=0;i<ps.length;i+=4) lines.push(ps.slice(i,i+4).join(', ')+(i+4<ps.length?',':'')); L.push(pad(v,5)+pad(x.V[v],33)+pad('active',10)+(lines[0]||'')); for(var j=1;j<lines.length;j++) L.push(pad('',48)+lines[j]); });
-        L.push('1002 fddi-default act/unsup (по умолчанию)','1003 token-ring-default act/unsup','1004 fddinet-default act/unsup (по умолчанию)','1005 trnet-default act/unsup (по умолчанию)'); say(L.join('\n')); return; }
+        L.push('1002 fddi-default                     act/unsup','1003 token-ring-default               act/unsup','1004 fddinet-default                  act/unsup','1005 trnet-default                    act/unsup'); say(L.join('\n')); return; }
       if(Wd(t[0],'interfaces',2)&&Wd(t[1]||'','trunk',2)){ var tr=Object.keys(x.P).filter(function(n){ return trunkUp(x.name,n); }); if(!tr.length){ say(''); return; }
-        var L2=['Порт- режим инкапсуляции Status Native vlan']; tr.forEach(function(n){ L2.push(pad(n,12)+pad(x.P[n].mode==='trunk'?'on':'auto',13)+pad('802.1q',15)+pad('trunking',14)+x.P[n].nat); });
-        L2.push('','Port Vlans allowed on trunk (Порт Вланс разрешен на стволе)'); tr.forEach(function(n){ L2.push(pad(n,12)+fl(x.P[n].allow)); });
-        L2.push('','Port Vlans разрешен и активен в домене управления'); tr.forEach(function(n){ var a=x.P[n].allow==='ALL'?Object.keys(x.V).map(Number):x.P[n].allow.filter(function(v){return x.V[v];}); L2.push(pad(n,12)+fl(a.sort(function(p,q){return p-q;}))); }); say(L2.join('\n')); return; }
+        var L2=['Port        Mode         Encapsulation  Status        Native vlan']; tr.forEach(function(n){ L2.push(pad(n,12)+pad(x.P[n].mode==='trunk'?'on':'auto',13)+pad('802.1q',15)+pad('trunking',14)+x.P[n].nat); });
+        L2.push('','Port        Vlans allowed on trunk'); tr.forEach(function(n){ L2.push(pad(n,12)+fl(x.P[n].allow)); });
+        L2.push('','Port        Vlans allowed and active in management domain'); tr.forEach(function(n){ var a=x.P[n].allow==='ALL'?Object.keys(x.V).map(Number):x.P[n].allow.filter(function(v){return x.V[v];}); L2.push(pad(n,12)+fl(a.sort(function(p,q){return p-q;}))); }); say(L2.join('\n')); return; }
       if(Wd(t[0],'running-config',3)){ var R=['hostname '+x.name,'!']; Object.keys(x.V).map(Number).filter(function(v){return v>1;}).forEach(function(v){ R.push('vlan '+v,' name '+x.V[v],'!'); });
-        Object.keys(x.P).forEach(function(n){ var p=x.P[n], y=['interface '+(n.charAt(0)==='F'?'FastEthernet':'GigabitEthernet')+n.slice(2)]; if(p.mode==='access'){ if(p.acc!==1) y.push(' switchport access vlan (пропускная система) '+p.acc); y.push(' switchport mode access (пропускная способность)'); } if(p.mode==='trunk'){ if(p.nat!==1) y.push(' switchport trunk native vlan (нативный привод) '+p.nat); if(p.allow!=='ALL') y.push(' switchport trunk allowed vlan (недопустимо использовать) '+fl(p.allow)); y.push(' switchport mode trunk (режим переключения)'); } if(p.shut) y.push(' shutdown'); R=R.concat(y,'!'); }); R.push('end'); say(R.join('\n')); return; }
-      say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); }
+        Object.keys(x.P).forEach(function(n){ var p=x.P[n], y=['interface '+(n.charAt(0)==='F'?'FastEthernet':'GigabitEthernet')+n.slice(2)]; if(p.mode==='access'){ if(p.acc!==1) y.push(' switchport access vlan '+p.acc); y.push(' switchport mode access'); } if(p.mode==='trunk'){ if(p.nat!==1) y.push(' switchport trunk native vlan '+p.nat); if(p.allow!=='ALL') y.push(' switchport trunk allowed vlan '+fl(p.allow)); y.push(' switchport mode trunk'); } if(p.shut) y.push(' shutdown'); R=R.concat(y,'!'); }); R.push('end'); say(R.join('\n')); return; }
+      say("% Invalid input detected at '^' marker.",'e'); }
     function swCmd(x,t,R,line){
       if(x.mode==='vlan'&&Wd(t[0],'name',2)&&R[1]){ x.V[x.cv]=R.slice(1).join(' '); return true; }
       if(x.mode==='ifc'){ var sp=Wd(t[0],'switchport',2);
         if(sp&&Wd(t[1]||'','mode',2)&&t[2]){ var m=Wd(t[2],'access',2)?'access':Wd(t[2],'trunk',2)?'trunk':Wd(t[2],'dynamic',2)?'dynamic':null; if(!m){ say('% Invalid input','e'); return true; } x.cur.forEach(function(n){ x.P[n].mode=m; }); return true; }
-        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return true; } if(!x.V[a]){ x.V[a]='VLAN'+('000'+a).slice(-4); say('% Access VLAN не существует . Creating vlan '+a,'e'); } x.cur.forEach(function(n){ x.P[n].acc=a; }); return true; }
+        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return true; } if(!x.V[a]){ x.V[a]='VLAN'+('000'+a).slice(-4); say('% Access VLAN does not exist. Creating vlan '+a,'e'); } x.cur.forEach(function(n){ x.P[n].acc=a; }); return true; }
         if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','native',2)&&t[4]){ var nv=+t[4]; if(!(nv>=1&&nv<=4094)){ say('% Invalid VLAN','e'); return true; } x.cur.forEach(function(n){ x.P[n].nat=nv; }); return true; }
         if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','allowed',2)&&t[4]){ var op=t[4];
           if(op==='all'){ x.cur.forEach(function(n){ x.P[n].allow='ALL'; }); return true; }
@@ -810,24 +810,24 @@ h2{letter-spacing:.01em}
         if(Wd(t[0],'no')&&Wd(t[1]||'','shutdown',4)){ x.cur.forEach(function(n){ x.P[n].shut=false; }); return true; }
         if(Wd(t[0],'description',4)||Wd(t[0],'spanning-tree',2)) return true; }
       if(Wd(t[0],'vlan',2)&&t[1]&&/^\d+$/.test(t[1])){ var v=+t[1]; if(v<1||v>4094||(v>=1002&&v<=1005)){ say('% Bad VLAN','e'); return true; } if(!x.V[v]) x.V[v]='VLAN'+('000'+v).slice(-4); x.cv=v; x.mode='vlan'; return true; }
-      if(Wd(t[0],'no')&&Wd(t[1]||'','vlan',2)&&t[2]){ var w=+t[2]; if(w===1){ say('% Default VLAN 1 не может быть удален .','e'); return true; } delete x.V[w]; return true; }
-      if(Wd(t[0],'interface',3)){ var isR=Wd(t[1]||'','range',1); var lst=ifs(line.split(/\s+/).slice(isR?2:1).join(''),isR); if(!lst){ say('% Недействительный тип интерфейса и номер','e'); return true; } x.cur=lst; x.mode='ifc'; return true; }
+      if(Wd(t[0],'no')&&Wd(t[1]||'','vlan',2)&&t[2]){ var w=+t[2]; if(w===1){ say('% Default VLAN 1 may not be deleted.','e'); return true; } delete x.V[w]; return true; }
+      if(Wd(t[0],'interface',3)){ var isR=Wd(t[1]||'','range',1); var lst=ifs(line.split(/\s+/).slice(isR?2:1).join(''),isR); if(!lst){ say('% Invalid interface type and number','e'); return true; } x.cur=lst; x.mode='ifc'; return true; }
       return false; }
     /* ---------- router ---------- */
     function rIf(s){ var m=String(s||'').toLowerCase().replace(/\s+/g,'').match(/^(g|gi|gig|giga|gigabitethernet)0\/0(?:\.(\d+))?$/); if(!m) return null; return m[2]?'G0/0.'+m[2]:'G0/0'; }
     function subUp(n){ var p=D.R1.IF['G0/0']; return p.up&&D.R1.IF[n]&&!D.R1.IF[n].down; }
     function rShow(t){ var IF=D.R1.IF, ks=Object.keys(IF).sort();
-      if(Wd(t[0],'ip')&&Wd(t[1]||'','interface',3)&&Wd(t[2]||'','brief',2)){ var L=['IP-адрес интерфейса OK? Method Status Protocol']; ks.forEach(function(k){ var i=IF[k], ph=k==='G0/0', up=ph?i.up:subUp(k); L.push(pad('GigabitEthernet'+k.slice(1),23)+pad(i.ip===null?'unassigned':n2ip(i.ip),16)+pad('YES',4)+pad(i.ip===null?'unset':'manual',7)+pad(up?'up':(ph?'administratively down':'down'),22)+(up?'up':'down')); }); L.push(pad('GigabitEthernet0/1',23)+pad('unassigned',16)+'YES unset down административно вниз'); say(L.join('\n')); return; }
-      if(Wd(t[0],'ip')&&Wd(t[1]||'','route',2)){ var R=['Коды: L - local, C - connected, S - static','','Gateway of last resort не установлен','']; ks.forEach(function(k){ var i=IF[k]; if(k!=='G0/0'&&subUp(k)&&i.ip!==null&&i.enc){ var net=(i.ip&i.mask)>>>0; R.push('C        '+n2ip(net)+'/'+pfx(i.mask)+' is directly connected, GigabitEthernet'+k.slice(1),'L        '+n2ip(i.ip)+'/32 is directly connected, GigabitEthernet'+k.slice(1)); } }); say(R.join('\n')); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1]||'','interface',3)&&Wd(t[2]||'','brief',2)){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; ks.forEach(function(k){ var i=IF[k], ph=k==='G0/0', up=ph?i.up:subUp(k); L.push(pad('GigabitEthernet'+k.slice(1),23)+pad(i.ip===null?'unassigned':n2ip(i.ip),16)+pad('YES',4)+pad(i.ip===null?'unset':'manual',7)+pad(up?'up':(ph?'administratively down':'down'),22)+(up?'up':'down')); }); L.push(pad('GigabitEthernet0/1',23)+pad('unassigned',16)+'YES unset  administratively down down'); say(L.join('\n')); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1]||'','route',2)){ var R=['Codes: L - local, C - connected, S - static','','Gateway of last resort is not set','']; ks.forEach(function(k){ var i=IF[k]; if(k!=='G0/0'&&subUp(k)&&i.ip!==null&&i.enc){ var net=(i.ip&i.mask)>>>0; R.push('C        '+n2ip(net)+'/'+pfx(i.mask)+' is directly connected, GigabitEthernet'+k.slice(1),'L        '+n2ip(i.ip)+'/32 is directly connected, GigabitEthernet'+k.slice(1)); } }); say(R.join('\n')); return; }
       if(Wd(t[0],'running-config',3)){ var C=['hostname R1','!']; ks.forEach(function(k){ var i=IF[k]; C.push('interface GigabitEthernet'+k.slice(1)); if(i.enc) C.push(' encapsulation dot1Q '+i.enc+(i.nat?' native':'')); C.push(i.ip===null?' no ip address':' ip address '+n2ip(i.ip)+' '+n2ip(i.mask)); if(k==='G0/0'&&!i.up) C.push(' shutdown'); C.push('!'); }); C.push('end'); say(C.join('\n')); return; }
-      say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); }
+      say("% Invalid input detected at '^' marker.",'e'); }
     function rCmd(x,t,R,line){
-      if(Wd(t[0],'interface',3)){ var n=rIf(R.slice(1).join('')); if(!n){ say('% Недействительный тип интерфейса и номер','e'); return true; } if(!x.IF[n]){ x.IF[n]={up:true,ip:null,mask:null,enc:null,nat:false}; } x.cur=n; x.mode=n.indexOf('.')>0?'sub':'ifc'; return true; }
+      if(Wd(t[0],'interface',3)){ var n=rIf(R.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return true; } if(!x.IF[n]){ x.IF[n]={up:true,ip:null,mask:null,enc:null,nat:false}; } x.cur=n; x.mode=n.indexOf('.')>0?'sub':'ifc'; return true; }
       if(x.mode==='ifc'||x.mode==='sub'){ var i=x.IF[x.cur];
-        if(Wd(t[0],'encapsulation',3)){ if(x.mode!=='sub'){ say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return true; } if(!Wd(t[1]||'','dot1q',4)||!/^\d+$/.test(t[2]||'')){ say('% Incomplete command.','e'); return true; } i.enc=+t[2]; i.nat=t[3]==='native'; return true; }
+        if(Wd(t[0],'encapsulation',3)){ if(x.mode!=='sub'){ say("% Invalid input detected at '^' marker.",'e'); return true; } if(!Wd(t[1]||'','dot1q',4)||!/^\d+$/.test(t[2]||'')){ say('% Incomplete command.','e'); return true; } i.enc=+t[2]; i.nat=t[3]==='native'; return true; }
         if(Wd(t[0],'ip')&&Wd(t[1]||'','address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ say('% Incomplete command.','e'); return true; } if(!maskOk(m)){ say('Bad mask /'+t[3]+' for address '+t[2],'e'); return true; }
           if(x.mode==='sub'&&!i.enc){ say('% Configuring IP routing on a LAN subinterface is only allowed if that subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q, or ISL vLAN.','e'); return true; }
-          for(var k in x.IF){ var j=x.IF[k]; if(k!==x.cur&&j.ip!==null&&((j.ip&j.mask)>>>0)===((a&m)>>>0)){ say('% '+n2ip((a&m)>>>0)+' пересекается с GigabitEthernet'+k.slice(1),'e'); return true; } }
+          for(var k in x.IF){ var j=x.IF[k]; if(k!==x.cur&&j.ip!==null&&((j.ip&j.mask)>>>0)===((a&m)>>>0)){ say('% '+n2ip((a&m)>>>0)+' overlaps with GigabitEthernet'+k.slice(1),'e'); return true; } }
           i.ip=a; i.mask=m; return true; }
         if(Wd(t[0],'no')&&Wd(t[1]||'','shutdown',4)){ if(x.cur==='G0/0'&&!i.up){ i.up=true; say('%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up','c'); } else i.down=false; return true; }
         if(Wd(t[0],'shutdown',4)){ if(x.cur==='G0/0') i.up=false; else i.down=true; return true; }
@@ -836,30 +836,30 @@ h2{letter-spacing:.01em}
     /* ---------- tarmoq mantiqi ---------- */
     var PC={'PC-B1':{sw:'SW1',p:'Fa0/1',ip:'10.10.10.11',gw:'10.10.10.1'},'PC-D1':{sw:'SW1',p:'Fa0/6',ip:'10.10.20.11',gw:'10.10.20.1'},'PC-B2':{sw:'SW2',p:'Fa0/2',ip:'10.10.10.12',gw:'10.10.10.1'},'PC-T1':{sw:'SW2',p:'Fa0/11',ip:'10.10.30.11',gw:'10.10.30.1'}};
     function trunkUp(sw,n){ var p=D[sw].P[n]; if(p.shut) return false; if(sw==='SW1'&&n==='Gi0/2') return p.mode==='trunk'; if(n!=='Gi0/1') return false; var other=D[sw==='SW1'?'SW2':'SW1'].P['Gi0/1']; if(other.shut) return false; return (p.mode==='trunk'&&other.mode!=='access')||(other.mode==='trunk'&&p.mode!=='access'); }
-    function vOf(pc){ var p=D[pc.sw].P[pc.p]; if(p.shut) return {e:pc.sw+' '+pc.p+' o‘chirilgan (shutdown)'}; if(p.mode==='trunk') return {e:pc.sw+' '+pc.p+' Требуется доступ к компьютеру в trunk-режиме'}; if(!D[pc.sw].V[p.acc]) return {e:pc.sw+' da VLAN '+p.acc+' не существует (порт inactive)'}; return {v:p.acc}; }
+    function vOf(pc){ var p=D[pc.sw].P[pc.p]; if(p.shut) return {e:pc.sw+' '+pc.p+' выключен (shutdown)'}; if(p.mode==='trunk') return {e:pc.sw+' '+pc.p+' в режиме trunk — для компьютера нужен access'}; if(!D[pc.sw].V[p.acc]) return {e:pc.sw+' da VLAN '+p.acc+' не существует (port inactive)'}; return {v:p.acc}; }
     function l2(a,v,b,why){ if(a===b) return true; var p1=D.SW1.P['Gi0/1'], p2=D.SW2.P['Gi0/1'];
-      if(!trunkUp('SW1','Gi0/1')){ why.push('Кабель SW1SW2 не является стволом'+(p1.mode!=='trunk'&&p2.mode!=='trunk'?' (ikkala tomon dynamic auto yoki access)':'')); return false; }
-      if(!D.SW1.V[v]||!D.SW2.V[v]){ why.push('VLAN '+v+' '+(!D.SW1.V[v]?'SW1':'SW2')+' отсутствует в базе данных ствол не передаст его'); return false; }
-      if(!has(p1,v)||!has(p2,v)){ why.push('VLAN '+v+' отсутствует в списке разрешенных ('+(!has(p1,v)?'SW1':'SW2')+')'); return false; }
-      if(p1.nat!==p2.nat&&(v===p1.nat||v===p2.nat)){ why.push('не совместима с VLAN ('+p1.nat+' / '+p2.nat+'): VLAN '+v+' кадры уходят без стыковки и попадают в другую VLAN'); return false; }
+      if(!trunkUp('SW1','Gi0/1')){ why.push('Кабель SW1–SW2 не является trunk'+(p1.mode!=='trunk'&&p2.mode!=='trunk'?' (обе стороны dynamic auto или access)':'')); return false; }
+      if(!D.SW1.V[v]||!D.SW2.V[v]){ why.push('VLAN '+v+' '+(!D.SW1.V[v]?'SW1':'SW2')+' : в базе его нет — trunk его не пропускает'); return false; }
+      if(!has(p1,v)||!has(p2,v)){ why.push('VLAN '+v+' отсутствует в списке allowed этого trunk ('+(!has(p1,v)?'SW1':'SW2')+')'); return false; }
+      if(p1.nat!==p2.nat&&(v===p1.nat||v===p2.nat)){ why.push('несовпадение native VLAN ('+p1.nat+' / '+p2.nat+'): VLAN '+v+' : кадры уходят без тега и попадают в другую VLAN'); return false; }
       return true; }
     function toGw(pc,why){ var r=vOf(pc); if(r.e){ why.push(r.e); return false; } var v=r.v; if(!l2(pc.sw,v,'SW1',why)) return false;
-      if(!trunkUp('SW1','Gi0/2')){ why.push('SW1 Gi0/2 (на маршрутизатор), а не на ствол'); return false; } var p=D.SW1.P['Gi0/2']; if(!has(p,v)){ why.push('VLAN на стволе SW1 Gi0 / 2 '+v+' ruxsat etilmagan'); return false; }
-      if(!D.R1.IF['G0/0'].up){ why.push('R1 G0/0 открыт (не требует отключения)'); return false; }
-      var sub=null; for(var k in D.R1.IF){ var i=D.R1.IF[k]; if(k!=='G0/0'&&i.enc===v&&!i.down) sub=k; } if(!sub){ why.push('R1 da VLAN '+v+' подинтерфейс для (encapsulation dot1Q '+v+') yo‘q'); return false; }
-      var i2=D.R1.IF[sub]; if(i2.ip===null||n2ip(i2.ip)!==pc.gw){ why.push('R1 '+sub+' manzili '+(i2.ip===null?'yo‘q':n2ip(i2.ip))+', компьютерный шлюз - '+pc.gw); return false; } return true; }
+      if(!trunkUp('SW1','Gi0/2')){ why.push('SW1 Gi0/2 (к маршрутизатору) не является trunk'); return false; } var p=D.SW1.P['Gi0/2']; if(!has(p,v)){ why.push('На trunk SW1 Gi0/2 VLAN '+v+' ruxsat etilmagan'); return false; }
+      if(!D.R1.IF['G0/0'].up){ why.push('R1 G0/0 выключен (нужен no shutdown)'); return false; }
+      var sub=null; for(var k in D.R1.IF){ var i=D.R1.IF[k]; if(k!=='G0/0'&&i.enc===v&&!i.down) sub=k; } if(!sub){ why.push('R1 da VLAN '+v+' — субинтерфейс для неё (encapsulation dot1Q '+v+') нет'); return false; }
+      var i2=D.R1.IF[sub]; if(i2.ip===null||n2ip(i2.ip)!==pc.gw){ why.push('R1 '+sub+' адрес '+(i2.ip===null?'нет':n2ip(i2.ip))+', а шлюз компьютера — '+pc.gw); return false; } return true; }
     function ping(s,t){ var S=PC[s], why=[], ok=false, inter=false, dstIp;
       if(t==='GW'){ dstIp=S.gw; ok=toGw(S,why); }
       else { var T=PC[t]; dstIp=T.ip; var rs=vOf(S), rt=vOf(T);
-        if(S.ip.split('.').slice(0,3).join('.')===T.ip.split('.').slice(0,3).join('.')){ if(rs.e) why.push(rs.e); else if(rt.e) why.push(rt.e); else if(rs.v!==rt.v) why.push('два компьютера в одной подсети, но на разных VLAN ('+rs.v+' va '+rt.v+')'); else ok=l2(S.sw,rs.v,T.sw,why); }
+        if(S.ip.split('.').slice(0,3).join('.')===T.ip.split('.').slice(0,3).join('.')){ if(rs.e) why.push(rs.e); else if(rt.e) why.push(rt.e); else if(rs.v!==rt.v) why.push('два компьютера в одной подсети, но в разных VLAN ('+rs.v+' va '+rt.v+')'); else ok=l2(S.sw,rs.v,T.sw,why); }
         else { inter=true; ok=toGw(S,why)&&toGw(T,why); } }
       var L=['C:\\> ping '+dstIp,'','Pinging '+dstIp+' with 32 bytes of data:'];
       for(var i=0;i<4;i++) L.push(ok?'Reply from '+dstIp+': bytes=32 time<1ms TTL='+(inter?127:(t==='GW'?255:128)):'Request timed out.');
       L.push('','Packets: Sent = 4, Received = '+(ok?4:0)+', Lost = '+(ok?0:4)+' ('+(ok?0:100)+'% loss)');
-      var html=esc(L.join('\n'))+'\n'+(ok?'<span class="ok">✓ '+(inter?'VLAN’lararo: '+s+' → R1 (subinterfeys) → '+t:'В пределах одной VLAN без участия маршрутизатора')+'</span>':'<span class="bad">✗ Sabab: '+esc(why.join('; '))+'</span>');
+      var html=esc(L.join('\n'))+'\n'+(ok?'<span class="ok">✓ '+(inter?'Между VLAN: '+s+' → R1 (subinterfeys) → '+t:'Внутри одной VLAN, без участия маршрутизатора')+'</span>':'<span class="bad">✗ Sabab: '+esc(why.join('; '))+'</span>');
       W.querySelector('.a10-pl').innerHTML=html; return ok; }
     var PASS={};
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a10-sc').textContent=n+' / 8'; if(window.KG&&window.KG.setScore) window.KG.setScore('a10-lab',n,8,'Лаборатория VLAN: SW1, SW2, R1'); if(n===8&&window.KG) window.KG.toast(':ik-kubok: Bino tarmog‘i tayyor: VLAN, trunk va VLAN’lararo marshrut!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a10-sc').textContent=n+' / 8'; if(window.KG&&window.KG.setScore) window.KG.setScore('a10-lab',n,8,'Лаборатория VLAN: SW1, SW2, R1'); if(n===8&&window.KG) window.KG.toast(':ik-kubok: Сеть здания готова: VLAN, trunk и маршрутизация между VLAN!'); }
     function acc(sw,a,b,v){ for(var i=a;i<=b;i++){ var p=D[sw].P['Fa0/'+i]; if(p.mode!=='access'||p.acc!==v) return false; } return true; }
     function check(){ var s1=D.SW1, s2=D.SW2, R=D.R1.IF;
       if(s1.V[10]&&s1.V[20]&&s1.V[30]&&s1.V[99]) done('v1');
@@ -869,35 +869,35 @@ h2{letter-spacing:.01em}
       var okR=R['G0/0'].up&&[10,20,30].every(function(v){ var k='G0/0.'+v; return R[k]&&R[k].enc===v&&R[k].ip!==null&&n2ip(R[k].ip)==='10.10.'+v+'.1'; }); if(okR) done('r1');
       if(PASS['PC-B1,PC-B2']) done('p1'); if(PASS['PC-B1,PC-D1']&&PASS['PC-T1,PC-D1']) done('p2');
       if(D.SW1.saved&&D.SW2.saved&&D.R1.saved&&DONE.v1&&DONE.a1&&DONE.t1&&DONE.s2&&DONE.r1) done('wr'); }
-    function help(x){ var m=x.mode; say(x.type==='sw'?{exec:'enable | show vlan brief | show interfaces trunk',priv:'configure terminal | show vlan brief | show interfaces trunk | show running-config | write memory | disable',conf:'vlan N | no vlan N | interface fa0/N | interface range fa0/A - B | interface gi0/N | end | do show ...',vlan:'name NOM | exit',ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan RO‘YXAT|add N|remove N|all | shutdown | no shutdown | exit | end'}[m]:{exec:'enable | show ip interface brief | show ip route',priv:'configure terminal | show ip interface brief | show ip route | show running-config | write memory',conf:'interface g0/0 | interface g0/0.N | end | do show ...',ifc:'no shutdown | shutdown | exit | end',sub:'encapsulation dot1Q N [native] | ip address IP NIQOB | exit | end'}[m],'c'); }
+    function help(x){ var m=x.mode; say(x.type==='sw'?{exec:'enable | show vlan brief | show interfaces trunk',priv:'configure terminal | show vlan brief | show interfaces trunk | show running-config | write memory | disable',conf:'vlan N | no vlan N | interface fa0/N | interface range fa0/A - B | interface gi0/N | end | do show ...',vlan:'name NOM | exit',ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan СПИСОК|add N|remove N|all | shutdown | no shutdown | exit | end'}[m]:{exec:'enable | show ip interface brief | show ip route',priv:'configure terminal | show ip interface brief | show ip route | show running-config | write memory',conf:'interface g0/0 | interface g0/0.N | end | do show ...',ifc:'no shutdown | shutdown | exit | end',sub:'encapsulation dot1Q N [native] | ip address IP NIQOB | exit | end'}[m],'c'); }
     function run(raw){ var x=d(), line=raw.trim(); say(pr.textContent+raw); if(!line) return; hist.push(line); hi=hist.length; var t=line.toLowerCase().split(/\s+/), R=line.split(/\s+/);
       if(line==='?'||t[t.length-1]==='?'){ help(x); return; }
-      if(x.mode!=='exec'&&x.mode!=='priv'&&t[0]==='do'){ t=t.slice(1); R=R.slice(1); if(Wd(t[0],'show',2)){ (x.type==='sw'?swShow:function(a,b){rShow(b);})(x,t.slice(1)); return; } if(Wd(t[0],'write',2)){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; } say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; }
+      if(x.mode!=='exec'&&x.mode!=='priv'&&t[0]==='do'){ t=t.slice(1); R=R.slice(1); if(Wd(t[0],'show',2)){ (x.type==='sw'?swShow:function(a,b){rShow(b);})(x,t.slice(1)); return; } if(Wd(t[0],'write',2)){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; } say("% Invalid input detected at '^' marker.",'e'); return; }
       if(x.mode==='exec'||x.mode==='priv'){
         if(x.mode==='exec'&&Wd(t[0],'enable',2)){ x.mode='priv'; prompt(); return; }
-        if(Wd(t[0],'show',2)){ if(x.mode==='exec'&&Wd(t[1]||'','running-config',3)){ say('% Недействительный вход (прежде всего включить)','e'); return; } if(x.type==='sw') swShow(x,t.slice(1)); else rShow(t.slice(1)); return; }
-        if(x.mode==='priv'&&Wd(t[0],'configure',4)){ say('Команды конфигурации, один на строку. End with CNTL/Z'); x.mode='conf'; prompt(); return; }
+        if(Wd(t[0],'show',2)){ if(x.mode==='exec'&&Wd(t[1]||'','running-config',3)){ say('% Invalid input (сначала enable)','e'); return; } if(x.type==='sw') swShow(x,t.slice(1)); else rShow(t.slice(1)); return; }
+        if(x.mode==='priv'&&Wd(t[0],'configure',4)){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); x.mode='conf'; prompt(); return; }
         if(x.mode==='priv'&&(Wd(t[0],'write',2)||(Wd(t[0],'copy',2)&&Wd(t[1]||'','running-config',3)))){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; }
         if(x.mode==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ x.mode='exec'; prompt(); return; }
-        say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ x.mode='priv'; prompt(); check(); return; }
       if(Wd(t[0],'exit',3)){ x.mode=x.mode==='conf'?'priv':'conf'; prompt(); check(); return; }
       var hnd=x.type==='sw'?swCmd(x,t,R,line):rCmd(x,t,R,line);
-      if(!hnd) say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); else { x.saved=false; }
+      if(!hnd) say("% Invalid input detected at '^' marker.",'e'); else { x.saved=false; }
       prompt(); check(); }
     W.querySelector('.a10-dv').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; A=b.getAttribute('data-d'); W.querySelectorAll('.a10-dv button').forEach(function(z){ z.classList.toggle('on',z===b); }); o.innerHTML=d().buf; o.scrollTop=o.scrollHeight; prompt(); inp.focus(); });
     W.querySelector('.a10-pg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var p=b.getAttribute('data-p').split(','); if(ping(p[0],p[1])) PASS[p.join(',')]=1; check(); });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
-    ['SW1','SW2','R1'].forEach(function(n){ A=n; say(n+' con0 is now available\n# Konsol tayyor. «?» — yordam.','c'); }); A='SW1'; o.innerHTML=d().buf; prompt();
+    ['SW1','SW2','R1'].forEach(function(n){ A=n; say(n+' con0 is now available\n# Консоль готова. «?» — справка.','c'); }); A='SW1'; o.innerHTML=d().buf; prompt();
   })();
   </script>
 
   <h3>Пробы: сначала прогноз, потом проверка в лаборатории</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Двусторонний dynamic auto","task":"<p>Полностью настроить SW1 и SW2, только на портах Gi0/1 <code>switchport mode trunk</code> PC-B1 → PC-B2.</p>","predict":{"q":"Natija?","o":["Переключает ping DTP транкирует сам","Пинг не выполнен Тронк не загружен","Пинг проходит, но медленно","Пропускать только половину пакетов"],"a":1},"result":"<code>Request timed out</code> Кабель SW1 не является стволом","why":"2960 портов по умолчанию <code>dynamic auto</code>С одной стороны, они не хотят приглашать друг друга. <code>mode trunk</code> авто присоединяется к нему.","more":"С точки зрения безопасности обе стороны имеют четкие <code>mode trunk</code> + <code>nonegotiate</code> правильно написано."},
-   {"t":"Нет VLAN 10 в SW2","task":"<p>В SW2 <code>no vlan 10</code> выполнить команду и отправить PC-B1 → PC-B2. <code>show vlan brief</code> См. также главу 8.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ping проходит, VLAN находится в стволе","Не удалось Ping: порты SW2 неактивны, VLAN отсутствует в базе данных","Перезагрузка SW2","Порты автоматически переключаются на VLAN 1 и ping"],"a":1},"result":"Ping o‘tmaydi; Fa0/1–5 <code>show vlan brief</code>da ko‘rinmaydi","why":"Порт остается подключенным к VLAN 10, но в базе данных VLAN отсутствует порт не передает трафик (inactive)."},
-   {"t":"Номер субинтерфейса ≠ VLAN","task":"<p>R1 da <code>interface g0/0.20</code> ichida <code>encapsulation dot1Q 30</code> deb xato yozing (va .30 ni yaratmang). PC-T1 → PC-D1 ni yuboring.</p>","predict":{"q":"Natija?","o":["Проходит: номер подинтерфейса важен, не тег","Не удалось: нет субинтерфейса dot1Q 20 для VLAN 20","Происходит, потому что они оба на маршрутизаторе.","Маршрутизатор не даст ошибок и все пройдут"],"a":1},"result":"O‘tmaydi","why":"Router kadrni <b>teg raqamiga</b> qarab subinterfeysga beradi. Subinterfeys nomidagi raqam (.20) — faqat qulaylik uchun yorliq; muhimi <code>encapsulation dot1Q N</code>.","more":"Поэтому на практике номер субинтерфейса всегда будет идентичен номеру ВЛЭНа, чтобы не было путаницы."},
-   {"t":"Не совместимая с VLAN","task":"<p>SW2 на Gi0/1 <code>switchport trunk native vlan 10</code> (Оставьте 99 в SW1) и отправьте PC-B1 → PC-B2.</p>","predict":{"q":"Natija?","o":["O‘tadi","Не проходит: кадры VLAN 10 выходят из SW2 без остановки, а в SW1 попадают в VLAN 99","Только трансляции","Trunk o‘chadi"],"a":1},"result":"O‘tmaydi; haqiqiy switchda <code>%CDP-4-NATIVE_VLAN_MISMATCH</code> xabari","why":"SW2 отправляет VLAN 10 как native, а SW1 вставляет неточный кадр в свою native VLAN (99)."}]
+  [{"t":"Обе стороны «dynamic auto»","task":"<p>Полностью настройте SW1 и SW2, только на портах Gi0/1 не вводите <code>switchport mode trunk</code>. Отправьте PC-B1 → PC-B2.</p>","predict":{"q":"Natija?","o":["Ping пройдёт — DTP сам поднимет trunk","Ping не пройдёт — trunk не поднялся","Ping пройдёт, но медленно","Пройдёт только половина пакетов"],"a":1},"result":"<code>Request timed out</code> — «Кабель SW1–SW2 не является trunk»","why":"На портах 2960 по умолчанию <code>dynamic auto</code>: обе стороны ждут, и ни одна не предлагает. Если на одной стороне задать <code>mode trunk</code>, вторая (auto) присоединится к ней.","more":"А с точки зрения безопасности правильно явно задать на обеих сторонах <code>mode trunk</code> + <code>nonegotiate</code>."},
+   {"t":"На SW2 нет VLAN 10","task":"<p>Выполните на SW2 команду <code>no vlan 10</code> и отправьте PC-B1 → PC-B2. Затем посмотрите <code>show vlan brief</code>.</p>","predict":{"q":"Что произойдёт?","o":["Ping пройдёт, VLAN есть в trunk","Ping не пройдёт: порты SW2 inactive, VLAN нет в базе","SW2 перезагрузится","Порты сами перейдут в VLAN 1, и ping пройдёт"],"a":1},"result":"Ping не проходит; Fa0/1–5 не видны в <code>show vlan brief</code>","why":"Порт остаётся назначенным в VLAN 10, но этой VLAN нет в базе — порт не передаёт трафик (inactive). Достаточно создать VLAN заново."},
+   {"t":"Номер субинтерфейса ≠ VLAN","task":"<p>На R1 в <code>interface g0/0.20</code> ошибочно введите <code>encapsulation dot1Q 30</code> (и не создавайте .30). Отправьте PC-T1 → PC-D1.</p>","predict":{"q":"Natija?","o":["Пройдёт: важен номер субинтерфейса, а не тег","Не пройдёт: для VLAN 20 нет субинтерфейса с dot1Q 20","Пройдёт, потому что оба на маршрутизаторе","Маршрутизатор не выдаёт ошибок, и всё проходит"],"a":1},"result":"Не проходит","why":"Маршрутизатор отдаёт кадр субинтерфейсу по <b>номеру тега</b>. Число в имени субинтерфейса (.20) — лишь метка для удобства; важна команда <code>encapsulation dot1Q N</code>.","more":"Поэтому на практике номер субинтерфейса всегда делают равным номеру VLAN — чтобы не путаться."},
+   {"t":"Несовпадение native VLAN","task":"<p>На SW2 Gi0/1 задайте <code>switchport trunk native vlan 10</code> (на SW1 оставьте 99) и отправьте PC-B1 → PC-B2.</p>","predict":{"q":"Natija?","o":["Сдаст","Не пройдёт: кадры VLAN 10 выходят из SW2 без тега и на SW1 попадают в VLAN 99","Проходят только broadcast-кадры","Trunk отключается"],"a":1},"result":"Не проходит; на настоящем коммутаторе — сообщение <code>%CDP-4-NATIVE_VLAN_MISMATCH</code>","why":"SW2 считает VLAN 10 native и отправляет её без тега, а SW1 помещает кадр без тега в свою native VLAN (99)."}]
   </script></div>
 </section>
 
@@ -1096,7 +1096,7 @@ for _ in range(m):
   </script></div>
 
   <div class="w-order" data-title="7. Подключение нового этажа: порядок действий" data-desc="На 3-м этаже добавляется SW3 (нужны VLAN 10 и 30). Составьте правильный порядок."><script type="application/json">
-  ["Настройка имени хоста SW3, управления VLAN (99) и SSH","Создание VLAN 10, 30, 99 в SW3","Подключение портов доступа SW3 к VLAN","Трункинг кабеля SW2SW3 с обеих сторон (native 99)","Проверьте список trunk allowed в SW2 и расширьте его add","show interfaces проверка с помощью trunk и ping, сохранение конфигурации"]
+  ["Настроить на SW3 hostname, VLAN управления (99) и SSH","Создать на SW3 VLAN 10, 30 и 99","Назначить access-порты SW3 в VLAN","Сделать кабель SW2–SW3 trunk с обеих сторон (native 99)","Проверить список trunk allowed на SW2 и при необходимости расширить его через add","Проверить с помощью show interfaces trunk и ping, сохранить конфигурацию"]
   </script></div>
 </section>
 
@@ -1183,11 +1183,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Оба конца кабеля между двумя 2960 переключателями остались в режиме молчания.","o":["Нет оба dynamic auto","Да Автоматическое совпадение DTP","Да, но только для VLAN 1","Только если ACL"],"a":0,"e":"auto + auto = access. Kamida bir tomonda <code>mode trunk</code> (yoki desirable) kerak."},
-   {"q":"Правильная команда для добавления VLAN 40 в существующий ствол?","o":["switchport trunk allowed vlan добавлять 40","switchport trunk allowed vlan 40","switchport access vlan 40","vlan 40 trunk"],"a":0,"e":"<code>add</code>Ваш список будет заменен."},
-   {"q":"Какую информацию принимает подинтерфейс маршрутизатора?","o":["на номер VLAN в encapsulation dot1Q","К номере , названному субинтерфейсом","IP manzilga","MAC manzilga"],"a":0,"e":"Teg raqami muhim; nom — faqat yorliq."},
-   {"q":"Нет портов VLAN 30 Нужно ли создавать VLAN 30 на коммутаторе, если он должен проходить через ствол?","o":["Да Если VLAN не находится в базе данных , ствол не будет передавать данные","Нет ствол передает все","Только с VTP","Faqat L3 switchda"],"a":0,"e":"Список Vlans allowed and active включает только существующие VLAN."},
-   {"q":"10.20.0.0/22 blokidan 300 hostli VLAN uchun eng kichik subnet?","o":["/23 (510 host)","/24 (254 host)","/22 (1022 host)","/25 (126 host)"],"a":0,"e":"/24 — 254 ta, yetmaydi; /23 — 510 ta."}]
+  [{"q":"Оба конца кабеля между двумя коммутаторами 2960 оставлены по умолчанию. Поднимется ли trunk?","o":["Нет — обе стороны dynamic auto","Да — DTP договорится сам","Да, но только для VLAN 1","Только при наличии ACL"],"a":0,"e":"auto + auto = access. Хотя бы на одной стороне нужен <code>mode trunk</code> (или desirable)."},
+   {"q":"Какой командой правильно добавить VLAN 40 в существующий trunk?","o":["switchport trunk allowed vlan add 40","switchport trunk allowed vlan 40","switchport access vlan 40","vlan 40 trunk"],"a":0,"e":"Без <code>add</code> список заменяется."},
+   {"q":"По каким данным субинтерфейс маршрутизатора принимает кадр?","o":["По номеру VLAN в encapsulation dot1Q","По числу в имени субинтерфейса","IP manzilga","MAC manzilga"],"a":0,"e":"Важен номер тега; имя — всего лишь метка."},
+   {"q":"Нужно ли создавать VLAN 30 на коммутаторе, где нет портов VLAN 30, если она должна проходить через него по trunk?","o":["Да — если VLAN нет в базе, trunk её не пропустит","Нет — trunk пропускает всё","Только при наличии VTP","Только на L3-коммутаторе"],"a":0,"e":"В список «Vlans allowed and active» входят только существующие VLAN."},
+   {"q":"Наименьшая подсеть из блока 10.20.0.0/22 для VLAN на 300 хостов?","o":["/23 (510 host)","/24 (254 host)","/22 (1022 host)","/25 (126 host)"],"a":0,"e":"/24 — 254, не хватает; /23 — 510."}]
   </script></div>
 </section>
 
@@ -1209,7 +1209,7 @@ else:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучить технологию VLAN и написать анализ её применения на практических примерах».</b> (6 часов). Для этого практического занятия: соберите топологию своего варианта в Cisco Packet Tracer, настройте VLAN, trunk и маршрутизацию между VLAN, затем рассчитайте план адресации своей VLSM-программой из задания 4.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","Internet-kafe: VLAN O‘YIN (60), KASSA (5), MEHMON (120), CCTV (12); blok 192.168.40.0/24.","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","Hokimlik: 5 bo‘lim VLAN’i (har biri 20–60 host) + MGMT 99; ikki qavat, ikki switch.","Maktab: o‘qituvchilar (40), kompyuter sinfi (35), ma’muriyat (15), Wi-Fi (200); blok 10.8.0.0/23.","Uzum ombori: skanerlar (150), kassalar (20), ofis (40), IoT sensorlar (60); L3 switch.","Shifoxona: qabulxona (25), laboratoriya (30), PACS (10), bemorlar Wi-Fi (250); native VLAN 999.","TTJ: 4 qavat, har qavat VLAN’i 60 talaba; MGMT; trunk allowed ro‘yxatlari aniq.","Офис IT-парка: DEV (50), QA (20), HR (5), VoIP (voice VLAN 150), ГОСТ (30).","Zavod: ofis (40), sex PLC (25), kameralar (30), MGMT (10); trunkda faqat kerakli VLAN’lar.","Universitet kafedrasi: o‘qituvchilar (20), laboratoriya 1 va 2 (har biri 30), server (6); blok 10.10.40.0/24."]
+  ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","Интернет-кафе: VLAN ИГРЫ (60), КАССА (5), ГОСТИ (120), CCTV (12); блок 192.168.40.0/24.","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","Хокимият: VLAN 5 отделов (по 20–60 хостов) + MGMT 99; два этажа, два коммутатора.","Школа: учителя (40), компьютерный класс (35), администрация (15), Wi-Fi (200); блок 10.8.0.0/23.","Склад Uzum: сканеры (150), кассы (20), офис (40), IoT-датчики (60); L3-коммутатор.","Больница: приёмная (25), лаборатория (30), PACS (10), Wi-Fi для пациентов (250); native VLAN 999.","Студенческое общежитие: 4 этажа, VLAN каждого этажа на 60 студентов; MGMT; точные списки trunk allowed.","Офис в IT Park: DEV (50), QA (20), HR (5), VoIP (voice VLAN 150), ГОСТИ (30).","Завод: офис (40), PLC цеха (25), камеры (30), MGMT (10); в trunk только нужные VLAN.","Кафедра университета: преподаватели (20), лаборатории 1 и 2 (по 30), сервер (6); блок 10.10.40.0/24."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1552,7 +1552,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

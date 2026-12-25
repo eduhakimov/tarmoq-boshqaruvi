@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "tmb", "title": "实施网络监控与诊断", "lead": "今天你是NOC值班员。你手上有从大学工作站抓取的数据包文件、ping结果、SNMP计数器和Nagios。任务：用Wireshark过滤器找到所需数据包，计算链路负载和抖动，编写自己的Nagios插件，并制作一个回答“到底哪台设备坏了？”的分析器。", "duration": "2 个学时（80 分钟）", "goals": ["编写Wireshark显示过滤器（地址、端口、标志、协议字段、逻辑运算）并筛选出所需数据包", "在数据包列表中找出DNS错误、TCP重传、端口扫描和未加密的密码", "根据ping结果计算丢包、平均时延和抖动", "根据SNMP ifInOctets计数器计算链路负载（考虑Counter32溢出回绕）", "按Nagios插件格式（状态、perfdata、退出码）编写检查脚本", "根据设备依赖关系区分根本故障（DOWN）和连带后果（UNREACHABLE）"], "plan": ["实施网络监控与诊断"], "file": "16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "tmb", "title": "实施网络监控与诊断", "lead": "今天你是NOC值班员。你手上有从大学工作站抓取的数据包文件、ping结果、SNMP计数器和Nagios。任务：用Wireshark过滤器找到所需数据包，计算链路负载和抖动，编写自己的Nagios插件，并制作一个回答“到底哪台设备坏了？”的分析器。", "duration": "2课时（80分钟）", "goals": ["编写Wireshark显示过滤器（地址、端口、标志、协议字段、逻辑运算）并筛选出所需数据包", "在数据包列表中找出DNS错误、TCP重传、端口扫描和未加密的密码", "根据ping结果计算丢包、平均时延和抖动", "根据SNMP ifInOctets计数器计算链路负载（考虑Counter32溢出回绕）", "按Nagios插件格式（状态、perfdata、退出码）编写检查脚本", "根据设备依赖关系区分根本故障（DOWN）和连带后果（UNREACHABLE）"], "plan": ["实施网络监控与诊断"], "file": "16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Display filter","d":"Wireshark’da ushlangan paketlarni ko‘rsatish filtri: <code>ip.addr == 10.10.20.45 &amp;&amp; tcp.port == 443</code>."},
-   {"t":"TCP retransmission","d":"Javob (ACK) kelmagani uchun qayta yuborilgan segment. Ko‘p bo‘lsa — yo‘qotish, tiqilish yoki nosoz kanal."},
-   {"t":"RCODE","d":"DNS javobidagi natija kodi: 0 — NoError, 2 — ServFail, 3 — NXDomain (bunday nom yo‘q)."},
-   {"t":"Jitter","d":"Ketma-ket paketlar kechikishining o‘zgarishi. Oddiy baho: qo‘shni RTT’lar ayirmasi modullarining o‘rtachasi."},
-   {"t":"ifInOctets","d":"SNMP hisoblagichi (OID 1.3.6.1.2.1.2.2.1.10): interfeysga kirgan baytlar soni. Counter32 — 2³² ga yetganda noldan boshlanadi."},
-   {"t":"Utilization","d":"Kanal yuklamasi: <code>Δbayt × 8 / (Δt × tezlik) × 100%</code>."},
-   {"t":"Perfdata","d":"Nagios plagini chiqishidagi «|» dan keyingi qism: grafik uchun raqamlar, <code>used=42%;80;90</code>."},
-   {"t":"UNREACHABLE","d":"Nagios holati: xostning o‘zi emas, unga yo‘l (ota qurilma) ishlamayapti. Asosiy sababni topishga yordam beradi."}
+   {"t":"Display filter","d":"Wireshark 中已捕获数据包的显示过滤器：<code>ip.addr == 10.10.20.45 &amp;&amp; tcp.port == 443</code>。"},
+   {"t":"TCP retransmission","d":"因未收到确认（ACK）而重新发送的报文段。数量多说明存在丢包、拥塞或链路故障。"},
+   {"t":"RCODE","d":"DNS 应答中的结果代码：0——NoError，2——ServFail，3——NXDomain（没有这个名称）。"},
+   {"t":"Jitter","d":"连续数据包延迟的变化。简单估算方法：相邻 RTT 之差绝对值的平均值。"},
+   {"t":"ifInOctets","d":"SNMP 计数器（OID 1.3.6.1.2.1.2.2.1.10）：接口接收的字节数。Counter32 达到 2³² 后从零重新计数。"},
+   {"t":"Utilization","d":"链路利用率：<code>Δ字节 × 8 / (Δt × 速率) × 100%</code>。"},
+   {"t":"Perfdata","d":"Nagios 插件输出中“|”之后的部分：供绘图用的数据，<code>used=42%;80;90</code>。"},
+   {"t":"UNREACHABLE","d":"Nagios 状态：出问题的不是主机本身，而是到它的路径（父设备）。有助于找出根本原因。"}
   ]
   </script></div>
 </section>
@@ -675,10 +675,10 @@ h2{letter-spacing:.01em}
     <tr><td>分析字段</td><td>mavjudligi</td><td><code>tcp.analysis.retransmission</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>ip.addr == 10.10.1.10</code> manba yoki manzil shu bo‘lgan paketlarni ko‘rsatadi.","a":true,"e":"ip.addr — ikkala maydonni ham tekshiradi; faqat manba uchun — ip.src."},
-   {"s":"<code>host 10.10.1.10</code> — to‘g‘ri display filtr.","a":false,"e":"Bu capture (BPF) sintaksisi. Display filtrda: <code>ip.addr == 10.10.1.10</code>."},
-   {"s":"Port skanerlashda bir manbadan ko‘p portlarga SYN paketlari ketadi.","a":true,"e":"Yopiq portlar RST bilan, ochiqlari SYN-ACK bilan javob beradi."},
-   {"s":"NXDomain (rcode 3) — DNS server ishlamayotganini bildiradi.","a":false,"e":"Server ishlayapti va «bunday nom yo‘q» deb javob berdi. Ishlamayotgan server — javob umuman yo‘q yoki ServFail (2)."}]
+  [{"s":"<code>ip.addr == 10.10.1.10</code> 显示源地址或目的地址为该地址的数据包。","a":true,"e":"ip.addr 会同时检查两个字段；只匹配源地址用 ip.src。"},
+   {"s":"<code>host 10.10.1.10</code> 是正确的显示过滤器。","a":false,"e":"Bu capture (BPF) sintaksisi. Display filtrda: <code>ip.addr == 10.10.1.10</code>."},
+   {"s":"端口扫描时，同一个源向许多端口发送 SYN 包。","a":true,"e":"关闭的端口回应 RST，开放的端口回应 SYN-ACK。"},
+   {"s":"NXDomain（rcode 3）表示 DNS 服务器没有工作。","a":false,"e":"服务器在正常工作，它回答的是“没有这个名称”。服务器故障的表现是完全没有应答，或返回 ServFail（2）。"}]
   </script></div>
 </section>
 
@@ -782,7 +782,7 @@ h2{letter-spacing:.01em}
       'tls':function(p){return p.app==='tls'?[true]:undefined;},'dhcp':function(p){return p.app==='dhcp'?[true]:undefined;},'snmp':function(p){return p.app==='snmp'?[true]:undefined;},'ntp':function(p){return p.app==='ntp'?[true]:undefined;}};
     FIELDS.bootp=FIELDS.dhcp; FIELDS.ssl=FIELDS.tls; FIELDS['tcp.flags.rst']=FIELDS['tcp.flags.reset'];
     function lex(s){ var re=/\s*(?:(\(|\))|(&&|\|\||==|!=|>=|<=|>|<|!)|("(?:[^"\\]|\\.)*")|([A-Za-z_][A-Za-z0-9_.\-]*)|([0-9][0-9A-Fa-fx.:\/]*))/y, T=[], m; re.lastIndex=0;
-      while(re.lastIndex<s.length){ if(/^\s*$/.test(s.slice(re.lastIndex))) break; m=re.exec(s); if(!m) throw 'Noto‘g‘ri belgi: «'+s.slice(re.lastIndex).trim().charAt(0)+'»';
+      while(re.lastIndex<s.length){ if(/^\s*$/.test(s.slice(re.lastIndex))) break; m=re.exec(s); if(!m) throw '无效字符：“'+s.slice(re.lastIndex).trim().charAt(0)+'»';
         if(m[1]) T.push({k:'p',v:m[1]}); else if(m[2]) T.push({k:'o',v:m[2]}); else if(m[3]) T.push({k:'s',v:JSON.parse(m[3])});
         else if(m[4]){ var lw=m[4].toLowerCase(), al={and:'&&',or:'||',not:'!',eq:'==',ne:'!=',gt:'>',lt:'<',ge:'>=',le:'<='}; if(al[lw]) T.push({k:'o',v:al[lw]}); else if(lw==='contains') T.push({k:'o',v:'contains'}); else if(lw==='true'||lw==='false') T.push({k:'n',v:lw==='true'?1:0}); else T.push({k:'f',v:m[4]}); }
         else T.push({k:'n',v:m[5]}); }
@@ -792,12 +792,12 @@ h2{letter-spacing:.01em}
       function OR(){ var a=AND(); while(pk()&&pk().k==='o'&&pk().v==='||'){ nx(); var b=AND(); a=(function(x,y){return function(p){return x(p)||y(p);};})(a,b);} return a; }
       function AND(){ var a=NOT(); while(pk()&&pk().k==='o'&&pk().v==='&&'){ nx(); var b=NOT(); a=(function(x,y){return function(p){return x(p)&&y(p);};})(a,b);} return a; }
       function NOT(){ if(pk()&&pk().k==='o'&&pk().v==='!'){ nx(); var a=NOT(); return function(p){return !a(p);}; } return PRIM(); }
-      function PRIM(){ var t=nx(); if(!t) throw 'Ifoda to‘liq emas';
+      function PRIM(){ var t=nx(); if(!t) throw '表达式不完整';
         if(t.k==='p'&&t.v==='('){ var e=OR(); var c=nx(); if(!c||c.v!==')') throw '«)» yetishmayapti'; return e; }
-        if(t.k!=='f') throw '«'+t.v+'» bu yerda kutilmagan';
+        if(t.k!=='f') throw '«'+t.v+'”不应出现在这里';
         var F=FIELDS[t.v.toLowerCase()]; if(!F) throw '"'+t.v+'" is neither a field nor a protocol name.';
         var op=pk(); if(!op||op.k!=='o'||op.v==='&&'||op.v==='||'||op.v==='!'){ return function(p){ var v=F(p); return v!==undefined; }; }
-        nx(); var val=nx(); if(!val||(val.k!=='n'&&val.k!=='s'&&val.k!=='f')) throw '«'+op.v+'» dan keyin qiymat kerak';
+        nx(); var val=nx(); if(!val||(val.k!=='n'&&val.k!=='s'&&val.k!=='f')) throw '«'+op.v+'” 之后需要一个值';
         var raw=val.v, o=op.v;
         return function(p){ var vs=F(p); if(vs===undefined) return false;
           function one(x){
@@ -807,31 +807,31 @@ h2{letter-spacing:.01em}
               return o==='=='?xv===nv:o==='!='?xv!==nv:o==='>'?xv>nv:o==='<'?xv<nv:o==='>='?xv>=nv:xv<=nv; }
             var sx=String(x), sr=String(raw); return o==='=='?sx===sr:o==='!='?sx!==sr:false; }
           if(o==='!=') return vs.every(one); return vs.some(one); }; }
-      var e=OR(); if(i<T.length) throw '«'+T[i].v+'» ortiqcha'; return e; }
+      var e=OR(); if(i<T.length) throw '«'+T[i].v+'”是多余的'; return e; }
     var tb=w.querySelector('tbody'), inp=w.querySelector('.a16-in'), msg=w.querySelector('.a16-msg'), det=w.querySelector('.a16-det'), cur=PK.slice(), ok={};
-    var TASKS=[['Faqat DNS paketlari','dns'],['Ishchi stansiya 10.10.20.45 ishtirok etgan barcha IP paketlar','ip.addr == 10.10.20.45'],['Yangi TCP ulanish urinishlari (SYN bor, ACK yo‘q)','tcp.flags.syn == 1 && tcp.flags.ack == 0'],['Xato bilan qaytgan DNS javoblari (NoError emas)','dns.flags.rcode != 0'],['TCP qayta yuborishlar (retransmission)','tcp.analysis.retransmission'],['Port skaner: 10.10.20.77 yuborgan SYN paketlar','ip.src == 10.10.20.77 && tcp.flags.syn == 1'],['Shifrlanmagan HTTP orqali yuborilgan forma (POST)','http.request.method == "POST"'],['ARP yoki ICMP paketlari','arp || icmp']];
+    var TASKS=[['仅 DNS 数据包','dns'],['工作站 10.10.20.45 参与的所有 IP 数据包','ip.addr == 10.10.20.45'],['新的 TCP 连接尝试（有 SYN，无 ACK）','tcp.flags.syn == 1 && tcp.flags.ack == 0'],['返回错误的 DNS 应答（非 NoError）','dns.flags.rcode != 0'],['TCP 重传（retransmission）','tcp.analysis.retransmission'],['端口扫描：10.10.20.77 发出的 SYN 包','ip.src == 10.10.20.77 && tcp.flags.syn == 1'],['通过未加密 HTTP 发送的表单（POST）','http.request.method == "POST"'],['ARP 或 ICMP 数据包','arp || icmp']];
     var EXP=TASKS.map(function(t){ var f=parse(t[1]); return PK.filter(f).map(function(p){return p.no;}).join(','); });
     function render(){ tb.innerHTML=cur.map(function(p){ var c='p'+(p.pr.indexOf('TLS')===0?'TLS':p.pr); if(p.re||p.rc>0||(p.f&&p.f.indexOf('R')>=0)) c='bad'; return '<tr class="'+c+'" data-n="'+p.no+'"><td>'+p.no+'</td><td>'+p.t+'</td><td>'+p.s+'</td><td>'+p.d+'</td><td>'+p.pr+'</td><td>'+p.len+'</td><td>'+p.info.replace(/</g,'&lt;')+'</td></tr>'; }).join('');
-      w.querySelector('.a16-cnt').textContent='Ko‘rsatilgan: '+cur.length+' / '+PK.length+' (Displayed: '+cur.length+')'; }
+      w.querySelector('.a16-cnt').textContent='已显示： '+cur.length+' / '+PK.length+' (Displayed: '+cur.length+')'; }
     function tasks(){ var n=0, h=TASKS.map(function(t,i){ if(ok[i]) n++; return '<li class="'+(ok[i]?'ok':'')+'">'+(ok[i]?'✓ ':'• ')+(i+1)+'. '+t[0]+'</li>'; }).join('');
-      w.querySelector('.a16-tasks').innerHTML='<li style="border:0;padding:0"><b>Topshiriqlar: '+n+' / 8</b>'+(n===8?' — siz endi Wireshark bilan «gaplasha» olasiz!':'')+'</li>'+h; }
+      w.querySelector('.a16-tasks').innerHTML='<li style="border:0;padding:0"><b>任务： '+n+' / 8</b>'+(n===8?' ——现在你会跟 Wireshark“对话”了！':'')+'</li>'+h; }
     function apply(){ var s=inp.value.trim();
       if(!s){ cur=PK.slice(); inp.className='a16-in'; msg.textContent=''; render(); return; }
       try{ var f=parse(s); cur=PK.filter(f); inp.className='a16-in ok'; var got=cur.map(function(p){return p.no;}).join(','), hit=[];
         EXP.forEach(function(e,i){ if(e===got&&!ok[i]){ ok[i]=true; hit.push(i+1); } });
-        msg.textContent=hit.length?'✓ '+hit.join(', ')+'-topshiriq bajarildi!':(cur.length?'':'Filtr to‘g‘ri, lekin mos paket yo‘q.');
+        msg.textContent=hit.length?'✓ '+hit.join(', ')+'号任务已完成！':(cur.length?'':'过滤器正确，但没有匹配的数据包。');
       } catch(e){ inp.className='a16-in bad'; msg.textContent='✗ '+e; cur=[]; }
       render(); tasks(); }
     function detail(p){ var L=['Frame '+p.no+': '+p.len+' bytes on wire ('+p.len*8+' bits)'];
       if(p.noip){ L.push('Ethernet II, Src: '+p.s+', Dst: '+p.d,'Address Resolution Protocol ('+(p.info.indexOf('Who')===0?'request':'reply')+')','    '+p.info); }
-      else { L.push('Ethernet II','Internet Protocol Version 4, Src: '+p.s+', Dst: '+p.d,'    Time to Live: '+p.ttl+(p.ttl>=120?'  (Windows boshlang‘ich TTL=128)':p.ttl<=64&&p.ttl>32?'  (Linux/boshlang‘ich 64)':''));
+      else { L.push('Ethernet II','Internet Protocol Version 4, Src: '+p.s+', Dst: '+p.d,'    Time to Live: '+p.ttl+(p.ttl>=120?'  （Windows 初始 TTL=128）':p.ttl<=64&&p.ttl>32?'  （Linux/初始值 64）':''));
         if(p.l4==='tcp') L.push('Transmission Control Protocol, Src Port: '+p.sp+', Dst Port: '+p.dp,'    Flags: '+(p.f.indexOf('S')>=0?'SYN ':'')+(p.f.indexOf('R')>=0?'RST ':'')+(p.f.indexOf('P')>=0?'PSH ':'')+(p.f.indexOf('A')>=0?'ACK':'')+(p.re?'\n    [Expert Info (Note/Sequence): This frame is a (suspected) retransmission]':''));
         if(p.l4==='udp') L.push('User Datagram Protocol, Src Port: '+p.sp+', Dst Port: '+p.dp);
         if(p.app==='dns') L.push('Domain Name System ('+(p.resp?'response':'query')+')','    Queries: '+p.q+': type A, class IN'+(p.resp?'\n    Flags: Reply code: '+['No error (0)','','Server failure (2)','No such name (3)'][p.rc]:''));
-        if(p.app==='http') L.push('Hypertext Transfer Protocol'+(p.m?'\n    '+p.m+' /login.php HTTP/1.1\n    Host: '+p.host+'\nHTML Form URL Encoded: application/x-www-form-urlencoded\n    Form item: "'+p.body.replace('&','"  Form item: "')+'"   <-- PAROL OCHIQ MATNDA!':'\n    HTTP/1.1 '+p.code+' OK'));
-        if(p.app==='tls') L.push('Transport Layer Security','    TLSv1.3 Record Layer: Handshake Protocol — mazmun shifrlangan');
+        if(p.app==='http') L.push('Hypertext Transfer Protocol'+(p.m?'\n    '+p.m+' /login.php HTTP/1.1\n    Host: '+p.host+'\nHTML Form URL Encoded: application/x-www-form-urlencoded\n    Form item: "'+p.body.replace('&','"  Form item: "')+'"   <-- 密码以明文传输！':'\n    HTTP/1.1 '+p.code+' OK'));
+        if(p.app==='tls') L.push('Transport Layer Security','    TLSv1.3 Record Layer: Handshake Protocol — 内容已加密');
         if(p.app==='icmp') L.push('Internet Control Message Protocol','    Type: '+p.it+(p.it===8?' (Echo (ping) request)':' (Echo (ping) reply)'));
-        if(p.app==='snmp') L.push('Simple Network Management Protocol','    community: public   <-- SNMPv2c: community ochiq matnda!','    '+p.info);
+        if(p.app==='snmp') L.push('Simple Network Management Protocol','    community: public   <-- SNMPv2c：community 以明文传输！','    '+p.info);
         if(p.app==='dhcp') L.push('Dynamic Host Configuration Protocol','    '+p.info);
         if(p.app==='ntp') L.push('Network Time Protocol (NTP Version 3, client)'); }
       det.textContent=L.join('\n'); }
@@ -931,9 +931,9 @@ else:
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测过滤结果"><script type="application/json">
-  [{"t":"ip.addr va ARP","task":"<p>Trenajorda <code>ip.addr == 10.10.20.45</code> filtrini qo‘llang.</p>","predict":{"q":"5- va 6-ARP paketlari (Who has 10.10.20.1? Tell 10.10.20.45) ko‘rinadimi?","o":["Ha","Yo‘q"],"a":1},"result":"Yo‘q","why":"ARP — IP paket emas, unda ip.addr maydoni yo‘q. ARP manzillari uchun alohida maydonlar bor (Wireshark’da <code>arp.src.proto_ipv4</code>).","more":"DHCP Discover ham ko‘rinmaydi: uning manbasi hali 0.0.0.0."},
-   {"t":"!= ning ma’nosi","task":"<p>Filtr: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"Nechta paket ko‘rinadi?","o":["2","3","6","32"],"a":0},"result":"2 ta (No such name va Server failure)","why":"So‘rovlarda rcode = 0, muvaffaqiyatli javobda ham 0. DNS bo‘lmagan paketlarda bu maydon umuman yo‘q — ular chiqmaydi.","more":"<code>!(dns.flags.rcode == 0)</code> esa DNS bo‘lmagan barcha paketlarni ham ko‘rsatardi — farqni sinab ko‘ring."},
-   {"t":"Skaner natijasi","task":"<p>Filtr: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"Qaysi port ochiq ekanini aniqlaysizmi?","o":["22 ochiq (SYN, ACK), 23 yopiq (RST)","Hamma portlar ochiq","Hamma yopiq","Aniqlab bo‘lmaydi"],"a":0},"result":"22 — ochiq, 23 — yopiq, 3389 — javob yo‘q (firewall jim tashlagan)","why":"SYN-ACK — port tinglayapti; RST — port yopiq; javobsizlik — filtrlangan.","more":"Nmap aynan shu mantiq bilan open/closed/filtered deb belgilaydi."}]
+  [{"t":"ip.addr 与 ARP","task":"<p>在练习器中应用过滤器 <code>ip.addr == 10.10.20.45</code>。</p>","predict":{"q":"能看到第 5、6 号 ARP 包（Who has 10.10.20.1? Tell 10.10.20.45）吗？","o":["Ha","否"],"a":1},"result":"否","why":"ARP 不是 IP 包，没有 ip.addr 字段。ARP 地址有单独的字段（在 Wireshark 中是 <code>arp.src.proto_ipv4</code>）。","more":"DHCP Discover 同样看不到：它的源地址此时还是 0.0.0.0。"},
+   {"t":"!= 的含义","task":"<p>Filtr: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"会显示多少个数据包？","o":["2","3","6","32"],"a":0},"result":"2 个（No such name 和 Server failure）","why":"查询的 rcode = 0，成功的应答也是 0。非 DNS 数据包根本没有这个字段，所以不会显示。","more":"而 <code>!(dns.flags.rcode == 0)</code> 还会显示所有非 DNS 数据包——试一试两者的区别。"},
+   {"t":"扫描结果","task":"<p>Filtr: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"你能判断哪个端口是开放的吗？","o":["22 ochiq (SYN, ACK), 23 yopiq (RST)","所有端口都开放","全部关闭","无法确定"],"a":0},"result":"22 开放，23 关闭，3389 无应答（被防火墙静默丢弃）","why":"SYN-ACK——端口在监听；RST——端口关闭；无应答——被过滤。","more":"Nmap 正是按这一逻辑标记 open/closed/filtered。"}]
   </script></div>
 </section>
 
@@ -967,11 +967,11 @@ else:
   </script></div>
 
   <div class="w-match" data-title="10. 症状 → 首先检查什么"><script type="application/json">
-  [["Kompyuter 169.254.x.x manzil olgan","DHCP: Wireshark’da dhcp filtri — Offer kelyaptimi?"],["Sayt nomi ochilmaydi, IP bilan ochiladi","dns.flags.rcode != 0 va DNS server javobi"],["Fayl ko‘chirish juda sekin, ping normal","tcp.analysis.retransmission va interfeys xatolari"],["Kanal grafigi 95% da «tekis» turibdi","NetFlow/Conversations: kim yuklayapti"],["Ovozli qo‘ng‘iroqda so‘zlar «yutilmoqda»","Jitter va paket yo‘qotish (IP SLA, ping seriyasi)"],["Server jurnalida tunda ko‘p ulanish urinishlari","tcp.flags.syn == 1 && tcp.flags.ack == 0 — skaner/brute force"]]
+  [["计算机获得了 169.254.x.x 地址","DHCP：在 Wireshark 中用 dhcp 过滤——有没有收到 Offer？"],["网站用域名打不开，用 IP 能打开","dns.flags.rcode != 0 以及 DNS 服务器的应答"],["文件复制很慢，ping 正常","tcp.analysis.retransmission 和接口错误"],["链路曲线在 95% 处持续“走平”","NetFlow/Conversations: kim yuklayapti"],["语音通话时话语被“吞掉”","抖动和丢包（IP SLA、连续 ping）"],["服务器日志显示夜间有大量连接尝试","tcp.flags.syn == 1 && tcp.flags.ack == 0 — skaner/brute force"]]
   </script></div>
 
   <div class="w-order" data-title="11. 向 Nagios 添加新主机的步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["Qurilmada SNMP/agentni yoqish va monitoring serveriga ACL bilan ruxsat berish","Plaginni qo‘lda ishga tushirib sinash (check_snmp -H … -o …)","define host va define service bloklarini .cfg fayliga yozish","nagios -v nagios.cfg bilan konfiguratsiyani tekshirish (Total Errors: 0)","Nagios xizmatini qayta yuklash (systemctl reload nagios)","Veb-interfeysda holat OK ekanini va ogohlantirish kontaktlarini tekshirish"]
+  ["在设备上启用 SNMP/代理，并用 ACL 授权监控服务器访问","手动运行插件进行测试（check_snmp -H … -o …）","在 .cfg 文件中写入 define host 和 define service 配置块","用 nagios -v nagios.cfg 检查配置（Total Errors: 0）","重新加载 Nagios 服务（systemctl reload nagios）","在 Web 界面确认状态为 OK，并检查告警联系人"]
   </script></div>
 </section>
 
@@ -1031,11 +1031,11 @@ print(f"Asosiy nosozliklar: {asosiy}")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Faqat 443-portdagi TCP trafikini ko‘rsatuvchi display filtr?","o":["tcp.port == 443","port 443","tcp port 443","tcp.443"],"a":0,"e":"Qolganlari — capture (BPF) sintaksisi yoki xato."},
-   {"q":"RTT’lar: 10, 30, 20 ms. Jitter (qo‘shni ayirmalar o‘rtachasi)?","o":["15 ms","20 ms","10 ms","30 ms"],"a":0,"e":"|30−10| = 20, |20−30| = 10, o‘rtacha 15."},
-   {"q":"100 Mbit/s kanalda 60 s ichida 450 000 000 bayt o‘tdi. Yuklama?","o":["60%","45%","75%","6%"],"a":0,"e":"450e6 × 8 / (60 × 100e6) = 0,6."},
-   {"q":"Nagios plagini «exit 2» bilan tugadi. Holat?","o":["CRITICAL","WARNING","OK","UNKNOWN"],"a":0,"e":"0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN."},
-   {"q":"Yadro switch o‘chdi, unga ulangan 20 ta switch javob bermayapti. Nagios ularni qanday belgilaydi (parent sozlangan bo‘lsa)?","o":["UNREACHABLE","DOWN","OK","UNKNOWN"],"a":0,"e":"Faqat yadro DOWN; qolganlari — UNREACHABLE, ular uchun signal bostiriladi."}]
+  [{"q":"哪个显示过滤器只显示 443 端口的 TCP 流量？","o":["tcp.port == 443","port 443","tcp port 443","tcp.443"],"a":0,"e":"其余是捕获过滤器（BPF）语法或写法错误。"},
+   {"q":"RTT：10、30、20 ms。抖动（相邻差值的平均）是多少？","o":["15 ms","20 ms","10 ms","30 ms"],"a":0,"e":"|30−10| = 20，|20−30| = 10，平均值为 15。"},
+   {"q":"100 Mbit/s 链路在 60 s 内通过了 450 000 000 字节。利用率是多少？","o":["60%","45%","75%","6%"],"a":0,"e":"450e6 × 8 / (60 × 100e6) = 0,6."},
+   {"q":"某个 Nagios 插件以“exit 2”结束。状态是什么？","o":["CRITICAL","WARNING","OK","UNKNOWN"],"a":0,"e":"0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN."},
+   {"q":"核心交换机宕机，与它相连的 20 台交换机都没有响应。（在已配置 parent 的情况下）Nagios 会如何标记它们？","o":["UNREACHABLE","DOWN","OK","UNKNOWN"],"a":0,"e":"只有核心交换机是 DOWN；其余为 UNREACHABLE，它们的告警会被抑制。"}]
   </script></div>
 </section>
 
@@ -1063,7 +1063,7 @@ print(f"Asosiy nosozliklar: {asosiy}")
     <li>报告：过滤器表（过滤器——结果——结论）、脚本代码和测试结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["DNS trafigi: so‘rovlar soni, NXDomain ulushi; metrika — DNS javob vaqti","HTTPS: TLS qo‘l siqishuvi va SNI; metrika — sayt javob vaqti (check_http analogi)","ICMP: ping seriyasi; metrika — yo‘qotish va jitter","DHCP: manzil olish jarayoni; metrika — DHCP havzasidagi bo‘sh manzillar foizi","ARP: broadcast ulushi; metrika — ARP so‘rovlari chastotasi","TCP retransmission: fayl yuklab olishda; metrika — retransmission foizi","Video oqim (UDP/QUIC): metrika — kanal yuklamasi (SNMP formulasi)","Onlayn o‘yin: UDP paketlar oralig‘i; metrika — jitter","Elektron pochta (SMTP/IMAP TLS): metrika — port mavjudligi (check_tcp analogi)","NTP: vaqt sinxronizatsiyasi; metrika — soat farqi (offset) chegarasi","SNMP: so‘rov va javoblar; metrika — interfeys xatolari o‘sishi","Telegram/messenjer trafigi: tashqi manzillar ro‘yxati; metrika — ulanishlar soni"]
+  ["DNS 流量：查询数量、NXDomain 占比；指标——DNS 响应时间","HTTPS: TLS qo‘l siqishuvi va SNI; metrika — sayt javob vaqti (check_http analogi)","ICMP：连续 ping；指标——丢包与抖动","DHCP：地址获取过程；指标——DHCP 地址池中空闲地址百分比","ARP：广播占比；指标——ARP 请求频率","TCP retransmission: fayl yuklab olishda; metrika — retransmission foizi","视频流（UDP/QUIC）：指标——链路负载（SNMP 公式）","在线游戏：UDP 数据包间隔；指标——抖动","Elektron pochta (SMTP/IMAP TLS): metrika — port mavjudligi (check_tcp analogi)","NTP: vaqt sinxronizatsiyasi; metrika — soat farqi (offset) chegarasi","SNMP：请求与应答；指标——接口错误的增长","Telegram/即时通讯流量：外部地址列表；指标——连接数"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1261,7 +1261,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1275,7 +1275,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1407,7 +1407,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

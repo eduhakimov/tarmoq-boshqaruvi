@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "tmb", "title": "设计星型、总线型、环型和混合型网络拓扑", "lead": "今天你是兼任设计师的管理员。你将在拓扑构建器中亲手绘制星型、总线型、环型、全连接和混合型网络，程序会立即进行分析：属于哪种类型、需要多少根线缆、负载最重的设备，以及最重要的——<b>单点故障</b>在哪里。然后用Python计算线缆长度、端口预算和“薄弱环节”。最后——为Uzum仓库设计容错网络。", "duration": "2 个学时（80 分钟）", "goals": ["设计星型、总线型、环型、全网状和混合拓扑，并计算所需的线缆和端口数量", "编写根据边列表自动识别拓扑的程序", "找出单点故障（SPOF）和“桥”链路", "按 90 米的规范检查线缆长度，并计算材料用量", "为分层（核心—接入）混合拓扑编制交换机和端口预算", "构建带冗余核心、无 SPOF 的网络设计并说明理由"], "plan": ["设计星型、总线型、环型和混合型网络拓扑"], "file": "04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "amaliy", "num": 4, "prog": "tmb", "title": "设计星型、总线型、环型和混合型网络拓扑", "lead": "今天你是兼任设计师的管理员。你将在拓扑构建器中亲手绘制星型、总线型、环型、全连接和混合型网络，程序会立即进行分析：属于哪种类型、需要多少根线缆、负载最重的设备，以及最重要的——<b>单点故障</b>在哪里。然后用Python计算线缆长度、端口预算和“薄弱环节”。最后——为Uzum仓库设计容错网络。", "duration": "2课时（80分钟）", "goals": ["设计星型、总线型、环型、全网状和混合拓扑，并计算所需的线缆和端口数量", "编写根据边列表自动识别拓扑的程序", "找出单点故障（SPOF）和“桥”链路", "按 90 米的规范检查线缆长度，并计算材料用量", "为分层（核心—接入）混合拓扑编制交换机和端口预算", "构建带冗余核心、无 SPOF 的网络设计并说明理由"], "plan": ["设计星型、总线型、环型和混合型网络拓扑"], "file": "04_Yulduz_shina_halqa_va_aralash_tarmoq_topologiyalarini_loyihal.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"物理和逻辑拓","d":"Fizik — kabellar va qurilmalar haqiqatda qanday ulangan; mantiqiy — ma’lumot qanday oqadi. Masalan, Wi-Fi fizik jihatdan «yulduz», lekin muhit umumiy (shinaga o‘xshash)."},
-   {"t":"Yulduz (star)","d":"所有的设备都连接到一个中央器件 （switch）. n 个设备n 个电缆. 中心是单一故障点."},
-   {"t":"Shina (bus)","d":"所有设备都连接到一个通用电缆 （主线），终端是终端. 旧的同轴以太网 （10BASE2/10BASE5）."},
-   {"t":"Halqa (ring)","d":"每个设备连接到两个邻居，形成一个封闭的循环. n 个设备n 个电缆.双面环可以承受一次断开."},
-   {"t":"完全连接 （全网格）","d":"Har qurilma har biri bilan to‘g‘ridan-to‘g‘ri ulangan: n(n−1)/2 kabel, har qurilmada n−1 port. Eng ishonchli va eng qimmat."},
-   {"t":"混合拓","d":"多个拓的组合，比如\"星系\" （树） 或\"核心网\"，即入口层中的星."},
-   {"t":"单点故障（SPOF）","d":"单点故障 （Single Point of Failure）：当一个网络的某个部分发生故障时，它就会从另一个网络中断开. 在图形理论中，是指连接点."},
-   {"t":"Ortiqchalik (redundancy)","d":"备份关键部件：第二个电缆，第二个核心交换机，第二个供应商.由于出现了环节，由STP或路由控制."}
+   {"t":"物理拓扑与逻辑拓扑","d":"物理拓扑指线缆和设备实际如何连接；逻辑拓扑指数据如何流动。例如 Wi-Fi 在物理上是“星形”，但介质是共享的（类似总线）。"},
+   {"t":"星型（star）","d":"所有设备连接到一个中心设备（交换机）。n 台设备需要 n 根线缆。中心是单点故障。"},
+   {"t":"Shina (bus)","d":"所有设备连接到一根公共线缆（总线）上，两端装终结器。老式同轴电缆以太网（10BASE2/10BASE5）。"},
+   {"t":"环型（ring）","d":"每台设备连接两个邻居，形成闭合环。n 台设备需要 n 根线缆。双向环能承受一处断线。"},
+   {"t":"全互联（full mesh）","d":"每台设备都与其他设备直接相连：n(n−1)/2 根线缆，每台设备 n−1 个端口。最可靠，也最昂贵。"},
+   {"t":"混合拓扑","d":"多种拓扑的组合，例如“星中之星”（树形），或核心层网状、接入层星形。现代网络大多如此。"},
+   {"t":"单点故障（SPOF）","d":"Single Point of Failure（单点故障）：一旦故障就会使网络一部分与另一部分断开的设备。在图论中称为割点。"},
+   {"t":"冗余（redundancy）","d":"对关键部分做备份：第二根线缆、第二台核心交换机、第二家运营商。由于会形成环路，需要用 STP 或路由来管理。"}
   ]
   </script></div>
 </section>
@@ -674,10 +674,10 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout note"><span class="ct">管理员视角</span><p>实际中很少见到“纯粹”的拓扑。大学网络通常是这样的：各楼层为<b>星形</b>（接入交换机），楼宇之间以双链路连接到核心交换机（<b>部分网状</b>），核心层本身由两台互联的交换机组成。这就是<b>分层混合</b>拓扑。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"需要15根电缆才能连接6个路由器.","a":true,"e":"6 × 5 / 2 = 15."},
-   {"s":"在恒星拓中，如果任何一根电缆断开，整个网络就会被破坏.","a":false,"e":"只有那个电缆上的装置会断开.如果中枢关闭，所有人都会这样做."},
-   {"s":"双面环可以承受一个电缆的断开.","a":true,"e":"交通在相反的方向上转动."},
-   {"s":"交换机之间的多余电缆是安全的，没有任何额外的配置.","a":false,"e":"导致广播风暴的2层环需要STP/RSTP或聚合 （LACP）."}]
+  [{"s":"将 6 台路由器全互联需要 15 根线缆。","a":true,"e":"6 × 5 / 2 = 15."},
+   {"s":"在星形拓扑中，任意一根线缆断开，整个网络就会瘫痪。","a":false,"e":"只有该线缆上的设备断开。若中心设备故障，则全部断开。"},
+   {"s":"双向环能承受一根线缆断开。","a":true,"e":"流量沿相反方向绕行。"},
+   {"s":"交换机之间的冗余线缆无需任何额外配置就是安全的。","a":false,"e":"第 2 层环路会导致广播风暴，需要 STP/RSTP 或链路聚合（LACP）。"}]
   </script></div>
 </section>
 
@@ -733,10 +733,10 @@ h2{letter-spacing:.01em}
   </div>
 
   <div class="w-trials" data-title="在构建器中验证：先预测"><script type="application/json">
-  [{"t":"Yulduz markazi","task":"<p>在构建器中画一个交换机和连接到它的5个PC.在分析中，请参阅SPOF列表.</p>","predict":{"q":"显示了多少个SPOF？","o":["0","1 — switch","5  每个PC","6"],"a":1},"result":"1 个： 中央开关","why":"如果切换器被移除，计算机就会相互连接. 电脑本身不会把任何人分开.","more":"在办公室，这是一个可以接受的风险：开关便宜，备用开关是存储在仓库里."},
-   {"t":"Halqadagi ko‘priklar","task":"<p>画一个五个开关的环，然后数下黄色桥电缆.</p>","predict":{"q":"这里有多少桥梁线？","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"环中每一个交换机之间有两条路线，如果一根电缆断开，就会让流量绕过.","more":"但是对于二层环，STP或环协议 （例如ERPS） 是强制性的，否则会播放暴风雨."},
-   {"t":"完全连接的 4 个路由器","task":"<p>完全连接四个路由器.</p>","predict":{"q":"我们需要多少电缆，每个路由器上有多少个端口？","o":["6 kabel, 3 port","4 kabel, 2 port","8 kabel, 4 port","12 kabel, 3 port"],"a":0},"result":"6个电缆，每个有3个端口","why":"n(n−1)/2 = 4·3/2 = 6; har qurilma qolgan n−1 = 3 tasiga ulangan.","more":"对于10个路由器来说，已经有45根电缆了，所以在较大的网络中，它们是部分网状的."},
-   {"t":"轨道和其线路","task":"<p>画出一个电路板和连接到它的四台PC.</p>","predict":{"q":"哪个元素是SPOF？","o":["车道本身 （马格里达）","Birinchi PC","Hech biri","每一个PC"],"a":0},"result":"线索 （主导电缆）","why":"所有的PC都只能通过电路连接在一起，而断将会把它们分开.","more":"在同轴链上，有一个额外的问题：如果没有终端，信号会产生反射声，整个段落将失效."}]
+  [{"t":"Yulduz markazi","task":"<p>在构建器中画 1 台交换机和连接到它的 5 台 PC。查看分析结果中的 SPOF 列表。</p>","predict":{"q":"会显示多少个 SPOF？","o":["0","1 个：交换机","5 个：每台 PC","6"],"a":1},"result":"1 个：中心交换机","why":"移除交换机后，各 PC 相互断开。而单台 PC 本身不会隔断任何设备。","more":"在办公室这是可以接受的风险：交换机很便宜，仓库里放一台备用。"},
+   {"t":"环中的桥链路","task":"<p>用 5 台交换机画一个环，数一数黄色的“桥”线缆。</p>","predict":{"q":"会有多少根桥线缆？","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"环中任意两台交换机之间有两条路径，一根线缆断开时流量会绕行。","more":"但第 2 层环网必须使用 STP 或环网协议（如 ERPS），否则会出现广播风暴。"},
+   {"t":"全互联的 4 台路由器","task":"<p>将 4 台路由器全互联。</p>","predict":{"q":"需要多少根线缆？每台路由器占用多少个端口？","o":["6 根线缆，3 个端口","4 根线缆，2 个端口","8 根线缆，4 个端口","12 根线缆，3 个端口"],"a":0},"result":"6 根线缆，每台 3 个端口","why":"n(n−1)/2 = 4·3/2 = 6；每台设备与其余 n−1 = 3 台相连。","more":"10 台路由器就已需要 45 根线缆，因此大型网络采用部分网状。"},
+   {"t":"总线及其主干","task":"<p>画一条总线和连接在上面的 4 台 PC，查看 SPOF。</p>","predict":{"q":"哪个元素是 SPOF？","o":["总线本身（主干）","第一台 PC","Hech biri","每台 PC"],"a":0},"result":"总线（主干线缆）","why":"所有 PC 只通过总线相连，总线一断，全部隔离。","more":"同轴总线还有一个问题：两端没有终结器时，信号会反射回波，整个网段无法工作。"}]
   </script></div>
 </section>
 
@@ -963,7 +963,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
     ol.innerHTML=missions.map(function(m){ return '<li data-k="'+m.k+'">'+m.l+'</li>'; }).join('');
     function nid(){ return 'n'+Math.random().toString(36).slice(2,8); }
     function add(t){
-      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='一个电池板就足够了，你可以把多台PC连接到它.'; return; }
+      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='一条总线就够了：想接多少台 PC 都行。'; return; }
       cnt[t]=(cnt[t]||0)+1; var k=N.length, x=70+(k%6)*100, y=50+Math.floor(k/6)*80;
       if(t==='bus'){ x=320; y=360; }
       if(y>370) y=370;
@@ -981,12 +981,12 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       var bus=N.filter(function(x){return x.t==='bus';})[0], type='—', maxd=0, center=null;
       ids.forEach(function(i){ if(deg[i]>maxd){ maxd=deg[i]; center=i; } });
       if(n<2) type='—';
-      else if(!conn) type='包含未连接的组件';
+      else if(!conn) type='存在未连通的部分';
       else if(bus&&n>=3&&N.every(function(x){ return x.t==='bus'||(deg[x.id]===1&&hasE(x.id,bus.id)>=0); })) type='Shina';
       else if(n>=4&&m===n*(n-1)/2) type='全互联';
       else if(n>=3&&m===n-1&&maxd===n-1) type='Yulduz';
-      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'Halqa (= to‘liq bog‘langan)':'Halqa');
-      else if(m===n-1) type='树 （星座）';
+      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'环形（= 全互联）':'Halqa');
+      else if(m===n-1) type='树形（星中之星）';
       else type='Aralash';
       return {n:n,m:m,conn:conn,spof:spof,br:br,type:type,deg:deg,maxd:maxd,center:center,bus:bus};
     }
@@ -1003,9 +1003,9 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       svg.innerHTML=h;
       var names=function(arr){ return arr.map(function(i){return byId(i).name;}).join(', '); };
       if(!N.length){ an.textContent='请添加设备。'; }
-      else an.textContent='Topologiya: '+A.type+'\nQurilmalar: '+A.n+'   Kabellar: '+A.m+(A.maxd?'   最多的设备： '+byId(A.center).name+' ('+A.maxd+' port)':'')+
-        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'yo‘q'):'—')+'\nKo‘prik kabellar: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' 点击第二个设备连接':'')+(del?'\n[O‘CHIRISH REJIMI]':'');
-      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Topshiriq bajarildi: '+ms.l.replace(/<[^>]+>/g,'')); } });
+      else an.textContent='Topologiya: '+A.type+'\n设备数： '+A.n+'   线缆数： '+A.m+(A.maxd?'   最繁忙的设备： '+byId(A.center).name+' ('+A.maxd+' port)':'')+
+        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'否'):'—')+'\n桥线缆数： '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' ：点击第二台设备以连接':'')+(del?'\n[删除模式]':'');
+      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('任务已完成： '+ms.l.replace(/<[^>]+>/g,'')); } });
       if(root.querySelector('.tb-why')&&missions[0].why){ root.querySelector('.tb-why').innerHTML=missions[0].why(A,N,E,byId); }
     }
     function pt(ev){ var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; var m=svg.getScreenCTM(); return m?p.matrixTransform(m.inverse()):{x:0,y:0}; }
@@ -1034,12 +1034,12 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   }
   function leaves(A,N,c,types){ return N.filter(function(x){ return types.indexOf(x.t)>=0&&A.deg[x.id]===1; }).length; }
   var M1=[
-    {k:'star',l:'星： 在中心 <b>开关：</b>，其中不少于5个PC',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
-    {k:'bus',l:'线条： 每个大道至少4台PC',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
-    {k:'ring',l:'环：至少5个开关，没有过桥线',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
-    {k:'mesh',l:'完全连接： 4 个路由器 （6 条线）',t:function(A,N){ return A.type==='全互联'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
-    {k:'hyb',l:'混合： 2 个交换机 （每个 ≥ 2 PC） 通过高级交换机或路由器连接',t:function(A,N,E,by){
-      if(!A.conn||!(A.type.indexOf('Daraxt')===0||A.type==='Aralash')) return false;
+    {k:'star',l:'星形：中心是 <b>switch</b>，至少连接 5 台 PC',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
+    {k:'bus',l:'总线：主干上至少 4 台 PC',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
+    {k:'ring',l:'环形：至少 5 台交换机，没有桥线缆',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
+    {k:'mesh',l:'全互联：4 台路由器（6 根线缆）',t:function(A,N){ return A.type==='全互联'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
+    {k:'hyb',l:'混合：2 台交换机（各带 ≥ 2 台 PC），经上层交换机或路由器互连',t:function(A,N,E,by){
+      if(!A.conn||!(A.type.indexOf('树')===0||A.type==='Aralash')) return false;
       var good=N.filter(function(s){ if(s.t!=='sw') return false; var pcs=E.filter(function(e){ return (e[0]===s.id&&by(e[1]).t==='pc'&&A.deg[e[1]]===1)||(e[1]===s.id&&by(e[0]).t==='pc'&&A.deg[e[0]]===1); }).length; return pcs>=2; });
       return good.length>=2&&N.some(function(x){ return (x.t==='sw'||x.t==='r')&&good.indexOf(x)<0; }); }}
   ];
@@ -1047,20 +1047,20 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   function bossWhy(A,N,E,by){
     var c=core(N), ids=c.map(function(x){return x.id;}), ce=E.filter(function(e){ return ids.indexOf(e[0])>=0&&ids.indexOf(e[1])>=0; });
     var r=[], sw=N.filter(function(x){return x.t==='sw';}).length, dev=N.filter(function(x){return x.t==='pc'||x.t==='srv';}).length, rt=N.filter(function(x){return x.t==='r';}).length;
-    r.push((sw>=5?'✓':'✗')+' switch’lar: '+sw+' / 5');
-    r.push((dev>=6?'✓':'✗')+' 计算机和服务器： '+dev+' / 6');
+    r.push((sw>=5?'✓':'✗')+' 台交换机： '+sw+' / 5');
+    r.push((dev>=6?'✓':'✗')+' 台 PC 和服务器： '+dev+' / 6');
     r.push((rt>=1?'✓':'✗')+' router: '+rt+' / 1');
-    r.push((A.conn&&N.length>1?'✓':'✗')+' 整个网络连接');
+    r.push((A.conn&&N.length>1?'✓':'✗')+' 整个网络连通');
     var badN=[], badE=0;
-    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' yadro SPOF’siz'+(badN.length?' — zaif: '+badN.join(', '):'')+(badE?' — ko‘prik kabel: '+badE:'')); }
-    else r.push('交换机和路由器没有连接');
+    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' 核心无 SPOF'+(badN.length?' — 薄弱项： '+badN.join(', '):'')+(badE?' ，桥线缆： '+badE:'')); }
+    else r.push('✗ 交换机与路由器之间未互连');
     var ok=sw>=5&&dev>=6&&rt>=1&&A.conn&&ids.length>2&&connected(ids,ce)&&!badN.length&&!badE&&N.every(function(x){ return !(x.t==='pc'||x.t==='srv')||E.some(function(e){ return (e[0]===x.id&&by(e[1]).t==='sw')||(e[1]===x.id&&by(e[0]).t==='sw'); }); });
     return {ok:ok,html:r.join('<br>')};
   }
   function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
-  var M2=[{k:'boss',l:'存储网络：≥5个交换机，≥6个设备，≥1个路由器，没有核心SPOF和桥梁电缆',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
+  var M2=[{k:'boss',l:'仓库网络：≥ 5 台交换机、≥ 6 台设备、≥ 1 台路由器，核心无 SPOF 且无桥线缆',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
   var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Topologiya quruvchi');
-  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','管理员： 不使用 SPOF 的存储网络');
+  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Boss 关：无 SPOF 的仓库网络');
 })();
 </script>
 </section>
@@ -1068,11 +1068,11 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"需要多少通道才能连接8个分支路由器？","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
-   {"q":"在哪个拓结构中，中央设备是唯一的故障点？","o":["Yulduz","全互联","双边环","两个核心的层次结构"],"a":0,"e":"所有的连接都经过了中心."},
-   {"q":"五个开关连接到环中，STP被关闭.","o":["广播镜头永远旋转，网络停顿","让网络运行更快","没有，环安全","只有一个开关可用"],"a":0,"e":"在第二层，没有TTL 无限循环. STP会阻塞多余的端口."},
-   {"q":"如何连接到一个距离开关120米的房间？","o":["光缆或间隔开关","一个120米UTP电缆","连接两个UTP电缆","Koaksial shina"],"a":0,"e":"铜道达100米 （静止部分90米）."},
-   {"q":"Graf bog‘langan, n = 7, m = 6, eng katta daraja 3. Bu qanday topologiya?","o":["Daraxt","Yulduz","Halqa","全互联"],"a":0,"e":"m = n − 1 — daraxt; yulduz bo‘lishi uchun markaz darajasi 6 bo‘lishi kerak edi."}]
+  [{"q":"将 8 个分部路由器全互联需要多少条链路？","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
+   {"q":"在哪种拓扑中，中心设备是单点故障？","o":["Yulduz","全互联","双向环","双核心分层"],"a":0,"e":"所有连接都经过中心。"},
+   {"q":"5 台交换机连成环，STP 已关闭。会发生什么？","o":["广播帧永远循环，网络瘫痪","网络运行得更快","什么也不会发生，环是安全的","只有一台交换机工作"],"a":0,"e":"第 2 层没有 TTL，帧会无限循环。STP 会阻塞多余的端口。"},
+   {"q":"距交换机 120 米的房间，应如何正确连接？","o":["光纤或加一台中间交换机","一根 120 米的 UTP 线缆","把两根 UTP 线缆接起来","Koaksial shina"],"a":0,"e":"铜缆链路最长 100 米（固定部分 90 米）。"},
+   {"q":"图是连通的，n = 7，m = 6，最大度为 3。这是什么拓扑？","o":["树","Yulduz","Halqa","全互联"],"a":0,"e":"m = n − 1 是树；要成为星形，中心的度应为 6。"}]
   </script></div>
 </section>
 
@@ -1100,7 +1100,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
     <li>小结：为什么选择这种拓扑（1页）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务：对象"><script type="application/json">
-  ["安地邦立大学有3个校园：每一个4层，距离150300米.","区政府：三层楼，70名员工，办公室和档案服务器，客人无线网络.","银行：总部和4个分支机构 跨分支部分网状WAN项目.","葡萄仓库：分拣室 （有Wi-Fi扫描仪），办公室，服务器房间，两个门口的摄像头.","互联网咖啡馆：有40台游戏机，两个会议室和一个服务器.","这里有六个独立的创业办公室，一个共同的服务器房间.","多层住宅：提供商的FTTB网络 （每个街区都有一个交换机）.","学校： 3 层， 2 个计算机房间， 办公室和图书馆.","公共汽车站：收银台，信息板，摄像头，通用Wi-Fi.","医院：五个病房，一个实验室和一台医疗数据服务器.","汽车工厂：用于生产线控制器的工业以太网环.","校方：五层，每层2个AP和1个Switch，300名学生."]
+  ["安集延国立大学 3 栋楼的校园：每栋 4 层，楼间距 150–300 米。","区政府：3 层、70 名员工、办公室和档案服务器、访客 Wi-Fi。","银行：总部和 4 个分行，设计分行间的部分网状 WAN。","Uzum 仓库：分拣大厅（Wi-Fi 扫描器）、办公室、机房、2 个入口大门的摄像头。","网吧：40 台游戏电脑、2 个大厅、一台服务器。","IT Park 企业孵化器：6 个独立的初创公司办公室、共用机房。","多层住宅小区：运营商的 FTTB 网络（每栋楼一台交换机）。","学校：3 层、2 间信息技术教室、行政办公室、图书馆。","长途汽车站：售票处、信息显示屏、摄像头、旅客 Wi-Fi。","医院：5 个科室、化验室、医疗数据服务器，要求高可靠性。","汽车工厂车间：用于生产线控制器的工业以太网环。","大学学生宿舍：5 层，每层 2 个 AP 和 1 台交换机，300 名学生。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1298,7 +1298,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1312,7 +1312,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1333,7 +1333,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1444,7 +1444,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Регион / Зона доступности","d":"Region — geografik hudud; AZ — region ichidagi alohida elektr, sovutish va tarmoqqa ega mustaqil ma’lumotlar markazi(lar)."},
-   {"t":"VPC / VNet","d":"Ваша виртуальная частная сеть в облаке (AWS VPC, Azure VNet): с собственным блоком CIDR, подсетями и маршрутами."},
-   {"t":"Публичная / частная субсеть","d":"Ommaviy — marshrut jadvalida 0.0.0.0/0 → Internet Gateway bor; xususiy — Internetdan to‘g‘ridan-to‘g‘ri kirib bo‘lmaydi."},
-   {"t":"Internet Gateway (IGW)","d":"VPC ni Internet bilan bog‘lovchi shlyuz; ommaviy IP li resurslar uchun ikki tomonlama aloqa."},
-   {"t":"NAT Gateway","d":"Позволяет серверам в частной подсети выходить на Интернет (обновления), но не допускает доступа извне."},
-   {"t":"Route table","d":"Subnetga biriktirilgan marshrutlash jadvali. Eng uzun mos prefiks tanlanadi; «local» marshrut VPC ichidagi aloqani ta’minlaydi."},
-   {"t":"Security group","d":"Виртуальный брандмауэр инстанционного уровня: stateful (ответы проходят автоматически), только правила разрешения, остальное запрещено."},
-   {"t":"Бастион (хозяин прыжков)","d":"Единый сервер управления в общей подсети: SSH к частным серверам только через него (ssh -J)."}
+   {"t":"Регион / Availability Zone","d":"Регион — географическая область; AZ — независимый дата-центр (или центры) внутри региона с собственным электропитанием, охлаждением и сетью."},
+   {"t":"VPC / VNet","d":"Ваша частная виртуальная сеть в облаке (AWS — VPC, Azure — VNet): со своим блоком CIDR, подсетями и маршрутами."},
+   {"t":"Публичная / приватная подсеть","d":"Публичная — в таблице маршрутов есть 0.0.0.0/0 → Internet Gateway; приватная — из Интернета напрямую не попасть."},
+   {"t":"Internet Gateway (IGW)","d":"Шлюз, связывающий VPC с Интернетом; двусторонняя связь для ресурсов с публичным IP."},
+   {"t":"NAT Gateway","d":"Даёт серверам приватной подсети выход в Интернет (для обновлений), но не пускает к ним снаружи."},
+   {"t":"Route table","d":"Таблица маршрутизации, привязанная к подсети. Выбирается самый длинный совпадающий префикс; маршрут «local» обеспечивает связь внутри VPC."},
+   {"t":"Security group","d":"Виртуальный firewall на уровне инстанса: stateful (ответ проходит автоматически), только разрешающие правила, всё остальное запрещено."},
+   {"t":"Bastion (jump host)","d":"Единственный сервер управления в публичной подсети: SSH к приватным серверам только через него (ssh -J)."}
   ]
   </script></div>
 </section>
@@ -803,7 +803,7 @@ Host app
     var w=document.getElementById('a20-vpc'); if(!w) return;
     var E={
       inet:{n:'Internet foydalanuvchi (198.51.100.7)',ip:'198.51.100.7',ext:true},
-      office:{n:'Ofis ma’muri (203.0.113.25)',ip:'203.0.113.25',ext:true},
+      office:{n:'Администратор офиса (203.0.113.25)',ip:'203.0.113.25',ext:true},
       bastion:{n:'bastion (10.20.1.10, public)',ip:'10.20.1.10',pub:true,sg:'bastion-sg'},
       web:{n:'web (10.20.1.20, public)',ip:'10.20.1.20',pub:true,sg:'web-sg'},
       app:{n:'app (10.20.11.15, private)',ip:'10.20.11.15',pub:false,sg:'app-sg'},
@@ -813,41 +813,41 @@ Host app
     var START={'bastion-sg':'tcp 22 0.0.0.0/0','web-sg':'tcp 443 0.0.0.0/0\ntcp 22 0.0.0.0/0','app-sg':'tcp 8080 web-sg','db-sg':'tcp 5432 10.20.0.0/16'};
     var DESC={'bastion-sg':'bastion','web-sg':'web','app-sg':'app','db-sg':'db'};
     var g=w.querySelector('.a20-g');
-    SGN.forEach(function(s){var d=document.createElement('div');d.className='a20-sg';d.innerHTML='<b>'+s+'</b><small>'+DESC[s]+' serveri, inbound</small><textarea spellcheck="false" data-sg="'+s+'" aria-label="'+s+' qoidalari"></textarea>';g.appendChild(d);});
+    SGN.forEach(function(s){var d=document.createElement('div');d.className='a20-sg';d.innerHTML='<b>'+s+'</b><small>'+DESC[s]+' serveri, inbound</small><textarea spellcheck="false" data-sg="'+s+'" aria-label="'+s+' правила"></textarea>';g.appendChild(d);});
     function ip2n(s){var p=s.split('.');if(p.length!==4)return null;var n=0;for(var i=0;i<4;i++){var x=parseInt(p[i],10);if(isNaN(x)||x<0||x>255)return null;n=n*256+x;}return n;}
     function inCidr(ip,c){var m=/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/.exec(c);if(!m)return false;var b=+m[2],a=ip2n(ip),n=ip2n(m[1]);if(a===null||n===null||b>32)return false;var sz=Math.pow(2,32-b);return Math.floor(a/sz)===Math.floor(n/sz);}
     function rules(sg){var t=w.querySelector('textarea[data-sg="'+sg+'"]').value.split('\n'),r=[];t.forEach(function(l){var p=l.trim().toLowerCase().split(/\s+/);if(p.length===3&&p[0]==='tcp')r.push({port:p[1],src:p[2],raw:l.trim()});});return r;}
     function nat(){return w.querySelector('.a20-nat').checked;}
     function flow(s,d,port){
       var S=E[s],D=E[d],L=[];
-      if(s===d) return {ok:false,L:['Источник и местонахождение одинаковы.']};
+      if(s===d) return {ok:false,L:['Источник и получатель совпадают.']};
       if(d==='inet'||d==='office'){
-        if(S.ext) return {ok:false,L:['Этот поток находится за пределами VPC.']};
-        if(S.pub){L.push('1. Route table (public): 0.0.0.0/0 → igw ✓');L.push('Egress SG: разрешить все по умолчанию ✓');return {ok:true,L:L};}
-        if(nat()){L.push('1. Route table (private): 0.0.0.0/0 → nat-gw ✓');L.push('2. NAT GW → IGW → Internet ✓ (возвращает ответ в состоятельном виде)');return {ok:true,L:L};}
-        L.push('1. Route table (private): faqat 10.20.0.0/16 local — Internetga marshrut yo‘q ✗');return {ok:false,L:L};
+        if(S.ext) return {ok:false,L:['Этот поток — вне VPC.']};
+        if(S.pub){L.push('1. Route table (public): 0.0.0.0/0 → igw ✓');L.push('2. Egress SG: по умолчанию всё разрешено ✓');return {ok:true,L:L};}
+        if(nat()){L.push('1. Route table (private): 0.0.0.0/0 → nat-gw ✓');L.push('2. NAT GW → IGW → Интернет ✓ (ответ возвращается по принципу stateful)');return {ok:true,L:L};}
+        L.push('1. Route table (private): только 10.20.0.0/16 local — маршрута в Интернет нет ✗');return {ok:false,L:L};
       }
       if(S.ext){
-        if(!D.pub){L.push('1. Marshrut: '+D.n+' в частной подсети, нет общедоступного IP-адреса Нет доступа к Интернету');return {ok:false,L:L};}
-        L.push('1 . IGW → public subnet ('+D.ip+') ✓');
+        if(!D.pub){L.push('1. Marshrut: '+D.n+' в приватной подсети, публичного IP нет — из Интернета пути нет ✗');return {ok:false,L:L};}
+        L.push('1. IGW → public subnet ('+D.ip+') ✓');
       } else L.push('1. Route table: 10.20.0.0/16 → local ✓');
       var R=rules(D.sg),hit=null;
       R.forEach(function(r){if(hit)return;if(r.port!==String(port))return;if(r.src.indexOf('-sg')>0){if(!S.ext&&S.sg===r.src)hit=r;}else if(inCidr(S.ip,r.src))hit=r;});
-      if(hit){L.push('2. '+D.sg+' inbound: «'+hit.raw+'» mos keldi ✓');return {ok:true,L:L};}
-      L.push('2. '+D.sg+' inbound: '+port+'-port uchun '+S.ip+(S.sg?' / '+S.sg:'')+' не совпадает с правилом ALLOW → запрещено');return {ok:false,L:L};
+      if(hit){L.push('2. '+D.sg+' inbound: «'+hit.raw+'» совпало ✓');return {ok:true,L:L};}
+      L.push('2. '+D.sg+' inbound: '+port+'порт: для '+S.ip+(S.sg?' / '+S.sg:'')+' нет подходящего ALLOW-правила → запрет ✗');return {ok:false,L:L};
     }
     var TESTS=[['inet','web',443,true],['inet','web',22,false],['office','bastion',22,true],['inet','bastion',22,false],['bastion','app',22,true],['web','app',8080,true],['app','db',5432,true],['web','db',5432,false],['bastion','db',5432,false],['app','inet',443,true],['db','inet',443,true],['inet','db',5432,false]];
     var src=w.querySelector('.a20-src'),dst=w.querySelector('.a20-dst'),out=w.querySelector('.a20-out');
     Object.keys(E).forEach(function(k){[src,dst].forEach(function(s){var o=document.createElement('option');o.value=k;o.textContent=E[k].n;s.appendChild(o);});});
     dst.value='web';
-    function reset(){SGN.forEach(function(s){w.querySelector('textarea[data-sg="'+s+'"]').value=START[s];});w.querySelector('.a20-nat').checked=false;out.textContent='Загружена исходная (ошибка) конфигурация.';}
-    w.querySelector('.a20-go').addEventListener('click',function(){var p=parseInt(w.querySelector('.a20-port').value,10)||0;var r=flow(src.value,dst.value,p);out.innerHTML=E[src.value].n+' → '+E[dst.value].n+' :'+p+'\n'+r.L.join('\n')+'\n\nNatija: '+(r.ok?':ik-ok: O‘TADI':':ik-taqiq: O‘TMAYDI');});
+    function reset(){SGN.forEach(function(s){w.querySelector('textarea[data-sg="'+s+'"]').value=START[s];});w.querySelector('.a20-nat').checked=false;out.textContent='Загружена начальная (ошибочная) конфигурация.';}
+    w.querySelector('.a20-go').addEventListener('click',function(){var p=parseInt(w.querySelector('.a20-port').value,10)||0;var r=flow(src.value,dst.value,p);out.innerHTML=E[src.value].n+' → '+E[dst.value].n+' :'+p+'\n'+r.L.join('\n')+'\n\nРезультат: '+(r.ok?':ik-ok: ПРОХОДИТ':':ik-taqiq: НЕ ПРОХОДИТ');});
     w.querySelector('.a20-chk').addEventListener('click',function(){
-      var ok=0,L=[];TESTS.forEach(function(t){var r=flow(t[0],t[1],t[2]),g2=r.ok===t[3];if(g2)ok++;L.push((g2?'✓ ':'✗ ')+t[0]+' → '+t[1]+' :'+t[2]+'  '+(r.ok?'o‘tadi':'o‘tmaydi')+(g2?'':'  (kerak: '+(t[3]?'o‘tishi':'o‘tmasligi')+')'));});
-      var extra=[];SGN.forEach(function(s){rules(s).forEach(function(r){if(r.src==='0.0.0.0/0'&&r.port!=='443')extra.push(s+': «'+r.raw+'открыт для всего Интернета!');});});
-      var m=L.join('\n')+'\n\n'+ok+' / '+TESTS.length+' test o‘tdi.';
+      var ok=0,L=[];TESTS.forEach(function(t){var r=flow(t[0],t[1],t[2]),g2=r.ok===t[3];if(g2)ok++;L.push((g2?'✓ ':'✗ ')+t[0]+' → '+t[1]+' :'+t[2]+'  '+(r.ok?'проходит':'не проходит')+(g2?'':'  (нужно: '+(t[3]?'проходить':'не проходить')+')'));});
+      var extra=[];SGN.forEach(function(s){rules(s).forEach(function(r){if(r.src==='0.0.0.0/0'&&r.port!=='443')extra.push(s+': «'+r.raw+'» открыт для всего Интернета!');});});
+      var m=L.join('\n')+'\n\n'+ok+' / '+TESTS.length+' тест. пройдено.';
       if(extra.length) m+='\n:ik-ogoh: '+extra.join('\n:ik-ogoh: ');
-      if(ok===TESTS.length&&!extra.length) m+='\n:ik-kubok: VPC xavfsiz va ishlaydi! +40 XP';
+      if(ok===TESTS.length&&!extra.length) m+='\n:ik-kubok: VPC защищён и работает! +40 XP';
       out.innerHTML=m;
     });
     w.querySelector('.a20-rst').addEventListener('click',reset);
@@ -857,10 +857,10 @@ Host app
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Общедоступный IP вы общедоступная подсеть","task":"<p>Server ommaviy subnetda (route table’da 0.0.0.0/0 → igw bor), lekin unga <b>ommaviy IP berilmagan</b>.</p>","predict":{"q":"Можно ли делать SSH в Интернете?","o":["Да, подсеть общедоступна","Нет Адрес для посещения через Интернет отсутствует","Работает только ping","Работает только HTTPS"],"a":1},"result":"Ulanib bo‘lmaydi","why":"IGW faqat ommaviy (yoki Elastic) IP si bor resurslar uchun manzilni tarjima qiladi. Xususiy 10.20.1.x manzil Internetda marshrutlanmaydi.","more":"Поэтому для создания сервера вам нужен --associate-public-ip-address или Elastic IP."},
-   {"t":"Stateful javob","task":"<p>web-sg da faqat inbound <code>tcp 443 0.0.0.0/0</code>. Outbound qoidalar ham «faqat 443» qilib cheklangan.</p>","predict":{"q":"Клиент получил ответ HTTPS?","o":["Да SG stateful, авторазрешающий ответный трафик","Нет Требуется исходящее правило для ответа","Только первый пакет","Возвращение ответа через NAT"],"a":0},"result":"Javob qaytadi","why":"Security group отслеживает состояние соединения: ответ на разрешенное входящее соединение проходит независимо от правил исходящего.","more":"Network ACL является stateless где ответ требует outbound ALLOW на временные порты 102465535."},
-   {"t":"Максимальный префикс","task":"<p>Route table: <code>10.20.0.0/16 → local</code>, <code>10.10.0.0/16 → vgw</code> (ofisga VPN), <code>0.0.0.0/0 → nat-gw</code>. Server 10.10.5.20 ga paket yuboradi.</p>","predict":{"q":"Куда пойдёт пакет?","o":["local","vgw (к офису через VPN)","nat-gw","Tashlab yuboriladi"],"a":1},"result":"vgw","why":"Mos keladigan marshrutlar: 10.10.0.0/16 va 0.0.0.0/0. Uzunroq prefiks (/16) g‘olib.","more":"Поэтому VPC и офисные CIDR не должны пересекаться иначе локальный маршрут всегда будет преобладать."},
-   {"t":"Subnetdagi manzillar","task":"<p>Создана субсеть /28 в AWS.</p>","predict":{"q":"Сколько адресов можно дать серверам?","o":["16","14","11","13"],"a":2},"result":"11 ta","why":"/28 = 16 manzil; AWS har bir subnetda 5 tasini band qiladi (tarmoq, VPC marshrutizatori, DNS, kelajak uchun, broadcast).","more":"В AWS не создается субсеть меньше /28 ."}]
+  [{"t":"Публичная подсеть без публичного IP","task":"<p>Сервер в публичной подсети (в route table есть 0.0.0.0/0 → igw), но ему <b>не назначен публичный IP</b>.</p>","predict":{"q":"Можно ли подключиться по SSH из Интернета?","o":["Да, подсеть публичная","Нет — нет адреса, по которому обратиться из Интернета","Работает только ping","Работает только HTTPS"],"a":1},"result":"Подключиться нельзя","why":"IGW преобразует адреса только для ресурсов с публичным (или Elastic) IP. Частный адрес 10.20.1.x в Интернете не маршрутизируется.","more":"Поэтому при создании сервера нужен --associate-public-ip-address или Elastic IP."},
+   {"t":"Stateful-ответ","task":"<p>В web-sg только inbound <code>tcp 443 0.0.0.0/0</code>. Исходящие правила тоже ограничены: «только 443».</p>","predict":{"q":"Вернётся ли клиенту HTTPS-ответ?","o":["Да — SG stateful, ответный трафик разрешён автоматически","Нет — для ответа нужно исходящее правило","Только первый пакет","Ответ вернётся через NAT"],"a":0},"result":"Ответ возвращается","why":"Security group отслеживает состояние соединения: ответ на разрешённое входящее соединение проходит независимо от исходящих правил.","more":"А Network ACL — stateless: там для ответа нужен исходящий ALLOW на временные порты 1024–65535."},
+   {"t":"Самый длинный префикс","task":"<p>Route table: <code>10.20.0.0/16 → local</code>, <code>10.10.0.0/16 → vgw</code> (VPN в офис), <code>0.0.0.0/0 → nat-gw</code>. Сервер отправляет пакет на 10.10.5.20.</p>","predict":{"q":"Куда пойдёт пакет?","o":["local","vgw (в офис через VPN)","nat-gw","Будет отброшен"],"a":1},"result":"vgw","why":"Подходящие маршруты: 10.10.0.0/16 и 0.0.0.0/0. Побеждает более длинный префикс (/16).","more":"Поэтому CIDR VPC и офиса не должны пересекаться — иначе маршрут local всегда будет в приоритете."},
+   {"t":"Адреса в подсети","task":"<p>В AWS создана подсеть /28.</p>","predict":{"q":"Сколько адресов можно выдать серверам?","o":["16","14","11","13"],"a":2},"result":"11 ta","why":"/28 = 16 адресов; AWS в каждой подсети резервирует 5 (сеть, маршрутизатор VPC, DNS, на будущее, broadcast).","more":"В маленьких подсетях эта потеря ощутима — подсеть меньше /28 в AWS создать нельзя."}]
   </script></div>
 </section>
 
@@ -1081,11 +1081,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Сервер в частной подсети должен загружать обновления из Интернета, но не иметь доступа к ним со стороны.","o":["NAT Gateway va xususiy route table’da 0.0.0.0/0 → nat-gw","Публичный IP для сервера","Route table’da 0.0.0.0/0 → igw","Security group’da 0.0.0.0/0 ga barcha portlar"],"a":0,"e":"NAT GW поддерживает только исходящие соединения."},
-   {"q":"Какова особенность группы безопасности?","o":["Только правила Stateful, ALLOW","Безгосударственный, ALLOW и DENY","По порядку цифр","Только на уровне подсети"],"a":0,"e":"NACL — stateless va tartibli; SG — stateful va faqat ALLOW."},
-   {"q":"Сколько адресов я могу назначить серверам в субсети /26 на AWS?","o":["59","62","64","61"],"a":0,"e":"64 − 5 = 59."},
-   {"q":"Подключиться к частному серверу через бастион одной командой:","o":["ssh -J ubuntu@BASTION ubuntu@10.20.11.15","ssh -p 22 10.20.11.15","ssh -L bastion","scp bastion:10.20.11.15"],"a":0,"e":"-J (ProxyJump) подключение через промежуточный хост."},
-   {"q":"Какой наиболее верный источник в базе данных?","o":["app-sg (сервер приложений SG si)","0.0.0.0/0","10.0.0.0/8","Ofis CIDR"],"a":0,"e":"Ссылка SG доступна только для серверов приложений этой группы, даже если IP изменится."}]
+  [{"q":"Сервер в приватной подсети должен скачивать обновления из Интернета, но извне к нему не должно быть доступа. Что нужно?","o":["NAT Gateway и 0.0.0.0/0 → nat-gw в приватной route table","Публичный IP для сервера","0.0.0.0/0 → igw в route table","Все порты для 0.0.0.0/0 в security group"],"a":0,"e":"NAT GW пропускает только исходящие соединения."},
+   {"q":"Каково свойство security group?","o":["Stateful, только правила ALLOW","Stateless, ALLOW и DENY","Порядок по номерам правил","Только на уровне подсети"],"a":0,"e":"NACL — stateless и с порядком правил; SG — stateful и только ALLOW."},
+   {"q":"Сколько адресов можно выдать серверам в подсети /26 в AWS?","o":["59","62","64","61"],"a":0,"e":"64 − 5 = 59."},
+   {"q":"Подключение к приватному серверу через bastion одной командой:","o":["ssh -J ubuntu@BASTION ubuntu@10.20.11.15","ssh -p 22 10.20.11.15","ssh -L bastion","scp bastion:10.20.11.15"],"a":0,"e":"-J (ProxyJump) — подключение через промежуточный хост."},
+   {"q":"Какой источник в SG базы самый правильный?","o":["app-sg (SG серверов приложений)","0.0.0.0/0","10.0.0.0/8","CIDR офиса"],"a":0,"e":"Ссылка на SG пускает только серверы приложений из этой группы, даже если IP изменятся."}]
   </script></div>
 </section>
 
@@ -1114,7 +1114,7 @@ else:
     <li>Примерные месячные расходы (по калькулятору цен провайдера или по условным ценам) и предложения по экономии.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Интернет-магазин: 3-слойный VPC, 2 AZ, bastion и NAT GW.","Университетский LMS: Azure VNet, общедоступный веб и частная база данных, VPN с офисом.","Бэкенд мобильного приложения: серверы API находятся в частной подсети, балансировщик нагрузки - в общедоступной.","Внутренний портал банка: только частные субсети, VPN с офисом на сайте, без доступа в Интернет.","Такси-сервис: автоскалирование веб-слоя и репликация базы данных во втором AZ.","Стартап IT Park: два отдельных VPC, непересекающиеся CIDR для гиганта и продукта.","Сайт новостей: CDN + общедоступный веб, админ-панель только с офисного IP.","Клиника: медицинские данные в частной подсети, шифрование и журналы доступа.","Сервер онлайн игр: порты UDP, региональные субсети и защита от DDoS.","Логистика: VPN с хранилищами, частный API, дополнительное ограничение NACL.","Портал госуслуг (гибрид): локальный DC + публичный блок в облаке.","Образовательная платформа: хранилище видео (object storage) и веб-серверы, оптимизация затрат."]
+  ["Интернет-магазин: трёхуровневый VPC, 2 AZ, bastion и NAT GW.","LMS университета: Azure VNet, публичный веб и приватная база, VPN с офисом.","Backend мобильного приложения: API-серверы в приватной подсети, балансировщик нагрузки в публичной.","Внутренний портал банка: только приватные подсети, site-to-site VPN с офисом, без выхода в Интернет.","Служба такси: веб-уровень с автомасштабированием и реплика базы во второй AZ.","Стартап в IT Park: два отдельных VPC для dev и prod с непересекающимися CIDR.","Новостной сайт: CDN + публичный веб, админ-панель только с IP офиса.","Клиника: медицинские данные в приватной подсети, шифрование и журналы доступа.","Сервер онлайн-игры: UDP-порты, региональные подсети и защита от DDoS.","Логистика: VPN со складами, приватный API, дополнительное ограничение через NACL.","Портал государственных услуг (гибрид): локальный ЦОД + публичная часть в облаке.","Образовательная платформа: хранение видео (object storage) и веб-серверы, оптимизация расходов."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1458,7 +1458,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

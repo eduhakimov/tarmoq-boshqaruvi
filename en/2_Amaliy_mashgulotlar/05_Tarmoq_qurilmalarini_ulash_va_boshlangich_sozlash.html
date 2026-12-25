@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Straight-through","d":"UTP with both ends compressed to the same standard (T568BT568B). for different types of devices: PC switch, router switch."},
-   {"t":"Crossed cable (crossover)","d":"One end is T568A, the other one is T568B. For devices of the same type: switch switch, PC PC, PC router (without Auto-MDIX)."},
-   {"t":"Auto-MDIX","d":"The port automatically switches the receive/transmit pairs In modern devices, the type of cable is almost irrelevant."},
-   {"t":"The console rollover cable","d":"Connects the computer (USB/COM) to the CONSOLE port of the device. Session: 9600 bits, 8 bit, without parity, 1 stop-bit (8N1), without flow controller."},
-   {"t":"Switched Virtual Interface (SVI)","d":"The virtual interface of the switch, e.g. <code>interface vlan 1</code>This is where the layer 2 switch control IP address will be assigned."},
-   {"t":"ip default-gateway","d":"The router address for a layer 2 switch to talk to an administrator outside its own network. Without it, the switch cannot be SSHed from another network."},
-   {"t":"show ip interface brief","d":"A command that displays the IP address and status of interfaces in a single table. Status / Protocol columns is the first step in diagnostics."},
-   {"t":"interface range","d":"Running multiple ports at the same time: <code>interface range fa0/2 - 24</code>. With up to 5 comma spaces in a command."}
+   {"t":"Straight-through cable","d":"UTP crimped to the same standard at both ends (T568B–T568B). For devices of different types: PC–switch, router–switch."},
+   {"t":"Crossover cable","d":"One end T568A, the other T568B. For devices of the same type: switch–switch, PC–PC, PC–router (without Auto-MDIX)."},
+   {"t":"Auto-MDIX","d":"The port swaps the receive/transmit pairs automatically, so on modern devices the cable type hardly matters. But you must know it for old devices and for the exam."},
+   {"t":"Console (rollover) cable","d":"Connects a computer (USB/COM) to the device's CONSOLE port. Session: 9600 baud, 8 bits, no parity, 1 stop bit (8N1), no flow control."},
+   {"t":"SVI (Switched Virtual Interface)","d":"A virtual interface of the switch, for example <code>interface vlan 1</code>. A layer 2 switch is given its management IP address right here."},
+   {"t":"ip default-gateway","d":"The gateway (router) address a layer 2 switch needs to talk to an administrator outside its network. Without it you cannot SSH to the switch from another network."},
+   {"t":"show ip interface brief","d":"A command showing the IP address and state of interfaces in one table. The “Status / Protocol” columns are the first step of diagnosis."},
+   {"t":"interface range","d":"Issuing a command to several ports at once: <code>interface range fa0/2 - 24</code>. Up to 5 comma-separated ranges in one command."}
   ]
   </script></div>
 </section>
@@ -678,7 +678,7 @@ h2{letter-spacing:.01em}
     <div class="feature"><div class="ic">:ik-kalit:</div><h4>Console settings</h4><p>Windows: find the COM number in Device Manager → PuTTY → Serial → COM3, 9600. Linux: <code>screen /dev/ttyUSB0 9600</code>.</p></div>
   </div>
   <div class="w-match" data-title="Choose the cable (no Auto-MDIX)"><script type="application/json">
-  [["Noutbuk — switch","straight-through cable"],["Switch switch (old model)","kesishgan kabel"],["Notebook USB switch CONSOLE This is the","console (rollover) cable"],["Router G0/0 switch Gi0/1","straight-through cable"],["Two laptops directly","kesishgan kabel"]]
+  [["Laptop — switch","straight-through cable"],["Switch — switch (old model)","crossover cable"],["Laptop USB — switch CONSOLE","console (rollover) cable"],["Router G0/0 — switch Gi0/1","straight-through cable"],["Two laptops directly","crossover cable"]]
   </script></div>
 </section>
 
@@ -759,7 +759,7 @@ h2{letter-spacing:.01em}
     function maskok(s){ if(!ipok(s)) return false; var n=n32(s), inv=0xFFFFFFFF-n; return n>0&&((inv+1)&inv)===0; }
     function net(ip,m){ var a=ip.split('.'), b=m.split('.'); return a.map(function(x,i){return (+x)&(+b[i]);}).join('.'); }
     function same(a,b,m){ return net(a,m)===net(b,m); }
-    function bad(){ say("% Invalid input detected at '^' marker",'e'); }
+    function bad(){ say("% Invalid input detected at '^' marker.",'e'); }
     function inc(){ say('% Incomplete command.','e'); }
     function hash(s){ var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h.toString(36).toUpperCase(); }
     function ifName(d,s){ s=(s||'').replace(/\s+/g,'').toLowerCase(); var m=s.match(/^([a-z]+)(\d+(?:\/\d+)?)$/); if(!m) return null;
@@ -785,7 +785,7 @@ h2{letter-spacing:.01em}
     }
     function P(){ if(cur==='pc'){ pr.textContent='C:\\Users\\Xodim>'; return; } var d=D(); var m={exec:'>',priv:'#',conf:'(config)#',ifc:'(config-if)#',ifr:'(config-if-range)#',line:'(config-line)#'}[d.mode]; pr.textContent=d.host+m; }
     function sig(d){ var x=JSON.parse(JSON.stringify(d)); delete x.saved; delete x.mode; delete x.cur; delete x.pinged; return JSON.stringify(x); }
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a05-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('a05-lab',n,7,'Initial setting of SW1/R1'); if(n===7&&window.KG&&window.KG.toast) window.KG.toast('The lab is done!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a05-sc').textContent=n+' / 7'; if(window.KG&&window.KG.setScore) window.KG.setScore('a05-lab',n,7,'Initial configuration of SW1/R1'); if(n===7&&window.KG&&window.KG.toast) window.KG.toast('The lab is fully completed!'); }
     function check(){
       var s=DV.sw, r=DV.r;
       if(s.host==='SW1-IT'&&s.secret) done('swb');
@@ -798,10 +798,10 @@ h2{letter-spacing:.01em}
       if(pre&&s.saved&&s.saved===sig(s)&&r.saved&&r.saved===sig(r)) done('save');
     }
     function runCfg(d){
-      var r=['Building configuration...','','Current configuration is 1873 bytes','!','version 15.2',(d.spe?'service password-encryption':'no service password-encryption is used'),'!','hostname '+d.host,'!'];
+      var r=['Building configuration...','','Current configuration : 1873 bytes','!','version 15.2',(d.spe?'service password-encryption':'no service password-encryption'),'!','hostname '+d.host,'!'];
       if(d.secret) r.push('enable secret 5 $1$'+hash(d.secret)+'$'+hash(d.secret+'q'));
       if(d.epass) r.push('enable password '+(d.spe?'7 0822'+hash(d.epass):d.epass));
-      if(d.nolookup) r.push('domain-lookup without thread'); if(d.dom) r.push('ip domain-name '+d.dom);
+      if(d.nolookup) r.push('no ip domain-lookup'); if(d.dom) r.push('ip domain-name '+d.dom);
       Object.keys(d.users).forEach(function(u){ r.push('username '+u+' privilege 15 secret 5 $1$'+hash(d.users[u])); });
       if(d.sshv) r.push('ip ssh version 2'); r.push('!');
       d.order.forEach(function(n){ var f=d.ifs[n]; r.push('interface '+n); if(f.desc) r.push(' description '+f.desc);
@@ -811,7 +811,7 @@ h2{letter-spacing:.01em}
       r.push('!','line con 0'); if(d.con.pw) r.push(' password '+(d.spe?'7 0822'+hash(d.con.pw):d.con.pw)); if(d.con.login) r.push(d.con.login==='local'?' login local':' login');
       r.push('line vty 0 '+(d.t==='sw'?'15':'4')); if(d.vty.pw) r.push(' password '+(d.spe?'7 0822'+hash(d.vty.pw):d.vty.pw)); if(d.vty.login) r.push(d.vty.login==='local'?' login local':' login'); r.push(' transport input '+d.vty.tin);
       r.push('!','end'); return r.join('\n'); }
-    function brief(d){ var r=['Interface IP-Address is OK? Method Status Protocol'];
+    function brief(d){ var r=['Interface              IP-Address      OK? Method Status                Protocol'];
       d.order.forEach(function(n){ var f=d.ifs[n], s=stat(d,n); r.push((n+'                       ').slice(0,23)+((f.ip||'unassigned')+'                ').slice(0,16)+'YES '+(f.ip?'manual':'unset ')+' '+(s[0]+'                      ').slice(0,22)+s[1]); }); return r.join('\n'); }
     function show(d,a){
       var t=a[1]||''; if(!t){ inc(); return; }
@@ -823,22 +823,22 @@ h2{letter-spacing:.01em}
       if(d.t==='sw'&&W(t,'vlan',1)){ var up=d.order.filter(function(n){return n!=='Vlan1';}).map(function(n){ return n.replace('FastEthernet','Fa').replace('GigabitEthernet','Gi'); }); var lines=[]; for(var i=0;i<up.length;i+=4) lines.push('                                                '+up.slice(i,i+4).join(', ')); lines[0]='1    default                          active    '+up.slice(0,4).join(', ');
         say('VLAN Name                             Status    Ports\n---- -------------------------------- --------- -------------------------------\n'+lines.join('\n')+'\n1002 fddi-default                     act/unsup\n1003 token-ring-default               act/unsup'); return; }
       if(d.t==='sw'&&W(t,'mac',2)){ var rows=['          Mac Address Table','-------------------------------------------','Vlan    Mac Address       Type        Ports','----    -----------       --------    -----'];
-        if(d.pinged.pc&&toPC()) rows.push('   1    3c52.821a.7f07    DYNAMIC     Fa0/1'); if(d.pinged.r&&toR()) rows.push('   1    0019.e86b.21c0    DYNAMIC     Gi0/1'); say(rows.join('\n')+'\nTotal Mac Addresses for this criterion: '+(rows.length-4)+(rows.length===4?'\n(Jadval bo‘sh: hali hech kim kadr yubormagan. Ping qilib ko‘ring.)':'')); return; }
+        if(d.pinged.pc&&toPC()) rows.push('   1    3c52.821a.7f07    DYNAMIC     Fa0/1'); if(d.pinged.r&&toR()) rows.push('   1    0019.e86b.21c0    DYNAMIC     Gi0/1'); say(rows.join('\n')+'\nTotal Mac Addresses for this criterion: '+(rows.length-4)+(rows.length===4?'\n(The table is empty: no one has sent a frame yet. Try pinging.)':'')); return; }
       if(W(t,'interfaces',3)){ var n=ifName(d,a.slice(2).join('')); if(!n){ say(brief(d)); return; } var s=stat(d,n); say(n+' is '+s[0]+', line protocol is '+s[1]+(d.ifs[n].ip?'\n  Internet address is '+d.ifs[n].ip+'/'+d.ifs[n].mask.split('.').reduce(function(c,x){return c+(+x).toString(2).split('1').length-1;},0):'')); return; }
       bad(); }
-    function ping(d,from,a){ var ip=a[1]; if(!ipok(ip)){ say('% Unrecognized host or address','e'); return; }
+    function ping(d,from,a){ var ip=a[1]; if(!ipok(ip)){ say('% Unrecognized host or address.','e'); return; }
       say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+ip+', timeout is 2 seconds:');
       if(reach(from,ip)){ var first=!d.pinged[ip]; d.pinged[ip]=1; if(ip===PCIP) d.pinged.pc=1; if(from==='sw'&&ip===RIP()) { d.pinged.r=1; DV.sw.pinged.r=1; } if(from==='r') { DV.sw.pinged.r=1; if(ip===PCIP) DV.sw.pinged.pc=1; }
-        say((first?'.!!!!':'!!!!!')+'\nSuccess rate is '+(first?'80 percent (4/5)':'100 percent (5/5)')+', round-trip min/avg/max = 1/1/4 ms','g'); if(first) say('(Birinchi nuqta — ARP so‘rovi javobini kutish. Bu normal holat.)','c');
+        say((first?'.!!!!':'!!!!!')+'\nSuccess rate is '+(first?'80 percent (4/5)':'100 percent (5/5)')+', round-trip min/avg/max = 1/1/4 ms','g'); if(first) say('(The first dot is waiting for the reply to the ARP request. This is normal.)','c');
         if((from==='sw'&&ip===RIP())||(from==='r'&&ip===SVI())) { ST.ping=true; check(); } }
-      else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Maslahat: '+why+')','c'); } }
+      else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Tip: '+why+')','c'); } }
     function diag(from,ip){
-      if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'No IP on Vlan1'; if(v.shut) return 'interface vlan 1 is open no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 o‘chirilgan'; if(!same(ip,v.ip,v.mask)) return 'address is on another network routes in the gateway and router are required'; }
-      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'G0/0 interface of R1 open (administratively down)'; if(!g.ip) return 'There is no IP in R1 G0/0'; } }
-      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 open no shutdown'; if(!g2.ip) return 'No IP on G0/0'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'switch side Gi0/1 off'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'Switch Vlan1 interface is open'; }
+      if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'No IP on Vlan1'; if(v.shut) return 'interface vlan 1 is down: no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 is shut down'; if(!same(ip,v.ip,v.mask)) return 'the address is in another network: a gateway and routes on the router are needed'; }
+      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'R1\'s G0/0 interface is down (administratively down)'; if(!g.ip) return 'There is no IP in R1 G0/0'; } }
+      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 is down: no shutdown'; if(!g2.ip) return 'No IP on G0/0'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 on the switch side is shut down'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'the switch\'s Vlan1 interface is down'; }
       return ''; }
     function gen(d,b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } d.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 2 seconds)','g'); check(); }
-    var HELP={exec:'enable ping show exit',priv:'configure copy disable ping show write exit',conf:'banner crypto enable hostname interface ip line no service username do end exit',ifc:'description ip no shutdown switchport do end exit',ifr:'description no shutdown switchport do end exit',line:'login password transport exec-timeout logging to end exit'};
+    var HELP={exec:'enable  ping  show  exit',priv:'configure  copy  disable  ping  show  write  exit',conf:'banner  crypto  enable  hostname  interface  ip  line  no  service  username  do  end  exit',ifc:'description  ip  no  shutdown  switchport  do  end  exit',ifr:'description  no  shutdown  switchport  do  end  exit',line:'login  password  transport  exec-timeout  logging  do  end  exit'};
     function exec(d,line){
       var a=line.trim().split(/\s+/), c=a[0];
       if(c==='?'){ say(HELP[d.mode],'c'); return; }
@@ -847,13 +847,13 @@ h2{letter-spacing:.01em}
         if(W(c,'enable',2)){ if(d.secret||d.epass){ pend={k:'en',d:d}; say('Password: ','c'); inp.type='password'; return; } d.mode='priv'; return; }
         if(W(c,'show',2)){ show(d,a); return; } if(W(c,'ping',2)){ ping(d,cur,a); return; }
         if(W(c,'exit',3)){ say(d.host+' con0 is now available','c'); return; }
-        if(W(c,'configure',4)){ say('% enable Switch to privileged mode first.','e'); return; } bad(); return; }
+        if(W(c,'configure',4)){ say('% First enable: switch to privileged mode.','e'); return; } bad(); return; }
       if(d.mode==='priv'){
-        if(W(c,'configure',4)){ if(a[1]&&!W(a[1],'terminal',1)){ bad(); return; } say('Enter configuration commands, one per line. End with CNTL/Z'); d.mode='conf'; return; }
+        if(W(c,'configure',4)){ if(a[1]&&!W(a[1],'terminal',1)){ bad(); return; } say('Enter configuration commands, one per line.  End with CNTL/Z.'); d.mode='conf'; return; }
         if(W(c,'show',2)){ show(d,a); return; } if(W(c,'ping',2)){ ping(d,cur,a); return; }
         if(W(c,'disable',4)){ d.mode='exec'; return; } if(W(c,'exit',3)){ d.mode='exec'; return; }
         if((W(c,'copy',2)&&W(a[1],'running-config',3)&&W(a[2],'startup-config',3))||(W(c,'write',2)&&(!a[1]||W(a[1],'memory',3)))){ say('Building configuration...\n[OK]','g'); d.saved=sig(d); check(); return; }
-        if(W(c,'reload',3)){ say('% Reload is disabled in the simulator.','e'); return; } bad(); return; }
+        if(W(c,'reload',3)){ say('% reload is disabled in the simulator.','e'); return; } bad(); return; }
       if(W(c,'end',3)){ d.mode='priv'; d.cur=null; return; }
       if(W(c,'exit',3)){ d.mode=(d.mode==='conf')?'priv':'conf'; d.cur=null; return; }
       if(d.mode==='conf'){ if(!gconf(d,a,c,line)) bad(); return; }
@@ -870,18 +870,18 @@ h2{letter-spacing:.01em}
     function gconf(d,a,c,line){
       if(W(c,'hostname',3)){ if(!a[1]){ inc(); return 1; } d.host=a[1]; check(); return 1; }
       if(W(c,'enable',2)&&W(a[1],'secret',3)){ var s=a.slice(2).join(' '); if(/^[05789] /.test(s)) s=s.slice(2); if(!s){ inc(); return 1; } d.secret=s; check(); return 1; }
-      if(W(c,'enable',2)&&W(a[1],'password',3)){ if(!a[2]){ inc(); return 1; } d.epass=a.slice(2).join(' '); say('% Note: enable secret is more secure.','c'); return 1; }
+      if(W(c,'enable',2)&&W(a[1],'password',3)){ if(!a[2]){ inc(); return 1; } d.epass=a.slice(2).join(' '); say('% Note: enable secret is safer.','c'); return 1; }
       if(W(c,'service',3)&&W(a[1],'password-encryption',3)){ d.spe=true; return 1; }
-      if(W(c,'banner',3)&&W(a[1],'motd',2)){ var rest=line.trim().replace(/^\S+\s+\S+\s*/,''); var dl=rest[0], e=rest.indexOf(dl,1); if(!rest||e<0){ say('Write % banner motd as # text#','e'); return 1; } d.banner=rest.slice(1,e); return 1; }
+      if(W(c,'banner',3)&&W(a[1],'motd',2)){ var rest=line.trim().replace(/^\S+\s+\S+\s*/,''); var dl=rest[0], e=rest.indexOf(dl,1); if(!rest||e<0){ say('% enter it as banner motd #text#','e'); return 1; } d.banner=rest.slice(1,e); return 1; }
       if(W(c,'line',2)){ if(W(a[1],'console',3)&&a[2]==='0'){ d.mode='line'; d.cur='con'; return 1; } if(W(a[1],'vty',1)&&a[2]==='0'&&(a[3]==='4'||a[3]==='15')){ if(d.t==='r'&&a[3]==='15'){ say('% This router has vty 0 4','e'); return 1; } d.mode='line'; d.cur='vty'; return 1; } bad(); return 1; }
-      if(W(c,'interface',3)){ if(W(a[1],'range',2)){ if(d.t!=='sw'){ say('% In the simulator , interface range only on switch','e'); return 1; } var L=rng(d,a.slice(2)); if(!L){ say('% Invalid interface range','e'); return 1; } d.mode='ifr'; d.cur=L; return 1; }
+      if(W(c,'interface',3)){ if(W(a[1],'range',2)){ if(d.t!=='sw'){ say('% In the simulator interface range is only on the switch','e'); return 1; } var L=rng(d,a.slice(2)); if(!L){ say('% Invalid interface range','e'); return 1; } d.mode='ifr'; d.cur=L; return 1; }
         var n=ifName(d,a.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return 1; } d.mode='ifc'; d.cur=n; return 1; }
       if(W(c,'ip',2)&&W(a[1],'default-gateway',3)){ if(d.t!=='sw'){ bad(); return 1; } if(!ipok(a[2])){ inc(); return 1; } d.gw=a[2]; check(); return 1; }
       if(W(c,'ip',2)&&(W(a[1],'domain-name',8)||(W(a[1],'domain',3)&&W(a[2],'name',2)))){ var dm=W(a[1],'domain-name',8)?a[2]:a[3]; if(!dm){ inc(); return 1; } d.dom=dm; return 1; }
       if(W(c,'no',2)&&W(a[1],'ip',2)&&W(a[2],'domain-lookup',8)){ d.nolookup=true; return 1; }
       if(W(c,'ip',2)&&W(a[1],'ssh',2)&&W(a[2],'version',3)){ if(!d.rsa){ say('Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).','e'); return 1; } d.sshv=2; return 1; }
       if(W(c,'crypto',3)&&W(a[1],'key',3)&&W(a[2],'generate',3)&&W(a[3],'rsa',3)){
-        if(d.host==='Switch'||d.host==='Router'){ say('Please define a hostname other than % '+d.host+'.','e'); return 1; } if(!d.dom){ say('% Please define a domain-name first .','e'); return 1; }
+        if(d.host==='Switch'||d.host==='Router'){ say('% Please define a hostname other than '+d.host+'.','e'); return 1; } if(!d.dom){ say('% Please define a domain-name first.','e'); return 1; }
         var mi=a.map(function(x){return x.toLowerCase();}).indexOf('modulus'); say('The name for the keys will be: '+d.host+'.'+d.dom);
         if(mi>0&&a[mi+1]){ gen(d,+a[mi+1]); return 1; } say('How many bits in the modulus [512]: ','c'); pend={k:'mod',d:d}; return 1; }
       if(W(c,'username',3)){ var si=a.map(function(x){return x.toLowerCase();}).indexOf('secret'), pi=a.map(function(x){return x.toLowerCase();}).indexOf('password');
@@ -889,10 +889,10 @@ h2{letter-spacing:.01em}
       return 0; }
     function ifcmd(d,a,c,list){
       var sw=function(f){ list.forEach(function(n){ f(d.ifs[n],n); }); };
-      if(W(c,'ip',2)&&W(a[1],'address',3)){ if(list.length!==1){ bad(); return 1; } var n=list[0]; if(d.t==='sw'&&n!=='Vlan1'){ say('IP cannot be assigned to the Layer 2 port %.','e'); return 1; }
+      if(W(c,'ip',2)&&W(a[1],'address',3)){ if(list.length!==1){ bad(); return 1; } var n=list[0]; if(d.t==='sw'&&n!=='Vlan1'){ say('% A layer 2 port is not given an IP. The management IP goes on interface vlan 1.','e'); return 1; }
         if(!a[2]||!a[3]){ inc(); return 1; } if(!ipok(a[2])){ bad(); return 1; } if(!maskok(a[3])){ say('% Bad mask '+a[3]+' for address '+a[2],'e'); return 1; } d.ifs[n].ip=a[2]; d.ifs[n].mask=a[3]; check(); return 1; }
-      if(W(c,'no',2)&&W(a[1],'shutdown',4)){ sw(function(f,n){ if(f.shut){ f.shut=false; var s=stat(d,n); if(n==='Vlan1') say('%LINK-5-CHANGED: Interface Vlan1, changed state to up'+(s[1]==='up'?'\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up':''),'g'); else if(s[0]==='up') say('% LINK-3- UPDOWN: Interface is not available '+n+', changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface '+n+', changed state to up','g'); else say('% LINK-3- UPDOWN: Interface is not available '+n+', changed state to down','c'); } }); check(); return 1; }
-      if(W(c,'shutdown',4)){ sw(function(f,n){ if(!f.shut){ f.shut=true; say('% LINK-5-CHANGED: Interface is not working '+n+', changed state to administratively down','c'); } }); check(); return 1; }
+      if(W(c,'no',2)&&W(a[1],'shutdown',4)){ sw(function(f,n){ if(f.shut){ f.shut=false; var s=stat(d,n); if(n==='Vlan1') say('%LINK-5-CHANGED: Interface Vlan1, changed state to up'+(s[1]==='up'?'\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up':''),'g'); else if(s[0]==='up') say('%LINK-3-UPDOWN: Interface '+n+', changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface '+n+', changed state to up','g'); else say('%LINK-3-UPDOWN: Interface '+n+', changed state to down','c'); } }); check(); return 1; }
+      if(W(c,'shutdown',4)){ sw(function(f,n){ if(!f.shut){ f.shut=true; say('%LINK-5-CHANGED: Interface '+n+', changed state to administratively down','c'); } }); check(); return 1; }
       if(W(c,'description',4)){ sw(function(f){ f.desc=a.slice(1).join(' '); }); return 1; }
       if(W(c,'switchport',6)){ if(d.t!=='sw'){ bad(); return 1; } return 1; }
       return 0; }
@@ -909,12 +909,12 @@ h2{letter-spacing:.01em}
         if(reach('pc',ip)){ for(var i=0;i<4;i++) say('Reply from '+ip+': bytes=32 time<1ms TTL=255','g'); say('\nPing statistics for '+ip+':\n    Packets: Sent = 4, Received = 4, Lost = 0 (0% loss)'); DV.sw.pinged.pc=1; if(ip===RIP()) DV.sw.pinged.r=1; }
         else { for(var j=0;j<4;j++) say('Request timed out.','e'); say('\nPing statistics for '+ip+':\n    Packets: Sent = 4, Received = 0, Lost = 4 (100% loss)'); } return; }
       if(c==='ssh'){ var tgt=a[a.length-1], user=null; if(tgt.indexOf('@')>0){ user=tgt.split('@')[0]; tgt=tgt.split('@')[1]; } var li=a.indexOf('-l'); if(li>0) user=a[li+1];
-        if(!user){ say('usage: ssh user@host or ssh -l user host','e'); return; }
+        if(!user){ say('usage: ssh user@host  or  ssh -l user host','e'); return; }
         if(!reach('pc',tgt)){ say('ssh: connect to host '+tgt+' port 22: Connection timed out','e'); return; }
         var dev=(tgt===SVI())?DV.sw:((tgt===RIP())?DV.r:null); if(!dev){ say('ssh: connect to host '+tgt+' port 22: Connection refused','e'); return; }
-        if(!(dev.rsa>=768)){ say('ssh: connect to host '+tgt+' port 22: Connection refused\n(Qurilmada RSA kalit yo‘q — SSH server ishlamayapti.)','e'); return; }
-        if(!(dev.vty.tin.indexOf('ssh')>=0||dev.vty.tin==='all')){ say('Connection closed by '+tgt+' port 22 (SSH is not allowed in vty)','e'); return; }
-        if(dev.vty.login!=='local'||!dev.users[user]){ say(user+'@'+tgt+': Permission denied (password).\n('+(dev.vty.login!=='local'?'There is no login local in vty':'no such user')+')','e'); return; }
+        if(!(dev.rsa>=768)){ say('ssh: connect to host '+tgt+' port 22: Connection refused\n(The device has no RSA key; the SSH server is not running.)','e'); return; }
+        if(!(dev.vty.tin.indexOf('ssh')>=0||dev.vty.tin==='all')){ say('Connection closed by '+tgt+' port 22 (SSH is not allowed on vty)','e'); return; }
+        if(dev.vty.login!=='local'||!dev.users[user]){ say(user+'@'+tgt+': Permission denied (password).\n('+(dev.vty.login!=='local'?'no login local on vty':'no such user')+')','e'); return; }
         pend={k:'ssh',dev:dev,user:user}; say(user+'@'+tgt+'\'s password: ','c'); inp.type='password'; return; }
       if(c==='telnet'){ var t2=a[1]; if(!t2||!reach('pc',t2)){ say('Connecting To '+(t2||'?')+'...Could not open connection to the host, on port 23: Connect failed','e'); return; }
         var dv=(t2===SVI())?DV.sw:((t2===RIP())?DV.r:null); if(!dv){ say('Connect failed','e'); return; }
@@ -922,14 +922,14 @@ h2{letter-spacing:.01em}
         if(!dv.vty.login){ say('\nPassword required, but none set\nConnection to host lost.','e'); return; }
         say('Trying '+t2+' ... Open\n\nUser Access Verification\n(Telnet sessiyasi ochildi — lekin parol tarmoqda OCHIQ MATNDA ketdi. transport input ssh qiling!)','e'); return; }
       if(c==='cls'){ OUT.pc=''; o.innerHTML=''; return; }
-      if(c==='help'||c==='?'){ say('ipconfig, ping IP, etc admin@IP, etc -l admin IP, telnet IP, and the like','c'); return; }
+      if(c==='help'||c==='?'){ say('ipconfig, ping IP, ssh admin@IP, ssh -l admin IP, telnet IP, cls','c'); return; }
       say('\''+a[0]+'\' is not recognized as an internal or external command,\noperable program or batch file.','e');
     }
     function run(line){
       if(pend){ var p=pend; pend=null; inp.type='text'; say('');
         if(p.k==='en'){ if(line===p.d.secret||(!p.d.secret&&line===p.d.epass)) p.d.mode='priv'; else say('% Access denied','e'); P(); return; }
         if(p.k==='mod'){ gen(p.d,+(line||'512')); P(); return; }
-        if(p.k==='ssh'){ if(line===p.dev.users[p.user]){ say((p.dev.banner?p.dev.banner+'\n':'')+'\n'+p.dev.host+'>','g'); say('(SSH sessiyasi ochildi va shifrlangan. Simulyatorda sessiya shu yerda yopiladi.)','c'); if(p.dev===DV.sw){ ST.ssh=true; check(); } } else say('Permission denied, please try again.','e'); P(); return; } }
+        if(p.k==='ssh'){ if(line===p.dev.users[p.user]){ say((p.dev.banner?p.dev.banner+'\n':'')+'\n'+p.dev.host+'>','g'); say('(The SSH session opened and is encrypted. In the simulator the session closes here.)','c'); if(p.dev===DV.sw){ ST.ssh=true; check(); } } else say('Permission denied, please try again.','e'); P(); return; } }
       say(pr.textContent+line);
       if(cur==='pc') pc(line); else if(line.trim()) exec(D(),line);
       P();
@@ -938,7 +938,7 @@ h2{letter-spacing:.01em}
     function boot(){ DV={sw:newDev('sw'),r:newDev('r')}; ST={ping:false,ssh:false}; OUT={sw:'',r:'',pc:''};
       cur='sw'; say('Switch Ports Model              SW Version\n------ -----                   ----------\n     1 26    WS-C2960-24TT-L   15.2(7)E8\n\nWould you like to enter the initial configuration dialog? [yes/no]: no\nPress RETURN to get started!','c');
       cur='r'; say('Cisco CISCO2911/K9 platform with 524288 Kbytes of main memory\n\nWould you like to enter the initial configuration dialog? [yes/no]: no\nPress RETURN to get started!','c');
-      cur='pc'; say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n(help — buyruqlar)','c'); sel('sw'); }
+      cur='pc'; say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n(help — commands)','c'); sel('sw'); }
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend){ hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
       else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
@@ -952,10 +952,10 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-trials" data-title="Test cases: predict first, then check in the simulator"><script type="application/json">
-  [{"t":"IP to Switch port","task":"<p>SW1 da <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code> yozing.</p>","predict":{"q":"Nima bo‘ladi?","o":["Receiving IP","Error: IP is not assigned to Layer 2 port","Switch is reloading","Port o‘chadi"],"a":1},"result":"<code>% Invalid input</code> (with annotation in the simulator)","why":"Layer 2 switch ports forward frames, the IP address does not belong to them. <code>interface vlan 1</code> (SVI) and","more":"On L3 switches <code>no switchport</code> But that's another topic."},
-   {"t":"Shlyuzsiz switch","task":"<p>SW1 da faqat Vlan1 IP berildi, <code>ip default-gateway</code> yo‘q. Boshqa binodagi ma’mur (10.0.5.20) SSH qilmoqchi.</p>","predict":{"q":"Ulanish bo‘ladimi?","o":["Yes, there is an IP","No: switch does not know where to send the response to another network","Telnet only","Pings only"],"a":1},"result":"Unable to connect (request received, no response returned)","why":"Switch 10.0.5.20 ga javob yuborish uchun shlyuzni bilishi kerak.","more":"That's why many switch not working SSH problems are solved in a single row."},
-   {"t":"Vlan1 up / down","task":"<p>In SW1 <code>interface vlan 1</code> IP and <code>no shutdown</code> It was, but all the physical ports were turned off.</p>","predict":{"q":"What is the state of Vlan1 in show ip int brief?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"For the SVI protocol state to be up, there must be at least one active port on this VLAN.","more":"So leave the uplink (Gi0/1) on when you turn off ports!"},
-   {"t":"Telnet’ni yopish","task":"<p>SW1 da <code>line vty 0 15</code> → <code>transport input ssh</code>. PC1 dan <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet ochiladi","Connection denied","SSH will open automatically","Switch o‘chadi"],"a":1},"result":"<code>Connect failed</code> (port 23 is closed)","why":"vty now only accepts SSH.","more":"It's one of the first things we look at in a security audit."}]
+  [{"t":"An IP on a switch port","task":"<p>On SW1, type <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code>.</p>","predict":{"q":"What happens?","o":["The IP is accepted","Error: a layer 2 port is not given an IP","The switch reboots","The port shuts down"],"a":1},"result":"<code>% Invalid input</code> (in the simulator, with a comment)","why":"Layer 2 switch ports forward frames; an IP address does not apply to them. The management address is on <code>interface vlan 1</code> (SVI).","more":"On L3 switches a port can be made routed with <code>no switchport</code>; that is another topic."},
+   {"t":"A switch without a gateway","task":"<p>On SW1 only a Vlan1 IP is set, without <code>ip default-gateway</code>. An administrator in another building (10.0.5.20) wants to SSH.</p>","predict":{"q":"Will the connection work?","o":["Yes, it has an IP after all","No: the switch does not know where to send the reply to another network","Only with telnet","Only ping works"],"a":1},"result":"It does not connect (the request arrives, the reply does not return)","why":"To reply to 10.0.5.20 the switch must know a gateway.","more":"That is why many “SSH to the switch does not work” problems are solved by one line."},
+   {"t":"Vlan1 up/down","task":"<p>On SW1 <code>interface vlan 1</code> got an IP and <code>no shutdown</code>, but all physical ports are shut down.</p>","predict":{"q":"What is the state of Vlan1 in show ip int brief?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"For the SVI protocol state to be “up”, the VLAN must have at least one active port.","more":"So when shutting ports down, leave the uplink (Gi0/1) enabled!"},
+   {"t":"Closing Telnet","task":"<p>On SW1 <code>line vty 0 15</code> → <code>transport input ssh</code>. From PC1 run <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet opens","The connection is refused","SSH opens automatically","The switch turns off"],"a":1},"result":"<code>Connect failed</code> (port 23 is closed)","why":"vty now accepts only SSH.","more":"This is one of the first items checked in a security audit."}]
   </script></div>
 </section>
 
@@ -1085,7 +1085,7 @@ else:
   </script></div>
 
   <div class="w-order" data-title="6. Router password recovery" data-desc="The administrator forgot the enable password (or the previous one left no documentation). Put the Cisco ISR password recovery steps, done over the console, in the correct order."><script type="application/json">
-  ["Connecting the console cable, turning on and off the router and entering ROMMON mode by pressing Break (Ctrl+Break) during boot","rommon> confreg 0x2142 — startup-config’ni e’tiborsiz yuklash","rommon> reset — qayta yuklash, initial dialog’ga «no»","enable → copy startup-config running-config remember the old configuration","conf t → enable secret NewPassword Changing the password","config-register 0x2102 return to the normal loading mode","copy running-config startup-config save and check with reload"]
+  ["Connect the console cable, power-cycle the router and press Break (Ctrl+Break) during boot to enter ROMMON mode","rommon> confreg 0x2142: boot ignoring startup-config","rommon> reset: reboot, answer “no” to the initial dialog","enable → copy startup-config running-config: load the old settings into memory","conf t → enable secret YangiParol: change the password","config-register 0x2102: restore the normal boot mode","copy running-config startup-config: save and verify with reload"]
   </script></div>
   <div class="callout warn"><span class="ct">From a security point of view</span><p>Password recovery is possible only with <b>physical access</b>. That is why cabinets are locked and entry to the server room is logged. In very demanding environments the feature is disabled with <code>no service password-recovery</code> (recovery is then possible only at the cost of erasing the configuration).</p></div>
 </section>
@@ -1143,11 +1143,11 @@ for i in range(0, len(oraliq), 5):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Where is the control IP address assigned to a layer 2 switch?","o":["interface wlan 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Fizik portlar 2-qatlamda; IP — virtual interfeysda."},
-   {"q":"What does it take for a Switch to respond to an administrator computer on another network?","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"The layer 2 switch doesn't route it needs a gateway address."},
-   {"q":"What are the default settings for a console session?","o":["9600, 8N1, without flow control","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"The Cisco console is silent on 9600 8N1."},
-   {"q":"show ip interface brief: up / down. What does this mean?","o":["There is a physical connection, but Layer 2 (protocol) isn't working","Interface manually disabled","Kabel ulanmagan","Hammasi joyida"],"a":0,"e":"For example, the encapsulation is not compatible or there is no active port in the IUD."},
-   {"q":"How many intervals can I write in one interface range command?","o":["5 tagacha","1 ta","10 tagacha","cheklanmagan"],"a":0,"e":"More like a few commands or macros."}]
+  [{"q":"Where is the management IP address of a layer 2 switch configured?","o":["interface vlan 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Physical ports are at layer 2; the IP is on a virtual interface."},
+   {"q":"What does a switch need in order to reply to an administrator's computer in another network?","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"A layer 2 switch does not route; it needs a gateway address."},
+   {"q":"What are the standard parameters of a console session?","o":["9600 baud, 8N1, no flow control","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"A Cisco console is 9600 8N1 by default."},
+   {"q":"show ip interface brief shows “up / down”. What does it mean?","o":["There is a physical link, but layer 2 (protocol) is not working","The interface was shut down manually","Cable not connected","Everything is fine"],"a":0,"e":"For example, encapsulation mismatch or no active port for the SVI."},
+   {"q":"How many ranges can be written in one interface range command?","o":["up to 5","1 ta","up to 10","cheklanmagan"],"a":0,"e":"If more are needed, use several commands or a macro."}]
   </script></div>
 </section>
 
@@ -1175,7 +1175,7 @@ for i in range(0, len(oraliq), 5):
     <li>Check each device's configuration with the audit script from task 4 and attach the result.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: topology"><script type="application/json">
-  ["Universitet kafedrasi: 1 router, 1 switch (24 port), 12 ta PC, boshqaruv tarmog‘i 10.10.1.0/24.","Bank filiali: 1 router, 2 switch (kassa va operatorlar), 16 PC, 172.16.20.0/24.","Hokimiyat bo‘limi: 1 router, 1 switch, 1 server, 10 PC, 192.168.50.0/24, faqat SSH.","Internet-kafe: 1 router, 2 switch (zallar), 20 PC, 192.168.1.0/24, bo‘sh portlar yopiq.","Uzum ombori: 1 router, 3 switch (zanjir emas — yulduz), 2 AP, 10.30.0.0/24.","IT Park ofisi: 1 router, 2 switch o‘zaro kesishgan kabel bilan, 14 PC, 10.50.5.0/24.","Maktab informatika xonasi: 1 router, 1 switch, 15 PC, printer, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Avtosalon: 1 router, 1 switch, 8 PC, 2 printer, 10.88.0.0/24, banner majburiy.","Kollej laboratoriyasi: 1 router, 2 switch, 24 PC, 10.15.0.0/24, ikki switch orasida ikki kabel (STP ni kuzating)."]
+  ["University department: 1 router, 1 switch (24 ports), 12 PCs, management network 10.10.1.0/24.","Bank branch: 1 router, 2 switches (cash desk and operators), 16 PCs, 172.16.20.0/24.","Administration office: 1 router, 1 switch, 1 server, 10 PCs, 192.168.50.0/24, SSH only.","Internet café: 1 router, 2 switches (halls), 20 PCs, 192.168.1.0/24, unused ports closed.","Uzum warehouse: 1 router, 3 switches (not a chain, a star), 2 APs, 10.30.0.0/24.","IT Park office: 1 router, 2 switches linked with a crossover cable, 14 PCs, 10.50.5.0/24.","School computer lab: 1 router, 1 switch, 15 PCs, a printer, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Car dealership: 1 router, 1 switch, 8 PCs, 2 printers, 10.88.0.0/24, a banner is mandatory.","College lab: 1 router, 2 switches, 24 PCs, 10.15.0.0/24, two cables between the two switches (watch STP)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1519,7 +1519,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

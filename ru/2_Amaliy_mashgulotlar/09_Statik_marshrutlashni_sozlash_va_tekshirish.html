@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Ступная сеть","d":"Сеть, которая имеет только один путь к внешнему миру (например, офис), и для этого достаточно одного стандартного маршрута."},
-   {"t":"Next-hop marshrut","d":"<code>ip route TARMOQ MASKA 10.0.12.2</code> — paket qo‘shni routerning manziliga topshiriladi. Ethernet’da tavsiya etiladi."},
-   {"t":"Маршрут выходного интерфейса","d":"<code>ip route TARMOQ MASKA Serial0/0/1</code> пакеты подключаются к интерфейсу. Используется только в каналах точечной связи."},
-   {"t":"Rekursiv qidiruv","d":"Если Next-hop не достигает адреса, то статический маршрут выпадает из таблицы."},
-   {"t":"Floating static","d":"Если AD больше (например, 200), то это резервный маршрут."},
-   {"t":"Qaytish yo‘li (return path)","d":"Путь ответа на запрос. Он может отличаться от пути запроса, но он должен существовать."},
-   {"t":"Extended ping","d":"Manba interfeysini tanlab ping: <code>ping 192.168.3.10 source g0/0</code>. LAN’dan LAN’ga aloqani router’dan turib tekshiradi."},
-   {"t":"traceroute","d":"Вы можете отправить TTL по 1, 2, 3... и определить каждый маршрутизатор в пути. <code>tracert</code>, Cisco и Linux <code>traceroute</code>."}
+   {"t":"Stub-сеть (тупиковая)","d":"Сеть, связанная с внешним миром единственным путём (например, филиал). Ей достаточно одного маршрута по умолчанию."},
+   {"t":"Next-hop marshrut","d":"<code>ip route СЕТЬ МАСКА 10.0.12.2</code> — пакет передаётся на адрес соседнего маршрутизатора. Рекомендуется для Ethernet."},
+   {"t":"Маршрут через выходной интерфейс","d":"<code>ip route СЕТЬ МАСКА Serial0/0/1</code> — пакет «выбрасывается» в интерфейс. Удобно только на каналах «точка-точка»."},
+   {"t":"Рекурсивный поиск","d":"Через какой интерфейс идти к адресу next-hop, маршрутизатор снова ищет в таблице. Если next-hop недоступен, статический маршрут исчезает из таблицы."},
+   {"t":"Floating static","d":"Резервный маршрут с большим AD (например, 200). Попадает в таблицу только тогда, когда основной путь пропадает."},
+   {"t":"Обратный путь (return path)","d":"Путь ответного пакета. Он может отличаться от пути запроса, но обязательно должен существовать."},
+   {"t":"Extended ping","d":"Ping с выбором интерфейса-источника: <code>ping 192.168.3.10 source g0/0</code>. Проверяет связь LAN—LAN прямо с маршрутизатора."},
+   {"t":"traceroute","d":"Отправка пакетов с TTL 1, 2, 3…, чтобы определить каждый маршрутизатор на пути. В Windows — <code>tracert</code>, в Cisco и Linux — <code>traceroute</code>."}
   ]
   </script></div>
 </section>
@@ -685,10 +685,10 @@ New-NetRoute -DestinationPrefix 192.168.3.0/24 `
 Find-NetRoute -RemoteIPAddress 192.168.3.10</pre></div>
   </div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"В роутер филиала необходимо ввести отдельный маршрут для каждой сети центра.","a":false,"e":"Filial — stub: bitta <code>ip route 0.0.0.0 0.0.0.0 &lt;markaz&gt;</code> yetarli."},
-   {"s":"Адрес Next-hop должен находиться в сети, непосредственно подключенной к маршрутизатору.","a":true,"e":"В противном случае маршрутизатор не знает, через какой интерфейс ему нужно добраться до него, и маршрут не появится в таблице."},
-   {"s":"Если next-hop статического маршрута не работает (канал прерывается), маршрут выходит из таблицы.","a":true,"e":"Если выходной интерфейс вниз, то зависимые от него статические записи будут удалены из таблицы floating static использует именно это."},
-   {"s":"Если ping не переходит от PC1 к серверу, ошибка обязательно в маршрутизаторе на стороне PC1.","a":false,"e":"Ответная дорога может быть разорвана в любой точке трассы. Трацероуте и нужно проверить с противоположной стороны."}]
+  [{"s":"На маршрутизаторе филиала обязательно прописывать отдельный маршрут к каждой сети центра.","a":false,"e":"Филиал — stub: достаточно одного <code>ip route 0.0.0.0 0.0.0.0 &lt;центр&gt;</code>."},
+   {"s":"Адрес next-hop должен находиться в сети, напрямую подключённой к маршрутизатору.","a":true,"e":"Иначе маршрутизатор не знает, через какой интерфейс до него добраться, и маршрут не попадает в таблицу."},
+   {"s":"Если next-hop статического маршрута перестаёт работать (канал оборван), маршрут исчезает из таблицы.","a":true,"e":"Если выходной интерфейс в состоянии down, опирающиеся на него статические записи удаляются из таблицы — именно это и использует floating static."},
+   {"s":"Если ping с PC1 до сервера не проходит, ошибка обязательно на маршрутизаторе со стороны PC1.","a":false,"e":"Обратный путь может быть оборван в любом месте маршрута. Нужны traceroute и проверка с противоположной стороны."}]
   </script></div>
 </section>
 
@@ -784,7 +784,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     </svg>
     <div class="a09-g">
       <div>
-        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">Optikani uzish</button></div>
+        <div class="a09-dev"><button class="btn sm on" type="button" data-d="R1">R1</button><button class="btn sm" type="button" data-d="R2">R2</button><button class="btn sm" type="button" data-d="R3">R3</button><button class="btn sm a09-cut" type="button" style="margin-left:auto">Оборвать оптику</button></div>
         <div class="a09-t"><pre class="a09-o on" data-d="R1"></pre><pre class="a09-o" data-d="R2"></pre><pre class="a09-o" data-d="R3"></pre>
           <div class="a09-in"><span class="a09-p"></span><input aria-label="Команда IOS" autocomplete="off" spellcheck="false"></div></div>
       </div>
@@ -852,40 +852,40 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     function ret(r,src){ return r==='ISP'?walk('R2',src):walk(r,src); }
     function back(end,src){ if(end.kind==='host') return end.host==='NET'?walk('R2',src):fromHost(end.host,src); return ret(end.r,src); }
     var DONE={};
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'Сеть банка: статическая маршрутизация'); if(n===6&&window.KG) KG.toast(':ik-kubok: Bank tarmog‘i to‘liq va zaxiralangan!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a09-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a09-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a09-lab',n,6,'Сеть банка: статическая маршрутизация'); if(n===6&&window.KG) KG.toast(':ik-kubok: Сеть банка готова и зарезервирована!'); }
     function hasSt(r,net,p,nh,minAd){ return ST[r].some(function(s){ return s.net===ip2n(net)&&s.p===p&&s.nh===ip2n(nh)&&s.ad>minAd; }); }
     function sync(){
       ['L12','B12','L23','WAN'].forEach(function(l){ var e=W.querySelector('.a09-'+l); if(e) e.setAttribute('class','lk a09-'+l+(l==='B12'?' bk':'')+(linkUp(l)?'':' dn')); });
-      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' jadvalda'; });
-      $('.a09-cut').textContent=CUT.L12?'Optikani tiklash':'Optikani uzish';
+      ['R1','R2','R3'].forEach(function(r){ var n=ST[r].length, a=routes(r).filter(function(x){return x.c!=='C';}).length; W.querySelector('.a09-s'+r).textContent=n+' statik, '+a+' в таблице'; });
+      $('.a09-cut').textContent=CUT.L12?'Восстановление оптики':'Оборвать оптику';
       if(hasSt('R1','0.0.0.0',0,'10.0.21.2',1)&&hasSt('R2','192.168.1.0',24,'10.0.21.1',1)) done('o4'); }
     /* ---- xostlar paneli ---- */
     var HN={'192.168.1.10':'PC1','192.168.2.10':'SRV','192.168.3.10':'DB','8.8.8.8':'NET'};
     function hostPing(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> ping '+ds,'','Pinging '+ds+' with 32 bytes of data:'], line, rec=4, ok=false, note='';
       if(f.ok){ var b=back(f.end,h.ip); if(b.ok){ ok=true; var it=f.end.kind==='host'?HOST[f.end.host].ttl:255; line='Reply from '+ds+': bytes=32 time='+(2+f.hops.length*3)+'ms TTL='+(it-b.hops.length); }
-        else { line='Request timed out.'; rec=0; note='So‘rov '+ds+' Достиг, но не получил ответа: '+(b.at==='ISP'?'Ответ по умолчанию отправлен провайдеру в R2 В R2 '+n2ip(h.ip)+' Нет четкого пути к этому.':(b.at?b.at+' da '+n2ip(h.ip)+' У нас нет дороги.':'возвращение потеряно.')); } }
-      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' маршрутизатор для ICMP возвращает unreachable.'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' У него нет маршрута, и он не может даже ответить на сообщение.'; } }
-      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='MARSHRUT SYSTEM: Пакет перемещается между маршрутизаторами и заканчивает TTL.'; }
-      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='шлюз не отвечает (интерфейс LAN отключен?).'; }
-      else { line='Request timed out.'; rec=0; note=(f.at||'')+' Не удалось найти следующий прыжок (недоступность канала или ошибка next-hop).'; }
+        else { line='Request timed out.'; rec=0; note='Запрос до '+ds+' дошёл, но ОТВЕТ не вернулся: '+(b.at==='ISP'?'на R2 ответ ушёл к провайдеру по маршруту по умолчанию — на R2 для '+n2ip(h.ip)+' нет точного маршрута.':(b.at?b.at+' da '+n2ip(h.ip)+' У нас нет дороги.':'обратный путь оборван.')); } }
+      else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' — маршрута нет: маршрутизатор вернул ICMP «unreachable».'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' — маршрута нет, и он не смог даже вернуть сообщение.'; } }
+      else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='ПЕТЛЯ МАРШРУТИЗАЦИИ: пакет ходил по кругу между маршрутизаторами, и TTL истёк. Проверьте с помощью tracert.'; }
+      else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='Шлюз не ответил (LAN-интерфейс выключен?).'; }
+      else { line='Request timed out.'; rec=0; note=(f.at||'')+' : следующий переход не найден (канал оборван или неверный next-hop).'; }
       for(var i=0;i<4;i++) L.push(line);
-      L.push('','Ping statistics for (Статистика для '+ds+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),');
+      L.push('','Ping statistics for '+ds+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),');
       $('.a09-ho').innerHTML=esc(L.join('\n'))+(note?'\n<span style="color:#FDE68A"># '+esc(note)+'</span>':'');
       if(ok){ if(hk==='PC1'&&ds==='192.168.2.10') done('o1'); if(hk==='PC1'&&ds==='192.168.3.10'){ done('o2'); if(!linkUp('L12')) done('o5'); } if(hk==='DB'&&ds==='8.8.8.8') done('o3'); } }
-    function hostTr(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> tracert -d '+ds,'','Tracing route to '+ds+' свыше максимума 30 хопов',''], k=0;
+    function hostTr(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> tracert -d '+ds,'','Tracing route to '+ds+' over a maximum of 30 hops',''], k=0;
       function row(ip){ k++; L.push(('  '+k).slice(-3)+'    1 ms     1 ms     1 ms  '+ip); }
       function star(){ k++; L.push(('  '+k).slice(-3)+'     *        *        *     Request timed out.'); }
       var hs=f.hops.slice(0,8);
       hs.forEach(function(x){ if(ret(x.r,h.ip).ok) row(n2ip(x.ip)); else star(); });
-      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  ... (ответ не возвращается проверьте обратный путь)'); } }
-      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  reports: Destination net unreachable (Сообщения о местонахождении не доступны).'); } else star(); }
-      else if(!f.ok&&f.why==='ttl') L.push('  ... (одинаковые адреса повторяются MARSHRUT HALK)');
+      if(f.ok&&f.end.kind==='host'){ if(back(f.end,h.ip).ok) row(ds); else { star(); star(); L.push('  … (ответ не возвращается — проверьте обратный путь)'); } }
+      else if(!f.ok&&f.why==='unr'){ var lip=f.hops.length?f.hops[f.hops.length-1].ip:h.gw; if(ret(f.at,h.ip).ok){ k++; L.push(('  '+k).slice(-3)+'  '+n2ip(lip)+'  reports: Destination net unreachable.'); } else star(); }
+      else if(!f.ok&&f.why==='ttl') L.push('  … (повторяются одни и те же адреса — ПЕТЛЯ МАРШРУТИЗАЦИИ)');
       else if(!f.ok){ star(); star(); }
       L.push('','Trace complete.'); $('.a09-ho').textContent=L.join('\n');
       if(f.ok&&hk==='PC1'&&ds==='192.168.3.10'&&DONE.o5&&linkUp('L12')&&f.hops.some(function(x){return n2ip(x.ip)==='10.0.12.2';})) done('o6'); }
     $('.a09-hp').addEventListener('click',function(){ hostPing($('.a09-hs').value,$('.a09-hd').value); });
     $('.a09-hr').addEventListener('click',function(){ hostTr($('.a09-hs').value,$('.a09-hd').value); });
-    $('.a09-cut').addEventListener('click',function(){ CUT.L12=!CUT.L12; ['R1','R2'].forEach(function(r){ say(CUT.L12?'%LINEPROTO-5-UPDOWN: Линейный протокол интерфейса Serial0/0/0, changed state to down':'% LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, изменено состояние до','c',r); }); sync(); });
+    $('.a09-cut').addEventListener('click',function(){ CUT.L12=!CUT.L12; ['R1','R2'].forEach(function(r){ say(CUT.L12?'%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, changed state to down':'%LINEPROTO-5-UPDOWN: Line protocol on Interface Serial0/0/0, changed state to up','c',r); }); sync(); });
     /* ---- Cisco CLI ---- */
     var cur='R1', MODE={R1:'exec',R2:'exec',R3:'exec'}, IFC={}, HIST={R1:[],R2:[],R3:[]}, hi=0;
     function out(r){ return W.querySelector('.a09-o[data-d="'+r+'"]'); }
@@ -895,73 +895,73 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     function ifName(s){ s=(s||'').toLowerCase().replace(/\s+/g,''); var m=s.match(/^(s|se|ser|seri|serial)(\d\/\d\/\d)$/); if(m) return 'Serial'+m[2]; m=s.match(/^(g|gi|gig|giga|gigabit|gigabitethernet)(\d\/\d)$/); if(m) return 'GigabitEthernet'+m[2]; return null; }
     function findIf(r,n){ for(var i=0;i<RT[r].length;i++) if(RT[r][i].n===n) return RT[r][i]; return null; }
     function showRoute(r,only){ var R=routes(r), dflt=R.filter(function(x){return x.p===0;})[0];
-      var L=['Коды: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP','       О - OSPF, * - candidate default','','Gateway of last resort is '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
+      var L=['Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP','       O - OSPF, * - candidate default','','Gateway of last resort is '+(dflt?(dflt.nh!==null?n2ip(dflt.nh):dflt.ifc.n)+' to network 0.0.0.0':'not set'),''];
       R.slice().sort(function(a,b){ return a.p===0?-1:b.p===0?1:(a.net-b.net)||(a.p-b.p); }).forEach(function(x){
         if(only&&x.c==='C') return;
         if(x.c==='C'){ L.push('C        '+n2ip(x.net)+'/'+x.p+' is directly connected, '+x.ifc.n); L.push('L        '+n2ip(x.ifc.ip)+'/32 is directly connected, '+x.ifc.n); }
         else L.push((x.c+'        ').slice(0,9)+n2ip(x.net)+'/'+x.p+(x.nh!==null?' ['+x.ad+'/0] via '+n2ip(x.nh):' is directly connected, '+x.ifc.n)); });
       say(L.join('\n')); }
-    function showRouteFor(r,d){ var x=lookup(r,d); if(!x){ say('% Сеть не в таблице'); return; }
-      say('Запуск маршрутизации для '+n2ip(x.net)+'/'+x.p+(x.p===0?', supernet':'')+'\n  Known via "'+(x.c==='C'?'connected':'static')+'", distance '+x.ad+', metric 0'+(x.c==='C'?' (connected, via interface)':'')+'\n  Routing Descriptor Blocks:\n  * '+(x.c==='C'?'directly connected, via - непосредственно подключен '+x.ifc.n:(x.nh!==null?n2ip(x.nh):'directly connected, via - непосредственно подключен '+x.ifc.n))+'\n      Route metric is 0, traffic share count is 1'); }
-    function brief(r){ var L=['IP-адрес интерфейса OK? Method Status Protocol']; RT[r].forEach(function(i){ var st=!i.up?'административно вниз вниз    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
+    function showRouteFor(r,d){ var x=lookup(r,d); if(!x){ say('% Network not in table'); return; }
+      say('Routing entry for '+n2ip(x.net)+'/'+x.p+(x.p===0?', supernet':'')+'\n  Known via "'+(x.c==='C'?'connected':'static')+'", distance '+x.ad+', metric 0'+(x.c==='C'?' (connected, via interface)':'')+'\n  Routing Descriptor Blocks:\n  * '+(x.c==='C'?'directly connected, via '+x.ifc.n:(x.nh!==null?n2ip(x.nh):'directly connected, via '+x.ifc.n))+'\n      Route metric is 0, traffic share count is 1'); }
+    function brief(r){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; RT[r].forEach(function(i){ var st=!i.up?'administratively down down    ':(linkUp(i.lk)?'up                    up      ':'up                    down    '); L.push((i.n+'                       ').slice(0,23)+(n2ip(i.ip)+'                ').slice(0,16)+'YES manual '+st); }); say(L.join('\n')); }
     function runCfg(r){ var L=['hostname '+r,'!']; RT[r].forEach(function(i){ L.push('interface '+i.n,' ip address '+n2ip(i.ip)+' '+n2ip(mk(i.p))+(i.up?'':'\n shutdown'),'!'); }); ST[r].forEach(function(s){ L.push('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); L.push('!','end'); say(L.join('\n')); }
     function doShow(t,raw){ if(Wd(t[0],'ip')&&Wd(t[1],'route',2)){ if(t[2]&&Wd(t[2],'static',2)){ showRoute(cur,true); return; } if(t[2]&&ip2n(t[2])!==null){ showRouteFor(cur,ip2n(t[2])); return; } showRoute(cur,false); return; }
       if(Wd(t[0],'ip')&&Wd(t[1],'interface',3)&&Wd(t[2],'brief')){ brief(cur); return; }
       if(Wd(t[0],'running-config',3)){ if(raw.indexOf('include')>=0||raw.indexOf('| i')>=0){ ST[cur].forEach(function(s){ say('ip route '+n2ip(s.net)+' '+n2ip(mk(s.p))+' '+(s.nh!==null?n2ip(s.nh):s.ifn)+(s.ad!==1?' '+s.ad:'')); }); return; } runCfg(cur); return; }
-      say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); }
-    function rPing(d,srcIf){ var D=ip2n(d); if(D===null){ say('% Неизвестный хост или адрес, или протокол не запущен.','e'); return; }
-      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('Интерфейс % Invalid source','e'); return; } src=fi.ip; }
+      say("% Invalid input detected at '^' marker.",'e'); }
+    function rPing(d,srcIf){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; }
+      var src=null; if(srcIf){ var fi=findIf(cur,srcIf); if(!fi){ say('% Invalid source interface','e'); return; } src=fi.ip; }
       else { var o=owns(cur,D); if(o) src=D; else { var x=lookup(cur,D); src=x?x.ifc.ip:null; } }
       var f=walk(cur,D), ok=f.ok&&src!==null&&back(f.end,src).ok, res;
       if(ok) res=f.end.kind==='host'&&f.hops.length===0?'.!!!!':'!!!!!'; else if(!f.ok&&f.why==='unr'&&f.at!==cur&&ret(f.at,src||0).ok) res='U.U.U'; else res='.....';
       var okN=(res.match(/!/g)||[]).length;
-      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+', время ожидания = 2 seconds:'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
-      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' показывать ip- маршрут','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' da marshrut yo‘q — «U» = unreachable o‘sha router qaytardi.','c'); else if(f.ok) say('# So‘rov yetdi, javob qaytmadi: qarshi tomonda '+n2ip(src)+' У нас нет дороги.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
-    function rTrace(d){ var D=ip2n(d); if(D===null){ say('% Непризнанный хост или адрес','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['Type escape sequence to abort (написать последовательность эскапеля для отмены).','Отследить маршрут '+d,'VRF info: (vrf в имени/идентификаторе, vrf имя / идентификатор)'], k=0;
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+', timeout is 2 seconds:'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
+      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' — маршрута нет (show ip route).','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' — маршрута нет: «U» = unreachable вернул этот маршрутизатор.','c'); else if(f.ok) say('# Запрос дошёл, а ответ не вернулся: на противоположной стороне '+n2ip(src)+' У нас нет дороги.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
+    function rTrace(d){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['Type escape sequence to abort.','Tracing the route to '+d,'VRF info: (vrf in name/id, vrf out name/id)'], k=0;
       f.hops.slice(0,8).forEach(function(h){ k++; L.push(('  '+k).slice(-3)+' '+(src!==null&&ret(h.r,src).ok?n2ip(h.ip)+' 2 msec 1 msec 2 msec':'*  *  *')); });
       if(f.ok&&f.end.kind==='host'){ k++; L.push(('  '+k).slice(-3)+' '+(back(f.end,src).ok?d+' 2 msec 2 msec 3 msec':'*  *  *')); }
       if(!f.ok){ k++; L.push(('  '+k).slice(-3)+' '+(f.why==='unr'&&f.at!==cur?n2ip(f.hops[f.hops.length-1].ip)+' !N  !N  !N':'*  *  *')); }
-      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# Manzillar takrorlanadi — marshrut halqasi.','c'); }
+      say(L.join('\n')); if(!f.ok&&f.why==='ttl') say('# Адреса повторяются — петля маршрутизации.','c'); }
     function ipRoute(t,neg){ var n=ip2n(t[0]), m=ip2n(t[1]); if(n===null||m===null){ say('% Incomplete command.','e'); return; }
-      if(!maskOk(m)){ say('% Inconsistent address and mask (непоследовательный адрес и маска)','e'); return; } var p=m2p(m);
-      if(((n&m)>>>0)!==n){ say('% Inconsistent address and mask (непоследовательный адрес и маска)','e'); return; }
+      if(!maskOk(m)){ say('%Inconsistent address and mask','e'); return; } var p=m2p(m);
+      if(((n&m)>>>0)!==n){ say('%Inconsistent address and mask','e'); return; }
       var nh=null, ifn=null, ad=1, rest=t.slice(2);
       if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); }
       else if(rest[0]&&ifName(rest[0])){ ifn=ifName(rest[0]); if(!findIf(cur,ifn)){ say('% Invalid input detected at \'^\' marker.','e'); return; } rest=rest.slice(1); if(rest[0]&&ip2n(rest[0])!==null){ nh=ip2n(rest[0]); rest=rest.slice(1); } }
       else if(!neg){ say('% Incomplete command.','e'); return; }
       if(rest[0]&&/^\d+$/.test(rest[0])){ ad=+rest[0]; if(ad<1||ad>255){ say('% Invalid input detected at \'^\' marker.','e'); return; } }
-      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('% No matching route to delete (не совпадает маршрут для удаления)','e'); sync(); return; }
+      if(neg){ var before=ST[cur].length; ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&(nh===null&&ifn===null||(s.nh===nh&&(ifn===null||s.ifn===ifn)))); }); if(ST[cur].length===before) say('%No matching route to delete','e'); sync(); return; }
       if(nh!==null&&owns(cur,nh)){ say('%Invalid next hop address (it\'s this router)','e'); return; }
       ST[cur]=ST[cur].filter(function(s){ return !(s.net===n&&s.p===p&&s.nh===nh&&s.ifn===ifn); });
       ST[cur].push({net:n,p:p,nh:nh,ifn:(nh!==null&&ifn)?null:ifn,ad:ad});
-      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# Diqqat: next-hop '+n2ip(nh)+' В данный момент маршрут не отображается в таблице, если он непосредственно подключен к сети.','w');
-      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# Ethernet interfeysiga next-hop siz marshrut — router har bir manzil uchun ARP so‘raydi. Next-hop qo‘shish tavsiya etiladi.','w');
+      if(nh!==null&&!routes(cur).some(function(x){return x.c==='C'&&inN(nh,x.net,x.p);})) say('# Внимание: next-hop '+n2ip(nh)+' сейчас не находится в напрямую подключённой сети — маршрут не попадёт в таблицу.','w');
+      if(ifn&&/^Gigabit/.test(ifn)&&nh===null) say('# Маршрут на Ethernet-интерфейс без next-hop: маршрутизатор будет отправлять ARP-запрос для каждого адреса. Рекомендуется добавить next-hop.','w');
       sync(); }
     function cmd(raw){ var line=raw.trim(); if(!line) return; var t=line.toLowerCase().split(/\s+/), md=MODE[cur];
-      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route TARMOQ MASKA NEXT-HOP|INTERFEYS [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'выключение, нет отключения, exit, end, do show ...'}[md],'c'); return; }
+      if(line==='?'){ say({exec:'enable, show ip route [static|IP], show ip interface brief, ping IP [source IF], traceroute IP',priv:'configure terminal, show ip route [static|IP], show ip interface brief, show running-config [| include ip route], ping IP [source IF], traceroute IP, copy running-config startup-config, disable',conf:'ip route СЕТЬ МАСКА NEXT-HOP|ИНТЕРФЕЙС [AD], no ip route …, interface IF, end, exit, do show …, do ping …',ifc:'shutdown, no shutdown, exit, end, do show …'}[md],'c'); return; }
       if((md==='conf'||md==='ifc')&&t[0]==='do'){ t=t.slice(1); line=line.replace(/^do\s+/i,''); if(Wd(t[0],'show',2)){ doShow(t.slice(1),line); return; } if(Wd(t[0],'ping')){ rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; } if(Wd(t[0],'traceroute',4)){ rTrace(t[1]); return; } }
       if(md==='exec'||md==='priv'){
         if(md==='exec'&&Wd(t[0],'enable',2)){ MODE[cur]='priv'; return; }
-        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; } doShow(t.slice(1),line); return; }
-        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('Интерфейс % Invalid source','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
+        if(Wd(t[0],'show',2)){ if(md==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker.",'e'); return; } doShow(t.slice(1),line); return; }
+        if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } if(t[2]==='source'&&!ifName(t.slice(3).join(''))){ say('% Invalid source interface','e'); return; } rPing(t[1],t[2]==='source'?ifName(t.slice(3).join('')):null); return; }
         if(Wd(t[0],'traceroute',4)||t[0]==='tracert'){ rTrace(t[1]); return; }
-        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Команды конфигурации, один на строку. End with CNTL/Z'); MODE[cur]='conf'; return; }
+        if(md==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); MODE[cur]='conf'; return; }
         if(md==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ MODE[cur]='exec'; return; }
         if(md==='priv'&&(Wd(t[0],'write',2)||Wd(t[0],'copy',2))){ say('Destination filename [startup-config]? \nBuilding configuration...\n[OK]'); return; }
-        say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ MODE[cur]='priv'; return; }
       if(Wd(t[0],'exit',3)){ MODE[cur]=md==='ifc'?'conf':'priv'; return; }
       if(md==='conf'){
         if(Wd(t[0],'ip')&&Wd(t[1],'route',3)){ ipRoute(t.slice(2),false); return; }
         if(Wd(t[0],'no')&&Wd(t[1],'ip')&&Wd(t[2],'route',3)){ ipRoute(t.slice(3),true); return; }
-        if(Wd(t[0],'interface',3)){ var nm=ifName(t.slice(1).join('')); if(!nm||!findIf(cur,nm)){ say('% Недействительный тип интерфейса и номер','e'); return; } IFC[cur]=nm; MODE[cur]='ifc'; return; }
-        say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; }
+        if(Wd(t[0],'interface',3)){ var nm=ifName(t.slice(1).join('')); if(!nm||!findIf(cur,nm)){ say('% Invalid interface type and number','e'); return; } IFC[cur]=nm; MODE[cur]='ifc'; return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(md==='ifc'){ var fi=findIf(cur,IFC[cur]);
-        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('% LINK-5-CHANGED: Интерфейс '+fi.n+', изменилось состояние','c'); if(linkUp(fi.lk)) say('% LINE PROTO-5-UPDOWN: Линейный протокол интерфейса '+fi.n+', изменилось состояние','c'); } sync(); return; }
-        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('% LINK-5-CHANGED: Интерфейс '+fi.n+', changed state to administratively down (проверено административно)','c'); say('% LINE PROTO-5-UPDOWN: Линейный протокол интерфейса '+fi.n+', изменено состояние вниз','c'); } sync(); return; }
-        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# Bu mashqda interfeys manzillari tayyor — faqat marshrutlar bilan ishlaymiz.','c'); return; }
+        if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(!fi.up){ fi.up=true; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to up','c'); if(linkUp(fi.lk)) say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to up','c'); } sync(); return; }
+        if(Wd(t[0],'shutdown',4)){ if(fi.up){ fi.up=false; say('%LINK-5-CHANGED: Interface '+fi.n+', changed state to administratively down','c'); say('%LINEPROTO-5-UPDOWN: Line protocol on Interface '+fi.n+', changed state to down','c'); } sync(); return; }
+        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ say('# В этом упражнении адреса интерфейсов уже настроены — работаем только с маршрутами.','c'); return; }
         if(Wd(t[0],'description',4)) return;
-        say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); } }
+        say("% Invalid input detected at '^' marker.",'e'); } }
     var inp=$('.a09-in input');
     function setP(){ $('.a09-p').textContent=prm()+' '; }
     inp.addEventListener('keydown',function(e){ var H=HIST[cur];
@@ -969,17 +969,17 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=H[hi]; } e.preventDefault(); }
       else if(e.key==='ArrowDown'){ if(hi<H.length-1){ hi++; inp.value=H[hi]; } else { hi=H.length; inp.value=''; } e.preventDefault(); } });
     W.querySelectorAll('.a09-dev button[data-d]').forEach(function(b){ b.addEventListener('click',function(){ cur=b.getAttribute('data-d'); hi=HIST[cur].length; W.querySelectorAll('.a09-dev button[data-d]').forEach(function(x){ x.classList.toggle('on',x===b); }); W.querySelectorAll('.a09-o').forEach(function(o){ o.classList.toggle('on',o.getAttribute('data-d')===cur); }); setP(); inp.focus(); }); });
-    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# Simulyator: «?» — joriy rejim buyruqlari. Interfeyslar sozlangan, marshrutlar yo‘q.','c',r); });
+    ['R1','R2','R3'].forEach(function(r){ say(r+' con0 is now available. Press RETURN to get started.\n# Симулятор: «?» — команды текущего режима. Интерфейсы настроены, маршрутов нет.','c',r); });
     setP(); sync();
   })();
   </script>
 
   <h3>Пробы: сначала прогноз, потом проверка в лаборатории</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Только маршрут","task":"<p>Toza holatda faqat R1 ga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> va R2 ga <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code> yozing. PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out Ответ исчезает в R3","Destination host unreachable","Javob keladi","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov DB ga yetadi. DB javobni R3 ga beradi, R3 da 192.168.1.0/24 ga ham, default ga ham yozuv yo‘q — paket tashlanadi. R3 hatto xabar ham qaytara olmaydi (unga ham yo‘l yo‘q).","more":"tracert также показывает 12 прыжка (R1, R2 отвечают есть ли у них путь к PC1), остальное *."},
-   {"t":"Marshrut halqasi","task":"<p>R2 dagi default’ni o‘chirib, o‘rniga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> yozing (R1 ham R2 ga default qilgan). PC1 → 8.8.8.8 ping.</p>","predict":{"q":"Что говорит Windows?","o":["TTL expired in transit (Срок действия истек в транзите)","Request timed out","Destination host unreachable","Javob keladi"],"a":0},"result":"<i>Ответ от ...: TTL expired in transit .</i>","why":"R1 возвращает пакет в R2, а R2 - в R1. с каждым прыжком TTL уменьшается, и когда он становится 0, маршрутизатор отправляет сообщение \"время истекло\".","more":"tracert da ikki manzil navbatma-navbat takrorlanadi: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — halqaning klassik belgisi."},
-   {"t":"Плавать , когда вы отключаетесь","task":"<p>Написано 5 основных маршрутов, резервного нет. Нажмите на опцию \"Отключить\" и PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","Ответ придет 4G есть","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"Serial interfeys down — unga tayangan default (next-hop 10.0.12.2) jadvaldan chiqdi. R1 da DB uchun hech qanday yozuv qolmadi va R1 PC1 ga «yo‘l yo‘q» deb javob qaytaradi.","more":"Резервный канал физически работает, но маршрутизатор не знает как его использовать floating static именно для этого."},
-   {"t":"Yarim zaxira","task":"<p>Faqat R1 ga floating default (<code>… 10.0.21.2 200</code>) yozing, R2 ga zaxira qaytish marshrutini yozmang. Optikani uzib, PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out","Javob keladi","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov 4G orqali R2 ga, so‘ng R3 ga va DB ga yetadi. Javob R2 ga qaytadi, lekin R2 dagi 192.168.1.0/24 marshrutining next-hop’i (10.0.12.1) endi yetib bo‘lmaydi — marshrut yo‘qolgan, default esa Internetga qaraydi.","more":"Всегда создавать резервную копию <b>двусторонний</b> будет отрегулировано."}]
+  [{"t":"Только путь туда","task":"<p>В чистом состоянии пропишите только на R1 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> и на R2 <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code>. Выполните ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Request timed out — ответ теряется на R3","Destination host unreachable","Ответ приходит","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"Запрос доходит до DB. DB отдаёт ответ на R3, а на R3 нет записи ни для 192.168.1.0/24, ни default — пакет отбрасывается. R3 не может даже вернуть сообщение (пути к отправителю тоже нет).","more":"В tracert тоже видны переходы 1–2 (проверьте, отвечают ли R1 и R2 — есть ли у них путь до PC1), остальные — «*»."},
+   {"t":"Marshrut halqasi","task":"<p>Удалите default на R2 и вместо него пропишите <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> (у R1 default тоже указывает на R2). Выполните ping PC1 → 8.8.8.8.</p>","predict":{"q":"Что скажет Windows?","o":["TTL expired in transit","Request timed out","Destination host unreachable","Ответ приходит"],"a":0},"result":"<i>Reply from …: TTL expired in transit.</i>","why":"R1 отправляет пакет на R2, а R2 возвращает его на R1 — на каждом переходе TTL уменьшается, и когда он становится 0, маршрутизатор отправляет сообщение «время истекло».","more":"В tracert поочерёдно повторяются два адреса: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — классический признак петли."},
+   {"t":"Обрыв без floating-маршрута","task":"<p>Прописаны 5 основных маршрутов, резервного нет. Нажмите «Оборвать оптику» и выполните ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","Ответ придёт — есть же 4G","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"Интерфейс Serial в состоянии down — опиравшийся на него default (next-hop 10.0.12.2) исчез из таблицы. На R1 не осталось ни одной записи для DB, и R1 отвечает PC1, что маршрута нет.","more":"Резервный канал физически работает, но маршрутизатор «не знает», как им пользоваться, — именно для этого и нужен floating static."},
+   {"t":"Частичный резерв","task":"<p>Пропишите floating default (<code>… 10.0.21.2 200</code>) только на R1, а резервный обратный маршрут на R2 не добавляйте. Оборвите оптику и выполните ping PC1 → DB.</p>","predict":{"q":"Natija?","o":["Request timed out","Ответ приходит","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"Запрос идёт по 4G на R2, затем на R3 и доходит до DB. Ответ возвращается на R2, но next-hop (10.0.12.1) маршрута к 192.168.1.0/24 на R2 больше недоступен — маршрут пропал, а default смотрит в Интернет.","more":"Резерв всегда настраивают <b>в обе стороны</b>."}]
   </script></div>
 </section>
 
@@ -1236,11 +1236,11 @@ for r in nomlar:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Филиальный маршрутизатор выходит только через центр.","o":["Один маршрутизатор по умолчанию в центр","Отдельный маршрут для каждой сети в центре","Ничего не connected","Floating static"],"a":0,"e":"Для основной сети достаточно одного по умолчанию и она проста в управлении."},
-   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["% Inconsistent address and mask (непоследовательный адрес и маска)","Marshrut qo‘shiladi","Next-hop xatosi","Interfeys o‘chadi"],"a":0,"e":"Адрес сети не совпадает с маской (содержит биты хоста)."},
-   {"q":"tracert natijasida <code>10.0.12.1</code> va <code>10.0.12.2</code> navbatma-navbat takrorlanmoqda. Bu nima?","o":["Marshrut halqasi","Нет обратного пути","Kanal yuklangan","DNS xatosi"],"a":0,"e":"Два маршрутизатора направляют друг друга вращается до конца TTL."},
-   {"q":"Я написал floating default в R1 для резервного канала.","o":["Маршрутизатор резервного копирования на противоположном маршрутизаторе","Второй на R1 с default AD 1","Hech narsa","OSPF yoqish"],"a":0,"e":"Ответные пакеты также должны возвращаться через резервный канал."},
-   {"q":"Какая команда проверяет подключение маршрутизатора от LAN к LAN?","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"В качестве источника принимается LAN-интерфейс ответ должен возвращаться в адрес LAN1, то есть испытывается и обратный путь."}]
+  [{"q":"Маршрутизатор филиала выходит наружу только через центр. Какая настройка самая правильная?","o":["Один маршрут по умолчанию на центр","Отдельный маршрут к каждой сети центра","Ничего — хватит connected-маршрутов","Floating static"],"a":0,"e":"Для stub-сети достаточно одного default, и им легко управлять."},
+   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["%Inconsistent address and mask","Маршрут добавляется","Ошибка next-hop","Интерфейс выключается"],"a":0,"e":"Адрес сети не соответствует маске (в нём есть биты хоста)."},
+   {"q":"В результатах tracert поочерёдно повторяются <code>10.0.12.1</code> и <code>10.0.12.2</code>. Что это?","o":["Marshrut halqasi","Нет обратного пути","Канал загружен","DNS xatosi"],"a":0,"e":"Два маршрутизатора пересылают пакет друг другу — он ходит по кругу, пока не истечёт TTL."},
+   {"q":"Для резервного канала на R1 прописан floating default. Что ещё обязательно?","o":["Резервный обратный маршрут на встречном маршрутизаторе","Второй default с AD 1 на R1","Ничего","Включить OSPF"],"a":0,"e":"Ответные пакеты тоже должны возвращаться по резервному каналу."},
+   {"q":"Какой командой проверить с маршрутизатора связь LAN—LAN?","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"Источником берётся LAN-интерфейс — ответ должен вернуться на адрес LAN1, то есть проверяется и обратный путь."}]
   </script></div>
 </section>
 
@@ -1268,18 +1268,18 @@ for r in nomlar:
     <li>Сравните конфигурацию с той, что выдал ваш скрипт из Boss level.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Zanjir: Andijon — Namangan — Toshkent, har birida LAN; Toshkentda Internet; Andijon–Toshkent zaxira kanal.",
-   "Yulduz: markaz va 3 filial (Farg‘ona, Qo‘qon, Marg‘ilon); filiallar faqat markaz orqali.",
-   "Uchburchak: 3 ta ombor routeri o‘zaro to‘liq bog‘langan; har bir LAN ga eng qisqa yo‘l va bitta zaxira.",
-   "Zanjir 4 router: A — B — C — D; A va D da LAN, B da server farmi, C da Internet.",
-   "Университет: ядерный маршрутизатор и 3 здания-рутера (звезда), резервный канал между зданием 1 и зданием 2.",
-   "Bank: bosh ofis, ma’lumotlar markazi va 2 filial; har filialda optika + 4G zaxira.",
-   "Hokimiyat: viloyat markazi va 4 tuman; ikki tuman o‘zaro ham ulangan.",
-   "Сеть интернет-кафе: 3 залов подключены к роутеру в головном офисе, в главном офисе - провайдер.",
-   "Klinikalar: bosh klinika, laboratoriya va 2 filial; laboratoriyaga ikki yo‘l.",
-   "IT-парк: 2 здания (в каждом из которых по 2 LAN), два провайдера (один основной, один резервный).",
-   "Логистика: цепь Ташкент Самарканд Бухара и резервный канал Ташкент Бухара.",
-   "Kollej: 2 korpus va yotoqxona, Internet korpus 1 da; yotoqxonadan korpus 2 ga zaxira."]
+  ["Цепочка: Андижан — Наманган — Ташкент, в каждом LAN; в Ташкенте Интернет; резервный канал Андижан — Ташкент.",
+   "Звезда: центр и 3 филиала (Фергана, Коканд, Маргилан); филиалы связаны только через центр.",
+   "Треугольник: 3 маршрутизатора складов соединены каждый с каждым; к каждой LAN кратчайший путь и один резервный.",
+   "Цепочка из 4 маршрутизаторов: A — B — C — D; в A и D — LAN, в B — серверная ферма, в C — Интернет.",
+   "Университет: маршрутизатор ядра и 3 маршрутизатора корпусов (звезда), резервный канал между корпусом 1 и корпусом 2.",
+   "Банк: головной офис, центр обработки данных и 2 филиала; в каждом филиале оптика + резерв 4G.",
+   "Хокимият: областной центр и 4 района; два района соединены и между собой.",
+   "Сеть интернет-кафе: маршрутизаторы 3 залов подключены к головному офису, провайдер — в головном офисе.",
+   "Клиники: главная клиника, лаборатория и 2 филиала; к лаборатории два пути.",
+   "IT Park: 2 здания (в каждом по 2 LAN), два провайдера (основной и резервный).",
+   "Логистика: цепочка Ташкент — Самарканд — Бухара и резервный канал Ташкент — Бухара.",
+   "Колледж: 2 корпуса и общежитие, Интернет в корпусе 1; из общежития резерв до корпуса 2."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1622,7 +1622,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

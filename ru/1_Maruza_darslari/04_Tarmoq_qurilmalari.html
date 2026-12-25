@@ -652,15 +652,15 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Hub (konsentrator)","d":"Устройство 1-го (физического) уровня: повторяет сигнал, пришедший на один порт, на <b>все</b> остальные порты. Все порты — один домен коллизий, только полудуплекс."},
-   {"t":"Switch (kommutator)","d":"Устройство 2-го (канального) уровня: отправляет кадр только на нужный порт по адресу <b>MAC</b>. Каждый порт — отдельный домен коллизий."},
+   {"t":"Switch (коммутатор)","d":"Устройство 2-го (канального) уровня: отправляет кадр только на нужный порт по адресу <b>MAC</b>. Каждый порт — отдельный домен коллизий."},
    {"t":"Router (marshrutizator)","d":"Устройство 3-го (сетевого) уровня: передаёт пакет в другую сеть по адресу <b>IP</b> и таблице маршрутизации. Каждый его интерфейс — отдельный широковещательный домен."},
-   {"t":"Таблица MAC (CAM table)","d":"Switch xotirasidagi «MAC → port» yozuvlari. Kadrning <b>manba</b> MAC’idan o‘rganiladi; Cisco’da yozuv 300 soniya ishlatilmasa o‘chadi (aging)."},
-   {"t":"Домен коллизий","d":"Bir vaqtda ikki qurilma uzatsa signallar to‘qnashadigan segment. Hub — bitta katta domen; switch’da har port alohida."},
-   {"t":"Широковещательный домен","d":"Bitta broadcast kadr (<code>FF:FF:FF:FF:FF:FF</code>) yetib boradigan qurilmalar to‘plami. Router (va VLAN) uni bo‘ladi."},
+   {"t":"Таблица MAC (CAM table)","d":"Записи «MAC → порт» в памяти коммутатора. Изучаются по MAC <b>источника</b> кадра; в Cisco запись удаляется, если 300 секунд не используется (aging)."},
+   {"t":"Домен коллизий","d":"Сегмент, где сигналы сталкиваются, если два устройства передают одновременно. Хаб — один большой домен; у коммутатора каждый порт отдельный."},
+   {"t":"Широковещательный домен","d":"Набор устройств, до которых доходит один широковещательный кадр (<code>FF:FF:FF:FF:FF:FF</code>). Его делит маршрутизатор (и VLAN)."},
    {"t":"Firewall (межсетевой экран)","d":"Устройство/программа, пропускающая или блокирующая трафик на основе политики безопасности (правил). Виды: пакетный фильтр, stateful, NGFW."},
    {"t":"Access Point (точка доступа)","d":"Устройство 2-го уровня, подключающее беспроводных (Wi-Fi) клиентов к проводной сети. Передаёт SSID, часто получает питание по PoE."},
-   {"t":"Modem / ONT","d":"Устройство, преобразующее сигнал линии провайдера (телефонный провод, оптика, радио) в цифровой Ethernet и обратно. В оптике — GPON ONT."},
-   {"t":"Konsol porti","d":"Порт для управления устройством напрямую по кабелю, без сети (RJ-45 или USB, обычно 9600 бод). Новое устройство впервые настраивается именно через него."}
+   {"t":"Модем / ONT","d":"Устройство, преобразующее сигнал линии провайдера (телефонный провод, оптика, радио) в цифровой Ethernet и обратно. В оптике — GPON ONT."},
+   {"t":"Консольный порт","d":"Порт для управления устройством напрямую по кабелю, без сети (RJ-45 или USB, обычно 9600 бод). Новое устройство впервые настраивается именно через него."}
   ]
   </script></div>
 </section>
@@ -791,15 +791,15 @@ Total Mac Addresses for this criterion: 4</pre></div>
     function table(){
       var dev=$('.m04s-dev').value, tb=$('.m04s-tb');
       if(dev==='hub'){ $('.m04s-tt').textContent='Hub: таблицы нет'; tb.innerHTML='<tr><td colspan="2">Hub не читает MAC-адреса</td></tr>'; return; }
-      if(dev==='r'){ $('.m04s-tt').textContent='Marshrutlash jadvali'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
+      if(dev==='r'){ $('.m04s-tt').textContent='Таблица маршрутизации'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
       $('.m04s-tt').textContent='Таблица MAC (CAM)';
-      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">bo‘sh</td></tr>'; return; }
+      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">пусто</td></tr>'; return; }
       tb.innerHTML=k.map(function(m){ return '<tr><td>'+m+'</td><td>Fa0/'+CAM[m]+'</td></tr>'; }).join('');
     }
     function devLabel(){
       var d=$('.m04s-dev').value;
       $('.m04s-dn').textContent=d==='hub'?'HUB':d==='sw'?'SWITCH':'ROUTER';
-      $('.m04s-dd').textContent=d==='hub'?'1-qatlam · 1 kolliziya d.':d==='sw'?'2-qatlam · 4 kolliziya d.':'3-qatlam · 4 broadcast d.';
+      $('.m04s-dd').textContent=d==='hub'?'1-й уровень · 1 домен коллизий':d==='sw'?'2-й уровень · 4 домена коллизий':'3-й уровень · 4 broadcast-домена';
       ['a','b','c','d'].forEach(function(x,i){ var n=NAMES[i]; $('.m04s-i'+x).textContent=(d==='r'?PC[n].ip:'…:0'+x.toUpperCase()+' · p'+(i+1)); });
       table();
     }
@@ -813,26 +813,26 @@ Total Mac Addresses for this criterion: 4</pre></div>
       var src=w.querySelector('.ln[data-p="'+sp+'"]'); src.setAttribute('class','ln ok');
       var st=w.querySelector('.st[data-s="'+s+'"]'); st.textContent='yubordi'; st.setAttribute('fill','#34D399');
       var dm=t==='BC'?'FF:FF:FF:FF:FF:FF':PC[t].mac;
-      log.push(s+' → kadr: src '+PC[s].mac+', dst '+dm);
+      log.push(s+' → кадр: src '+PC[s].mac+', dst '+dm);
       timer=setTimeout(function(){
         if(d==='hub'){
           log.push('Hub: signal '+sp+': сигнал пришёл → повторён на все порты из 1, 2, 3, 4, кроме этого.');
           for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
             if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','получил и отбросил','#F59E0B'); } }
-          log.push('Результат: кадр получили 3 ПК, он предназначался для '+(t==='BC'?'hammasi':'faqat 1 tasi')+'. В это время никто другой не может передавать (один домен коллизий).');
+          log.push('Результат: кадр получили 3 ПК, он предназначался для '+(t==='BC'?'hammasi':'только 1 из них')+'. В это время никто другой не может передавать (один домен коллизий).');
           if(t!=='BC') done('hub');
         } else if(d==='sw'){
           var was=CAM[PC[s].mac]; CAM[PC[s].mac]=sp;
-          log.push('1) O‘rganish: '+PC[s].mac+' → Fa0/'+sp+(was?' (yozuv yangilandi)':' (yangi yozuv)'));
+          log.push('1) Изучение: '+PC[s].mac+' → Fa0/'+sp+(was?' (запись обновлена)':' (новая запись)'));
           var flood=(t==='BC'||!(dm in CAM));
           if(flood){
-            log.push('2) '+(t==='BC'?'Broadcast':'Неизвестный unicast (в таблице нет '+dm+' yo‘q)')+' → FLOOD: '+sp+'.');
+            log.push('2) '+(t==='BC'?'Broadcast':'Неизвестный unicast (в таблице нет '+dm+' нет)')+' → FLOOD: '+sp+'.');
             for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
               if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','получил и отбросил','#F59E0B'); } }
           } else {
             var op=CAM[dm];
             if(op===sp){ log.push('2) Адресат на том же самом порту → FILTER (отброшен).'); }
-            else { log.push('2) Jadvalda bor: '+dm+' → Fa0/'+op+' → FORWARD только на этот порт.'); mark(op,'ok','qabul qildi','#34D399');
+            else { log.push('2) В таблице есть: '+dm+' → Fa0/'+op+' → FORWARD только на этот порт.'); mark(op,'ok','qabul qildi','#34D399');
               if(Object.keys(CAM).length===4) done('full'); }
           }
           table();
@@ -844,7 +844,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
           } else {
             var dp=PC[t].p;
             log.push('Router G0/'+sp+' получил пакет: dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
-            log.push('Kadr sarlavhasi qayta yoziladi: src MAC = routerning G0/'+dp+' MAC’i, dst MAC = '+PC[t].mac+' (ARP orqali). IP manzillar o‘zgarmaydi, TTL 64 → 63.');
+            log.push('Заголовок кадра переписывается: src MAC = MAC-адрес интерфейса G0/'+dp+' маршрутизатора, dst MAC = '+PC[t].mac+' (через ARP). IP-адреса не меняются, TTL 64 → 63.');
             mark(dp,'ok','qabul qildi','#34D399');
           }
         }
@@ -865,7 +865,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
   [{"s":"К концентратору на 24 порта подключено 20 компьютеров. В этой сети 20 доменов коллизий.","a":false,"e":"Все порты концентратора образуют один домен коллизий. 20 доменов было бы у коммутатора."},
    {"s":"Коммутатор обучает таблицу MAC по MAC-адресу назначения кадра.","a":false,"e":"Он обучается по исходному MAC — именно источник показывает, с какого порта пришёл кадр."},
    {"s":"Маршрутизатор не передаёт широковещательные кадры на другие свои интерфейсы.","a":true,"e":"Поэтому маршрутизатор (и VLAN) разделяют широковещательные домены."},
-   {"s":"Когда пакет проходит через маршрутизатор, IP-адреса источника и назначения меняются.","a":false,"e":"NAT bo‘lmasa, IP manzillar o‘zgarmaydi; har bir sakrashda kanal sarlavhasi (MAC manzillar) qayta yoziladi va TTL kamayadi."}]
+   {"s":"Когда пакет проходит через маршрутизатор, IP-адреса источника и назначения меняются.","a":false,"e":"Без NAT IP-адреса не меняются; на каждом прыжке канальный заголовок (MAC-адреса) переписывается и TTL уменьшается."}]
   </script></div>
 
   <h3>Логика коммутатора на Python</h3>
@@ -899,7 +899,7 @@ print(f"Jadval: {len(cam)} ta yozuv")
   <div class="callout tip"><span class="ct">Обратите внимание</span><p>Кадр 3 во втором тесте: <code>cc:03</code> пришёл с порта 2, и <code>bb:02</code> тоже на порту 2 — значит, они в одном сегменте (например, за маленьким коммутатором внутри комнаты). Большой коммутатор не отправляет кадр обратно — FILTER. В кадре 4 <code>aa:01</code> «переехал» на порт 4: ноутбук подключили к другой розетке — таблица обновляется.</p></div>
 </section>
 
-<section class="sec" data-toc="Firewall (межсетевой экран)" data-sub="Тема 4.2">
+<section class="sec" data-toc="Firewall" data-sub="Тема 4.2">
   <h2>Firewall и его роль в сетевой безопасности</h2>
   <p class="lead-p">Маршрутизатор спрашивает «как доставить?», а межсетевой экран — «<b>можно ли</b> доставлять?». Firewall — это контрольно-пропускной пункт между сетью организации и внешним миром (и внутренними зонами): каждый пакет или соединение сверяется с правилами политики безопасности.</p>
 
@@ -1011,10 +1011,10 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       {z:'inside',s:'10.10.3.25',d:'8.8.8.8',pr:'udp',p:53,st:'new',n:'Компьютер оператора отправляет DNS-запрос',why:'Правило 5: DNS изнутри разрешён.'},
       {z:'outside',s:'91.240.118.4',d:'10.10.3.25',pr:'tcp',p:3389,st:'new',n:'Неизвестный адрес пытается подключиться к внутреннему компьютеру по RDP',why:'Правило 3: RDP блокируется и записывается в журнал — это типичное начало атаки программы-вымогателя.'},
       {z:'outside',s:'142.250.184.110',d:'10.10.3.25',pr:'tcp',p:51544,st:'est',n:'Ответный пакет от сервера Google браузеру внутри сети',why:'Правило 1: соединение начал компьютер внутри, оно есть в таблице состояний (ESTABLISHED) → ответ проходит. Главное преимущество stateful-межсетевого экрана.'},
-      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'SSH с обычного компьютера оператора на сервер в DMZ',why:'6-qoida faqat 10.10.5.0/24 uchun; 10.10.3.25 unga kirmaydi. 4-qoida faqat 80/443. → 7-qoida DENY.'},
+      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'SSH с обычного компьютера оператора на сервер в DMZ',why:'Правило 6 — только для 10.10.5.0/24; 10.10.3.25 под него не попадает. Правило 4 — только 80/443. → правило 7 DENY.'},
       {z:'inside',s:'10.10.5.7',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'SSH с компьютера администратора на сервер в DMZ',why:'Правило 6: сеть администраторов, именно этот сервер и порт.'},
       {z:'dmz',s:'172.16.1.10',d:'10.10.3.25',pr:'tcp',p:445,st:'new',n:'Сервер в DMZ обращается к порту файлового обмена (SMB) внутреннего компьютера',why:'Правила для нового соединения из DMZ внутрь нет → DENY. Даже если сервер взломан, атака внутрь не распространяется.'},
-      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'Компьютер оператора открывает прямое SMTP-соединение (порт 25) с внешним почтовым сервером',why:'Ichkaridan faqat 80/443 va DNS ruxsat. Ish stantsiyasidan 25-port ochilishi — spam-bot belgisi; pochta faqat korporativ server orqali.'}
+      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'Компьютер оператора открывает прямое SMTP-соединение (порт 25) с внешним почтовым сервером',why:'Изнутри разрешены только 80/443 и DNS. Открытие порта 25 с рабочей станции — признак спам-бота; почта только через корпоративный сервер.'}
     ];
     function match(r,k){
       if(r.st==='est'&&k.st!=='est') return false;
@@ -1029,7 +1029,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     function show(){
       var k=P[i]; answered=false;
       w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
-      $('.m04f-pk').textContent='Paket '+(i+1)+'/9 — '+k.n+'\n  zona: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (javob)':'NEW (новое соединение)');
+      $('.m04f-pk').textContent='Пакет '+(i+1)+'/9 — '+k.n+'\n  зона: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (ответ)':'NEW (новое соединение)');
       $('.m04f-r').textContent='Выберите свой прогноз.'; $('.m04f-nx').disabled=true;
     }
     function ans(g){
@@ -1037,10 +1037,10 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       var k=P[i], hit=-1; for(var j=0;j<R.length;j++){ if(match(R[j],k)){ hit=j; break; } }
       var row=w.querySelector('tr[data-i="'+hit+'"]'); if(row) row.className='hit';
       var real=R[hit].act, good=(g===real); if(good) ok++;
-      $('.m04f-r').innerHTML=(good?':ik-ok: <b>To‘g‘ri!</b> ':':ik-xato: <b>Noto‘g‘ri.</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'TAQIQ')+'</b>, '+(hit+1)+'-qoida. '+k.why;
+      $('.m04f-r').innerHTML=(good?':ik-ok: <b>Верно!</b> ':':ik-xato: <b>Неверно.</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'ЗАПРЕТ')+'</b>, '+(hit+1)+'-е правило. '+k.why;
       $('.m04f-sc').textContent=ok+' / 9';
       if(window.KG&&window.KG.setScore) window.KG.setScore('m04-fw',ok,9,'Правила межсетевого экрана: прогноз');
-      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>Yakun: '+ok+' / 9.</b> '+(ok===9?'Вы умеете думать как межсетевой экран!':'Ещё раз сопоставьте пакеты, в которых ошиблись, с таблицей правил.');
+      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>Итог: '+ok+' / 9.</b> '+(ok===9?'Вы умеете думать как межсетевой экран!':'Ещё раз сопоставьте пакеты, в которых ошиблись, с таблицей правил.');
     }
     $('.m04f-al').addEventListener('click',function(){ans('allow');});
     $('.m04f-de').addEventListener('click',function(){ans('deny');});
@@ -1103,7 +1103,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   (function(){
     var w=document.getElementById('m04-wifi'); if(!w) return;
     var sel=w.querySelectorAll('select'), init=[6,6,6], col=['#F59E0B','#38BDF8','#34D399'];
-    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'-kanal'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
+    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'-й канал'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
     var pairs=[[0,1,'AP-1 ↔ AP-2'],[1,2,'AP-2 ↔ AP-3'],[0,2,'AP-1 ↔ AP-3']];
     function upd(){
       var ch=[].map.call(sel,function(s){return +s.value;});
@@ -1113,11 +1113,11 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       g.innerHTML=h;
       var msg=[], bad=0;
       pairs.forEach(function(p){ var d=Math.abs(ch[p[0]]-ch[p[1]]);
-        if(d===0){ bad++; msg.push(p[2]+': bir xil kanal — havo navbat bilan bo‘lishiladi (co-channel), tezlik ikkala AP’da pasayadi.'); }
-        else if(d<5){ bad+=2; msg.push(p[2]+': kanallar qisman ustma-ust ('+d+' разницы) — помехи от соседнего канала, это худший случай.'); }
-        else msg.push(p[2]+': ✓ ustma-ust tushmaydi.'); });
+        if(d===0){ bad++; msg.push(p[2]+': один и тот же канал — эфир делится по очереди (co-channel), скорость падает на обеих AP.'); }
+        else if(d<5){ bad+=2; msg.push(p[2]+': каналы частично перекрываются ('+d+' разницы) — помехи от соседнего канала, это худший случай.'); }
+        else msg.push(p[2]+': ✓ не перекрывается.'); });
       var r=w.querySelector('.m04w-r');
-      if(!bad){ r.innerHTML=':ik-ok: <b>A’lo reja!</b> '+msg.join(' ')+' Klassik yechim — 1, 6, 11.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'План каналов Wi-Fi'); }
+      if(!bad){ r.innerHTML=':ik-ok: <b>Отличный план!</b> '+msg.join(' ')+' Классическое решение — 1, 6, 11.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'План каналов Wi-Fi'); }
       else r.innerHTML=':ik-ogoh: '+msg.join('<br>');
     }
     upd();
@@ -1125,7 +1125,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   </script>
 
   <div class="w-match" data-title="Устройство и назначение"><script type="application/json">
-  [["GPON ONT","преобразует сигнал оптического волокна в Ethernet"],["Access point","подключает Wi-Fi-клиентов к проводной ЛВС"],["PoE switch","питает AP и IP-камеру по кабелю"],["WLC kontroller","управляет сотнями AP из одного центра"],["LTE modem","даёт резервный Интернет, когда основной канал недоступен"]]
+  [["GPON ONT","преобразует сигнал оптического волокна в Ethernet"],["Access point","подключает Wi-Fi-клиентов к проводной ЛВС"],["PoE switch","питает AP и IP-камеру по кабелю"],["WLC kontroller","управляет сотнями AP из одного центра"],["LTE-модем","даёт резервный Интернет, когда основной канал недоступен"]]
   </script></div>
 </section>
 
@@ -1282,7 +1282,7 @@ FILIAL-R1# copy running-config startup-config</pre>
       var t=a[1]||'';
       if(!t){ inc(); return; }
       if(W(t,'running-config',3)){ if(mode==='exec'){ bad(); return; } say(runCfg()); return; }
-      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'(saqlangan nusxa)\n'+runCfg():'startup-config is not present'); return; }
+      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'(сохранённая копия)\n'+runCfg():'startup-config is not present'); return; }
       if(W(t,'version',1)){ say('Cisco IOS Software, ISR Software (C2900-UNIVERSALK9-M), Version 15.4(3)M\nROM: System Bootstrap\n'+D.host+' uptime is 12 minutes\ncisco C2911 (revision 1.0) with 491520K/32768K bytes of memory.\n2 Gigabit Ethernet interfaces\n255K bytes of non-volatile configuration memory.\nConfiguration register is 0x2102'); return; }
       if(W(t,'ip',2)&&W(a[2],'interface',3)&&W(a[3],'brief',2)){ say(brief()); return; }
       if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(D.rsa&&D.sshv?'SSH Enabled - version 2.0\nAuthentication timeout: 120 secs; Authentication retries: 3':'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).'); return; }
@@ -1377,7 +1377,7 @@ FILIAL-R1# copy running-config startup-config</pre>
       P(); hint();
     }
     var HINTS={host:'в глобальном режиме: hostname FILIAL-R1',sec:'в глобальном режиме: enable secret &lt;пароль&gt;',con:'line console 0 → password &lt;пароль&gt; → login',if:'interface g0/0 → ip address 192.168.1.1 255.255.255.0 → no shutdown',ssh:'ip domain-name …, crypto key generate rsa modulus 2048, username admin secret …, line vty 0 4 → login local, transport input ssh',hard:'service password-encryption; banner motd #matn#',save:'в привилегированном режиме: copy running-config startup-config (или wr)'};
-    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: Keyingi qadam: <code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='Вы в пользовательском режиме (&gt;). Для настройки введите <code>enable</code>.'; else hb.innerHTML='Rejim: <code>'+pr.textContent+'</code>. Keyingi topshiriq: '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: Barcha topshiriqlar bajarildi. <code>show running-config</code> bilan natijani ko‘zdan kechiring.'; }
+    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: Следующий шаг: <code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='Вы в пользовательском режиме (&gt;). Для настройки введите <code>enable</code>.'; else hb.innerHTML='Режим: <code>'+pr.textContent+'</code>. Следующее задание: '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: Все задания выполнены. Просмотрите результат командой <code>show running-config</code>.'; }
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend) { hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
       else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
@@ -1395,9 +1395,9 @@ FILIAL-R1# copy running-config startup-config</pre>
   </script></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Забытая no shutdown","task":"<p>Routerda <code>interface g0/0</code> va <code>ip address 192.168.1.1 255.255.255.0</code> yozildi, keyin <code>show ip interface brief</code>.</p>","predict":{"q":"G0/0 holati qanday?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Интерфейсы маршрутизатора Cisco по умолчанию выключены (shutdown). Пока не введено <code>no shutdown</code>, IP-адрес не работает.","more":"А порты коммутаторов обычно по умолчанию включены — поэтому эта ошибка особенно часто встречается именно на маршрутизаторах."},
-   {"t":"Hostname’siz RSA","task":"<p>На новом маршрутизаторе сразу введена команда <code>crypto key generate rsa</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Kalit yaratiladi","Ошибка: сначала нужны hostname и доменное имя","Маршрутизатор перезагрузится","SSH отключится автоматически"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"RSA kalit nomi <code>hostname.domain</code> dan tuziladi. Shuning uchun avval nom va <code>ip domain-name</code>.","more":"Порядок: hostname → ip domain-name → crypto key → username → line vty."},
-   {"t":"Saqlanmagan konfiguratsiya","task":"<p>Администратор проработал час, но не выполнил <code>copy run start</code>. Ночью отключили электричество.</p>","predict":{"q":"С какой конфигурацией загрузится маршрутизатор утром?","o":["Со всеми вчерашними изменениями","С последней сохранённой startup-config","С заводскими настройками, всегда","Yuklanmaydi"],"a":1},"result":"С <b>startup-config</b> из NVRAM","why":"running-config находилась в RAM и пропала вместе с электричеством. Если startup-config нет вообще — заводское состояние.","more":"Amaliy odat: har bir muhim o‘zgarishdan keyin <code>wr</code>; katta o‘zgarishdan oldin esa <code>copy run tftp</code> bilan zaxira nusxa."},
+  [{"t":"Забытая no shutdown","task":"<p>На маршрутизаторе ввели <code>interface g0/0</code> и <code>ip address 192.168.1.1 255.255.255.0</code>, затем <code>show ip interface brief</code>.</p>","predict":{"q":"Каково состояние G0/0?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Интерфейсы маршрутизатора Cisco по умолчанию выключены (shutdown). Пока не введено <code>no shutdown</code>, IP-адрес не работает.","more":"А порты коммутаторов обычно по умолчанию включены — поэтому эта ошибка особенно часто встречается именно на маршрутизаторах."},
+   {"t":"RSA без hostname","task":"<p>На новом маршрутизаторе сразу введена команда <code>crypto key generate rsa</code>.</p>","predict":{"q":"Что произойдёт?","o":["Ключ создаётся","Ошибка: сначала нужны hostname и доменное имя","Маршрутизатор перезагрузится","SSH отключится автоматически"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"Имя RSA-ключа составляется из <code>hostname.domain</code>. Поэтому сначала имя и <code>ip domain-name</code>.","more":"Порядок: hostname → ip domain-name → crypto key → username → line vty."},
+   {"t":"Несохранённая конфигурация","task":"<p>Администратор проработал час, но не выполнил <code>copy run start</code>. Ночью отключили электричество.</p>","predict":{"q":"С какой конфигурацией загрузится маршрутизатор утром?","o":["Со всеми вчерашними изменениями","С последней сохранённой startup-config","С заводскими настройками, всегда","Yuklanmaydi"],"a":1},"result":"С <b>startup-config</b> из NVRAM","why":"running-config находилась в RAM и пропала вместе с электричеством. Если startup-config нет вообще — заводское состояние.","more":"Практическая привычка: после каждого важного изменения — <code>wr</code>; а перед крупным изменением — резервная копия через <code>copy run tftp</code>."},
    {"t":"type 7 parol","task":"<p><code>service password-encryption</code> включён. В <code>show run</code> видно <code>password 7 0822455D0A16</code>.</p>","predict":{"q":"Насколько защищён этот пароль?","o":["Очень надёжно, взломать нельзя","Слабо: type 7 мгновенно расшифровывается, защищает только от «подглядывания через плечо»","Это хеш, обратить его нельзя","Пароль вообще не хранится"],"a":1},"result":"Слабо — онлайн-инструменты расшифровывают его за секунды","why":"Type 7 — простое обратимое кодирование. Настоящий хеш — <code>secret</code> (type 5/8/9).","more":"Поэтому для enable используйте <b>secret</b>, для пользователей — <b>username … secret</b>."}]
   </script></div>
 </section>
@@ -1432,10 +1432,10 @@ FILIAL-R1# copy running-config startup-config</pre>
     <div><span class="e">:ik-kompyuter:</span><b>Интернет-кафе</b>Один маршрутизатор, 24-портовый коммутатор, 2 AP; гостевой Wi-Fi в отдельном SSID, клиенты не видят друг друга.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"L3-коммутатор может выполнять маршрутизацию между VLAN.","a":true,"e":"L3-switch 3-qatlam funksiyalariga ega; kampus yadrosida aynan shuning uchun ishlatiladi."},
+  [{"s":"L3-коммутатор может выполнять маршрутизацию между VLAN.","a":true,"e":"L3-коммутатор имеет функции 3-го уровня; именно поэтому его используют в ядре кампусной сети."},
    {"s":"На stateful-межсетевом экране для ответа на HTTPS-соединение, открытое изнутри, нужно отдельное правило «outside → inside 443».","a":false,"e":"Таблица состояний пропускает ответ автоматически (ESTABLISHED). Такое правило, наоборот, было бы опасным."},
    {"s":"Точка доступа обычно работает на 2-м уровне и сама IP не маршрутизирует.","a":true,"e":"AP — мост между беспроводной сетью и проводным Ethernet. Маршрутизация выполняется на маршрутизаторе или L3-коммутаторе."},
-   {"s":"Для подключения через консоль на устройстве обязательно должен быть настроен IP-адрес.","a":false,"e":"Konsol — tarmoqdan tashqari (out-of-band) ulanish; IP kerak emas. Shuning uchun birinchi sozlash konsoldan qilinadi."},
+   {"s":"Для подключения через консоль на устройстве обязательно должен быть настроен IP-адрес.","a":false,"e":"Консоль — внеполосное (out-of-band) подключение; IP не нужен. Поэтому первоначальную настройку выполняют с консоли."},
    {"s":"service password-encryption надёжно хеширует все пароли.","a":false,"e":"Он лишь скрывает их с помощью type 7, который легко обратить. Надёжный вариант — secret (type 5/8/9)."}]
   </script></div>
 </section>
@@ -1443,16 +1443,16 @@ FILIAL-R1# copy running-config startup-config</pre>
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 4"><script type="application/json">
-  [{"q":"К 16-портовому коммутатору подключено 16 компьютеров, VLAN нет. Сколько доменов коллизий и сколько широковещательных доменов?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"Switch’da har port — alohida kolliziya domeni; VLAN bo‘lmasa, hammasi bitta broadcast domenida."},
-   {"q":"Если MAC-адрес назначения не найден в таблице MAC коммутатора, что коммутатор делает с кадром?","o":["Отправляет на все порты, кроме порта прихода (flood)","Tashlab yuboradi","Routerga yuboradi","Возвращает на порт источника"],"a":0,"e":"Noma’lum unicast flood qilinadi; javob kelganda switch manzilni o‘rganib oladi."},
-   {"q":"Что меняется, когда пакет проходит через маршрутизатор (без NAT)?","o":["MAC источника/назначения и TTL","IP источника и назначения","Только порт назначения","Hech narsa"],"a":0,"e":"Har sakrashda yangi kanal sarlavhasi yoziladi va TTL 1 ga kamayadi; IP manzillar o‘zgarmaydi."},
-   {"q":"Какой тип межсетевого экрана автоматически пропускает ответы на соединения, начатые изнутри?","o":["Stateful (с контролем состояния)","Stateless-пакетный фильтр","Hub","Faqat WAF"],"a":0,"e":"Таблица состояний распознаёт ESTABLISHED-соединения."},
-   {"q":"Firewall qoidalari: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Internetdan saytga murojaat nima bo‘ladi?","o":["Будет заблокировано — подошло первое правило","Пройдёт — правило 2 точнее","Tasodifiy","Будет записано в журнал и пройдёт"],"a":0,"e":"Побеждает первое совпадение. Поскольку общий запрет стоит выше, правило 2 никогда не срабатывает."},
+  [{"q":"К 16-портовому коммутатору подключено 16 компьютеров, VLAN нет. Сколько доменов коллизий и сколько широковещательных доменов?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"У коммутатора каждый порт — отдельный домен коллизий; без VLAN все они в одном широковещательном домене."},
+   {"q":"Если MAC-адрес назначения не найден в таблице MAC коммутатора, что коммутатор делает с кадром?","o":["Отправляет на все порты, кроме порта прихода (flood)","Отбрасывает","Отправляет маршрутизатору","Возвращает на порт источника"],"a":0,"e":"Неизвестный unicast рассылается flood; когда приходит ответ, коммутатор запоминает адрес."},
+   {"q":"Что меняется, когда пакет проходит через маршрутизатор (без NAT)?","o":["MAC источника/назначения и TTL","IP источника и назначения","Только порт назначения","Ничего"],"a":0,"e":"На каждом прыжке записывается новый канальный заголовок и TTL уменьшается на 1; IP-адреса не меняются."},
+   {"q":"Какой тип межсетевого экрана автоматически пропускает ответы на соединения, начатые изнутри?","o":["Stateful (с контролем состояния)","Stateless-пакетный фильтр","Hub","Только WAF"],"a":0,"e":"Таблица состояний распознаёт ESTABLISHED-соединения."},
+   {"q":"Правила межсетевого экрана: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Что будет с обращением к сайту из интернета?","o":["Будет заблокировано — подошло первое правило","Пройдёт — правило 2 точнее","Tasodifiy","Будет записано в журнал и пройдёт"],"a":0,"e":"Побеждает первое совпадение. Поскольку общий запрет стоит выше, правило 2 никогда не срабатывает."},
    {"q":"Зачем нужна DMZ?","o":["Чтобы отделить публичные серверы от внутренней сети и ограничить ущерб при взломе","Чтобы повысить скорость Wi-Fi","Чтобы экономить IP-адреса","Чтобы уменьшить таблицу коммутатора"],"a":0,"e":"Даже если сервер в DMZ взломан, новые соединения DMZ → inside запрещены."},
    {"q":"Какой набор каналов лучше всего подходит для трёх соседних AP на 2,4 ГГц?","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"Только 1, 6, 11 не перекрываются между собой."},
-   {"q":"PoE+ (802.3at) bitta portga taxminan qancha quvvat beradi?","o":["30 W gacha","5 W gacha","15,4 W gacha","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
-   {"q":"Какая последовательность команд выполняет два условия, необходимых для включения SSH?","o":["hostname и ip domain-name, затем crypto key generate rsa","enable password and service password-encryption","no shutdown and ip address","banner motd and line console 0"],"a":0,"e":"RSA kalit nomi hostname va domendan tuziladi; kalitsiz SSH ishlamaydi."},
-   {"q":"Какая команда сохраняет конфигурацию даже после перезагрузки?","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config RAM’da; uni NVRAM’dagi startup-config’ga nusxalash kerak."}]
+   {"q":"Какую примерно мощность PoE+ (802.3at) даёт на один порт?","o":["До 30 Вт","До 5 Вт","До 15,4 Вт","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
+   {"q":"Какая последовательность команд выполняет два условия, необходимых для включения SSH?","o":["hostname и ip domain-name, затем crypto key generate rsa","enable password and service password-encryption","no shutdown and ip address","banner motd and line console 0"],"a":0,"e":"Имя RSA-ключа составляется из hostname и домена; без ключа SSH не работает."},
+   {"q":"Какая команда сохраняет конфигурацию даже после перезагрузки?","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config находится в RAM; его нужно скопировать в startup-config в NVRAM."}]
   </script></div>
 </section>
 
@@ -1827,7 +1827,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

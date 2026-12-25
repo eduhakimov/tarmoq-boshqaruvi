@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "tmb", "title": "创建虚拟机并配置网络参数", "lead": "一台笔记本上的整套网络实验室：Windows Server域控制器、Ubuntu网页服务器、充当“攻击者”的Kali Linux和pfSense路由器。它们全都是虚拟机。今天你将创建虚拟机（通过图形界面、VBoxManage和Hyper-V PowerShell），选择它的<b>网络模式</b>，并在客户机操作系统内配置IP参数。最重要的是，你会为“虚拟机能上网，为什么宿主机ping不通它”这个问题找到明确答案。", "duration": "2 个学时（80 分钟）", "goals": ["在 VirtualBox 中用图形界面和 VBoxManage 命令创建 VM，并配置内存、CPU、磁盘和 ISO", "区分 NAT、NAT Network、Bridged、Host-only、Internal 各模式的连通能力", "根据任务为 VM 的一块或两块网卡选择正确的模式", "通过 NAT 端口转发和 Host-only 网络实现从宿主机到 VM 的 SSH/RDP 连接", "在 Ubuntu（netplan）和 Windows（PowerShell）客户操作系统中配置静态 IP、网关和 DNS", "在 Hyper-V 中用 PowerShell 创建虚拟交换机和 VM，并接入网络"], "plan": ["创建虚拟机并配置网络参数"], "file": "19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "tmb", "title": "创建虚拟机并配置网络参数", "lead": "一台笔记本上的整套网络实验室：Windows Server域控制器、Ubuntu网页服务器、充当“攻击者”的Kali Linux和pfSense路由器。它们全都是虚拟机。今天你将创建虚拟机（通过图形界面、VBoxManage和Hyper-V PowerShell），选择它的<b>网络模式</b>，并在客户机操作系统内配置IP参数。最重要的是，你会为“虚拟机能上网，为什么宿主机ping不通它”这个问题找到明确答案。", "duration": "2课时（80分钟）", "goals": ["在 VirtualBox 中用图形界面和 VBoxManage 命令创建 VM，并配置内存、CPU、磁盘和 ISO", "区分 NAT、NAT Network、Bridged、Host-only、Internal 各模式的连通能力", "根据任务为 VM 的一块或两块网卡选择正确的模式", "通过 NAT 端口转发和 Host-only 网络实现从宿主机到 VM 的 SSH/RDP 连接", "在 Ubuntu（netplan）和 Windows（PowerShell）客户操作系统中配置静态 IP、网关和 DNS", "在 Hyper-V 中用 PowerShell 创建虚拟交换机和 VM，并接入网络"], "plan": ["创建虚拟机并配置网络参数"], "file": "19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"VBoxManage","d":"虚拟机的命令行工具：创建，配置，运行和管理网络的VM."},
-   {"t":"NAT (VirtualBox)","d":"VM xost orqali Internetga chiqadi (sukut: IP 10.0.2.15, shlyuz 10.0.2.2, DNS 10.0.2.3). Tashqaridan VM ga faqat port forwarding orqali kiriladi; VM lar bir-birini ko‘rmaydi."},
-   {"t":"NAT Network","d":"多个虚拟机的共同NAT网络：虚拟机可以看到彼此并访问互联网，而主机/LAN只能通过端口转发."},
-   {"t":"Bridged (ko‘prik)","d":"虚拟机通过主机的物理适配器直接连接到LAN，并从LAN上的DHCP获得IP，就像普通计算机一样."},
-   {"t":"Host-only","d":"Faqat xost va VM lar o‘rtasidagi xususiy tarmoq (sukut: 192.168.56.0/24, xost 192.168.56.1). Internet yo‘q."},
-   {"t":"Internal network","d":"Faqat bir xil nomdagi ichki tarmoqqa ulangan VM lar o‘zaro; xost ham ko‘rmaydi. DHCP yo‘q — IP qo‘lda beriladi."},
-   {"t":"Port forwarding","d":"将接入主机端口的连接引导到NAT后面的VM端口：例如，主机 2222 → VM 22."},
-   {"t":"Netplan","d":"在Ubuntu上，使用YAML文件 （/etc/netplan/*.yaml） 编写网络设置并通过netplan apply应用该工具."}
+   {"t":"VBoxManage","d":"VirtualBox 的命令行工具：用脚本创建、配置、启动虚拟机并管理网络。"},
+   {"t":"NAT (VirtualBox)","d":"虚拟机经由主机访问 Internet（默认：IP 10.0.2.15、网关 10.0.2.2、DNS 10.0.2.3）。从外部只能通过端口转发访问虚拟机；虚拟机之间互不可见。"},
+   {"t":"NAT Network","d":"多台虚拟机共用的 NAT 网络：虚拟机之间可互访并能上网，而主机/LAN 只能通过端口转发访问它们。"},
+   {"t":"Bridged（桥接）","d":"虚拟机通过主机的物理网卡直接接入 LAN，像普通计算机一样从 LAN 的 DHCP 获取 IP。"},
+   {"t":"Host-only","d":"仅主机与虚拟机之间的私有网络（默认：192.168.56.0/24，主机 192.168.56.1）。无 Internet。"},
+   {"t":"Internal network","d":"只有接入同名内部网络的虚拟机能互访，连主机也看不到。没有 DHCP——IP 需手动配置。"},
+   {"t":"Port forwarding","d":"把到达主机端口的连接转发到 NAT 后面的虚拟机端口：例如主机 2222 → 虚拟机 22。"},
+   {"t":"Netplan","d":"Ubuntu 中通过 YAML 文件（/etc/netplan/*.yaml）编写网络配置并用“netplan apply”应用的工具。"}
   ]
   </script></div>
 </section>
@@ -785,19 +785,19 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
   <script>
   (function(){
     var w=document.getElementById('a19-net'); if(!w) return;
-    var MODES={none:'— yo‘q —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
+    var MODES={none:'— 无 —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
     var cfg=[['nat','none'],['nat','none'],['nat','none']];
     var TASKS=[
-      {n:'1. 不显示两个虚拟机的互联网和网络',d:'让VM1和VM2可以互相看到并访问互联网，但办公室LAN中的计算机不能直接访问它们.',
-       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 和 VM2 → 互联网'],[lan(0)!=='y'&&lan(1)!=='y','没有直接的LAN → VM1/VM2']];}},
-      {n:'2 ， 网络服务器开放于LAN',d:'VM1是一个Web服务器. 办公室的同事必须直接从LAN访问它，而不是转发端口.',
-       f:function(){return [[lan(0)==='y','直接从 LAN → VM1'],[net(0)==='y','VM1 → Internet']];}},
-      {n:'3 ， 恶意软件分析实验室',d:'让VM1 （Windows） 和VM2 （分析工具） 只能看到对方. 不要让主机，网络或互联网看到它们，也不要让它们出现在任何地方.',
-       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','机器人无法连接它们 （也不能进行端口转发）'],[net(0)==='n'&&net(1)==='n','Internet yo‘q'],[lan(0)==='n'&&lan(1)==='n','LAN yo‘q']];}},
-      {n:'4. 从主机开启SSH + 互联网，关闭从LAN',d:'让主机可以在没有端口转发的情况下SSH到VM1，让VM1从互联网上加载包，而LAN上的计算机不能直接看到VM1.',
-       f:function(){return [[host(0)==='y','直接使用主机 → VM1'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','没有LAN → VM1直线']];}},
-      {n:'BOSS： 在pfSense背后的办公室',d:'VM1  pfSense路由器：一个适配器外接 （输入互联网），另一个是内部办公网络.VM2 和 VM3 办公计算机：它们只能在内部网络上看到对方和 VM1，而主机和LAN根本看不到它们.',
-       f:function(){var r=[[net(0)==='y','VM1 （pfSense） → 在线'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1  VM2,VM1  VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 没有直接的互联网适配器'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','主机和LAN无法看到VM2/VM3']];return r;}}
+      {n:'1. 两台虚拟机互通并能上网，LAN 不可见',d:'VM1 和 VM2 要能互访并上网，但办公室 LAN 中的计算机不能直接访问它们。不用考虑 VM3。',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 和 VM2 → Internet'],[lan(0)!=='y'&&lan(1)!=='y','LAN 不能直连 VM1/VM2']];}},
+      {n:'2. 对 LAN 开放的 Web 服务器',d:'VM1 是 Web 服务器。办公室同事要能从 LAN 直接访问它，无需端口转发。',
+       f:function(){return [[lan(0)==='y','LAN → VM1 直连'],[net(0)==='y','VM1 → Internet']];}},
+      {n:'3. 恶意软件分析实验室',d:'VM1（Windows）和 VM2（分析工具）只能互相看到。主机、LAN 和 Internet 都看不到它们，它们也不能向任何地方外连。',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','主机完全无法连接它们（也没有端口转发）'],[net(0)==='n'&&net(1)==='n','无 Internet'],[lan(0)==='n'&&lan(1)==='n','无 LAN']];}},
+      {n:'4. 主机可 SSH 并能上网，对 LAN 关闭',d:'主机要能不经端口转发 SSH 到 VM1，VM1 要能从 Internet 下载软件包，而 LAN 中的计算机不能直接看到 VM1。',
+       f:function(){return [[host(0)==='y','主机 → VM1 直连'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','LAN 不能直连 VM1']];}},
+      {n:'BOSS：pfSense 后面的办公室',d:'VM1 是 pfSense 路由器：一块网卡接“外部”（访问 Internet），另一块接办公室内网。VM2 和 VM3 是办公电脑：只在内网中（只能经 VM1 上网，没有自己的直接出口），能看到彼此和 VM1，主机和 LAN 完全看不到它们。',
+       f:function(){var r=[[net(0)==='y','VM1（pfSense）→ Internet'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1  VM2,VM1  VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 没有直接连 Internet 的网卡'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','主机和 LAN 看不到 VM2/VM3']];return r;}}
     ];
     function M(i){return cfg[i].filter(function(m){return m!=='none';});}
     function has(i,a){return M(i).some(function(m){return a.indexOf(m)>=0;});}
@@ -806,7 +806,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     function lan(i){return has(i,['bridged'])?'y':(has(i,['nat','natnet'])?'p':'n');}
     function net(i){return has(i,['nat','natnet','bridged'])?'y':'n';}
     function ips(i){var r=[];cfg[i].forEach(function(m,k){if(m==='none')return;var a='Adapter '+(k+1)+': ';
-      if(m==='nat')a+='10.0.2.15 (har bir VM da bir xil!)';else if(m==='natnet')a+='10.0.2.'+(4+i)+' (umumiy NAT tarmog‘i)';else if(m==='bridged')a+='192.168.1.'+(50+i)+' (LAN DHCP dan)';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='没有IP地址';r.push(a);});return r.join('<br>')||'adapter yo‘q';}
+      if(m==='nat')a+='10.0.2.15（每台虚拟机都一样！）';else if(m==='natnet')a+='10.0.2.'+(4+i)+' （共用的 NAT 网络）';else if(m==='bridged')a+='192.168.1.'+(50+i)+' （来自 LAN 的 DHCP）';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='没有 IP——请配置静态地址';r.push(a);});return r.join('<br>')||'无网卡';}
     var box=w.querySelector('.a19n-vms');
     function build(){
       box.innerHTML='';
@@ -818,7 +818,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     function cell(v){return v==='y'?'<td class="y">✓</td>':v==='p'?'<td class="p">PF</td>':v==='x'?'<td class="x">—</td>':'<td class="n">✗</td>';}
     function draw(){
       box.querySelectorAll('.a19n-ip').forEach(function(e,i){e.innerHTML=ips(i);});
-      var h='<tr><th></th><th>VM1</th><th>VM2</th><th>VM3</th><th>主机</th><th>LAN</th><th>在线</th></tr>';
+      var h='<tr><th></th><th>VM1</th><th>VM2</th><th>VM3</th><th>主机</th><th>LAN</th><th>Internet</th></tr>';
       for(var i=0;i<3;i++){h+='<tr><th>VM'+(i+1)+'</th>';for(var j=0;j<3;j++){h+=cell(i===j?'x':vv(i,j));}h+=cell(host(i))+cell(lan(i))+cell(net(i))+'</tr>';}
       w.querySelector('.a19n-mx').innerHTML=h;
     }
@@ -829,7 +829,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     w.querySelector('.a19n-chk').addEventListener('click',function(){
       var t=TASKS[+sel.value], r=t.f(), ok=r.filter(function(x){return x[0];}).length;
       var s=r.map(function(x){return (x[0]?'✓ ':'✗ ')+x[1];}).join('\n')+'\n\n';
-      s+= ok===r.length?':ik-ok: Topshiriq bajarildi! '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: Hali emas: '+ok+' / '+r.length+'. Jadvalga qarab qaysi rejim yetishmasligini o‘ylang.';
+      s+= ok===r.length?':ik-ok: 任务完成！ '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: 还不对： '+ok+' / '+r.length+'。对照表格想一想还缺哪种模式。';
       w.querySelector('.a19n-out').innerHTML=s;
     });
     build(); draw(); desc();
@@ -838,10 +838,10 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"两个NAT VM","task":"<p>VM1 va VM2 ikkalasi ham <b>NAT</b> rejimida, ikkalasining IP si 10.0.2.15. VM1 dan <code>ping 10.0.2.15</code>.</p>","predict":{"q":"谁可以回答呢？","o":["VM2","VM1 的本身","Xost","没有人  IP冲突错误"],"a":1},"result":"VM1 自行响应","why":"Har bir NAT VM o‘zining alohida virtual tarmog‘ida. 10.0.2.15 — VM1 ning o‘z manzili; VM2 umuman boshqa «dunyoda».","more":"连接虚拟机需要一个NAT网络，只需主机或内部."},
-   {"t":"仅为主机和互联网","task":"<p>VM da faqat bitta adapter — <b>Host-only</b>. Ichida <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["Javob keladi","目的地无法访问 / 没有回复","DNS xatosi","主机自动执行NAT"],"a":1},"result":"Javob yo‘q","why":"只有主机的网络无法访问互联网 . 因此 ，实际上使用了两个适配器： NAT （Internet） + 只主机 （管理）.","more":"在Windows主机中，使用ICS或Hyper-V中的New-NetNat可以将NAT连接到内部网络."},
-   {"t":"两个默认 шлюз","task":"<p>Ubuntu VM: enp0s3 (NAT, DHCP) va enp0s8 (Host-only) ga netplan’da <code>routes: - to: default via: 192.168.56.1</code> ham yozildi.</p>","predict":{"q":"可能会发生什么？","o":["Internet tezlashadi","网络流量可能会被切断到主机端","什么都不会改变","无法启动 VM"],"a":1},"result":"互联网暂时或完全无法使用","why":"Ikki default marshrutdan metrikasi kichigi tanlanadi; agar u Host-only bo‘lsa, Internetga yo‘l yo‘q.","more":"规则：默认的网关只在连接到互联网的插件上."},
-   {"t":"Port forwarding","task":"<p>NAT VM uchun <code>--natpf1 \"web,tcp,,8080,,80\"</code>. Xost brauzerida <code>http://127.0.0.1:8080</code>.</p>","predict":{"q":"Nima ochiladi?","o":["在虚拟机上的 Web 服务器 （80端口）","主机本身的 80 个端口","没有任何东西无法登录NAT","在 VM 中的 8080 端口"],"a":0},"result":"在VM中的Nginx/Apache页面","why":"来自主机的 8080 端口连接将被 VirtualBox 向 VM 的 80 端口引导.","more":"LAN dagi boshqa kompyuter ham <code>http://XOST_IP:8080</code> orqali kira oladi, agar xost firewall’i ruxsat bersa."}]
+  [{"t":"两台 NAT 虚拟机","task":"<p>VM1 和 VM2 都处于 <b>NAT</b> 模式，IP 都是 10.0.2.15。在 VM1 上执行 <code>ping 10.0.2.15</code>。</p>","predict":{"q":"谁会应答？","o":["VM2","VM1 自己","Xost","没有应答——报 IP 冲突错误"],"a":1},"result":"VM1 自己应答","why":"每台 NAT 虚拟机都在各自独立的虚拟网络中。10.0.2.15 是 VM1 自己的地址；VM2 处在完全不同的“世界”里。","more":"要让虚拟机互通，需要 NAT Network、Host-only 或 Internal。"},
+   {"t":"Host-only 与 Internet","task":"<p>虚拟机只有一块网卡——<b>Host-only</b>。在虚拟机里执行 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"Natija?","o":["收到应答","Destination unreachable / 无应答","DNS xatosi","主机会自动做 NAT"],"a":1},"result":"没有应答","why":"Host-only 网络无法访问 Internet。因此实践中使用两块网卡：NAT（上网）+ Host-only（管理）。","more":"在 Windows 主机上，可用 ICS 或 Hyper-V 中的 New-NetNat 为 Internal 网络添加 NAT。"},
+   {"t":"两个默认网关","task":"<p>Ubuntu 虚拟机：enp0s3（NAT、DHCP），同时在 netplan 中给 enp0s8（Host-only）也写了 <code>routes: - to: default via: 192.168.56.1</code>。</p>","predict":{"q":"可能会发生什么？","o":["上网变快","上网流量可能走向 Host-only 一侧而中断","什么都不会改变","虚拟机无法启动"],"a":1},"result":"上网时断时续或完全不通","why":"两条默认路由中选用度量值较小的一条；如果它走 Host-only，就无法上网。","more":"规则：默认网关只配在通向 Internet 的网卡上。"},
+   {"t":"Port forwarding","task":"<p>NAT 虚拟机设置了 <code>--natpf1 \"web,tcp,,8080,,80\"</code>。在主机浏览器中打开 <code>http://127.0.0.1:8080</code>。</p>","predict":{"q":"会打开什么？","o":["虚拟机中的 Web 服务器（80 端口）","主机自身的 80 端口","什么都打不开——无法进入 NAT","虚拟机中的 8080 端口"],"a":0},"result":"虚拟机中的 Nginx/Apache 页面","why":"到达主机 8080 端口的连接会被 VirtualBox 转发到虚拟机的 80 端口。","more":"如果主机防火墙允许，LAN 中的其他计算机也可以通过 <code>http://HOST_IP:8080</code> 访问。"}]
   </script></div>
 </section>
 
@@ -865,28 +865,28 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     var w=document.getElementById('a19-cli'); if(!w) return;
     function N(s){return s.trim().replace(/^\.\\|^\.\//,'').replace(/vboxmanage\.exe/i,'vboxmanage').replace(/["']/g,'').replace(/\s+/g,' ').toLowerCase();}
     var T=[
-      {q:'1. 设置 SRV-WEB01 的工作内存为 4096 MB.',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'在 VBoxManage 中修改了"SRV-WEB01" --memory 4096'},
-      {q:'2. 将SRV-WEB01的适配器1转换为NAT模式.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'在 VBoxManage 中修改了"SRV-WEB01" --nic1'},
-      {q:'3. 将 2 位适配器单独连接到主机 ，并将其连接到 VirtualBox 的 Host-Only Ethernet 适配器 （单一命令）.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'修改了VBoxManage的"SRV-WEB01" --nic2 hostonly --hostonlyadapter2 "虚拟主机唯一以太网适配器"'},
-      {q:'4. 1 适配器 （NAT） 的规则名为web：主机的TCP 8080端口 → VM的80端口.',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'在 VBoxManage 中修改了"SRV-WEB01" --natpf1 "web，tcp，，8080，，80"'},
-      {q:'5. «labnet» nomli NAT Network yarating: 10.10.10.0/24, DHCP yoqilgan, tarmoq faol.',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
-      {q:'6. 在没有图形窗口的情况下运行SRV-WEB01.',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'没有头的VBoxManage启动程序"SRV-WEB01" --type'},
-      {q:'7. 连接Hyper-V： SRV-DC01虚拟机的网络适配器到一个LAN-Ext交换机 （PowerShell）.',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'连接-VM网络适配器 -VMName "SRV-DC01" -SwitchName "LAN-Ext"'},
-      {q:'8. 创建一个名为LAB-Int的内部虚拟交换机.',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'新VMSwitch -Name "LAB-Int" -SwitchType 内部'}
+      {q:'1. 将 SRV-WEB01 的内存设为 4096 MB。',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --memory 4096'},
+      {q:'2. 将 SRV-WEB01 的第 1 块网卡设为 NAT 模式。',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic1 nat'},
+      {q:'3. 将第 2 块网卡设为 Host-only，并连接到“VirtualBox Host-Only Ethernet Adapter”（用一条命令）。',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"'},
+      {q:'4. 为第 1 块网卡（NAT）添加名为“web”的规则：主机 TCP 8080 端口 → 虚拟机 80 端口。',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'VBoxManage modifyvm "SRV-WEB01" --natpf1 "web,tcp,,8080,,80"'},
+      {q:'5. 创建名为“labnet”的 NAT Network：10.10.10.0/24，启用 DHCP，网络处于启用状态。',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
+      {q:'6. 在无图形窗口（后台）模式下启动 SRV-WEB01。',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'VBoxManage startvm "SRV-WEB01" --type headless'},
+      {q:'7. Hyper-V：将虚拟机 SRV-DC01 的网络适配器连接到“LAN-Ext”交换机（PowerShell）。',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'Connect-VMNetworkAdapter -VMName "SRV-DC01" -SwitchName "LAN-Ext"'},
+      {q:'8. Hyper-V：创建名为“LAB-Int”的内部（Internal）虚拟交换机。',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'New-VMSwitch -Name "LAB-Int" -SwitchType Internal'}
     ];
     var done={}, list=w.querySelector('.a19c-list');
     function sum(){var k=Object.keys(done).length;w.querySelector('.a19c-sum').textContent='('+k+' / '+T.length+')';}
     T.forEach(function(t,i){
       var d=document.createElement('div');d.className='a19c-t';
-      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="buyruqni yozing…"><button class="btn sm primary" type="button">Tekshirish</button><button class="btn sm" type="button">Yechim</button></div><div class="a19c-f"></div>';
+      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="请输入命令…"><button class="btn sm primary" type="button">检查</button><button class="btn sm" type="button">答案</button></div><div class="a19c-f"></div>';
       var inp=d.querySelector('input'), b=d.querySelectorAll('button'), f=d.querySelector('.a19c-f'), tries=0;
-      function chk(){var s=N(inp.value);if(!s){f.textContent='Buyruqni yozing.';return;}tries++;
+      function chk(){var s=N(inp.value);if(!s){f.textContent='请输入命令。';return;}tries++;
         var bad=t.re.filter(function(r){return !r.test(s);});
-        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: To‘g‘ri!';f.style.color='var(--ok)';}
-        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: Hali emas. '+(bad[0]===t.re[0]?'命令的开头 （中间和子命令，VM名称） 是错误的.':'缺少或输入错误的参数之一')+(tries>=2?' 您可以使用"解决方案"按.':'');}
+        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: 正确！';f.style.color='var(--ok)';}
+        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: 还不对。 '+(bad[0]===t.re[0]?'命令开头（工具与子命令、虚拟机名称）有误。':'缺少某个必需参数，或参数拼写错误。')+(tries>=2?' 你可以点击“答案”按钮。':'');}
         sum();}
       b[0].addEventListener('click',chk);inp.addEventListener('keydown',function(e){if(e.key==='Enter')chk();});
-      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='Namuna: '+t.a;});
+      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='示例： '+t.a;});
       list.appendChild(d);
     });
     sum();
@@ -1013,11 +1013,11 @@ $ traceroute -n 8.8.8.8
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"虚拟机可以连接到互联网，而主机必须直接通过 SSH 来访问它，而不是看到 LAN. 哪些插件对？","o":["NAT + Host-only","Faqat Bridged","Faqat Internal","Internal + Host-only"],"a":0,"e":"NAT — Internet, Host-only — xost bilan aloqa; ikkalasi LAN ga ochilmaydi."},
-   {"q":"在 VirtualBox NAT 模式下，默认的 VM 的端口是什么？","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
-   {"q":"只有虚拟机可以看到彼此，主机也不能？","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"内部是用于隔离实验室."},
-   {"q":"«--natpf1 \"rdp,tcp,,13389,,3389\"» nima qiladi?","o":["将主机端口 13389 转向 VM 的 3389","打开VM的13389端口","关闭 RDP","将适配器2进行NAT"],"a":0,"e":"格式：名称，协议，主机IP，主机端口，客户IP，客户端."},
-   {"q":"在Hyper-V中，什么是VirtualBox Bridged模式的最接近的交换机类型？","o":["External","Internal","Private","Default Switch"],"a":0,"e":"它连接到一个外部的物理适配器."}]
+  [{"q":"虚拟机要能上网，主机要能直接 SSH 到它，而 LAN 看不到它。应选哪一组网卡？","o":["NAT + Host-only","仅 Bridged","仅 Internal","Internal + Host-only"],"a":0,"e":"NAT 负责上网，Host-only 负责与主机通信；两者都不会向 LAN 开放。"},
+   {"q":"在 VirtualBox 的 NAT 模式下，虚拟机的默认网关是什么？","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
+   {"q":"哪种模式只允许虚拟机之间通信，连主机也看不到？","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal——用于隔离的实验环境。"},
+   {"q":"“--natpf1 \"rdp,tcp,,13389,,3389\"”的作用是什么？","o":["把主机的 13389 端口转发到虚拟机的 3389 端口","在虚拟机上开放 13389 端口","关闭 RDP","把第 2 块网卡设为 NAT"],"a":0,"e":"格式：名称,协议,主机IP,主机端口,客户机IP,客户机端口。"},
+   {"q":"Hyper-V 中哪种交换机类型最接近 VirtualBox 的 Bridged 模式？","o":["External","Internal","Private","Default Switch"],"a":0,"e":"External 绑定到物理网卡。"}]
   </script></div>
 </section>
 
@@ -1046,7 +1046,7 @@ $ traceroute -n 8.8.8.8
     <li>演示文稿（10–12 张幻灯片）与答辩。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Windows Server DC + 2 提供了Windows客户端，内部网络和NAT上的互联网 （Hyper-V）.","优酷网络服务器 （Nginx） + 优酷基础服务器，仅提供主机和端口转发 8080→80.","pfSense路由器 + 2个客户端：WAN NAT，LAN内部","利Linux + 可弱化Metasploitable：一个完全隔离的内部实验室.","NAT Network «labnet» 10.10.10.0/24: 3 ta Ubuntu VM, DHCP va statik IP aralash.","桥接网络服务器：一个 Apache 站点，团队成员可以通过 LAN 来访问.","超级V：外部和内部交换机，两个虚拟机带有 VLAN标签.","DNS 实验室：在 Ubuntu 上，bind9 （Host-only） 是客户机使用的 DNS.","DHCP实验室： isc-dhcp服务器或Windows DHCP角色VM，在内部网络上向客户端分发IP.","文件服务器：Samba （Ubuntu） + Windows客户端，仅提供主机网络.","两个子网和一个Linux路由器VM：ip_forward 和静态路由.","Zabbix 监控服务器 VM + 2 可监控的VM， NAT 网络."]
+  ["Windows Server 域控制器 + 2 台 Windows 客户机，Internal 网络，经 NAT 上网（Hyper-V）。","Ubuntu Web 服务器（Nginx）+ Ubuntu 数据库服务器，Host-only 与端口转发 8080→80。","pfSense 路由器 + 2 台客户机：WAN 用 NAT，LAN 用 Internal。","Kali Linux + 含漏洞的 Metasploitable：完全隔离的 Internal 实验环境。","NAT Network “labnet” 10.10.10.0/24：3 台 Ubuntu 虚拟机，DHCP 与静态 IP 混用。","Bridged Web 服务器：同组同学可从 LAN 访问的 Apache 网站。","Hyper-V：External 和 Internal 交换机，2 台带 VLAN 标签的虚拟机。","DNS 实验：Ubuntu 上的 bind9（Host-only），客户虚拟机使用该 DNS。","DHCP 实验：装有 isc-dhcp-server 或 Windows DHCP 角色的虚拟机在 Internal 网络中为客户机分配 IP。","文件服务器：Samba（Ubuntu）+ Windows 客户机，Host-only 网络。","两个子网和一台 Linux 路由虚拟机：ip_forward 与静态路由。","Zabbix 监控服务器虚拟机 + 2 台被监控虚拟机，NAT Network。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1244,7 +1244,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1258,7 +1258,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1390,7 +1390,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

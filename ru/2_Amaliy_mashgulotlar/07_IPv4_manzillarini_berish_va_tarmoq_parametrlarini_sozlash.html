@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Statik sozlama","d":"Параметры вводятся администратором вручную и не меняются для серверов, маршрутизаторов, принтеров, камер."},
-   {"t":"Динамическая настройка (DHCP)","d":"Параметры предоставляются в аренду DHCP-сервером для обычных пользователей компьютеров и телефонов."},
-   {"t":"Стандартный шлюз","d":"Интерфейс маршрутизатора, через который передаются пакеты ко всем адресам за пределами его собственной подсети."},
-   {"t":"DNS server","d":"Nomlarni (portal.adu.uz, srv.kafedra.local) IP manzilga aylantiruvchi server. Domen tarmog‘ida — ichki DNS (odatda domen kontrolleri)."},
+   {"t":"Статическая настройка","d":"Параметры задаются администратором вручную и не меняются. Для серверов, маршрутизаторов, принтеров, камер."},
+   {"t":"Динамическая настройка (DHCP)","d":"DHCP-сервер выдаёт параметры во временную аренду (lease). Для обычных пользовательских компьютеров и телефонов."},
+   {"t":"Шлюз по умолчанию (default gateway)","d":"Интерфейс маршрутизатора, которому передают пакеты для всех адресов вне своей подсети. Обязательно в одной подсети с хостом."},
+   {"t":"DNS server","d":"Сервер, преобразующий имена (portal.adu.uz, srv.kafedra.local) в IP-адреса. В доменной сети — внутренний DNS (обычно контроллер домена)."},
    {"t":"netsh","d":"Классическая утилита настройки сети Windows: <code>netsh interface ipv4 set address …</code>. Широко используется в скриптах и старых системах."},
-   {"t":"NetTCPIP moduli","d":"Смлетки PowerShell: <code>Get-NetIPConfiguration</code>, <code>New-NetIPAddress</code>, <code>Set-DnsClientServerAddress</code>, <code>Remove-NetIPAddress</code>."},
-   {"t":"iproute2","d":"Комплект современных сетевых команд Linux: <code>ip addr</code>, <code>ip link</code>, <code>ip route</code>. Старые <code>ifconfig</code>/<code>route</code> - Нет, нет."},
-   {"t":"netplan","d":"Постоянная сетевая настройка в Ubuntu (<code>/etc/netplan/*.yaml</code>). <code>ip</code> Настройка, приведенная в параграфе с перезагрузкой, будет утеряна при повторной загрузке, оставляя в netplan."}
+   {"t":"Модуль NetTCPIP","d":"Смлетки PowerShell: <code>Get-NetIPConfiguration</code>, <code>New-NetIPAddress</code>, <code>Set-DnsClientServerAddress</code>, <code>Remove-NetIPAddress</code>."},
+   {"t":"iproute2","d":"Современный набор сетевых команд Linux: <code>ip addr</code>, <code>ip link</code>, <code>ip route</code>. Вместо старых <code>ifconfig</code>/<code>route</code>."},
+   {"t":"netplan","d":"В Ubuntu постоянная настройка сети — YAML-файл (<code>/etc/netplan/*.yaml</code>). Заданное через <code>ip</code> пропадает после перезагрузки, в netplan — остаётся."}
   ]
   </script></div>
 </section>
@@ -679,10 +679,10 @@ h2{letter-spacing:.01em}
     <tr><td>Windows PowerShell</td><td><code>New-NetIPAddress -IPAddress … -PrefixLength …</code></td><td><code>-DefaultGateway</code></td><td><code>Set-DnsClientServerAddress</code></td><td>Да</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Чтобы два компьютера в одной подсети могли обмениваться данными друг с другом, нужен шлюз.","a":false,"e":"Пакет отправляется непосредственно (через ARP) на локальный адрес. шлюз только для других сетей."},
-   {"s":"В Linux <code>ip addr add</code> Адрес, указанный в разделе \" Загрузка сервера \", будет сохранен при перезагрузке.","a":false,"e":"iproute2 настраивает только текущее ядро. Для постоянного использования требуется netplan (Ubuntu) или nmcli/ifcfg."},
-   {"s":"Интерфейсы маршрутизаторов Cisco находятся в административном режиме.","a":true,"e":"Поэтому <code>no shutdown</code> наиболее часто забываемая команда."},
-   {"s":"Domen tarmog‘idagi kompyuterga DNS sifatida 8.8.8.8 berish to‘g‘ri amaliyot.","a":false,"e":"Внешний DNS не знает внутренних имен (домен, портал, файловый сервер)."}]
+  [{"s":"Чтобы два компьютера одной подсети пинговали друг друга, нужен шлюз.","a":false,"e":"На локальный адрес пакет уходит напрямую (через ARP). Шлюз только для других сетей."},
+   {"s":"В Linux адрес, заданный через <code>ip addr add</code>, сохраняется после перезагрузки сервера.","a":false,"e":"iproute2 настраивает только работающее ядро. Для постоянства нужен netplan (Ubuntu) или nmcli/ifcfg."},
+   {"s":"Интерфейсы маршрутизатора Cisco по умолчанию выключены (administratively down).","a":true,"e":"Поэтому <code>no shutdown</code> — самая часто забываемая команда."},
+   {"s":"Указать компьютеру доменной сети DNS 8.8.8.8 — правильная практика.","a":false,"e":"Внешний DNS не знает внутренних имён (домен, портал, файловый сервер). Указывают внутренний DNS, а он сам перенаправляет внешние запросы (forwarder)."}]
   </script></div>
 </section>
 
@@ -818,12 +818,12 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
       var r=D.R1; if(same(t,r.ip,r.m)){ var o2=owner(t); if(!o2) return {k:'unr',from:r.ip}; var d2=D[o2]; if(same(f.ip,d2.ip,d2.m)||d2.gw===r.ip) return {k:'ok',ttl:d2.ttl-1}; return {k:'to'}; }
       return {k:'unr',from:r.ip}; }
     var DONE={};
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a07-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a07-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a07-lab',n,6,'Лаборатория: настройка трех устройств'); if(n===6&&window.KG) KG.toast(':ik-kubok: Laboratoriya tarmog‘i ishga tushdi!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('.a07-ms li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; $('.a07-sc').textContent=n+' / 6'; if(window.KG&&KG.setScore) KG.setScore('a07-lab',n,6,'Лабораторная: настройка трёх устройств'); if(n===6&&window.KG) KG.toast(':ik-kubok: Лабораторная сеть заработала!'); }
     function topo(){
       var r=D.R1,s=D.SRV,p=D.PC;
       function col(ok,warn){ return ok?'#34D399':(warn?'#FBBF24':'#F87171'); }
-      $('.a07-nR1 rect').style.stroke=col(r.up&&r.ip!==null,r.ip!==null); $('.a07-tR1').textContent=r.ip===null?'manzilsiz, '+(r.up?'up':'down'):n2ip(r.ip)+'/'+m2p(r.m)+(r.up?' up':' down');
-      $('.a07-nSRV rect').style.stroke=col(s.up&&s.ip!==null&&s.gw!==null,s.ip!==null); $('.a07-tSRV').textContent=s.ip===null?'manzilsiz, '+(s.up?'up':'down'):n2ip(s.ip)+'/'+m2p(s.m)+(s.up?' up':' down')+(s.gw!==null?' gw .'+(s.gw&255):'');
+      $('.a07-nR1 rect').style.stroke=col(r.up&&r.ip!==null,r.ip!==null); $('.a07-tR1').textContent=r.ip===null?'без адреса, '+(r.up?'up':'down'):n2ip(r.ip)+'/'+m2p(r.m)+(r.up?' up':' down');
+      $('.a07-nSRV rect').style.stroke=col(s.up&&s.ip!==null&&s.gw!==null,s.ip!==null); $('.a07-tSRV').textContent=s.ip===null?'без адреса, '+(s.up?'up':'down'):n2ip(s.ip)+'/'+m2p(s.m)+(s.up?' up':' down')+(s.gw!==null?' gw .'+(s.gw&255):'');
       $('.a07-nPC rect').style.stroke=col(!p.apipa&&p.gw!==null&&p.dns!==null,!p.apipa); $('.a07-tPC').textContent=n2ip(p.ip)+'/'+m2p(p.m)+(p.apipa?' (APIPA)':'')+(p.dns!==null?' dns .'+(p.dns&255):'');
       var A=ip2n;
       if(r.up&&r.ip===A('192.168.10.1')&&r.m===p2m(24)) done('r1');
@@ -836,22 +836,22 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
     /* ---------- Windows ---------- */
     function winPing(t){ var d=ip2n(t); if(d===null){ say('Ping request could not find host '+t+'. Please check the name and try again.'); return null; }
       var r=reach('PC',d), L=['','Pinging '+t+' with 32 bytes of data:'], rec=4;
-      for(var i=0;i<4;i++){ if(r.k==='ok') L.push('Reply from '+t+': bytes=32 time<1ms TTL='+r.ttl); else if(r.k==='unr') L.push('Reply from '+n2ip(r.from)+': Destination host unreachable.'); else if(r.k==='to'){ L.push('Request timed out.'); rec=0; } else { L.push('ПИНГ: передача не удалась.'); rec=0; } }
-      L.push('','Ping statistics for (Статистика для '+t+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),'); say(L.join('\n'));
-      if(r.k==='unr') say('# «unreachable» javobni '+(r.from===D.PC.ip?'kompyuterning o‘zi':'router')+' ARP не отвечает или маршрут отсутствует.','c');
-      if(r.k==='gen') say('# General failure: paketni yuborishning iloji yo‘q — shlyuz yo‘q yoki boshqa subnetda.','c');
+      for(var i=0;i<4;i++){ if(r.k==='ok') L.push('Reply from '+t+': bytes=32 time<1ms TTL='+r.ttl); else if(r.k==='unr') L.push('Reply from '+n2ip(r.from)+': Destination host unreachable.'); else if(r.k==='to'){ L.push('Request timed out.'); rec=0; } else { L.push('PING: transmit failed. General failure.'); rec=0; } }
+      L.push('','Ping statistics for '+t+':','    Packets: Sent = 4, Received = '+rec+', Lost = '+(4-rec)+' ('+((4-rec)*25)+'% loss),'); say(L.join('\n'));
+      if(r.k==='unr') say('# Ответ «unreachable» '+(r.from===D.PC.ip?'сам компьютер':'router')+' выдал это: нет ответа на ARP или нет маршрута.','c');
+      if(r.k==='gen') say('# General failure: отправить пакет невозможно — нет шлюза или он в другой подсети.','c');
       return r; }
     function ifOk(v){ return v&&(String(v).toLowerCase()==='ethernet'||String(v)==='12'); }
-    function setPC(ip,m,gw){ var p=D.PC; p.ip=ip; p.m=m; p.gw=gw; p.apipa=false; if(gw!==null&&!same(gw,ip,m)) say('# Diqqat: shlyuz '+n2ip(gw)+' Windows это понимает, но оно не работает.','w'); var iv=(~m)>>>0, hb=(ip&iv)>>>0; if(m2p(m)<=30&&(hb===0||hb===iv)) say('# Diqqat: bu tarmoq yoki broadcast manzil — xostga berilmaydi.','w'); }
+    function setPC(ip,m,gw){ var p=D.PC; p.ip=ip; p.m=m; p.gw=gw; p.apipa=false; if(gw!==null&&!same(gw,ip,m)) say('# Внимание: шлюз '+n2ip(gw)+' не в подсети компьютера! Windows это принял, но работать не будет.','w'); var iv=(~m)>>>0, hb=(ip&iv)>>>0; if(m2p(m)<=30&&(hb===0||hb===iv)) say('# Внимание: это адрес сети или broadcast — хосту его не назначают.','w'); }
     function ipcfg(all){ var p=D.PC, L=['','Windows IP Configuration',''];
-      if(all) L.push('   Имя хоста: PC-21','   Primary Dns Suffix  . . . . . . . : ','');
+      if(all) L.push('   Host Name . . . . . . . . . . . . : PC-21','   Primary Dns Suffix  . . . . . . . : ','');
       L.push('Ethernet adapter Ethernet:','','   Connection-specific DNS Suffix  . : ');
-      if(all) L.push('   Description . . . . . . . . . . . : Intel(R) Ethernet Connection I219-V','   Физический адрес: 3C-52-82-1A-07-21','   DHCP Enabled. . . . . . . . . . . : '+(p.apipa?'Yes':'No'),'   Autoconfiguration Enabled . . . . : Yes');
+      if(all) L.push('   Description . . . . . . . . . . . : Intel(R) Ethernet Connection I219-V','   Physical Address. . . . . . . . . : 3C-52-82-1A-07-21','   DHCP Enabled. . . . . . . . . . . : '+(p.apipa?'Yes':'No'),'   Autoconfiguration Enabled . . . . : Yes');
       L.push('   Link-local IPv6 Address . . . . . : fe80::8d4f:2a61:c03e:91b7%12');
       L.push((p.apipa?'   Autoconfiguration IPv4 Address. . : ':'   IPv4 Address. . . . . . . . . . . : ')+n2ip(p.ip)+(all?'(Preferred)':''));
       L.push('   Subnet Mask . . . . . . . . . . . : '+n2ip(p.m),'   Default Gateway . . . . . . . . . : '+(p.gw===null?'':n2ip(p.gw)));
       if(all) L.push('   DNS Servers . . . . . . . . . . . : '+(p.dns===null?'fec0:0:0:ffff::1%1':n2ip(p.dns)));
-      say(L.join('\n')); if(p.apipa) say('# 169.254.x.x — APIPA: DHCP server javob bermadi. Statik sozlang.','c'); }
+      say(L.join('\n')); if(p.apipa) say('# 169.254.x.x — APIPA: DHCP-сервер не ответил. Настройте статически.','c'); }
     function win(line){ var t=toks(line), c=(t[0]||'').toLowerCase(), lt=t.map(function(x){return x.toLowerCase();});
       if(!c) return;
       if(c==='?'||c==='help'){ say('ipconfig [/all] · netsh interface ipv4 set address name="Ethernet" static IP MASKA SHLYUZ | dhcp\nnetsh interface ipv4 set dnsservers name="Ethernet" static IP primary · netsh interface ipv4 show config\nNew-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress IP -PrefixLength N -DefaultGateway GW\nSet-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses IP · Get-NetIPConfiguration\nping IP · Test-Connection IP · nslookup NOM · cls','c'); return; }
@@ -860,21 +860,21 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
       if(c==='netsh'){
         if(!(lt[1]&&'interface'.indexOf(lt[1])===0&&(lt[2]==='ipv4'||lt[2]==='ip'))){ say('The following command was not found: '+t.slice(1).join(' ')+'.','e'); return; }
         var o={pos:[]}; t.slice(5).forEach(function(x){ var m=x.match(/^([a-z]+)=(.*)$/i); if(m) o[m[1].toLowerCase()]=m[2]; else o.pos.push(x); });
-        if(lt[3]==='show'&&(lt[4]==='config'||lt[4]==='addresses')){ var p=D.PC; say('\nConfiguration for interface "Ethernet"\n    DHCP enabled:                         '+(p.apipa?'Yes':'No')+'\n    IP Address:                           '+n2ip(p.ip)+'\n    Subnet Prefix:                        '+n2ip((p.ip&p.m)>>>0)+'/'+m2p(p.m)+' (mask '+n2ip(p.m)+')'+(p.gw!==null?'\n    Default Gateway:                      '+n2ip(p.gw)+'\n    Gateway Metric:                       0':'')+'\n    InterfaceMetric:                      25\n    '+(p.dns===null?'DNS- серверы настроены через DHCP: None':'Статически настроенные DNS- серверы:    '+n2ip(p.dns))); return; }
+        if(lt[3]==='show'&&(lt[4]==='config'||lt[4]==='addresses')){ var p=D.PC; say('\nConfiguration for interface "Ethernet"\n    DHCP enabled:                         '+(p.apipa?'Yes':'No')+'\n    IP Address:                           '+n2ip(p.ip)+'\n    Subnet Prefix:                        '+n2ip((p.ip&p.m)>>>0)+'/'+m2p(p.m)+' (mask '+n2ip(p.m)+')'+(p.gw!==null?'\n    Default Gateway:                      '+n2ip(p.gw)+'\n    Gateway Metric:                       0':'')+'\n    InterfaceMetric:                      25\n    '+(p.dns===null?'DNS servers configured through DHCP:  None':'Statically Configured DNS Servers:    '+n2ip(p.dns))); return; }
         if(lt[3]!=='set'){ say('The following command was not found: '+t.slice(1).join(' ')+'.','e'); return; }
         var name=o.name; if(!name&&o.pos.length&&!/^(static|dhcp)$/i.test(o.pos[0])) name=o.pos.shift();
-        if(!ifOk(name)){ say('# Interfeys «'+(name||'')+'не найдено . Проверьте имя с помощью Get-NetAdapter (на этом компьютере: Ethernet).','e'); return; }
+        if(!ifOk(name)){ say('# Interfeys «'+(name||'')+'» не найден. Проверьте имя командой Get-NetAdapter (на этом компьютере: Ethernet).','e'); return; }
         var src=(o.source||o.pos.shift()||'').toLowerCase();
         if(lt[4]==='address'){
-          if(src==='dhcp'){ D.PC.ip=ip2n('169.254.71.23'); D.PC.m=ip2n('255.255.0.0'); D.PC.gw=null; D.PC.apipa=true; say(''); say('# DHCP yoqildi, lekin DHCP server yo‘q — yana APIPA.','c'); topo(); return; }
-          if(src!=='static'){ say('Синтаксис, поставляемый для этой команды недействителен. Check help for the correct syntax.','e'); return; }
+          if(src==='dhcp'){ D.PC.ip=ip2n('169.254.71.23'); D.PC.m=ip2n('255.255.0.0'); D.PC.gw=null; D.PC.apipa=true; say(''); say('# DHCP включён, но DHCP-сервера нет — снова APIPA.','c'); topo(); return; }
+          if(src!=='static'){ say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return; }
           var a=ip2n(o.address||o.pos[0]), m=ip2n(o.mask||o.pos[1]), gs=o.gateway||o.pos[2], g=gs&&gs.toLowerCase()!=='none'?ip2n(gs):null;
-          if(a===null||!maskOk(m)||(gs&&gs.toLowerCase()!=='none'&&g===null)){ say('# Parametr noto‘g‘ri: IP, maska (masalan, 255.255.255.0) yoki shlyuz.','e'); say('Синтаксис, поставляемый для этой команды недействителен. Check help for the correct syntax.','e'); return; }
+          if(a===null||!maskOk(m)||(gs&&gs.toLowerCase()!=='none'&&g===null)){ say('# Неверный параметр: IP, маска (например, 255.255.255.0) или шлюз.','e'); say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return; }
           say(''); setPC(a,m,g); topo(); return; }
         if(lt[4]==='dnsservers'||lt[4]==='dns'||lt[4]==='dnsserver'){
           if(src==='dhcp'){ D.PC.dns=null; say(''); topo(); return; }
-          var dn=ip2n(o.address||o.pos[0]); if(src!=='static'||dn===null){ say('Синтаксис, поставляемый для этой команды недействителен. Check help for the correct syntax.','e'); return; }
-          D.PC.dns=dn; say(''); if(dn!==ip2n('192.168.10.5')) say('# Diqqat: topshiriq kartasida DNS — 192.168.10.5 (ichki server).','w'); topo(); return; }
+          var dn=ip2n(o.address||o.pos[0]); if(src!=='static'||dn===null){ say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return; }
+          D.PC.dns=dn; say(''); if(dn!==ip2n('192.168.10.5')) say('# Внимание: в карточке задания DNS — 192.168.10.5 (внутренний сервер).','w'); topo(); return; }
         say('The following command was not found: '+t.slice(1).join(' ')+'.','e'); return; }
       if(c==='new-netipaddress'||c==='set-dnsclientserveraddress'||c==='get-netipconfiguration'||c==='get-netipaddress'||c==='test-connection'){
         var P={}; for(var i=1;i<t.length;i++){ if(t[i].charAt(0)==='-'){ var k=t[i].slice(1).toLowerCase(); P[k]=(i+1<t.length&&t[i+1].charAt(0)!=='-')?t[++i]:true; } else if(!P._) P._=t[i]; }
@@ -883,22 +883,22 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
         var al=P.interfacealias||P.interfaceindex;
         if(!ifOk(al)){ say(t[0]+' : No MSFT_NetIPInterface objects found with property \'InterfaceAlias\' equal to \''+(al===true||!al?'':al)+'\'.','e'); return; }
         if(c==='new-netipaddress'){ var A2=ip2n(P.ipaddress), pl=parseInt(P.prefixlength,10), G2=P.defaultgateway?ip2n(P.defaultgateway):null;
-          if(A2===null||!(pl>=1&&pl<=32)||(P.defaultgateway&&G2===null)){ say('New-NetIPAddress: Параметр недействителен. -IPAddress, проверьте -PrefixLength (132) и -DefaultGateway','e'); return; }
-          if(!D.PC.apipa&&D.PC.gw!==null&&G2!==null){ say('New- NetIPAddress: Instance DefaultGateway уже существует','e'); say('# Avval eski sozlamani olib tashlang: Remove-NetIPAddress -InterfaceAlias Ethernet -Confirm:$false; Remove-NetRoute -InterfaceAlias Ethernet -Confirm:$false','c'); return; }
+          if(A2===null||!(pl>=1&&pl<=32)||(P.defaultgateway&&G2===null)){ say('New-NetIPAddress : Invalid parameter. Проверьте -IPAddress, -PrefixLength (1–32) и -DefaultGateway.','e'); return; }
+          if(!D.PC.apipa&&D.PC.gw!==null&&G2!==null){ say('New-NetIPAddress : Instance DefaultGateway already exists','e'); say('# Avval eski sozlamani olib tashlang: Remove-NetIPAddress -InterfaceAlias Ethernet -Confirm:$false; Remove-NetRoute -InterfaceAlias Ethernet -Confirm:$false','c'); return; }
           setPC(A2,p2m(pl),G2===null?D.PC.gw:G2);
           say('\nIPAddress         : '+P.ipaddress+'\nInterfaceIndex    : 12\nInterfaceAlias    : Ethernet\nAddressFamily     : IPv4\nType              : Unicast\nPrefixLength      : '+pl+'\nPrefixOrigin      : Manual\nAddressState      : Tentative\n'); topo(); return; }
-        if(c==='set-dnsclientserveraddress'){ var sv=P.serveraddresses; if(!sv||sv===true){ say('Set-DnsClientServerAddress : Missing an argument for parameter \'ServerAddresses\'.','e'); return; } var d1=ip2n(String(sv).split(',')[0].replace(/[()]/g,'')); if(d1===null){ say('Set-DnsClientServerAddress: Недействительный параметр ServerAddresses','e'); return; } D.PC.dns=d1; if(d1!==ip2n('192.168.10.5')) say('# Diqqat: topshiriq kartasida DNS — 192.168.10.5 (ichki server).','w'); topo(); return; }
+        if(c==='set-dnsclientserveraddress'){ var sv=P.serveraddresses; if(!sv||sv===true){ say('Set-DnsClientServerAddress : Missing an argument for parameter \'ServerAddresses\'.','e'); return; } var d1=ip2n(String(sv).split(',')[0].replace(/[()]/g,'')); if(d1===null){ say('Set-DnsClientServerAddress : Invalid parameter ServerAddresses','e'); return; } D.PC.dns=d1; if(d1!==ip2n('192.168.10.5')) say('# Внимание: в карточке задания DNS — 192.168.10.5 (внутренний сервер).','w'); topo(); return; }
       }
       if(c==='remove-netipaddress'||c==='remove-netroute'){ if(c==='remove-netipaddress'){ D.PC.ip=ip2n('169.254.71.23'); D.PC.m=ip2n('255.255.0.0'); D.PC.apipa=true; } else D.PC.gw=null; say('# Olib tashlandi.','c'); topo(); return; }
       if(c==='ping'){ if(!t[1]){ say('Usage: ping [-t] [-n count] target_name','e'); return; } var tg2=t[t.length-1]; var r2=winPing(tg2); if(r2&&r2.k==='ok'&&tg2==='192.168.10.5'){ T.ping=true; topo(); } return; }
       if(c==='nslookup'){ var nm=(t[1]||'').toLowerCase(), p3=D.PC;
-        if(!nm){ say('# Interaktiv rejim simulyatorda yo‘q: nslookup NOM deb yozing.','c'); return; }
-        if(p3.dns===null){ say('*** Default servers are not available\nServer:  UnKnown\nAddress:  127.0.0.1\n\n*** UnKnown can\'t find '+nm+': No response from server'); say('# DNS server ko‘rsatilmagan.','c'); return; }
+        if(!nm){ say('# Интерактивного режима в симуляторе нет: введите nslookup ИМЯ.','c'); return; }
+        if(p3.dns===null){ say('*** Default servers are not available\nServer:  UnKnown\nAddress:  127.0.0.1\n\n*** UnKnown can\'t find '+nm+': No response from server'); say('# DNS-сервер не указан.','c'); return; }
         var rr2=reach('PC',p3.dns);
-        if(!(rr2.k==='ok'&&p3.dns===ip2n('192.168.10.5'))){ say('DNS request timed out.\n    timeout was 2 seconds.\nServer:  UnKnown\nAddress:  '+n2ip(p3.dns)+'\n\nDNS request timed out.\n    timeout was 2 seconds.\n*** Request to UnKnown timed-out'); say('# DNS server javob bermadi: u o‘chiq, manzil xato yoki unga yo‘l yo‘q (ping '+n2ip(p3.dns)+' ni tekshiring).','c'); return; }
+        if(!(rr2.k==='ok'&&p3.dns===ip2n('192.168.10.5'))){ say('DNS request timed out.\n    timeout was 2 seconds.\nServer:  UnKnown\nAddress:  '+n2ip(p3.dns)+'\n\nDNS request timed out.\n    timeout was 2 seconds.\n*** Request to UnKnown timed-out'); say('# DNS-сервер не ответил: он выключен, адрес неверен или до него нет пути (ping '+n2ip(p3.dns)+' — проверьте).','c'); return; }
         var Z={'srv.kafedra.local':'192.168.10.5','srv-01.kafedra.local':'192.168.10.5','r1.kafedra.local':'192.168.10.1','pc-21.kafedra.local':'192.168.10.21'};
         var full=Z[nm]?nm:(Z[nm+'.kafedra.local']?nm+'.kafedra.local':null);
-        if(!full){ say('Server:  srv.kafedra.local\nAddress:  192.168.10.5\n\n*** srv.kafedra.local can\'t find '+nm+': Non-existent domain'); if(nm.indexOf('.')>0&&!/kafedra\.local$/.test(nm)) say('# Tashqi nomlar uchun serverda forwarder sozlanmagan (laboratoriyada Internet yo‘q).','c'); return; }
+        if(!full){ say('Server:  srv.kafedra.local\nAddress:  192.168.10.5\n\n*** srv.kafedra.local can\'t find '+nm+': Non-existent domain'); if(nm.indexOf('.')>0&&!/kafedra\.local$/.test(nm)) say('# Для внешних имён на сервере не настроен forwarder (в лаборатории нет интернета).','c'); return; }
         say('Server:  srv.kafedra.local\nAddress:  192.168.10.5\n\nName:    '+full+'\nAddress:  '+Z[full]); if(full.indexOf('srv')===0){ T.ns=true; topo(); } return; }
       say(t[0]+" : The term '"+t[0]+"' is not recognized as the name of a cmdlet, function, script file, or operable program.",'e'); }
     /* ---------- Linux ---------- */
@@ -906,72 +906,72 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
       if(!c) return;
       if(c==='?'||c==='help'){ say('ip addr [show] · ip -br a · sudo ip addr add IP/PREFIKS dev eth0 · sudo ip addr del IP/PREFIKS dev eth0\nsudo ip link set eth0 up|down · ip route · sudo ip route add default via IP · sudo ip route del default\nping -c 4 IP · clear','c'); return; }
       if(c==='clear'){ out('SRV').innerHTML=''; return; }
-      if(c==='ifconfig'){ say('Command \'ifconfig\' not found, but can be installed with:\nsudo apt install net-tools'); say('# Zamonaviy tizimlarda iproute2 ishlatiladi: ip addr','c'); return; }
+      if(c==='ifconfig'){ say('Command \'ifconfig\' not found, but can be installed with:\nsudo apt install net-tools'); say('# В современных системах используется iproute2: ip addr','c'); return; }
       if(c==='ping'){ var tg=t[t.length-1], d=ip2n(tg); if(d===null||t.length<2){ say('ping: '+(tg||'')+': Name or service not known'); return; }
         var r=reach('SRV',d);
-        if(r.k==='gen'){ say('ping: connect: Network is unreachable'); if(s.ip!==null&&s.up) say('# Manzil lokal emas va default marshrut yo‘q: sudo ip route add default via …','c'); else say('# Interfeysda manzil yo‘q yoki u o‘chiq.','c'); return; }
+        if(r.k==='gen'){ say('ping: connect: Network is unreachable'); if(s.ip!==null&&s.up) say('# Адрес не локальный и нет default-маршрута: sudo ip route add default via …','c'); else say('# На интерфейсе нет адреса или он выключен.','c'); return; }
         var L=['PING '+tg+' ('+tg+') 56(84) bytes of data.'], rec=0;
         for(var i=1;i<=4;i++){ if(r.k==='ok'){ L.push('64 bytes from '+tg+': icmp_seq='+i+' ttl='+r.ttl+' time=0.'+(3+i)+' ms'); rec++; } else if(r.k==='unr') L.push('From '+n2ip(r.from)+' icmp_seq='+i+' Destination Host Unreachable'); }
-        L.push('','--- '+tg+' ping statistics --- загрузка данных','4 packets transmitted, '+rec+' received, '+(r.k==='unr'?'+4 errors, ':'')+((4-rec)*25)+'% потеря пакета, время 3004ms'); say(L.join('\n')); if(t.indexOf('-c')<0) say('# -c berilmasa Linux ping to‘xtamaydi (Ctrl+C). Simulyator 4 ta yubordi.','c'); return; }
+        L.push('','--- '+tg+' ping statistics ---','4 packets transmitted, '+rec+' received, '+(r.k==='unr'?'+4 errors, ':'')+((4-rec)*25)+'% packet loss, time 3004ms'); say(L.join('\n')); if(t.indexOf('-c')<0) say('# Без -c ping в Linux не останавливается (Ctrl+C). Симулятор отправил 4.','c'); return; }
       if(c!=='ip'){ say(c+': command not found'); return; }
       var a=t.slice(1); if(a[0]==='-br'||a[0]==='-4'){ var br=a[0]==='-br'; a=a.slice(1); if(br&&(a[0]==='a'||a[0]==='addr'||a[0]==='address'||!a[0])){ say('lo               UNKNOWN        127.0.0.1/8 ::1/128\neth0             '+(s.up?'UP      ':'DOWN    ')+'       '+(s.ip!==null?n2ip(s.ip)+'/'+m2p(s.m):'')); return; } if(br&&(a[0]==='link'||a[0]==='l')){ say('lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>\neth0             '+(s.up?'UP     ':'DOWN   ')+'        08:00:27:3c:5e:a1 <BROADCAST,MULTICAST'+(s.up?',UP,LOWER_UP':'')+'>'); return; } }
       var ob=a[0]||'', op=a[1]||'show';
       function isO(x,w){ return x&&w.indexOf(x)===0; }
       if(isO(ob,'address')||ob==='a'){
         if(op==='show'||op==='list'||op==='s'){ say('1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n2: eth0: <BROADCAST,MULTICAST'+(s.up?',UP,LOWER_UP':'')+'> mtu 1500 qdisc fq_codel state '+(s.up?'UP':'DOWN')+' group default qlen 1000\n    link/ether 08:00:27:3c:5e:a1 brd ff:ff:ff:ff:ff:ff'+(s.ip!==null?'\n    inet '+n2ip(s.ip)+'/'+m2p(s.m)+' brd '+n2ip((s.ip|~s.m)>>>0)+' scope global eth0':'')); return; }
-        if(op==='add'||op==='del'){ if(!su){ say('RTNETLINK answers: Operation not permitted'); say('# O‘zgartirish uchun sudo kerak.','c'); return; }
+        if(op==='add'||op==='del'){ if(!su){ say('RTNETLINK answers: Operation not permitted'); say('# Для изменения нужен sudo.','c'); return; }
           var cid=(a[2]||'').split('/'), ia=ip2n(cid[0]), pl=cid.length>1?parseInt(cid[1],10):32, dv=a[a.indexOf('dev')+1];
           if(a.indexOf('dev')<0||!dv){ say('Not enough information: "dev" argument is required.'); return; }
           if(dv!=='eth0'){ say('Cannot find device "'+dv+'"'); return; }
           if(ia===null||!(pl>=1&&pl<=32)){ say('Error: any valid prefix is expected rather than "'+(a[2]||'')+'".'); return; }
-          if(cid.length===1) say('# Prefiks yozilmadi — /32 deb olindi! Odatda /24 kabi yoziladi.','w');
-          if(op==='add'){ if(s.ip!==null){ if(s.ip===ia){ say('RTNETLINK answers: File exists'); return; } say('# Simulyator bitta manzilni qo‘llaydi: avval eskisini o‘chiring: sudo ip addr del '+n2ip(s.ip)+'/'+m2p(s.m)+' dev eth0','c'); return; } s.ip=ia; s.m=p2m(pl); }
-          else { if(s.ip!==ia){ say('RTNETLINK answers: Cannot assign requested address'); return; } s.ip=null; s.m=null; s.gw=null; say('# Manzil bilan birga unga bog‘liq default marshrut ham o‘chdi.','c'); }
+          if(cid.length===1) say('# Префикс не указан — принят /32! Обычно пишут, например, /24.','w');
+          if(op==='add'){ if(s.ip!==null){ if(s.ip===ia){ say('RTNETLINK answers: File exists'); return; } say('# Симулятор поддерживает один адрес: сначала удалите старый: sudo ip addr del '+n2ip(s.ip)+'/'+m2p(s.m)+' dev eth0','c'); return; } s.ip=ia; s.m=p2m(pl); }
+          else { if(s.ip!==ia){ say('RTNETLINK answers: Cannot assign requested address'); return; } s.ip=null; s.m=null; s.gw=null; say('# Вместе с адресом удалён и зависящий от него default-маршрут.','c'); }
           topo(); return; }
         if(op==='flush'){ if(!su){ say('RTNETLINK answers: Operation not permitted'); return; } s.ip=null; s.m=null; s.gw=null; topo(); return; } }
       if(isO(ob,'link')||ob==='l'){
-        if(op==='set'){ if(!su){ say('RTNETLINK answers: Operation not permitted'); return; } if(a[2]==='dev') a.splice(2,1); if(a[2]!=='eth0'){ say('Cannot find device "'+(a[2]||'')+'"'); return; } if(a[3]==='up'){ s.up=true; } else if(a[3]==='down'){ s.up=false; s.gw=null; say('# Interfeys o‘chdi — default marshrut ham jadvaldan chiqdi.','c'); } else { say('Error: argument "'+(a[3]||'')+'" is wrong.'); return; } topo(); return; }
+        if(op==='set'){ if(!su){ say('RTNETLINK answers: Operation not permitted'); return; } if(a[2]==='dev') a.splice(2,1); if(a[2]!=='eth0'){ say('Cannot find device "'+(a[2]||'')+'"'); return; } if(a[3]==='up'){ s.up=true; } else if(a[3]==='down'){ s.up=false; s.gw=null; say('# Интерфейс выключен — default-маршрут тоже исчез из таблицы.','c'); } else { say('Error: argument "'+(a[3]||'')+'" is wrong.'); return; } topo(); return; }
         say('1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN\n2: eth0: <BROADCAST,MULTICAST'+(s.up?',UP,LOWER_UP':'')+'> mtu 1500 state '+(s.up?'UP':'DOWN')+'\n    link/ether 08:00:27:3c:5e:a1 brd ff:ff:ff:ff:ff:ff'); return; }
       if(isO(ob,'route')||ob==='r'){
-        if(op==='show'||op==='list'){ var L2=[]; if(s.gw!==null) L2.push('default via '+n2ip(s.gw)+' dev eth0 proto static'); if(s.ip!==null&&s.up) L2.push(n2ip((s.ip&s.m)>>>0)+'/'+m2p(s.m)+' dev eth0 прото ядро объем ссылка src '+n2ip(s.ip)); say(L2.join('\n')); if(!L2.length) say('# Marshrut jadvali bo‘sh: interfeysda manzil yo‘q yoki u o‘chiq.','c'); return; }
+        if(op==='show'||op==='list'){ var L2=[]; if(s.gw!==null) L2.push('default via '+n2ip(s.gw)+' dev eth0 proto static'); if(s.ip!==null&&s.up) L2.push(n2ip((s.ip&s.m)>>>0)+'/'+m2p(s.m)+' dev eth0 proto kernel scope link src '+n2ip(s.ip)); say(L2.join('\n')); if(!L2.length) say('# Таблица маршрутов пуста: на интерфейсе нет адреса или он выключен.','c'); return; }
         if(op==='add'||op==='del'){ if(!su){ say('RTNETLINK answers: Operation not permitted'); return; }
-          var tgt=a[2]; if(tgt!=='default'&&tgt!=='0.0.0.0/0'){ say('# Bu mashqda faqat default marshrut: sudo ip route add default via 192.168.10.1','c'); return; }
+          var tgt=a[2]; if(tgt!=='default'&&tgt!=='0.0.0.0/0'){ say('# В этом упражнении только default-маршрут: sudo ip route add default via 192.168.10.1','c'); return; }
           if(op==='del'){ if(s.gw===null){ say('RTNETLINK answers: No such process'); return; } s.gw=null; topo(); return; }
-          var gv=ip2n(a[a.indexOf('via')+1]); if(a.indexOf('via')<0||gv===null){ say('Ошибка: either "to" is duplicate, or "via" is a garbage. (Ошибка: либо "to" является дубликатом, либо "via" является мусором.)'); return; }
-          if(s.ip===null||!s.up||!same(gv,s.ip,s.m)){ say('Error: Nexthop has invalid gateway.'); say('# Shlyuz interfeysning ulangan subnetida bo‘lishi va interfeys up bo‘lishi kerak.','c'); return; }
+          var gv=ip2n(a[a.indexOf('via')+1]); if(a.indexOf('via')<0||gv===null){ say('Error: either "to" is duplicate, or "via" is a garbage.'); return; }
+          if(s.ip===null||!s.up||!same(gv,s.ip,s.m)){ say('Error: Nexthop has invalid gateway.'); say('# Шлюз должен быть в подключённой подсети интерфейса, а интерфейс — в состоянии up.','c'); return; }
           if(s.gw!==null){ say('RTNETLINK answers: File exists'); return; }
           s.gw=gv; topo(); return; } }
       say('Object "'+ob+'" is unknown, try "ip help".'); }
     /* ---------- Cisco ---------- */
     function Wd(x,w,min){ return !!x&&w.indexOf(x)===0&&x.length>=(min||1); }
-    function brief(){ var r=D.R1; say('Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     '+((r.ip===null?'unassigned':n2ip(r.ip))+'                ').slice(0,16)+'YES '+(r.ip===null?'unset ':'manual')+' '+(r.up?'up                    up':'административно вниз вниз')+'\nGigabitEthernet0/1     unassigned      YES unset  administratively down down'); }
+    function brief(){ var r=D.R1; say('Interface              IP-Address      OK? Method Status                Protocol\nGigabitEthernet0/0     '+((r.ip===null?'unassigned':n2ip(r.ip))+'                ').slice(0,16)+'YES '+(r.ip===null?'unset ':'manual')+' '+(r.up?'up                    up':'administratively down down')+'\nGigabitEthernet0/1     unassigned      YES unset  administratively down down'); }
     function rshow(t){ var r=D.R1; if(Wd(t[0],'ip')&&Wd(t[1],'interface',3)&&Wd(t[2],'brief')){ brief(); return; }
-      if(Wd(t[0],'ip')&&Wd(t[1],'route',2)){ var L=['Коды: L - local, C - connected, S - static','','Gateway of last resort не установлен','']; if(r.up&&r.ip!==null){ L.push('      '+n2ip((r.ip&r.m)>>>0)+'/'+m2p(r.m)+' is variably subnetted, 2 подсети, 2 маски'); L.push('C        '+n2ip((r.ip&r.m)>>>0)+'/'+m2p(r.m)+' is directly connected, GigabitEthernet0/0'); L.push('L        '+n2ip(r.ip)+'/32 is directly connected, GigabitEthernet0/0'); } say(L.join('\n')); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1],'route',2)){ var L=['Codes: L - local, C - connected, S - static','','Gateway of last resort is not set','']; if(r.up&&r.ip!==null){ L.push('      '+n2ip((r.ip&r.m)>>>0)+'/'+m2p(r.m)+' is variably subnetted, 2 subnets, 2 masks'); L.push('C        '+n2ip((r.ip&r.m)>>>0)+'/'+m2p(r.m)+' is directly connected, GigabitEthernet0/0'); L.push('L        '+n2ip(r.ip)+'/32 is directly connected, GigabitEthernet0/0'); } say(L.join('\n')); return; }
       if(Wd(t[0],'running-config',3)){ say('hostname R1\n!\ninterface GigabitEthernet0/0\n '+(r.ip===null?'no ip address':'ip address '+n2ip(r.ip)+' '+n2ip(r.m))+(r.up?'':'\n shutdown')+'\n!\ninterface GigabitEthernet0/1\n no ip address\n shutdown\n!\nend'); return; }
-      say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); }
-    function rping(x){ var d=ip2n(x); if(d===null){ say('% Неизвестный хост или адрес, или протокол не запущен.','e'); return; } var r=reach('R1',d);
+      say("% Invalid input detected at '^' marker.",'e'); }
+    function rping(x){ var d=ip2n(x); if(d===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; } var r=reach('R1',d);
       say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+x+', timeout is 2 seconds:\n'+(r.k==='ok'?(d===D.R1.ip?'!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/1/1 ms':'.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms'):'.....\nSuccess rate is 0 percent (0/5)'));
-      if(r.k==='ok'&&d!==D.R1.ip) say('# Birinchi «.» — ARP javobini kutish. Normal holat.','c'); }
+      if(r.k==='ok'&&d!==D.R1.ip) say('# Первая «.» — ожидание ответа ARP. Это нормально.','c'); }
     function cis(raw){ var line=raw.trim(); if(!line) return; var t=line.toLowerCase().split(/\s+/), r=D.R1;
-      if(line==='?'){ say({exec:'enable, show ip interface brief, ping IP (показать адрес интерфейса)',priv:'configure terminal, show ip interface brief | ip route | running-config, ping IP, copy running-config startup-config, disable',conf:'интерфейс g0/0, end, exit, do show ...',ifc:'ip address IP MASKA, no shutdown, shutdown, description MATN, exit, end, do show ... (IP-адрес является адресом IP маскировки, нет отключения, отключение, описание МЭТН, выход, конец, показывают)'}[R.mode],'c'); return; }
+      if(line==='?'){ say({exec:'enable, show ip interface brief, ping IP',priv:'configure terminal, show ip interface brief | ip route | running-config, ping IP, copy running-config startup-config, disable',conf:'interface g0/0, end, exit, do show ...',ifc:'ip address IP МАСКА, no shutdown, shutdown, description ТЕКСТ, exit, end, do show ...'}[R.mode],'c'); return; }
       if((R.mode==='conf'||R.mode==='ifc')&&t[0]==='do'){ t=t.slice(1); if(Wd(t[0],'show',2)){ rshow(t.slice(1)); return; } if(Wd(t[0],'ping')){ rping(t[1]); return; } }
       if(R.mode==='exec'||R.mode==='priv'){
         if(R.mode==='exec'&&Wd(t[0],'enable',2)){ R.mode='priv'; return; }
-        if(Wd(t[0],'show',2)){ if(R.mode==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker. (включить сначала)",'e'); return; } rshow(t.slice(1)); return; }
+        if(Wd(t[0],'show',2)){ if(R.mode==='exec'&&Wd(t[1],'running-config',3)){ say("% Invalid input detected at '^' marker. (сначала enable)",'e'); return; } rshow(t.slice(1)); return; }
         if(Wd(t[0],'ping')){ if(!t[1]){ say('% Incomplete command.','e'); return; } rping(t[1]); return; }
-        if(R.mode==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Команды конфигурации, один на строку. End with CNTL/Z'); R.mode='conf'; return; }
+        if(R.mode==='priv'&&Wd(t[0],'configure',4)&&Wd(t[1]||'','terminal')){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); R.mode='conf'; return; }
         if(R.mode==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ R.mode='exec'; return; }
         if(R.mode==='priv'&&(Wd(t[0],'write',2)||Wd(t[0],'copy',2))){ say('Destination filename [startup-config]? \nBuilding configuration...\n[OK]'); return; }
-        say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ R.mode='priv'; return; }
       if(Wd(t[0],'exit',3)){ R.mode=R.mode==='ifc'?'conf':'priv'; return; }
-      if(R.mode==='conf'){ if(Wd(t[0],'interface',3)){ var nm=t.slice(1).join('').match(/^(g|gi|gig|giga|gigabit|gigabitethernet)0\/([01])$/); if(!nm){ say('% Недействительный тип интерфейса и номер','e'); return; } R.ifc=nm[2]; R.mode='ifc'; return; } if(Wd(t[0],'hostname')){ say('# Bu mashqda nomni o‘zgartirmaymiz.','c'); return; } say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; }
+      if(R.mode==='conf'){ if(Wd(t[0],'interface',3)){ var nm=t.slice(1).join('').match(/^(g|gi|gig|giga|gigabit|gigabitethernet)0\/([01])$/); if(!nm){ say('% Invalid interface type and number','e'); return; } R.ifc=nm[2]; R.mode='ifc'; return; } if(Wd(t[0],'hostname')){ say('# В этом упражнении имя не меняем.','c'); return; } say("% Invalid input detected at '^' marker.",'e'); return; }
       if(R.mode==='ifc'){
-        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ say('% Incomplete command.','e'); return; } if(!maskOk(m)){ say('Bad mask 0x'+m.toString(16).toUpperCase()+' for address '+t[2],'e'); return; } if(R.ifc!=='0'){ say('# Bu mashqda G0/0 ni sozlaymiz (G0/1 hali ulanmagan).','c'); return; } var iv2=(~m)>>>0, hb2=(a&iv2)>>>0; if(m2p(m)<=30&&(hb2===0||hb2===iv2)){ say('Bad mask /'+m2p(m)+' for address '+t[2],'e'); return; } r.ip=a; r.m=m; if(t[2]!=='192.168.10.1'||m!==p2m(24)) say('# Diqqat: topshiriq kartasida 192.168.10.1 255.255.255.0.','w'); topo(); return; }
+        if(Wd(t[0],'ip')&&Wd(t[1],'address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ say('% Incomplete command.','e'); return; } if(!maskOk(m)){ say('Bad mask 0x'+m.toString(16).toUpperCase()+' for address '+t[2],'e'); return; } if(R.ifc!=='0'){ say('# В этом упражнении настраиваем G0/0 (G0/1 пока не подключён).','c'); return; } var iv2=(~m)>>>0, hb2=(a&iv2)>>>0; if(m2p(m)<=30&&(hb2===0||hb2===iv2)){ say('Bad mask /'+m2p(m)+' for address '+t[2],'e'); return; } r.ip=a; r.m=m; if(t[2]!=='192.168.10.1'||m!==p2m(24)) say('# Внимание: в карточке задания указано 192.168.10.1 255.255.255.0.','w'); topo(); return; }
         if(Wd(t[0],'no')&&Wd(t[1],'shutdown',4)){ if(R.ifc!=='0') return; if(!r.up){ r.up=true; say('%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up','c'); } topo(); return; }
-        if(Wd(t[0],'shutdown',4)){ if(R.ifc==='0'&&r.up){ r.up=false; say('%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to administratively down (по состоянию на текущий момент)','c'); topo(); } return; }
+        if(Wd(t[0],'shutdown',4)){ if(R.ifc==='0'&&r.up){ r.up=false; say('%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to administratively down','c'); topo(); } return; }
         if(Wd(t[0],'description',4)) return;
-        say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); return; } }
+        say("% Invalid input detected at '^' marker.",'e'); return; } }
     var inp=$('.a07-in input'), HIST={PC:[],SRV:[],R1:[]}, hi=0;
     function run(v){ say(prompt()+v); if(cur==='PC') win(v.trim()); else if(cur==='SRV') lin(v.trim()); else cis(v); setP(); }
     inp.addEventListener('keydown',function(e){ var H=HIST[cur];
@@ -979,19 +979,19 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
       else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=H[hi]; } e.preventDefault(); }
       else if(e.key==='ArrowDown'){ if(hi<H.length-1){ hi++; inp.value=H[hi]; } else { hi=H.length; inp.value=''; } e.preventDefault(); } });
     W.querySelectorAll('.a07-dev button').forEach(function(b){ b.addEventListener('click',function(){ cur=b.getAttribute('data-d'); hi=HIST[cur].length; W.querySelectorAll('.a07-dev button').forEach(function(x){ x.classList.toggle('on',x===b); }); W.querySelectorAll('.a07-o').forEach(function(o){ o.classList.toggle('on',o.getAttribute('data-d')===cur); }); setP(); inp.focus(); }); });
-    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n# Simulyator. «help» — buyruqlar. Avval: ipconfig','c','PC');
-    say('Ubuntu 24.04 LTS srv-01 tty1\n# Simulyator. «help» — buyruqlar. Avval: ip addr','c','SRV');
-    say('R1 con0 is now available. Press RETURN to get started.\n# Simulyator. «?» — joriy rejimdagi buyruqlar.','c','R1');
+    say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n# Симулятор. «help» — команды. Сначала: ipconfig','c','PC');
+    say('Ubuntu 24.04 LTS srv-01 tty1\n# Симулятор. «help» — команды. Сначала: ip addr','c','SRV');
+    say('R1 con0 is now available. Press RETURN to get started.\n# Симулятор. «?» — команды текущего режима.','c','R1');
     setP(); topo();
   })();
   </script>
 
   <h3>Пробы: сначала прогноз, потом проверка в лаборатории</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Shlyuzsiz server","task":"<p>SRV-01 ga manzil berib yoqing, lekin default marshrut qo‘shmang. PC-21 sozlangan. PC-21 dan <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Javob keladi","Request timed out Нет шлюза на сервере","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"Они работают в одной подсети: и запрос, и ответ проводятся напрямую, без шлюза.","more":"Serverdan <code>ping 8.8.8.8</code> esa «Network is unreachable» beradi — shlyuz faqat tashqi manzillar uchun kerak."},
-   {"t":"Шлюз на другой подсети","task":"<p>PC-21: <code>netsh interface ipv4 set address name=\"Ethernet\" static 192.168.11.21 255.255.255.0 192.168.10.1</code>. So‘ng <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Что говорит Windows?","o":["ПИНГ: передача не удалась.","Reply from 192.168.10.5","Request timed out.","Destination host unreachable"],"a":0},"result":"<i>PING: transmit failed. General failure.</i>","why":"192.168.10.5 kompyuter uchun masofaviy (11-subnet emas) — shlyuz kerak. Shlyuz esa o‘z subnetida emas, unga ARP yuborib bo‘lmaydi. Yuborishning iloji yo‘q.","more":"Если вы настроили эти параметры, то в сети не будет никаких предупреждений. Поэтому всегда проверяйте их после установки."},
-   {"t":"Открыть серверный интерфейс","task":"<p>Hammasi sozlangandan keyin serverda <code>sudo ip link set eth0 down</code>, so‘ng PC-21 dan <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Недоступный хост назначения","Request timed out","General failure","Javob keladi"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"Адрес локальный компьютер запрашивает ARP, ответа нет. Windows возвращает unreachable из своего адреса в этом случае.","more":"Diqqat: statistikada «Received = 4» bo‘ladi — bu xabarlar ham «javob» hisoblanadi. Faqat sanoqqa emas, matnga qarang."},
-   {"t":"DNS есть, сервер открыт","task":"<p>Server interfeysi o‘chiq holatda PC-21 da <code>nslookup srv.kafedra.local</code>.</p>","predict":{"q":"Natija?","o":["Запрос DNS отменен","Non-existent domain","Manzil 192.168.10.5 qaytadi","Серверы по умолчанию недоступны"],"a":0},"result":"<i>DNS request timed out. ... *** Request to UnKnown timed-out</i>","why":"DNS-сервер показан, но не отвечает. Non-existent domain - это ответ на запрос, когда сервер работает, но имя неизвестно.","more":"Разница между двумя сообщениями половина диагноза: timed out → сетевая/серверная проблема, несуществующая → проблема с записью DNS."}]
+  [{"t":"Сервер без шлюза","task":"<p>Назначьте SRV-01 адрес и включите, но default-маршрут не добавляйте. PC-21 настроен. С PC-21 выполните <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Ответ приходит","Request timed out — у сервера нет шлюза","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"Оба в одной подсети: и запрос, и ответ идут напрямую, без шлюза.","more":"А <code>ping 8.8.8.8</code> с сервера выдаст «Network is unreachable» — шлюз нужен только для внешних адресов."},
+   {"t":"Шлюз в другой подсети","task":"<p>PC-21: <code>netsh interface ipv4 set address name=\"Ethernet\" static 192.168.11.21 255.255.255.0 192.168.10.1</code>. Затем <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Что скажет Windows?","o":["PING: transmit failed. General failure.","Reply from 192.168.10.5","Request timed out.","Destination host unreachable"],"a":0},"result":"<i>PING: transmit failed. General failure.</i>","why":"Для компьютера 192.168.10.5 — удалённый (не 11-я подсеть), нужен шлюз. А шлюз не в его подсети, ARP ему не отправить. Отправка невозможна.","more":"netsh принимает такую настройку без предупреждения. Поэтому после настройки всегда проверяйте."},
+   {"t":"Интерфейс сервера выключен","task":"<p>Когда всё настроено, на сервере выполните <code>sudo ip link set eth0 down</code>, затем с PC-21 — <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Destination host unreachable (отвечает сам компьютер)","Request timed out","General failure","Ответ приходит"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"Адрес локальный — компьютер шлёт ARP, ответа нет. В этом случае Windows возвращает «unreachable» со своего адреса.","more":"Внимание: в статистике будет «Received = 4» — эти сообщения тоже считаются «ответами». Смотрите не только на счётчик, но и на текст."},
+   {"t":"DNS есть, сервер выключен","task":"<p>При выключенном интерфейсе сервера на PC-21 выполните <code>nslookup srv.kafedra.local</code>.</p>","predict":{"q":"Natija?","o":["DNS request timed out","Non-existent domain","Вернётся адрес 192.168.10.5","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"DNS-сервер указан, но не отвечает. «Non-existent domain» — ответ, когда сервер работает, но имени не знает.","more":"Различить два сообщения — половина диагноза: «timed out» → проблема сети/сервера, «non-existent» → проблема DNS-записи."}]
   </script></div>
 </section>
 
@@ -1274,11 +1274,11 @@ print("Xatolar:", xato)
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Правильный способ предоставить постоянный адрес серверу Ubuntu?","o":["/etc/netplan/*.yaml ga yozib, netplan apply","sudo ip addr add …","ifconfig eth0 …","/etc/hosts ga yozish"],"a":0,"e":"ip va ifconfig faqat joriy seansga; /etc/hosts — nomlar uchun, manzil berish uchun emas."},
-   {"q":"cmdlet для установки DNS в Windows с помощью PowerShell?","o":["Set-DnsClientServerAddress","New-NetIPAddress -Dns","Set-NetIPInterface -DnsServer","Add-DnsServerForwarder"],"a":0,"e":"Добавить DNSServerForwarder DNS <b>сервер</b> Это не для клиента."},
-   {"q":"Интерфейс маршрутизатора <code>administratively down</code>Что делать?","o":["Без отключения в режиме интерфейса","Kabelni almashtirish","Перезаписать ip адрес","reload"],"a":0,"e":"«administratively» — ma’mur o‘chirgan yoki sukut holati; jismoniy muammo emas."},
-   {"q":"В Linux <code>Error: Nexthop has invalid gateway</code> что это значит?","o":["шлюз не подключен к подсети интерфейса (или интерфейс выключен)","Shlyuz o‘chiq","DNS ishlamayapti","sudo yo‘q"],"a":0,"e":"Ядро не может определить, через какой интерфейс перейти в next-hop."},
-   {"q":"<code>ping 192.168.10.5</code> ishlaydi, <code>ping srv.kafedra.local</code> — «could not find host». Qaysi parametr xato?","o":["DNS","Shlyuz","Maska","IP"],"a":0,"e":"У нас есть соединение по адресу только преобразование имени в адрес не работает."}]
+  [{"q":"Как правильно задать постоянный адрес серверу Ubuntu?","o":["записать в /etc/netplan/*.yaml, затем netplan apply","sudo ip addr add …","ifconfig eth0 …","Записать в /etc/hosts"],"a":0,"e":"ip и ifconfig действуют только в текущем сеансе; /etc/hosts — для имён, а не для назначения адреса."},
+   {"q":"Какой cmdlet задаёт DNS в Windows через PowerShell?","o":["Set-DnsClientServerAddress","New-NetIPAddress -Dns","Set-NetIPInterface -DnsServer","Add-DnsServerForwarder"],"a":0,"e":"Add-DnsServerForwarder — настройка DNS-<b>сервера</b>, не для клиента."},
+   {"q":"Интерфейс маршрутизатора <code>administratively down</code>. Что делать?","o":["no shutdown в режиме интерфейса","Заменить кабель","Заново ввести ip address","reload"],"a":0,"e":"«administratively» — выключено администратором или по умолчанию; это не физическая неисправность."},
+   {"q":"Что означает в Linux <code>Error: Nexthop has invalid gateway</code>?","o":["Шлюз не в подключённой подсети интерфейса (или интерфейс down)","Шлюз выключен","DNS ishlamayapti","Нет sudo"],"a":0,"e":"Ядро не нашло, через какой интерфейс идти к next-hop."},
+   {"q":"<code>ping 192.168.10.5</code> работает, а <code>ping srv.kafedra.local</code> — «could not find host». Какой параметр неверен?","o":["DNS","Shlyuz","Maska","IP"],"a":0,"e":"По адресу связь есть — не работает только преобразование имени в адрес."}]
   </script></div>
 </section>
 
@@ -1549,7 +1549,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1660,7 +1660,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"IP- план (IP addressing plan)","d":"Таблица, показывающая, какой адрес присвоен каждому устройству в сети: сеть, маска, шлюз, DNS, диапазон статических и динамических адресов."},
-   {"t":"Шлюз (default gateway)","d":"Адрес интерфейса маршрутизатора , по которому компьютер отправляет пакеты в другие сети (Интернет). Обычно первый адрес в сети: .1"},
-   {"t":"SVI (виртуальный интерфейс переключателя)","d":"Виртуальный интерфейс коммутатора для управления (<code>interface vlan 1</code>Ему присваивается IP и подключается к коммутатору через SSH."},
-   {"t":"Статический и динамический адрес","d":"Статический предоставляется вручную (сервер, принтер, коммутатор). Динамический DHCP-сервер предоставляет автоматически (компьютеры пользователей)."},
-   {"t":"APIPA (169.254.x.x)","d":"Адрес, который Windows автоматически указывает себе, когда сервер DHCP не отвечает."},
-   {"t":"running-config / startup-config","d":"Конфигурация в Cisco как текущая (в оперативной памяти), так и сохраненная (в NVRAM). Несохранённые изменения будут утеряны при перезагрузке."},
-   {"t":"Auto-MDIX","d":"Функция автоматического определения типа кабеля порта (прямой или кросс)."},
-   {"t":"netplan / nmcli","d":"Устройство для записи сетевых настроек в файле YAML (netplan) и командная строка NetworkManager (nmcli)."}
+   {"t":"IP-план (IP addressing plan)","d":"Таблица, показывающая, какой адрес получает каждое устройство сети: сеть, маска, шлюз, DNS, диапазоны статических и динамических адресов."},
+   {"t":"Шлюз (default gateway)","d":"Адрес интерфейса маршрутизатора, на который компьютер отправляет пакет для выхода в другие сети (интернет). Обычно первый адрес сети: .1"},
+   {"t":"SVI (Switch Virtual Interface)","d":"Виртуальный интерфейс коммутатора для управления (<code>interface vlan 1</code>). Ему назначают IP и по нему подключаются к коммутатору по SSH."},
+   {"t":"Статический и динамический адрес","d":"Статический — задаётся вручную (сервер, принтер, коммутатор). Динамический — выдаётся DHCP-сервером автоматически (компьютеры пользователей)."},
+   {"t":"APIPA (169.254.x.x)","d":"Адрес, который Windows назначает себе, если DHCP-сервер не отвечает. Видите его — это признак проблемы с DHCP."},
+   {"t":"running-config / startup-config","d":"В Cisco текущая (в оперативной памяти) и сохранённая (в NVRAM) конфигурации. Несохранённое изменение пропадает после перезагрузки."},
+   {"t":"Auto-MDIX","d":"Функция автоматического определения типа кабеля (прямой или кросс). В современных гигабитных портах есть почти всегда."},
+   {"t":"netplan / nmcli","d":"Средство описания сетевых настроек в YAML-файле в Ubuntu (netplan) и командная строка NetworkManager (nmcli)."}
   ]
   </script></div>
 </section>
@@ -677,9 +677,9 @@ h2{letter-spacing:.01em}
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">Этапы организации сети</h4><p>Сбор требований → топология и оборудование → IP-план → прокладка кабелей и маркировка → настройка устройств → проверка (тест) → документирование и сдача.</p></div>
   </div>
   <div class="w-tf" data-title="Разминка"><script type="application/json">
-  [{"s":"Kompyuter 169.254.10.20 manzilini olgan bo‘lsa, DHCP server ishlagan.","a":false,"e":"Aksincha: 169.254.x.x (APIPA) — DHCP javob bermaganining belgisi."},
-   {"s":"Шлюз обязательно должен находиться в одной сети с компьютером.","a":true,"e":"Компьютер обращается к шлюзу напрямую (через ARP) он должен быть в локальной сети."},
-   {"s":"В Cisco команда сохраняется после загрузки, как только она введена.","a":false,"e":"Изменения в running-config . Сохранить: <code>copy running-config startup-config</code>."}]
+  [{"s":"Если компьютер получил адрес 169.254.10.20, DHCP-сервер сработал.","a":false,"e":"Наоборот: 169.254.x.x (APIPA) — признак того, что DHCP не ответил."},
+   {"s":"Шлюз обязательно должен находиться в одной сети с компьютером.","a":true,"e":"Компьютер обращается к шлюзу напрямую (через ARP) — он должен быть в локальной сети."},
+   {"s":"В Cisco команда сохраняется и после перезагрузки сразу после ввода.","a":false,"e":"Изменение в running-config. Чтобы сохранить: <code>copy running-config startup-config</code>."}]
   </script></div>
 </section>
 
@@ -844,7 +844,7 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
     var LOG={pc:'', sw:''};
     function say(s,c){ var h=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; LOG[cur]+=h; out.innerHTML+=h; out.scrollTop=out.scrollHeight; }
     function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a01c-sc').textContent=n+' / 12';
-      if(window.KG&&window.KG.setScore) window.KG.setScore('a01-cli',n,12,'Консольный тренажер номер 214'); if(n===12&&window.KG) window.KG.toast(':ik-kubok: 214-xona tarmog‘i tayyor!'); }
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a01-cli',n,12,'Консольный тренажёр кабинета 214'); if(n===12&&window.KG) window.KG.toast(':ik-kubok: Сеть кабинета 214 готова!'); }
     /* ---------- PC ---------- */
     var PC={name:'DESKTOP-7K2QF1M', pend:null, ip:null, m:null, gw:null, dns:[], apipa:ip2n('169.254.37.12'), dhcp:true};
     var LAN={}; LAN[ip2n('192.168.14.1')]={ttl:255,mac:'00-1a-2b-3c-4d-01'}; LAN[ip2n('192.168.14.5')]={ttl:64,mac:'a4-5d-36-11-0e-c2'};
@@ -876,7 +876,7 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(rt==='ok'||rt==='self'){ rec++; say('Reply from '+dst+': bytes=32 time<1ms TTL='+(rt==='self'?128:lanHost(a).ttl)); }
         else if(rt==='inet'){ rec++; say('Reply from '+dst+': bytes=32 time='+(17+i*3)+'ms TTL=117'); }
         else if(rt==='unreach'){ rec++; say('Reply from '+n2ip(pcIp())+': Destination host unreachable.','e'); }
-        else if(rt==='fail'){ say('ПИНГ: передача не удалась.','e'); }
+        else if(rt==='fail'){ say('PING: transmit failed. General failure.','e'); }
         else say('Request timed out.','e');
       }
       var ok=(rt==='ok'||rt==='inet'||rt==='self')?4:0;
@@ -898,8 +898,8 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
     }
     function setIp(ip,m,gw){
       var a=ip2n(ip), mm=ip2n(m);
-      if(a===null||m2pfx(mm)<1){ say('Синтаксис, поставляемый для этой команды недействителен. Check help for the correct syntax.','e'); return false; }
-      var g=gw?ip2n(gw):null; if(gw&&g===null){ say('Синтаксис, поставляемый для этой команды недействителен.','e'); return false; }
+      if(a===null||m2pfx(mm)<1){ say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return false; }
+      var g=gw?ip2n(gw):null; if(gw&&g===null){ say('The syntax supplied for this command is not valid.','e'); return false; }
       PC.ip=a; PC.m=mm; PC.gw=g; chkPc(); return true;
     }
     function chkPc(){
@@ -909,14 +909,14 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
     }
     function kv(t){ var r={}; t.forEach(function(x){ var i=x.indexOf('='); if(i>0) r[x.slice(0,i).toLowerCase()]=x.slice(i+1).replace(/^["']|["']$/g,''); }); return r; }
     function params(t){ var r={}; for(var i=1;i<t.length;i++){ if(t[i].charAt(0)==='-'){ var k=t[i].slice(1).toLowerCase(); var v=(i+1<t.length&&t[i+1].charAt(0)!=='-')?t[++i]:true; r[k]=v; } } return r; }
-    function ifName(n){ if(String(n).toLowerCase()!=='ethernet'){ say('Элемент не найден. ("'+n+'" Проверьте с помощью Get-NetAdapter: Ethernet)','e'); return false; } return true; }
+    function ifName(n){ if(String(n).toLowerCase()!=='ethernet'){ say('Element not found. ("'+n+'" — адаптера с таким именем нет, проверьте Get-NetAdapter: Ethernet)','e'); return false; } return true; }
     function pcCmd(line){
       var t=toks(line); if(!t.length) return; var c=t[0].toLowerCase(), L=line.toLowerCase();
       if(c==='cls'||c==='clear'){ out.innerHTML=''; LOG.pc=''; return; }
-      if(c==='help'){ say('Qo‘llab-quvvatlanadigan buyruqlar (simulyator):\n  ipconfig [/all] [/release] [/renew]   hostname   ping   tracert   nslookup   arp -a\n  netsh interface ip set address name="Ethernet" static IP MASKA SHLYUZ | dhcp\n  netsh interface ip set dns name="Ethernet" static IP   |   netsh interface ip add dns name="Ethernet" IP index=2\n  New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress IP -PrefixLength N -DefaultGateway IP\n  Remove-NetIPAddress -InterfaceAlias "Ethernet" -Confirm:$false\n  Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses IP1,IP2\n  Get-NetIPAddress   Get-NetIPConfiguration   Get-NetAdapter   Test-NetConnection IP -Port N\n  Rename-Computer -NewName NOM   Restart-Computer','c'); return; }
+      if(c==='help'){ say('Поддерживаемые команды (симулятор):\n  ipconfig [/all] [/release] [/renew]   hostname   ping   tracert   nslookup   arp -a\n  netsh interface ip set address name="Ethernet" static IP МАСКА ШЛЮЗ | dhcp\n  netsh interface ip set dns name="Ethernet" static IP   |   netsh interface ip add dns name="Ethernet" IP index=2\n  New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress IP -PrefixLength N -DefaultGateway IP\n  Remove-NetIPAddress -InterfaceAlias "Ethernet" -Confirm:$false\n  Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses IP1,IP2\n  Get-NetIPAddress   Get-NetIPConfiguration   Get-NetAdapter   Test-NetConnection IP -Port N\n  Rename-Computer -NewName ИМЯ   Restart-Computer','c'); return; }
       if(c==='hostname'){ say(PC.name); return; }
-      if(c==='ipconfig'){ var a=(t[1]||'').toLowerCase(); if(a==='/release'){ if(PC.ip!==null) say('The operation failed as no adapter is in the state permissible for this operation. (Статический адрес /release только для DHCP.)','e'); else say('Адаптер Ethernet: IP-адрес освобожден.'); return; }
-        if(a==='/renew'){ if(PC.ip!==null){ say('Операция не удалась, так как ни один адаптер не находится в состоянии, разрешенном для этой операции.','e'); return; } say('Произошла ошибка во время обновления интерфейса Ethernet: unable to contact your DHCP server. Request has timed out.','e'); say('(Bu xonada hali DHCP server yo‘q — shuning uchun 169.254.x.x. Statik manzil bering.)','c'); return; }
+      if(c==='ipconfig'){ var a=(t[1]||'').toLowerCase(); if(a==='/release'){ if(PC.ip!==null) say('The operation failed as no adapter is in the state permissible for this operation. (Статический адрес — /release только для DHCP.)','e'); else say('Ethernet adapter Ethernet: IP-адрес освобождён.'); return; }
+        if(a==='/renew'){ if(PC.ip!==null){ say('The operation failed as no adapter is in the state permissible for this operation.','e'); return; } say('An error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out.','e'); say('(В этом кабинете пока нет DHCP-сервера — поэтому 169.254.x.x. Задайте статический адрес.)','c'); return; }
         ipconfig(a==='/all'); return; }
       if(c==='ping'){ ping(t.filter(function(x,i){ return i>0&&x.charAt(0)!=='-'&&!/^\d+$/.test(x)||(i>0&&ip2n(x)!==null); }).pop()); return; }
       if(c==='tracert'){ var r=resolve(t[1]||''); if(!t[1]||r.err){ say('Unable to resolve target system name '+(t[1]||'')+'.','e'); return; } var rt=route(r.ip); say('\nTracing route to '+n2ip(r.ip)+' over a maximum of 30 hops\n');
@@ -934,48 +934,48 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         var rest=t.slice(1).map(function(x){return x.toLowerCase();});
         if(!(rest[0]&&'interface'.indexOf(rest[0])===0&&(rest[1]==='ip'||rest[1]==='ipv4'))){ say('The following command was not found: '+line.slice(6),'e'); return; }
         var op=rest[2], what=rest[3], K=kv(t), pos=t.slice(5).filter(function(x){ return x.indexOf('=')<0; });
-        if(!K.name){ say('One or more essential parameters were not entered. (name="Ethernet" kerak)','e'); return; }
+        if(!K.name){ say('One or more essential parameters were not entered. (нужно name="Ethernet")','e'); return; }
         if(!ifName(K.name)) return;
         if(op==='set'&&what==='address'){
           var mode=(K.source||pos[0]||'').toLowerCase();
-          if(mode==='dhcp'){ PC.ip=null; PC.m=null; PC.gw=null; say(''); say('(DHCP rejimi. Server yo‘q — manzil 169.254.37.12)','c'); return; }
-          if(mode!=='static'){ say('Синтаксис, поставляемый для этой команды недействителен. Check help for the correct syntax.','e'); return; }
+          if(mode==='dhcp'){ PC.ip=null; PC.m=null; PC.gw=null; say(''); say('(Режим DHCP. Сервера нет — адрес 169.254.37.12)','c'); return; }
+          if(mode!=='static'){ say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return; }
           var ipa=K.address||pos[1], msk=K.mask||pos[2], g=K.gateway||pos[3];
           if(setIp(ipa,msk,g)) say(''); return; }
         if((op==='set'||op==='add')&&(what==='dns'||what==='dnsservers'||what==='dnsserver')){
           var md=(K.source||pos[0]||'').toLowerCase(), addr=K.address||(op==='set'?pos[1]:pos[0]);
           if(op==='set'&&md==='dhcp'){ PC.dns=[]; say(''); return; }
-          if(op==='set'&&md!=='static'){ say('Синтаксис, поставляемый для этой команды недействителен.','e'); return; }
-          var d=ip2n(addr); if(d===null){ say('Синтаксис, поставляемый для этой команды недействителен.','e'); return; }
+          if(op==='set'&&md!=='static'){ say('The syntax supplied for this command is not valid.','e'); return; }
+          var d=ip2n(addr); if(d===null){ say('The syntax supplied for this command is not valid.','e'); return; }
           if(op==='set') PC.dns=[d]; else if(PC.dns.indexOf(d)<0) PC.dns.push(d);
           say(''); chkPc(); return; }
         say('The following command was not found: '+line.slice(6),'e'); return; }
-      if(c==='new-netipaddress'){ var P=params(t); if(!P.interfacealias||!P.ipaddress){ say('New-NetIPAddress: Cannot process argument. требуется -InterfaceAlias и -IPAddress.','e'); return; }
-        if(!ifName(P.interfacealias)) return; var pl=parseInt(P.prefixlength||'',10); if(!(pl>=1&&pl<=30)){ say('New-NetIPAddress: -PrefixLength должен быть 1..30','e'); return; }
-        if(PC.ip!==null&&PC.ip!==ip2n(P.ipaddress)){ say('(Ogohlantirish: eski manzil '+n2ip(PC.ip)+' В настоящей Windows она остается сначала используйте Remove-NetIPAddress. Симулятор заменил ее.)','y'); }
-        if(P.defaultgateway&&PC.gw!==null&&PC.gw!==ip2n(P.defaultgateway)){ say('New- NetIPAddress: Instance DefaultGateway уже существует','e'); say('(Avval: Remove-NetRoute -InterfaceAlias "Ethernet" -DestinationPrefix 0.0.0.0/0 -Confirm:$false)','c'); return; }
+      if(c==='new-netipaddress'){ var P=params(t); if(!P.interfacealias||!P.ipaddress){ say('New-NetIPAddress : Cannot process argument. Нужны -InterfaceAlias и -IPAddress.','e'); return; }
+        if(!ifName(P.interfacealias)) return; var pl=parseInt(P.prefixlength||'',10); if(!(pl>=1&&pl<=30)){ say('New-NetIPAddress : -PrefixLength должен быть 1..30.','e'); return; }
+        if(PC.ip!==null&&PC.ip!==ip2n(P.ipaddress)){ say('(Предупреждение: был старый адрес '+n2ip(PC.ip)+' . В настоящей Windows он тоже остался бы — сначала используйте Remove-NetIPAddress. Симулятор заменил его.)','y'); }
+        if(P.defaultgateway&&PC.gw!==null&&PC.gw!==ip2n(P.defaultgateway)){ say('New-NetIPAddress : Instance DefaultGateway already exists','e'); say('(Сначала: Remove-NetRoute -InterfaceAlias "Ethernet" -DestinationPrefix 0.0.0.0/0 -Confirm:$false)','c'); return; }
         if(setIp(P.ipaddress,n2ip(pfx2m(pl)),P.defaultgateway||(PC.gw!==null?n2ip(PC.gw):null))) say('\nIPAddress         : '+P.ipaddress+'\nInterfaceAlias    : Ethernet\nAddressFamily     : IPv4\nType              : Unicast\nPrefixLength      : '+pl+'\nPrefixOrigin      : Manual\nAddressState      : Tentative\n'); return; }
       if(c==='remove-netipaddress'){ PC.ip=null; PC.m=null; say(''); return; }
       if(c==='remove-netroute'){ PC.gw=null; say(''); return; }
-      if(c==='set-dnsclientserveraddress'){ var Q=params(t); if(!Q.interfacealias||!Q.serveraddresses){ say('Set-DnsClientServerAddress: требуется -InterfaceAlias и -ServerAddresses.','e'); return; } if(!ifName(Q.interfacealias)) return;
-        var lst=String(Q.serveraddresses).replace(/[()"'@]/g,'').split(',').map(function(x){return ip2n(x.trim());}); if(lst.some(function(x){return x===null;})){ say('Set-DnsClientServerAddress: Недействительный параметр ServerAddresses','e'); return; } PC.dns=lst; chkPc(); return; }
+      if(c==='set-dnsclientserveraddress'){ var Q=params(t); if(!Q.interfacealias||!Q.serveraddresses){ say('Set-DnsClientServerAddress : нужны -InterfaceAlias и -ServerAddresses.','e'); return; } if(!ifName(Q.interfacealias)) return;
+        var lst=String(Q.serveraddresses).replace(/[()"'@]/g,'').split(',').map(function(x){return ip2n(x.trim());}); if(lst.some(function(x){return x===null;})){ say('Set-DnsClientServerAddress : Invalid parameter ServerAddresses','e'); return; } PC.dns=lst; chkPc(); return; }
       if(c==='get-netipaddress'||c==='get-netipconfiguration'){ say('\nInterfaceAlias       : Ethernet\nInterfaceIndex       : 12\nIPv4Address          : '+n2ip(pcIp())+(PC.ip===null?' (APIPA)':'/'+m2pfx(PC.m))+'\nIPv4DefaultGateway   : '+(PC.gw!==null?n2ip(PC.gw):'')+'\nDNSServer            : '+PC.dns.map(n2ip).join(', ')+'\n'); return; }
       if(c==='get-netadapter'){ say('\nName       InterfaceDescription                 ifIndex Status  LinkSpeed\n----       --------------------                 ------- ------  ---------\nEthernet   Intel(R) Ethernet Connection I219-V       12 Up      1 Gbps\n'); return; }
-      if(c==='test-netconnection'){ var R=params(t), tg=t[1]&&t[1].charAt(0)!=='-'?t[1]:(R.computername||''); var r3=resolve(tg); if(r3.err){ say('ВНИМАНИЕ: Name resolution of '+tg+' failed','e'); return; } var rt3=route(r3.ip), pok=(rt3==='ok'||rt3==='inet');
+      if(c==='test-netconnection'){ var R=params(t), tg=t[1]&&t[1].charAt(0)!=='-'?t[1]:(R.computername||''); var r3=resolve(tg); if(r3.err){ say('WARNING: Name resolution of '+tg+' failed','e'); return; } var rt3=route(r3.ip), pok=(rt3==='ok'||rt3==='inet');
         var port=R.port?parseInt(R.port,10):null, tcp=false;
         if(port){ if(r3.ip===SW.ip&&swUp()) tcp=(port===22&&sshOk())||(port===23&&SW.vty.tel); else if(rt3==='inet') tcp=(port===443||port===80); else if(r3.ip===ip2n('192.168.14.1')) tcp=(port===53); else if(r3.ip===ip2n('192.168.14.5')) tcp=(port===9100||port===631); }
         say('\nComputerName     : '+tg+'\nRemoteAddress    : '+n2ip(r3.ip)+(port?'\nRemotePort       : '+port:'')+'\nInterfaceAlias   : Ethernet\nSourceAddress    : '+n2ip(pcIp())+'\nPingSucceeded    : '+(pok?'True':'False')+(port?'\nTcpTestSucceeded : '+(tcp?'True':'False'):'')+'\n'); return; }
-      if(c==='rename-computer'){ var Rn=params(t), nn=Rn.newname||t[1]; if(!nn||nn===true){ say('Rename-Computer: параметр -NewName необходим .','e'); return; } if(!/^[A-Za-z0-9-]{1,15}$/.test(nn)){ say('Rename-Computer : Skipping computer because the new name is not valid (до 15 символов, буквы/цифры/-).','e'); return; }
-        PC.pend=nn; if(Rn.restart){ PC.name=nn; say('(Kompyuter qayta yuklandi.)','c'); } else say('ВНИМАНИЕ: Изменения вступят в силу после перезапуска компьютера '+PC.name+'.','y'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
-      if(c==='restart-computer'||L==='shutdown /r /t 0'){ if(PC.pend) PC.name=PC.pend; say('(Kompyuter qayta yuklandi. Hostname: '+PC.name+')','c'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
-      say("'"+t[0]+"' is not recognized as an internal or external command, operable program or batch file. (помощь список команд)",'e');
+      if(c==='rename-computer'){ var Rn=params(t), nn=Rn.newname||t[1]; if(!nn||nn===true){ say('Rename-Computer : нужен параметр -NewName.','e'); return; } if(!/^[A-Za-z0-9-]{1,15}$/.test(nn)){ say('Rename-Computer : Skipping computer because the new name is not valid (до 15 знаков, буквы/цифры/«-»).','e'); return; }
+        PC.pend=nn; if(Rn.restart){ PC.name=nn; say('(Компьютер перезагружен.)','c'); } else say('WARNING: The changes will take effect after you restart the computer '+PC.name+'.','y'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
+      if(c==='restart-computer'||L==='shutdown /r /t 0'){ if(PC.pend) PC.name=PC.pend; say('(Компьютер перезагружен. Hostname: '+PC.name+')','c'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
+      say("'"+t[0]+"' is not recognized as an internal or external command, operable program or batch file. (help — список команд)",'e');
     }
     /* ---------- SWITCH ---------- */
     var SW={host:'Switch', mode:'user', secret:null, ip:null, m:null, up:false, gw:null, dom:null, rsa:false, users:{}, vty:{ssh:false,tel:true,local:false,pw:null,login:false}, con:{pw:null,login:false}, pe:false, ifc:null, line:null, saved:false, pwWait:false};
     function sshOk(){ return SW.dom&&SW.rsa&&SW.vty.ssh&&SW.vty.local&&Object.keys(SW.users).length>0; }
     function W(tk,word,min){ tk=(tk||'').toLowerCase(); return tk.length>=(min||1)&&word.indexOf(tk)===0; }
     function swPrompt(){ return SW.host+({user:'>',priv:'#',conf:'(config)#','if':'(config-if)#',line:'(config-line)#'}[SW.mode]); }
-    function bad(line,pos){ var p=swPrompt().length; say(new Array(p+pos+1).join(' ')+'^','e'); say("% Invalid input detected at '^' marker (недействительный вход обнаружен на маркере).",'e'); }
+    function bad(line,pos){ var p=swPrompt().length; say(new Array(p+pos+1).join(' ')+'^','e'); say("% Invalid input detected at '^' marker.",'e'); }
     function inc(){ say('% Incomplete command.','e'); }
     function chkSw(){ if(SW.host==='SW-214') done('s1'); if(SW.secret) done('s2'); if(SW.ip===ip2n('192.168.14.2')&&SW.m===pfx2m(24)&&SW.up) done('s3'); if(SW.gw===ip2n('192.168.14.1')) done('s4'); if(sshOk()) done('s5'); }
     function runCfg(){ var s='Building configuration...\n\nCurrent configuration : 1486 bytes\n!\nversion 15.2\n'+(SW.pe?'service password-encryption\n':'no service password-encryption\n')+'!\nhostname '+SW.host+'\n!\n'+(SW.secret?'enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0\n':'')+'!\n';
@@ -985,28 +985,28 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
       s+='interface Vlan1\n'+(SW.ip!==null?' ip address '+n2ip(SW.ip)+' '+n2ip(SW.m)+'\n':' no ip address\n')+(SW.up?'':' shutdown\n')+'!\n'+(SW.gw!==null?'ip default-gateway '+n2ip(SW.gw)+'\n':'')+'!\nline con 0\n'+(SW.con.pw?' password '+(SW.pe?'7 0822455D0A16':SW.con.pw)+'\n':'')+(SW.con.login?' login\n':'')+'line vty 0 4\n'+(SW.vty.pw?' password '+(SW.pe?'7 13061E010803':SW.vty.pw)+'\n':'')+(SW.vty.local?' login local\n':(SW.vty.login?' login\n':''))+(SW.vty.ssh?' transport input ssh\n':'')+'line vty 5 15\n login\n!\nend';
       say(s); }
     function ipbr(){ var s='Interface              IP-Address      OK? Method Status                Protocol\n';
-      s+=('Vlan1                  '+(SW.ip!==null?n2ip(SW.ip):'unassigned')+'                ').slice(0,39)+' YES '+(SW.ip!==null?'manual':'unset ')+' '+(SW.up?'up                    up':'административно вниз вниз')+'\n';
+      s+=('Vlan1                  '+(SW.ip!==null?n2ip(SW.ip):'unassigned')+'                ').slice(0,39)+' YES '+(SW.ip!==null?'manual':'unset ')+' '+(SW.up?'up                    up':'administratively down down')+'\n';
       for(var i=1;i<=24;i++) s+=('FastEthernet0/'+i+'                    ').slice(0,23)+'unassigned      YES unset  '+(i===1||i===24?'up                    up':'down                  down')+'\n';
-      s+='GigabitEthernet0/1 unassigned YES unset up'; say(s); }
+      s+='GigabitEthernet0/1     unassigned      YES unset  up                    up'; say(s); }
     function show(t){ var a=t[0]; if(!a){ inc(); return; }
       if(W(a,'running-config',3)){ if(SW.mode==='user'){ bad('',5); return; } runCfg(); return; }
-      if(W(a,'startup-config',3)){ if(!SW.saved){ say('startup-config is not present (не существует)','e'); return; } say('(Saqlangan konfiguratsiya — running-config bilan bir xil)','c'); return; }
+      if(W(a,'startup-config',3)){ if(!SW.saved){ say('startup-config is not present','e'); return; } say('(Сохранённая конфигурация — такая же, как running-config)','c'); return; }
       if(W(a,'ip',2)&&W(t[1],'interface',3)&&W(t[2],'brief',2)){ ipbr(); return; }
       if(W(a,'version',1)){ say('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E7\n'+SW.host+' uptime is 2 hours, 14 minutes\ncisco WS-C2960-24TT-L (PowerPC405) processor\n24 FastEthernet interfaces, 2 Gigabit Ethernet interfaces'); return; }
-      if(W(a,'ssh',2)){ say(sshOk()?'%No SSHv2 серверные соединения запущены':'% SSH не включена'); return; }
+      if(W(a,'ssh',2)){ say(sshOk()?'%No SSHv2 server connections running.':'%SSH has not been enabled'); return; }
       bad('',5);
     }
-    function swPing(t){ var a=ip2n(t||''); if(a===null){ say('% Неизвестный хост или адрес, или протокол не запущен.','e'); return; }
-      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+n2ip(a)+', время ожидания = 2 seconds:');
+    function swPing(t){ var a=ip2n(t||''); if(a===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; }
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+n2ip(a)+', timeout is 2 seconds:');
       var ok=SW.up&&SW.ip!==null&&(((a&SW.m)>>>0)===((SW.ip&SW.m)>>>0))&&(LAN[a]||(a===PC.ip&&PC.ip!==null&&same(SW.ip)));
       say(ok?'.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms':'.....\nSuccess rate is 0 percent (0/5)'); }
     function swCmd(line){
       if(SW.pwWait){ SW.pwWait=false; if(line===SW.secret){ SW.mode='priv'; } else say('% Access denied','e'); return; }
       var t=toks(line); if(!t.length) return; var c=t[0].toLowerCase();
-      if(c==='?'||line.trim().slice(-1)==='?'){ var H={user:'enable exit ping показывать',priv:'configure terminal  copy running-config startup-config  write memory  disable  exit  ping  show running-config | ip interface brief | version | ssh',conf:'hostname enable secret service password-encryption no ip domain-lookup interface vlan 1 ip default-gateway ip domain-name username NOM privilege 15 secret PAROL crypto key generate rsa модуль 2048 линейная консоль 0 линия втй 0 4 конечный выход do',
-        'if':'ip address IP MASKA no shutdown описание закрытия exit end do',line:'password login login local transport input ssh exit end do (пароль входа , логин локального транспорта)'}; say(H[SW.mode],'c'); return; }
+      if(c==='?'||line.trim().slice(-1)==='?'){ var H={user:'enable  exit  ping  show',priv:'configure terminal  copy running-config startup-config  write memory  disable  exit  ping  show running-config | ip interface brief | version | ssh',conf:'hostname  enable secret  service password-encryption  no ip domain-lookup  interface vlan 1  ip default-gateway  ip domain-name  username ИМЯ privilege 15 secret ПАРОЛЬ  crypto key generate rsa modulus 2048  line console 0  line vty 0 4  end  exit  do',
+        'if':'ip address IP МАСКА  no shutdown  shutdown  description  exit  end  do',line:'password  login  login local  transport input ssh  exit  end  do'}; say(H[SW.mode],'c'); return; }
       if(c==='do'&&SW.mode!=='user'&&SW.mode!=='priv'){ t=t.slice(1); c=(t[0]||'').toLowerCase(); if(W(c,'show',2)){ show(t.slice(1)); return; } if(W(c,'ping',2)){ swPing(t[1]); return; } if(W(c,'copy',2)||W(c,'write',2)){ save(t); return; } bad(line,3); return; }
-      if(W(c,'end',3)&&SW.mode!=='user'&&SW.mode!=='priv'){ SW.mode='priv'; say('% SYS-5-CONFIG_I: Конфигурировано из консоли по консоли','c'); return; }
+      if(W(c,'end',3)&&SW.mode!=='user'&&SW.mode!=='priv'){ SW.mode='priv'; say('%SYS-5-CONFIG_I: Configured from console by console','c'); return; }
       if(W(c,'exit',3)){ if(SW.mode==='if'||SW.mode==='line') SW.mode='conf'; else if(SW.mode==='conf') SW.mode='priv'; else { SW.mode='user'; say('\n'+SW.host+' con0 is now available\n\nPress RETURN to get started.','c'); } return; }
       if(SW.mode==='user'){
         if(W(c,'enable',2)){ if(SW.secret){ SW.pwWait=true; } else SW.mode='priv'; return; }
@@ -1015,12 +1015,12 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(W(c,'configure',4)){ bad(line,0); return; }
         bad(line,0); return; }
       if(SW.mode==='priv'){
-        if(W(c,'configure',4)){ if(!t[1]||W(t[1],'terminal',1)){ SW.mode='conf'; say('Команды конфигурации, один на строку. End with CNTL/Z'); return; } bad(line,line.indexOf(t[1])); return; }
+        if(W(c,'configure',4)){ if(!t[1]||W(t[1],'terminal',1)){ SW.mode='conf'; say('Enter configuration commands, one per line.  End with CNTL/Z.'); return; } bad(line,line.indexOf(t[1])); return; }
         if(W(c,'disable',4)){ SW.mode='user'; return; }
         if(W(c,'show',2)){ show(t.slice(1)); return; }
         if(W(c,'ping',2)){ swPing(t[1]); return; }
         if(W(c,'copy',2)||W(c,'write',2)){ save(t); return; }
-        if(W(c,'reload',3)){ say('Proceed with reload? [confirm]\n(Simulyator: qayta yuklash o‘chirilgan. Saqlanmagan o‘zgarishlar haqiqiy qurilmada yo‘qolardi!)','y'); return; }
+        if(W(c,'reload',3)){ say('Proceed with reload? [confirm]\n(Симулятор: перезагрузка отключена. На настоящем устройстве несохранённые изменения пропали бы!)','y'); return; }
         bad(line,0); return; }
       if(SW.mode==='conf'){
         if(W(c,'hostname',3)){ if(!t[1]){ inc(); return; } SW.host=t[1]; chkSw(); return; }
@@ -1028,23 +1028,23 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(W(c,'service',3)&&W(t[1],'password-encryption',3)){ SW.pe=true; return; }
         if(c==='no'&&W(t[1],'ip',2)&&W(t[2],'domain-lookup',8)){ return; }
         if(W(c,'interface',3)){ var nm=t.slice(1).join('').toLowerCase(); if(!nm){ inc(); return; } var mv=nm.match(/^v(?:l(?:a(?:n)?)?)?(\d+)$/);
-          if(mv){ if(mv[1]!=='1'){ say('(Simulyatorda faqat VLAN 1 boshqaruv interfeysi)','c'); } SW.ifc='vlan'+mv[1]; SW.mode='if'; if(mv[1]==='1') return; return; }
+          if(mv){ if(mv[1]!=='1'){ say('(В симуляторе только интерфейс управления VLAN 1)','c'); } SW.ifc='vlan'+mv[1]; SW.mode='if'; if(mv[1]==='1') return; return; }
           if(/^(f|fa|fastethernet)0\/(\d+)$/.test(nm)||/^(g|gi|gigabitethernet)0\/[12]$/.test(nm)){ SW.ifc=nm; SW.mode='if'; return; }
           if(/^range/.test(nm)){ SW.ifc='range'; SW.mode='if'; return; }
           bad(line,line.indexOf(t[1])); return; }
         if(W(c,'ip',2)){ var s1=(t[1]||'').toLowerCase();
           if(W(s1,'default-gateway',3)){ var g=ip2n(t[2]); if(g===null){ inc(); return; } SW.gw=g; chkSw(); return; }
           if(W(s1,'domain-name',8)||(W(s1,'domain',3)&&W(t[2],'name',2))){ var dn=W(s1,'domain-name',8)?t[2]:t[3]; if(!dn){ inc(); return; } SW.dom=dn; chkSw(); return; }
-          if(W(s1,'address',3)){ bad(line,line.indexOf(t[1])); say('(ip address — interfeys rejimida beriladi: interface vlan 1)','c'); return; }
+          if(W(s1,'address',3)){ bad(line,line.indexOf(t[1])); say('(ip address задаётся в режиме интерфейса: interface vlan 1)','c'); return; }
           bad(line,line.indexOf(t[1]||'')); return; }
         if(W(c,'username',3)){ if(!t[1]||t.length<4){ inc(); return; } SW.users[t[1]]=1; chkSw(); return; }
         if(W(c,'crypto',2)){ if(!(W(t[1],'key',3)&&W(t[2],'generate',3)&&W(t[3],'rsa',3))){ inc(); return; }
-          if(SW.host.toLowerCase()==='switch'){ say('% Please define a hostname other than Switch (Пожалуйста, определите имя хоста , отличное от имени коммутатора).','e'); return; }
-          if(!SW.dom){ say('% Please define a domain-name first (Сначала определите доменное имя).','e'); return; }
+          if(SW.host.toLowerCase()==='switch'){ say('% Please define a hostname other than Switch.','e'); return; }
+          if(!SW.dom){ say('% Please define a domain-name first.','e'); return; }
           var mi=t.map(function(x){return x.toLowerCase();}).indexOf('modulus'), mod=mi>0?parseInt(t[mi+1],10):2048;
-          if(!(mod>=360&&mod<=4096)){ say('% Модуль должен быть 360..4096','e'); return; }
-          say('Название ключей будет: '+SW.host+'.'+SW.dom+'\n% The key modulus size is '+mod+' bits\n% Generating '+mod+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 3 seconds)'); SW.rsa=true;
-          if(mod<768) say('(Eslatma: SSH v2 uchun kamida 768 bit kerak — 2048 tavsiya etiladi.)','y'); else say('%SSH-5-ENABLED: SSH 1.99 has been enabled','c'); chkSw(); return; }
+          if(!(mod>=360&&mod<=4096)){ say('% Modulus должен быть 360..4096','e'); return; }
+          say('The name for the keys will be: '+SW.host+'.'+SW.dom+'\n% The key modulus size is '+mod+' bits\n% Generating '+mod+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 3 seconds)'); SW.rsa=true;
+          if(mod<768) say('(Примечание: для SSH v2 нужно минимум 768 бит — рекомендуется 2048.)','y'); else say('%SSH-5-ENABLED: SSH 1.99 has been enabled','c'); chkSw(); return; }
         if(W(c,'line',2)){ var l1=(t[1]||'').toLowerCase(); if(W(l1,'console',3)&&t[2]==='0'){ SW.line='con'; SW.mode='line'; return; } if(W(l1,'vty',1)&&t[2]==='0'&&(t[3]==='4'||t[3]==='15')){ SW.line='vty'; SW.mode='line'; return; } inc(); return; }
         if(W(c,'banner',3)){ return; }
         bad(line,0); return; }
@@ -1052,21 +1052,21 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(SW.ifc==='vlan1'){
           if(W(c,'ip',2)&&W(t[1],'address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ inc(); return; } if(m2pfx(m)<1){ say('% Bad mask '+t[3]+' for address '+t[2],'e'); return; } var hp=(a&~m)>>>0; if(hp===0||hp===((~m)>>>0)){ say('% Bad mask /'+m2pfx(m)+' for address '+t[2],'e'); return; } SW.ip=a; SW.m=m; chkSw(); return; }
           if(c==='no'&&W(t[1],'shutdown',4)){ if(!SW.up){ SW.up=true; say('%LINK-5-CHANGED: Interface Vlan1, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up','c'); } chkSw(); return; }
-          if(W(c,'shutdown',4)){ SW.up=false; say('%LINK-5-CHANGED: Interface Vlan1, changed state to administratively down (проверено на административном уровне)','c'); return; }
+          if(W(c,'shutdown',4)){ SW.up=false; say('%LINK-5-CHANGED: Interface Vlan1, changed state to administratively down','c'); return; }
         }
         if(W(c,'description',4)||W(c,'switchport',3)||W(c,'spanning-tree',3)||W(c,'speed',3)||W(c,'duplex',3)){ return; }
         if(c==='no'&&W(t[1],'shutdown',4)){ return; }
-        if(W(c,'ip',2)&&W(t[1],'address',3)){ say('% IP-адреса могут не быть настроены на L2 links .','e'); return; }
+        if(W(c,'ip',2)&&W(t[1],'address',3)){ say('% IP addresses may not be configured on L2 links.','e'); return; }
         bad(line,0); return; }
       if(SW.mode==='line'){ var o=SW.line==='con'?SW.con:SW.vty;
         if(W(c,'password',3)){ if(!t[1]){ inc(); return; } o.pw=t[1]; return; }
         if(W(c,'login',3)){ if(W(t[1],'local',3)){ o.local=true; } else { o.login=true; if(SW.line==='vty') SW.vty.local=false; } chkSw(); return; }
-        if(W(c,'transport',3)&&W(t[1],'input',2)){ var v=(t[2]||'').toLowerCase(); if(!v){ inc(); return; } if(SW.line!=='vty'){ say('(transport input — vty liniyalari uchun)','c'); return; } SW.vty.ssh=(v==='ssh'||v==='all'); SW.vty.tel=(v==='telnet'||v==='all'); chkSw(); return; }
+        if(W(c,'transport',3)&&W(t[1],'input',2)){ var v=(t[2]||'').toLowerCase(); if(!v){ inc(); return; } if(SW.line!=='vty'){ say('(transport input — для линий vty)','c'); return; } SW.vty.ssh=(v==='ssh'||v==='all'); SW.vty.tel=(v==='telnet'||v==='all'); chkSw(); return; }
         if(W(c,'exec-timeout',3)||W(c,'logging',3)){ return; }
         bad(line,0); return; }
     }
     function save(t){ var a=(t[0]||'').toLowerCase(), ok=W(a,'write',2)&&(!t[1]||W(t[1],'memory',3))||(W(a,'copy',2)&&W(t[1],'running-config',3)&&W(t[2],'startup-config',3));
-      if(!ok){ inc(); return; } if(W(a,'copy',2)) say('Название файла назначения [startup-config]? '); say('Building configuration...\n[OK]'); SW.saved=true; if(DONE.s1&&DONE.s2&&DONE.s3&&DONE.s4) done('s6'); else say('(Saqlandi, lekin s1–s4 vazifalar hali tugamagan — tugatib, yana saqlang.)','y'); }
+      if(!ok){ inc(); return; } if(W(a,'copy',2)) say('Destination filename [startup-config]? '); say('Building configuration...\n[OK]'); SW.saved=true; if(DONE.s1&&DONE.s2&&DONE.s3&&DONE.s4) done('s6'); else say('(Сохранено, но задания s1–s4 ещё не выполнены — доделайте и сохраните снова.)','y'); }
     /* ---------- UI ---------- */
     var HIST={pc:[],sw:[]}, hi=-1;
     function setPrompt(){ pr.textContent=cur==='pc'?'PS C:\\Users\\admin>':(SW.pwWait?'Password:':swPrompt()); }
@@ -1081,21 +1081,21 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
       var shown=(cur==='sw'&&SW.pwWait)?'':v;
       say(pr.textContent+' '+shown, 'y');
       if(v.trim()&&!(cur==='sw'&&SW.pwWait)) H.push(v);
-      try{ if(cur==='pc') pcCmd(v.trim()); else swCmd(v.trim()); }catch(err){ say('(simulyator xatosi: '+err.message+')','e'); }
+      try{ if(cur==='pc') pcCmd(v.trim()); else swCmd(v.trim()); }catch(err){ say('(ошибка симулятора: '+err.message+')','e'); }
       setPrompt();
     });
     cur='sw'; say('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E7\n\nPress RETURN to get started!\n','c');
-    cur='pc'; say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n(Simulyator. Buyruqlar ro‘yxati: help)\n','c');
+    cur='pc'; say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n(Симулятор. Список команд: help)\n','c');
     sw2('pc');
   })();
   </script>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Неправильно написан шлюз","task":"<p>PC-03 da: IP <code>192.168.14.13/24</code>, shlyuz <code>192.168.14.100</code> (bunday qurilma yo‘q). <code>ping 192.168.14.5</code> (printer) va <code>ping 8.8.8.8</code> bajariladi.</p>","predict":{"q":"Natija qanday?","o":["Printerga ping o‘tadi, 8.8.8.8 ga — yo‘q","Ни одно из них не пройдет","Проходит оба","Printerga o‘tmaydi, 8.8.8.8 ga o‘tadi"],"a":0},"result":"Printer: Reply… / 8.8.8.8: Destination host unreachable (Reply from 192.168.14.13)","why":"Устройство в одной сети получает пакет напрямую без использования шлюза. В другой сети пакеты отправляются на .100, где их нет, и исчезают."},
-   {"t":"Turli maskalar","task":"<p>PC-A: <code>192.168.14.11/24</code>. PC-B: <code>192.168.14.140/25</code>, shlyuz <code>192.168.14.1</code>. PC-A dan PC-B ga <code>ping</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Request timed out Ответ не возвращается","Ping muvaffaqiyatli","Destination host unreachable от ПК-А","Конфликт IP- адресов"],"a":0},"result":"Request timed out","why":"Для PC-A на .140 попадает запрос в его сети, а PC-B (/25: .128.255) пытается отправить ответ в шлюз, считая , что это другая сеть, но не получает ответа в сети .1 и /25."},
-   {"t":"Сеть без DHCP","task":"<p>Новый компьютер находится в режиме Obtain an IP address automatically, а DHCP-сервер отсутствует. <code>ipconfig</code> выполняется.</p>","predict":{"q":"Как выглядит адрес?","o":["169.254.x.x (Autoconfiguration)","0.0.0.0","192.168.14.11","127.0.0.1"],"a":0},"result":"Autoconfiguration IPv4 Address: 169.254.37.12","why":"Windows DHCP javobini olmagach, APIPA mexanizmi bilan 169.254.0.0/16 dan manzil tanlaydi. Bu manzil bilan faqat xuddi shunday APIPA manzilli qo‘shnilar ko‘rinadi."},
-   {"t":"Два компьютера с правильным кабелем","task":"<p>Два современных ноутбука (гигабитные порты) напрямую подключены простым прямым кабелем, IP-адреса в одной сети.</p>","predict":{"q":"Aloqa bo‘ladimi?","o":["Да Автоматически настраивает тип кабеля Auto-MDIX","Нет поддерживает только кросс-кабель","Работает только на 10 Мбит / с","Только с отключенным Wi-Fi"],"a":0},"result":"Ping muvaffaqiyatli","why":"На 1000BASE-T устройствах Auto-MDIX почти всегда присутствует. Кросс кабель исторически был необходим для старых портов 10/100 следует знать как знание, но сегодня это редко проблема."}]
+  [{"t":"Неверно записан шлюз","task":"<p>На PC-03: IP <code>192.168.14.13/24</code>, шлюз <code>192.168.14.100</code> (такого устройства нет). Выполняются <code>ping 192.168.14.5</code> (принтер) и <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija qanday?","o":["Ping до принтера проходит, до 8.8.8.8 — нет","Не проходят оба","Проходят оба","До принтера нет, до 8.8.8.8 проходит"],"a":0},"result":"Printer: Reply… / 8.8.8.8: Destination host unreachable (Reply from 192.168.14.13)","why":"Устройству в той же сети пакет отправляется напрямую — шлюз не нужен. А в другую сеть пакет уходит на несуществующий .100 и теряется."},
+   {"t":"Разные маски","task":"<p>PC-A: <code>192.168.14.11/24</code>. PC-B: <code>192.168.14.140/25</code>, шлюз <code>192.168.14.1</code>. С PC-A выполняют <code>ping</code> до PC-B.</p>","predict":{"q":"Что произойдёт?","o":["Request timed out — ответ не возвращается","Ping muvaffaqiyatli","Destination host unreachable от PC-A","IP address conflict"],"a":0},"result":"Request timed out","why":"Для PC-A адрес .140 в своей сети — запрос доходит. А PC-B (/25: .128–.255) считает .11 другой сетью и хочет отправить ответ шлюзу, но .1 не входит в его сеть /25 — ответ не уходит. Асимметричная проблема: маски обязаны быть одинаковыми."},
+   {"t":"Сеть без DHCP","task":"<p>Новый компьютер в режиме «Obtain an IP address automatically», в кабинете нет DHCP-сервера. Выполняют <code>ipconfig</code>.</p>","predict":{"q":"Какой адрес будет виден?","o":["169.254.x.x (Autoconfiguration)","0.0.0.0","192.168.14.11","127.0.0.1"],"a":0},"result":"Autoconfiguration IPv4 Address: 169.254.37.12","why":"Не получив ответа DHCP, Windows через механизм APIPA выбирает адрес из 169.254.0.0/16. С таким адресом видны только соседи с такими же APIPA-адресами."},
+   {"t":"Два компьютера прямым кабелем","task":"<p>Два современных ноутбука (гигабитные порты) соединены напрямую обычным прямым (straight-through) кабелем, IP в одной сети.</p>","predict":{"q":"Будет ли связь?","o":["Да — Auto-MDIX сам подстроится под тип кабеля","Нет — работает только кросс-кабель","Работает только на 10 Мбит/с","Только если выключить Wi-Fi"],"a":0},"result":"Ping muvaffaqiyatli","why":"В устройствах 1000BASE-T Auto-MDIX есть почти всегда. Кросс-кабель исторически был нужен старым портам 10/100 — знать это стоит, но сегодня это редкая проблема."}]
   </script></div>
 
   <h3>Форма отчёта</h3>
@@ -1114,11 +1114,11 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
   <p class="lead-p">Задания идут от простых к сложным. В заданиях на Python работает модуль <code>ipaddress</code>; пишите <code>input()</code> без текста приглашения и нажимайте кнопку <b>Проверить</b>.</p>
 
   <div class="w-match" data-title="1. Подходящий кабель для соединения"><script type="application/json">
-  [["Kompyuter ↔ kommutator","Кабель прямой (straight-through, T568BT568B)"],["Старый коммутатор старый коммутатор (Auto-MDIX you)","Kross kabel (T568A–T568B)"],["Консольный порт ноутбука коммутатора","Консольный кабель (RJ-45 USB/COM)"],["Binolar orasida 400 m","Оптическое волокно (multi-mode или single-mode)"],["Внутри помещения 1 Гбит/с, 60 м","UTP Cat6"]]
+  [["Компьютер ↔ коммутатор","Прямой кабель (straight-through, T568B–T568B)"],["Старый коммутатор ↔ старый коммутатор (без Auto-MDIX)","Перекрёстный кабель (T568A–T568B)"],["Ноутбук ↔ консольный порт коммутатора","Консольный кабель (RJ-45 ↔ USB/COM)"],["400 м между зданиями","Оптоволокно (multi-mode или single-mode)"],["Внутри помещения, 1 Гбит/с, 60 м","UTP Cat6"]]
   </script></div>
 
   <div class="w-order" data-title="2. Расставьте этапы организации сети по порядку"><script type="application/json">
-  ["Сбор требований (пользователи, услуги, бюджет)","Выбор топологии и оборудования","IP-reja tuzish","Маркировка кабелей и портов","Настройки коммутатора и маршрутизатора","Настройка сетевых параметров на компьютере","Проверка: ping, nslookup и Test-NetConnection","Сохранение резерва документации и конфигурации"]
+  ["Сбор требований (пользователи, службы, бюджет)","Выбор топологии и оборудования","Составление IP-плана","Прокладка кабелей и маркировка портов","Настройка коммутатора и маршрутизатора","Настройка сетевых параметров на компьютерах","Проверка: ping, nslookup, Test-NetConnection","Документирование и резервная копия конфигурации"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Калькулятор сетевых параметров" data-desc="В одной строке вводится адрес в виде CIDR (это может быть и адрес хоста: 10.20.5.37/23). Выведите 6 строк, как в примере." data-stdin="192.168.14.0/24">
@@ -1291,11 +1291,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какие две настройки необходимы для подключения к коммутатору через SSH из другой сети?","o":["IP- адрес и строка default-gateway в SVI","Faqat hostname","spanning-tree портфаст и описание","Только enable secret"],"a":0,"e":"Необходим адрес управления и путь обратно в другую сеть (кроме настройки SSH)."},
-   {"q":"Команда сохранения конфигурации после перезагрузки?","o":["copy running-config startup-config","show running-config","reload","erase startup-config"],"a":0,"e":"running-config переносится в startup-config из NVRAM."},
-   {"q":"Kompyuterda 169.254.37.12 manzil. Eng ehtimolli sabab?","o":["Сервер DHCP не отвечает","DNS-сервер не работает","Shlyuz noto‘g‘ri","Кабельный кросс"],"a":0,"e":"APIPA означает сбой DHCP."},
-   {"q":"<code>ping 8.8.8.8</code> ishlaydi, <code>nslookup uzum.uz</code> — «timed out». Nimani tekshirasiz?","o":["Адрес сервера DNS (Set-DnsClientServerAddress)","Shlyuzni","Kabelni","Maskani"],"a":0,"e":"Не удаётся решить имена при наличии IP-подключения."},
-   {"q":"<code>crypto key generate rsa</code> Ошибка % Please define a domain-name first. Какая команда нужна?","o":["ip domain-name lab.local","hostname SW-214","transport input ssh","enable secret"],"a":0,"e":"RSA kalit nomi hostname.domain ko‘rinishida tuziladi."}]
+  [{"q":"Какие две настройки обязательны для подключения к коммутатору по SSH из другой сети?","o":["IP-адрес на SVI и ip default-gateway","Только hostname","spanning-tree portfast и description","Только enable secret"],"a":0,"e":"Нужны адрес управления и обратный путь в другую сеть (помимо настроек SSH)."},
+   {"q":"Команда, сохраняющая конфигурацию и после перезагрузки?","o":["copy running-config startup-config","show running-config","reload","erase startup-config"],"a":0,"e":"running-config копируется в startup-config в NVRAM."},
+   {"q":"У компьютера адрес 169.254.37.12. Какова самая вероятная причина?","o":["DHCP-сервер не ответил","DNS-сервер не работает","Неверный шлюз","Кабель перекрёстный (кросс)"],"a":0,"e":"APIPA — признак сбоя DHCP."},
+   {"q":"<code>ping 8.8.8.8</code> работает, а <code>nslookup uzum.uz</code> — «timed out». Что проверите?","o":["Адрес DNS-сервера (Set-DnsClientServerAddress)","Shlyuzni","Кабель","Maskani"],"a":0,"e":"IP-связь есть — не работает разрешение имён."},
+   {"q":"<code>crypto key generate rsa</code> выдала ошибку «% Please define a domain-name first.». Какая команда нужна?","o":["ip domain-name lab.local","hostname SW-214","transport input ssh","enable secret"],"a":0,"e":"Имя RSA-ключа составляется в виде hostname.domain."}]
   </script></div>
 </section>
 
@@ -1323,7 +1323,7 @@ else:
     <li>Включите в отчёт конфигурационные файлы, вывод команд и снимки экрана.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: сетевые параметры"><script type="application/json">
-  ["192.168.21.0/24, server .10, DHCP hovuzi .100–.150, domen lab21.local","192.168.22.0/24, server .5, DHCP .50–.99, domen kafedra.local","10.10.1.0/24, server .2, DHCP .20–.80, domen dekanat.local","10.10.2.0/25, server .3, DHCP .10–.60, domen kutubxona.local","172.16.4.0/24, server .254, DHCP .100–.200, domen bank-filial.local","172.16.8.0/23, server 172.16.8.10, DHCP 172.16.9.1–172.16.9.100, domen ombor.local","192.168.30.0/26, server .1, DHCP .10–.50, domen cafe.local","192.168.31.0/24, server .20, DHCP .150–.199, domen hokimiyat.local","10.50.0.0/24, server .100, DHCP .10–.90, domen itpark.local","10.60.5.0/24, server .2, DHCP .200–.250, domen klinika.local","192.168.40.0/25, server .126, DHCP .2–.60, domen maktab.local","172.20.0.0/24, server .1, DHCP .30–.130, domen mehmonxona.local"]
+  ["192.168.21.0/24, сервер .10, пул DHCP .100–.150, домен lab21.local","192.168.22.0/24, сервер .5, DHCP .50–.99, домен kafedra.local","10.10.1.0/24, сервер .2, DHCP .20–.80, домен dekanat.local","10.10.2.0/25, сервер .3, DHCP .10–.60, домен kutubxona.local","172.16.4.0/24, сервер .254, DHCP .100–.200, домен bank-filial.local","172.16.8.0/23, сервер 172.16.8.10, DHCP 172.16.9.1–172.16.9.100, домен ombor.local","192.168.30.0/26, сервер .1, DHCP .10–.50, домен cafe.local","192.168.31.0/24, сервер .20, DHCP .150–.199, домен hokimiyat.local","10.50.0.0/24, сервер .100, DHCP .10–.90, домен itpark.local","10.60.5.0/24, сервер .2, DHCP .200–.250, домен klinika.local","192.168.40.0/25, сервер .126, DHCP .2–.60, домен maktab.local","172.20.0.0/24, сервер .1, DHCP .30–.130, домен mehmonxona.local"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценки</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

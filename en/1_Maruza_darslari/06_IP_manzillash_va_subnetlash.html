@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"IPv4 manzil","d":"32 bitli mantiqiy manzil, 4 ta oktet (8 bitdan) nuqta bilan yoziladi: <code>192.168.10.77</code>. Har oktet 0–255."},
+   {"t":"IPv4 address","d":"A 32-bit logical address written as 4 octets (8 bits each) separated by dots: <code>192.168.10.77</code>. Each octet is 0–255."},
    {"t":"Network and host parts","d":"The left part of the address denotes the network, the right part the device (host) in that network. The mask sets the boundary."},
-   {"t":"Network mask (subnet mask)","d":"32 bitli son: chapda ketma-ket 1 lar (tarmoq bitlari), o‘ngda 0 lar (xost bitlari). <code>255.255.255.0</code> = 24 ta 1."},
+   {"t":"Network mask (subnet mask)","d":"A 32-bit number: consecutive 1s on the left (network bits), 0s on the right (host bits). <code>255.255.255.0</code> = 24 ones."},
    {"t":"CIDR prefiksi","d":"Classless Inter-Domain Routing: a short way to write the number of 1s in the mask — <code>/24</code>, <code>/26</code>. The basis of classless addressing (1993)."},
-   {"t":"Tarmoq manzili","d":"The address whose host bits are all 0. The \"name\" of the network; it is not given to a device."},
+   {"t":"Network address","d":"The address whose host bits are all 0. The \"name\" of the network; it is not given to a device."},
    {"t":"Broadcast manzil","d":"The address whose host bits are all 1: to all devices in this network. It is not given to a device."},
-   {"t":"Private address (RFC 1918)","d":"Internetda marshrutlanmaydigan diapazonlar: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Tashqariga NAT orqali chiqiladi."},
+   {"t":"Private address (RFC 1918)","d":"Ranges that are not routed on the internet: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. They reach the outside through NAT."},
    {"t":"VLSM","d":"Variable Length Subnet Mask — dividing a network into subnets of different sizes: /25 for a department with 100 hosts, /30 for the link between two routers."},
-   {"t":"IPv6","d":"128 bitli manzil, 8 ta 16 bitli guruh o‘n oltilikda: <code>2001:db8:acad:10::1</code>. Broadcast yo‘q, LAN odatda /64."},
-   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> — DHCP javob bermaganda Windows o‘ziga avtomatik beradigan manzil. Ma’mur uchun «DHCP ishlamayapti» signali."}
+   {"t":"IPv6","d":"A 128-bit address, 8 groups of 16 bits in hexadecimal: <code>2001:db8:acad:10::1</code>. There is no broadcast; a LAN is usually /64."},
+   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> is the address Windows assigns to itself when DHCP does not respond. For an administrator it signals “DHCP is not working”."}
   ]
   </script></div>
 </section>
@@ -731,7 +731,7 @@ h2{letter-spacing:.01em}
     <h4 style="margin-top:0">:ik-kalkulyator: IPv4 analyzer</h4>
     <div class="m06-row">
       <label>IP address<input type="text" class="m06-ip" value="192.168.10.77" spellcheck="false" aria-label="IP address"></label>
-      <label>Prefix: <b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="prefiks"></label>
+      <label>Prefix: <b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="prefix"></label>
       <button class="btn sm m06-cl" type="button">By class</button>
     </div>
     <div class="m06-pre">
@@ -784,20 +784,20 @@ h2{letter-spacing:.01em}
       else if(p===31){ hosts='2 (RFC 3021: a point-to-point link)'; first=n2ip(net); last=n2ip(bc); }
       else { hosts=fmt(Math.pow(2,32-p)-2); first=n2ip(net+1); last=n2ip(bc-1); }
       var inv=(~m)>>>0;
-      var rows=[['Class (old system)',c[0]+' sinf'+(c[0]<'D'?', standart maska /'+c[1]:'')],
+      var rows=[['Class (old system)',c[0]+' sinf'+(c[0]<'D'?', default mask /'+c[1]:'')],
         ['Type','<b style="color:var(--'+kd[1]+')">'+kd[0]+'</b>'],
         ['Maska',  '<code>'+n2ip(m)+'</code> (/'+p+')'],
         ['Wildcard (ACL/OSPF)','<code>'+n2ip(inv)+'</code>'],
-        ['Tarmoq manzili','<code>'+n2ip(net)+'/'+p+'</code>'],
-        ['Broadcast',p>=31?'— (yo‘q)':'<code>'+n2ip(bc)+'</code>'],
+        ['Network address','<code>'+n2ip(net)+'/'+p+'</code>'],
+        ['Broadcast',p>=31?'— (none)':'<code>'+n2ip(bc)+'</code>'],
         ['Host range','<code>'+first+'</code> – <code>'+last+'</code>'],
         ['Usable hosts',hosts],
-        ['Jami manzillar',fmt(Math.pow(2,32-p))]];
+        ['Total addresses',fmt(Math.pow(2,32-p))]];
       $('.m06-tb').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
       var note='';
-      if(p<=30&&n===net) note=':ik-ogoh: Bu <b>tarmoq manzili</b> — uni kompyuterga berib bo‘lmaydi.';
-      else if(p<=30&&n===bc) note=':ik-ogoh: Bu <b>broadcast manzil</b> — uni kompyuterga berib bo‘lmaydi.';
-      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Prefiks sinf maskasidan farq qiladi ('+(p>c[1]?'subnetlash: '+(p-c[1])+' bits borrowed from the host part':'supernetlash/umumlashtirish')+').';
+      if(p<=30&&n===net) note=':ik-ogoh: This is the <b>network address</b>; it cannot be assigned to a computer.';
+      else if(p<=30&&n===bc) note=':ik-ogoh: This is the <b>broadcast address</b>; it cannot be assigned to a computer.';
+      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: The prefix differs from the class mask ('+(p>c[1]?'subnetlash: '+(p-c[1])+' bits borrowed from the host part':'supernetlash/umumlashtirish')+').';
       $('.m06-note').innerHTML=note;
     }
     ipI.addEventListener('input',render); pf.addEventListener('input',render);
@@ -808,12 +808,12 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-match" data-title="Address and its type"><script type="application/json">
-  [["<code>172.20.5.9</code>","xususiy (172.16.0.0/12 ichida)"],["<code>172.40.5.9</code>","public (class B, not private)"],["<code>169.254.33.2</code>","APIPA — DHCP did not answer"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — the provider's internal address"]]
+  [["<code>172.20.5.9</code>","private (within 172.16.0.0/12)"],["<code>172.40.5.9</code>","public (class B, not private)"],["<code>169.254.33.2</code>","APIPA — DHCP did not answer"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — the provider's internal address"]]
   </script></div>
   <div class="w-tf" data-title="Quick check: Topic 6.1"><script type="application/json">
-  [{"s":"<code>191.255.0.1</code> — B sinfiga tegishli manzil.","a":true,"e":"Class B: 128–191. The binary start of 191 is <code>10111111</code> — it begins with \"10\"."},
-   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"Xususiy B blok — <code>172.16.0.0/12</code>, ya’ni 172.16–172.31. 172.32 — umumiy manzil."},
-   {"s":"Kompyuterda <code>169.254.x.x</code> manzil ko‘rinsa, birinchi navbatda DHCP xizmatini va kabel/VLAN ni tekshirish kerak.","a":true,"e":"APIPA — the computer sent a DHCP Discover but got no reply."},
+  [{"s":"<code>191.255.0.1</code> is an address of class B.","a":true,"e":"Class B: 128–191. The binary start of 191 is <code>10111111</code> — it begins with \"10\"."},
+   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"The private class B block is <code>172.16.0.0/12</code>, i.e. 172.16–172.31. 172.32 is a public address."},
+   {"s":"If a computer shows a <code>169.254.x.x</code> address, first check the DHCP service and the cable/VLAN.","a":true,"e":"APIPA — the computer sent a DHCP Discover but got no reply."},
    {"s":"Today's routers look at the address class when choosing a route.","a":false,"e":"Modern routing is classless (CIDR): every route is stored with its own prefix."}]
   </script></div>
 </section>
@@ -875,9 +875,9 @@ for s in ipaddress.ip_network("192.168.10.0/24").subnets(new_prefix=26):
   </script></div>
 
   <div class="w-trials" data-title="Predict, then check in the analyzer"><script type="application/json">
-  [{"t":"/27 dagi xostlar","task":"<p>Tahlilchiga <code>10.5.5.100</code> yozing va prefiksni 27 ga qo‘ying.</p>","predict":{"q":"What is the network address?","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"Blok = 256 − 224 = 32. Bloklar: 0, 32, 64, 96, 128… 100 — 96 bilan 128 orasida.","more":"Hosts: .97 – .126, 30 in total."},
-   {"t":"Bir subnetdami?","task":"<p>Kompyuter A: <code>192.168.1.62/26</code>, kompyuter B: <code>192.168.1.66/26</code>. A dan B ga ping qilinadi.</p>","predict":{"q":"Where does A send the packet?","o":["To‘g‘ridan-to‘g‘ri B ga","To the gateway — B is in another subnet","Broadcast qiladi","To nobody — an error"],"a":1},"result":"A: <code>192.168.1.0/26</code>, B: <code>192.168.1.64/26</code> — turli subnetlar","why":"Raqamlar yaqin bo‘lsa ham, chegara 64 da o‘tadi. A shlyuz orqali yuboradi; shlyuz yo‘q bo‘lsa — ulanish yo‘q.","more":"This is the classic cause of the complaint \"the computers are standing side by side, but ping does not go through\"."},
-   {"t":"/23 maskaning uchinchi okteti","task":"<p>Tahlilchida <code>172.16.7.200</code> va /23 ni tekshiring.</p>","predict":{"q":"Tarmoq manzili?","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"/23 da qiziq oktet — uchinchi: 256 − 254 = 2. Bloklar: 0, 2, 4, 6, 8… 7 — 6-blok ichida.","more":"Demak, <code>172.16.7.0</code> bu tarmoqda oddiy xost manzili bo‘la oladi!"}]
+  [{"t":"Hosts in /27","task":"<p>Enter <code>10.5.5.100</code> into the analyser and set the prefix to 27.</p>","predict":{"q":"What is the network address?","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"Block = 256 − 224 = 32. Blocks: 0, 32, 64, 96, 128… 100 lies between 96 and 128.","more":"Hosts: .97 – .126, 30 in total."},
+   {"t":"In the same subnet?","task":"<p>Computer A: <code>192.168.1.62/26</code>, computer B: <code>192.168.1.66/26</code>. A pings B.</p>","predict":{"q":"Where does A send the packet?","o":["Directly to B","To the gateway — B is in another subnet","Sends a broadcast","To nobody — an error"],"a":1},"result":"A: <code>192.168.1.0/26</code>, B: <code>192.168.1.64/26</code> — different subnets","why":"Although the numbers are close, the boundary is at 64. A sends via the gateway; if there is no gateway, there is no connection.","more":"This is the classic cause of the complaint \"the computers are standing side by side, but ping does not go through\"."},
+   {"t":"The third octet of the /23 mask","task":"<p>In the analyser check <code>172.16.7.200</code> with /23.</p>","predict":{"q":"Network address?","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"In /23 the interesting octet is the third: 256 − 254 = 2. Blocks: 0, 2, 4, 6, 8… 7 is inside block 6.","more":"So <code>172.16.7.0</code> can be an ordinary host address in this network!"}]
   </script></div>
 
   <div class="boss">
@@ -1011,24 +1011,24 @@ $ ping -6 -c 3 2001:db8:acad:10::1</pre></div><p>The <code>ff:fe</code> in <code
     function next(){ cur=gen(); done=false; $('.m06v-q').textContent=mode()==='c'?cur:compress(cur); $('.m06v-in').value=''; $('.m06v-fb').innerHTML=mode()==='c'?'Write the canonical short form.':'Write the full form (8 groups, 4 digits each).'; }
     function check(){
       var v=$('.m06v-in').value.trim().toLowerCase(), fb=$('.m06v-fb'), good=false;
-      if(!v){ fb.textContent='Javob yozing.'; return; }
+      if(!v){ fb.textContent='Write your answer.'; return; }
       if(mode()==='c'){
         var ex=expand(v);
-        if(ex===null) fb.innerHTML=':ik-xato: Sintaksis xato: bunday IPv6 yozuvi mumkin emas (<code>::</code> ikki marta yoki guruh 4 xonadan uzun?).';
-        else if(ex!==cur) fb.innerHTML=':ik-xato: Bu boshqa manzil. Kengaytirganda <code>'+ex+'</code> chiqadi.';
-        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin kanonik emas. RFC 5952 bo‘yicha: <code>'+compress(cur)+'</code> (boshlang‘ich nollar tashlanadi, <code>::</code> — eng uzun nol zanjiri o‘rniga, bitta nol guruhga emas).';
+        if(ex===null) fb.innerHTML=':ik-xato: Syntax error: such IPv6 notation is impossible (<code>::</code> used twice, or a group longer than 4 digits?).';
+        else if(ex!==cur) fb.innerHTML=':ik-xato: That is a different address. When expanded <code>'+ex+'</code> comes out.';
+        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: The address is valid but not canonical. According to RFC 5952: <code>'+compress(cur)+'</code> (leading zeros are dropped, <code>::</code> replaces the longest run of zeros, not a single zero group).';
         else good=true;
       } else {
         if(v===cur) good=true;
-        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin to‘liq emas: har bir guruh 4 xonali va 8 ta bo‘lsin: <code>'+cur+'</code>.';
-        else fb.innerHTML=':ik-xato: Xato. Nechta nol guruh tushib qolganini sanang: 8 − (ko‘rinib turgan guruhlar soni).';
+        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: The address is valid but not full: each group should have 4 digits and there should be 8 groups: <code>'+cur+'</code>.';
+        else fb.innerHTML=':ik-xato: Wrong. Count how many zero groups were omitted: 8 − (the number of visible groups).';
       }
-      if(good){ fb.innerHTML=':ik-ok: <b>To‘g‘ri!</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'IPv6 shortening trainer'); if(ok===5&&window.KG) KG.toast(':ik-kubok: IPv6 trenajori bajarildi!'); } setTimeout(next,900); }
+      if(good){ fb.innerHTML=':ik-ok: <b>Correct!</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'IPv6 shortening trainer'); if(ok===5&&window.KG) KG.toast(':ik-kubok: IPv6 trainer completed!'); } setTimeout(next,900); }
     }
     $('.m06v-ok').addEventListener('click',check);
     $('.m06v-in').addEventListener('keydown',function(e){ if(e.key==='Enter') check(); });
     $('.m06v-nx').addEventListener('click',next);
-    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='Javob: <code>'+(mode()==='c'?compress(cur):cur)+'</code> (bu savol hisobga olinmaydi)'; });
+    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='Answer: <code>'+(mode()==='c'?compress(cur):cur)+'</code> (this question is not counted)'; });
     W.querySelectorAll('input[name=m06v-m]').forEach(function(r){ r.addEventListener('change',next); });
     next();
   })();
@@ -1051,9 +1051,9 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
   </script></div>
 
   <div class="w-tf" data-title="Quick check: IPv6"><script type="application/json">
-  [{"s":"<code>2001:db8::1::5</code> — to‘g‘ri IPv6 yozuvi.","a":false,"e":"<code>::</code> faqat bir marta ishlatiladi, aks holda manzil bir ma’noli emas."},
+  [{"s":"<code>2001:db8::1::5</code> is a valid IPv6 notation.","a":false,"e":"<code>::</code> is used only once, otherwise the address would be ambiguous."},
    {"s":"Every IPv6 interface has a <code>fe80::/10</code> link-local address.","a":true,"e":"A link-local address is created automatically and is used by protocols such as NDP and OSPFv3."},
-   {"s":"IPv6 da broadcast manzil <code>ffff:ffff:…</code> ko‘rinishida bo‘ladi.","a":false,"e":"IPv6 da broadcast yo‘q, uning vazifasini multicast (masalan, <code>ff02::1</code>) bajaradi."},
+   {"s":"In IPv6 the broadcast address looks like <code>ffff:ffff:…</code>.","a":false,"e":"IPv6 has no broadcast; multicast (for example <code>ff02::1</code>) performs its role."},
    {"s":"If a provider gives an organization a /48, 65,536 /64 LANs can be built.","a":true,"e":"64 − 48 = 16 bit → 2<sup>16</sup> = 65 536 subnet."}]
   </script></div>
 </section>
@@ -1128,28 +1128,28 @@ Router–provider: 2</textarea>
     var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C','#2DD4BF','#F87171','#A3E635','#E879F9'];
     function plan(){
       var b=$('.m06l-base').value.trim().split('/'), base=ip2n(b[0]), bp=+b[1], msg=$('.m06l-msg');
-      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">Blokni <code>10.15.0.0/22</code> ko‘rinishida yozing (prefiks 8–30).</span>'; return; }
+      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">Enter the block in the form <code>10.15.0.0/22</code> (prefix 8–30).</span>'; return; }
       var size=Math.pow(2,32-bp); base=base-(base%size);
       var items=[];
       $('.m06l-ta').value.split('\n').forEach(function(l){ var m=l.match(/^\s*(.+?)\s*:\s*(\d+)\s*$/); if(m&&+m[2]>0) items.push({nom:m[1],need:+m[2]}); });
-      if(!items.length){ msg.textContent='Ro‘yxat bo‘sh.'; return; }
+      if(!items.length){ msg.textContent='The list is empty.'; return; }
       items.sort(function(x,y){ return y.need-x.need; });
       var ptr=base, end=base+size, rows=[], bar='', used=0, bad=[];
       items.forEach(function(it,i){
         var h=2; while(Math.pow(2,h)-2<it.need) h++; var sz=Math.pow(2,h), p=32-h;
         if(it.need===2){ sz=4; p=30; }
         if(ptr%sz) ptr+=sz-(ptr%sz);
-        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' kerak)'); return; }
+        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' needed)'); return; }
         var c=COL[i%COL.length];
         rows.push('<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+esc(it.nom)+'</td><td>'+it.need+'</td><td><code>'+n2ip(ptr)+'/'+p+'</code></td><td><code>'+n2ip(ptr+1)+'</code></td><td><code>'+n2ip(ptr+1)+' – '+n2ip(ptr+sz-2)+'</code></td><td>'+(sz-2)+' ('+Math.round(it.need*100/(sz-2))+'%)</td></tr>');
         bar+='<span style="width:'+(sz*100/size)+'%;background:'+c+'" title="'+esc(it.nom)+' '+n2ip(ptr)+'/'+p+'">/'+p+'</span>';
         used+=sz; ptr+=sz;
       });
-      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">bo‘sh</span>';
+      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">empty</span>';
       $('.m06l-bar').innerHTML=bar; $('.m06l-tb').innerHTML=rows.join('');
       var need=items.reduce(function(a,x){return a+x.need;},0);
-      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), bo‘sh: '+(size-used)+'. Haqiqiy ehtiyoj '+need+' hosts — the rest is growth reserve and "rounding" waste.';
-      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Sig‘madi: '+bad.map(esc).join(', ')+'.</span> Kattaroq blok kerak yoki ehtiyojni qayta ko‘rib chiqing.<br>'+t;
+      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), free: '+(size-used)+'. Actual need '+need+' hosts — the rest is growth reserve and "rounding" waste.';
+      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Did not fit: '+bad.map(esc).join(', ')+'.</span> A larger block is needed, or reconsider the requirements.<br>'+t;
       else t=':ik-ok: '+t;
       msg.innerHTML=t;
     }
@@ -1263,27 +1263,27 @@ else:
     <div><span class="e">:ik-kamera:</span><b>Surveillance cameras</b>A separate subnet and VLAN: the cameras do not see the office computers, while the NVR server sees everything.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"<code>10.1.1.0/25</code> va <code>10.1.1.128/25</code> — bitta /24 ning ikki yarmi.","a":true,"e":"/25 bloki 128: .0–.127 va .128–.255."},
-   {"s":"/28 subnetda 16 ta qurilmaga manzil berish mumkin.","a":false,"e":"2<sup>4</sup> − 2 = 14 ta xost."},
-   {"s":"<code>255.255.252.0</code> maskasi /22 ga teng.","a":true,"e":"8+8+6 = 22 ta bir (252 = 11111100)."},
-   {"s":"<code>2001:db8:0:0:8:800:200c:417a</code> ning kanonik ko‘rinishi <code>2001:db8::8:800:200c:417a</code>.","a":true,"e":"Two zero groups were replaced with <code>::</code>."},
-   {"s":"Ikki filialda bir xil <code>192.168.1.0/24</code> bo‘lishi ular VPN bilan ulanganda muammo tug‘dirmaydi.","a":false,"e":"The router does not know which way to send — the networks overlap. It can be \"patched\" with NAT, but the right way is a unique plan."}]
+  [{"s":"<code>10.1.1.0/25</code> and <code>10.1.1.128/25</code> are the two halves of one /24.","a":true,"e":"The /25 block is 128: .0–.127 and .128–.255."},
+   {"s":"A /28 subnet can provide addresses to 16 devices.","a":false,"e":"2<sup>4</sup> − 2 = 14 hosts."},
+   {"s":"The mask <code>255.255.252.0</code> equals /22.","a":true,"e":"8+8+6 = 22 ones (252 = 11111100)."},
+   {"s":"The canonical form of <code>2001:db8:0:0:8:800:200c:417a</code> is <code>2001:db8::8:800:200c:417a</code>.","a":true,"e":"Two zero groups were replaced with <code>::</code>."},
+   {"s":"Having the same <code>192.168.1.0/24</code> in two branches causes no problem when they are connected by VPN.","a":false,"e":"The router does not know which way to send — the networks overlap. It can be \"patched\" with NAT, but the right way is a unique plan."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
-  [{"q":"<code>130.45.12.9</code> qaysi sinfga tegishli?","o":["B","A","C","D"],"a":0,"e":"The first octet is in the 128–191 range — class B."},
-   {"q":"Which address is private (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"172.16.0.0/12 bloki 172.16–172.31 ni qamraydi."},
-   {"q":"<code>192.168.5.130/27</code> ning tarmoq manzili qaysi?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
-   {"q":"<code>/26</code> subnetda nechta xost bo‘ladi?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
-   {"q":"<code>255.255.255.240</code> qaysi prefiksga teng?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
-   {"q":"Kompyuterda <code>169.254.20.11</code> manzil ko‘rindi. Eng ehtimolli sabab?","o":["The DHCP server did not answer","The provider uses CGNAT","The computer is in loopback mode","The address was entered correctly by hand"],"a":0,"e":"APIPA — given automatically when a DHCP Discover goes unanswered."},
-   {"q":"<code>2001:0db8:0000:0000:0000:0000:0001:0000</code> ning kanonik ko‘rinishi?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"Eng uzun nol zanjiri (4 ta) <code>::</code>; oxirgi bitta nol guruh <code>0</code> bo‘lib qoladi."},
-   {"q":"<code>fe80::1</code> qaysi turdagi IPv6 manzil?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 is link-local; it does not pass through a router."},
+  [{"q":"Which class does <code>130.45.12.9</code> belong to?","o":["B","A","C","D"],"a":0,"e":"The first octet is in the 128–191 range — class B."},
+   {"q":"Which address is private (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"The 172.16.0.0/12 block covers 172.16–172.31."},
+   {"q":"What is the network address of <code>192.168.5.130/27</code>?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
+   {"q":"How many hosts are there in a <code>/26</code> subnet?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
+   {"q":"Which prefix is <code>255.255.255.240</code> equal to?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
+   {"q":"A computer shows the address <code>169.254.20.11</code>. What is the most likely cause?","o":["The DHCP server did not answer","The provider uses CGNAT","The computer is in loopback mode","The address was entered correctly by hand"],"a":0,"e":"APIPA — given automatically when a DHCP Discover goes unanswered."},
+   {"q":"What is the canonical form of <code>2001:0db8:0000:0000:0000:0000:0001:0000</code>?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"The longest run of zeros (4 groups) becomes <code>::</code>; the last single zero group stays <code>0</code>."},
+   {"q":"What type of IPv6 address is <code>fe80::1</code>?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 is link-local; it does not pass through a router."},
    {"q":"What is the most economical subnet for a department of 120 hosts?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 xost ≥ 120; /26 → 62 yetmaydi."},
-   {"q":"In what order are subnets placed in VLSM?","o":["In descending order of the number of hosts","Alifbo tartibida","Kichikdan kattaga","Tasodifiy"],"a":0,"e":"Starting with the largest keeps the boundaries correct and leaves no empty \"holes\"."}]
+   {"q":"In what order are subnets placed in VLSM?","o":["In descending order of the number of hosts","Alifbo tartibida","From smallest to largest","Tasodifiy"],"a":0,"e":"Starting with the largest keeps the boundaries correct and leaves no empty \"holes\"."}]
   </script></div>
 </section>
 
@@ -1313,18 +1313,18 @@ else:
     <li>For one department write the Cisco interface, the Windows DHCP scope (PowerShell) and the Linux netplan settings.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Tuman hokimiyati, blok 10.15.0.0/22: devonxona 100, moliya 50, qurilish 28, kadrlar 12, kameralar 60, mehmon Wi-Fi 200, 2 ta router kanali.",
-   "Bank filiali, blok 10.17.24.0/24: kassa terminallari 20, operatorlar 40, bankomatlar 6, xavfsizlik kameralari 25, serverlar 10, 1 ta provayder kanali.",
-   "Universitet o‘quv binosi, blok 172.20.0.0/21: talabalar Wi-Fi 900, kompyuter sinflari 4×30, o‘qituvchilar 80, printerlar 15, 3 ta router kanali.",
-   "Internet-kafe tarmog‘i (3 ta zal), blok 192.168.40.0/24: 1-zal 40, 2-zal 25, 3-zal 15, kassa 3, Wi-Fi mijozlar 60.",
-   "Uzum buyurtmalarni topshirish punkti tarmog‘i, blok 10.60.8.0/23: skanerlar 120, xodimlar 45, kameralar 70, terminal-kioskalar 12, ofis 20.",
-   "IT Park rezidenti (startap ofisi), blok 172.18.32.0/22: dasturchilar 150, test serverlari 60, mehmon Wi-Fi 250, IP-telefonlar 40, VPN mijozlar 100.",
-   "Klinika, blok 10.30.0.0/23: shifokorlar 60, qabulxona 10, tibbiy uskunalar 35, kameralar 40, bemorlar Wi-Fi 200, laboratoriya 25.",
-   "Maktab, blok 192.168.100.0/22: o‘quvchilar planshetlari 400, informatika xonalari 3×25, o‘qituvchilar 60, ma’muriyat 12, kameralar 50.",
-   "Viloyat soliq boshqarmasi, blok 10.44.0.0/22: inspektorlar 220, call-markaz 60, serverlar 30, arxiv skanerlari 15, 4 ta tuman kanali.",
-   "Mehmonxona, blok 172.25.16.0/22: mehmon xonalari Wi-Fi 500, resepshn 8, restoran kassalari 12, xodimlar 50, IPTV 120.",
-   "Logistika ombori, blok 10.80.0.0/22: terminallar 180, RFID o‘quvchilar 90, ofis 35, kameralar 64, 2 ta router kanali.",
-   "Kollej, blok 192.168.64.0/22: talabalar 350, kompyuter xonalari 5×20, o‘qituvchilar 70, kutubxona 25, 1 ta provayder kanali."]
+  ["District administration, block 10.15.0.0/22: clerical office 100, finance 50, construction 28, HR 12, cameras 60, guest Wi-Fi 200, 2 router links.",
+   "Bank branch, block 10.17.24.0/24: cash desk terminals 20, operators 40, ATMs 6, security cameras 25, servers 10, 1 ISP link.",
+   "University teaching building, block 172.20.0.0/21: student Wi-Fi 900, computer classrooms 4×30, teachers 80, printers 15, 3 router links.",
+   "Internet café network (3 halls), block 192.168.40.0/24: hall 1: 40, hall 2: 25, hall 3: 15, cash desk 3, Wi-Fi customers 60.",
+   "Network of an Uzum order pickup point, block 10.60.8.0/23: scanners 120, staff 45, cameras 70, terminal kiosks 12, office 20.",
+   "IT Park resident (startup office), block 172.18.32.0/22: developers 150, test servers 60, guest Wi-Fi 250, IP phones 40, VPN clients 100.",
+   "Clinic, block 10.30.0.0/23: doctors 60, reception 10, medical equipment 35, cameras 40, patient Wi-Fi 200, laboratory 25.",
+   "School, block 192.168.100.0/22: pupils' tablets 400, computer science rooms 3×25, teachers 60, administration 12, cameras 50.",
+   "Regional tax department, block 10.44.0.0/22: inspectors 220, call centre 60, servers 30, archive scanners 15, 4 district links.",
+   "Hotel, block 172.25.16.0/22: guest room Wi-Fi 500, reception 8, restaurant cash desks 12, staff 50, IPTV 120.",
+   "Logistics warehouse, block 10.80.0.0/22: terminals 180, RFID readers 90, office 35, cameras 64, 2 router links.",
+   "College, block 192.168.64.0/22: students 350, computer rooms 5×20, teachers 70, library 25, 1 ISP link."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

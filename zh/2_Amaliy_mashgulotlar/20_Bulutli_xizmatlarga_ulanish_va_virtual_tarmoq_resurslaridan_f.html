@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "amaliy", "num": 20, "prog": "tmb", "title": "连接云服务并使用虚拟网络资源", "lead": "今天我们不购买数据中心——而是<b>用几条命令把它租下来</b>。你将在云中设计自己的虚拟网络（VPC/VNet）：公有子网和私有子网、路由表、互联网网关和NAT网关、安全组。然后用SSH密钥连接服务器，在模拟器中以“数据包的视角”跟踪流量路径。", "duration": "2 个学时（80 分钟）", "goals": ["解释云虚拟网络的组成（region、AZ、VPC/VNet、subnet、IGW、NAT Gateway、route table）", "为 VPC 编制 CIDR 规划，并用 ipaddress 划分公有和私有子网", "在路由表中应用最长前缀匹配规则", "编写并检查 security group（有状态、只允许）和 network ACL（无状态、按序）规则", "用 AWS CLI / Azure CLI 命令创建网络资源，并通过 SSH 密钥或跳板机（bastion）连接服务器", "估算云资源费用"], "plan": ["连接云服务并使用虚拟网络资源"], "file": "20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "amaliy", "num": 20, "prog": "tmb", "title": "连接云服务并使用虚拟网络资源", "lead": "今天我们不购买数据中心——而是<b>用几条命令把它租下来</b>。你将在云中设计自己的虚拟网络（VPC/VNet）：公有子网和私有子网、路由表、互联网网关和NAT网关、安全组。然后用SSH密钥连接服务器，在模拟器中以“数据包的视角”跟踪流量路径。", "duration": "2课时（80分钟）", "goals": ["解释云虚拟网络的组成（region、AZ、VPC/VNet、subnet、IGW、NAT Gateway、route table）", "为 VPC 编制 CIDR 规划，并用 ipaddress 划分公有和私有子网", "在路由表中应用最长前缀匹配规则", "编写并检查 security group（有状态、只允许）和 network ACL（无状态、按序）规则", "用 AWS CLI / Azure CLI 命令创建网络资源，并通过 SSH 密钥或跳板机（bastion）连接服务器", "估算云资源费用"], "plan": ["连接云服务并使用虚拟网络资源"], "file": "20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"地区 / 可用区","d":"Region — geografik hudud; AZ — region ichidagi alohida elektr, sovutish va tarmoqqa ega mustaqil ma’lumotlar markazi(lar)."},
-   {"t":"VPC / VNet","d":"云中的虚拟私有网络 （AWS  VPC，Azure  VNet）：具有自己的 CIDR 块，子网和路由."},
-   {"t":"公共 / 私人子网","d":"Ommaviy — marshrut jadvalida 0.0.0.0/0 → Internet Gateway bor; xususiy — Internetdan to‘g‘ridan-to‘g‘ri kirib bo‘lmaydi."},
-   {"t":"Internet Gateway (IGW)","d":"VPC ni Internet bilan bog‘lovchi shlyuz; ommaviy IP li resurslar uchun ikki tomonlama aloqa."},
-   {"t":"NAT Gateway","d":"允许私有子网上的服务器访问互联网 （更新），但不允许外部访问."},
-   {"t":"Route table","d":"Subnetga biriktirilgan marshrutlash jadvali. Eng uzun mos prefiks tanlanadi; «local» marshrut VPC ichidagi aloqani ta’minlaydi."},
-   {"t":"Security group","d":"实例级的虚拟防火墙： stateful （自动响应），只有\"许可\"规则，其他都禁止."},
-   {"t":"Bastion （跳转主机）","d":"公共子网的单一管理服务器：仅通过SSH （ssh -J） 来访问私有服务器 ."}
+   {"t":"区域（Region）/ 可用区（Availability Zone）","d":"Region 是地理区域；AZ 是区域内拥有独立供电、制冷和网络的独立数据中心（一个或多个）。"},
+   {"t":"VPC / VNet","d":"你在云中的私有虚拟网络（AWS 称 VPC，Azure 称 VNet）：拥有自己的 CIDR 地址块、子网和路由。"},
+   {"t":"公有 / 私有子网","d":"公有子网——路由表中有 0.0.0.0/0 → Internet Gateway；私有子网——无法从 Internet 直接访问。"},
+   {"t":"Internet Gateway (IGW)","d":"连接 VPC 与 Internet 的网关；为带公网 IP 的资源提供双向通信。"},
+   {"t":"NAT Gateway","d":"让私有子网中的服务器能访问 Internet（用于更新），但不允许外部访问它们。"},
+   {"t":"Route table","d":"与子网关联的路由表。按最长匹配前缀选择；“local”路由保证 VPC 内部通信。"},
+   {"t":"Security group","d":"实例级虚拟防火墙：有状态（应答自动放行），只有“允许”规则，其余一律拒绝。"},
+   {"t":"堡垒机（bastion / jump host）","d":"公有子网中唯一的管理服务器：只能经由它 SSH 到私有服务器（ssh -J）。"}
   ]
   </script></div>
 </section>
@@ -803,7 +803,7 @@ Host app
     var w=document.getElementById('a20-vpc'); if(!w) return;
     var E={
       inet:{n:'Internet foydalanuvchi (198.51.100.7)',ip:'198.51.100.7',ext:true},
-      office:{n:'Ofis ma’muri (203.0.113.25)',ip:'203.0.113.25',ext:true},
+      office:{n:'办公室管理员（203.0.113.25）',ip:'203.0.113.25',ext:true},
       bastion:{n:'bastion (10.20.1.10, public)',ip:'10.20.1.10',pub:true,sg:'bastion-sg'},
       web:{n:'web (10.20.1.20, public)',ip:'10.20.1.20',pub:true,sg:'web-sg'},
       app:{n:'app (10.20.11.15, private)',ip:'10.20.11.15',pub:false,sg:'app-sg'},
@@ -813,41 +813,41 @@ Host app
     var START={'bastion-sg':'tcp 22 0.0.0.0/0','web-sg':'tcp 443 0.0.0.0/0\ntcp 22 0.0.0.0/0','app-sg':'tcp 8080 web-sg','db-sg':'tcp 5432 10.20.0.0/16'};
     var DESC={'bastion-sg':'bastion','web-sg':'web','app-sg':'app','db-sg':'db'};
     var g=w.querySelector('.a20-g');
-    SGN.forEach(function(s){var d=document.createElement('div');d.className='a20-sg';d.innerHTML='<b>'+s+'</b><small>'+DESC[s]+' serveri, inbound</small><textarea spellcheck="false" data-sg="'+s+'" aria-label="'+s+' qoidalari"></textarea>';g.appendChild(d);});
+    SGN.forEach(function(s){var d=document.createElement('div');d.className='a20-sg';d.innerHTML='<b>'+s+'</b><small>'+DESC[s]+' serveri, inbound</small><textarea spellcheck="false" data-sg="'+s+'" aria-label="'+s+' 规则"></textarea>';g.appendChild(d);});
     function ip2n(s){var p=s.split('.');if(p.length!==4)return null;var n=0;for(var i=0;i<4;i++){var x=parseInt(p[i],10);if(isNaN(x)||x<0||x>255)return null;n=n*256+x;}return n;}
     function inCidr(ip,c){var m=/^(\d+\.\d+\.\d+\.\d+)\/(\d+)$/.exec(c);if(!m)return false;var b=+m[2],a=ip2n(ip),n=ip2n(m[1]);if(a===null||n===null||b>32)return false;var sz=Math.pow(2,32-b);return Math.floor(a/sz)===Math.floor(n/sz);}
     function rules(sg){var t=w.querySelector('textarea[data-sg="'+sg+'"]').value.split('\n'),r=[];t.forEach(function(l){var p=l.trim().toLowerCase().split(/\s+/);if(p.length===3&&p[0]==='tcp')r.push({port:p[1],src:p[2],raw:l.trim()});});return r;}
     function nat(){return w.querySelector('.a20-nat').checked;}
     function flow(s,d,port){
       var S=E[s],D=E[d],L=[];
-      if(s===d) return {ok:false,L:['源头和地址是一样的.']};
+      if(s===d) return {ok:false,L:['源与目的相同。']};
       if(d==='inet'||d==='office'){
-        if(S.ext) return {ok:false,L:['这种流在VPC之外.']};
-        if(S.pub){L.push('1. Route table (public): 0.0.0.0/0 → igw ✓');L.push('2. 进入 SG： 允许所有默认内容✓');return {ok:true,L:L};}
-        if(nat()){L.push('1. Route table (private): 0.0.0.0/0 → nat-gw ✓');L.push('2. NAT GW → IGW → Internet ✓ （返回一个状态式）');return {ok:true,L:L};}
-        L.push('1. Route table (private): faqat 10.20.0.0/16 local — Internetga marshrut yo‘q ✗');return {ok:false,L:L};
+        if(S.ext) return {ok:false,L:['该流量在 VPC 之外。']};
+        if(S.pub){L.push('1. Route table (public): 0.0.0.0/0 → igw ✓');L.push('2. 出站 SG：默认全部允许 ✓');return {ok:true,L:L};}
+        if(nat()){L.push('1. 路由表（private）：0.0.0.0/0 → nat-gw ✓');L.push('2. NAT GW → IGW → Internet ✓（应答按有状态方式返回）');return {ok:true,L:L};}
+        L.push('1. 路由表（private）：只有 10.20.0.0/16 local——没有通往 Internet 的路由 ✗');return {ok:false,L:L};
       }
       if(S.ext){
-        if(!D.pub){L.push('1. Marshrut: '+D.n+' 没有私有子网，没有公共IP 没有互联网连接');return {ok:false,L:L};}
-        L.push('1. IGW → 公共子网 （'+D.ip+') ✓');
+        if(!D.pub){L.push('1. Marshrut: '+D.n+' 位于私有子网，没有公网 IP——从 Internet 无法到达 ✗');return {ok:false,L:L};}
+        L.push('1. IGW → public subnet ('+D.ip+') ✓');
       } else L.push('1. Route table: 10.20.0.0/16 → local ✓');
       var R=rules(D.sg),hit=null;
       R.forEach(function(r){if(hit)return;if(r.port!==String(port))return;if(r.src.indexOf('-sg')>0){if(!S.ext&&S.sg===r.src)hit=r;}else if(inCidr(S.ip,r.src))hit=r;});
-      if(hit){L.push('2. '+D.sg+' inbound: «'+hit.raw+'» mos keldi ✓');return {ok:true,L:L};}
-      L.push('2. '+D.sg+' inbound: '+port+'-port uchun '+S.ip+(S.sg?' / '+S.sg:'')+' 没有符合ALLOW规则 → 不允许');return {ok:false,L:L};
+      if(hit){L.push('2. '+D.sg+' inbound：“'+hit.raw+'”匹配 ✓');return {ok:true,L:L};}
+      L.push('2. '+D.sg+' inbound: '+port+'端口：对 '+S.ip+(S.sg?' / '+S.sg:'')+' 没有匹配的 ALLOW 规则 → 拒绝 ✗');return {ok:false,L:L};
     }
     var TESTS=[['inet','web',443,true],['inet','web',22,false],['office','bastion',22,true],['inet','bastion',22,false],['bastion','app',22,true],['web','app',8080,true],['app','db',5432,true],['web','db',5432,false],['bastion','db',5432,false],['app','inet',443,true],['db','inet',443,true],['inet','db',5432,false]];
     var src=w.querySelector('.a20-src'),dst=w.querySelector('.a20-dst'),out=w.querySelector('.a20-out');
     Object.keys(E).forEach(function(k){[src,dst].forEach(function(s){var o=document.createElement('option');o.value=k;o.textContent=E[k].n;s.appendChild(o);});});
     dst.value='web';
-    function reset(){SGN.forEach(function(s){w.querySelector('textarea[data-sg="'+s+'"]').value=START[s];});w.querySelector('.a20-nat').checked=false;out.textContent='已加载初始设置.';}
-    w.querySelector('.a20-go').addEventListener('click',function(){var p=parseInt(w.querySelector('.a20-port').value,10)||0;var r=flow(src.value,dst.value,p);out.innerHTML=E[src.value].n+' → '+E[dst.value].n+' :'+p+'\n'+r.L.join('\n')+'\n\nNatija: '+(r.ok?':ik-ok: O‘TADI':':ik-taqiq: O‘TMAYDI');});
+    function reset(){SGN.forEach(function(s){w.querySelector('textarea[data-sg="'+s+'"]').value=START[s];});w.querySelector('.a20-nat').checked=false;out.textContent='已载入初始（错误的）配置。';}
+    w.querySelector('.a20-go').addEventListener('click',function(){var p=parseInt(w.querySelector('.a20-port').value,10)||0;var r=flow(src.value,dst.value,p);out.innerHTML=E[src.value].n+' → '+E[dst.value].n+' :'+p+'\n'+r.L.join('\n')+'\n\n结果： '+(r.ok?':ik-ok: 通过':':ik-taqiq: 不通过');});
     w.querySelector('.a20-chk').addEventListener('click',function(){
-      var ok=0,L=[];TESTS.forEach(function(t){var r=flow(t[0],t[1],t[2]),g2=r.ok===t[3];if(g2)ok++;L.push((g2?'✓ ':'✗ ')+t[0]+' → '+t[1]+' :'+t[2]+'  '+(r.ok?'o‘tadi':'o‘tmaydi')+(g2?'':'  (kerak: '+(t[3]?'o‘tishi':'o‘tmasligi')+')'));});
-      var extra=[];SGN.forEach(function(s){rules(s).forEach(function(r){if(r.src==='0.0.0.0/0'&&r.port!=='443')extra.push(s+': «'+r.raw+'在全球互联网上！');});});
-      var m=L.join('\n')+'\n\n'+ok+' / '+TESTS.length+' test o‘tdi.';
+      var ok=0,L=[];TESTS.forEach(function(t){var r=flow(t[0],t[1],t[2]),g2=r.ok===t[3];if(g2)ok++;L.push((g2?'✓ ':'✗ ')+t[0]+' → '+t[1]+' :'+t[2]+'  '+(r.ok?'通过':'不通过')+(g2?'':'  （应为： '+(t[3]?'通过':'不通过')+')'));});
+      var extra=[];SGN.forEach(function(s){rules(s).forEach(function(r){if(r.src==='0.0.0.0/0'&&r.port!=='443')extra.push(s+': «'+r.raw+'”对整个 Internet 开放！');});});
+      var m=L.join('\n')+'\n\n'+ok+' / '+TESTS.length+' 项测试通过。';
       if(extra.length) m+='\n:ik-ogoh: '+extra.join('\n:ik-ogoh: ');
-      if(ok===TESTS.length&&!extra.length) m+='\n:ik-kubok: VPC xavfsiz va ishlaydi! +40 XP';
+      if(ok===TESTS.length&&!extra.length) m+='\n:ik-kubok: VPC 安全且运行正常！+40 XP';
       out.innerHTML=m;
     });
     w.querySelector('.a20-rst').addEventListener('click',reset);
@@ -857,10 +857,10 @@ Host app
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"公共IP您的公共子网","task":"<p>Server ommaviy subnetda (route table’da 0.0.0.0/0 → igw bor), lekin unga <b>ommaviy IP berilmagan</b>.</p>","predict":{"q":"在互联网上，你能做SSH吗？","o":["是的，子网是公开的","没有 没有可访问的网址","只有 ping 可用","只有 HTTPS 可用"],"a":1},"result":"Ulanib bo‘lmaydi","why":"IGW faqat ommaviy (yoki Elastic) IP si bor resurslar uchun manzilni tarjima qiladi. Xususiy 10.20.1.x manzil Internetda marshrutlanmaydi.","more":"这就是为什么我们需要 --associate-public-ip-address 或 Elastic IP 来创建服务器."},
-   {"t":"Stateful javob","task":"<p>web-sg da faqat inbound <code>tcp 443 0.0.0.0/0</code>. Outbound qoidalar ham «faqat 443» qilib cheklangan.</p>","predict":{"q":"客户端是否返回了 HTTPS 响应？","o":["是  SG状态，允许自动响应流量","没有  需要出行规则","仅限第一个包","通过 NAT 回复"],"a":0},"result":"Javob qaytadi","why":"安全组监控连接状态：允许的 inbound 连接将会通过，而不考虑 outbound 的规则.","more":"网络ACL是无状态的，需要在 102465535 的临时端口上输出 ALLOW."},
-   {"t":"最长的前","task":"<p>Route table: <code>10.20.0.0/16 → local</code>, <code>10.10.0.0/16 → vgw</code> (ofisga VPN), <code>0.0.0.0/0 → nat-gw</code>. Server 10.10.5.20 ga paket yuboradi.</p>","predict":{"q":"数据包会去哪里？","o":["local","vgw （通过VPN连接到办公室）","nat-gw","Tashlab yuboriladi"],"a":1},"result":"vgw","why":"Mos keladigan marshrutlar: 10.10.0.0/16 va 0.0.0.0/0. Uzunroq prefiks (/16) g‘olib.","more":"因此，VPC和办公室CIDR不应该交叉，否则本地路由将始终占优势."},
-   {"t":"Subnetdagi manzillar","task":"<p>在 AWS 中创建 /28 子网.</p>","predict":{"q":"服务器可以提供多少地址？","o":["16","14","11","13"],"a":2},"result":"11 ta","why":"/28 = 16 manzil; AWS har bir subnetda 5 tasini band qiladi (tarmoq, VPC marshrutizatori, DNS, kelajak uchun, broadcast).","more":"在小子网上，损失显著  /28以下的子网在AWS中无法创建."}]
+  [{"t":"没有公网 IP 的公有子网","task":"<p>服务器位于公有子网（路由表中有 0.0.0.0/0 → igw），但它<b>没有分配公网 IP</b>。</p>","predict":{"q":"能从 Internet SSH 登录吗？","o":["能，子网是公有的","不能——没有可从 Internet 访问的地址","只有 ping 可用","只有 HTTPS 可用"],"a":1},"result":"无法连接","why":"IGW 只为带公网（或 Elastic）IP 的资源做地址转换。私有地址 10.20.1.x 在 Internet 上不可路由。","more":"因此创建服务器时需要加 --associate-public-ip-address，或者使用 Elastic IP。"},
+   {"t":"有状态应答","task":"<p>web-sg 中只有入站规则 <code>tcp 443 0.0.0.0/0</code>。出站规则同样限制为“仅 443”。</p>","predict":{"q":"HTTPS 应答能返回给客户端吗？","o":["能——SG 是有状态的，应答流量自动放行","不能——应答需要出站规则","只有第一个数据包","应答经由 NAT 返回"],"a":0},"result":"应答能返回","why":"安全组会跟踪连接状态：已允许的入站连接，其应答不受出站规则限制而放行。","more":"而网络 ACL 是无状态的——在那里应答需要一条到临时端口 1024–65535 的出站 ALLOW。"},
+   {"t":"最长前缀","task":"<p>路由表：<code>10.20.0.0/16 → local</code>，<code>10.10.0.0/16 → vgw</code>（到办公室的 VPN），<code>0.0.0.0/0 → nat-gw</code>。服务器向 10.10.5.20 发送数据包。</p>","predict":{"q":"数据包会去哪里？","o":["local","vgw（经 VPN 到办公室）","nat-gw","被丢弃"],"a":1},"result":"vgw","why":"匹配的路由：10.10.0.0/16 和 0.0.0.0/0。较长前缀（/16）胜出。","more":"因此 VPC 与办公室的 CIDR 不能重叠——否则 local 路由永远优先。"},
+   {"t":"子网中的地址","task":"<p>在 AWS 中创建了一个 /28 子网。</p>","predict":{"q":"有多少个地址可以分配给服务器？","o":["16","14","11","13"],"a":2},"result":"11 ta","why":"/28 = 16 个地址；AWS 在每个子网中保留 5 个（网络地址、VPC 路由器、DNS、预留、广播）。","more":"在小子网中这种损耗很明显——AWS 不允许创建小于 /28 的子网。"}]
   </script></div>
 </section>
 
@@ -1081,11 +1081,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在一个私有子网的服务器上，它可以从互联网上下载更新，但是外部无法访问.","o":["NAT Gateway va xususiy route table’da 0.0.0.0/0 → nat-gw","服务器的公网 IP","Route table’da 0.0.0.0/0 → igw","Security group’da 0.0.0.0/0 ga barcha portlar"],"a":0,"e":"NAT GW仅接收出站连接."},
-   {"q":"什么是安全组的特征？","o":["只有状态，ALLOW规则","没有状态，有条件和缺点","按数字顺序","只有在子网层面"],"a":0,"e":"NACL — stateless va tartibli; SG — stateful va faqat ALLOW."},
-   {"q":"在AWS/26子网中，我可以给服务器分配多少地址？","o":["59","62","64","61"],"a":0,"e":"64 − 5 = 59."},
-   {"q":"通过bastion连接私有服务器","o":["ssh -J ubuntu@BASTION ubuntu@10.20.11.15","ssh -p 22 10.20.11.15","ssh -L bastion","scp bastion:10.20.11.15"],"a":0,"e":"-J （ProxyJump） 通过中间主机连接."},
-   {"q":"哪个是数据库中最准确的来源？","o":["app-sg （应用服务器 SG si）","0.0.0.0/0","10.0.0.0/8","Ofis CIDR"],"a":0,"e":"SG链接 只能访问该组中的应用服务器，即使IP变化."}]
+  [{"q":"私有子网中的服务器要能从 Internet 下载更新，但外部不能访问它。需要什么？","o":["NAT Gateway，并在私有路由表中配置 0.0.0.0/0 → nat-gw","服务器的公网 IP","在路由表中配置 0.0.0.0/0 → igw","在安全组中对 0.0.0.0/0 开放所有端口"],"a":0,"e":"NAT GW 只放行出站连接。"},
+   {"q":"安全组的特点是哪一项？","o":["有状态，只有 ALLOW 规则","无状态，有 ALLOW 和 DENY","按规则编号排序","只在子网级别"],"a":0,"e":"NACL 无状态且按顺序匹配；SG 有状态且只有 ALLOW。"},
+   {"q":"在 AWS 的 /26 子网中，有多少个地址可以分配给服务器？","o":["59","62","64","61"],"a":0,"e":"64 − 5 = 59."},
+   {"q":"用一条命令经堡垒机连接私有服务器：","o":["ssh -J ubuntu@BASTION ubuntu@10.20.11.15","ssh -p 22 10.20.11.15","ssh -L bastion","scp bastion:10.20.11.15"],"a":0,"e":"-J（ProxyJump）——经由中间主机连接。"},
+   {"q":"数据库 SG 中最合适的来源是哪个？","o":["app-sg（应用服务器的 SG）","0.0.0.0/0","10.0.0.0/8","办公室 CIDR"],"a":0,"e":"引用安全组后，只有该组中的应用服务器能访问，即使 IP 变化也一样。"}]
   </script></div>
 </section>
 
@@ -1114,7 +1114,7 @@ else:
     <li>估算月度费用（用服务商的价格计算器或假设价格）并提出节省建议。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["在线商店：3层VPC，2 AZ，堡垒和NAT GW.","大学LMS：Azure VNet，公共网络和私人数据库，VPN与办公室.","移动应用程序后端：API服务器在私有子网上，负载平衡器在公共子网上.","银行内部门户：只有私人子网，有办公室的站点对站点VPN，没有网络接入.","在第二个AZ中，出租车服务：自动扩展网络层和数据库复制.","一个IT园区创业公司：两个独立的VPC，一个巨头和一个产品.","新闻网站：CDN + 公共网络，管理面板仅来自办公室的IP.","诊所：医疗数据在一个私有子网上，加密和访问日志.","在线游戏服务器：UDP端口，区域子网和DDoS保护.","后勤：VPN与仓库，私有API和NACL的额外限制.","公共服务门户 （混合）：本地DC+云端的公共部分.","教育平台：视频存储和网络服务器，优化成本."]
+  ["网店：三层 VPC、2 个 AZ、堡垒机和 NAT GW。","大学 LMS：Azure VNet、公有 Web 层与私有数据库、与办公室的 VPN。","移动应用后端：API 服务器在私有子网，负载均衡器在公有子网。","银行内部门户：只有私有子网，与办公室建立 site-to-site VPN，不访问 Internet。","出租车服务：自动伸缩的 Web 层，数据库副本位于第二个 AZ。","IT Park 初创公司：dev 和 prod 使用两个独立 VPC，CIDR 互不重叠。","新闻网站：CDN + 公有 Web，管理后台只允许办公室 IP 访问。","诊所：医疗数据放在私有子网，加密并记录访问日志。","在线游戏服务器：UDP 端口、区域子网和 DDoS 防护。","物流：与仓库的 VPN、私有 API，用 NACL 做额外限制。","政务服务门户（混合云）：本地数据中心 + 云上的公有部分。","教育平台：视频存储（对象存储）与 Web 服务器，优化成本。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1312,7 +1312,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1326,7 +1326,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1458,7 +1458,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

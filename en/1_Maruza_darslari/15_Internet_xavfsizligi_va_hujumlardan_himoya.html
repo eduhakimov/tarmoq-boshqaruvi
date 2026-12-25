@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Malware","d":"Any type of malicious software, including viruses, malware, Trojans, ransomware, spyware."},
-   {"t":"Fishing (phishing)","d":"Using a fake email or website in the name of a trusted organization to steal passwords, credit card information, or SMS codes."},
-   {"t":"Botnet","d":"A network of infected devices (computers, cameras, routers) that can be controlled without the owner's knowledge."},
-   {"t":"DoS / DDoS","d":"Denial of Service rendering a service inoperable for users. DDoS Distributed: attack from multiple sources."},
-   {"t":"SYN flood","d":"A server connection queuing attack with half-open TCP connections."},
-   {"t":"Amplifikatsiya (kuchaytirish)","d":"Increase traffic by using services that respond to small requests with large responses (DNS, NTP, memcached) while falsifying the source address."},
-   {"t":"Rate limiting","d":"Limit the number of requests or connections from a single source per time unit."},
-   {"t":"Firewall (screen between networks)","d":"A tool that passes or stops traffic based on rules: packet filter, stateful, NGFW, WAF."},
-   {"t":"Implicit denial","d":"Traffic that doesn't conform to any rules is automatically blocked. Most firewalls do this at the bottom of the list."},
-   {"t":"EDR","d":"Endpoint Detection and Response A modern antivirus that continuously monitors your computer's activity to detect and respond to suspicious behavior."}
+   {"t":"Malware","d":"Any software that causes harm without permission: virus, worm, trojan, ransomware, spyware."},
+   {"t":"Phishing","d":"Tricking people into revealing passwords, card data or SMS codes through fake messages or sites posing as a trusted organization."},
+   {"t":"Botnet","d":"A network of infected devices (computers, cameras, routers) controlled without the owner's knowledge. Used for DDoS and spam."},
+   {"t":"DoS / DDoS","d":"Denial of Service: making a service unusable for its users. DDoS is distributed: the attack comes from many sources."},
+   {"t":"SYN flood","d":"An attack that fills the server's connection queue with half-open TCP connections."},
+   {"t":"Amplification","d":"Multiplying traffic by abusing services that send a large reply to a small request (DNS, NTP, memcached) with a spoofed source address."},
+   {"t":"Rate limiting","d":"Limiting the number of requests or connections from one source per unit of time."},
+   {"t":"Firewall","d":"A tool that passes or stops traffic according to rules: packet filter, stateful, NGFW, WAF."},
+   {"t":"Implicit deny","d":"Traffic that matches no rule is denied automatically. Many firewalls work this way at the end of the list."},
+   {"t":"EDR","d":"Endpoint Detection and Response: a modern “antivirus” that continuously watches processes on a computer, detects suspicious behaviour and responds."}
   ]
   </script></div>
 </section>
@@ -685,7 +685,7 @@ h2{letter-spacing:.01em}
 
   <h3>How an attack develops: the kill chain</h3>
   <div class="w-order" data-title="Put the attack stages in order" data-desc="A simplified sequence close to Lockheed Martin's “Cyber Kill Chain” model."><script type="application/json">
-  ["Intelligence: studying the attackers and open ports","Weaponization: preparing a document with malicious attachments or creating a fake site","Delivery: Fishing letter is sent to the employee","Exploitation: employee opens the file, vulnerability is active","Installation: Trojan is installed on the PC","Control: Trojan is connecting to the attacker ' s server (C2)","Achieving the goal: data is stolen or encrypted"]
+  ["Reconnaissance: the attacker studies the organization's staff and open ports","Weaponization: a document with a malicious attachment or a fake site is prepared","Delivery: a phishing e-mail is sent to an employee","Exploitation: the employee opens the file and the vulnerability is triggered","Installation: a trojan is installed on the computer","Command and control: the trojan connects to the attacker's server (C2)","Actions on objectives: data is stolen or encrypted"]
   </script></div>
   <p>The main conclusion for the administrator: the chain can be broken <b>at any stage</b>. A mail filter stops “delivery”, updates stop “exploitation”, EDR stops “installation”, and a firewall with DNS filtering stops “command and control”.</p>
 
@@ -849,13 +849,13 @@ net.ipv4.tcp_syncookies = 1</pre></div>
     }
     function setBar(cls,v,inv){var p=Math.round(v*100);var col=inv?(p<50?'var(--bad)':p<90?'var(--warn)':'var(--ok)'):(p>95?'var(--bad)':p>70?'var(--warn)':'var(--ok)');var b=w.querySelector('.'+cls+'b');b.style.width=Math.min(100,p)+'%';b.style.background=col;var t=w.querySelector('.'+cls);t.textContent=p+'%';t.style.color=col;}
     function advice(r){
-      if(cur==='none'||r.B===0) return 'No attack. Select the type of attack and increase the number of bots.';
-      var h={udp:'Volume attack: channel is full. server-side protection doesn\'t help here The channel is already blocked by the time traffic reaches the server. solution is at the top of the channel : ACL or scrubbing from the provider.',
-        syn:'Protokol hujumi: ulanishlar jadvali to‘ladi, kanal esa deyarli bo‘sh. SYN cookies navbatni chetlab o‘tadi; katta hajmda — scrubbing.',
-        http:'Ilova darajasidagi hujum: har bir so‘rov «qonuniy» ko‘rinadi, server CPU tugaydi. Rate limiting va CDN/WAF (scrubbing) yordam beradi; ACL esa foydasiz — bu oddiy HTTPS trafik.',
-        slow:'Slowloris: low traffic, but keeps connections open slowly and shuts down workflows.'};
+      if(cur==='none'||r.B===0) return 'No attack. Choose an attack type and increase the number of bots.';
+      var h={udp:'Volumetric attack: the link fills up. Protection on the server itself does not help here, because the link is already clogged before traffic reaches the server. The solution is “upstream”: an ACL at the ISP or scrubbing.',
+        syn:'Protocol attack: the connection table fills up while the link is almost empty. SYN cookies bypass the queue; at large volume, scrubbing.',
+        http:'Application-level attack: every request looks “legitimate” and the server CPU is exhausted. Rate limiting and CDN/WAF (scrubbing) help; an ACL is useless, since this is ordinary HTTPS traffic.',
+        slow:'Slowloris: little traffic, but it slowly holds connections open and exhausts worker processes. A short timeout and a per-IP connection limit are effective.'};
       var s=h[cur]+'<br>';
-      s+=r.ok>=0.95?':ik-qalqon: <b>Himoya ishlayapti</b>: xaridorlarning '+Math.round(r.ok*100)+'% i is logged in.':(r.ok>=0.5?':ik-ogoh: Sayt sekin ishlayapti — xaridorlarning '+Math.round(r.ok*100)+'% i kira oladi.':':ik-yoq: <b>Sayt amalda ishlamayapti</b> — xaridorlarning atigi '+Math.round(r.ok*100)+'% i kira oladi.');
+      s+=r.ok>=0.95?':ik-qalqon: <b>Protection is working</b>: of the buyers, '+Math.round(r.ok*100)+'% can access the site.':(r.ok>=0.5?':ik-ogoh: The site is slow; of the buyers, '+Math.round(r.ok*100)+'% can get in.':':ik-yoq: <b>The site is practically down</b>: of the buyers, only '+Math.round(r.ok*100)+'% can get in.');
       return s;
     }
     function upd(){
@@ -949,7 +949,7 @@ else:
   </script></div>
 
   <div class="w-match" data-title="The attack and the most suitable countermeasure"><script type="application/json">
-  [["SYN flood","SYN cookies"],["UDP amplification (up to 100 Gbit/s)","Filter in the provider/scrubbing center"],["HTTP GET flood","Rate limiting + CDN or WAF"],["Slowloris","Shortest timeout and limit of connections to an IP"],["Output of packets with false source","BCP 38 (uRPF, ingress filtering) is a"]]
+  [["SYN flood","SYN cookies"],["UDP amplification (100 Gbit/s)","Filtering at the ISP/scrubbing centre"],["HTTP GET flood","Rate limiting + CDN/WAF"],["Slowloris","Short timeout and a per-IP connection limit"],["Outgoing packets with spoofed source","BCP 38 (uRPF, ingress filtering)"]]
   </script></div>
 </section>
 
@@ -1025,12 +1025,12 @@ PS C:\&gt; Get-MpPreference | Select-Object ExclusionPath     # istisnolarni tek
   (function(){
     var w=document.getElementById('m15-fw'); if(!w) return;
     var START=[
-      {a:'ALLOW',p:'tcp',s:'0.0.0.0/0',d:'443',n:'HTTPS for all'},
-      {a:'DENY',p:'any',s:'185.220.101.0/24',d:'any',n:'qora ro‘yxat'},
-      {a:'DENY',p:'tcp',s:'0.0.0.0/0',d:'22',n:'SSH taqiq'},
-      {a:'ALLOW',p:'tcp',s:'10.10.5.0/24',d:'22',n:'SSH ma’murlardan'},
-      {a:'ALLOW',p:'tcp',s:'0.0.0.0/0',d:'any',n:'vaqtinchalik (test)'},
-      {a:'ALLOW',p:'icmp',s:'10.10.0.0/16',d:'any',n:'ichki ping'}
+      {a:'ALLOW',p:'tcp',s:'0.0.0.0/0',d:'443',n:'HTTPS for everyone'},
+      {a:'DENY',p:'any',s:'185.220.101.0/24',d:'any',n:'blacklist'},
+      {a:'DENY',p:'tcp',s:'0.0.0.0/0',d:'22',n:'SSH ban'},
+      {a:'ALLOW',p:'tcp',s:'10.10.5.0/24',d:'22',n:'SSH from admins'},
+      {a:'ALLOW',p:'tcp',s:'0.0.0.0/0',d:'any',n:'temporary (test)'},
+      {a:'ALLOW',p:'icmp',s:'10.10.0.0/16',d:'any',n:'internal ping'}
     ];
     var R;
     var TESTS=[['8.8.4.4','tcp',443,'ALLOW'],['185.220.101.7','tcp',443,'DENY'],['10.10.5.20','tcp',22,'ALLOW'],['91.212.3.4','tcp',22,'DENY'],['91.212.3.4','tcp',3306,'DENY'],['10.10.7.8','icmp',0,'ALLOW'],['91.212.3.4','tcp',8080,'DENY'],['185.220.101.50','icmp',0,'DENY']];
@@ -1042,27 +1042,27 @@ PS C:\&gt; Get-MpPreference | Select-Object ExclusionPath     # istisnolarni tek
     function draw(hit){
       list.innerHTML='';
       R.forEach(function(r,i){var d=document.createElement('div');d.className='m15f-r'+(r.off?' off':'')+(hit===i?' hit':'');
-        d.innerHTML='<span>'+(i+1)+'</span><span class="m15f-a" style="color:'+(r.a==='ALLOW'?'var(--ok)':'var(--bad)')+'">'+r.a+'</span><span>'+r.s+' → :'+r.d+' <span style="color:var(--text-2)">('+r.n+')</span></span><span class="m15f-h">'+r.p+'</span><span class="m15f-h">'+(r.off?'o‘chiq':'faol')+'</span><span><button type="button" data-m="u" aria-label="Yuqoriga">↑</button><button type="button" data-m="d" aria-label="Pastga">↓</button><button type="button" data-m="t">'+(r.off?'Yoqish':'O‘chirish')+'</button></span>';
+        d.innerHTML='<span>'+(i+1)+'</span><span class="m15f-a" style="color:'+(r.a==='ALLOW'?'var(--ok)':'var(--bad)')+'">'+r.a+'</span><span>'+r.s+' → :'+r.d+' <span style="color:var(--text-2)">('+r.n+')</span></span><span class="m15f-h">'+r.p+'</span><span class="m15f-h">'+(r.off?'removed':'faol')+'</span><span><button type="button" data-m="u" aria-label="Yuqoriga">↑</button><button type="button" data-m="d" aria-label="Pastga">↓</button><button type="button" data-m="t">'+(r.off?'Yoqish':'Delete')+'</button></span>';
         d.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var m=b.dataset.m;
           if(m==='u'&&i>0){var t=R[i-1];R[i-1]=R[i];R[i]=t;} if(m==='d'&&i<R.length-1){var t2=R[i+1];R[i+1]=R[i];R[i]=t2;} if(m==='t'){r.off=!r.off;} draw();});});
         list.appendChild(d);});
     }
-    function reset(){R=START.map(function(r){return {a:r.a,p:r.p,s:r.s,d:r.d,n:r.n,off:false};});draw();out.textContent='Loaded the original (error) policy.';}
+    function reset(){R=START.map(function(r){return {a:r.a,p:r.p,s:r.s,d:r.d,n:r.n,off:false};});draw();out.textContent='The initial (faulty) policy is loaded.';}
     w.querySelector('.m15f-rst').addEventListener('click',reset);
     w.querySelector('.m15f-go').addEventListener('click',function(){
       var s=w.querySelector('.m15f-src').value.trim(), pr=w.querySelector('.m15f-pr').value, pt=parseInt(w.querySelector('.m15f-port').value,10)||0;
-      if(ip2n(s)===null){out.textContent='The IP address is invalid.';return;}
+      if(ip2n(s)===null){out.textContent='Invalid IP address.';return;}
       var r=decide(s,pr,pt); draw(r.i);
-      out.innerHTML=(r.a==='ALLOW'?':ik-ok: ':':ik-taqiq: ')+s+' '+pr+(pr==='icmp'?'':' :'+pt)+' → <b>'+r.a+'</b> ('+(r.i<0?'no rules matched hidden ban':(r.i+1)+'-qoida: '+R[r.i].n)+')';
+      out.innerHTML=(r.a==='ALLOW'?':ik-ok: ':':ik-taqiq: ')+s+' '+pr+(pr==='icmp'?'':' :'+pt)+' → <b>'+r.a+'</b> ('+(r.i<0?'no rule matched: implicit deny':(r.i+1)+'-rule: '+R[r.i].n)+')';
     });
     w.querySelector('.m15f-chk').addEventListener('click',function(){
       var ok=0, lines=[];
       TESTS.forEach(function(t){var r=decide(t[0],t[1],t[2]);var g=r.a===t[3];if(g)ok++;
-        lines.push((g?'✓ ':'✗ ')+t[0]+' '+t[1]+(t[1]==='icmp'?'':' :'+t[2])+' → '+r.a+(g?'':'  (kerak: '+t[3]+')'));});
+        lines.push((g?'✓ ':'✗ ')+t[0]+' '+t[1]+(t[1]==='icmp'?'':' :'+t[2])+' → '+r.a+(g?'':'  (expected: '+t[3]+')'));});
       var on=R.filter(function(r){return !r.off;}).length;
-      var msg=lines.join('\n')+'\n\n'+ok+' / '+TESTS.length+' test o‘tdi.';
-      if(ok===TESTS.length) msg+=on<=5?'\n:ik-kubok: A’lo! Siyosat talablarga to‘liq mos. +30 XP':'\n:ik-ok: Testlar o‘tdi.';
-      else msg+='\n:ik-ogoh: Maslahat: qaysi qoida «juda erta» ishlayapti? Aniqroq qoida umumiyroqdan yuqorida bo‘lishi kerak; «vaqtinchalik» qoidaga ishonmang.';
+      var msg=lines.join('\n')+'\n\n'+ok+' / '+TESTS.length+' tests passed.';
+      if(ok===TESTS.length) msg+=on<=5?'\n:ik-kubok: Excellent! The policy fully meets the requirements. +30 XP':'\n:ik-ok: Tests passed.';
+      else msg+='\n:ik-ogoh: Tip: which rule fires “too early”? A more specific rule must be above a more general one; do not trust a “temporary” rule.';
       out.innerHTML=msg; draw();
     });
     reset();
@@ -1129,27 +1129,27 @@ Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction</pre>
     <div><span class="e">:ik-wifi:</span><b>Internet café</b>On open Wi-Fi, client isolation and a separate VLAN so that customers cannot see each other.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"A DDoS attack can always be stopped by blocking a single IP address.","a":false,"e":"DDoS attacks come from thousands of sources, often with fake addresses."},
-   {"s":"When SYN cookies are enabled, the server does not queue for a record of your SYN.","a":true,"e":"The connection information is encoded with the SYN-ACK sequence number."},
-   {"s":"The signature antivirus will automatically detect the new zero-day malware.","a":false,"e":"Signatura faqat ma’lum namunalarni taniydi; yangi tahdidlar uchun xulq-atvor tahlili va EDR kerak."},
-   {"s":"A Cisco ACL passes a packet that doesn't conform to any rules.","a":false,"e":"There's a hidden deny any at the end."},
-   {"s":"Slowloris can shut down a web server with low traffic.","a":true,"e":"It keeps many connections open slowly, shutting down workflows."}]
+  [{"s":"A DDoS attack can always be stopped by blocking one IP address.","a":false,"e":"DDoS comes from thousands of sources, often with spoofed addresses."},
+   {"s":"With SYN cookies enabled, the server keeps no queue entry for a SYN.","a":true,"e":"The connection data is encoded into the sequence number of the SYN-ACK."},
+   {"s":"A signature-based antivirus will certainly detect new zero-day malware.","a":false,"e":"A signature recognizes only known samples; new threats require behaviour analysis and EDR."},
+   {"s":"In a Cisco ACL a packet that matches no rule is permitted.","a":false,"e":"There is an implicit “deny any” at the end."},
+   {"s":"Slowloris can take down a web server with little traffic.","a":true,"e":"It slowly holds many connections open and exhausts worker processes."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 15"><script type="application/json">
-  [{"q":"Thousands of files on a file server were changed and exchanged extensions in minutes.","o":["Ransomware","DDoS","Fishing","MITM"],"a":0,"e":"Mass encryption denotes a program that requires payment."},
-   {"q":"What's the main difference between DoS and DDoS?","o":["DDoS attacks are carried out from multiple distributed sources","DDoS is only via UDP","DoS only versus websites","Farqi yo‘q"],"a":0,"e":"Distributed Multi-source, typically a botnet."},
-   {"q":"The channel is 100% occupied, and the server CPU is 10%.","o":["Hajmli (volumetric)","Ilova darajasidagi","Slowloris","Fishing"],"a":0,"e":"A -sized attack with a depleted channel capacity."},
-   {"q":"So what's the first step?","o":["SYN cookies are enabled","Antivirusni yangilash","Parollarni almashtirish","Restart the DNS"],"a":0,"e":"The SYN flood sign is SYN cookies."},
-   {"q":"In an amplification attack, who sends traffic to the victim?","o":["DNS/NTP/memcached servers that are left open","Only the attacker ' s computer","The victim ' s own router","Antivirus serveri"],"a":0,"e":"The attacker sends a request from the victim's IP address, and the response is sent to the victim by open servers."},
-   {"q":"What's the most effective way to treat slow loris?","o":["Shortest timeout and limit of connections to an IP","Kanalni kengaytirish","SYN cookies","Updating the signature database"],"a":0,"e":"The sloloris occupies connections, not a channel."},
-   {"q":"A way to see what the process is doing and stop mass encryption?","o":["Xulq-atvor tahlili","Signatura","Hash only comparison","Port skanerlash"],"a":0,"e":"Behavioral detection."},
-   {"q":"What type of firewall can recognize an app (like Telegram or YouTube)?","o":["NGFW","Stateless packet filter","Standart ACL","Hub"],"a":0,"e":"The Next-Generation Firewall works at the application level."},
-   {"q":"ACL: 10 permit tcp any any; 20 deny tcp host 5.5.5.5 any. 5.5.5.5 dan TCP paket?","o":["Past The first match in rule 10","Bloklanadi","Check rule 20 first","Router gives error"],"a":0,"e":"The first matching principle: the explicit deny had to be above the general permit."},
-   {"q":"A PowerShell command that checks the status of Windows Defender?","o":["Get-MpComputerStatus","Get-NetIPAddress","Get-ADUser","Test-Connection"],"a":0,"e":"Get-MpComputerStatus — real vaqt himoyasi, bazalar sanasi va h.k."}]
+  [{"q":"On a file server thousands of files changed within a few minutes and their extensions were replaced. The most likely threat?","o":["Ransomware","DDoS","Phishing","MITM"],"a":0,"e":"Mass encryption is a sign of ransomware."},
+   {"q":"What is the main difference between DoS and DDoS?","o":["DDoS is carried out from many distributed sources","DDoS happens only over UDP","DoS is only against websites","It makes no difference"],"a":0,"e":"Distributed means many sources, usually a botnet."},
+   {"q":"The link is 100% busy, while server CPU is 10%. Which category of attack is this?","o":["Hajmli (volumetric)","Application-level","Slowloris","Phishing"],"a":0,"e":"The link bandwidth is exhausted: a volumetric attack."},
+   {"q":"Thousands of SYN-RECV states in “ss -tan”. The first measure?","o":["Enabling SYN cookies","Updating the antivirus","Changing passwords","Restarting DNS"],"a":0,"e":"A sign of SYN flood: SYN cookies."},
+   {"q":"In an amplification attack, who sends the traffic to the victim?","o":["DNS/NTP/memcached servers left open","Only the attacker's computer","The victim's own router","Antivirus serveri"],"a":0,"e":"The attacker sends a request in the name of the victim's IP, and open servers send the reply to the victim."},
+   {"q":"The most effective measure against Slowloris?","o":["Short timeout and a per-IP connection limit","Widening the link","SYN cookies","Updating the signature database"],"a":0,"e":"Slowloris occupies connections, not the link."},
+   {"q":"Which detection method watches what a process does and stops mass encryption?","o":["Behavior analysis","Signatura","Hash comparison only","Port skanerlash"],"a":0,"e":"Behavioral detection."},
+   {"q":"Which type of firewall can recognize an application (for example Telegram or YouTube)?","o":["NGFW","Stateless packet filter","Standard ACL","Hub"],"a":0,"e":"A Next-Generation Firewall works at the application level."},
+   {"q":"ACL: 10 permit tcp any any; 20 deny tcp host 5.5.5.5 any. A TCP packet from 5.5.5.5?","o":["Passes: rule 10 matched first","Bloklanadi","Rule 20 is checked first","The router reports an error"],"a":0,"e":"First match principle: the specific deny should have been above the general permit."},
+   {"q":"Which PowerShell command checks the status of Windows Defender?","o":["Get-MpComputerStatus","Get-NetIPAddress","Get-ADUser","Test-Connection"],"a":0,"e":"Get-MpComputerStatus: real-time protection, signature date, etc."}]
   </script></div>
 </section>
 
@@ -1180,7 +1180,7 @@ Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction</pre>
     <li>Format the written paper as 6–8 pages with a list of sources.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Internet store: HTTP flood risk on the day of discounts.","Internet banking for commercial banks: large scale DDoS and phishing campaigns.","University: attack on LMS during exam days, Wi-Fi in the dorm.","Regional khokimiyat: official website and electronic system of appeals.","Internet cafes: public Wi-Fi, MITM and the spread of malware.","Online game server: UDP flooding and amplification.","Taxi booking service: an attack on the API at application level.","Private clinic: ransomware and the protection of patient data.","The IT Park startup: cloud-based services, open SSH and keystrokes.","Local ISP: open DNS resolvers and BCP 38 are supported.","Logistics warehouse: IoT devices (cameras) are at risk of being added to the botnet.","News site: Detecting traffic peaks and DDoS attacks on the day of a major event."]
+  ["Online shop: risk of an HTTP flood on a sale day.","Commercial bank's internet banking: volumetric DDoS and phishing campaigns.","University: attack on the LMS during exam days, the student dormitory Wi-Fi network.","Regional administration: the official site and the electronic appeals system.","Internet café: open Wi-Fi, MITM and the spread of malware.","Online game server: UDP flood and amplification.","Taxi ordering service: application-level attack on the API.","Private clinic: ransomware and protection of patient data.","IT Park startup: a cloud service, open SSH and leaked keys.","Local internet provider: open DNS resolvers and BCP 38.","Logistics warehouse: risk of IoT devices (cameras) joining a botnet.","News site: telling a traffic peak apart from DDoS on the day of a major event."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1525,7 +1525,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

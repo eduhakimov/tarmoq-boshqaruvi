@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "tmb", "title": "IP 编址与子网划分", "lead": "对管理员来说，IP地址不只是一串数字，而是一种<b>资源</b>：要规划、分配、记录并防止冲突。本课你将学习IPv4的结构与分类、用掩码和CIDR划分子网、IPv6地址，以及在真实单位中制定地址规划的实际问题。每个主题都配有分析器、练习器或规划模拟器。", "duration": "2 个学时（80 分钟）", "goals": ["以二进制形式读取IPv4地址，并判断它的类别、类型（私有、公有、特殊）和默认掩码", "借助掩码和CIDR前缀，手工以及用Python的ipaddress计算网络地址、广播地址、主机范围和主机数量", "用“魔数”（块大小）方法快速解决子网划分题", "按RFC 5952规则缩写和展开IPv6地址，并根据前缀识别地址类型", "用VLSM制定符合各部门需求的地址规划，并把它转换为Cisco、Windows和Linux的命令", "预见一些实际问题，例如DHCP地址池耗尽、IP冲突和分支机构网络重叠"], "plan": ["IPv4寻址与地址类别", "子网划分与掩码", "IPv6 manzillash", "IP地址分配中的实际问题"], "file": "06_IP_manzillash_va_subnetlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "tmb", "title": "IP 编址与子网划分", "lead": "对管理员来说，IP地址不只是一串数字，而是一种<b>资源</b>：要规划、分配、记录并防止冲突。本课你将学习IPv4的结构与分类、用掩码和CIDR划分子网、IPv6地址，以及在真实单位中制定地址规划的实际问题。每个主题都配有分析器、练习器或规划模拟器。", "duration": "2课时（80分钟）", "goals": ["以二进制形式读取IPv4地址，并判断它的类别、类型（私有、公有、特殊）和默认掩码", "借助掩码和CIDR前缀，手工以及用Python的ipaddress计算网络地址、广播地址、主机范围和主机数量", "用“魔数”（块大小）方法快速解决子网划分题", "按RFC 5952规则缩写和展开IPv6地址，并根据前缀识别地址类型", "用VLSM制定符合各部门需求的地址规划，并把它转换为Cisco、Windows和Linux的命令", "预见一些实际问题，例如DHCP地址池耗尽、IP冲突和分支机构网络重叠"], "plan": ["IPv4寻址与地址类别", "子网划分与掩码", "IPv6 manzillash", "IP地址分配中的实际问题"], "file": "06_IP_manzillash_va_subnetlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先自己回忆这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"IPv4 manzil","d":"32 bitli mantiqiy manzil, 4 ta oktet (8 bitdan) nuqta bilan yoziladi: <code>192.168.10.77</code>. Har oktet 0–255."},
+   {"t":"IPv4地址","d":"32 位逻辑地址，写成用点分隔的 4 个八位组（每组 8 位）：<code>192.168.10.77</code>。每个八位组取值 0–255。"},
    {"t":"网络部分与主机部分","d":"地址的左部分表示网络，右部分表示该网络中的设备（主机）。边界由掩码确定。"},
-   {"t":"网络掩码（subnet mask）","d":"32 bitli son: chapda ketma-ket 1 lar (tarmoq bitlari), o‘ngda 0 lar (xost bitlari). <code>255.255.255.0</code> = 24 ta 1."},
+   {"t":"网络掩码（subnet mask）","d":"32 位数：左侧是连续的 1（网络位），右侧是 0（主机位）。<code>255.255.255.0</code> = 24 个 1。"},
    {"t":"CIDR prefiksi","d":"Classless Inter-Domain Routing：对掩码中1的个数的简写——<code>/24</code>、<code>/26</code>。无类编址的基础（1993年）。"},
-   {"t":"Tarmoq manzili","d":"主机位全为0的地址。网络的“名称”；不分配给设备。"},
+   {"t":"网络地址","d":"主机位全为0的地址。网络的“名称”；不分配给设备。"},
    {"t":"Broadcast manzil","d":"主机位全为1的地址：发给该网络中的所有设备。不分配给设备。"},
-   {"t":"私有地址（RFC 1918）","d":"Internetda marshrutlanmaydigan diapazonlar: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Tashqariga NAT orqali chiqiladi."},
+   {"t":"私有地址（RFC 1918）","d":"在互联网上不被路由的地址段：<code>10.0.0.0/8</code>、<code>172.16.0.0/12</code>、<code>192.168.0.0/16</code>。需经 NAT 访问外网。"},
    {"t":"VLSM","d":"Variable Length Subnet Mask——把网络划分为大小不同的子网：100台主机的部门用/25，两台路由器之间的链路用/30。"},
-   {"t":"IPv6","d":"128 bitli manzil, 8 ta 16 bitli guruh o‘n oltilikda: <code>2001:db8:acad:10::1</code>. Broadcast yo‘q, LAN odatda /64."},
-   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> — DHCP javob bermaganda Windows o‘ziga avtomatik beradigan manzil. Ma’mur uchun «DHCP ishlamayapti» signali."}
+   {"t":"IPv6","d":"128 位地址，8 组 16 位十六进制数：<code>2001:db8:acad:10::1</code>。没有广播，局域网通常为 /64。"},
+   {"t":"APIPA (link-local)","d":"<code>169.254.0.0/16</code> 是 DHCP 无响应时 Windows 自动分配给自己的地址。对管理员来说，这是“DHCP 不工作”的信号。"}
   ]
   </script></div>
 </section>
@@ -731,7 +731,7 @@ h2{letter-spacing:.01em}
     <h4 style="margin-top:0">:ik-kalkulyator: IPv4分析器</h4>
     <div class="m06-row">
       <label>IP 地址<input type="text" class="m06-ip" value="192.168.10.77" spellcheck="false" aria-label="IP 地址"></label>
-      <label>前缀：<b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="prefiks"></label>
+      <label>前缀：<b class="m06-pv" style="color:var(--accent);font-family:var(--f-mono)">/24</b><input type="range" class="m06-pf" min="0" max="32" value="24" aria-label="前缀"></label>
       <button class="btn sm m06-cl" type="button">按类别</button>
     </div>
     <div class="m06-pre">
@@ -784,20 +784,20 @@ h2{letter-spacing:.01em}
       else if(p===31){ hosts='2（RFC 3021：点对点链路）'; first=n2ip(net); last=n2ip(bc); }
       else { hosts=fmt(Math.pow(2,32-p)-2); first=n2ip(net+1); last=n2ip(bc-1); }
       var inv=(~m)>>>0;
-      var rows=[['类别（旧体系）',c[0]+' sinf'+(c[0]<'D'?', standart maska /'+c[1]:'')],
+      var rows=[['类别（旧体系）',c[0]+' sinf'+(c[0]<'D'?'，默认掩码 /'+c[1]:'')],
         ['类型','<b style="color:var(--'+kd[1]+')">'+kd[0]+'</b>'],
         ['Maska',  '<code>'+n2ip(m)+'</code> (/'+p+')'],
         ['Wildcard (ACL/OSPF)','<code>'+n2ip(inv)+'</code>'],
-        ['Tarmoq manzili','<code>'+n2ip(net)+'/'+p+'</code>'],
-        ['Broadcast',p>=31?'— (yo‘q)':'<code>'+n2ip(bc)+'</code>'],
+        ['网络地址','<code>'+n2ip(net)+'/'+p+'</code>'],
+        ['Broadcast',p>=31?'—（无）':'<code>'+n2ip(bc)+'</code>'],
         ['主机范围','<code>'+first+'</code> – <code>'+last+'</code>'],
         ['可用主机',hosts],
-        ['Jami manzillar',fmt(Math.pow(2,32-p))]];
+        ['地址总数',fmt(Math.pow(2,32-p))]];
       $('.m06-tb').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('');
       var note='';
-      if(p<=30&&n===net) note=':ik-ogoh: Bu <b>tarmoq manzili</b> — uni kompyuterga berib bo‘lmaydi.';
-      else if(p<=30&&n===bc) note=':ik-ogoh: Bu <b>broadcast manzil</b> — uni kompyuterga berib bo‘lmaydi.';
-      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Prefiks sinf maskasidan farq qiladi ('+(p>c[1]?'subnetlash: '+(p-c[1])+' 位是从主机部分“借”来的':'supernetlash/umumlashtirish')+').';
+      if(p<=30&&n===net) note=':ik-ogoh: 这是<b>网络地址</b>，不能分配给计算机。';
+      else if(p<=30&&n===bc) note=':ik-ogoh: 这是<b>广播地址</b>，不能分配给计算机。';
+      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: 前缀与类别掩码不同（'+(p>c[1]?'subnetlash: '+(p-c[1])+' 位是从主机部分“借”来的':'supernetlash/umumlashtirish')+').';
       $('.m06-note').innerHTML=note;
     }
     ipI.addEventListener('input',render); pf.addEventListener('input',render);
@@ -808,12 +808,12 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-match" data-title="地址及其类型"><script type="application/json">
-  [["<code>172.20.5.9</code>","xususiy (172.16.0.0/12 ichida)"],["<code>172.40.5.9</code>","公有（B类，非私有）"],["<code>169.254.33.2</code>","APIPA——DHCP没有应答"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT——运营商的内部地址"]]
+  [["<code>172.20.5.9</code>","私有地址（在 172.16.0.0/12 内）"],["<code>172.40.5.9</code>","公有（B类，非私有）"],["<code>169.254.33.2</code>","APIPA——DHCP没有应答"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT——运营商的内部地址"]]
   </script></div>
   <div class="w-tf" data-title="快速检测：主题 6.1"><script type="application/json">
-  [{"s":"<code>191.255.0.1</code> — B sinfiga tegishli manzil.","a":true,"e":"B类：128–191。191的二进制开头是<code>10111111</code>——以“10”开头。"},
-   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"Xususiy B blok — <code>172.16.0.0/12</code>, ya’ni 172.16–172.31. 172.32 — umumiy manzil."},
-   {"s":"Kompyuterda <code>169.254.x.x</code> manzil ko‘rinsa, birinchi navbatda DHCP xizmatini va kabel/VLAN ni tekshirish kerak.","a":true,"e":"APIPA——计算机发送了DHCP Discover，但没有收到应答。"},
+  [{"s":"<code>191.255.0.1</code> 是 B 类地址。","a":true,"e":"B类：128–191。191的二进制开头是<code>10111111</code>——以“10”开头。"},
+   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"B 类私有地址块是 <code>172.16.0.0/12</code>，即 172.16–172.31。172.32 是公网地址。"},
+   {"s":"如果计算机显示 <code>169.254.x.x</code> 地址，首先应检查 DHCP 服务以及网线/VLAN。","a":true,"e":"APIPA——计算机发送了DHCP Discover，但没有收到应答。"},
    {"s":"如今的路由器在选择路由时会看地址的类别。","a":false,"e":"现代路由是无类的（CIDR）：每条路由都带有自己的前缀。"}]
   </script></div>
 </section>
@@ -875,9 +875,9 @@ for s in ipaddress.ip_network("192.168.10.0/24").subnets(new_prefix=26):
   </script></div>
 
   <div class="w-trials" data-title="先预测，再在分析器中检验"><script type="application/json">
-  [{"t":"/27 dagi xostlar","task":"<p>Tahlilchiga <code>10.5.5.100</code> yozing va prefiksni 27 ga qo‘ying.</p>","predict":{"q":"网络地址是什么？","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"Blok = 256 − 224 = 32. Bloklar: 0, 32, 64, 96, 128… 100 — 96 bilan 128 orasida.","more":"主机：.97 – .126，共30台。"},
-   {"t":"Bir subnetdami?","task":"<p>Kompyuter A: <code>192.168.1.62/26</code>, kompyuter B: <code>192.168.1.66/26</code>. A dan B ga ping qilinadi.</p>","predict":{"q":"A把数据包发给谁？","o":["To‘g‘ridan-to‘g‘ri B ga","发给网关——B在另一个子网","Broadcast qiladi","不发给任何人——报错"],"a":1},"result":"A: <code>192.168.1.0/26</code>, B: <code>192.168.1.64/26</code> — turli subnetlar","why":"Raqamlar yaqin bo‘lsa ham, chegara 64 da o‘tadi. A shlyuz orqali yuboradi; shlyuz yo‘q bo‘lsa — ulanish yo‘q.","more":"这是“电脑就挨着放，ping却不通”这类投诉的经典原因。"},
-   {"t":"/23 maskaning uchinchi okteti","task":"<p>Tahlilchida <code>172.16.7.200</code> va /23 ni tekshiring.</p>","predict":{"q":"Tarmoq manzili?","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"/23 da qiziq oktet — uchinchi: 256 − 254 = 2. Bloklar: 0, 2, 4, 6, 8… 7 — 6-blok ichida.","more":"Demak, <code>172.16.7.0</code> bu tarmoqda oddiy xost manzili bo‘la oladi!"}]
+  [{"t":"/27 中的主机数","task":"<p>在分析器中输入 <code>10.5.5.100</code>，并把前缀设为 27。</p>","predict":{"q":"网络地址是什么？","o":["10.5.5.96","10.5.5.64","10.5.5.100","10.5.5.0"],"a":0},"result":"<code>10.5.5.96/27</code>, broadcast <code>10.5.5.127</code>","why":"块大小 = 256 − 224 = 32。各块：0、32、64、96、128…… 100 位于 96 与 128 之间。","more":"主机：.97 – .126，共30台。"},
+   {"t":"在同一子网吗？","task":"<p>计算机 A：<code>192.168.1.62/26</code>，计算机 B：<code>192.168.1.66/26</code>。A 对 B 执行 ping。</p>","predict":{"q":"A把数据包发给谁？","o":["直接发给 B","发给网关——B在另一个子网","发送广播","不发给任何人——报错"],"a":1},"result":"A：<code>192.168.1.0/26</code>，B：<code>192.168.1.64/26</code>，是不同的子网","why":"虽然数字很接近，但边界在 64。A 经网关发送；没有网关就无法连通。","more":"这是“电脑就挨着放，ping却不通”这类投诉的经典原因。"},
+   {"t":"/23 掩码的第三个八位组","task":"<p>在分析器中用 /23 检查 <code>172.16.7.200</code>。</p>","predict":{"q":"网络地址？","o":["172.16.6.0","172.16.7.0","172.16.7.128","172.16.0.0"],"a":0},"result":"<code>172.16.6.0/23</code>, broadcast <code>172.16.7.255</code>","why":"/23 中的关键八位组是第三个：256 − 254 = 2。各块：0、2、4、6、8…… 7 在第 6 块内。","more":"所以 <code>172.16.7.0</code> 在这个网络中可以是普通的主机地址！"}]
   </script></div>
 
   <div class="boss">
@@ -1011,24 +1011,24 @@ $ ping -6 -c 3 2001:db8:acad:10::1</pre></div><p><code>fe80::20c:29ff:fe4a:1b2c<
     function next(){ cur=gen(); done=false; $('.m06v-q').textContent=mode()==='c'?cur:compress(cur); $('.m06v-in').value=''; $('.m06v-fb').innerHTML=mode()==='c'?'请写出规范的简短形式。':'请写出完整形式（8组，每组4位）。'; }
     function check(){
       var v=$('.m06v-in').value.trim().toLowerCase(), fb=$('.m06v-fb'), good=false;
-      if(!v){ fb.textContent='Javob yozing.'; return; }
+      if(!v){ fb.textContent='请写出答案。'; return; }
       if(mode()==='c'){
         var ex=expand(v);
-        if(ex===null) fb.innerHTML=':ik-xato: Sintaksis xato: bunday IPv6 yozuvi mumkin emas (<code>::</code> ikki marta yoki guruh 4 xonadan uzun?).';
-        else if(ex!==cur) fb.innerHTML=':ik-xato: Bu boshqa manzil. Kengaytirganda <code>'+ex+'</code> chiqadi.';
-        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin kanonik emas. RFC 5952 bo‘yicha: <code>'+compress(cur)+'</code> (boshlang‘ich nollar tashlanadi, <code>::</code> — eng uzun nol zanjiri o‘rniga, bitta nol guruhga emas).';
+        if(ex===null) fb.innerHTML=':ik-xato: 语法错误：不存在这样的 IPv6 写法（<code>::</code> 出现两次，或某组超过 4 位？）。';
+        else if(ex!==cur) fb.innerHTML=':ik-xato: 这是另一个地址。展开后 <code>'+ex+'结果是 </code>。';
+        else if(v!==compress(cur)) fb.innerHTML=':ik-ogoh: 地址正确，但不是规范写法。按照 RFC 5952：<code>'+compress(cur)+'</code>（省略前导零，<code>::</code> 用来代替最长的连续零组，而不是单个零组）。';
         else good=true;
       } else {
         if(v===cur) good=true;
-        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: Manzil to‘g‘ri, lekin to‘liq emas: har bir guruh 4 xonali va 8 ta bo‘lsin: <code>'+cur+'</code>.';
-        else fb.innerHTML=':ik-xato: Xato. Nechta nol guruh tushib qolganini sanang: 8 − (ko‘rinib turgan guruhlar soni).';
+        else if(expand(v)===cur) fb.innerHTML=':ik-ogoh: 地址正确，但不是完整写法：每组应为 4 位，共 8 组：<code>'+cur+'</code>.';
+        else fb.innerHTML=':ik-xato: 错误。数一数省略了多少个零组：8 −（可见的组数）。';
       }
-      if(good){ fb.innerHTML=':ik-ok: <b>To‘g‘ri!</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'IPv6缩写训练器'); if(ok===5&&window.KG) KG.toast(':ik-kubok: IPv6 trenajori bajarildi!'); } setTimeout(next,900); }
+      if(good){ fb.innerHTML=':ik-ok: <b>正确！</b>'; if(!done){ done=true; ok=Math.min(5,ok+1); $('.m06v-st').textContent=ok+' / 5'; if(window.KG&&KG.setScore) KG.setScore('m06-v6',ok,5,'IPv6缩写训练器'); if(ok===5&&window.KG) KG.toast(':ik-kubok: IPv6 训练已完成！'); } setTimeout(next,900); }
     }
     $('.m06v-ok').addEventListener('click',check);
     $('.m06v-in').addEventListener('keydown',function(e){ if(e.key==='Enter') check(); });
     $('.m06v-nx').addEventListener('click',next);
-    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='Javob: <code>'+(mode()==='c'?compress(cur):cur)+'</code> (bu savol hisobga olinmaydi)'; });
+    $('.m06v-sh').addEventListener('click',function(){ done=true; $('.m06v-fb').innerHTML='答案：<code>'+(mode()==='c'?compress(cur):cur)+'</code>（本题不计分）'; });
     W.querySelectorAll('input[name=m06v-m]').forEach(function(r){ r.addEventListener('change',next); });
     next();
   })();
@@ -1051,9 +1051,9 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
   </script></div>
 
   <div class="w-tf" data-title="快速检测：IPv6"><script type="application/json">
-  [{"s":"<code>2001:db8::1::5</code> — to‘g‘ri IPv6 yozuvi.","a":false,"e":"<code>::</code> faqat bir marta ishlatiladi, aks holda manzil bir ma’noli emas."},
+  [{"s":"<code>2001:db8::1::5</code> 是正确的 IPv6 写法。","a":false,"e":"<code>::</code> 只能使用一次，否则地址会产生歧义。"},
    {"s":"每个IPv6接口都有<code>fe80::/10</code>link-local地址。","a":true,"e":"link-local地址会自动生成，供NDP、OSPFv3等协议使用。"},
-   {"s":"IPv6 da broadcast manzil <code>ffff:ffff:…</code> ko‘rinishida bo‘ladi.","a":false,"e":"IPv6 da broadcast yo‘q, uning vazifasini multicast (masalan, <code>ff02::1</code>) bajaradi."},
+   {"s":"IPv6 中的广播地址形如 <code>ffff:ffff:…</code>。","a":false,"e":"IPv6 没有广播，它的作用由组播（例如 <code>ff02::1</code>）承担。"},
    {"s":"如果运营商给一个组织分配/48，就可以建立65 536个/64局域网。","a":true,"e":"64 − 48 = 16 bit → 2<sup>16</sup> = 65 536 subnet."}]
   </script></div>
 </section>
@@ -1128,28 +1128,28 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
     var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C','#2DD4BF','#F87171','#A3E635','#E879F9'];
     function plan(){
       var b=$('.m06l-base').value.trim().split('/'), base=ip2n(b[0]), bp=+b[1], msg=$('.m06l-msg');
-      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">Blokni <code>10.15.0.0/22</code> ko‘rinishida yozing (prefiks 8–30).</span>'; return; }
+      if(base===null||!(bp>=8&&bp<=30)){ msg.innerHTML='<span style="color:var(--bad)">按 <code>10.15.0.0/22</code> 的形式输入地址块（前缀 8–30）。</span>'; return; }
       var size=Math.pow(2,32-bp); base=base-(base%size);
       var items=[];
       $('.m06l-ta').value.split('\n').forEach(function(l){ var m=l.match(/^\s*(.+?)\s*:\s*(\d+)\s*$/); if(m&&+m[2]>0) items.push({nom:m[1],need:+m[2]}); });
-      if(!items.length){ msg.textContent='Ro‘yxat bo‘sh.'; return; }
+      if(!items.length){ msg.textContent='列表为空。'; return; }
       items.sort(function(x,y){ return y.need-x.need; });
       var ptr=base, end=base+size, rows=[], bar='', used=0, bad=[];
       items.forEach(function(it,i){
         var h=2; while(Math.pow(2,h)-2<it.need) h++; var sz=Math.pow(2,h), p=32-h;
         if(it.need===2){ sz=4; p=30; }
         if(ptr%sz) ptr+=sz-(ptr%sz);
-        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' kerak)'); return; }
+        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' ，需要）'); return; }
         var c=COL[i%COL.length];
         rows.push('<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+esc(it.nom)+'</td><td>'+it.need+'</td><td><code>'+n2ip(ptr)+'/'+p+'</code></td><td><code>'+n2ip(ptr+1)+'</code></td><td><code>'+n2ip(ptr+1)+' – '+n2ip(ptr+sz-2)+'</code></td><td>'+(sz-2)+' ('+Math.round(it.need*100/(sz-2))+'%)</td></tr>');
         bar+='<span style="width:'+(sz*100/size)+'%;background:'+c+'" title="'+esc(it.nom)+' '+n2ip(ptr)+'/'+p+'">/'+p+'</span>';
         used+=sz; ptr+=sz;
       });
-      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">bo‘sh</span>';
+      if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">空</span>';
       $('.m06l-bar').innerHTML=bar; $('.m06l-tb').innerHTML=rows.join('');
       var need=items.reduce(function(a,x){return a+x.need;},0);
-      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), bo‘sh: '+(size-used)+'. Haqiqiy ehtiyoj '+need+' 台主机——其余是增长余量和“取整”造成的浪费。';
-      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Sig‘madi: '+bad.map(esc).join(', ')+'.</span> Kattaroq blok kerak yoki ehtiyojni qayta ko‘rib chiqing.<br>'+t;
+      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%），空闲： '+(size-used)+'。实际需求 '+need+' 台主机——其余是增长余量和“取整”造成的浪费。';
+      if(bad.length) t='<span style="color:var(--bad)">:ik-xato: 放不下： '+bad.map(esc).join(', ')+'。</span> 需要更大的地址块，或重新评估需求。<br>'+t;
       else t=':ik-ok: '+t;
       msg.innerHTML=t;
     }
@@ -1263,27 +1263,27 @@ else:
     <div><span class="e">:ik-kamera:</span><b>监控摄像头</b>单独的子网和VLAN：摄像头看不到办公电脑，而NVR服务器能看到所有设备。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"<code>10.1.1.0/25</code> va <code>10.1.1.128/25</code> — bitta /24 ning ikki yarmi.","a":true,"e":"/25 bloki 128: .0–.127 va .128–.255."},
-   {"s":"/28 subnetda 16 ta qurilmaga manzil berish mumkin.","a":false,"e":"2<sup>4</sup> − 2 = 14 ta xost."},
-   {"s":"<code>255.255.252.0</code> maskasi /22 ga teng.","a":true,"e":"8+8+6 = 22 ta bir (252 = 11111100)."},
-   {"s":"<code>2001:db8:0:0:8:800:200c:417a</code> ning kanonik ko‘rinishi <code>2001:db8::8:800:200c:417a</code>.","a":true,"e":"两个零组被替换成了<code>::</code>。"},
-   {"s":"Ikki filialda bir xil <code>192.168.1.0/24</code> bo‘lishi ular VPN bilan ulanganda muammo tug‘dirmaydi.","a":false,"e":"路由器不知道该往哪个方向发送——网络重叠了。可以用NAT“打补丁”，但正确的做法是制定唯一的规划。"}]
+  [{"s":"<code>10.1.1.0/25</code> 和 <code>10.1.1.128/25</code> 是同一个 /24 的两半。","a":true,"e":"/25 的块大小为 128：.0–.127 和 .128–.255。"},
+   {"s":"/28 子网可以给 16 台设备分配地址。","a":false,"e":"2<sup>4</sup> − 2 = 14 台主机。"},
+   {"s":"掩码 <code>255.255.252.0</code> 相当于 /22。","a":true,"e":"8+8+6 = 22 个 1（252 = 11111100）。"},
+   {"s":"<code>2001:db8:0:0:8:800:200c:417a</code> 的规范写法是 <code>2001:db8::8:800:200c:417a</code>。","a":true,"e":"两个零组被替换成了<code>::</code>。"},
+   {"s":"两个分部使用相同的 <code>192.168.1.0/24</code>，在用 VPN 互连时不会产生问题。","a":false,"e":"路由器不知道该往哪个方向发送——网络重叠了。可以用NAT“打补丁”，但正确的做法是制定唯一的规划。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 6 结业测试"><script type="application/json">
-  [{"q":"<code>130.45.12.9</code> qaysi sinfga tegishli?","o":["B","A","C","D"],"a":0,"e":"第一个八位组在128–191范围内——B类。"},
-   {"q":"哪个地址是私有地址（RFC 1918）？","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"172.16.0.0/12 bloki 172.16–172.31 ni qamraydi."},
-   {"q":"<code>192.168.5.130/27</code> ning tarmoq manzili qaysi?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
-   {"q":"<code>/26</code> subnetda nechta xost bo‘ladi?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
-   {"q":"<code>255.255.255.240</code> qaysi prefiksga teng?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
-   {"q":"Kompyuterda <code>169.254.20.11</code> manzil ko‘rindi. Eng ehtimolli sabab?","o":["DHCP服务器没有应答","运营商使用CGNAT","计算机处于环回模式","地址是手工正确输入的"],"a":0,"e":"APIPA——当DHCP Discover得不到应答时自动分配。"},
-   {"q":"<code>2001:0db8:0000:0000:0000:0000:0001:0000</code> ning kanonik ko‘rinishi?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"Eng uzun nol zanjiri (4 ta) <code>::</code>; oxirgi bitta nol guruh <code>0</code> bo‘lib qoladi."},
-   {"q":"<code>fe80::1</code> qaysi turdagi IPv6 manzil?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10是link-local，不会穿过路由器。"},
+  [{"q":"<code>130.45.12.9</code> 属于哪一类地址？","o":["B","A","C","D"],"a":0,"e":"第一个八位组在128–191范围内——B类。"},
+   {"q":"哪个地址是私有地址（RFC 1918）？","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"172.16.0.0/12 地址块涵盖 172.16–172.31。"},
+   {"q":"<code>192.168.5.130/27</code> 的网络地址是什么？","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
+   {"q":"<code>/26</code> 子网中有多少台主机？","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
+   {"q":"<code>255.255.255.240</code> 等于哪个前缀？","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
+   {"q":"计算机显示地址 <code>169.254.20.11</code>。最可能的原因是什么？","o":["DHCP服务器没有应答","运营商使用CGNAT","计算机处于环回模式","地址是手工正确输入的"],"a":0,"e":"APIPA——当DHCP Discover得不到应答时自动分配。"},
+   {"q":"<code>2001:0db8:0000:0000:0000:0000:0001:0000</code> 的规范写法是什么？","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"最长的连续零组（4 组）写成 <code>::</code>；末尾单独的零组保留为 <code>0</code>。"},
+   {"q":"<code>fe80::1</code> 是哪种类型的 IPv6 地址？","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10是link-local，不会穿过路由器。"},
    {"q":"对于有120台主机的部门，最节省的子网是哪个？","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 xost ≥ 120; /26 → 62 yetmaydi."},
-   {"q":"VLSM中子网按什么顺序放置？","o":["按主机数从大到小","Alifbo tartibida","Kichikdan kattaga","Tasodifiy"],"a":0,"e":"从最大的开始能保持边界正确，也不会留下空的“空洞”。"}]
+   {"q":"VLSM中子网按什么顺序放置？","o":["按主机数从大到小","Alifbo tartibida","从小到大","Tasodifiy"],"a":0,"e":"从最大的开始能保持边界正确，也不会留下空的“空洞”。"}]
   </script></div>
 </section>
 
@@ -1313,18 +1313,18 @@ else:
     <li>针对一个部门，写出Cisco接口、Windows DHCP作用域（PowerShell）和Linux netplan配置。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Tuman hokimiyati, blok 10.15.0.0/22: devonxona 100, moliya 50, qurilish 28, kadrlar 12, kameralar 60, mehmon Wi-Fi 200, 2 ta router kanali.",
-   "Bank filiali, blok 10.17.24.0/24: kassa terminallari 20, operatorlar 40, bankomatlar 6, xavfsizlik kameralari 25, serverlar 10, 1 ta provayder kanali.",
-   "Universitet o‘quv binosi, blok 172.20.0.0/21: talabalar Wi-Fi 900, kompyuter sinflari 4×30, o‘qituvchilar 80, printerlar 15, 3 ta router kanali.",
-   "Internet-kafe tarmog‘i (3 ta zal), blok 192.168.40.0/24: 1-zal 40, 2-zal 25, 3-zal 15, kassa 3, Wi-Fi mijozlar 60.",
-   "Uzum buyurtmalarni topshirish punkti tarmog‘i, blok 10.60.8.0/23: skanerlar 120, xodimlar 45, kameralar 70, terminal-kioskalar 12, ofis 20.",
-   "IT Park rezidenti (startap ofisi), blok 172.18.32.0/22: dasturchilar 150, test serverlari 60, mehmon Wi-Fi 250, IP-telefonlar 40, VPN mijozlar 100.",
-   "Klinika, blok 10.30.0.0/23: shifokorlar 60, qabulxona 10, tibbiy uskunalar 35, kameralar 40, bemorlar Wi-Fi 200, laboratoriya 25.",
-   "Maktab, blok 192.168.100.0/22: o‘quvchilar planshetlari 400, informatika xonalari 3×25, o‘qituvchilar 60, ma’muriyat 12, kameralar 50.",
-   "Viloyat soliq boshqarmasi, blok 10.44.0.0/22: inspektorlar 220, call-markaz 60, serverlar 30, arxiv skanerlari 15, 4 ta tuman kanali.",
-   "Mehmonxona, blok 172.25.16.0/22: mehmon xonalari Wi-Fi 500, resepshn 8, restoran kassalari 12, xodimlar 50, IPTV 120.",
-   "Logistika ombori, blok 10.80.0.0/22: terminallar 180, RFID o‘quvchilar 90, ofis 35, kameralar 64, 2 ta router kanali.",
-   "Kollej, blok 192.168.64.0/22: talabalar 350, kompyuter xonalari 5×20, o‘qituvchilar 70, kutubxona 25, 1 ta provayder kanali."]
+  ["区政府，地址块 10.15.0.0/22：办公室 100、财务 50、建设 28、人事 12、摄像头 60、访客 Wi-Fi 200、2 条路由器链路。",
+   "银行分行，地址块 10.17.24.0/24：收银终端 20、柜员 40、ATM 机 6、安防摄像头 25、服务器 10、1 条运营商链路。",
+   "大学教学楼，地址块 172.20.0.0/21：学生 Wi-Fi 900、计算机教室 4×30、教师 80、打印机 15、3 条路由器链路。",
+   "网吧网络（3 个大厅），地址块 192.168.40.0/24：1 号厅 40、2 号厅 25、3 号厅 15、收银台 3、Wi-Fi 顾客 60。",
+   "Uzum 订单自提点网络，地址块 10.60.8.0/23：扫描器 120、员工 45、摄像头 70、自助终端 12、办公室 20。",
+   "IT Park 入驻企业（初创公司办公室），地址块 172.18.32.0/22：开发人员 150、测试服务器 60、访客 Wi-Fi 250、IP 电话 40、VPN 客户端 100。",
+   "诊所，地址块 10.30.0.0/23：医生 60、接待处 10、医疗设备 35、摄像头 40、患者 Wi-Fi 200、化验室 25。",
+   "学校，地址块 192.168.100.0/22：学生平板 400、信息技术教室 3×25、教师 60、行政 12、摄像头 50。",
+   "州税务局，地址块 10.44.0.0/22：稽查员 220、呼叫中心 60、服务器 30、档案扫描仪 15、4 条区级链路。",
+   "酒店，地址块 172.25.16.0/22：客房 Wi-Fi 500、前台 8、餐厅收银机 12、员工 50、IPTV 120。",
+   "物流仓库，地址块 10.80.0.0/22：终端 180、RFID 读写器 90、办公室 35、摄像头 64、2 条路由器链路。",
+   "职业学院，地址块 192.168.64.0/22：学生 350、计算机房 5×20、教师 70、图书馆 25、1 条运营商链路。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1522,7 +1522,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1536,7 +1536,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

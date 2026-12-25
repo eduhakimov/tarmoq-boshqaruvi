@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Soket (socket)","d":"Один конец соединения: IP-адрес + порт + протокол. TCP-соединение определяется четырёхмерностью: источник IP, исходный порт, адрес IP, порт адреса."},
-   {"t":"Эфемерный порт","d":"Mijoz ulanish uchun vaqtincha oladigan port. IANA bo‘yicha 49152–65535; Windows ham shu oraliqdan foydalanadi, Linux’da odatda 32768–60999."},
-   {"t":"Трехсторонняя поддержка","d":"Three-way handshake: SYN → SYN-ACK → ACK. Обе стороны обмениваются исходными номерами (ISN) и устанавливают соединение."},
-   {"t":"Seq / Ack","d":"Seq номер первого байта в сегменте. Ack номер следующего байта, который ожидает получатель (все до этого числа)."},
-   {"t":"Oyna (window)","d":"Количество байтов, которое получатель может принять без подтверждения."},
-   {"t":"Передача (ретрансляция)","d":"Перенаправление неподтвержденного сегмента: при окончании таймера (RTO) или появлении 3 повторных ACK (fast retransmit)."},
-   {"t":"TIME_WAIT","d":"Окончательное состояние стороны, первой закрывшей соединение: она будет ждать некоторое время, чтобы не допустить ошибки отстающих сегментов и перейти на новое соединение."},
-   {"t":"MSS / MTU","d":"MTU — kanal qatlami bir kadrda tashiy oladigan maksimal IP paket (Ethernet’da 1500 bayt). MSS — bitta TCP segmentidagi foydali ma’lumot (odatda 1460 = 1500 − 20 IP − 20 TCP)."}
+   {"t":"Soket (socket)","d":"Один конец соединения: IP-адрес + порт + протокол. TCP-соединение определяется четвёркой: IP источника, порт источника, IP назначения, порт назначения."},
+   {"t":"Эфемерный (динамический) порт","d":"Порт, который клиент временно получает для соединения. По IANA 49152–65535; Windows тоже использует этот диапазон, в Linux обычно 32768–60999."},
+   {"t":"Трёхстороннее рукопожатие","d":"Three-way handshake: SYN → SYN-ACK → ACK. Обе стороны обмениваются начальными порядковыми номерами (ISN) и устанавливают соединение."},
+   {"t":"Seq / Ack","d":"Seq — порядковый номер первого байта в сегменте. Ack — номер следующего байта, который ждёт получатель (всё до него получено)."},
+   {"t":"Окно (window)","d":"Количество байт, которое получатель может принять без подтверждения. Через него работает управление потоком (flow control)."},
+   {"t":"Повторная передача (retransmission)","d":"Повторная отправка сегмента, на который не пришло подтверждение: по истечении таймера (RTO) или после 3 повторных ACK (fast retransmit)."},
+   {"t":"TIME_WAIT","d":"Конечное состояние стороны, первой закрывшей соединение: она некоторое время ждёт, чтобы запоздавшие сегменты не попали в новое соединение."},
+   {"t":"MSS / MTU","d":"MTU — максимальный IP-пакет, который канальный уровень переносит в одном кадре (в Ethernet 1500 байт). MSS — полезные данные в одном TCP-сегменте (обычно 1460 = 1500 − 20 IP − 20 TCP)."}
   ]
   </script></div>
 </section>
@@ -750,26 +750,26 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
     var w=document.getElementById('a03-tcp'); if(!w) return;
     var NS='http://www.w3.org/2000/svg', svg=w.querySelector('.a03-svg');
     var N=[ // d: 1 = C->S, -1 = S->C ; q: fields hidden for practice
-      {d:1,f:'SYN',s:4000,a:0,l:0,cs:'SYN_SENT',ss:'SYN_RECEIVED',m:'Mijoz ulanish so‘raydi. ISN=4000. Server LISTEN holatidan SYN_RECEIVED ga o‘tadi.'},
-      {d:-1,f:'SYN, ACK',s:9000,a:4001,l:0,q:['a'],m:'Server rozi: o‘z ISN=9000 ni yuboradi va mijozning SYN ini tasdiqlaydi: Ack = 4000 + 1.'},
-      {d:1,f:'ACK',s:4001,a:9001,l:0,cs:'ESTABLISHED',ss:'ESTABLISHED',q:['s','a'],m:'Трехстороннее рукопожатие завершено.'},
-      {d:1,f:'PSH, ACK',s:4001,a:9001,l:300,q:['s'],m:'HTTP-запрос: 300 байт. ACK-only сегмент не превысил Seq, поэтому Seq остается 4001.'},
+      {d:1,f:'SYN',s:4000,a:0,l:0,cs:'SYN_SENT',ss:'SYN_RECEIVED',m:'Клиент запрашивает соединение. ISN=4000. Сервер переходит из LISTEN в SYN_RECEIVED.'},
+      {d:-1,f:'SYN, ACK',s:9000,a:4001,l:0,q:['a'],m:'Сервер согласен: отправляет свой ISN=9000 и подтверждает SYN клиента: Ack = 4000 + 1.'},
+      {d:1,f:'ACK',s:4001,a:9001,l:0,cs:'ESTABLISHED',ss:'ESTABLISHED',q:['s','a'],m:'Трёхстороннее рукопожатие завершено. Обе стороны ESTABLISHED.'},
+      {d:1,f:'PSH, ACK',s:4001,a:9001,l:300,q:['s'],m:'HTTP-запрос: 300 байт. ACK-only сегмент не увеличил Seq, поэтому Seq по-прежнему 4001.'},
       {d:-1,f:'ACK',s:9001,a:4301,l:0,q:['a'],m:'Server 300 baytni oldi: Ack = 4001 + 300 = 4301.'},
-      {d:-1,f:'ACK',s:9001,a:4301,l:1000,m:'Javobning 1-bo‘lagi: 1000 bayt, Seq=9001.'},
-      {d:-1,f:'ACK',s:10001,a:4301,l:1000,q:['s'],m:'2-bo‘lak: Seq = 9001 + 1000 = 10001.'},
-      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,q:['s'],m:'3-bo‘lak: 600 bayt, Seq = 10001 + 1000 = 11001.'},
-      {d:1,f:'ACK',s:4301,a:11601,l:0,q:['s','a'],m:'Mijoz hammasini oldi — bitta yig‘ma tasdiq (cumulative ACK): Ack = 11001 + 600 = 11601.'},
-      {d:1,f:'FIN, ACK',s:4301,a:11601,l:0,cs:'FIN_WAIT_1',m:'Клиент начинает закрытие (FIN). FIN также считается как 1 байт.'},
-      {d:-1,f:'ACK',s:11601,a:4302,l:0,cs:'FIN_WAIT_2',ss:'CLOSE_WAIT',q:['a'],m:'Server FIN ni tasdiqladi: Ack = 4301 + 1. Server ilovasi o‘z ishini tugatguncha CLOSE_WAIT.'},
-      {d:-1,f:'FIN, ACK',s:11601,a:4302,l:0,ss:'LAST_ACK',m:'Сервер тоже закроется.'},
-      {d:1,f:'ACK',s:4302,a:11602,l:0,cs:'TIME_WAIT',ss:'CLOSED',q:['s','a'],m:'Клиент отправляет последний ACK и ждет в TIME_WAIT (обычно до 2 минут в Windows), затем CLOSED.'}
+      {d:-1,f:'ACK',s:9001,a:4301,l:1000,m:'1-я часть ответа: 1000 байт, Seq=9001.'},
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,q:['s'],m:'2-я часть: Seq = 9001 + 1000 = 10001.'},
+      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,q:['s'],m:'3-я часть: 600 байт, Seq = 10001 + 1000 = 11001.'},
+      {d:1,f:'ACK',s:4301,a:11601,l:0,q:['s','a'],m:'Клиент получил всё — одно накопительное подтверждение (cumulative ACK): Ack = 11001 + 600 = 11601.'},
+      {d:1,f:'FIN, ACK',s:4301,a:11601,l:0,cs:'FIN_WAIT_1',m:'Клиент начинает закрытие (FIN). FIN тоже считается за 1 «байт».'},
+      {d:-1,f:'ACK',s:11601,a:4302,l:0,cs:'FIN_WAIT_2',ss:'CLOSE_WAIT',q:['a'],m:'Сервер подтвердил FIN: Ack = 4301 + 1. CLOSE_WAIT, пока приложение сервера не закончит работу.'},
+      {d:-1,f:'FIN, ACK',s:11601,a:4302,l:0,ss:'LAST_ACK',m:'Сервер тоже закрывает.'},
+      {d:1,f:'ACK',s:4302,a:11602,l:0,cs:'TIME_WAIT',ss:'CLOSED',q:['s','a'],m:'Клиент отправляет последний ACK и ждёт в TIME_WAIT (в Windows обычно до 2 минут), затем CLOSED.'}
     ];
     var LS=N.slice(0,6).concat([
-      {d:-1,f:'ACK',s:10001,a:4301,l:1000,lost:1,m:'Часть 2 потеряна в пути (например, из-за шума Wi-Fi или трафика маршрутизатора).'},
-      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,m:'Третья часть прибыла, но она вне очереди: клиент ожидает 10001.'},
-      {d:1,f:'ACK',s:4301,a:10001,l:0,dup:1,m:'Mijoz yana Ack=10001 yuboradi — «10001 dan boshlab hali yo‘q». Bu takroriy ACK (dup ACK). 11001–11600 baytlar buferda saqlanadi.'},
-      {d:-1,f:'ACK',s:10001,a:4301,l:1000,re:1,m:'Сервер ретранслирует пропущенный сегмент: из-за окончания таймера или повторных ACK.'},
-      {d:1,f:'ACK',s:4301,a:11601,l:0,m:'Bo‘shliq to‘ldi: mijoz endi hammasini birdan tasdiqlaydi — Ack=11601 (11001–11600 qayta yuborilmadi!).'}
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,lost:1,m:'2-я часть потерялась в пути (например, из-за помех Wi-Fi или перегруженного маршрутизатора).'},
+      {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,m:'3-я часть дошла, но она «вне очереди»: клиент ждёт 10001.'},
+      {d:1,f:'ACK',s:4301,a:10001,l:0,dup:1,m:'Клиент снова шлёт Ack=10001 — «начиная с 10001 ещё нет». Это повторный ACK (dup ACK). Байты 11001–11600 хранятся в буфере.'},
+      {d:-1,f:'ACK',s:10001,a:4301,l:1000,re:1,m:'Сервер повторно отправляет потерянный сегмент (retransmission) из-за истечения таймера или повторных ACK.'},
+      {d:1,f:'ACK',s:4301,a:11601,l:0,m:'Пробел заполнен: теперь клиент подтверждает всё сразу — Ack=11601 (11001–11600 повторно не отправлялись!).'}
     ]).concat(N.slice(9));
     var seq=N, step=0, CST='CLOSED', SST='LISTEN';
     function el(t,a){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); return e; }
@@ -778,7 +778,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       while(svg.firstChild) svg.removeChild(svg.firstChild);
       var X1=150, X2=490, Y0=48, DY=Math.min(36,(560-70)/seq.length);
       svg.setAttribute('viewBox','0 0 640 '+(Y0+DY*seq.length+30));
-      txt(X1,20,'Noutbuk (mijoz)','#FBBF24','middle',12); txt(X2,20,'Server :80','#22D3EE','middle',12);
+      txt(X1,20,'Ноутбук (клиент)','#FBBF24','middle',12); txt(X2,20,'Server :80','#22D3EE','middle',12);
       svg.appendChild(el('line',{x1:X1,y1:30,x2:X1,y2:Y0+DY*seq.length+10,stroke:'#FBBF24','stroke-width':2}));
       svg.appendChild(el('line',{x1:X2,y1:30,x2:X2,y2:Y0+DY*seq.length+10,stroke:'#22D3EE','stroke-width':2}));
       var cs='CLOSED', ss='LISTEN';
@@ -791,20 +791,20 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
         if(g.cs){ cs=g.cs; txt(X1-8,y2+4,cs,'#FBBF24','end',10); } if(g.ss){ ss=g.ss; txt(X2+8,y2+4,ss,'#22D3EE','start',10); }
       }
       if(step===seq.length&&cs==='TIME_WAIT') txt(X1-8,Y0+DY*seq.length+8,'→ CLOSED','#748094','end',10);
-      w.querySelector('.a03-msg').innerHTML=step?('<b>'+step+'-segment.</b> '+seq[step-1].m):'Клиент CLOSED, сервер LISTEN на порту 80. Нажмите Следующий сегмент.';
+      w.querySelector('.a03-msg').innerHTML=step?('<b>'+step+'-segment.</b> '+seq[step-1].m):'Клиент CLOSED, сервер в LISTEN на порту 80. Нажмите «Следующий сегмент».';
     }
     function table(){ var tb=w.querySelector('.a03-tb'); tb.innerHTML='';
       N.forEach(function(g,i){ var tr=document.createElement('tr');
         function cell(k,v){ var td=document.createElement('td'); if(g.q&&g.q.indexOf(k)>=0){ var inp=document.createElement('input'); inp.dataset.v=v; inp.setAttribute('aria-label',(i+1)+'-segment '+k); td.appendChild(inp); } else td.textContent=v; return td; }
         var c0=document.createElement('td'); c0.textContent=i+1; tr.appendChild(c0);
-        var c1=document.createElement('td'); c1.textContent=g.d>0?'mijoz → server':'server → mijoz'; tr.appendChild(c1);
+        var c1=document.createElement('td'); c1.textContent=g.d>0?'mijoz → server':'сервер → клиент'; tr.appendChild(c1);
         var c2=document.createElement('td'); c2.textContent=g.f; tr.appendChild(c2);
         tr.appendChild(cell('s',g.s)); tr.appendChild(cell('a',g.f.indexOf('ACK')>=0?g.a:'—')); var c5=document.createElement('td'); c5.textContent=g.l; tr.appendChild(c5);
         tb.appendChild(tr); }); }
     w.querySelector('.a03-ch').addEventListener('click',function(){ var ins=w.querySelectorAll('.a03-tb input'), ok=0;
       ins.forEach(function(x){ var good=String(x.value).trim()===String(x.dataset.v); x.className=good?'ok':'no'; if(good) ok++; });
-      w.querySelector('.a03-r').textContent=ok+' / '+ins.length+' to‘g‘ri';
-      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-tcp',ok,ins.length,'Таблица TCP Seq/Ack'); if(ok===ins.length&&window.KG) window.KG.toast(':ik-kubok: Seq/Ack hisobi mukammal!'); });
+      w.querySelector('.a03-r').textContent=ok+' / '+ins.length+' верно';
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a03-tcp',ok,ins.length,'Таблица TCP Seq/Ack'); if(ok===ins.length&&window.KG) window.KG.toast(':ik-kubok: Расчёт Seq/Ack безупречен!'); });
     w.querySelector('.a03-nx').addEventListener('click',function(){ if(step<seq.length){ step++; draw(); } });
     w.querySelector('.a03-all').addEventListener('click',function(){ step=seq.length; draw(); });
     w.querySelector('.a03-rs').addEventListener('click',function(){ step=0; draw(); });
@@ -847,12 +847,12 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       R.filter(function(r){ return cur==='Hammasi'||(cur==='UDP'?r[0]==='UDP':r[3]===cur); }).forEach(function(r){ s+='  '+pad(r[0],7)+pad(r[1],23)+pad(r[2],23)+pad(r[3],16)+r[4]+'\n'; });
       w.querySelector('.a03n-o').textContent=s; w.querySelectorAll('.a03n-b button').forEach(function(b){ b.classList.toggle('on',b.textContent===cur); }); }
     ST.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=x; b.addEventListener('click',function(){ cur=x; render(); }); w.querySelector('.a03n-b').appendChild(b); });
-    var Q=[['Какой PID прослушивает порт 443?','2964'],['Сколько существует ESTABLISHED соединений?','5'],['Какое внешнее IP имеет наибольшее количество полуоткрытых (SYN_RECEIVED) соединений?','198.51.100.77'],['В каком локальном адресе RDP (3389) прослушивается?','0.0.0.0'],['Сколько соединений в состоянии TIME_WAIT?','3'],['Какой порт открыт только для этого сервера (локально)?','5432']];
+    var Q=[['Какой PID слушает порт 443?','2964'],['Сколько соединений ESTABLISHED?','5'],['С какого внешнего IP больше всего полуоткрытых (SYN_RECEIVED) соединений?','198.51.100.77'],['На каком локальном адресе слушается RDP (3389)?','0.0.0.0'],['Сколько соединений в состоянии TIME_WAIT?','3'],['Какой порт открыт только самому этому серверу (локально)?','5432']];
     var DONE={}, box=w.querySelector('.a03n-q');
     Q.forEach(function(q,i){ var d=document.createElement('div'); d.innerHTML='<label>'+(i+1)+'. '+q[0]+'</label><input aria-label="'+q[0]+'" spellcheck="false">'; var inp=d.querySelector('input');
       inp.addEventListener('change',function(){ if(inp.value.trim()===q[1]){ inp.className='ok'; inp.disabled=true; DONE[i]=1; } else inp.className='no';
-        var n=Object.keys(DONE).length; w.querySelector('.a03n-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ns',n,6,'netstat tahlili');
-        if(n===6){ var x=w.querySelector('.a03n-x'); x.style.display='block'; x.innerHTML=':ik-qalqon: <b>Xulosa (ma’mur hisoboti uchun):</b> 198.51.100.77 manzilidan 443-portga ko‘plab yarim ochiq ulanishlar — SYN-flood yoki skanerlash belgisi; firewall’da cheklash va monitoringni kuchaytirish kerak (15-ma’ruza). RDP 0.0.0.0 da ochiq — faqat VPN yoki boshqaruv tarmog‘idan ruxsat bering. PostgreSQL faqat 127.0.0.1 da — to‘g‘ri sozlangan.'; if(window.KG) window.KG.toast(':ik-kubok: Tahlil tayyor!'); } });
+        var n=Object.keys(DONE).length; w.querySelector('.a03n-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a03-ns',n,6,'Анализ netstat');
+        if(n===6){ var x=w.querySelector('.a03n-x'); x.style.display='block'; x.innerHTML=':ik-qalqon: <b>Вывод (для отчёта администратора):</b> множество полуоткрытых соединений с 198.51.100.77 на порт 443 — признак SYN-flood или сканирования; нужно ограничить это на firewall и усилить мониторинг (Лекция 15). RDP открыт на 0.0.0.0 — разрешайте только из VPN или сети управления. PostgreSQL только на 127.0.0.1 — настроен правильно.'; if(window.KG) window.KG.toast(':ik-kubok: Анализ готов!'); } });
       box.appendChild(d); });
     render();
   })();
@@ -860,10 +860,10 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Поведение TCP и UDP"><script type="application/json">
-  [{"t":"Сброс SYN через брандмауэр","task":"<p>Serverda 3389-port uchun ruxsat yo‘q, firewall kelgan SYN ni indamay tashlaydi (drop). Ma’mur <code>Test-NetConnection 10.20.0.25 -Port 3389</code> bajaradi.</p>","predict":{"q":"Каким будет результат?","o":["Подождите несколько секунд, TcpTestSucceeded: False","Немедленно Connection refused","TcpTestSucceeded: True","PingSucceeded: False всегда"],"a":0},"result":"WARNING: TCP connect to 10.20.0.25:3389 failed — TcpTestSucceeded: False (taymaut bilan)","why":"Drop Ответ отсутствует, клиент пересылает SYN несколько раз и ждет окончания. Если порт просто закрыт (нет файрвола), сервер возвращает RST и ответ отказ приходит сразу же."},
-   {"t":"DNS и массивный ответ","task":"<p>Обычный <code>nslookup</code> сопоставляется с зоной перемещения (AXFR) между запросом и DNS-сервером.</p>","predict":{"q":"Какой транспорт будет использоваться?","o":["Простой запрос UDP 53 , перенос зоны TCP 53","Оба UDP","Оба TCP","Запрос TCP, перенос UDP"],"a":0},"result":"UDP 53 — kichik so‘rov/javob; TCP 53 — katta hajm va zona ko‘chirish","why":"Маленький запрос - это перераспределение времени для рукопожатия. TCP используется для больших объемов данных , которые должны быть полностью доставлены (ответ будет передан на TCP даже если он не поддерживает UDP)."},
-   {"t":"Потерянный пакет на VoIP","task":"<p>Пакет пропал в IP-телефонном разговоре (RTP/UDP).</p>","predict":{"q":"Nima bo‘ladi?","o":["Краткое отключение или перерыв в звуке не будет перенаправлено","Пакет перенаправляется, разговор останавливается на 2 секунды","Qo‘ng‘iroq uziladi","Ничего не обнаруживается, потому что UDP перенаправляет"],"a":0},"result":"Пропущенные 20 мс просто отброшены","why":"Real vaqt ilovalari uchun kechikkan ma’lumot keraksiz. Shuning uchun UDP tanlanadi; ishonchlilik o‘rniga — bufer va xatolarni yashirish (packet loss concealment)."},
-   {"t":"Слишком много TIME_WAIT","task":"<p>В процессе загрузки на сервере клиента тысячи <code>TIME_WAIT</code> И в результате появились новые связи.</p>","predict":{"q":"Что это означает?","o":["Ulanishlarni birinchi bo‘lib shu tomon yopgan; ko‘p qisqa ulanishlar bo‘lsa — efemer portlar tugashi xavfi","Server buzilgan","Это знак нападения, его нужно заблокировать немедленно","Соединения остаются открытыми и передают данные"],"a":0},"result":"TIME_WAIT — normal yopilish izi; ko‘p bo‘lsa, keep-alive yoki ulanishlar hovuzi (pooling) kerak","why":"Каждое короткое соединение будет занято портом в течение определенного времени на TIME_WAIT. Если временные порты заканчиваются, новые соединения будут давать ошибку. Решение - перезагрузка соединений."}]
+  [{"t":"Firewall отбрасывает SYN","task":"<p>На сервере нет разрешения для порта 3389, и firewall молча отбрасывает (drop) входящий SYN. Администратор выполняет <code>Test-NetConnection 10.20.0.25 -Port 3389</code>.</p>","predict":{"q":"Как будет выглядеть результат?","o":["Подождав несколько секунд, TcpTestSucceeded: False","Сразу «Connection refused»","TcpTestSucceeded: True","Всегда PingSucceeded: False"],"a":0},"result":"WARNING: TCP connect to 10.20.0.25:3389 failed — TcpTestSucceeded: False (по тайм-ауту)","why":"Drop — ответа нет, клиент несколько раз повторяет SYN и ждёт до тайм-аута. Если порт просто закрыт (без firewall), сервер вернёт RST и отказ придёт сразу."},
+   {"t":"DNS и большой ответ","task":"<p>Сравнивают обычный запрос <code>nslookup</code> и передачу зоны (AXFR) между DNS-серверами.</p>","predict":{"q":"Какой транспорт используется?","o":["Обычный запрос — UDP 53, передача зоны — TCP 53","Оба UDP","Оба TCP","Запрос TCP, передача UDP"],"a":0},"result":"UDP 53 — малый запрос/ответ; TCP 53 — большой объём и передача зоны","why":"Для малого запроса handshake — лишнее время. Для больших данных, которые обязательно должны дойти полностью, используют TCP (на TCP переходят и когда ответ не помещается в UDP)."},
+   {"t":"Потерянный пакет в VoIP","task":"<p>Во время разговора по IP-телефону (RTP/UDP) потерялся один пакет.</p>","predict":{"q":"Что произойдёт?","o":["Короткий «треск» или провал звука — повторно не отправляется","Пакет пересылается, и разговор замирает на 2 секунды","Звонок обрывается","Ничего не заметно, потому что UDP пересылает заново"],"a":0},"result":"Потерянные 20 мс голоса просто отбрасываются","why":"Приложениям реального времени опоздавшие данные не нужны. Поэтому выбирают UDP; вместо надёжности — буфер и маскировка потерь (packet loss concealment)."},
+   {"t":"Слишком много TIME_WAIT","task":"<p>Во время нагрузочного теста на клиентском сервере появились тысячи соединений <code>TIME_WAIT</code>.</p>","predict":{"q":"Что это означает?","o":["Эта сторона первой закрыла соединения; при множестве коротких — риск исчерпать эфемерные порты","Сервер сломан","Это признак атаки, нужно срочно блокировать","Соединения ещё открыты и идёт передача данных"],"a":0},"result":"TIME_WAIT — след нормального закрытия; если их много, нужен keep-alive или пул соединений (pooling)","why":"Каждое короткое соединение некоторое время занимает порт в TIME_WAIT. Если эфемерные порты закончатся, новые соединения будут падать с ошибкой. Решение — повторно использовать соединения."}]
   </script></div>
 </section>
 
@@ -872,11 +872,11 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
   <p class="lead-p">От простого к сложному. В заданиях на Python используйте <code>input()</code> без приглашения и нажимайте кнопку <b>Проверить</b>.</p>
 
   <div class="w-match" data-title="1. Служба → транспорт и порт"><script type="application/json">
-  [["Веб-страница (HTTPS, HTTP/2)","TCP 443"],["Простой DNS- запрос","UDP 53"],["DHCP mijoz","UDP 68"],["Удаленное управление сервером Linux","TCP 22"],["Синхронизация времени (NTP)","UDP 123"],["Общие папки Windows (SMB)","TCP 445"]]
+  [["Веб-страница (HTTPS, HTTP/2)","TCP 443"],["Обычный DNS-запрос","UDP 53"],["DHCP mijoz","UDP 68"],["Удалённое управление Linux-сервером","TCP 22"],["Синхронизация времени (NTP)","UDP 123"],["Общие папки Windows (SMB)","TCP 445"]]
   </script></div>
 
   <div class="w-order" data-title="2. Порядок закрытия TCP-соединения (начинает клиент)"><script type="application/json">
-  ["Клиент отправляет FIN → FIN_WAIT_1","Сервер отправляет ACK → клиент FIN_WAIT_2, сервер CLOSE_WAIT","Сервер завершает приложение и отправляет FIN → LAST_ACK","Клиент отправляет ACK → TIME_WAIT","Сервер получает ACK → CLOSED","После истечения срока ожидания клиента → CLOSED"]
+  ["Клиент отправляет FIN → FIN_WAIT_1","Сервер отправляет ACK → клиент FIN_WAIT_2, сервер CLOSE_WAIT","Приложение сервера завершается и отправляет FIN → LAST_ACK","Клиент отправляет ACK → TIME_WAIT","Сервер получает ACK → CLOSED","Клиент по истечении ожидания → CLOSED"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Категория порта" data-desc="В первой строке N, в следующей — N портов (через пробел). Для каждого: «443 — tizim» (0–1023), «3389 — ro‘yxatdan o‘tgan» (1024–49151), «51544 — dinamik» (49152–65535), иначе — «70000 — noto‘g‘ri»." data-stdin="4\n443 3389 51544 70000">
@@ -1040,11 +1040,11 @@ for _ in range(n):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Mijoz Seq=7000, Len=500 segment yubordi. Server qanday Ack qaytaradi?","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — keyingi kutilayotgan bayt."},
-   {"q":"Сервер отправил ACK в FIN-сегмент клиента, но его приложение еще не послало FIN.","o":["CLOSE_WAIT","TIME_WAIT","FIN_WAIT_2","LISTEN"],"a":0,"e":"В противоположном направлении - FIN, которая ждёт закрытия приложения."},
-   {"q":"Какая служба обычно использует UDP?","o":["DNS so‘rovlari","SSH","RDP","SMB"],"a":0,"e":"DNS-запросы маленькие и быстрые UDP 53."},
-   {"q":"Сотни SYN_RECEIVED соединений с одного внешнего IP-адреса на порт 443.","o":["Атака SYN-flood или сканирование","Normal yopilish","Сетевой кабель отключен","DNS xatosi"],"a":0,"e":"Заполнение очереди полуоткрытых соединений классический метод DoS."},
-   {"q":"Если MTU Ethernet составляет 1500, то каков размер обычной TCP MSS?","o":["1460","1500","1480","1518"],"a":0,"e":"1500 − 20 (IP) − 20 (TCP) = 1460."}]
+  [{"q":"Клиент отправил сегмент Seq=7000, Len=500. Какой Ack вернёт сервер?","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — keyingi kutilayotgan bayt."},
+   {"q":"Сервер отправил ACK на FIN клиента, но его приложение ещё не отправило FIN. В каком состоянии сервер?","o":["CLOSE_WAIT","TIME_WAIT","FIN_WAIT_2","LISTEN"],"a":0,"e":"Другая сторона прислала FIN, эта сторона ждёт, пока приложение закроет."},
+   {"q":"Какая служба обычно использует UDP?","o":["Запросы DNS","SSH","RDP","SMB"],"a":0,"e":"DNS-запросы маленькие и быстрые — UDP 53."},
+   {"q":"Сотни соединений SYN_RECEIVED на порт 443 с одного внешнего IP. Признак чего это?","o":["Атака SYN-flood или сканирование","Нормальное закрытие","Оборван сетевой кабель","DNS xatosi"],"a":0,"e":"Заполнение очереди полуоткрытых соединений — классический приём DoS."},
+   {"q":"При MTU Ethernet 1500 каков обычный TCP MSS?","o":["1460","1500","1480","1518"],"a":0,"e":"1500 − 20 (IP) − 20 (TCP) = 1460."}]
   </script></div>
 </section>
 
@@ -1071,7 +1071,7 @@ for _ in range(n):
     <li>«Краткая памятка» для администратора: команды проверки протокола и поиска неисправностей (Windows и Linux).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: протокол"><script type="application/json">
-  ["DNS: рекурсивные и итеративные запросы, записи A/AAAA/MX/CNAME","DHCP: DORA, срок аренды, релейный агент","HTTP/1.1 va HTTP/2: so‘rov usullari, holat kodlari","HTTPS va TLS 1.3: qo‘l berishish, sertifikatlar","FTP: активный и пассивный режим, порты 20/21, SFTP/FTPS","SMTP: почтовый маршрут, порты 25/587, SPF/DKIM","IMAP и POP3: чтение почты, порты 993/995","SNMP v2c и v3: GET, WALK, TRAP, сообщества и безопасность","SSH: аутентификация ключами, портовый маршрутизатор","NTP: синхронизация времени и ее значение для безопасности","DNS over HTTPS / DNS over TLS: конфиденциальность и административный контроль","QUIC и HTTP/3: почему UDP?"]
+  ["DNS: рекурсивные и итеративные запросы, записи A/AAAA/MX/CNAME","DHCP: DORA, срок аренды, relay agent","HTTP/1.1 и HTTP/2: методы запросов, коды состояния","HTTPS и TLS 1.3: рукопожатие, сертификаты","FTP: активный и пассивный режимы, порты 20/21, SFTP/FTPS","SMTP: путь отправки почты, порты 25/587, SPF/DKIM","IMAP и POP3: чтение почты, порты 993/995","SNMP v2c и v3: GET, WALK, TRAP, community и безопасность","SSH: аутентификация по ключам, перенаправление портов","NTP: синхронизация времени и её значение для безопасности","DNS over HTTPS / DNS over TLS: конфиденциальность и контроль администратора","QUIC и HTTP/3: почему поверх UDP?"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценки</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1415,7 +1415,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

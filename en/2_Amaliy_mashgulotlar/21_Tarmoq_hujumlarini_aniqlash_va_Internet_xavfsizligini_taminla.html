@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Port skanerlash","d":"Send a request to multiple ports to determine which ports are open. The response on the SYN scanner is SYN-ACK open, RST closed."},
-   {"t":"Filter to be displayed","d":"Yozib olingan paketlardan keraklilarini ko‘rsatish ifodasi: ip.src == 10.0.0.5 && tcp.port == 22."},
-   {"t":"ARP spoofing","d":"MITM - linking your MAC address to another device's IP (often a gateway) with fake ARP responses and routing traffic through it."},
-   {"t":"IDS / IPS","d":"Intrusion detection and prevention systems include Suricata, Snort, Zeek."},
-   {"t":"Indikator (IoC)","d":"Indicator of Compromise Sign of a breach: the attacker's IP, malicious domain, or file hash."},
-   {"t":"fail2ban","d":"A service that tracks logs and temporarily blocks IP addresses after multiple failed attempts through a firewall."},
-   {"t":"SIEM","d":"A system for centralized collection, correlation and alerting of journals from various sources (Wazuh, Splunk, ELK)."},
-   {"t":"Typosquatting","d":"A pseudonym similar to the popular name is used for fishing: letter swapping (c1ick, payrne)."}
+   {"t":"Port skanerlash","d":"Sending requests to many ports to find out which are open. In a SYN scan a SYN-ACK reply means open, RST means closed."},
+   {"t":"Display filter (Wireshark)","d":"An expression that shows the needed packets among those captured: ip.src == 10.0.0.5 && tcp.port == 22."},
+   {"t":"ARP spoofing","d":"Using fake ARP replies to bind one's own MAC address to another device's IP (often the gateway's) and route the traffic through oneself (MITM)."},
+   {"t":"IDS / IPS","d":"Systems that detect (Intrusion Detection) and stop (Prevention) attacks: Suricata, Snort, Zeek."},
+   {"t":"Indicator (IoC)","d":"Indicator of Compromise — a sign of a breach: the attacker's IP, a malicious domain, a file hash."},
+   {"t":"fail2ban","d":"A service that watches logs and temporarily blocks, with a firewall, IPs that made many failed attempts."},
+   {"t":"SIEM","d":"A system for centralized collection, correlation and alerting on logs from various sources (Wazuh, Splunk, ELK)."},
+   {"t":"Typosquatting","d":"A fake domain resembling a well-known name, with swapped letters (c1ick, payrne) — used for phishing."}
   ]
   </script></div>
 </section>
@@ -687,10 +687,10 @@ $ sudo tcpdump -ni eth0 'tcp[tcpflags] &amp; (tcp-syn) != 0 and not tcp[tcpflags
 $ ip neigh show 10.0.0.1
 10.0.0.1 dev eth0 lladdr 0c:84:dc:aa:11:01 REACHABLE</pre></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"A closed port on a SYN scanner usually responds with an RST.","a":true,"e":"Open port SYN-ACK, closed RST, blocked by firewall unresponsive."},
-   {"s":"Wireshark’da «ip.addr == 10.0.0.5» faqat manbasi 10.0.0.5 bo‘lgan paketlarni ko‘rsatadi.","a":false,"e":"ip.addr — manba YOKI manzil. Faqat manba uchun — ip.src."},
-   {"s":"ARP responses from two different MACs for the same IP may be a sign of ARP spoofing.","a":true,"e":"It's a classic example of an MITM attack, especially for a gateway IP."},
-   {"s":"Scanning foreign servers with nmap is always legal.","a":false,"e":"Only with the owner's permission or on your own network."}]
+  [{"s":"In a SYN scan a closed port usually replies with RST.","a":true,"e":"Open port — SYN-ACK, closed — RST, blocked by a firewall — no reply."},
+   {"s":"In Wireshark, “ip.addr == 10.0.0.5” shows only packets whose source is 10.0.0.5.","a":false,"e":"ip.addr means source OR destination. For the source only, use ip.src."},
+   {"s":"ARP replies for one IP coming from two different MACs may be a sign of ARP spoofing.","a":true,"e":"Especially for the gateway's IP — a classic trace of a MITM attack."},
+   {"s":"Scanning other people's servers with nmap is always legal.","a":false,"e":"Only with the owner's permission, or on your own network."}]
   </script></div>
 </section>
 
@@ -773,12 +773,12 @@ $ ip neigh show 10.0.0.1
     var PROTOS={tcp:function(p){return p.proto==='tcp';},udp:function(p){return p.proto==='udp';},icmp:function(p){return p.proto==='icmp';},arp:function(p){return p.proto==='arp';},
       dns:function(p){return p.app==='dns';},tls:function(p){return p.app==='tls'&&p.len>74;},ssh:function(p){return p.app==='ssh';},http:function(p){return p.app==='http'&&p.len>74;},ip:function(p){return p.proto!=='arp';}};
     function lex(s){var t=[],m,re=/\s*([0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}|\d+\.\d+\.\d+\.\d+|&&|\|\||==|!=|>=|<=|>|<|!|\(|\)|[A-Za-z_][A-Za-z0-9_.]*|\d+)\s*/y,i=0;s=s.trim();
-      while(i<s.length){re.lastIndex=i;m=re.exec(s);if(!m)throw new Error('Tushunarsiz belgi: «'+s.slice(i,i+8)+'»');var v=m[1];
+      while(i<s.length){re.lastIndex=i;m=re.exec(s);if(!m)throw new Error('Unrecognized character: «'+s.slice(i,i+8)+'»');var v=m[1];
         if(/^(and)$/i.test(v))v='&&';else if(/^(or)$/i.test(v))v='||';else if(/^(not)$/i.test(v))v='!';else if(/^eq$/i.test(v))v='==';else if(/^ne$/i.test(v))v='!=';
         t.push(v);i=re.lastIndex;}return t;}
     function parse(s){
       var t=lex(s),k=0;
-      function peek(){return t[k];}function eat(x){if(t[k]!==x)throw new Error('«'+x+'» kutilgan edi');k++;}
+      function peek(){return t[k];}function eat(x){if(t[k]!==x)throw new Error('«'+x+'” was expected');k++;}
       function orE(){var a=andE();while(peek()==='||'){k++;var b=andE();a=(function(a,b){return function(p){return a(p)||b(p);};})(a,b);}return a;}
       function andE(){var a=notE();while(peek()==='&&'){k++;var b=notE();a=(function(a,b){return function(p){return a(p)&&b(p);};})(a,b);}return a;}
       function notE(){if(peek()==='!'){k++;var a=notE();return function(p){return !a(p);};}return prim();}
@@ -787,52 +787,52 @@ $ ip neigh show 10.0.0.1
         k++;
         if(FIELDS[x]){var f=FIELDS[x],op=peek();
           if(['==','!=','>','<','>=','<='].indexOf(op)<0)return function(p){var v=f(p);return v!==undefined;};
-          k++;var lit=peek();if(lit===undefined)throw new Error('Qiymat yo‘q');k++;
+          k++;var lit=peek();if(lit===undefined)throw new Error('The value is missing');k++;
           var num=/^\d+$/.test(lit)?+lit:null;
           function cmp(v){if(v===undefined)return false;var a=(num!==null&&typeof v==='number')?v:String(v).toLowerCase(),b=(num!==null&&typeof v==='number')?num:lit.toLowerCase();
             switch(op){case '==':return a===b;case '!=':return a!==b;case '>':return a>b;case '<':return a<b;case '>=':return a>=b;default:return a<=b;}}
           return function(p){var v=f(p);if(v===undefined)return false;if(Array.isArray(v)){return op==='!='?v.every(cmp):v.some(cmp);}return cmp(v);};}
         if(PROTOS[x])return PROTOS[x];
-        throw new Error('Unknown domain or protocol:'+x+'»');}
-      var e=orE();if(k<t.length)throw new Error('Ortiqcha: «'+t[k]+'»');return e;}
+        throw new Error('Unknown field or protocol: “'+x+'»');}
+      var e=orE();if(k<t.length)throw new Error('Extra: “'+t[k]+'»');return e;}
     var tb=w.querySelector('.a21-tb'),inp=w.querySelector('.a21-f'),st=w.querySelector('.a21-st'),cur=P.slice();
     function protoName(p){return p.proto==='arp'?'ARP':p.proto==='icmp'?'ICMP':p.app==='dns'?'DNS':(p.app==='tls'&&p.len>74)?'TLSv1.3':(p.app==='ssh'&&p.len>74)?'SSHv2':p.proto.toUpperCase();}
     function render(list){tb.innerHTML='';list.forEach(function(p){var tr=document.createElement('tr');tr.className=p.proto+(p.rst?' rst':'');
       [p.no,p.t,p.proto==='arp'?p.esrc:p.src,p.proto==='arp'?(p.op===1?'Broadcast':p.dst):p.dst,protoName(p),p.len,p.info].forEach(function(v){var td=document.createElement('td');td.textContent=v;tr.appendChild(td);});tb.appendChild(tr);});
       var top={};list.forEach(function(p){if(p.proto!=='arp')top[p.src]=(top[p.src]||0)+1;});var tt=Object.keys(top).sort(function(a,b){return top[b]-top[a];}).slice(0,3).map(function(k){return k+' ('+top[k]+')';});
-      st.textContent='Ko‘rsatilmoqda: '+list.length+' / '+P.length+'   |   Eng faol manbalar: '+(tt.join(', ')||'—');}
+      st.textContent='Shown: '+list.length+' / '+P.length+'   |   Most active sources: '+(tt.join(', ')||'—');}
     function apply(){var s=inp.value.trim();if(!s){inp.className='a21-f';cur=P.slice();render(cur);return true;}
-      try{var f=parse(s);cur=P.filter(f);inp.className='a21-f ok';render(cur);return true;}catch(e){inp.className='a21-f err';st.textContent='Filtr xatosi: '+e.message;return false;}}
+      try{var f=parse(s);cur=P.filter(f);inp.className='a21-f ok';render(cur);return true;}catch(e){inp.className='a21-f err';st.textContent='Filter error: '+e.message;return false;}}
     inp.addEventListener('keydown',function(e){if(e.key==='Enter')apply();});
     w.querySelector('.a21-ap').addEventListener('click',apply);
     w.querySelector('.a21-cl').addEventListener('click',function(){inp.value='';apply();});
     function ids(f){return P.filter(f).map(function(p){return p.no;}).join(',');}
     var TASKS=[
-      {n:'1 . DNS packets only',f:function(p){return p.app==='dns';}},
-      {n:'2. 45.155.205.12 yuborgan barcha paketlar',f:function(p){return p.proto!=='arp'&&p.src==='45.155.205.12';}},
-      {n:'3 . ACK you SYN packets (connection start / scanner)',f:function(p){return p.proto==='tcp'&&p.syn&&!p.ack;}},
-      {n:'4 . RST responses of the server (closed ports)',f:function(p){return p.proto==='tcp'&&p.rst===1;}},
-      {n:'5. SSH (22-port) ga yo‘nalgan paketlar, ma’mur 10.0.0.50 dan tashqari',f:function(p){return p.proto==='tcp'&&p.dp===22&&p.src!=='10.0.0.50';}},
-      {n:'6. Shlyuz 10.0.0.1 nomidan kelgan ARP javoblari',f:function(p){return p.proto==='arp'&&p.op===2&&p.arpip==='10.0.0.1';}},
-      {n:'7. ARP spoofing: using the name of a gateway, but from a source other than the actual MAC',f:function(p){return p.proto==='arp'&&p.op===2&&p.arpip==='10.0.0.1'&&p.esrc!==G;}},
+      {n:'1. DNS packets only',f:function(p){return p.app==='dns';}},
+      {n:'2. All packets sent by 45.155.205.12',f:function(p){return p.proto!=='arp'&&p.src==='45.155.205.12';}},
+      {n:'3. SYN packets without ACK (start of a connection / scanner)',f:function(p){return p.proto==='tcp'&&p.syn&&!p.ack;}},
+      {n:'4. The server\'s RST replies (closed ports)',f:function(p){return p.proto==='tcp'&&p.rst===1;}},
+      {n:'5. Packets to SSH (port 22), except from the administrator 10.0.0.50',f:function(p){return p.proto==='tcp'&&p.dp===22&&p.src!=='10.0.0.50';}},
+      {n:'6. ARP replies sent in the name of the gateway 10.0.0.1',f:function(p){return p.proto==='arp'&&p.op===2&&p.arpip==='10.0.0.1';}},
+      {n:'7. ARP spoofing: in the gateway\'s name but from a source other than the real gateway\'s MAC',f:function(p){return p.proto==='arp'&&p.op===2&&p.arpip==='10.0.0.1'&&p.esrc!==G;}},
       {n:'8. Skanerga ochiq port javoblari (SYN+ACK, 45.155.205.12 ga)',f:function(p){return p.proto==='tcp'&&p.syn&&p.ack&&p.dst==='45.155.205.12';}}
     ];
     var sel=w.querySelector('.a21-sel'),out=w.querySelector('.a21-out'),solved={};
     TASKS.forEach(function(t,i){var o=document.createElement('option');o.value=i;o.textContent=t.n;sel.appendChild(o);});
     w.querySelector('.a21-chk').addEventListener('click',function(){
-      if(!apply()){out.innerHTML=':ik-xato: Avval filtrdagi sintaksis xatosini tuzating.';return;}
+      if(!apply()){out.innerHTML=':ik-xato: First fix the syntax error in the filter.';return;}
       var t=TASKS[+sel.value],need=ids(t.f),got=cur.map(function(p){return p.no;}).join(',');
-      if(!inp.value.trim()){out.innerHTML=':ik-ogoh: Filtr bo‘sh — barcha paketlar ko‘rinmoqda.';return;}
-      if(need===got){solved[sel.value]=1;out.innerHTML=':ik-ok: To‘g‘ri! Filtr aynan kerakli '+cur.length+' This is a list of all the packets that have been executed. '+Object.keys(solved).length+' / '+TASKS.length+(Object.keys(solved).length===TASKS.length?'\n:ik-kubok: Barcha filtr topshiriqlari bajarildi! +40 XP':'');}
-      else{var n=need.split(',').length;out.innerHTML=':ik-yoq: Hali emas: kerakli paketlar '+n+' So, your filter is '+cur.length+' ta ko‘rsatdi. '+(cur.length>n?'The filter is too wide Add the condition.':'The filter is too narrow dropped some desired packets.');}
+      if(!inp.value.trim()){out.innerHTML=':ik-ogoh: The filter is empty — all packets are shown.';return;}
+      if(need===got){solved[sel.value]=1;out.innerHTML=':ik-ok: Correct! The filter showed exactly the required packets: '+cur.length+' . Completed: '+Object.keys(solved).length+' / '+TASKS.length+(Object.keys(solved).length===TASKS.length?'\n:ik-kubok: All filter tasks completed! +40 XP':'');}
+      else{var n=need.split(',').length;out.innerHTML=':ik-yoq: Not yet: packets required: '+n+' , your filter showed: '+cur.length+' . '+(cur.length>n?'The filter is too broad — add a condition.':'The filter is too narrow — some of the required packets are missing.');}
     });
     render(cur);
   })();
   </script>
   <div class="w-quiz" data-title="Conclusions from the capture"><script type="application/json">
-  [{"q":"45.155.205.12 skaner topgan ochiq portlar qaysilar?","o":["22, 80, 443","21, 3389","Barcha 11 port","Hech biri"],"a":0,"e":"The server only responded to 22, 80, and 443 with SYN-ACK (task filter 8)."},
-   {"q":"What's the MAC address of the device that ARP is spoofing?","o":["f4:4d:30:6b:9e:21","0c:84:dc:aa:11:01","52:54:00:12:34:56","3c:52:82:0a:bb:50"],"a":0,"e":"Shlyuz IP si nomidan haqiqiy shlyuz MAC idan (0c:84:…) farqli manzil javob bergan."},
-   {"q":"10.0.0.77 kompyuterining DNS so‘rovlari nimani bildirishi mumkin?","o":["TXT requests with a long random subdomain suspected malware connection (DNS tunnel/C2)","Open a simple web page","DHCP xatosi","Updating the printer driver"],"a":0,"e":"Tasodifiy uzun subdomenlar va g‘alati domen — klassik IoC; kompyuterni izolyatsiya qilib tekshirish kerak."}]
+  [{"q":"Which open ports did the scanner 45.155.205.12 find?","o":["22, 80, 443","21, 3389","All 11 ports","Hech biri"],"a":0,"e":"The server replied with SYN-ACK only on 22, 80 and 443 (the filter of task 8)."},
+   {"q":"What is the MAC address of the device doing ARP spoofing?","o":["f4:4d:30:6b:9e:21","0c:84:dc:aa:11:01","52:54:00:12:34:56","3c:52:82:0a:bb:50"],"a":0,"e":"In the name of the gateway IP, an address other than the real gateway's MAC (0c:84:…) replied."},
+   {"q":"What might the DNS queries of the computer 10.0.0.77 indicate?","o":["TXT queries with long random subdomains — suspected malware communication (DNS tunnel/C2)","Opening an ordinary web page","DHCP error","A printer driver update"],"a":0,"e":"Random long subdomains and a strange domain are a classic IoC; the computer must be isolated and examined."}]
   </script></div>
 
   <h3>Sample task 2. Writing protection rules</h3>
@@ -885,9 +885,9 @@ show ip arp inspection statistics vlan 10</pre>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Filtr: ip.addr != ...","task":"<p>Wireshark’da <code>ip.addr != 10.0.0.10</code> filtri yozildi. Aytaylik, yozuvdagi har bir IP paketning manbasi yoki manzili 10.0.0.10 (laboratoriyadagi tun.pcap esa bunday emas: 10.0.0.77 → 8.8.8.8 DNS paketlari filtrdan o‘tadi).</p>","predict":{"q":"How many packets are displayed?","o":["Hech biri","Barchasi","Only those sent by the server","Only visits to the server"],"a":0},"result":"Hech biri (mantiqan: manba ham, manzil ham 10.0.0.10 emas bo‘lgan paketlar)","why":"Zamonaviy Wireshark’da <code>!=</code> «barcha qiymatlar teng emas» ma’nosida ishlaydi (eski versiyalarda chalkash bo‘lgan). Aniqroq yozuv: <code>!(ip.addr == 10.0.0.10)</code>.","more":"Parentheses and <code>!</code> Use filter to make the meaning clear."},
-   {"t":"Filtrlangan port","task":"<p>The firewall drops incoming packets on port 3389. the scanner sends a SYN.</p>","predict":{"q":"How does nmap display this port?","o":["open","closed","filtered","unknown"],"a":2},"result":"filtered","why":"No response nmap cannot detect whether a port is open or closed.","more":"So instead of REJECT, DROP gives the attacker less information."},
-   {"t":"file2ban and administrator","task":"<p>Ma’mur 10.0.0.50 parolini 6 marta adashtirdi, <code>ignoreip</code> da uning IP si bor.</p>","predict":{"q":"Nima bo‘ladi?","o":["Admin blocked for 1 hour","Bloklanmaydi","Server o‘chadi","Block the entire subnet"],"a":1},"result":"Bloklanmaydi","why":"Destinations in the ignoreip list are never disabled.","more":"Lekin ignoreip ni juda keng qilmang (masalan, butun 0.0.0.0/0) — aks holda himoya ma’nosiz."}]
+  [{"t":"Filtr: ip.addr != ...","task":"<p>The filter <code>ip.addr != 10.0.0.10</code> was entered in Wireshark. Suppose every IP packet in the capture has 10.0.0.10 as its source or destination (the lab's tun.pcap is not like that: the 10.0.0.77 → 8.8.8.8 DNS packets pass the filter).</p>","predict":{"q":"How many packets will be shown?","o":["Hech biri","All of them","Only those sent by the server","Only those sent to the server"],"a":0},"result":"None (logically: packets where neither the source nor the destination is 10.0.0.10)","why":"In modern Wireshark <code>!=</code> works as “all values are not equal” (in old versions it was confusing). A clearer way to write it: <code>!(ip.addr == 10.0.0.10)</code>.","more":"When in doubt, use parentheses and <code>!</code> — then the meaning of the filter is clear."},
+   {"t":"Filtered port","task":"<p>A firewall silently drops (DROP) packets arriving at port 3389. A scanner sends a SYN.</p>","predict":{"q":"How will nmap show this port?","o":["open","closed","filtered","unknown"],"a":2},"result":"filtered","why":"There is no reply — nmap cannot tell whether the port is open or closed. When an RST arrives, it is closed.","more":"That is why DROP instead of REJECT gives an attacker less information."},
+   {"t":"fail2ban and the administrator","task":"<p>Administrator 10.0.0.50 got the password wrong 6 times; his IP is in <code>ignoreip</code>.</p>","predict":{"q":"What happens?","o":["The administrator is blocked for 1 hour","Bloklanmaydi","The server shuts down","The whole subnet is blocked"],"a":1},"result":"Bloklanmaydi","why":"Addresses on the ignoreip list are never banned.","more":"But do not make ignoreip too broad (for example, all of 0.0.0.0/0) — otherwise the protection is pointless."}]
   </script></div>
 </section>
 
@@ -1096,11 +1096,11 @@ print("Bloklash: " + (", ".join(blok) if blok else "yo‘q"))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the most accurate filter that directs SYN packets from a single source to hundreds of different ports?","o":["ip.src == X && tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp","ip.addr == X","tcp.flags.ack == 1"],"a":0,"e":"Manba + sof SYN; keyin Conversations’da portlar sonini ko‘ring."},
-   {"q":"What about switcher-level protection against ARP spoofing?","o":["Dynamic ARP Inspection (including DHCP snooping)","STP","VLAN trunk","Port mirroring"],"a":0,"e":"The DAI compares the ARP responses against a DHCP snooping database."},
-   {"q":"fail2ban’da «findtime = 10m, maxretry = 5» nimani bildiradi?","o":["5 failed attempts in 10 minutes IP blocked","5 daqiqaga bloklanadi","5 IPs blocked every 10 minutes","Password should be 5 characters"],"a":0,"e":"bantime is the block time."},
-   {"q":"What does filtered mean in the nmap result?","o":["No response A firewall package may have been dropped","Port ochiq","Port closed (RST arrived)","Service version detected"],"a":0,"e":"The DROP rule gives the scanner less information."},
-   {"q":"«c1ick.uz» domeni qanday hujum belgisi?","o":["Typosquatting (fishing domain)","DDoS","ARP spoofing","SQL injection"],"a":0,"e":"A pseudodomain with the digit 1 replaced by the letter l."}]
+  [{"q":"The most precise filter showing SYN packets from one source to hundreds of different ports?","o":["ip.src == X && tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp","ip.addr == X","tcp.flags.ack == 1"],"a":0,"e":"Source + pure SYN; then check the number of ports in Conversations."},
+   {"q":"A switch-level protection against ARP spoofing?","o":["Dynamic ARP Inspection (with DHCP snooping)","STP","VLAN trunk","Port mirroring"],"a":0,"e":"DAI compares ARP replies with the DHCP snooping database."},
+   {"q":"What does “findtime = 10m, maxretry = 5” mean in fail2ban?","o":["If there are 5 failed attempts within 10 minutes, the IP is blocked","It is blocked for 5 minutes","5 IPs are blocked every 10 minutes","The password must be 5 characters long"],"a":0,"e":"And bantime sets how long the block lasts."},
+   {"q":"What does “filtered” mean in nmap results?","o":["No reply arrived — a firewall may have dropped the packet","Port ochiq","The port is closed (an RST arrived)","The service version has been identified"],"a":0,"e":"A DROP rule gives the scanner less information."},
+   {"q":"The domain “c1ick.uz” is a sign of which attack?","o":["Typosquatting (a phishing domain)","DDoS","ARP spoofing","SQL injection"],"a":0,"e":"The letter “l” has been replaced with the digit “1” — a fake domain."}]
   </script></div>
 </section>
 
@@ -1129,7 +1129,7 @@ print("Bloklash: " + (", ".join(blok) if blok else "yo‘q"))
     <li>Prepare a 6–8 page written paper, including a theoretical section on DDoS protection.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["nmap SYN scan and iptables against it DROP / Suricata threshold rule.","Protect with SSH password retrieval (hydra, lab) and fail2ban.","Protection with the concept of ARP spoofing (arpspoof/ettercap) and static ARP or DAI.","Effect of SYN flood (in the lab) and tcp_syncookies with hping3.","SlowLoris (in the lab) and nginx timeout/limit_conn settings","Protection with SQL injection and ModSecurity WAF in DVWA.","DNS query parsing: a script and Suricata DNS rule that detects suspicious domains.","Constraint with ICMP flood and iptables limit module","Port knocking or using a key instead of hiding an SSH port: comparison.","Display the public FTP passphrase in Wireshark and switch to SFTP.","Comparing HTTP and HTTPS traffic: the ability to capture a login form.","Configure the SSH error warning (trigger) in Zabbix/Wazuh to be displayed on your computer."]
+  ["An nmap SYN scan and the iptables DROP / Suricata threshold rule against it.","SSH password guessing (hydra, in a lab) and protection with fail2ban.","ARP spoofing (arpspoof/ettercap) and protection with static ARP or the DAI concept.","SYN flood with hping3 (in a lab) and the effect of tcp_syncookies.","Slowloris (in a lab) and nginx timeout/limit_conn settings.","SQL injection on DVWA and protection with the ModSecurity WAF.","DNS query analysis: a script that detects suspicious domains and a Suricata DNS rule.","ICMP flood and limiting it with the iptables limit module.","Port knocking or key-based login instead of hiding the SSH port: a comparison.","Showing in Wireshark that FTP sends passwords in clear text, and switching to SFTP.","Comparing HTTP and HTTPS traffic: whether a login form can be intercepted.","Setting up an alert (trigger) for SSH errors in Zabbix/Wazuh."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1473,7 +1473,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

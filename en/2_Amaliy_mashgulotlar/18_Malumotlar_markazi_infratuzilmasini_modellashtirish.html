@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Quvvat byudjeti","d":"The maximum electrical power (kW) allocated to the stack or hall."},
-   {"t":"BTU/soat","d":"Issiqlik o‘lchov birligi: 1 W ≈ 3,412 BTU/soat. 12 000 BTU/soat = 1 «sovutish tonnasi»."},
-   {"t":"N+1","d":"One backup is added to the N units needed: if you need 4 air conditioners, 5 are installed."},
-   {"t":"Ketma-ket mavjudlik","d":"Komponentlar zanjiri: A = A1 × A2 × … Bittasi ishdan chiqsa, tizim to‘xtaydi."},
-   {"t":"Parallel mavjudlik","d":"Zaxiralangan komponentlar: A = 1 − (1 − A1)(1 − A2). Ikkalasi bir vaqtda buzilgandagina to‘xtaydi."},
-   {"t":"Leaf / Spine","d":"Leaf is the stoic commutator (connecting servers), spine is the master commutator connecting all leafs."},
-   {"t":"Oversubscription","d":"Leaf’ning serverlarga qaragan umumiy tezligi / spine’ga qaragan umumiy tezligi. 3:1 — keng tarqalgan qiymat."},
-   {"t":"OOB tarmog‘i","d":"Out-of-band iDRAC/iLO, a separate control network for the PDU and console ports."}
+   {"t":"Power budget","d":"The maximum electrical power allotted to a rack or a hall (kW). Usually 80% of the breaker rating is taken."},
+   {"t":"BTU/soat","d":"A unit of heat: 1 W ≈ 3.412 BTU/h. 12,000 BTU/h = 1 “ton of cooling”."},
+   {"t":"N+1","d":"One spare is added to the N devices required: if 4 air conditioners are needed, 5 are installed."},
+   {"t":"Series availability","d":"A chain of components: A = A1 × A2 × … If one fails, the system stops."},
+   {"t":"Parallel availability","d":"Redundant components: A = 1 − (1 − A1)(1 − A2). The system stops only when both fail at the same time."},
+   {"t":"Leaf / Spine","d":"Leaf — a rack switch (servers connect to it), spine — a backbone switch that links all the leaves."},
+   {"t":"Oversubscription","d":"A leaf's total server-facing speed / its total spine-facing speed. 3:1 is a common value."},
+   {"t":"OOB network","d":"Out-of-band — a separate management network for iDRAC/iLO, PDU and console ports."}
   ]
   </script></div>
 </section>
@@ -675,10 +675,10 @@ h2{letter-spacing:.01em}
     <tr><td>Oversubscription</td><td>(server ports × speed) / (uplinks × speed)</td><td>48×25G / 4×100G = 3:1</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Two parallel UPSs (each 99%) together provide 99.99% availability.","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
-   {"s":"A chain of three consecutive 99% components has a 99% availability.","a":false,"e":"0.993 ≈ 0.9703 decreases the availability of each successive node."},
-   {"s":"N+1 4 modules for a 100 kW load and 40 kW modules.","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
-   {"s":"10,000 BTU/hour of air conditioning is sufficient for a 10 kW IT load.","a":false,"e":"10 kW ≈ 34 120 BTU/hour is about 2.84 tons."}]
+  [{"s":"Two parallel UPSs (99% each) together give 99.99% availability.","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
+   {"s":"A chain of three 99% components in series has 99% availability.","a":false,"e":"0.99³ ≈ 0.9703 — every link in series lowers availability."},
+   {"s":"For a 100 kW load and 40 kW modules, N+1 means 4 modules.","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
+   {"s":"A 10,000 BTU/h air conditioner is enough for a 10 kW IT load.","a":false,"e":"10 kW ≈ 34,120 BTU/h — about 2.84 tons are needed."}]
   </script></div>
 </section>
 
@@ -776,7 +776,7 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
   (function(){
     var w=document.getElementById('a18-dc'); if(!w) return;
     var STEPS=[0,3,5,8,12], load, flipB, out=w.querySelector('.a18-out');
-    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='Starting position: all the 3 kW stocks, row B with its back to row A.';}
+    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='Initial state: all racks are 3 kW, row B stands with its back to row A.';}
     function it(){return load[0].concat(load[1]).reduce(function(a,b){return a+b;},0);}
     function pue(){
       var I=it(); if(!I) return 0;
@@ -789,15 +789,15 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
         var row=w.querySelector('.a18-r'+r); row.innerHTML='';
         load[r].forEach(function(v,i){var d=document.createElement('div');d.className='a18-rk';
           var col=v===0?'var(--text-2)':v>8?'var(--bad)':v>5?'var(--warn)':'var(--ok)';
-          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'bo‘sh')+'</small>';
+          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'empty')+'</small>';
           d.addEventListener('click',function(){var k=STEPS.indexOf(v);load[r][i]=STEPS[(k+1)%STEPS.length];draw();});
           row.appendChild(d);});
       });
-      w.querySelector('.a18-f0').textContent='Row A: front side ↓ (down)';
-      w.querySelector('.a18-f1').textContent='Row B: front side '+(flipB?'↑ (yuqoriga)':'↓ (pastga)');
+      w.querySelector('.a18-f0').textContent='Row A: front ↓ (down)';
+      w.querySelector('.a18-f1').textContent='Row B: front '+(flipB?'↑ (up)':'↓ (down)');
       var ai=w.querySelector('.a18-aisle');
-      if(flipB){ai.textContent='COLD LINE both rows facing this way';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
-      else {ai.textContent='A\'s front side asks for some hot air coming from B\'s back!';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
+      if(flipB){ai.textContent='COLD AISLE — the fronts of both rows face this way';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
+      else {ai.textContent='MIXED AISLE — the front of A sucks in the hot air coming out of the back of B!';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
       var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0;
       w.querySelector('.a18-it').textContent=I+' kW';
       w.querySelector('.a18-uc').textContent=(u*25)+' kW ('+u+' modul)';
@@ -810,11 +810,11 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
     w.querySelector('.a18-chk').addEventListener('click',function(){
       var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0, mx=Math.max.apply(null,load[0].concat(load[1])), p=pue();
       var needU=Math.ceil(I/25)+1, needC=Math.ceil(I/30)+1;
-      var T=[[I>=60&&I<=80,'Total IT load is 6080 kW (current '+I+' kW)'],[mx<=8,'No stocking more than 8 kW (largest '+mx+' kW)'],[flipB,'Rows facing the front Cold lane'],[u>=needU,'UPS N+1: kerak ≥ '+needU+' modul, o‘rnatilgan '+u],[c>=needC,'Sovutish N+1: kerak ≥ '+needC+' blok, o‘rnatilgan '+c],[p>0&&p<=1.6,'Estimated PUE ≤ 1.6 (current '+(p?p.toFixed(2):'—')+')']];
+      var T=[[I>=60&&I<=80,'Total IT load 60–80 kW (now '+I+' kW)'],[mx<=8,'No rack exceeds 8 kW (the largest is '+mx+' kW)'],[flipB,'The rows face each other front to front — a cold aisle'],[u>=needU,'UPS N+1: required ≥ '+needU+' module(s), installed '+u],[c>=needC,'Cooling N+1: required ≥ '+needC+' unit(s), installed '+c],[p>0&&p<=1.6,'Estimated PUE ≤ 1.6 (now '+(p?p.toFixed(2):'—')+')']];
       var ok=T.filter(function(t){return t[0];}).length, s=T.map(function(t){return (t[0]?'✓ ':'✗ ')+t[1];}).join('\n');
-      if(u>needU+1||c>needC+1) s+='\n(Eslatma: ortiqcha modul — ortiqcha xarajat va PUE yomonlashadi; N+1 yetarli.)';
-      s+='\n\n'+ok+' / 6 talab bajarildi.';
-      if(ok===6) s+='\n:ik-kubok: Loyiha qabul qilindi! +40 XP';
+      if(u>needU+1||c>needC+1) s+='\n(Note: an extra module means extra cost and a worse PUE; N+1 is enough.)';
+      s+='\n\n'+ok+' / 6 requirements met.';
+      if(ok===6) s+='\n:ik-kubok: Project accepted! +40 XP';
       out.innerHTML=s;
     });
     reset();
@@ -823,10 +823,10 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Two air conditioners, one loss","task":"<p>The capacity of the hall is 50 kW. 2 cooling blocks with 30 kW each are installed.</p>","predict":{"q":"Nima bo‘ladi?","o":["Nothing 60 kW is enough","Zal qiziydi: qolgan 30 kW < 50 kW","Cooling twice as fast","PUE drops to 1.0"],"a":1},"result":"The room temperature is raised","why":"⌈50/30⌉ = 2 blok — bu N. N+1 uchun 3 ta blok kerak edi.","more":"Maintenance is the same thing as \"repair\" - and that's the basic requirement of Tier III, which is to be able to remove any part and repair it."},
-   {"t":"PDU va 2N","task":"<p>A stack load of 7,000 W, and a PDU 2 × 32 A (A/B).[citation needed] Each PDU carries about half the load: 3,500 W.</p>","predict":{"q":"A PDU o‘chsa-chi?","o":["The B PDU raises 7000 W there is no problem","B increases the PDU budget (5888 W) can automatically turn off","Servers running at half capacity","Nothing changes because the load is divided."],"a":1},"result":"B PDU is overloaded","why":"Each side in 2N <b>the whole</b> 3500+3500 looks normal, but it's not.","more":"Rule: The sum of the A and B loads should not exceed one PDU budget."},
-   {"t":"Chain and weak joint","task":"<p>The system: Input 99.9% → ATS 99.99% → two parallel UPSs (each with 99.9%).</p>","predict":{"q":"What is the biggest limitation of existence?","o":["UPS lar","ATS","Shahar kiritishi","Hammasi teng"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Parallel UPS ≈ 99,9999%, ATS 99,99%; eng past ko‘rsatkich — yagona kiritish. Zanjir eng zaif bo‘g‘inidan kuchli bo‘lmaydi.","more":"Therefore, Tier III/IV centers require two independent inputs and a generator."},
-   {"t":"Oversubscription","task":"<p>Leaf: 48 by 10G server port, 2 by 40G uplink.</p>","predict":{"q":"Nisbat qancha?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. Bu juda yuqori — sharq–g‘arb trafigi ko‘p bo‘lsa tiqilishlar bo‘ladi.","more":"Odatda 3:1 dan yuqori bo‘lmasligi tavsiya etiladi; 4 × 40G uplink bilan 3:1 bo‘ladi."}]
+  [{"t":"Two air conditioners, one loss","task":"<p>The hall load is 50 kW. Two cooling units of 30 kW each are installed. One has been stopped for maintenance.</p>","predict":{"q":"What happens?","o":["Nothing — 60 kW is enough","The hall will overheat: the remaining 30 kW < 50 kW","Cooling becomes twice as fast","PUE drops to 1.0"],"a":1},"result":"The hall temperature rises","why":"⌈50/30⌉ = 2 units — that is N. N+1 would have required 3 units.","more":"Maintenance counts just like a “failure” — and that is the main requirement of Tier III: any part must be able to be switched off for repair."},
+   {"t":"PDU and 2N","task":"<p>Rack load 7000 W, PDUs — 2 × 32 A (A/B). Each PDU is carrying about half of the load: 3500 W.</p>","predict":{"q":"What if PDU A goes off?","o":["PDU B carries the 7000 W — no problem","PDU B's budget (5888 W) is exceeded — the breaker may trip","The servers run at half power","Nothing changes, because the load is split"],"a":1},"result":"PDU B is overloaded","why":"In 2N each side must be able to carry the <b>whole</b> load. 3500 + 3500 looks “normal”, but that is deceptive.","more":"Rule: the sum of the A and B loads must not exceed the budget of one PDU."},
+   {"t":"The chain and the weak link","task":"<p>System: power feed 99.9% → ATS 99.99% → two parallel UPSs (99.9% each).</p>","predict":{"q":"What limits availability the most?","o":["UPS lar","ATS","Shahar kiritishi","All are equal"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Parallel UPSs ≈ 99.9999%, ATS 99.99%; the lowest figure is the single power feed. A chain is no stronger than its weakest link.","more":"That is why Tier III/IV centres require two independent power feeds and a generator."},
+   {"t":"Oversubscription","task":"<p>Leaf: 48 × 10G server ports, 2 × 40G uplinks.</p>","predict":{"q":"What is the ratio?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. This is very high — with a lot of east-west traffic there will be congestion.","more":"It is usually recommended not to exceed 3:1; with 4 × 40G uplinks it becomes 3:1."}]
   </script></div>
 </section>
 
@@ -1052,11 +1052,11 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The charge of the stick is 4.5 kW.","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
-   {"q":"The room has a capacity of 95 kW, and the cooling unit is 30 kW.","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
-   {"q":"Two parallel components, each 98%, co-existence?","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
-   {"q":"What is the smallest subnet prefix (with a gateway) for 150 devices ?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
-   {"q":"What is the distance between rows when their fronts are facing each other?","o":["Sovuq yo‘lak","Issiq yo‘lak","Kabel yo‘lagi","Aralash yo‘lak"],"a":0,"e":"The servers ask for air from the front cold air is given in the middle."}]
+  [{"q":"The rack load is 4.5 kW. About how much heat does it give off?","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
+   {"q":"Hall load 95 kW, a cooling unit is 30 kW. How many units for N+1?","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
+   {"q":"Two parallel components, 98% each. Their combined availability?","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
+   {"q":"The smallest prefix of a management subnet for 150 devices (including the gateway)?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
+   {"q":"When rows face each other with their fronts, what is the aisle between them?","o":["Cold aisle","Hot aisle","Cable aisle","Mixed aisle"],"a":0,"e":"Servers draw in air from the front, so cold air is supplied to the middle."}]
   </script></div>
 </section>
 
@@ -1085,7 +1085,7 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
     <li>Estimated PUE and annual energy cost.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Commercial bank: 10 stocks by 5 kW, Tier III, 2N UPS.","Universitet: 6 ta stoyka × 3,5 kW, N+1, OOB bloki 10.250.0.0/23.","Colocation room: 24 stocks × 4 kW, with a spine-leaf of 48×25G.","Marketpleys: 16 ta stoyka × 7 kW, oversubscription ≤ 3:1.","Laboratory of artificial intelligence: 4 GPU stocks × 18 kW (liquid cooling), 4 common ones × 4 kW.","The power server room: 2 stocks × 2.5 kW, N+1 for one air conditioner.","Mobile operator edge center: 3 stocks in the container × 6 kW.","The network of clinics: 8 stocks, storage systems are columns (each 4.5 kW).","Provayder: 30 ta stoyka × 3 kW, OOB bloki 10.200.0.0/22.","IT Park: 12 stocks × 5 kW, with two different customer segmentations.","Television: 6 stocks × 6 kW, including video archives.","The portal of public services: 20 stoyka × 5 kW, Tier IV concept."]
+  ["Commercial bank: 10 racks × 5 kW, Tier III, 2N UPS.","University: 6 racks × 3.5 kW, N+1, OOB block 10.250.0.0/23.","Colocation hall: 24 racks × 4 kW, spine-leaf 48×25G.","Marketplace: 16 racks × 7 kW, oversubscription ≤ 3:1.","Artificial intelligence lab: 4 GPU racks × 18 kW (liquid cooling), 4 ordinary ones × 4 kW.","Khokimiyat server room: 2 racks × 2.5 kW, N+1 instead of a single air conditioner.","Mobile operator's edge site: 3 racks × 6 kW in a container.","Clinic network: 8 racks, mostly storage systems (4.5 kW each).","Provider: 30 racks × 3 kW, OOB block 10.200.0.0/22.","IT Park: 12 racks × 5 kW, segmentation for two types of customers.","Television: 6 racks × 6 kW, video archive.","Public services portal: 20 racks × 5 kW, Tier IV concept."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1429,7 +1429,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

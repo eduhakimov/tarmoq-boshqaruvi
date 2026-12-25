@@ -651,15 +651,15 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Topologiya (topology)","d":"The layout and connection scheme of network devices and communication channels."},
-   {"t":"Fizik topologiya","d":"How cables and devices are actually connected (which port to which socket)."},
-   {"t":"Mantiqiy topologiya","d":"The path along which data actually flows: VLANs, routes, ports blocked by STP. A physical \"star\" can be logically a \"bus\"."},
-   {"t":"Yulduz (star)","d":"All devices connect to one central node (a switch). The main form of today's LANs."},
-   {"t":"Halqa (ring)","d":"Each node connects to its two neighbors, forming a closed chain. Widely used in provider and metro networks (Metro Ethernet, SDH)."},
-   {"t":"Full mesh","d":"Har bir tugun qolgan barcha tugunlar bilan bevosita ulangan: n(n−1)/2 ta aloqa. Eng ishonchli va eng qimmat."},
+   {"t":"Physical topology","d":"How cables and devices are actually connected (which port to which socket)."},
+   {"t":"Logical topology","d":"The path along which data actually flows: VLANs, routes, ports blocked by STP. A physical \"star\" can be logically a \"bus\"."},
+   {"t":"Star","d":"All devices connect to one central node (a switch). The main form of today's LANs."},
+   {"t":"Ring","d":"Each node connects to its two neighbors, forming a closed chain. Widely used in provider and metro networks (Metro Ethernet, SDH)."},
+   {"t":"Full mesh","d":"Every node is directly connected to all the others: n(n−1)/2 links. The most reliable and the most expensive."},
    {"t":"Tree (hierarchical)","d":"A hierarchy of stars: the core → distribution → access layers."},
    {"t":"Single point of failure (SPOF)","d":"Single Point of Failure — one device or channel whose failure stops part or all of the network."},
-   {"t":"Ortiqchalik (redundancy)","d":"Adding backup devices and paths: if one fails, the other keeps working."},
-   {"t":"STP (Spanning Tree Protocol)","d":"Kommutatorlar orasidagi zaxira yo‘llar halqa (loop) hosil qilmasligi uchun ortiqcha portlarni mantiqan bloklovchi protokol (IEEE 802.1D/802.1w)."}
+   {"t":"Redundancy","d":"Adding backup devices and paths: if one fails, the other keeps working."},
+   {"t":"STP (Spanning Tree Protocol)","d":"A protocol (IEEE 802.1D/802.1w) that logically blocks redundant ports so that backup paths between switches do not form a loop."}
   ]
   </script></div>
 </section>
@@ -752,7 +752,7 @@ h2{letter-spacing:.01em}
   (function(){
     var w=document.getElementById('m03-topo'); if(!w) return;
     var NS='http://www.w3.org/2000/svg', svg=w.querySelector('.m03-svg');
-    var TY=[['star','Yulduz'],['ring','Halqa'],['mesh','To‘liq'],['tree','Daraxt'],['bus','Shina'],['dual','Yulduz + zaxira']];
+    var TY=[['star','Star'],['ring','Ring'],['mesh','Full'],['tree','Tree'],['bus','Shina'],['dual','Star + backup']];
     var type='star', n=8, G=null, DONE={};
     TY.forEach(function(t){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=t[1]; b.dataset.t=t[0]; b.addEventListener('click',function(){ type=t[0]; build(); }); w.querySelector('.m03-types').appendChild(b); });
     function circ(k,cnt,cx,cy,r,off){ var a=(off||-Math.PI/2)+2*Math.PI*k/cnt; return [cx+r*Math.cos(a),cy+r*Math.sin(a)]; }
@@ -813,9 +813,9 @@ h2{letter-spacing:.01em}
       w.querySelector('.m03-p').textContent=mx;
       var base=c.ok, sp=[]; G.N.forEach(function(x,i){ if(x.f||x.k==='tap') return; if(conn(i,i).ok<conn(-1,i).ok) sp.push(x.l); });
       var spE=0; if(type==='bus') G.E.forEach(function(e){ if(e.bb&&!e.f){ e.f=true; if(conn(-1).ok<base) spE++; e.f=false; } });
-      w.querySelector('.m03-s').textContent=(sp.length?sp.join(', '):'yo‘q')+(spE?' + '+spE+' backbone segments':'');
+      w.querySelector('.m03-s').textContent=(sp.length?sp.join(', '):'no')+(spE?' + '+spE+' backbone segments':'');
       var dir=w.querySelector('.m03-dir').checked, fe=G.E.filter(function(e){return e.f;}).length, fn=G.N.filter(function(x){return x.f;}).length;
-      var note={star:'The central switch is the single point of failure. If an end device or its cable fails, only that device is cut off.',ring:dir?'Unidirectional ring: data circulates only clockwise — a single break closes the path.':'Ikki yo‘nalishli halqa bitta uzilishga bardosh beradi; ikkita uzilish halqani ikki qismga bo‘ladi.',mesh:'Every pair is directly connected: the path length is 1, but a great many cables and ports are needed.',tree:'Yuqori daraja (Core) ishdan chiqsa, guruhlar bir-biridan ajraladi; taqsimlash kommutatori butun guruhni «o‘chiradi».',bus:'A break anywhere in the backbone cable splits the network in two (and in old coaxial networks the loss of a terminator would stop it entirely).',dual:'Each device is connected to two switches: even if one switch fails, connectivity is kept. In real life — for servers and the core.'}[type];
+      var note={star:'The central switch is the single point of failure. If an end device or its cable fails, only that device is cut off.',ring:dir?'Unidirectional ring: data circulates only clockwise — a single break closes the path.':'A dual ring survives one break; two breaks split the ring into two parts.',mesh:'Every pair is directly connected: the path length is 1, but a great many cables and ports are needed.',tree:'If the top level (Core) fails, the groups are cut off from each other; a distribution switch “switches off” a whole group.',bus:'A break anywhere in the backbone cable splits the network in two (and in old coaxial networks the loss of a terminator would stop it entirely).',dual:'Each device is connected to two switches: even if one switch fails, connectivity is kept. In real life — for servers and the core.'}[type];
       w.querySelector('.m03-note').textContent=note;
       if(type==='star'&&fn===1&&G.N[0].f&&pct===0) done('a');
       if(type==='ring'&&!dir&&fe>=1&&fn===0&&pct===100) done('b');
@@ -823,7 +823,7 @@ h2{letter-spacing:.01em}
       if(type==='mesh'&&fe>=3&&fn===0&&pct===100) done('d');
     }
     function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; w.querySelector('.m03-sc').textContent=c+' / 4';
-      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-topo',c,4,'Topology simulator experiments'); if(c===4&&window.KG) window.KG.toast(':ik-kubok: Barcha tajribalar bajarildi!'); }
+      if(window.KG&&window.KG.setScore) window.KG.setScore('m03-topo',c,4,'Topology simulator experiments'); if(c===4&&window.KG) window.KG.toast(':ik-kubok: All experiments are completed!'); }
     w.querySelector('.m03-n').addEventListener('input',function(){ n=+this.value; w.querySelector('.m03-nv').textContent=n; build(); });
     w.querySelector('.m03-dir').addEventListener('change',draw);
     w.querySelector('.m03-rs').addEventListener('click',build);
@@ -918,7 +918,7 @@ Interface:    ens18, via: LLDP
   <p>There are also tools that draw a diagram automatically from these tables (for example, the "network map" function in monitoring systems) — they are covered in Lecture 12.</p>
 
   <div class="w-match" data-title="Match the situation to the topology"><script type="application/json">
-  [["A 20-seat internet cafe, one switch","Yulduz"],["An optical cable linking provider nodes across a city","Halqa"],["Core routers: every one to every other","To‘liq bog‘langan"],["A campus: core → buildings → floors","Daraxt (ierarxik)"],["A data center: every leaf to every spine","Spine-leaf (full connectivity between the layers)"]]
+  [["A 20-seat internet cafe, one switch","Star"],["An optical cable linking provider nodes across a city","Ring"],["Core routers: every one to every other","Full mesh"],["A campus: core → buildings → floors","Tree (hierarchical)"],["A data center: every leaf to every spine","Spine-leaf (full connectivity between the layers)"]]
   </script></div>
 </section>
 
@@ -955,11 +955,11 @@ Interface:    ens18, via: LLDP
   <script>
   (function(){
     var w=document.getElementById('m03-pick'); if(!w) return;
-    var K=['Arzonlik','Reliability','Kengayish','Boshqarish soddaligi','Unumdorlik','Kam kabel'];
-    var T=[['Yulduz',[4,2,4,5,3,3]],['Halqa (2 yo‘nal.)',[4,4,2,3,3,5]],['To‘liq bog‘langan',[1,5,1,2,5,1]],['Daraxt (ierarxik)',[3,3,5,4,4,3]],['Shina',[5,1,2,1,1,5]],['Hybrid: star + a core with redundancy',[2,5,4,3,5,2]]];
+    var K=['Arzonlik','Reliability','Kengayish','Ease of management','Unumdorlik','Little cable'];
+    var T=[['Star',[4,2,4,5,3,3]],['Ring (dual)',[4,4,2,3,3,5]],['Full mesh',[1,5,1,2,5,1]],['Tree (hierarchical)',[3,3,5,4,4,3]],['Shina',[5,1,2,1,1,5]],['Hybrid: star + a core with redundancy',[2,5,4,3,5,2]]];
     var P=[['Internet-kafe',[5,2,2,4,2,3],'A small budget, 20 computers, one room: a star (one switch) is enough. Keeping a spare switch in the storeroom is the cheapest "redundancy".'],
            ['A bank processing center',[1,5,3,3,5,1],'Downtime is very expensive: two cores, two paths, two providers — a hybrid or full-mesh core.'],
-           ['Universitet kampusi',[3,4,5,4,4,2],'Many buildings, fast growth: a hierarchical tree with redundancy in the core (hybrid).'],
+           ['University campus',[3,4,5,4,4,2],'Many buildings, fast growth: a hierarchical tree with redundancy in the core (hybrid).'],
            ['Shahar provayderi',[3,4,3,3,4,5],'Long distances, expensive cable: an optical ring — withstands a single break with little cable.'],
            ['Uzum ombori',[3,4,4,4,3,3],'A large area, 24/7: a star access layer + a core with redundancy, a separate controller for Wi-Fi.']];
     var W=[3,3,3,3,3,3], sl=w.querySelector('.m03p-sl');
@@ -971,7 +971,7 @@ Interface:    ens18, via: LLDP
       var sw=W.reduce(function(a,b){return a+b;},0)||1;
       var R=T.map(function(t){ var s=0; t[1].forEach(function(v,i){ s+=v*W[i]; }); return [t[0],s/sw]; }).sort(function(a,b){return b[1]-a[1];});
       w.querySelector('.m03p-r').innerHTML=R.map(function(r,i){ return '<div><span>'+(i===0?'<b>'+r[0]+'</b>':r[0])+'</span><i style="width:'+(r[1]/5*100)+'%"></i><span style="font-family:var(--f-mono)">'+r[1].toFixed(2)+'</span></div>'; }).join('');
-      w.querySelector('.m03p-ex').innerHTML=ex||'Tavsiya: <b>'+R[0][0]+'</b>. Esda tuting: bu — qaror uchun yordamchi vosita, yakuniy tanlov byudjet, bino sharoiti va SLA bilan tekshiriladi.';
+      w.querySelector('.m03p-ex').innerHTML=ex||'Tavsiya: <b>'+R[0][0]+'</b>. Remember: this is a decision support tool; the final choice is checked against the budget, building conditions and SLA.';
     }
     upd();
   })();
@@ -980,9 +980,9 @@ Interface:    ens18, via: LLDP
   <h3>A worked example: cable and ports</h3>
   <p>A department has 36 computers in 3 rooms. <b>Option A</b> — a 16-port switch in each room and connecting them to the central switch in the server room (an extended star). <b>Option B</b> — a cable from every computer directly to the server room (a plain star). In option B the cable length and patch-panel ports rise sharply, while in option A a room switch becomes an additional point of failure. The usual compromise is A, but with the room switches connected to a UPS and to monitoring.</p>
   <div class="w-quiz" data-title="Situational questions"><script type="application/json">
-  [{"q":"A bank's head office and 14 branches are connected only to the center over VPN. Which topology is this and what is its weak point?","o":["Yulduz (hub-and-spoke); markaz — SPOF","Halqa; har bir filial — SPOF","To‘liq bog‘langan; SPOF yo‘q","Shina; magistral kabel"],"a":0,"e":"All branches depend on the center — redundancy is needed at the head office."},
-   {"q":"A city provider wants to link 8 nodes with optical cable. The cable is very expensive, but it has to withstand a single break. The best choice?","o":["A bidirectional ring","Full mesh (28 links)","Yulduz","Shina"],"a":0,"e":"The most economical solution that withstands a single break with 8 links."},
-   {"q":"When designing a campus, the most important criteria are scalability and ease of management. Which topology?","o":["A hierarchical tree (core–distribution–access)","To‘liq bog‘langan","A unidirectional ring","Shina"],"a":0,"e":"A hierarchy divides a large network into manageable parts."}]
+  [{"q":"A bank's head office and 14 branches are connected only to the center over VPN. Which topology is this and what is its weak point?","o":["Yulduz (hub-and-spoke); markaz — SPOF","Ring; every branch is a SPOF","Full mesh; no SPOF","Shina; magistral kabel"],"a":0,"e":"All branches depend on the center — redundancy is needed at the head office."},
+   {"q":"A city provider wants to link 8 nodes with optical cable. The cable is very expensive, but it has to withstand a single break. The best choice?","o":["A bidirectional ring","Full mesh (28 links)","Star","Shina"],"a":0,"e":"The most economical solution that withstands a single break with 8 links."},
+   {"q":"When designing a campus, the most important criteria are scalability and ease of management. Which topology?","o":["A hierarchical tree (core–distribution–access)","Full mesh","A unidirectional ring","Shina"],"a":0,"e":"A hierarchy divides a large network into manageable parts."}]
   </script></div>
 </section>
 
@@ -1014,7 +1014,7 @@ Interface:    ens18, via: LLDP
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"In a spine-leaf architecture the path between any two servers is usually the same length.","a":true,"e":"Leaf → spine → leaf: a constant number of hops, a predictable latency."},
-   {"s":"CDP is an open standard that all manufacturers support.","a":false,"e":"CDP — Cisco protokoli. Ochiq standart — LLDP (IEEE 802.1AB)."},
+   {"s":"CDP is an open standard that all manufacturers support.","a":false,"e":"CDP is a Cisco protocol. The open standard is LLDP (IEEE 802.1AB)."},
    {"s":"A network connected with a hub is physically a star but works logically like a bus.","a":true,"e":"A hub spreads the signal to all ports — a shared medium."},
    {"s":"A tree topology contains cycles (loops).","a":false,"e":"A tree has no cycles: there is exactly one path between any two nodes."}]
   </script></div>
@@ -1023,16 +1023,16 @@ Interface:    ens18, via: LLDP
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 3"><script type="application/json">
-  [{"q":"Which physical topology is the most widespread in today's local networks?","o":["Star (extended star)","Shina","A unidirectional ring","To‘liq bog‘langan"],"a":0,"e":"Devices connected to a switch — a star."},
+  [{"q":"Which physical topology is the most widespread in today's local networks?","o":["Star (extended star)","Shina","A unidirectional ring","Full mesh"],"a":0,"e":"Devices connected to a switch — a star."},
    {"q":"How many communication links are there in a full-mesh network of 9 nodes?","o":["36","72","9","81"],"a":0,"e":"9·8/2 = 36."},
-   {"q":"What is the single point of failure of a star topology?","o":["Core switch","Every computer","Every cable","Yo‘q"],"a":0,"e":"If the center fails, all devices are left without connectivity."},
+   {"q":"What is the single point of failure of a star topology?","o":["Core switch","Every computer","Every cable","No"],"a":0,"e":"If the center fails, all devices are left without connectivity."},
    {"q":"In a bidirectional ring two cables were cut in different places. The result?","o":["The network splits into two separate parts","Nothing changes","Only one device is cut off","The ring automatically becomes a star"],"a":0,"e":"It withstands one break, but not two."},
    {"q":"Which layers make up the 3-layer hierarchical model of a campus network?","o":["Core, distribution, access","Physical, data link, network","Spine, leaf, server","Ring, star, bus"],"a":0,"e":"Core, distribution, access."},
    {"q":"Which protocol is used so that a backup path between switches does not cause a broadcast storm?","o":["STP / RSTP","OSPF","DHCP","SNMP"],"a":0,"e":"Spanning Tree logically blocks the redundant ports."},
    {"q":"Which command shows the neighboring devices in an existing Cisco network?","o":["show cdp neighbors","show ip route","show vlan brief","ping"],"a":0,"e":"CDP shows the name, port and platform of neighboring devices."},
-   {"q":"Which topology is typical of data centers?","o":["Spine-leaf","Shina","A unidirectional ring","Oddiy yulduz"],"a":0,"e":"Every leaf is connected to every spine."},
-   {"q":"A provider's two \"backup\" fibers run through one cable duct. What is the main risk?","o":["One incident can cut both at the same time","Signal kuchsizlanadi","The speed drops by half","Xavf yo‘q"],"a":0,"e":"Genuine redundancy needs physically different routes."},
-   {"q":"The physical topology is a ring, but STP has blocked one port. What is the logical topology?","o":["Daraxt","Halqa","To‘liq bog‘langan","Shina"],"a":0,"e":"STP breaks the ring and forms a tree with no cycles."}]
+   {"q":"Which topology is typical of data centers?","o":["Spine-leaf","Shina","A unidirectional ring","Simple star"],"a":0,"e":"Every leaf is connected to every spine."},
+   {"q":"A provider's two \"backup\" fibers run through one cable duct. What is the main risk?","o":["One incident can cut both at the same time","The signal weakens","The speed drops by half","No risk"],"a":0,"e":"Genuine redundancy needs physically different routes."},
+   {"q":"The physical topology is a ring, but STP has blocked one port. What is the logical topology?","o":["Tree","Ring","Full mesh","Shina"],"a":0,"e":"STP breaks the ring and forms a tree with no cycles."}]
   </script></div>
 </section>
 
@@ -1406,7 +1406,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

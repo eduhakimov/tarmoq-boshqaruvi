@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Kalit jufti","d":"Private and public keys. in WireGuard <code>wg genkey</code> the identity, <code>wg pubkey</code> forming a slit from it (Curve25519)."},
-   {"t":"Endpoint","d":"Qarshi tomonning tashqi manzili va porti: <code>203.0.113.5:51820</code>. Mijozda majburiy, serverda shart emas."},
-   {"t":"AllowedIPs","d":"WireGuard's \"crypto key routing\" table determines which peer the outgoing packet goes to and from which destination the incoming packet is received."},
-   {"t":"Handshake","d":"Tomonlarning o‘zaro autentifikatsiyasi va sessiya kalitlarini yaratish; WireGuard’da taxminan har 2 daqiqada yangilanadi."},
-   {"t":"PersistentKeepalive","d":"The client behind NAT sends a blank packet every N seconds, keeping the record in the NAT table alive (usually 25)."},
-   {"t":"IP forwarding","d":"Linux serverning paketlarni bir interfeysdan boshqasiga uzatishi (router bo‘lishi): <code>net.ipv4.ip_forward=1</code>."},
-   {"t":"HMAC","d":"Lock hash: message + seal, which is calculated from the private key. If a message changes in transit, the seal will not match."},
-   {"t":"RSA","d":"A public-key cryptographic algorithm: a message encrypted with the public key can only be opened by the owner of the private key."}
+   {"t":"Kalit jufti","d":"A private and a public key. In WireGuard <code>wg genkey</code> creates the private one, and <code>wg pubkey</code> derives the public one from it (Curve25519)."},
+   {"t":"Endpoint","d":"The external address and port of the other side: <code>203.0.113.5:51820</code>. Required on the client, optional on the server."},
+   {"t":"AllowedIPs","d":"WireGuard's “cryptokey routing” table: it decides which peer an outgoing packet goes to and from which address an incoming packet is accepted."},
+   {"t":"Handshake","d":"Mutual authentication of the two sides and creation of session keys; in WireGuard it is renewed about every 2 minutes."},
+   {"t":"PersistentKeepalive","d":"A client behind NAT sends an empty packet every N seconds to keep the entry in the NAT table “alive” (usually 25)."},
+   {"t":"IP forwarding","d":"A Linux server passing packets from one interface to another (acting as a router): <code>net.ipv4.ip_forward=1</code>."},
+   {"t":"HMAC","d":"A keyed hash: a “seal” computed from the message + a secret key. If the message changes on the way, the seal does not match."},
+   {"t":"RSA","d":"A public-key cryptography algorithm: a message encrypted with the public key can be opened only by the owner of the private key. Used in certificates and key exchange."}
   ]
   </script></div>
 </section>
@@ -759,37 +759,37 @@ PersistentKeepalive = 25</pre></div>
     W.querySelector('.a11-go').addEventListener('click',function(){
       var s=parse(ts.value), c=parse(tc.value), L=[], st={hs:0,tun:0,lan:0};
       function ln(x,k){ L.push(k?'<span class="'+k+'">'+esc(x)+'</span>':esc(x)); }
-      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunneli'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika ofis Git serveriga ulandi!'); }
+      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunneli'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika has connected to the office Git server!'); }
       ln('vpn01$ sudo wg-quick up wg0');
-      if(!s.I.privatekey||!PUB[s.I.privatekey]){ ln('Line unrecognized / Key is not the correct length or format','e'); ln('# Server PrivateKey noto‘g‘ri yoki yo‘q.','w'); fin(); return; }
-      if(s.I.privatekey!==SP){ ln('# Serverda mijozning shaxsiy kaliti turibdi! Har kim o‘z kaliti bilan.','w'); fin(); return; }
+      if(!s.I.privatekey||!PUB[s.I.privatekey]){ ln('Line unrecognized / Key is not the correct length or format','e'); ln('# The server PrivateKey is wrong or missing.','w'); fin(); return; }
+      if(s.I.privatekey!==SP){ ln('# The server holds the client\'s private key! Each side uses its own key.','w'); fin(); return; }
       var lp=+(s.I.listenport||0); ln('[#] ip link add wg0 type wireguard'); ln('[#] ip -4 address add '+(s.I.address||'?')+' dev wg0'); ln('[#] ip link set mtu 1420 up dev wg0'); if(s.I.postup) ln('[#] '+s.I.postup);
-      if(!lp) ln('# ListenPort yozilmagan — server tasodifiy portda tinglaydi, mijoz uni topa olmaydi.','w');
+      if(!lp) ln('# ListenPort is not set — the server listens on a random port and the client cannot find it.','w');
       ln(''); ln('malika$ wg-quick up wg0');
       if(!c.I.privatekey||!PUB[c.I.privatekey]){ ln('Key is not the correct length or format','e'); fin(); return; }
-      [s,c].forEach(function(cf,ix){ cf.P.forEach(function(p){ if(PUB[p.publickey]) ln('# XAVF: '+(ix?'Malika':'server')+' The [Peer] file contains a PRIVATE key instead of a PublicKey! Replace it immediately.','e'); }); });
-      if(!c.P.length||!s.P.length){ ln('# [Peer] bo‘limi yo‘q.','w'); fin(); return; }
+      [s,c].forEach(function(cf,ix){ cf.P.forEach(function(p){ if(PUB[p.publickey]) ln('# XAVF: '+(ix?'Malika':'server')+' : in this file a PRIVATE key has been written as [Peer] PublicKey! Replace it immediately.','e'); }); });
+      if(!c.P.length||!s.P.length){ ln('# There is no [Peer] section.','w'); fin(); return; }
       var cp=c.P[0], sp=null; s.P.forEach(function(p){ if(p.publickey===PUB[c.I.privatekey]) sp=p; });
       var ep=String(cp.endpoint||''), m=ep.match(/^([\d.]+):(\d+)$/);
-      ln('[#] handshake initiation → '+(ep||'(Endpoint yo‘q)'));
-      if(!m){ ln('# Mijozda Endpoint yo‘q yoki formati xato (IP:port).','w'); fin(); return; }
-      if(m[1]!=='203.0.113.5'){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Endpoint IP serverning tashqi manzili emas.','w'); fin(); return; }
-      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' to the server '+(lp||'?')+' da tinglaydi.':'# Server '+lp+' But the firewall only opened 51820/udp.','w'); fin(); return; }
-      if(cp.publickey!==SU){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Server so‘rovni ocha olmadi: mijozdagi [Peer] PublicKey server.pub emas'+(cp.publickey===CU?' (bu Malikaning o‘z ochiq kaliti!)':'')+'.','w'); fin(); return; }
-      if(!sp){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Server bu mijozni tanimaydi: serverdagi [Peer] PublicKey malika.pub bo‘lishi kerak.','w'); fin(); return; }
+      ln('[#] handshake initiation → '+(ep||'(no Endpoint)'));
+      if(!m){ ln('# The client has no Endpoint or its format is wrong (IP:port).','w'); fin(); return; }
+      if(m[1]!=='203.0.113.5'){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# The Endpoint IP is not the server\'s external address.','w'); fin(); return; }
+      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' is where it is sending, while the server listens on port '+(lp||'?')+' da tinglaydi.':'# Server '+lp+' , but the firewall has opened only 51820/udp.','w'); fin(); return; }
+      if(cp.publickey!==SU){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# The server could not open the request: [Peer] PublicKey on the client is not server.pub'+(cp.publickey===CU?' (it is Malika\'s own public key!)':'')+'.','w'); fin(); return; }
+      if(!sp){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# The server does not recognize this client: [Peer] PublicKey on the server must be malika.pub.','w'); fin(); return; }
       ln('[#] handshake complete ✓  (vpn01$ wg show → latest handshake: 1 second ago)','k'); st.hs=1;
       var ca=String(c.I.address||'').split('/')[0], sAllow=nets(sp.allowedips), cAllow=nets(cp.allowedips);
       ln(''); ln('malika$ ping 10.99.0.1');
-      if(!inN('10.99.0.1',cAllow)){ ln('ping: sendmsg: Required key not available','e'); ln('# Mijozning AllowedIPs ro‘yxatida 10.99.0.1 yo‘q — trafik tunnelga kirmaydi.','w'); fin(); return; }
-      if(!ca||!inN(ca,sAllow)){ ln('Request timeout for icmp_seq 0','e'); ln('# Server paketni oldi, lekin manba '+(ca||'?')+' its [Peer] AllowedIPs ('+(sp.allowedips||'—')+'instead of inside.','w'); fin(); return; }
+      if(!inN('10.99.0.1',cAllow)){ ln('ping: sendmsg: Required key not available','e'); ln('# 10.99.0.1 is not in the client\'s AllowedIPs list — the traffic does not enter the tunnel.','w'); fin(); return; }
+      if(!ca||!inN(ca,sAllow)){ ln('Request timeout for icmp_seq 0','e'); ln('# The server received the packet, but the source '+(ca||'?')+' is not within its [Peer] AllowedIPs ('+(sp.allowedips||'—')+') — it dropped it.','w'); fin(); return; }
       ln('64 bytes from 10.99.0.1: icmp_seq=0 ttl=64 time=18 ms','k'); st.tun=1;
       ln(''); ln('malika$ ping 192.168.50.10');
-      if(!inN('192.168.50.10',cAllow)){ ln('Request timeout for icmp_seq 0','e'); ln('# 192.168.50.0/24 mijozning AllowedIPs’ida yo‘q — paket uyning routeri orqali Internetga ketdi.','w'); fin(); return; }
+      if(!inN('192.168.50.10',cAllow)){ ln('Request timeout for icmp_seq 0','e'); ln('# 192.168.50.0/24 is not in the client\'s AllowedIPs — the packet went to the Internet through the home router.','w'); fin(); return; }
       var pu=(s.I.postup||'')+' '+(s.I.preup||'');
       if(!/ip_forward\s*=\s*1/.test(pu)){ ln('Request timeout for icmp_seq 0','e'); ln('# Server paketni oldi, lekin uni LAN’ga uzatmaydi: net.ipv4.ip_forward=1 yoqilmagan (PostUp’ga qo‘shing).','w'); fin(); return; }
-      if(!/MASQUERADE/i.test(pu)){ ln('Request timeout for icmp_seq 0','e'); ln('# Git server javobni 10.99.0.10 ga — o‘z shlyuziga yubordi va u yo‘qoldi. MASQUERADE (NAT) yoki LAN routerida 10.99.0.0/24 marshruti kerak.','w'); fin(); return; }
+      if(!/MASQUERADE/i.test(pu)){ ln('Request timeout for icmp_seq 0','e'); ln('# The Git server sent the reply for 10.99.0.10 to its own gateway and it was lost. You need MASQUERADE (NAT) or a route to 10.99.0.0/24 on the LAN router.','w'); fin(); return; }
       ln('64 bytes from 192.168.50.10: icmp_seq=0 ttl=63 time=21 ms','k'); st.lan=1;
-      if(cAllow.some(function(z){return z.t==='0.0.0.0/0';})) ln('# Eslatma: 0.0.0.0/0 — full tunnel, Malikaning barcha Internet trafigi ofis orqali o‘tadi.','w');
+      if(cAllow.some(function(z){return z.t==='0.0.0.0/0';})) ln('# Note: 0.0.0.0/0 is a full tunnel; all of Malika\'s Internet traffic goes through the office.','w');
       fin();
     });
     reset();
@@ -817,7 +817,7 @@ TcpTestSucceeded
             True</pre></div>
   <p>If the connection fails, Windows gives an error code (Event Viewer → Application → source <b>RasClient</b>). The most common ones:</p>
   <div class="w-match" data-title="Windows VPN error code → likely cause"><script type="application/json">
-  [["809","The server is not responding: UDP 500/4500 path blocked or NAT problem"],["691","Invalid login or password (authentication denied)"],["13801","IKE authentication information not accepted: server certificate is untrusted or name does not match"],["868","Server name not found in DNS"],["13806","IKE could not find the machine certificate"]]
+  [["809","The server does not respond: UDP 500/4500 is blocked on the way, or there is a NAT problem"],["691","Wrong login or password (authentication rejected)"],["13801","IKE authentication credentials were not accepted: the server certificate is untrusted or its name does not match"],["868","The server name was not found in DNS"],["13806","IKE could not find the machine certificate"]]
   </script></div>
 
   <h3>Worked example 3. Checking a site-to-site tunnel (Cisco)</h3>
@@ -828,9 +828,9 @@ TcpTestSucceeded
 
   <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Private public key on both sides","task":"<p>In the lab, only set Endpoint port to 51820, do not change the [Peer] PublicKey in the proprietary file.</p>","predict":{"q":"Nima bo‘ladi?","o":["There will be a handshake, no ping","Handshake is not enabled Server cannot execute the request","Hammasi ishlaydi","WireGuard gives an error and won ' t start"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"The client must encrypt the handshake request with the server's public key. The server that it has encrypted with its private key cannot unlock it and will be silent (WireGuard does not respond, this is deliberate: to avoid being \"visible\" to scanners)."},
-   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Correct the key and port, do not change AllowedIPs on the server.</p>","predict":{"q":"Natija?","o":["There is no handshake","There will be a handshake, but no ping from inside the tunnel","Hammasi ishlaydi","Pings only on LAN"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"Handshake kalitlarga bog‘liq. Lekin server peer’dan kelgan paketning <b>manbasi</b> AllowedIPs ichida bo‘lmasa, uni tashlaydi: 10.99.0.10 ≠ 10.99.0.0/32."},
-   {"t":"has ip_forward, does not have MASQUERADE","task":"<p>Hammasini to‘g‘rilang, PostUp’ga faqat <code>sysctl -w net.ipv4.ip_forward=1</code> yozing.</p>","predict":{"q":"Ping to the Git server?","o":["O‘tadi","Failed: The Git server could not return a response","Handshake buziladi","DNS ishlamaydi"],"a":1},"result":"Timeout","why":"So‘rov Git serverga yetadi, lekin u 10.99.0.10 ga javobni o‘zining standart shlyuziga (ofis routeri) yuboradi — router 10.99.0.0/24 haqida bilmaydi. Yechim: NAT (MASQUERADE) yoki routerda statik marshrut <code>10.99.0.0/24 → 192.168.50.2</code>.","more":"Marshrutli yechim afzalroq: Git server jurnallarida haqiqiy mijoz manzili (10.99.0.10) ko‘rinadi."}]
+  [{"t":"Each side holds its own public key","task":"<p>In the lab, only correct the Endpoint port to 51820 and do not change [Peer] PublicKey in Malika's file.</p>","predict":{"q":"What happens?","o":["The handshake succeeds, the ping does not","No handshake — the server cannot open the request","Everything works","WireGuard reports an error and does not start"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"The client must encrypt the handshake request with the server's public key. It encrypted it with its own key, so the server cannot open it and silently drops it (WireGuard does not reply, which is deliberate: to stay “invisible” to scanners)."},
+   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Fix the key and the port, but do not change AllowedIPs on the server.</p>","predict":{"q":"Natija?","o":["No handshake either","The handshake succeeds, but the ping inside the tunnel fails","Everything works","Only the LAN ping succeeds"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"The handshake depends on the keys. But if the <b>source</b> of a packet from a peer is not within AllowedIPs, the server drops it: 10.99.0.10 ≠ 10.99.0.0/32."},
+   {"t":"ip_forward is on, no MASQUERADE","task":"<p>Fix everything, but in PostUp write only <code>sysctl -w net.ipv4.ip_forward=1</code>.</p>","predict":{"q":"Ping to the Git server?","o":["Passes","It fails: the Git server cannot return the reply","The handshake breaks","DNS does not work"],"a":1},"result":"Timeout","why":"The request reaches the Git server, but it sends the reply for 10.99.0.10 to its default gateway (the office router), which knows nothing about 10.99.0.0/24. Fix: NAT (MASQUERADE) or a static route <code>10.99.0.0/24 → 192.168.50.2</code> on the router.","more":"The routed solution is preferable: the real client address (10.99.0.10) appears in the Git server logs."}]
   </script></div>
 </section>
 
@@ -980,7 +980,7 @@ for _ in range(n):
   </script></div>
 
   <div class="w-order" data-title="7. Connecting a new developer to the VPN" data-desc="New employee Jasur also needs to connect. Put the administrator's steps in the correct order."><script type="application/json">
-  ["Brave creates a key pair on his laptop (private key does not leave the laptop)","Use bold to send only public key to administrator","Ma’mur serverga yangi [Peer] qo‘shadi: PublicKey + AllowedIPs 10.99.0.11/32","The Administrator <code>wg syncconf</code> (or wg set) to update the server without interruption","Jasurga mijoz fayli namunasi: Address 10.99.0.11/32, server.pub, Endpoint, AllowedIPs","wg show to verify Brave &amp; apos; s handshake and Git connection"]
+  ["Jasur creates a key pair on his laptop (the private key never leaves the laptop)","Jasur sends only his public key to the administrator","The administrator adds a new [Peer] on the server: PublicKey + AllowedIPs 10.99.0.11/32","The administrator updates the server without interruption using <code>wg syncconf</code> (or wg set)","Sample client file for Jasur: Address 10.99.0.11/32, server.pub, Endpoint, AllowedIPs","Jasur's handshake in wg show and the connection to the Git server are checked"]
   </script></div>
 </section>
 
@@ -1074,11 +1074,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What key is written in the [Peer] section of the WireGuard client?","o":["Open key of the server","Client public key","Private key of the server","Customer private key"],"a":0,"e":"[Peer] — qarshi tomon; har doim ochiq kalit."},
-   {"q":"Mijozda AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Bu qanday rejim?","o":["Split tunnel","Full tunnel","Site-to-Site","Transport rejimi"],"a":0,"e":"Only the specified networks enter the tunnel."},
-   {"q":"There's a handshake, there's a ping in the tunnel, but no ping to the server on your office LAN.","o":["ip_forward and NAT/router on the server","Kalitlarni","Endpoint portini","The private key of the client"],"a":0,"e":"Handshake and Tunnel are working problem transfer."},
-   {"q":"What does Windows VPN error 809 usually mean?","o":["UDP 500/4500 path is blocked or NAT problem","Parol xato","DNS name not found","Certificate expired"],"a":0,"e":"The server is not responding at all."},
-   {"q":"What does HMAC provide?","o":["Integrity of message and authenticity of source","Xabar maxfiyligi","Kalit almashinuvi","Siqish"],"a":0,"e":"Unencrypted Detects if has been modified."}]
+  [{"q":"Which key goes in the [Peer] section of a WireGuard client?","o":["The server's public key","The client's public key","The server's private key","The client's private key"],"a":0,"e":"[Peer] — qarshi tomon; har doim ochiq kalit."},
+   {"q":"Mijozda AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Bu qanday rejim?","o":["Split tunnel","Full tunnel","Site-to-Site","Transport mode"],"a":0,"e":"Only the listed networks go into the tunnel."},
+   {"q":"There is a handshake and ping inside the tunnel, but no ping to a server on the office LAN. What do you check first?","o":["ip_forward and NAT/routing on the server","Kalitlarni","Endpoint portini","The client's private key"],"a":0,"e":"The handshake and tunnel work — the problem is in forwarding."},
+   {"q":"What does Windows VPN error 809 usually mean?","o":["UDP 500/4500 is blocked on the way, or there is a NAT problem","Wrong password","The DNS name was not found","The certificate has expired"],"a":0,"e":"The server does not respond at all."},
+   {"q":"What does HMAC provide?","o":["Message integrity and authenticity of the source","Xabar maxfiyligi","Kalit almashinuvi","Compression"],"a":0,"e":"It does not encrypt — it detects that data has been changed."}]
   </script></div>
 </section>
 
@@ -1100,7 +1100,7 @@ else:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Study cryptographic methods and prepare an independent presentation on encryption algorithms (AES, RSA).”</b> (6 hours). In the presentation, show how AES (or ChaCha20) and RSA/ECDH work together inside a VPN, using your variant's scenario; build a WireGuard tunnel between two virtual machines (or a VM and a phone) and add screenshots of <code>wg show</code> and of the encrypted UDP packets in Wireshark.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["AES-256-GCM: key, IV (nonce), authentication tag bank branch in the Site-to-Site example.","RSA-2048: certificate signing and verification in the example of a university SSL VPN portal.","Comparison of Diffie-Hellman (group 14) and ECDH (Curve25519) in the example WireGuard versus IKEv2.","SHA-256 and HMAC: data integrity in the example of payment system messages.","ChaCha20-Poly1305 vs. AES-GCM: Which is faster on mobile and why?","PKI: root CA, intermediate CA, client certificate government in the VPN system example.","PFS: changing session keys In the remote work example of an IT Park startup.","It also includes password hashing (bcrypt/PBKDF2) and VPN RADIUS authentication.","Public key distribution issue: Security of the WireGuard key exchange process.","Why 3DES, MD5, SHA-1 are obsolete: a migration plan for the administrator.","Quantum computing and post-quantum cryptography: what's going to change for VPNs.","TLS 1.3 handshake: SSL VPN ulanishi bosqichlari va shifr to‘plamlari."]
+  ["AES-256-GCM: key, IV (nonce), authentication tag — using a bank branch Site-to-Site example.","RSA-2048: certificate signing and verification — using a university SSL VPN portal example.","Comparing Diffie-Hellman (group 14) and ECDH (Curve25519) — using WireGuard and IKEv2 as examples.","SHA-256 and HMAC: data integrity — using payment system messages as an example.","ChaCha20-Poly1305 and AES-GCM: which is faster on mobile devices and why.","PKI: root CA, intermediate CA, client certificate — using a khokimiyat VPN system example.","PFS: rotating session keys — using remote work at an IT Park startup as an example.","Password hashing (bcrypt/PBKDF2) and VPN RADIUS authentication.","The public key distribution problem: the security of key exchange in WireGuard.","Why 3DES, MD5 and SHA-1 are obsolete: a migration plan for an administrator.","Quantum computers and post-quantum cryptography: what changes for VPNs.","TLS 1.3 handshake: the stages of an SSL VPN connection and cipher suites."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1443,7 +1443,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

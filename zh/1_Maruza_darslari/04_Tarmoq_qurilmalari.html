@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/04_Tarmoq_qurilmalari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/04_Tarmoq_qurilmalari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/04_Tarmoq_qurilmalari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/04_Tarmoq_qurilmalari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/04_Tarmoq_qurilmalari.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "tmb", "title": "网络设备", "lead": "打开机房里的机柜：闪烁着指示灯的盒子——交换机、路由器、防火墙、PoE交换机、光猫、无线接入点。网络管理员的工作正是从这些“盒子”开始的：每个设备工作在哪一层、把帧发到哪里、拦截什么、第一天如何配置。今天你将在模拟器中“从内部”观察每一种设备，并从零配置一台银行分行的路由器。", "duration": "2 个学时（80 分钟）", "goals": ["判断集线器、交换机和路由器分别工作在OSI的哪一层，它们如何转发帧/数据包，并区分冲突域和广播域", "在模拟器中观察交换机的MAC表（CAM）如何被填充，并用Python对其建模", "解释包过滤器、状态检测防火墙和NGFW的区别，并在规则列表中应用“首次匹配”原则", "了解调制解调器（DSL、GPON ONT、LTE）和无线接入点（access point）的作用，以及如何规划Wi-Fi信道", "在Cisco IOS各模式下完成新设备的初始配置（hostname、密码、接口、SSH、保存）", "就组织的设备选型与部署给出有依据的建议"], "plan": ["集线器、交换机、路由器及其任务", "防火墙及其在网络安全中的作用", "附加设备（调制解调器、接入点）", "网络设备配置基础"], "file": "04_Tarmoq_qurilmalari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "tmb", "title": "网络设备", "lead": "打开机房里的机柜：闪烁着指示灯的盒子——交换机、路由器、防火墙、PoE交换机、光猫、无线接入点。网络管理员的工作正是从这些“盒子”开始的：每个设备工作在哪一层、把帧发到哪里、拦截什么、第一天如何配置。今天你将在模拟器中“从内部”观察每一种设备，并从零配置一台银行分行的路由器。", "duration": "2课时（80分钟）", "goals": ["判断集线器、交换机和路由器分别工作在OSI的哪一层，它们如何转发帧/数据包，并区分冲突域和广播域", "在模拟器中观察交换机的MAC表（CAM）如何被填充，并用Python对其建模", "解释包过滤器、状态检测防火墙和NGFW的区别，并在规则列表中应用“首次匹配”原则", "了解调制解调器（DSL、GPON ONT、LTE）和无线接入点（access point）的作用，以及如何规划Wi-Fi信道", "在Cisco IOS各模式下完成新设备的初始配置（hostname、密码、接口、SSH、保存）", "就组织的设备选型与部署给出有依据的建议"], "plan": ["集线器、交换机、路由器及其任务", "防火墙及其在网络安全中的作用", "附加设备（调制解调器、接入点）", "网络设备配置基础"], "file": "04_Tarmoq_qurilmalari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -652,15 +652,15 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Hub (konsentrator)","d":"第1层（物理层）设备：把一个端口收到的信号重复发送到<b>所有</b>其他端口。所有端口属于同一个冲突域，只能半双工。"},
-   {"t":"Switch (kommutator)","d":"第2层（数据链路层）设备：根据<b>MAC</b>地址只把帧转发到需要的端口。每个端口是一个独立的冲突域。"},
+   {"t":"Switch（交换器）","d":"第2层（数据链路层）设备：根据<b>MAC</b>地址只把帧转发到需要的端口。每个端口是一个独立的冲突域。"},
    {"t":"Router (marshrutizator)","d":"第3层（网络层）设备：根据<b>IP</b>地址和路由表把数据包转发到另一个网络。它的每个接口都是一个独立的广播域。"},
-   {"t":"MAC表（CAM table）","d":"Switch xotirasidagi «MAC → port» yozuvlari. Kadrning <b>manba</b> MAC’idan o‘rganiladi; Cisco’da yozuv 300 soniya ishlatilmasa o‘chadi (aging)."},
-   {"t":"冲突域","d":"Bir vaqtda ikki qurilma uzatsa signallar to‘qnashadigan segment. Hub — bitta katta domen; switch’da har port alohida."},
-   {"t":"广播域","d":"Bitta broadcast kadr (<code>FF:FF:FF:FF:FF:FF</code>) yetib boradigan qurilmalar to‘plami. Router (va VLAN) uni bo‘ladi."},
+   {"t":"MAC表（CAM table）","d":"交换机内存中的“MAC → 端口”条目。它从帧的<b>源</b> MAC 中学习；在 Cisco 设备上，条目 300 秒未使用就会删除（老化，aging）。"},
+   {"t":"冲突域","d":"两台设备同时发送时信号会发生冲突的网段。集线器是一个大冲突域；交换机的每个端口各自独立。"},
+   {"t":"广播域","d":"一个广播帧（<code>FF:FF:FF:FF:FF:FF</code>）能够到达的设备集合。路由器（和 VLAN）可以分割它。"},
    {"t":"Firewall（防火墙）","d":"根据安全策略（规则）放行或拦截流量的设备/软件。类型：包过滤器、状态检测、NGFW。"},
    {"t":"Access Point（无线接入点）","d":"把无线（Wi-Fi）客户端接入有线网络的第2层设备。它广播SSID，通常通过PoE供电。"},
-   {"t":"Modem / ONT","d":"把运营商线路上的信号（电话线、光纤、无线电）转换为数字以太网并反向转换的设备。光纤接入时即GPON ONT。"},
-   {"t":"Konsol porti","d":"不经网络、直接通过线缆管理设备的端口（RJ-45或USB，通常为9600波特）。新设备第一次就是通过它来配置的。"}
+   {"t":"调制解调器 / ONT","d":"把运营商线路上的信号（电话线、光纤、无线电）转换为数字以太网并反向转换的设备。光纤接入时即GPON ONT。"},
+   {"t":"控制台端口","d":"不经网络、直接通过线缆管理设备的端口（RJ-45或USB，通常为9600波特）。新设备第一次就是通过它来配置的。"}
   ]
   </script></div>
 </section>
@@ -791,15 +791,15 @@ Total Mac Addresses for this criterion: 4</pre></div>
     function table(){
       var dev=$('.m04s-dev').value, tb=$('.m04s-tb');
       if(dev==='hub'){ $('.m04s-tt').textContent='Hub：没有表'; tb.innerHTML='<tr><td colspan="2">Hub不读取MAC地址</td></tr>'; return; }
-      if(dev==='r'){ $('.m04s-tt').textContent='Marshrutlash jadvali'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
+      if(dev==='r'){ $('.m04s-tt').textContent='路由表'; tb.innerHTML='<tr><td>C 192.168.1.0/24</td><td>G0/1</td></tr><tr><td>C 192.168.2.0/24</td><td>G0/2</td></tr><tr><td>C 192.168.3.0/24</td><td>G0/3</td></tr><tr><td>C 192.168.4.0/24</td><td>G0/4</td></tr>'; return; }
       $('.m04s-tt').textContent='MAC表（CAM）';
-      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">bo‘sh</td></tr>'; return; }
+      var k=Object.keys(CAM); if(!k.length){ tb.innerHTML='<tr><td colspan="2">空</td></tr>'; return; }
       tb.innerHTML=k.map(function(m){ return '<tr><td>'+m+'</td><td>Fa0/'+CAM[m]+'</td></tr>'; }).join('');
     }
     function devLabel(){
       var d=$('.m04s-dev').value;
       $('.m04s-dn').textContent=d==='hub'?'HUB':d==='sw'?'SWITCH':'ROUTER';
-      $('.m04s-dd').textContent=d==='hub'?'1-qatlam · 1 kolliziya d.':d==='sw'?'2-qatlam · 4 kolliziya d.':'3-qatlam · 4 broadcast d.';
+      $('.m04s-dd').textContent=d==='hub'?'第1层 · 1 个冲突域':d==='sw'?'第2层 · 4 个冲突域':'第3层 · 4 个广播域';
       ['a','b','c','d'].forEach(function(x,i){ var n=NAMES[i]; $('.m04s-i'+x).textContent=(d==='r'?PC[n].ip:'…:0'+x.toUpperCase()+' · p'+(i+1)); });
       table();
     }
@@ -813,26 +813,26 @@ Total Mac Addresses for this criterion: 4</pre></div>
       var src=w.querySelector('.ln[data-p="'+sp+'"]'); src.setAttribute('class','ln ok');
       var st=w.querySelector('.st[data-s="'+s+'"]'); st.textContent='yubordi'; st.setAttribute('fill','#34D399');
       var dm=t==='BC'?'FF:FF:FF:FF:FF:FF':PC[t].mac;
-      log.push(s+' → kadr: src '+PC[s].mac+', dst '+dm);
+      log.push(s+' → 帧：src '+PC[s].mac+', dst '+dm);
       timer=setTimeout(function(){
         if(d==='hub'){
           log.push('Hub: signal '+sp+'：信号到达 → 重复发送到1、2、3、4中除该端口外的所有端口。');
           for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
             if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','收到并丢弃','#F59E0B'); } }
-          log.push('结果：3台PC收到了该帧，其中 '+(t==='BC'?'hammasi':'faqat 1 tasi')+'是它的目标。此时其他任何设备都无法发送（同一个冲突域）。');
+          log.push('结果：3台PC收到了该帧，其中 '+(t==='BC'?'hammasi':'只有其中 1 个')+'是它的目标。此时其他任何设备都无法发送（同一个冲突域）。');
           if(t!=='BC') done('hub');
         } else if(d==='sw'){
           var was=CAM[PC[s].mac]; CAM[PC[s].mac]=sp;
-          log.push('1) O‘rganish: '+PC[s].mac+' → Fa0/'+sp+(was?' (yozuv yangilandi)':' (yangi yozuv)'));
+          log.push('1）学习： '+PC[s].mac+' → Fa0/'+sp+(was?' （条目已更新）':' （新条目）'));
           var flood=(t==='BC'||!(dm in CAM));
           if(flood){
-            log.push('2) '+(t==='BC'?'Broadcast':'未知单播（表中没有 '+dm+' yo‘q)')+' → FLOOD: '+sp+'号端口外的所有端口。');
+            log.push('2) '+(t==='BC'?'Broadcast':'未知单播（表中没有 '+dm+' 缺失）')+' → FLOOD: '+sp+'号端口外的所有端口。');
             for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
               if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','收到并丢弃','#F59E0B'); } }
           } else {
             var op=CAM[dm];
             if(op===sp){ log.push('2）目的就在同一个端口上 → FILTER（已丢弃）。'); }
-            else { log.push('2) Jadvalda bor: '+dm+' → Fa0/'+op+' → FORWARD，仅发往该端口。'); mark(op,'ok','qabul qildi','#34D399');
+            else { log.push('2) 表中已有： '+dm+' → Fa0/'+op+' → FORWARD，仅发往该端口。'); mark(op,'ok','qabul qildi','#34D399');
               if(Object.keys(CAM).length===4) done('full'); }
           }
           table();
@@ -844,7 +844,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
           } else {
             var dp=PC[t].p;
             log.push('Router G0/'+sp+' 收到数据包：dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
-            log.push('Kadr sarlavhasi qayta yoziladi: src MAC = routerning G0/'+dp+' MAC’i, dst MAC = '+PC[t].mac+' (ARP orqali). IP manzillar o‘zgarmaydi, TTL 64 → 63.');
+            log.push('帧头被重写：src MAC = 路由器 G0/'+dp+' 的 MAC，dst MAC = '+PC[t].mac+' （通过 ARP 获得）。IP 地址不变，TTL 64 → 63。');
             mark(dp,'ok','qabul qildi','#34D399');
           }
         }
@@ -865,7 +865,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
   [{"s":"24端口集线器上连接了20台电脑。这个网络中有20个冲突域。","a":false,"e":"集线器的所有端口构成一个冲突域。如果是交换机，才会有20个冲突域。"},
    {"s":"交换机根据帧的目的MAC学习MAC表。","a":false,"e":"它根据源MAC学习——正是源地址说明了帧是从哪个端口来的。"},
    {"s":"路由器不会把广播帧转发到它的其他接口。","a":true,"e":"因此路由器（以及VLAN）可以分隔广播域。"},
-   {"s":"数据包经过路由器时，源和目的IP地址会改变。","a":false,"e":"NAT bo‘lmasa, IP manzillar o‘zgarmaydi; har bir sakrashda kanal sarlavhasi (MAC manzillar) qayta yoziladi va TTL kamayadi."}]
+   {"s":"数据包经过路由器时，源和目的IP地址会改变。","a":false,"e":"如果没有 NAT，IP 地址保持不变；每一跳都会重写链路层头部（MAC 地址），TTL 递减。"}]
   </script></div>
 
   <h3>用Python实现交换机逻辑</h3>
@@ -899,7 +899,7 @@ print(f"Jadval: {len(cam)} ta yozuv")
   <div class="callout tip"><span class="ct">请注意</span><p>测试2中的第3个帧：<code>cc:03</code>从端口2到达，而<code>bb:02</code>也在端口2上——说明它们在同一网段（例如在房间内的小交换机后面）。大交换机不会把帧发回去——FILTER。在第4个帧中，<code>aa:01</code>“搬”到了端口4：笔记本被插到了另一个插座上——表被更新。</p></div>
 </section>
 
-<section class="sec" data-toc="Firewall（防火墙）" data-sub="主题 4.2">
+<section class="sec" data-toc="防火墙" data-sub="主题 4.2">
   <h2>防火墙及其在网络安全中的作用</h2>
   <p class="lead-p">路由器问的是“怎么送达？”，而防火墙问的是“<b>能不能</b>送达？”。防火墙是组织网络与外部世界（以及内部各区域）之间的检查站：每个数据包或连接都要与安全策略中的规则进行比对。</p>
 
@@ -1011,10 +1011,10 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       {z:'inside',s:'10.10.3.25',d:'8.8.8.8',pr:'udp',p:53,st:'new',n:'操作员的电脑正在发送DNS查询',why:'规则5：允许从内部发起DNS。'},
       {z:'outside',s:'91.240.118.4',d:'10.10.3.25',pr:'tcp',p:3389,st:'new',n:'一个陌生地址试图通过RDP连接内部电脑',why:'规则3：RDP被拦截并记录日志——这是勒索软件攻击的典型开端。'},
       {z:'outside',s:'142.250.184.110',d:'10.10.3.25',pr:'tcp',p:51544,st:'est',n:'来自Google服务器、发往内部浏览器的回复数据包',why:'规则1：连接由内部电脑发起，且在状态表中（ESTABLISHED）→ 回复通过。这是状态检测防火墙的主要优势。'},
-      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'从普通操作员电脑通过SSH连接DMZ服务器',why:'6-qoida faqat 10.10.5.0/24 uchun; 10.10.3.25 unga kirmaydi. 4-qoida faqat 80/443. → 7-qoida DENY.'},
+      {z:'inside',s:'10.10.3.25',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'从普通操作员电脑通过SSH连接DMZ服务器',why:'规则 6 只针对 10.10.5.0/24；10.10.3.25 不在其中。规则 4 只针对 80/443。→ 规则 7 DENY。'},
       {z:'inside',s:'10.10.5.7',d:'172.16.1.10',pr:'tcp',p:22,st:'new',n:'从管理员电脑通过SSH连接DMZ服务器',why:'规则6：管理员网络，正是这台服务器和这个端口。'},
       {z:'dmz',s:'172.16.1.10',d:'10.10.3.25',pr:'tcp',p:445,st:'new',n:'DMZ服务器试图访问内部电脑的文件共享（SMB）端口',why:'没有针对从DMZ到内部的新连接的规则 → DENY。即使服务器被攻破，攻击也不会向内部扩散。'},
-      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'操作员电脑直接向外部邮件服务器发起SMTP（25端口）连接',why:'Ichkaridan faqat 80/443 va DNS ruxsat. Ish stantsiyasidan 25-port ochilishi — spam-bot belgisi; pochta faqat korporativ server orqali.'}
+      {z:'inside',s:'10.10.3.25',d:'5.45.67.89',pr:'tcp',p:25,st:'new',n:'操作员电脑直接向外部邮件服务器发起SMTP（25端口）连接',why:'内网只允许 80/443 和 DNS。工作站发起 25 端口连接是垃圾邮件僵尸程序的迹象；邮件只能经企业服务器发送。'}
     ];
     function match(r,k){
       if(r.st==='est'&&k.st!=='est') return false;
@@ -1029,7 +1029,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     function show(){
       var k=P[i]; answered=false;
       w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
-      $('.m04f-pk').textContent='Paket '+(i+1)+'/9 — '+k.n+'\n  zona: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (javob)':'NEW（新连接）');
+      $('.m04f-pk').textContent='数据包 '+(i+1)+'/9 — '+k.n+'\n  区域： '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED（应答）':'NEW（新连接）');
       $('.m04f-r').textContent='请选择你的预测。'; $('.m04f-nx').disabled=true;
     }
     function ans(g){
@@ -1037,10 +1037,10 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       var k=P[i], hit=-1; for(var j=0;j<R.length;j++){ if(match(R[j],k)){ hit=j; break; } }
       var row=w.querySelector('tr[data-i="'+hit+'"]'); if(row) row.className='hit';
       var real=R[hit].act, good=(g===real); if(good) ok++;
-      $('.m04f-r').innerHTML=(good?':ik-ok: <b>To‘g‘ri!</b> ':':ik-xato: <b>Noto‘g‘ri.</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'TAQIQ')+'</b>, '+(hit+1)+'-qoida. '+k.why;
+      $('.m04f-r').innerHTML=(good?':ik-ok: <b>正确！</b> ':':ik-xato: <b>错误。</b> ')+'Firewall: <b>'+(real==='allow'?'RUXSAT':'拒绝')+'</b>, '+(hit+1)+'号规则。 '+k.why;
       $('.m04f-sc').textContent=ok+' / 9';
       if(window.KG&&window.KG.setScore) window.KG.setScore('m04-fw',ok,9,'防火墙规则：预测');
-      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>Yakun: '+ok+' / 9.</b> '+(ok===9?'你已经能像防火墙一样思考了！':'请把你判断错误的数据包与规则表再对照一遍。');
+      if(i<P.length-1) $('.m04f-nx').disabled=false; else $('.m04f-r').innerHTML+='<br><b>结果： '+ok+' / 9.</b> '+(ok===9?'你已经能像防火墙一样思考了！':'请把你判断错误的数据包与规则表再对照一遍。');
     }
     $('.m04f-al').addEventListener('click',function(){ans('allow');});
     $('.m04f-de').addEventListener('click',function(){ans('deny');});
@@ -1103,7 +1103,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   (function(){
     var w=document.getElementById('m04-wifi'); if(!w) return;
     var sel=w.querySelectorAll('select'), init=[6,6,6], col=['#F59E0B','#38BDF8','#34D399'];
-    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'-kanal'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
+    sel.forEach(function(s,i){ for(var c=1;c<=13;c++){ var o=document.createElement('option'); o.value=c; o.textContent=c+'号信道'; if(c===init[i]) o.selected=true; s.appendChild(o); } s.addEventListener('change',upd); });
     var pairs=[[0,1,'AP-1 ↔ AP-2'],[1,2,'AP-2 ↔ AP-3'],[0,2,'AP-1 ↔ AP-3']];
     function upd(){
       var ch=[].map.call(sel,function(s){return +s.value;});
@@ -1113,11 +1113,11 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
       g.innerHTML=h;
       var msg=[], bad=0;
       pairs.forEach(function(p){ var d=Math.abs(ch[p[0]]-ch[p[1]]);
-        if(d===0){ bad++; msg.push(p[2]+': bir xil kanal — havo navbat bilan bo‘lishiladi (co-channel), tezlik ikkala AP’da pasayadi.'); }
-        else if(d<5){ bad+=2; msg.push(p[2]+': kanallar qisman ustma-ust ('+d+'相差）——邻道干扰，这是最糟糕的情况。'); }
-        else msg.push(p[2]+': ✓ ustma-ust tushmaydi.'); });
+        if(d===0){ bad++; msg.push(p[2]+'：信道相同，两者轮流占用空口（同频干扰，co-channel），两个 AP 的速度都会下降。'); }
+        else if(d<5){ bad+=2; msg.push(p[2]+'：信道部分重叠（'+d+'相差）——邻道干扰，这是最糟糕的情况。'); }
+        else msg.push(p[2]+'：✓ 不重叠。'); });
       var r=w.querySelector('.m04w-r');
-      if(!bad){ r.innerHTML=':ik-ok: <b>A’lo reja!</b> '+msg.join(' ')+' Klassik yechim — 1, 6, 11.'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'Wi-Fi信道规划'); }
+      if(!bad){ r.innerHTML=':ik-ok: <b>方案很棒！</b> '+msg.join(' ')+' 经典方案是 1、6、11。'; if(window.KG&&window.KG.setScore) window.KG.setScore('m04-wifi',1,1,'Wi-Fi信道规划'); }
       else r.innerHTML=':ik-ogoh: '+msg.join('<br>');
     }
     upd();
@@ -1125,7 +1125,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   </script>
 
   <div class="w-match" data-title="设备与用途"><script type="application/json">
-  [["GPON ONT","把光纤信号转换为以太网"],["Access point","把Wi-Fi客户端接入有线局域网"],["PoE switch","通过网线为AP和IP摄像头供电"],["WLC kontroller","从中心统一管理数百个AP"],["LTE modem","主链路中断时提供备用互联网"]]
+  [["GPON ONT","把光纤信号转换为以太网"],["Access point","把Wi-Fi客户端接入有线局域网"],["PoE switch","通过网线为AP和IP摄像头供电"],["WLC kontroller","从中心统一管理数百个AP"],["LTE 调制解调器","主链路中断时提供备用互联网"]]
   </script></div>
 </section>
 
@@ -1282,7 +1282,7 @@ FILIAL-R1# copy running-config startup-config</pre>
       var t=a[1]||'';
       if(!t){ inc(); return; }
       if(W(t,'running-config',3)){ if(mode==='exec'){ bad(); return; } say(runCfg()); return; }
-      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'(saqlangan nusxa)\n'+runCfg():'startup-config is not present'); return; }
+      if(W(t,'startup-config',3)){ if(mode==='exec'){ bad(); return; } say(D.saved?'（已保存的副本）\n'+runCfg():'startup-config is not present'); return; }
       if(W(t,'version',1)){ say('Cisco IOS Software, ISR Software (C2900-UNIVERSALK9-M), Version 15.4(3)M\nROM: System Bootstrap\n'+D.host+' uptime is 12 minutes\ncisco C2911 (revision 1.0) with 491520K/32768K bytes of memory.\n2 Gigabit Ethernet interfaces\n255K bytes of non-volatile configuration memory.\nConfiguration register is 0x2102'); return; }
       if(W(t,'ip',2)&&W(a[2],'interface',3)&&W(a[3],'brief',2)){ say(brief()); return; }
       if(W(t,'ip',2)&&W(a[2],'ssh',2)){ say(D.rsa&&D.sshv?'SSH Enabled - version 2.0\nAuthentication timeout: 120 secs; Authentication retries: 3':'SSH Disabled - version 1.99\n%Please create RSA keys to enable SSH (and of atleast 768 bits for SSH v2).'); return; }
@@ -1377,7 +1377,7 @@ FILIAL-R1# copy running-config startup-config</pre>
       P(); hint();
     }
     var HINTS={host:'在全局模式下：hostname FILIAL-R1',sec:'在全局模式下：enable secret &lt;密码&gt;',con:'line console 0 → password &lt;密码&gt; → login',if:'interface g0/0 → ip address 192.168.1.1 255.255.255.0 → no shutdown',ssh:'ip domain-name …, crypto key generate rsa modulus 2048, username admin secret …, line vty 0 4 → login local, transport input ssh',hard:'service password-encryption; banner motd #matn#',save:'在特权模式下：copy running-config startup-config（或wr）'};
-    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: Keyingi qadam: <code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='你处于用户模式（&gt;）。要进行配置，请输入<code>enable</code>。'; else hb.innerHTML='Rejim: <code>'+pr.textContent+'</code>. Keyingi topshiriq: '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: Barcha topshiriqlar bajarildi. <code>show running-config</code> bilan natijani ko‘zdan kechiring.'; }
+    function hint(force){ var ks=['host','sec','con','if','ssh','hard','save']; for(var i=0;i<ks.length;i++){ if(!DONE[ks[i]]){ if(force) hb.innerHTML=':ik-eslatma: 下一步：<code>'+HINTS[ks[i]]+'</code>'; else if(mode==='exec') hb.innerHTML='你处于用户模式（&gt;）。要进行配置，请输入<code>enable</code>。'; else hb.innerHTML='模式：<code>'+pr.textContent+'</code>。下一个任务： '+w.querySelector('li[data-k="'+ks[i]+'"]').innerHTML; return; } } hb.innerHTML=':ik-kubok: 所有任务均已完成。用 <code>show running-config</code> 查看结果。'; }
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; if(v.trim()&&!pend) { hist.push(v); hp=hist.length; } inp.value=''; run(v); e.preventDefault(); }
       else if(e.key==='ArrowUp'){ if(hp>0){ hp--; inp.value=hist[hp]; } e.preventDefault(); }
@@ -1395,9 +1395,9 @@ FILIAL-R1# copy running-config startup-config</pre>
   </script></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"被遗忘的no shutdown","task":"<p>Routerda <code>interface g0/0</code> va <code>ip address 192.168.1.1 255.255.255.0</code> yozildi, keyin <code>show ip interface brief</code>.</p>","predict":{"q":"G0/0 holati qanday?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco路由器的接口默认处于关闭（shutdown）状态。在输入<code>no shutdown</code>之前，IP地址不会生效。","more":"而交换机端口通常默认是开启的——所以这个错误在路由器上尤其常见。"},
-   {"t":"Hostname’siz RSA","task":"<p>在新路由器上直接输入了<code>crypto key generate rsa</code>。</p>","predict":{"q":"Nima bo‘ladi?","o":["Kalit yaratiladi","报错：需要先设置hostname和域名","路由器重启","SSH自动关闭"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"RSA kalit nomi <code>hostname.domain</code> dan tuziladi. Shuning uchun avval nom va <code>ip domain-name</code>.","more":"顺序：hostname → ip domain-name → crypto key → username → line vty。"},
-   {"t":"Saqlanmagan konfiguratsiya","task":"<p>管理员工作了一个小时，却没有执行<code>copy run start</code>。夜里停电了。</p>","predict":{"q":"早上路由器会以什么配置启动？","o":["带着昨天的全部更改","使用最后一次保存的startup-config","总是使用出厂设置","Yuklanmaydi"],"a":1},"result":"使用NVRAM中的<b>startup-config</b>","why":"running-config在RAM中，随着断电消失了。如果根本没有startup-config，就是出厂状态。","more":"Amaliy odat: har bir muhim o‘zgarishdan keyin <code>wr</code>; katta o‘zgarishdan oldin esa <code>copy run tftp</code> bilan zaxira nusxa."},
+  [{"t":"被遗忘的no shutdown","task":"<p>在路由器上输入了 <code>interface g0/0</code> 和 <code>ip address 192.168.1.1 255.255.255.0</code>，然后执行 <code>show ip interface brief</code>。</p>","predict":{"q":"G0/0 的状态如何？","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco路由器的接口默认处于关闭（shutdown）状态。在输入<code>no shutdown</code>之前，IP地址不会生效。","more":"而交换机端口通常默认是开启的——所以这个错误在路由器上尤其常见。"},
+   {"t":"无主机名时生成 RSA","task":"<p>在新路由器上直接输入了<code>crypto key generate rsa</code>。</p>","predict":{"q":"会发生什么？","o":["生成密钥","报错：需要先设置hostname和域名","路由器重启","SSH自动关闭"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"RSA 密钥名称由 <code>hostname.domain</code> 组成。因此要先设置主机名和 <code>ip domain-name</code>。","more":"顺序：hostname → ip domain-name → crypto key → username → line vty。"},
+   {"t":"未保存的配置","task":"<p>管理员工作了一个小时，却没有执行<code>copy run start</code>。夜里停电了。</p>","predict":{"q":"早上路由器会以什么配置启动？","o":["带着昨天的全部更改","使用最后一次保存的startup-config","总是使用出厂设置","Yuklanmaydi"],"a":1},"result":"使用 NVRAM 中的 <b>startup-config</b>","why":"running-config在RAM中，随着断电消失了。如果根本没有startup-config，就是出厂状态。","more":"实用习惯：每次重要改动后执行 <code>wr</code>；重大改动前用 <code>copy run tftp</code> 做备份。"},
    {"t":"type 7 parol","task":"<p><code>service password-encryption</code>已启用。<code>show run</code>中显示<code>password 7 0822455D0A16</code>。</p>","predict":{"q":"这个密码的保护程度如何？","o":["非常强，无法破解","很弱：type 7可瞬间还原，只能防止“偷看”","这是哈希，无法还原","密码根本没有被保存"],"a":1},"result":"很弱——在线工具几秒钟就能解开","why":"Type 7是一种简单的可逆编码。真正的哈希是<code>secret</code>（type 5/8/9）。","more":"所以enable要用<b>secret</b>，用户要用<b>username … secret</b>。"}]
   </script></div>
 </section>
@@ -1432,10 +1432,10 @@ FILIAL-R1# copy running-config startup-config</pre>
     <div><span class="e">:ik-kompyuter:</span><b>网吧</b>一台路由器、一台24端口交换机、2个AP；访客Wi-Fi使用单独的SSID，客户之间互相看不到。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"L3交换机可以在VLAN之间进行路由。","a":true,"e":"L3-switch 3-qatlam funksiyalariga ega; kampus yadrosida aynan shuning uchun ishlatiladi."},
+  [{"s":"L3交换机可以在VLAN之间进行路由。","a":true,"e":"L3 交换机具备第 3 层功能，正因如此它被用于园区网核心。"},
    {"s":"在状态检测防火墙上，对由内部发起的HTTPS连接的回复，需要单独的“outside → inside 443”规则。","a":false,"e":"状态表会自动放行回复（ESTABLISHED）。这样的规则反而是危险的。"},
    {"s":"无线接入点通常工作在第2层，自身不路由IP。","a":true,"e":"AP是无线与有线以太网之间的桥。路由由路由器或L3交换机完成。"},
-   {"s":"通过控制台连接，设备上必须配置了IP地址。","a":false,"e":"Konsol — tarmoqdan tashqari (out-of-band) ulanish; IP kerak emas. Shuning uchun birinchi sozlash konsoldan qilinadi."},
+   {"s":"通过控制台连接，设备上必须配置了IP地址。","a":false,"e":"控制台是带外（out-of-band）连接，不需要 IP。因此首次配置通过控制台完成。"},
    {"s":"service password-encryption会可靠地对所有密码做哈希。","a":false,"e":"它只是用type 7把密码隐藏起来，很容易还原。可靠的做法是secret（type 5/8/9）。"}]
   </script></div>
 </section>
@@ -1443,16 +1443,16 @@ FILIAL-R1# copy running-config startup-config</pre>
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
-  [{"q":"16端口交换机上连接了16台电脑，没有VLAN。有多少个冲突域和多少个广播域？","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"Switch’da har port — alohida kolliziya domeni; VLAN bo‘lmasa, hammasi bitta broadcast domenida."},
-   {"q":"如果在交换机的MAC表中找不到目的MAC，交换机会如何处理该帧？","o":["发往除到达端口外的所有端口（flood）","Tashlab yuboradi","Routerga yuboradi","退回源端口"],"a":0,"e":"Noma’lum unicast flood qilinadi; javob kelganda switch manzilni o‘rganib oladi."},
-   {"q":"数据包经过路由器时（没有NAT）会改变什么？","o":["源/目的MAC和TTL","源和目的IP","仅目的端口","Hech narsa"],"a":0,"e":"Har sakrashda yangi kanal sarlavhasi yoziladi va TTL 1 ga kamayadi; IP manzillar o‘zgarmaydi."},
-   {"q":"哪种类型的防火墙会自动放行对由内部发起的连接的回复？","o":["状态检测（Stateful）","无状态包过滤器（Stateless）","Hub","Faqat WAF"],"a":0,"e":"状态表能识别ESTABLISHED连接。"},
-   {"q":"Firewall qoidalari: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Internetdan saytga murojaat nima bo‘ladi?","o":["被拦截——第一条规则匹配","通过——规则2更具体","Tasodifiy","记录日志后通过"],"a":0,"e":"首次匹配者生效。由于通用拒绝规则在上面，规则2永远不会生效。"},
+  [{"q":"16端口交换机上连接了16台电脑，没有VLAN。有多少个冲突域和多少个广播域？","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"交换机的每个端口是一个独立的冲突域；没有 VLAN 时，所有端口处于同一个广播域。"},
+   {"q":"如果在交换机的MAC表中找不到目的MAC，交换机会如何处理该帧？","o":["发往除到达端口外的所有端口（flood）","丢弃它","发给路由器","退回源端口"],"a":0,"e":"未知单播帧会被泛洪（flood）；收到应答后，交换机就学到该地址。"},
+   {"q":"数据包经过路由器时（没有NAT）会改变什么？","o":["源/目的MAC和TTL","源和目的IP","仅目的端口","什么都没有"],"a":0,"e":"每一跳都写入新的链路层头部，TTL 减 1；IP 地址不变。"},
+   {"q":"哪种类型的防火墙会自动放行对由内部发起的连接的回复？","o":["状态检测（Stateful）","无状态包过滤器（Stateless）","Hub","只有 WAF"],"a":0,"e":"状态表能识别ESTABLISHED连接。"},
+   {"q":"防火墙规则：1) deny any any；2) permit tcp any host 172.16.1.10 eq 443。从互联网访问该网站会怎样？","o":["被拦截——第一条规则匹配","通过——规则2更具体","Tasodifiy","记录日志后通过"],"a":0,"e":"首次匹配者生效。由于通用拒绝规则在上面，规则2永远不会生效。"},
    {"q":"为什么需要DMZ？","o":["把对外服务器与内部网络隔开，在其被攻破时限制损失","为了提高Wi-Fi速度","为了节省IP地址","为了缩小交换机的表"],"a":0,"e":"即使DMZ中的服务器被攻破，也禁止新建DMZ → inside的连接。"},
    {"q":"2.4 GHz下三个相邻AP的最佳信道组合是什么？","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"只有1、6、11之间互不重叠。"},
-   {"q":"PoE+ (802.3at) bitta portga taxminan qancha quvvat beradi?","o":["30 W gacha","5 W gacha","15,4 W gacha","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
-   {"q":"哪一组命令序列满足启用SSH所需的两个条件？","o":["hostname和ip domain-name，然后crypto key generate rsa","enable password and service password-encryption","no shutdown and ip address","banner motd and line console 0"],"a":0,"e":"RSA kalit nomi hostname va domendan tuziladi; kalitsiz SSH ishlamaydi."},
-   {"q":"哪条命令能让配置在重启后依然保留？","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config RAM’da; uni NVRAM’dagi startup-config’ga nusxalash kerak."}]
+   {"q":"PoE+（802.3at）向单个端口大约提供多大功率？","o":["最高 30 W","最高 5 W","最高 15.4 W","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
+   {"q":"哪一组命令序列满足启用SSH所需的两个条件？","o":["hostname和ip domain-name，然后crypto key generate rsa","enable password and service password-encryption","no shutdown and ip address","banner motd and line console 0"],"a":0,"e":"RSA 密钥名称由主机名和域名组成；没有密钥，SSH 无法工作。"},
+   {"q":"哪条命令能让配置在重启后依然保留？","o":["copy running-config startup-config","show running-config","configure terminal","reload"],"a":0,"e":"running-config 位于 RAM 中；需要把它复制到 NVRAM 中的 startup-config。"}]
   </script></div>
 </section>
 
@@ -1681,7 +1681,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1695,7 +1695,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1827,7 +1827,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

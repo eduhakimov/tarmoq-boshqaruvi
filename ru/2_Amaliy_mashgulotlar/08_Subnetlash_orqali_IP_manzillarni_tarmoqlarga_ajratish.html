@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"FLSM","d":"Fixed Length Subnet Mask Разделение сети на подсети одинакового размера, все с одной маской."},
-   {"t":"VLSM","d":"Variable Length Subnet Mask Подсеть с переменной длиной для каждого раздела  его потребностями."},
-   {"t":"Заимствованные биты","d":"Subnetlash uchun xost qismidan tarmoq qismiga o‘tkazilgan bitlar soni s. Subnetlar soni = 2<sup>s</sup>."},
-   {"t":"Размер блока (магическое число)","d":"256 − октат кратности. Субнет начинается с этого шага: /26 → 64: .0, .64, .128, .192."},
-   {"t":"Интересный октет","d":"Maskaning 255 ham, 0 ham bo‘lmagan okteti. /20 → 255.255.<b>240</b>.0 → uchinchi oktet."},
-   {"t":"Isrof (waste)","d":"Разница между емкостью подсети и фактической потребностью. 33 хоста /26 (62) 29 адресных потерь"},
-   {"t":"Накладывание (оверлапирование)","d":"Ikki subnet umumiy manzillarga ega bo‘lishi. Masalan, 10.0.0.0/25 va 10.0.0.64/26. Marshrutlash buziladi."},
-   {"t":"Umumlashtirish (summarization)","d":"Объявление последовательных субнет с одним более крупным префиксом: 4 шт /24 → 1 шт /22."}
+   {"t":"FLSM","d":"Fixed Length Subnet Mask — деление сети на подсети одинакового размера. Все с одной маской."},
+   {"t":"VLSM","d":"Variable Length Subnet Mask — каждому подразделению подсеть нужного ему размера. Экономит адреса."},
+   {"t":"Заимствованные биты","d":"Число бит s, перенесённых из части хоста в часть сети для деления на подсети. Число подсетей = 2<sup>s</sup>."},
+   {"t":"Размер блока (магическое число)","d":"256 − «интересный» октет маски. Подсети начинаются с этим шагом: /26 → 64: .0, .64, .128, .192."},
+   {"t":"Интересный октет","d":"Октет маски, не равный ни 255, ни 0. /20 → 255.255.<b>240</b>.0 → третий октет."},
+   {"t":"Потери (waste)","d":"Разница между ёмкостью подсети и реальной потребностью. Если на 33 хоста выдать /26 (62) — 29 адресов пропадут."},
+   {"t":"Пересечение (overlap)","d":"Наличие общих адресов у двух подсетей. Например, 10.0.0.0/25 и 10.0.0.64/26. Маршрутизация нарушается."},
+   {"t":"Суммаризация (summarization)","d":"Объявление последовательных подсетей одним более крупным префиксом: 4 сети /24 → 1 сеть /22."}
   ]
   </script></div>
 </section>
@@ -677,10 +677,10 @@ h2{letter-spacing:.01em}
     <tr><td>/8, /16, /24</td><td>граница</td><td>/16 = 255.255.0.0</td><td>целый октет</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"/24 ni 5 ta teng subnetga bo‘lish uchun 3 bit qarzga olinadi.","a":true,"e":"2<sup>2</sup> = 4 &lt; 5, shuning uchun 2<sup>3</sup> = 8 → /27."},
-   {"s":"/20 ning blok o‘lchami uchinchi oktetda 16.","a":true,"e":"255.255.240.0 → 256 − 240 = 16. Subnetlar: x.x.0.0, x.x.16.0, x.x.32.0 …"},
-   {"s":"25 компьютеров в классе - это 27%.","a":true,"e":"/27 → 30 xost ≥ 25 (shlyuz bilan 26 ta manzil kerak — baribir sig‘adi)."},
-   {"s":"<code>10.0.0.64/26</code> va <code>10.0.0.0/25</code> ustma-ust tushmaydi.","a":false,"e":"10.0.0.0/25 → .0–.127, u .64–.127 ni to‘liq o‘z ichiga oladi."}]
+  [{"s":"Чтобы разделить /24 на 5 равных подсетей, заимствуют 3 бита.","a":true,"e":"2<sup>2</sup> = 4 &lt; 5, поэтому 2<sup>3</sup> = 8 → /27."},
+   {"s":"Размер блока /20 — 16 в третьем октете.","a":true,"e":"255.255.240.0 → 256 − 240 = 16. Подсети: x.x.0.0, x.x.16.0, x.x.32.0 …"},
+   {"s":"Классу с 25 компьютерами достаточно /27.","a":true,"e":"/27 → 30 хостов ≥ 25 (вместе со шлюзом нужно 26 адресов — всё равно помещается)."},
+   {"s":"<code>10.0.0.64/26</code> и <code>10.0.0.0/25</code> не пересекаются.","a":false,"e":"10.0.0.0/25 → .0–.127, он полностью включает .64–.127."}]
   </script></div>
 </section>
 
@@ -783,7 +783,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     }
     function hint(){ var oct=Q.p<=8?1:Q.p<=16?2:Q.p<=24?3:4, mo=(Q.m>>>(8*(4-oct)))&255, blk=256-mo, val=+Q.ip.split('.')[oct-1];
       if(mo===255){ oct++; mo=0; }
-      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · qiziq oktet: '+oct+'-chi ('+(256-blk)+') · blok '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
+      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · интересный октет: '+oct+'-chi ('+(256-blk)+') · blok '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
     function check(){
       if(!Q) return; var good=0, msg=[];
       W.querySelectorAll('.a08-f input').forEach(function(i){ var k=i.getAttribute('data-k'), v=i.value.trim().replace(/\s+/g,''), ok;
@@ -794,16 +794,16 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
         if(!counted){ counted=true; solved++; streak++; times.push(dt); $('.a08-ok').textContent=Math.min(solved,8); $('.a08-sk').textContent=streak;
           $('.a08-tm').textContent=Math.round(times.reduce(function(a,b){return a+b;},0)/times.length)+' s';
           if(solved<=8&&window.KG&&KG.setScore) KG.setScore('a08-drill',solved,8,'Subnet trenajori');
-          if(solved===8&&window.KG) KG.toast(':ik-kubok: 8 ta subnet masalasi yechildi!'); }
-        $('.a08-fb').innerHTML=':ik-ok: <b>To‘g‘ri!</b> '+dt+' Enter следующий вопрос.';
+          if(solved===8&&window.KG) KG.toast(':ik-kubok: Решено 8 задач на подсети!'); }
+        $('.a08-fb').innerHTML=':ik-ok: <b>Верно!</b> '+dt+' с. Enter — следующая задача.';
       } else {
         if(!counted){ streak=0; $('.a08-sk').textContent=0; }
-        $('.a08-fb').innerHTML=':ik-ogoh: '+good+' / 5 maydon to‘g‘ri. Qizil maydonlarni qayta hisoblang (Maslahat tugmasi blokni ko‘rsatadi).';
+        $('.a08-fb').innerHTML=':ik-ogoh: '+good+' / 5 полей верны. Пересчитайте красные поля (кнопка «Подсказка» показывает блок).';
       }
     }
     W.querySelectorAll('.a08-f input').forEach(function(i){ i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(counted) gen(); else check(); } }); });
     $('.a08-ck').addEventListener('click',check); $('.a08-nx').addEventListener('click',gen); $('.a08-hn').addEventListener('click',hint);
-    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='Ответ (не учитывается): сеть '+Q.net+'/'+Q.p+', broadcast '+Q.bc+', xostlar '+Q.first+' – '+Q.last+', soni '+Q.hosts; });
+    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='Ответ (не засчитывается): сеть '+Q.net+'/'+Q.p+', broadcast '+Q.bc+', хосты '+Q.first+' – '+Q.last+', soni '+Q.hosts; });
     W.querySelectorAll('.a08-lv button').forEach(function(b){ b.addEventListener('click',function(){ lvl=+b.getAttribute('data-l'); W.querySelectorAll('.a08-lv button').forEach(function(x){ x.classList.toggle('on',x===b); }); gen(); }); });
     gen();
   })();
@@ -837,7 +837,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
     function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
     var BASE=ip2n('172.16.40.0'), SIZE=256, shown=false;
-    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['Boshqaruv',10,false],['R1–R2 kanali',2,true],['R1–ISP kanali',2,true]];
+    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['Управление',10,false],['R1–R2 kanali',2,true],['R1–ISP kanali',2,true]];
     var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C'];
     function minP(need,link){ if(link) return 30; var h=2; while(Math.pow(2,h)-2<need) h++; return 32-h; }
     $('.a08v-tb').innerHTML=D.map(function(d,i){ return '<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+COL[i]+';margin-right:6px"></span>'+d[0]+'</td><td>'+d[1]+'</td><td><input data-i="'+i+'" placeholder="172.16.40.?/?" spellcheck="false" aria-label="'+d[0]+' subneti"></td><td class="st" data-i="'+i+'"></td></tr>'; }).join('');
@@ -845,38 +845,38 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
       var R=[], ok=0, bar='', filled=0;
       W.querySelectorAll('.a08v-tb input').forEach(function(inp){ var i=+inp.getAttribute('data-i'), v=inp.value.trim(), d=D[i], st=W.querySelector('.st[data-i="'+i+'"]'), r={i:i,ok:false};
         R.push(r); if(!v){ st.className='st'; st.textContent=''; return; } filled++;
-        var m=v.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d{1,2})$/); if(!m||ip2n(m[1])===null||+m[2]>32){ st.className='st bad'; st.textContent='✗ Yozuv: a.b.c.d/N'; return; }
+        var m=v.match(/^(\d+\.\d+\.\d+\.\d+)\/(\d{1,2})$/); if(!m||ip2n(m[1])===null||+m[2]>32){ st.className='st bad'; st.textContent='✗ Запись: a.b.c.d/N'; return; }
         var n=ip2n(m[1]), p=+m[2], sz=Math.pow(2,32-p), cap=p>=31?(p===31?2:1):sz-2;
         r.n=n; r.p=p; r.sz=sz;
-        if(((n&mk(p))>>>0)!==n){ st.className='st bad'; st.textContent='✗ Chegara xato: /'+p+' bloki '+n2ip((n&mk(p))>>>0)+' dan boshlanadi'; r.bad=1; return; }
-        if(n<BASE||n+sz>BASE+SIZE){ st.className='st bad'; st.textContent='✗ 172.16.40.0/24 dan tashqarida'; r.bad=1; return; }
-        if(cap<d[1]){ st.className='st bad'; st.textContent='✗ Sig‘maydi: /'+p+' da '+cap+' xost, kerak '+d[1]; r.bad=1; return; }
+        if(((n&mk(p))>>>0)!==n){ st.className='st bad'; st.textContent='✗ Неверная граница: /'+p+' блок '+n2ip((n&mk(p))>>>0)+' — начало блока'; r.bad=1; return; }
+        if(n<BASE||n+sz>BASE+SIZE){ st.className='st bad'; st.textContent='✗ Вне 172.16.40.0/24'; r.bad=1; return; }
+        if(cap<d[1]){ st.className='st bad'; st.textContent='✗ Не помещается: /'+p+' da '+cap+' хостов, нужно '+d[1]; r.bad=1; return; }
         var mp=minP(d[1],d[2]);
         if(d[2]&&p===31){ r.st='ok'; } else if(p<mp){ r.st='warn'; } else r.st='ok';
       });
       R.forEach(function(a){ if(a.n===undefined||a.bad) return; R.forEach(function(b){ if(a===b||b.n===undefined||b.bad) return; if(a.n<b.n+b.sz&&b.n<a.n+a.sz){ a.ov=a.ov||[]; a.ov.push(D[b.i][0]); } }); });
       R.forEach(function(r){ if(r.n===undefined||r.bad) return; var st=W.querySelector('.st[data-i="'+r.i+'"]'), d=D[r.i];
-        if(r.ov){ st.className='st bad'; st.textContent='✗ Ustma-ust: '+r.ov.join(', '); }
-        else if(r.st==='warn'){ st.className='st warn'; st.textContent='~ Ishlaydi, lekin isrof: /'+minP(d[1],d[2])+' yetadi'; }
-        else { st.className='st ok'; st.textContent='✓ To‘g‘ri ('+n2ip(r.n)+' – '+n2ip(r.n+r.sz-1)+')'; r.ok=true; ok++; }
+        if(r.ov){ st.className='st bad'; st.textContent='✗ Пересечение: '+r.ov.join(', '); }
+        else if(r.st==='warn'){ st.className='st warn'; st.textContent='~ Работает, но расточительно: /'+minP(d[1],d[2])+' достаточно'; }
+        else { st.className='st ok'; st.textContent='✓ Верно ('+n2ip(r.n)+' – '+n2ip(r.n+r.sz-1)+')'; r.ok=true; ok++; }
         bar+='<span class="'+(r.ov?'ov':'')+'" style="left:'+((r.n-BASE)*100/SIZE)+'%;width:'+(r.sz*100/SIZE)+'%;background:'+COL[r.i]+'" title="'+d[0]+'">/'+r.p+'</span>'; });
       $('.a08v-bar').innerHTML=bar;
       var msg=$('.a08v-msg');
-      if(ok===D.length){ msg.innerHTML=':ik-kubok: <b>Mukammal reja!</b> Barcha bo‘limlar sig‘di, ustma-ust yo‘q, isrof minimal. Bo‘sh qolgan manzillar — kelajak uchun zaxira.'; }
-      else msg.innerHTML='To‘g‘ri qatorlar: <b>'+ok+' / '+D.length+'</b>.'+(filled<D.length?' Заполните все строки.':'')+' Совет: от большего к меньшему сначала /25, затем /26...';
-      if(filled===D.length&&!shown&&window.KG&&KG.setScore) KG.setScore('a08-vlsm',ok,D.length,'Доска ВЛСМ: филиал IT Park');
+      if(ok===D.length){ msg.innerHTML=':ik-kubok: <b>Идеальный план!</b> Все подразделения поместились, пересечений нет, потери минимальны. Свободные адреса — резерв на будущее.'; }
+      else msg.innerHTML='Верные строки: <b>'+ok+' / '+D.length+'</b>.'+(filled<D.length?' Заполните все строки.':'')+' Подсказка: от большего к меньшему — сначала /25, потом /26…';
+      if(filled===D.length&&!shown&&window.KG&&KG.setScore) KG.setScore('a08-vlsm',ok,D.length,'Доска VLSM: филиал IT Park');
     }
     $('.a08v-ck').addEventListener('click',check);
     $('.a08v-cl').addEventListener('click',function(){ shown=false; W.querySelectorAll('.a08v-tb input').forEach(function(i){ i.value=''; }); check(); });
-    $('.a08v-sl').addEventListener('click',function(){ var S=['172.16.40.0/25','172.16.40.128/26','172.16.40.192/27','172.16.40.224/28','172.16.40.240/30','172.16.40.244/30']; shown=true; W.querySelectorAll('.a08v-tb input').forEach(function(i,k){ i.value=S[k]; }); check(); $('.a08v-msg').innerHTML+='<br>(Namuna yechim ko‘rsatildi — natija hisobga olinmaydi; «Tozalash» bilan qayta urinib ko‘ring. Bo‘sh joy: .248–.255 — yana bitta /29.)'; });
+    $('.a08v-sl').addEventListener('click',function(){ var S=['172.16.40.0/25','172.16.40.128/26','172.16.40.192/27','172.16.40.224/28','172.16.40.240/30','172.16.40.244/30']; shown=true; W.querySelectorAll('.a08v-tb input').forEach(function(i,k){ i.value=S[k]; }); check(); $('.a08v-msg').innerHTML+='<br>(Показан пример решения — результат не засчитывается; попробуйте снова через «Очистить». Свободное место: .248–.255 — ещё одна /29.)'; });
   })();
   </script>
 
   <h3>Эксперименты: сначала прогноз</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"VLSM с малого","task":"<p>VLSM taxtasida avval kanallarni yozing: <code>172.16.40.0/30</code>, <code>172.16.40.4/30</code>, so‘ng Dasturchilar uchun <code>172.16.40.8/25</code>.</p>","predict":{"q":"Что говорит доска?","o":["Chegara xato: /25 bloki 172.16.40.0 dan boshlanadi","To‘g‘ri","Sig‘maydi","Isrof"],"a":0},"result":"<i>✗ Chegara xato</i>","why":"/25 subnet faqat .0 yoki .128 dan boshlanadi. .8 dan boshlab bo‘lmaydi.","more":"Даже если вы поместите программистов на .128/25, для гостевого Wi-Fi (/26) останется .64, но это уменьшится до .8.63 и серверов (/27) вместимость будет равна .32. загадка усложняется."},
-   {"t":"Израсходованный префикс","task":"<p>Serverlar (20 xost) uchun <code>172.16.40.192/26</code> yozing.</p>","predict":{"q":"Что будет дальше?","o":["Работает, но расходуется: /27","To‘g‘ri","Sig‘maydi","Chegara xato"],"a":0},"result":"<i>~ Ishlaydi, lekin isrof</i>","why":"/27 → 30 xost ≥ 20. /26 (62 xost) ham ishlaydi, lekin oxirgi 64 manzilni to‘liq egallab, Boshqaruv va kanallarga joy qoldirmaydi.","more":"В реальной жизни \"невероятно большие\" субсети создаются специально для роста, но это должно быть осознанное решение, а не случайность."},
-   {"t":"Uchinchi oktetdagi .0","task":"<p>Trenajorni «O‘rta» darajaga qo‘ying. Masala: <code>172.20.13.0/22</code> chiqdi deylik.</p>","predict":{"q":"172.20.13.0 bu tarmoqda nima?","o":["Обычный адрес хоста","Адрес сети","Broadcast","Mumkin emas"],"a":0},"result":"Tarmoq <code>172.20.12.0/22</code>, broadcast <code>172.20.15.255</code>","why":"/22 da blok uchinchi oktetda 4: 12–15. 172.20.13.0 shu diapazonning o‘rtasida — oddiy xost.","more":"Windows bunday manzilni xostga berishga ruxsat beradi; ba’zi eski qurilmalar esa .0 ni noto‘g‘ri tushunishi mumkin — shuning uchun amalda .0 va .255 li manzillar odatda xostlarga berilmaydi."}]
+  [{"t":"VLSM, начатый с малого","task":"<p>На доске VLSM сначала впишите каналы: <code>172.16.40.0/30</code>, <code>172.16.40.4/30</code>, затем для Разработчиков <code>172.16.40.8/25</code>.</p>","predict":{"q":"Что скажет доска?","o":["Ошибка границы: блок /25 начинается с 172.16.40.0","Верно","Не помещается","Потери"],"a":0},"result":"<i>✗ Неверная граница</i>","why":"Подсеть /25 начинается только с .0 или .128. С .8 начать нельзя.","more":"Даже если поставить Разработчиков в .128/25, для гостевого Wi-Fi (/26) останется .64, но .8–.63 раздробится, а Серверы (/27) поместятся в .32 — головоломка усложнится. Начинать с большего — и проблемы нет."},
+   {"t":"Расточительный префикс","task":"<p>Для Серверов (20 хостов) впишите <code>172.16.40.192/26</code>.</p>","predict":{"q":"Каким будет статус?","o":["Работает, но расточительно: хватит /27","Верно","Не помещается","Неверная граница"],"a":0},"result":"<i>~ Работает, но расточительно</i>","why":"/27 → 30 хостов ≥ 20. /26 (62 хоста) тоже работает, но занимает все последние 64 адреса и не оставляет места для Управления и каналов.","more":"В жизни подсеть «чуть побольше» нарочно выдают на рост — но это должно быть осознанное решение, а не случайность."},
+   {"t":".0 в третьем октете","task":"<p>Поставьте тренажёр на уровень «Средний». Допустим, выпала задача <code>172.20.13.0/22</code>.</p>","predict":{"q":"Чем является 172.20.13.0 в этой сети?","o":["Обычный адрес хоста","Адрес сети","Broadcast","Это невозможно"],"a":0},"result":"Tarmoq <code>172.20.12.0/22</code>, broadcast <code>172.20.15.255</code>","why":"В /22 блок в третьем октете равен 4: 12–15. 172.20.13.0 — в середине этого диапазона, обычный хост.","more":"Windows разрешает назначить такой адрес хосту; но некоторые старые устройства могут неверно понимать .0 — поэтому на практике адреса на .0 и .255 хостам обычно не выдают."}]
   </script></div>
 </section>
 
@@ -1120,11 +1120,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"<code>10.20.0.0/16</code> ni 12 ta teng subnetga bo‘lishda yangi prefiks?","o":["/20","/19","/28","/18"],"a":0,"e":"2<sup>4</sup> = 16 ≥ 12 → 16 + 4 = 20."},
-   {"q":"<code>172.16.100.9/21</code> ning tarmoq manzili?","o":["172.16.96.0","172.16.100.0","172.16.104.0","172.16.64.0"],"a":0,"e":"/21 → uchinchi oktetda blok 8: 96–103."},
-   {"q":"55 наиболее экономичный префикс для хост-отдела + шлюза?","o":["/26","/27","/25","/28"],"a":0,"e":"56 manzil kerak; /26 → 62."},
-   {"q":"<code>192.168.4.0/24</code> – <code>192.168.7.0/24</code> uchun summar marshrut?","o":["192.168.4.0/22","192.168.0.0/21","192.168.4.0/23","192.168.4.0/21"],"a":0,"e":"4, 5, 6, 7 начинается в кратном числе 4 и имеет значение /24 → /22."},
-   {"q":"/27 uchun OSPF wildcard maska?","o":["0.0.0.31","0.0.0.32","255.255.255.224","0.0.0.27"],"a":0,"e":"255 − 224 = 31."}]
+  [{"q":"Новый префикс при делении <code>10.20.0.0/16</code> на 12 равных подсетей?","o":["/20","/19","/28","/18"],"a":0,"e":"2<sup>4</sup> = 16 ≥ 12 → 16 + 4 = 20."},
+   {"q":"Адрес сети <code>172.16.100.9/21</code>?","o":["172.16.96.0","172.16.100.0","172.16.104.0","172.16.64.0"],"a":0,"e":"/21 → в третьем октете блок 8: 96–103."},
+   {"q":"Самый экономный префикс для отдела из 55 хостов + шлюз?","o":["/26","/27","/25","/28"],"a":0,"e":"Нужно 56 адресов; /26 → 62."},
+   {"q":"Суммарный маршрут для <code>192.168.4.0/24</code> – <code>192.168.7.0/24</code>?","o":["192.168.4.0/22","192.168.0.0/21","192.168.4.0/23","192.168.4.0/21"],"a":0,"e":"4, 5, 6, 7 начинаются с кратного 4, и 4 сети /24 → /22."},
+   {"q":"Wildcard-маска OSPF для /27?","o":["0.0.0.31","0.0.0.32","255.255.255.224","0.0.0.27"],"a":0,"e":"255 − 224 = 31."}]
   </script></div>
 </section>
 
@@ -1151,18 +1151,18 @@ else:
     <li>Часть IPv6: разделите <code>2001:db8:&lt;номер варианта&gt;::/48</code> на 4 отдела /64 и запишите каждый в полном и сокращённом виде.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["a) 192.168.20.0/24 ni 7 ta teng subnetga bo‘ling; b) 172.16.77.130/21 pasporti; c) VLSM 10.1.0.0/24: 90, 40, 20, 2, 2.",
-   "a) 10.10.0.0/16 ni 30 ta teng subnetga bo‘ling; b) 192.168.5.200/27 pasporti; c) VLSM 172.20.0.0/24: 60, 30, 14, 6, 2.",
-   "a) 172.16.0.0/20 ni 5 ta teng subnetga bo‘ling; b) 10.99.123.45/13 pasporti; c) VLSM 192.168.40.0/23: 200, 100, 50, 25, 2.",
-   "a) 192.168.100.0/24 ni 3 ta teng subnetga bo‘ling; b) 172.31.250.17/19 pasporti; c) VLSM 10.17.24.0/24: 60, 25, 12, 5, 2.",
-   "a) 10.0.0.0/8 ni 100 ta teng subnetga bo‘ling (prefiks va dastlabki 5 tasi); b) 192.168.33.66/29 pasporti; c) VLSM 172.16.40.0/24: 100, 50, 20, 10, 2, 2.",
-   "a) 172.20.0.0/16 ni 9 ta teng subnetga bo‘ling; b) 10.200.17.9/22 pasporti; c) VLSM 192.168.8.0/22: 500, 120, 60, 2.",
-   "a) 192.168.50.0/25 ni 4 ta teng subnetga bo‘ling; b) 172.18.140.3/18 pasporti; c) VLSM 10.60.8.0/23: 250, 100, 50, 12, 2.",
-   "a) 10.44.0.0/22 ni 16 ta teng subnetga bo‘ling; b) 192.168.250.250/30 pasporti; c) VLSM 10.44.0.0/22: 220, 60, 30, 15, 4 ta kanal.",
-   "a) 172.25.16.0/22 ni 6 ta teng subnetga bo‘ling; b) 10.1.255.1/15 pasporti; c) VLSM 172.25.16.0/22: 500, 50, 12, 8, 2.",
-   "a) 192.168.64.0/22 ni 10 ta teng subnetga bo‘ling; b) 172.16.0.255/23 pasporti; c) VLSM 192.168.64.0/22: 350, 100, 70, 25, 2.",
-   "a) 10.80.0.0/23 ni 12 ta teng subnetga bo‘ling; b) 192.168.1.129/25 pasporti; c) VLSM 10.80.0.0/23: 180, 90, 30, 20, 2, 2.",
-   "a) 172.18.32.0/22 ni 8 ta teng subnetga bo‘ling; b) 10.150.150.150/11 pasporti; c) VLSM 172.18.32.0/22: 250, 150, 60, 40, 2."]
+  ["a) Разделите 192.168.20.0/24 на 7 равных подсетей; b) паспорт 172.16.77.130/21; c) VLSM 10.1.0.0/24: 90, 40, 20, 2, 2.",
+   "a) Разделите 10.10.0.0/16 на 30 равных подсетей; b) паспорт 192.168.5.200/27; c) VLSM 172.20.0.0/24: 60, 30, 14, 6, 2.",
+   "a) Разделите 172.16.0.0/20 на 5 равных подсетей; b) паспорт 10.99.123.45/13; c) VLSM 192.168.40.0/23: 200, 100, 50, 25, 2.",
+   "a) Разделите 192.168.100.0/24 на 3 равные подсети; b) паспорт 172.31.250.17/19; c) VLSM 10.17.24.0/24: 60, 25, 12, 5, 2.",
+   "a) Разделите 10.0.0.0/8 на 100 равных подсетей (префикс и первые 5); b) паспорт 192.168.33.66/29; c) VLSM 172.16.40.0/24: 100, 50, 20, 10, 2, 2.",
+   "a) разделите 172.20.0.0/16 на 9 равных подсетей; b) паспорт подсети для 10.200.17.9/22; c) VLSM 192.168.8.0/22: 500, 120, 60, 2.",
+   "a) разделите 192.168.50.0/25 на 4 равные подсети; b) паспорт подсети для 172.18.140.3/18; c) VLSM 10.60.8.0/23: 250, 100, 50, 12, 2.",
+   "a) разделите 10.44.0.0/22 на 16 равных подсетей; b) паспорт подсети для 192.168.250.250/30; c) VLSM 10.44.0.0/22: 220, 60, 30, 15, 4 канала связи.",
+   "a) разделите 172.25.16.0/22 на 6 равных подсетей; b) паспорт подсети для 10.1.255.1/15; c) VLSM 172.25.16.0/22: 500, 50, 12, 8, 2.",
+   "a) разделите 192.168.64.0/22 на 10 равных подсетей; b) паспорт подсети для 172.16.0.255/23; c) VLSM 192.168.64.0/22: 350, 100, 70, 25, 2.",
+   "a) разделите 10.80.0.0/23 на 12 равных подсетей; b) паспорт подсети для 192.168.1.129/25; c) VLSM 10.80.0.0/23: 180, 90, 30, 20, 2, 2.",
+   "a) разделите 172.18.32.0/22 на 8 равных подсетей; b) паспорт подсети для 10.150.150.150/11; c) VLSM 172.18.32.0/22: 250, 150, 60, 40, 2."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1505,7 +1505,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

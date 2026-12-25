@@ -653,11 +653,11 @@ h2{letter-spacing:.01em}
   [
    {"t":"CIA triadasi","d":"Три цели безопасности: <b>C</b>onfidentiality — конфиденциальность, <b>I</b>ntegrity — целостность, <b>A</b>vailability — доступность."},
    {"t":"Tahdid (threat)","d":"Любое событие или лицо, способное нанести вред активу: хакер, вирус, пожар, ошибка сотрудника."},
-   {"t":"Zaiflik (vulnerability)","d":"Недостаток в системе: необновлённая программа, пароль по умолчанию, открытый порт, неверная настройка. Известные уязвимости получают номер CVE."},
-   {"t":"Risk","d":"Tahdid zaiflikdan foydalanib zarar yetkazish ehtimoli va oqibati. Amalda: <code>Risk = Ehtimollik × Ta’sir</code>."},
+   {"t":"Уязвимость (vulnerability)","d":"Недостаток в системе: необновлённая программа, пароль по умолчанию, открытый порт, неверная настройка. Известные уязвимости получают номер CVE."},
+   {"t":"Risk","d":"Вероятность и последствия того, что угроза использует уязвимость и нанесёт ущерб. На практике: <code>Риск = Вероятность × Воздействие</code>."},
    {"t":"Eksployt (exploit)","d":"Код или метод, использующий конкретную уязвимость. «0-day» — эксплойт для уязвимости, для которой ещё нет исправления (patch)."},
    {"t":"Вредоносная программа (malware)","d":"Программа, написанная для причинения вреда: вирус, червь (worm), троян, ransomware, spyware, агент ботнета."},
-   {"t":"Fishing (phishing)","d":"Способ получить пароль, номер карты или SMS-код, отправив поддельное сообщение от имени надёжной организации."},
+   {"t":"Фишинг (phishing)","d":"Способ получить пароль, номер карты или SMS-код, отправив поддельное сообщение от имени надёжной организации."},
    {"t":"DoS / DDoS","d":"Атака перегрузкой, доводящая службу до неработоспособности. DDoS — одновременно с тысяч заражённых устройств (ботнет)."},
    {"t":"IDS / IPS","d":"Система обнаружения атак (только предупреждает) / система предотвращения атак (стоит на пути трафика и блокирует). Например, Snort, Suricata."},
    {"t":"AAA","d":"Authentication (подтверждение личности), Authorization (что разрешено), Accounting (учёт того, что сделано). Обычно через сервер RADIUS или TACACS+."}
@@ -763,12 +763,12 @@ R1(config)# aaa accounting exec default start-stop group radius</pre></div>
   (function(){
     var w=document.getElementById('m11-risk'); if(!w) return;
     var sel=w.querySelector('#m11r-a'), L=w.querySelector('.m11r-l'), I=w.querySelector('.m11r-i'), mx=w.querySelector('.m11r-mx');
-    var lt=['','juda kam','kam','o‘rtacha','yuqori','deyarli aniq'], it=['','arzimas','kichik','sezilarli','jiddiy','halokatli'];
+    var lt=['','слишком мало','kam','средний','yuqori','почти наверняка'], it=['','arzimas','kichik','sezilarli','jiddiy','halokatli'];
     var pre=[[4,4],[3,5],[3,4],[4,3],[2,3],[2,5]];
     var chora=[
       'Разрешите SSH только из VPN/управляющего VLAN, вместо пароля — ключ (PasswordAuthentication no), fail2ban, отключите вход для root.',
       'Тренинг по фишингу для сотрудников, почтовый фильтр (блокировка расширений вложений), EDR/антивирус, работа на кассовом ПК без прав администратора.',
-      'Provayder yoki CDN darajasidagi anti-DDoS, rate-limit, keshlash, zaxira hosting; hodisaga javob rejasini oldindan tuzing.',
+      'Anti-DDoS на уровне провайдера или CDN, rate-limit, кэширование, резервный хостинг; заранее составьте план реагирования на инциденты.',
       'Выделите Wi-Fi клиентов в отдельный VLAN, WPA3/WPA2 + client isolation, полностью отделите кассовую сеть от клиентов.',
       'График обновления прошивки, вынос устройства в отдельный IoT VLAN, замена паролей по умолчанию.',
       'Резервный кондиционер (N+1), датчик температуры и SMS-оповещение, порог температуры в мониторинге.'];
@@ -782,9 +782,9 @@ R1(config)# aaa accounting exec default start-stop group radius</pre></div>
       w.querySelector('.m11r-lt').textContent='('+lt[l]+')'; w.querySelector('.m11r-it').textContent='('+it[i]+')';
       var sc=w.querySelector('.m11r-sc'); sc.textContent=s; sc.style.color=col(s);
       var lv, q;
-      if(s>=15){ lv='KRITIK risk'; q=':ik-ogoh: Darhol kamaytirish kerak (bugun-ertaga). '; }
+      if(s>=15){ lv='KRITIK risk'; q=':ik-ogoh: Нужно снизить немедленно (сегодня-завтра). '; }
       else if(s>=10){ lv='YUQORI risk'; q='Составьте план снижения на ближайшие недели.'; }
-      else if(s>=5){ lv='O‘RTA risk'; q='Держите под контролем, принимайте плановые меры.'; }
+      else if(s>=5){ lv='СРЕДНИЙ риск'; q='Держите под контролем, принимайте плановые меры.'; }
       else { lv='PAST risk'; q='Можно принять (accept), но оставьте в мониторинге.'; }
       w.querySelector('.m11r-lvl').textContent=lv;
       w.querySelector('.m11r-rec').innerHTML=q+'<br><b>Рекомендуемые меры:</b>'+chora[+sel.value];
@@ -821,7 +821,7 @@ R1(config)# aaa accounting exec default start-stop group radius</pre></div>
   <div class="callout note"><span class="ct">Законодательство</span><p>В Узбекистане в 2022 году принят Закон «О кибербезопасности». Он определяет требования к объектам критической информационной инфраструктуры, к сообщению об инцидентах кибербезопасности и к защите. Реагированием на компьютерные инциденты занимается национальный CERT (UZCERT). Если вы администратор государственной организации или банка, ваша внутренняя политика должна соответствовать этим требованиям.</p></div>
 
   <div class="w-match" data-title="Инцидент → какое свойство CIA нарушено?"><script type="application/json">
-  [["Атакующий перехватил пароль HEMIS студента в Wi-Fi","Конфиденциальность"],["Сумма контракта на сайте была изменена без разрешения","Yaxlitlik"],["DDoS tufayli my.gov.uz’ga o‘xshash portal 3 soat ochilmadi","Foydalanuvchanlik"],["Ransomware зашифровал файловый сервер, резервной копии нет","Доступность (и целостность)"],["Сотрудник отправил конфиденциальный приказ в свой личный Telegram","Конфиденциальность (внутренняя угроза)"]]
+  [["Атакующий перехватил пароль HEMIS студента в Wi-Fi","Конфиденциальность"],["Сумма контракта на сайте была изменена без разрешения","Yaxlitlik"],["Из-за DDoS портал, похожий на my.gov.uz, не открывался 3 часа","Foydalanuvchanlik"],["Ransomware зашифровал файловый сервер, резервной копии нет","Доступность (и целостность)"],["Сотрудник отправил конфиденциальный приказ в свой личный Telegram","Конфиденциальность (внутренняя угроза)"]]
   </script></div>
 </section>
 
@@ -872,10 +872,10 @@ R1(config)# aaa accounting exec default start-stop group radius</pre></div>
   (function(){
     var w=document.getElementById('m11-fish'); if(!w) return;
     var M=[
-      {f:'SMS · CLICK-BONUS',t:'Hisobingizga 500 000 so‘m bonus tushdi! 24 soat ichida oling: <code class="lnk">http://click-bonus-uz.top/olish</code>',p:true,e:'Не официальный домен (.top), торопят («24 часа»), неожиданные деньги. Платёжные системы не просят «получить» бонус по ссылке.'},
+      {f:'SMS · CLICK-BONUS',t:'На ваш счёт поступил бонус 500 000 сум! Получите в течение 24 часов: <code class="lnk">http://click-bonus-uz.top/olish</code>',p:true,e:'Не официальный домен (.top), торопят («24 часа»), неожиданные деньги. Платёжные системы не просят «получить» бонус по ссылке.'},
       {f:'E-mail · my.gov.uz &lt;noreply@my.gov.uz&gt;',t:'Ваше заявление рассмотрено. Посмотрите результат в личном кабинете на Едином интерактивном портале государственных услуг.',p:false,e:'Ссылки нет, ничего не требуется, предлагается самому зайти на сайт и проверить — это образец безопасного сообщения.'},
-      {f:'E-mail · IT bo‘limi &lt;it-support@adu-uz.com&gt;',t:'Pochta qutingiz 98% to‘ldi. Bloklanmasligi uchun parolni tasdiqlang: <code class="lnk">http://adu-uz.com.login-verify.ru/owa</code>',p:true,e:'Universitet domeni emas (adu-uz.com), havolaning haqiqiy domeni oxirida: <b>login-verify.ru</b>. IT bo‘limi hech qachon parolni xat orqali so‘ramaydi.'},
-      {f:'E-mail · заведующий кафедрой (внутренний адрес)',t:'Yangi dars jadvali ilova qilindi. Ilova: <code>Dars_jadvali_2026.pdf.exe</code>',p:true,e:'Ikki kengaytma: .pdf.exe — bu dastur! Hatto ichki manzildan kelsa ham, hisob buzilgan bo‘lishi mumkin. Ma’mur pochta shlyuzida .exe, .js, .scr ilovalarini bloklashi kerak.'},
+      {f:'E-mail · IT-отдел &lt;it-support@adu-uz.com&gt;',t:'Ваш почтовый ящик заполнен на 98%. Чтобы его не заблокировали, подтвердите пароль: <code class="lnk">http://adu-uz.com.login-verify.ru/owa</code>',p:true,e:'Это не домен университета (adu-uz.com), настоящий домен ссылки в конце: <b>login-verify.ru</b>. IT-отдел никогда не запрашивает пароль письмом.'},
+      {f:'E-mail · заведующий кафедрой (внутренний адрес)',t:'Новое расписание занятий во вложении. Вложение: <code>Dars_jadvali_2026.pdf.exe</code>',p:true,e:'Двойное расширение: .pdf.exe — это программа! Даже если письмо с внутреннего адреса, учётная запись может быть взломана. Администратор должен блокировать вложения .exe, .js, .scr на почтовом шлюзе.'},
       {f:'Telegram · @uzum_market_sovga_bot',t:'Поздравляем! Вы выиграли iPhone 16. Для доставки пришлите номер карты и SMS-код.',p:true,e:'Ни один магазин не запрашивает SMS-код. SMS-код — это ваше подтверждение платежа. Неофициальное имя бота, «выигрыш» как приманка.'},
       {f:'SMS · 4417',t:'Payme: оплата 45 000 сум картой *4417 — Korzinka. Баланс: 312 400 сум.',p:false,e:'Только информация: нет ни ссылки, ни запроса. Если платёж делали не вы, свяжитесь через само приложение или по официальному номеру на карте.'}
     ];
@@ -883,11 +883,11 @@ R1(config)# aaa accounting exec default start-stop group radius</pre></div>
     M.forEach(function(m,i){
       var d=document.createElement('div'); d.className='m11f-msg';
       d.innerHTML='<div class="m11f-hd"><span>'+m.f+'</span><span>#'+(i+1)+'</span></div><div class="m11f-tx">'+m.t+'</div>'+
-        '<div class="row"><button class="btn sm" type="button" data-v="0">:ik-ok: Xavfsiz</button><button class="btn sm" type="button" data-v="1">:ik-ogoh: Fishing</button></div><div class="m11f-ex"></div>';
+        '<div class="row"><button class="btn sm" type="button" data-v="0">:ik-ok: Безопасно</button><button class="btn sm" type="button" data-v="1">:ik-ogoh: Фишинг</button></div><div class="m11f-ex"></div>';
       d.querySelectorAll('button').forEach(function(b){ b.addEventListener('click',function(){
         if(d.classList.contains('done')) return;
         var v=b.getAttribute('data-v')==='1', ok=(v===m.p); d.classList.add('done', ok?'ok':'no');
-        d.querySelector('.m11f-ex').innerHTML=(ok?'<b style="color:var(--ok)">✓ To‘g‘ri.</b> ':'<b style="color:var(--bad)">✗ Noto‘g‘ri.</b> ')+(m.p?'<b>Fishing.</b> ':'<b>Xavfsiz.</b> ')+m.e;
+        d.querySelector('.m11f-ex').innerHTML=(ok?'<b style="color:var(--ok)">✓ Верно.</b> ':'<b style="color:var(--bad)">✗ Неверно.</b> ')+(m.p?'<b>Фишинг.</b> ':'<b>Безопасно.</b> ')+m.e;
         if(ok) score++; done++;
         sc.textContent='Natija: '+score+' / 6'+(done===6?(score===6?' — отлично, на фишинг вы не попадётесь!':' — перечитайте пояснения к ошибкам.'):'');
       }); });
@@ -944,7 +944,7 @@ for ip, k in yomon:
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 11.2"><script type="application/json">
-  [{"s":"Чтобы червь (worm) распространялся, пользователь обязательно должен открыть файл.","a":false,"e":"Worm tarmoq zaifligi orqali o‘zi tarqaladi; foydalanuvchi harakatini kutadigan — virus."},
+  [{"s":"Чтобы червь (worm) распространялся, пользователь обязательно должен открыть файл.","a":false,"e":"Worm сам распространяется через уязвимость сети; тот, что ждёт действия пользователя, — вирус."},
    {"s":"Spear phishing — фишинг, подогнанный под конкретного человека или должность.","a":true,"e":"Например, письмо о «срочном платеже», отправленное бухгалтеру от имени директора."},
    {"s":"ARP spoofing — атака на 2-м уровне модели OSI.","a":true,"e":"ARP связывает IP-адрес с MAC-адресом — работает на канальном уровне."},
    {"s":"Если используется HTTPS, атакующий MITM может свободно читать содержимое трафика.","a":false,"e":"TLS шифрует трафик и проверяет сертификат сервера. Опасность есть, когда пользователь игнорирует предупреждение о сертификате."},
@@ -1072,7 +1072,7 @@ access-list 110 deny ip any any log</textarea>
       var act=t[2], pr=t[3]; if(act!=='permit'&&act!=='deny') return {err:'ожидалось permit или deny'};
       if(['ip','tcp','udp','icmp'].indexOf(pr)<0) return {err:'protokol: ip | tcp | udp | icmp'};
       var s=addr(t,4); if(!s) return {err:'неверный адрес источника'}; var sp=port(t,s[1]);
-      var d=addr(t,sp[1]); if(!d) return {err:'manzil noto‘g‘ri'}; var dp=port(t,d[1]);
+      var d=addr(t,sp[1]); if(!d) return {err:'неверный адрес'}; var dp=port(t,d[1]);
       return {act:act,pr:pr,s:s[0],d:d[0],sp:sp[0],dp:dp[0]};
     }
     function rules(){ return ta.value.split('\n').map(function(l){return l.trim();}).filter(function(l){return l&&l.charAt(0)!=='!';}); }
@@ -1088,11 +1088,11 @@ access-list 110 deny ip any any log</textarea>
       var R=rules(), pk=pkt();
       if(pk.s===null||pk.d===null){ res.textContent='✗ IP-адрес записан неверно'; return; }
       var r=evalPkt(pk,R), h='';
-      R.forEach(function(l,i){ var c=(i===r.i)?(r.act==='permit'?'hitp':'hitd'):(r.i<0||i<r.i?'chk':''); h+='<div class="'+c+'">'+(i+1)+'  '+l.replace(/</g,'&lt;')+(i===r.i?'   ◀ MOS KELDI':'')+'</div>'; });
+      R.forEach(function(l,i){ var c=(i===r.i)?(r.act==='permit'?'hitp':'hitd'):(r.i<0||i<r.i?'chk':''); h+='<div class="'+c+'">'+(i+1)+'  '+l.replace(/</g,'&lt;')+(i===r.i?'   ◀ СОВПАЛО':'')+'</div>'; });
       h+='<div class="'+(r.i<0?'hitd':'chk')+'">*  (implicit) deny ip any any'+(r.i<0?'   ◀ ни одна строка не совпала':'')+'</div>';
       out.innerHTML=h;
       if(r.err){ res.innerHTML='<span style="color:var(--bad)">✗ '+(r.i+1)+'-я строка, синтаксическая ошибка:'+r.err+'</span>'; return; }
-      res.innerHTML=r.act==='permit'?'<span style="color:var(--ok)">:ik-ok: PERMIT — paket o‘tkazildi</span>':'<span style="color:var(--bad)">:ik-taqiq: DENY — paket tashlandi</span>';
+      res.innerHTML=r.act==='permit'?'<span style="color:var(--ok)">:ik-ok: PERMIT — пакет пропущен</span>':'<span style="color:var(--bad)">:ik-taqiq: DENY — пакет отброшен</span>';
     }
     w.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ var s=SC[+b.getAttribute('data-s')];
       w.querySelector('.m11a-p').value=s[0]; w.querySelector('.m11a-s').value=s[1]; w.querySelector('.m11a-d').value=s[2]; w.querySelector('.m11a-o').value=s[3]; run(); }); });
@@ -1100,13 +1100,13 @@ access-list 110 deny ip any any log</textarea>
     w.querySelector('.m11a-rst').addEventListener('click',function(){ ta.value=ORIG; w.querySelector('.m11a-tr').textContent=''; run(); });
     w.querySelector('.m11a-chk').addEventListener('click',function(){
       var R=rules(), T=[
-        [{p:'tcp',s:ip2n('10.10.99.5'),d:ip2n('10.10.1.10'),o:22},'permit','Ma’mur 10.10.99.5 → SSH'],
+        [{p:'tcp',s:ip2n('10.10.99.5'),d:ip2n('10.10.1.10'),o:22},'permit','Админ 10.10.99.5 → SSH'],
         [{p:'tcp',s:ip2n('10.10.20.45'),d:ip2n('10.10.1.10'),o:22},'deny','Talaba 10.10.20.45 → SSH'],
         [{p:'tcp',s:ip2n('91.200.14.7'),d:ip2n('10.10.1.10'),o:22},'deny','Internet → SSH'],
         [{p:'tcp',s:ip2n('10.10.20.45'),d:ip2n('10.10.1.10'),o:443},'permit','Студент → HTTPS (не нарушен)'],
         [{p:'udp',s:ip2n('172.16.5.20'),d:ip2n('10.10.1.53'),o:53},'permit','DNS (buzilmagan)']], ok=0, h='';
-      T.forEach(function(t){ var r=evalPkt(t[0],R), g=(!r.err&&r.act===t[1]); if(g) ok++; h+=(g?'✓ ':'✗ ')+t[2]+' → kutilgan '+t[1].toUpperCase()+(r.err?' (sintaksis xatosi)':', natija '+r.act.toUpperCase())+'<br>'; });
-      h+=ok===T.length?'<b style="color:var(--ok)">:ik-kubok: Barakalla! Ruxsat beruvchi qator deny’dan YUQORIDA turishi kerak edi — siz buni to‘g‘ri qildingiz.</b>':'<b style="color:var(--warn)">Maslahat: «permit tcp host 10.10.99.5 host 10.10.1.10 eq 22» qatori 3-qatordagi deny’dan oldin turishi kerak.</b>';
+      T.forEach(function(t){ var r=evalPkt(t[0],R), g=(!r.err&&r.act===t[1]); if(g) ok++; h+=(g?'✓ ':'✗ ')+t[2]+' → ожидалось '+t[1].toUpperCase()+(r.err?' (синтаксическая ошибка)':', результат '+r.act.toUpperCase())+'<br>'; });
+      h+=ok===T.length?'<b style="color:var(--ok)">:ik-kubok: Отлично! Разрешающая строка должна была стоять ВЫШЕ deny — вы сделали это правильно.</b>':'<b style="color:var(--warn)">Совет: строка «permit tcp host 10.10.99.5 host 10.10.1.10 eq 22» должна стоять перед deny в 3-й строке.</b>';
       w.querySelector('.m11a-tr').innerHTML=h;
     });
     run();
@@ -1114,9 +1114,9 @@ access-list 110 deny ip any any log</textarea>
   </script>
 
   <div class="w-trials" data-title="Предскажите: ACL и защита"><script type="application/json">
-  [{"t":"Tartib muhim","task":"<p>В проверке ACL переместите 3-ю строку (deny … eq 22) на <b>1-ю строку</b> и запустите сценарий «Студент → портал (HTTPS)».</p>","predict":{"q":"Natija o‘zgaradimi?","o":["Да, HTTPS тоже блокируется","Нет, остаётся PERMIT","Появится синтаксическая ошибка","Все пакеты проходят"],"a":1},"result":"PERMIT — o‘zgarmaydi","why":"Ko‘chirilgan qator faqat 22-portga tegishli; 443-port paketiga mos kelmaydi, shuning uchun navbatdagi permit qatori ishlaydi.","more":"Порядок меняет результат, только когда одному пакету соответствует несколько строк."},
-   {"t":"Implicit deny","task":"<p>Удалите из ACL последнюю строку <code>deny ip any any log</code> и запустите сценарий «Интернет → RDP».</p>","predict":{"q":"Nima bo‘ladi?","o":["PERMIT — теперь всё открыто","DENY — всё равно блокируется","Ошибка","Только пишется log"],"a":1},"result":"DENY (implicit)","why":"В конце каждого ACL есть невидимый <code>deny ip any any</code>. Явно записанная строка нужна лишь затем, чтобы добавить <code>log</code> и записывать заблокированные попытки в журнал.","more":"Поэтому при применении непустого ACL к интерфейсу не забудьте разрешить нужный трафик — иначе заблокируете и себя."},
-   {"t":"Wildcard maska","task":"<p>Manba sifatida <code>10.10.20.0 0.0.0.255</code> yozilgan. Manba IP sifatida <code>10.10.21.7</code> kiritib, 443-portga yuboring.</p>","predict":{"q":"Совпадает ли 1-я строка?","o":["Ha","Yo‘q"],"a":1},"result":"Нет — строки 1–2 пропускаются, и в конце DENY","why":"0.0.0.255 — faqat oxirgi oktet istalgan bo‘lishi mumkin; uchinchi oktet aynan 20 bo‘lishi shart.","more":"10.10.20.0 – 10.10.21.255 ni qamrash uchun wildcard <code>0.0.1.255</code> bo‘ladi (/23)."}]
+  [{"t":"Порядок важен","task":"<p>В проверке ACL переместите 3-ю строку (deny … eq 22) на <b>1-ю строку</b> и запустите сценарий «Студент → портал (HTTPS)».</p>","predict":{"q":"Изменится ли результат?","o":["Да, HTTPS тоже блокируется","Нет, остаётся PERMIT","Появится синтаксическая ошибка","Все пакеты проходят"],"a":1},"result":"PERMIT — не изменится","why":"Перенесённая строка касается только порта 22; пакету на порт 443 она не подходит, поэтому срабатывает следующая строка permit.","more":"Порядок меняет результат, только когда одному пакету соответствует несколько строк."},
+   {"t":"Implicit deny","task":"<p>Удалите из ACL последнюю строку <code>deny ip any any log</code> и запустите сценарий «Интернет → RDP».</p>","predict":{"q":"Что произойдёт?","o":["PERMIT — теперь всё открыто","DENY — всё равно блокируется","Ошибка","Только пишется log"],"a":1},"result":"DENY (implicit)","why":"В конце каждого ACL есть невидимый <code>deny ip any any</code>. Явно записанная строка нужна лишь затем, чтобы добавить <code>log</code> и записывать заблокированные попытки в журнал.","more":"Поэтому при применении непустого ACL к интерфейсу не забудьте разрешить нужный трафик — иначе заблокируете и себя."},
+   {"t":"Wildcard maska","task":"<p>Источником записано <code>10.10.20.0 0.0.0.255</code>. Введите как IP источника <code>10.10.21.7</code> и отправьте на порт 443.</p>","predict":{"q":"Совпадает ли 1-я строка?","o":["Ha","Нет"],"a":1},"result":"Нет — строки 1–2 пропускаются, и в конце DENY","why":"0.0.0.255 — произвольным может быть только последний октет; третий октет обязательно равен 20.","more":"Чтобы охватить 10.10.20.0 – 10.10.21.255, нужна wildcard <code>0.0.1.255</code> (/23)."}]
   </script></div>
 
   <h3>На сервере Linux: ufw и fail2ban</h3>
@@ -1170,11 +1170,11 @@ Status for the jail: sshd
     <div><span class="e">:ik-wifi:</span><b>Интернет-кафе</b>«Client isolation» в Wi-Fi клиентов: один клиент не видит ноутбук другого.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"IDS обнаруживает атаку и автоматически блокирует её.","a":false,"e":"IDS faqat aniqlaydi va ogohlantiradi; bloklash — IPS ning vazifasi."},
+  [{"s":"IDS обнаруживает атаку и автоматически блокирует её.","a":false,"e":"IDS только обнаруживает и предупреждает; блокирование — задача IPS."},
    {"s":"Если устранить уязвимость, угроза тоже исчезнет.","a":false,"e":"Угроза (хакер, вирус) всё равно существует, но она больше не может использовать эту уязвимость — риск снижается."},
    {"s":"<code>login block-for 120 attempts 3 within 60</code> замедляет атаку подбора пароля.","a":true,"e":"После 3 неудачных попыток за 60 секунд вход блокируется на 120 секунд."},
    {"s":"По правилу 3-2-1 одна копия резервной копии хранится вне основного места (offline).","a":true,"e":"3 копии, 2 вида носителей, 1 — в другом месте: ransomware до неё не дотянется."},
-   {"s":"Wildcard maska <code>0.0.0.255</code> subnet maskasi <code>255.255.255.0</code> ga mos keladi.","a":true,"e":"Wildcard — teskari maska: /24 tarmoq uchun 0.0.0.255."}]
+   {"s":"Wildcard-маска <code>0.0.0.255</code> соответствует маске подсети <code>255.255.255.0</code>.","a":true,"e":"Wildcard — обратная маска: для сети /24 это 0.0.0.255."}]
   </script></div>
 </section>
 
@@ -1186,10 +1186,10 @@ Status for the jail: sshd
    {"q":"Вредоносная программа, которая распространяется сама через сетевую уязвимость, без действий пользователя?","o":["Chuvalchang (worm)","Troyan","Virus","Spyware"],"a":0,"e":"Worm размножается и распространяется самостоятельно."},
    {"q":"Какая это атака — срочное письмо о платеже, отправленное бухгалтеру от имени «директора»?","o":["Spear phishing","DDoS","ARP spoofing","Port skanerlash"],"a":0,"e":"Фишинг, подогнанный под конкретного человека."},
    {"q":"Какая функция используется против поддельного DHCP-сервера на коммутаторе?","o":["DHCP snooping","Port mirroring","STP","NAT"],"a":0,"e":"DHCP snooping разрешает ответы DHCP только с доверенных (trust) портов."},
-   {"q":"Что произойдёт, если ни одна строка ACL не соответствует пакету?","o":["Пакет отклоняется (implicit deny)","Paket o‘tkaziladi","Маршрутизатор перезагружается","Пакет переходит к следующему ACL"],"a":0,"e":"В конце каждого ACL есть невидимый deny ip any any."},
+   {"q":"Что произойдёт, если ни одна строка ACL не соответствует пакету?","o":["Пакет отклоняется (implicit deny)","Пакет пропускается","Маршрутизатор перезагружается","Пакет переходит к следующему ACL"],"a":0,"e":"В конце каждого ACL есть невидимый deny ip any any."},
    {"q":"Какая команда отключает Telnet на линиях VTY и оставляет только SSH?","o":["transport input ssh","ip ssh version 2","login local","no service telnet"],"a":0,"e":"transport input ssh — разрешает на линии только соединения SSH."},
    {"q":"В чём разница между IDS и IPS?","o":["IDS только обнаруживает, IPS стоит на пути трафика и блокирует","IDS блокирует, IPS только предупреждает","Они одинаковы","IDS работает только в Windows"],"a":0,"e":"Prevention — предотвращение."},
-   {"q":"Вероятность 4, влияние 5. Каковы балл и уровень риска (в матрице 5×5)?","o":["20 — kritik","9 — o‘rta","20 — past","1 — past"],"a":0,"e":"4 × 5 = 20, 15 dan yuqori — kritik."},
+   {"q":"Вероятность 4, влияние 5. Каковы балл и уровень риска (в матрице 5×5)?","o":["20 — kritik","9 — средний","20 — past","1 — past"],"a":0,"e":"4 × 5 = 20, больше 15 — критический."},
    {"q":"Какая самая важная мера для восстановления после ransomware?","o":["Резервная копия, хранящаяся offline (3-2-1)","Уменьшение яркости монитора","Смена пароля Wi-Fi","Очистка кеша браузера"],"a":0,"e":"Без чистой, незашифрованной резервной копии данные могут оказаться невосстановимыми."}]
   </script></div>
 </section>
@@ -1565,7 +1565,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

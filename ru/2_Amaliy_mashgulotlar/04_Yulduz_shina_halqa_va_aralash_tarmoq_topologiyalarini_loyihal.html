@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Физическая и логическая топология","d":"Fizik — kabellar va qurilmalar haqiqatda qanday ulangan; mantiqiy — ma’lumot qanday oqadi. Masalan, Wi-Fi fizik jihatdan «yulduz», lekin muhit umumiy (shinaga o‘xshash)."},
-   {"t":"Yulduz (star)","d":"Все устройства подключаются к одному центральному устройству, называемому коммутатором. n устройств n кабелей."},
-   {"t":"Shina (bus)","d":"Все устройства подключаются к одному общему кабелю (магистрали), с терминаторами на концах. старый коаксиальный Ethernet (10BASE2/10BASE5)."},
-   {"t":"Halqa (ring)","d":"Каждое устройство соединяется с двумя соседями, образуя замкнутый круг. n устройств n кабелей."},
-   {"t":"Полная сетка","d":"Har qurilma har biri bilan to‘g‘ridan-to‘g‘ri ulangan: n(n−1)/2 kabel, har qurilmada n−1 port. Eng ishonchli va eng qimmat."},
-   {"t":"Смешанная (гибридная) топология","d":"Сочетание нескольких топологий, например, звезды-звезда (дерево) или сетка в ядре, звезда во входном слое."},
-   {"t":"Единая точка отказа (SPOF)","d":"Single Point of Failure: устройство, при котором одна часть сети отключается от другой в случае сбоя."},
-   {"t":"Ortiqchalik (redundancy)","d":"Резерв важных компонентов: второй кабель, второй ядерный коммутатор, второй провайдер."}
+   {"t":"Физическая и логическая топология","d":"Физическая — как реально соединены кабели и устройства; логическая — как идут данные. Например, Wi-Fi физически «звезда», но среда общая (похожа на шину)."},
+   {"t":"Звезда (star)","d":"Все устройства подключаются к одному центральному (switch). n устройств — n кабелей. Центр — единая точка отказа."},
+   {"t":"Shina (bus)","d":"Все устройства подключены к одному общему кабелю (магистрали) с терминаторами на концах. Старый коаксиальный Ethernet (10BASE2/10BASE5)."},
+   {"t":"Кольцо (ring)","d":"Каждое устройство соединено с двумя соседями, образуется замкнутый круг. n устройств — n кабелей. Двунаправленное кольцо выдерживает один обрыв."},
+   {"t":"Полносвязная (full mesh)","d":"Каждое устройство соединено с каждым напрямую: n(n−1)/2 кабелей, на каждом устройстве n−1 портов. Самая надёжная и самая дорогая."},
+   {"t":"Смешанная (гибридная) топология","d":"Сочетание нескольких топологий, например «звезда звёзд» (дерево) или mesh в ядре и звезда на уровне доступа. Большинство современных сетей."},
+   {"t":"Единая точка отказа (SPOF)","d":"Single Point of Failure: устройство, при отказе которого одна часть сети отрезается от другой. В теории графов — точка сочленения."},
+   {"t":"Избыточность (redundancy)","d":"Резервирование важных частей: второй кабель, второй коммутатор ядра, второй провайдер. Поскольку появляются петли, этим управляют STP или маршрутизация."}
   ]
   </script></div>
 </section>
@@ -674,10 +674,10 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout note"><span class="ct">Взгляд администратора</span><p>На практике «чистая» топология встречается редко. Сеть университета обычно такая: на этажах — <b>звезда</b> (коммутаторы доступа), между корпусами — двойные подключения к коммутаторам ядра (<b>частичная mesh</b>), а само ядро — это два связанных между собой коммутатора. Это <b>иерархическая смешанная</b> топология.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Чтобы полностью подключить 6 маршрутизаторов, требуется 15 кабелей.","a":true,"e":"6 × 5 / 2 = 15."},
-   {"s":"В звездной топологии, если любой из кабелей отключается, вся сеть выходит из строя.","a":false,"e":"Если выключить центральное устройство - все."},
-   {"s":"Двустороннее кольцо выдерживает разрыв одного кабеля.","a":true,"e":"Трафик будет вращаться в противоположном направлении."},
-   {"s":"Дополнительные кабели между переключателями безопасны без дополнительной настройки.","a":false,"e":"Кольцо в 2-м слое приводит к буре broadcast Требуется STP/RSTP или агрегация (LACP)."}]
+  [{"s":"Для полного соединения 6 маршрутизаторов нужно 15 кабелей.","a":true,"e":"6 × 5 / 2 = 15."},
+   {"s":"В топологии «звезда» при обрыве любого кабеля вся сеть перестаёт работать.","a":false,"e":"Отключается только устройство на этом кабеле. Если откажет центральное — все."},
+   {"s":"Двунаправленное кольцо выдерживает обрыв одного кабеля.","a":true,"e":"Трафик идёт в обход по противоположному направлению."},
+   {"s":"Избыточные кабели между коммутаторами безопасны без всякой дополнительной настройки.","a":false,"e":"Петля 2-го уровня ведёт к широковещательному шторму — нужны STP/RSTP или агрегация (LACP)."}]
   </script></div>
 </section>
 
@@ -733,10 +733,10 @@ h2{letter-spacing:.01em}
   </div>
 
   <div class="w-trials" data-title="Проверьте в конструкторе: сначала прогноз"><script type="application/json">
-  [{"t":"Yulduz markazi","task":"<p>Нарисуйте один коммутатор в конструкторе и пять подключенных к нему ПК.</p>","predict":{"q":"Сколько SPOF отображается?","o":["0","1 — switch","5 каждый ПК","6"],"a":1},"result":"1 шт .: центральный коммутатор","why":"Если снять коммутатор, то компьютеры будут отключаться друг от друга.","more":"В офисе это приемлемый риск: переключатель дешевый, запасный находится на складе."},
-   {"t":"Halqadagi ko‘priklar","task":"<p>Нарисуйте кольцо из 5 выключателей и подсчитайте желтые \"мостовые\" кабели.</p>","predict":{"q":"Сколько кабелей будет на мосту?","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"В кольце есть два пути между каждыми двумя переключателями если один из кабелей отключен, трафик будет перемещаться.","more":"Но для кольца 2-го слоя обязателен STP или протокол кольца (например, ERPS), в противном случае broadcast storm."},
-   {"t":"Полностью подключено 4 маршрутизатора","task":"<p>Полностью подключить 4 маршрутизатора.</p>","predict":{"q":"Сколько кабелей вам нужно, и сколько портов занято на каждом маршрутизаторе?","o":["6 kabel, 3 port","4 kabel, 2 port","8 kabel, 4 port","12 kabel, 3 port"],"a":0},"result":"6 кабелей, по 3 порта в каждом","why":"n(n−1)/2 = 4·3/2 = 6; har qurilma qolgan n−1 = 3 tasiga ulangan.","more":"Уже 45 кабелей на 10 маршрутизаторов так что в больших сетях частично mesh."},
-   {"t":"Шина и ее магистраль","task":"<p>Нарисуйте карту с четырьмя подключенными к ней ПК.</p>","predict":{"q":"Какой элемент SPOF?","o":["Сама линия (магистраль)","Birinchi PC","Hech biri","Каждый ПК"],"a":0},"result":"Шина (магистральный кабель)","why":"Все компьютеры соединены только с помощью шины ее разъединение отключает все.","more":"Дополнительная проблема с коаксиальными шинами заключается в том, что без терминатора на концах сигнал отражается и весь сегмент не работает."}]
+  [{"t":"Yulduz markazi","task":"<p>Нарисуйте в конструкторе 1 коммутатор и 5 PC, подключённых к нему. Посмотрите список SPOF в анализе.</p>","predict":{"q":"Сколько SPOF будет показано?","o":["0","1 — коммутатор","5 — каждый PC","6"],"a":1},"result":"1: центральный коммутатор","why":"Если убрать коммутатор, PC отрезаются друг от друга. Сам же PC никого не отделяет.","more":"В офисе это приемлемый риск: коммутатор дёшев, запасной лежит на складе."},
+   {"t":"Мосты в кольце","task":"<p>Нарисуйте кольцо из 5 коммутаторов и посчитайте жёлтые кабели-«мосты».</p>","predict":{"q":"Сколько будет кабелей-мостов?","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"В кольце между любыми двумя коммутаторами два пути — при обрыве одного кабеля трафик идёт в обход.","more":"Но для кольца 2-го уровня обязателен STP или кольцевой протокол (например, ERPS), иначе будет широковещательный шторм."},
+   {"t":"4 маршрутизатора, соединённые полностью","task":"<p>Соедините 4 маршрутизатора полностью.</p>","predict":{"q":"Сколько нужно кабелей и сколько портов занято на каждом маршрутизаторе?","o":["6 кабелей, 3 порта","4 кабеля, 2 порта","8 кабелей, 4 порта","12 кабелей, 3 порта"],"a":0},"result":"6 кабелей, по 3 порта","why":"n(n−1)/2 = 4·3/2 = 6; каждое устройство соединено с остальными n−1 = 3.","more":"Для 10 маршрутизаторов уже 45 кабелей — поэтому в крупных сетях частичная mesh."},
+   {"t":"Шина и её магистраль","task":"<p>Нарисуйте шину и 4 PC, подключённых к ней. Посмотрите на SPOF.</p>","predict":{"q":"Какой элемент — SPOF?","o":["Сама шина (магистраль)","Первый ПК","Hech biri","Каждый PC"],"a":0},"result":"Шина (магистральный кабель)","why":"Все PC связаны только через шину — её обрыв разъединяет всех.","more":"У коаксиальной шины есть ещё проблема: без терминаторов на концах сигнал отражается и весь сегмент не работает."}]
   </script></div>
 </section>
 
@@ -963,7 +963,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
     ol.innerHTML=missions.map(function(m){ return '<li data-k="'+m.k+'">'+m.l+'</li>'; }).join('');
     function nid(){ return 'n'+Math.random().toString(36).slice(2,8); }
     function add(t){
-      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='Достаточно одной шины: подключите к ней сколько угодно ПК.'; return; }
+      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='Одной шины достаточно: подключайте к ней сколько угодно PC.'; return; }
       cnt[t]=(cnt[t]||0)+1; var k=N.length, x=70+(k%6)*100, y=50+Math.floor(k/6)*80;
       if(t==='bus'){ x=320; y=360; }
       if(y>370) y=370;
@@ -981,12 +981,12 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       var bus=N.filter(function(x){return x.t==='bus';})[0], type='—', maxd=0, center=null;
       ids.forEach(function(i){ if(deg[i]>maxd){ maxd=deg[i]; center=i; } });
       if(n<2) type='—';
-      else if(!conn) type='Содержит не связанные части';
+      else if(!conn) type='Есть несвязанные части';
       else if(bus&&n>=3&&N.every(function(x){ return x.t==='bus'||(deg[x.id]===1&&hasE(x.id,bus.id)>=0); })) type='Shina';
       else if(n>=4&&m===n*(n-1)/2) type='Полносвязная';
       else if(n>=3&&m===n-1&&maxd===n-1) type='Yulduz';
-      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'Halqa (= to‘liq bog‘langan)':'Halqa');
-      else if(m===n-1) type='Дерево (звезды звезды)';
+      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'Кольцо (= полносвязная)':'Halqa');
+      else if(m===n-1) type='Дерево (звезда звёзд)';
       else type='Aralash';
       return {n:n,m:m,conn:conn,spof:spof,br:br,type:type,deg:deg,maxd:maxd,center:center,bus:bus};
     }
@@ -1003,9 +1003,9 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       svg.innerHTML=h;
       var names=function(arr){ return arr.map(function(i){return byId(i).name;}).join(', '); };
       if(!N.length){ an.textContent='Добавьте устройство.'; }
-      else an.textContent='Topologiya: '+A.type+'\nQurilmalar: '+A.n+'   Kabellar: '+A.m+(A.maxd?'   Наиболее загруженное устройство: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
-        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'yo‘q'):'—')+'\nKo‘prik kabellar: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' Нажмите на второе устройство , чтобы подключиться':'')+(del?'\n[O‘CHIRISH REJIMI]':'');
-      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Topshiriq bajarildi: '+ms.l.replace(/<[^>]+>/g,'')); } });
+      else an.textContent='Topologiya: '+A.type+'\nУстройств: '+A.n+'   Кабелей: '+A.m+(A.maxd?'   Самое загруженное устройство: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
+        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'нет'):'—')+'\nКабелей-мостов: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' — нажмите на второе устройство для соединения':'')+(del?'\n[РЕЖИМ УДАЛЕНИЯ]':'');
+      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Задание выполнено: '+ms.l.replace(/<[^>]+>/g,'')); } });
       if(root.querySelector('.tb-why')&&missions[0].why){ root.querySelector('.tb-why').innerHTML=missions[0].why(A,N,E,byId); }
     }
     function pt(ev){ var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; var m=svg.getScreenCTM(); return m?p.matrixTransform(m.inverse()):{x:0,y:0}; }
@@ -1034,12 +1034,12 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   }
   function leaves(A,N,c,types){ return N.filter(function(x){ return types.indexOf(x.t)>=0&&A.deg[x.id]===1; }).length; }
   var M1=[
-    {k:'star',l:'Звезда: в центре <b>переключатель</b>, на которое не менее 5 ПК',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
-    {k:'bus',l:'Шина: не менее 4 ПК на магистраль',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
-    {k:'ring',l:'Кольцо: не менее 5 коммутаторов, без кабелей моста',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
-    {k:'mesh',l:'Полностью подключено: 4 маршрутизатора (6 кабелей)',t:function(A,N){ return A.type==='Полносвязная'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
-    {k:'hyb',l:'Смешивание: 2 коммутатора (в каждом ≥ 2 ПК) соединены через коммутатор или роутер высокого уровня',t:function(A,N,E,by){
-      if(!A.conn||!(A.type.indexOf('Daraxt')===0||A.type==='Aralash')) return false;
+    {k:'star',l:'Звезда: в центре <b>switch</b>, к нему минимум 5 PC',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
+    {k:'bus',l:'Шина: минимум 4 PC на магистрали',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
+    {k:'ring',l:'Кольцо: минимум 5 коммутаторов, без кабелей-мостов',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
+    {k:'mesh',l:'Полносвязная: 4 маршрутизатора (6 кабелей)',t:function(A,N){ return A.type==='Полносвязная'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
+    {k:'hyb',l:'Смешанная: 2 коммутатора (на каждом ≥ 2 PC), связанные через коммутатор верхнего уровня или маршрутизатор',t:function(A,N,E,by){
+      if(!A.conn||!(A.type.indexOf('Дерево')===0||A.type==='Aralash')) return false;
       var good=N.filter(function(s){ if(s.t!=='sw') return false; var pcs=E.filter(function(e){ return (e[0]===s.id&&by(e[1]).t==='pc'&&A.deg[e[1]]===1)||(e[1]===s.id&&by(e[0]).t==='pc'&&A.deg[e[0]]===1); }).length; return pcs>=2; });
       return good.length>=2&&N.some(function(x){ return (x.t==='sw'||x.t==='r')&&good.indexOf(x)<0; }); }}
   ];
@@ -1047,20 +1047,20 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   function bossWhy(A,N,E,by){
     var c=core(N), ids=c.map(function(x){return x.id;}), ce=E.filter(function(e){ return ids.indexOf(e[0])>=0&&ids.indexOf(e[1])>=0; });
     var r=[], sw=N.filter(function(x){return x.t==='sw';}).length, dev=N.filter(function(x){return x.t==='pc'||x.t==='srv';}).length, rt=N.filter(function(x){return x.t==='r';}).length;
-    r.push((sw>=5?'✓':'✗')+' switch’lar: '+sw+' / 5');
-    r.push((dev>=6?'✓':'✗')+' ПК и серверы: '+dev+' / 6');
+    r.push((sw>=5?'✓':'✗')+' коммутаторов: '+sw+' / 5');
+    r.push((dev>=6?'✓':'✗')+' PC и серверов: '+dev+' / 6');
     r.push((rt>=1?'✓':'✗')+' router: '+rt+' / 1');
-    r.push((A.conn&&N.length>1?'✓':'✗')+' вся сеть подключена');
+    r.push((A.conn&&N.length>1?'✓':'✗')+' вся сеть связна');
     var badN=[], badE=0;
-    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' yadro SPOF’siz'+(badN.length?' — zaif: '+badN.join(', '):'')+(badE?' — ko‘prik kabel: '+badE:'')); }
-    else r.push('коммутаторы и маршрутизаторы не подключены');
+    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' ядро без SPOF'+(badN.length?' — слабые места: '+badN.join(', '):'')+(badE?' — кабелей-мостов: '+badE:'')); }
+    else r.push('✗ коммутаторы и маршрутизаторы не соединены между собой');
     var ok=sw>=5&&dev>=6&&rt>=1&&A.conn&&ids.length>2&&connected(ids,ce)&&!badN.length&&!badE&&N.every(function(x){ return !(x.t==='pc'||x.t==='srv')||E.some(function(e){ return (e[0]===x.id&&by(e[1]).t==='sw')||(e[1]===x.id&&by(e[0]).t==='sw'); }); });
     return {ok:ok,html:r.join('<br>')};
   }
   function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
-  var M2=[{k:'boss',l:'Складская сеть: ≥ 5 коммутаторов, ≥ 6 устройств, ≥ 1 маршрутизатор, без SPOF и мостового кабеля в ядре',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
+  var M2=[{k:'boss',l:'Сеть склада: ≥ 5 коммутаторов, ≥ 6 устройств, ≥ 1 маршрутизатор, в ядре нет SPOF и кабелей-мостов',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
   var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Topologiya quruvchi');
-  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Boss: сеть хранилища без SPOF');
+  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Босс: сеть склада без SPOF');
 })();
 </script>
 </section>
@@ -1068,11 +1068,11 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Сколько каналов нужно, чтобы полностью подключить 8 филиальных маршрутизаторов?","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
-   {"q":"В какой топологии центральное устройство является единственной точкой сбоя?","o":["Yulduz","Полносвязная","Двустороннее кольцо","Иерархия двух ядра"],"a":0,"e":"Все соединения проходят через центр."},
-   {"q":"Пять переключателей включены в кольцо, STP отключен.","o":["Broadcast крутится вечно, сеть останавливается","Сеть работает быстрее","Ничего, безопасное кольцо","Использовать только один переключатель"],"a":0,"e":"В 2-м слое нет TTL кадры вращаются бесконечно. STP блокирует лишний порт."},
-   {"q":"Как подключиться к комнате, расположенной в 120 метрах от коммутатора?","o":["Кабель оптический или промежуточный коммутатор","Один 120 м UTP кабель","Подключить два кабеля UTP","Koaksial shina"],"a":0,"e":"Медный канал до 100 м (стационарная часть 90 м)."},
-   {"q":"Graf bog‘langan, n = 7, m = 6, eng katta daraja 3. Bu qanday topologiya?","o":["Daraxt","Yulduz","Halqa","Полносвязная"],"a":0,"e":"m = n − 1 — daraxt; yulduz bo‘lishi uchun markaz darajasi 6 bo‘lishi kerak edi."}]
+  [{"q":"Сколько каналов нужно для полного соединения 8 маршрутизаторов филиалов?","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
+   {"q":"В какой топологии центральное устройство — единая точка отказа?","o":["Yulduz","Полносвязная","Двунаправленное кольцо","Иерархическая с двумя ядрами"],"a":0,"e":"Все соединения проходят через центр."},
+   {"q":"5 коммутаторов соединены кольцом, STP отключён. Что будет?","o":["Широковещательные кадры крутятся вечно, сеть встаёт","Сеть работает быстрее","Ничего, кольцо безопасно","Работает только один коммутатор"],"a":0,"e":"На 2-м уровне нет TTL — кадры крутятся бесконечно. STP блокирует лишний порт."},
+   {"q":"Как правильно подключить помещение в 120 м от коммутатора?","o":["Оптический кабель или промежуточный коммутатор","Один кабель UTP на 120 м","Два соединённых кабеля UTP","Koaksial shina"],"a":0,"e":"Медный канал — до 100 м (стационарная часть 90 м)."},
+   {"q":"Граф связный, n = 7, m = 6, наибольшая степень 3. Какая это топология?","o":["Дерево","Yulduz","Halqa","Полносвязная"],"a":0,"e":"m = n − 1 — дерево; для звезды степень центра должна была быть 6."}]
   </script></div>
 </section>
 
@@ -1100,7 +1100,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
     <li>Итоги: почему выбрана именно эта топология (1 страница).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: объект"><script type="application/json">
-  ["Андижанский государственный университет - кампус с 3 корпусами: 4 этажа в каждом корпусе, 150300 м между корпусами.","Власть района: 3 этажа, 70 сотрудников, офис и архивный сервер, Wi-Fi для гостей.","Банк: головной офис и 4 филиала Межфилиальный частично mesh WAN проект.","Склад винограда: сортировочный зал (с Wi-Fi сканерами), офис, серверная комната, камеры на двух входах.","Интернет-кафе: 40 игровых компьютеров, 2 зала, один сервер.","Бизнес-инкубатор IT Park: 6 независимых офисов стартапов, общая серверная комната.","Многоэтажный жилой комплекс: сеть FTTB провайдера (свиты в каждом блоке).","Школа: 3 этажа, 2 комната информатики, администрация, библиотека.","Автовокзал: кассы, информационные щиты, камеры наблюдения, пассажирский Wi-Fi.","Больница: 5 отделений, лаборатория, сервер медицинских данных требование высокой надежности.","Сеть автомобильного завода: промышленное кольцо Ethernet для контроллеров производственной линии.","Университет ТТЖ: 5 этажей, по 2 АП на каждом этаже и 1 коммутатор, 300 студентов."]
+  ["Кампус Андижанского государственного университета из 3 корпусов: в каждом 4 этажа, между корпусами 150–300 м.","Районный хокимият: 3 этажа, 70 сотрудников, канцелярия и архивный сервер, гостевой Wi-Fi.","Банк: головной офис и 4 филиала — проект частичной mesh WAN между филиалами.","Склад Uzum: сортировочный зал (Wi-Fi-сканеры), офис, серверная, камеры на 2 въездных воротах.","Интернет-кафе: 40 игровых компьютеров, 2 зала, один сервер.","Бизнес-инкубатор IT Park: 6 независимых офисов стартапов, общая серверная.","Многоэтажный жилой комплекс: FTTB-сеть провайдера (коммутатор в каждом блоке).","Школа: 3 этажа, 2 кабинета информатики, администрация, библиотека.","Автовокзал: кассы, информационные табло, камеры, Wi-Fi для пассажиров.","Больница: 5 отделений, лаборатория, сервер медицинских данных — требование высокой надёжности.","Цех автозавода: кольцо промышленного Ethernet для контроллеров производственной линии.","Общежитие университета: 5 этажей, на каждом 2 AP и 1 коммутатор, 300 студентов."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1333,7 +1333,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1444,7 +1444,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

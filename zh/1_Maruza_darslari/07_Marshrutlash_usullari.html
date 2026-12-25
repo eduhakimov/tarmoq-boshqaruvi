@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/07_Marshrutlash_usullari.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "tmb", "title": "路由方法", "lead": "一个从安集延的银行分行发往塔什干中心服务器的数据包要经过几十台路由器，每台路由器都在瞬间回答“下一跳是哪里？”这个问题。答案就写在<b>路由表</b>中。路由表可以由管理员手工填写（静态路由），也可以由路由器相互协商填写（动态路由）。本课你将学习这两种方法、RIP、OSPF和BGP协议，以及在真实网络中何时选用它们。", "duration": "2 个学时（80 分钟）", "goals": ["读懂路由表条目（代码、前缀、[AD/度量]、下一跳、接口）并应用最长前缀规则", "在Cisco IOS、Linux和Windows中配置静态路由、默认路由和备份（floating）路由", "解释距离矢量、链路状态和路径矢量协议的原理以及收敛（convergence）问题", "按度量、AD、传输层和规模比较RIP、OSPF和BGP，并写出它们的基本配置", "根据管理距离（AD）判断哪条路由会进入路由表", "根据组织的情况选择合适的路由方法，并用show命令诊断故障"], "plan": ["静态路由", "Dinamik marshrutlash", "RIP、OSPF、BGP协议", "路由的实际应用"], "file": "07_Marshrutlash_usullari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "tmb", "title": "路由方法", "lead": "一个从安集延的银行分行发往塔什干中心服务器的数据包要经过几十台路由器，每台路由器都在瞬间回答“下一跳是哪里？”这个问题。答案就写在<b>路由表</b>中。路由表可以由管理员手工填写（静态路由），也可以由路由器相互协商填写（动态路由）。本课你将学习这两种方法、RIP、OSPF和BGP协议，以及在真实网络中何时选用它们。", "duration": "2课时（80分钟）", "goals": ["读懂路由表条目（代码、前缀、[AD/度量]、下一跳、接口）并应用最长前缀规则", "在Cisco IOS、Linux和Windows中配置静态路由、默认路由和备份（floating）路由", "解释距离矢量、链路状态和路径矢量协议的原理以及收敛（convergence）问题", "按度量、AD、传输层和规模比较RIP、OSPF和BGP，并写出它们的基本配置", "根据管理距离（AD）判断哪条路由会进入路由表", "根据组织的情况选择合适的路由方法，并用show命令诊断故障"], "plan": ["静态路由", "Dinamik marshrutlash", "RIP、OSPF、BGP协议", "路由的实际应用"], "file": "07_Marshrutlash_usullari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -657,8 +657,8 @@ h2{letter-spacing:.01em}
    {"t":"最长前缀规则","d":"Longest prefix match：如果一个地址匹配多条条目，则选择前缀最长（最精确）的那条：/28 &gt; /24 &gt; /0。"},
    {"t":"管理距离（AD）","d":"对路由来源的信任程度（0–255，越小越好）：connected 0，static 1，eBGP 20，OSPF 110，RIP 120，iBGP 200。"},
    {"t":"Metrika (metric)","d":"在同一协议内比较路径的尺度：RIP——跳数，OSPF——cost（取决于带宽）。"},
-   {"t":"Yaqinlashish (convergence)","d":"拓扑发生变化后，直到所有路由器的路由表重新一致且正确所经过的时间。"},
-   {"t":"默认路由（default route）","d":"<code>0.0.0.0/0</code> — boshqa hech bir yozuv mos kelmaganda ishlatiladigan «oxirgi chora» yo‘li. Cisco: Gateway of last resort."},
+   {"t":"收敛（convergence）","d":"拓扑发生变化后，直到所有路由器的路由表重新一致且正确所经过的时间。"},
+   {"t":"默认路由（default route）","d":"<code>0.0.0.0/0</code> 是在没有其他条目匹配时使用的“最后手段”路由。Cisco：Gateway of last resort。"},
    {"t":"自治系统（AS）","d":"具有统一路由策略的网络集合（运营商、大型组织）。内部用IGP（OSPF），之间用EGP（BGP）。"},
    {"t":"Floating static","d":"故意把AD设得很大的备份静态路由：只有当主路径（动态或静态）丢失时才会进入路由表。"}
   ]
@@ -752,20 +752,20 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     function paint(res){ W.querySelectorAll('.m07-rows tr').forEach(function(tr){ var i=+tr.getAttribute('data-i'); tr.className=(i===res.best?'win':(res.m.indexOf(i)>=0?'mt':'')); }); }
     var Q=['10.1.20.200','10.1.20.77','10.1.99.5','10.0.0.2','192.168.10.44','8.8.8.8','10.2.0.1'];
     var opts='<option value="">— tanlang —</option>'+RT.map(function(r,i){return '<option value="'+i+'">'+r.lab+'</option>';}).join('');
-    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' uchun yozuv">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
+    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' 的条目">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
     $('.m07-chk').addEventListener('click',function(){
       var ok=0, done=0;
       W.querySelectorAll('.m07-q select').forEach(function(s){ var k=+s.getAttribute('data-k'), b=lookup(ip2n(Q[k])).best, mkx=W.querySelector('.m07-mk[data-k="'+k+'"]');
         if(s.value===''){ mkx.textContent=''; return; } done++; if(+s.value===b){ ok++; mkx.innerHTML='<b style="color:var(--ok)">✓</b>'; } else mkx.innerHTML='<b style="color:var(--bad)">✗</b>'; });
-      $('.m07-log').innerHTML=(done<Q.length?'还没有全部选择。 ':'')+'To‘g‘ri: <b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' 把标记为错误的地址输入下面的自由查询，查看候选条目。':' :ik-kubok: Barakalla — eng uzun prefiks qoidasi o‘zlashtirildi!');
+      $('.m07-log').innerHTML=(done<Q.length?'还没有全部选择。 ':'')+'正确：<b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' 把标记为错误的地址输入下面的自由查询，查看候选条目。':' :ik-kubok: 太棒了，你已掌握最长前缀匹配规则！');
       if(done===Q.length&&window.KG&&KG.setScore) KG.setScore('m07-rt',ok,Q.length,'最长前缀：R-Toshkent');
     });
     function go(){ var s=$('.m07-in').value.trim(), d=ip2n(s), log=$('.m07-log');
       if(d===null){ log.textContent='IP地址不正确。'; return; }
       var r=lookup(d); paint(r);
       var L=['Manzil '+s+' ——匹配的条目（蓝色）：'];
-      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   (prefiks uzunligi '+RT[i].p+')'); });
-      var b=RT[r.best]; L.push('G‘olib (sariq): '+b.net+'/'+b.p+' → '+b.via+'  ——最长前缀 /'+b.p+'.');
+      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   （前缀长度 '+RT[i].p+')'); });
+      var b=RT[r.best]; L.push('胜出者（黄色）： '+b.net+'/'+b.p+' → '+b.via+'  ——最长前缀 /'+b.p+'.');
       if(b.p===0) L.push('这个地址没有具体的条目：数据包按“最后手段”——默认路由——发往互联网。');
       if(r.m.length>2&&b.p!==0) L.push('注意：AD（1或110）在这里无关紧要——前缀不同，首先比较长度。');
       log.textContent=L.join('\n'); }
@@ -779,9 +779,9 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     <div class="card"><h4 style="margin-top:0;color:var(--bad)">缺点</h4><ul><li>链路中断时不会自动切换到其他路径</li><li>每增加一个网络，就要在每台路由器上手工添加条目</li><li>错误的条目可能造成路由环路或“黑洞”</li><li>在50台路由器的网络中无法管理</li></ul></div>
   </div>
   <div class="w-tf" data-title="快速检测：主题 7.1"><script type="application/json">
-  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> — standart marshrut.","a":true,"e":"/0前缀匹配任何地址，但由于它最短，只有在没有其他条目时才会被使用。"},
+  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> 是默认路由。","a":true,"e":"/0前缀匹配任何地址，但由于它最短，只有在没有其他条目时才会被使用。"},
    {"s":"如果一个地址同时匹配<code>/16</code>和<code>/24</code>条目，则选择AD较小的那个。","a":false,"e":"如果前缀不同，只由长度决定：选择/24。AD只在<b>相同前缀</b>之间比较。"},
-   {"s":"在Windows中，如果<code>route add</code>不加<code>-p</code>，重启后路由就会丢失。","a":true,"e":"<code>-p</code>（persistent）会把路由写入注册表。"},
+   {"s":"在 Windows 中，如果 <code>route add</code> 不加 <code>-p</code>，重启后该路由就会丢失。","a":true,"e":"<code>-p</code>（persistent）会把路由写入注册表。"},
    {"s":"floating static路由的AD要设得比主路由小。","a":false,"e":"恰恰相反——要更大：只要主路径存在，备份路由就不应进入路由表。"}]
   </script></div>
 </section>
@@ -832,9 +832,9 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
   </div>
 
   <div class="w-trials" data-title="请预测"><script type="application/json">
-  [{"t":"三个来源——一个前缀","task":"<p>R1 <code>10.5.0.0/16</code> ni RIP dan (2 sakrash), OSPF dan (cost 300) va statik marshrutdan oladi.</p>","predict":{"q":"哪一个会进入路由表？","o":["Statik (AD 1)","OSPF (AD 110)","RIP——它的度量小","Uchalasi ham"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"前缀相同——先比较AD：1 &lt; 110 &lt; 120。度量（2和300）完全不比较。","more":"如果删除静态路由——就用OSPF；如果它也没了——RIP会进入路由表。RIP和OSPF的路由仍保存在各自协议的内部数据库中。"},
-   {"t":"Floating static","task":"<p>R1 da: OSPF orqali <code>10.5.0.0/16</code> bor va <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code> yozilgan.</p>","predict":{"q":"正常情况下路由表中是哪条条目？","o":["OSPF (110)","Statik (130)","两条都有——负载分担","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110——备份路由在等待。如果OSPF邻居丢失，静态路由[130/0]会自动进入路由表。","more":"如果把AD写成100，静态路由就会一直获胜，OSPF就没用了——开头那个银行的情形正是如此。"},
-   {"t":"Turli prefikslar","task":"<p>R1 da: <code>S 10.0.0.0/8 [1/0]</code> va <code>R 10.1.1.0/24 [120/3]</code>. Manzil — <code>10.1.1.9</code>.</p>","predict":{"q":"数据包会走哪条条目？","o":["RIP /24","静态/8——AD更小","Default","Tashlanadi"],"a":0},"result":"RIP条目，因为是/24","why":"两条条目都在路由表中（前缀不同）。转发时最长前缀获胜——AD在这一阶段不起作用。","more":"别混淆这两条规则：AD是决定是否<b>录入</b>路由表，最长前缀是决定如何<b>转发</b>。"}]
+  [{"t":"三个来源——一个前缀","task":"<p>R1 分别从 RIP（2 跳）、OSPF（cost 300）和静态路由获得 <code>10.5.0.0/16</code>。</p>","predict":{"q":"哪一个会进入路由表？","o":["静态（AD 1）","OSPF (AD 110)","RIP——它的度量小","三者全部"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"前缀相同——先比较AD：1 &lt; 110 &lt; 120。度量（2和300）完全不比较。","more":"如果删除静态路由——就用OSPF；如果它也没了——RIP会进入路由表。RIP和OSPF的路由仍保存在各自协议的内部数据库中。"},
+   {"t":"Floating static","task":"<p>在 R1 上：已通过 OSPF 学到 <code>10.5.0.0/16</code>，并配置了 <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code>。</p>","predict":{"q":"正常情况下路由表中是哪条条目？","o":["OSPF (110)","静态（130）","两条都有——负载分担","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110——备份路由在等待。如果OSPF邻居丢失，静态路由[130/0]会自动进入路由表。","more":"如果把AD写成100，静态路由就会一直获胜，OSPF就没用了——开头那个银行的情形正是如此。"},
+   {"t":"不同的前缀","task":"<p>在 R1 上：<code>S 10.0.0.0/8 [1/0]</code> 和 <code>R 10.1.1.0/24 [120/3]</code>。目的地址为 <code>10.1.1.9</code>。</p>","predict":{"q":"数据包会走哪条条目？","o":["RIP /24","静态/8——AD更小","Default","被丢弃"],"a":0},"result":"RIP条目，因为是/24","why":"两条条目都在路由表中（前缀不同）。转发时最长前缀获胜——AD在这一阶段不起作用。","more":"别混淆这两条规则：AD是决定是否<b>录入</b>路由表，最长前缀是决定如何<b>转发</b>。"}]
   </script></div>
 </section>
 
@@ -958,7 +958,7 @@ for tugun in sorted(masofa, key=masofa.get):
     var W=document.getElementById('m07-path'); if(!W) return;
     var $=function(s){return W.querySelector(s);};
     var NS='http://www.w3.org/2000/svg';
-    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'Farg‘ona',x:430,y:250},Q:{n:'Qo‘qon',x:230,y:250}};
+    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'费尔干纳',x:430,y:250},Q:{n:'浩罕',x:230,y:250}};
     var E=[{a:'A',b:'Na',bw:1000},{a:'Na',b:'T',bw:1000},{a:'A',b:'F',bw:100},{a:'F',b:'Q',bw:100},{a:'Q',b:'T',bw:1000},{a:'A',b:'T',bw:2}];
     E.forEach(function(e){ e.up=true; });
     var keys=Object.keys(N);
@@ -979,20 +979,20 @@ for tugun in sorted(masofa, key=masofa.get):
       var gl=$('.m07p-l'), gp=$('.m07p-pt'), gn=$('.m07p-n'); gl.innerHTML=''; gp.innerHTML=''; gn.innerHTML='';
       E.forEach(function(e,i){ var a=N[e.a], b=N[e.b], mx=(a.x+b.x)/2, my=(a.y+b.y)/2+(e.bw===2?-8:0);
         var ln=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'ln'+(e.up?'':' down')}); gl.appendChild(ln);
-        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · UZILGAN'); gl.appendChild(t);
+        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · 已断开'); gl.appendChild(t);
         var h=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'hit'}); h.addEventListener('click',function(){ e.up=!e.up; draw(); }); var tt=el('title',{}); tt.textContent='点击：断开/恢复链路'; h.appendChild(tt); gl.appendChild(h); });
       var s=$('.m07p-s').value, d=$('.m07p-d').value;
       var r=best(s,d,function(){return 1;}), o=best(s,d,cost);
       function poly(res,cls,off){ if(!res) return; var pts=res.path.map(function(k){return (N[k].x+off)+','+(N[k].y+off);}).join(' '); gp.appendChild(el('polyline',{points:pts,'class':cls})); }
       poly(o,'ospf',0); poly(r,'rip',4);
       keys.forEach(function(k){ var g=el('g',{'class':'nd'}); g.appendChild(el('rect',{x:N[k].x-52,y:N[k].y-16,width:104,height:32,rx:8})); var t=el('text',{x:N[k].x,y:N[k].y+4,'text-anchor':'middle'}); t.textContent='R-'+N[k].n; g.appendChild(t); gn.appendChild(g); });
-      function txt(res,name,unit){ if(s===d) return name+': manba va manzil bir xil.'; if(!res) return name+': yo‘l yo‘q — tarmoq bo‘lingan!\nJadvalda marshrut yo‘q → «Destination unreachable».';
+      function txt(res,name,unit){ if(s===d) return name+'：源和目的相同。'; if(!res) return name+'：没有路径，网络已被分割！\n路由表中没有路由 → “Destination unreachable”。';
         var minbw=Math.min.apply(null,res.es.map(function(e){return e.bw;}));
-        return name+'\n  Yo‘l: '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
-      $('.m07p-r').textContent=txt(r,'RIP (sakrashlar)','sakrash');
+        return name+'\n  路径： '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
+      $('.m07p-r').textContent=txt(r,'RIP（跳数）','sakrash');
       var ot=txt(o,'OSPF (cost)','cost');
-      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\nYo‘llar farq qiladi: RIP kanal tezligini bilmaydi, faqat sakrashlarni sanaydi.';
-      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\nreference 100 Mbit/s da 1 Gbit/s va 100 Mbit/s bir xil cost=1 oladi — OSPF ularni farqlamaydi.';
+      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\n两条路径不同：RIP 不知道链路速度，只计算跳数。';
+      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\n参考带宽为 100 Mbit/s 时，1 Gbit/s 和 100 Mbit/s 的 cost 都是 1，OSPF 无法区分它们。';
       $('.m07p-o').textContent=ot;
     }
     $('.m07p-s').addEventListener('change',draw); $('.m07p-d').addEventListener('change',draw); $('.m07p-ref').addEventListener('change',draw);
@@ -1002,8 +1002,8 @@ for tugun in sorted(masofa, key=masofa.get):
   </script>
   <div class="w-trials" data-title="在模拟器中试一试"><script type="application/json">
   [{"t":"缓慢的直连链路","task":"<p>安集延 → 塔什干，所有链路正常，reference为10 Gbit/s。</p>","predict":{"q":"RIP会选择哪条路径？","o":["安集延 → 塔什干（2 Mbit/s）","安集延 → 纳曼干 → 塔什干","安集延 → 费尔干纳 → 浩罕 → 塔什干","Yuklamani taqsimlaydi"],"a":0},"result":"RIP: 1 sakrash, 2 Mbit/s kanal orqali; OSPF: Namangan orqali, cost 20","why":"对RIP来说1跳永远比2跳好——不考虑速率。用户会抱怨“网络卡住了”。","more":"所以在存在不同速率链路的网络中不使用RIP。"},
-   {"t":"纳曼干链路中断","task":"<p>点击安集延–纳曼干链路将其断开。</p>","predict":{"q":"OSPF现在会选择哪条路径？","o":["经费尔干纳 → 浩罕（cost 210）","直连，2 Mbit/s（cost 5000）","Yo‘l yo‘q","仍然经过纳曼干"],"a":0},"result":"Andijon → Farg‘ona → Qo‘qon → Toshkent, cost 100+100+10 = 210","why":"210 &lt; 5000：三跳但很快的路径比缓慢的直连链路更好。","more":"在OSPF中这种切换在几秒内完成：关于故障链路的LSA被扩散出去，每台路由器重新计算SPF。"},
-   {"t":"旧的reference bandwidth","task":"<p>恢复所有链路，把reference设为100 Mbit/s，然后断开安集延–纳曼干链路。</p>","predict":{"q":"OSPF路径的cost是多少？","o":["3","210","50","2"],"a":0},"result":"Farg‘ona → Qo‘qon orqali cost 1+1+1 = 3; to‘g‘ridan-to‘g‘ri kanal cost 50","why":"100/1000和100/100——都得到cost 1（至少为1）。OSPF无法再区分1 Gbit/s和100 Mbit/s。","more":"管理员的习惯：在所有路由器上把<code>auto-cost reference-bandwidth</code>设成相同的值。"}]
+   {"t":"纳曼干链路中断","task":"<p>点击安集延–纳曼干链路将其断开。</p>","predict":{"q":"OSPF现在会选择哪条路径？","o":["经费尔干纳 → 浩罕（cost 210）","直连，2 Mbit/s（cost 5000）","没有路径","仍然经过纳曼干"],"a":0},"result":"安集延 → 费尔干纳 → 浩罕 → 塔什干，cost 100+100+10 = 210","why":"210 &lt; 5000：三跳但很快的路径比缓慢的直连链路更好。","more":"在OSPF中这种切换在几秒内完成：关于故障链路的LSA被扩散出去，每台路由器重新计算SPF。"},
+   {"t":"旧的reference bandwidth","task":"<p>恢复所有链路，把reference设为100 Mbit/s，然后断开安集延–纳曼干链路。</p>","predict":{"q":"OSPF路径的cost是多少？","o":["3","210","50","2"],"a":0},"result":"经费尔干纳 → 浩罕 cost 1+1+1 = 3；直连链路 cost 50","why":"100/1000和100/100——都得到cost 1（至少为1）。OSPF无法再区分1 Gbit/s和100 Mbit/s。","more":"管理员的习惯：在所有路由器上把<code>auto-cost reference-bandwidth</code>设成相同的值。"}]
   </script></div>
 </section>
 
@@ -1125,7 +1125,7 @@ print("Jami:", jami)
     <div><span class="e">:ik-globus:</span><b>本地网站</b>运营商在交换点通过BGP建立对等互联——到本地资源的流量留在国内。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"RIP认为相距16跳的网络“不可达”。","a":true,"e":"Maksimal metrika 15; 16 — cheksizlik."},
+  [{"s":"RIP认为相距16跳的网络“不可达”。","a":true,"e":"最大度量值为 15；16 表示无穷大。"},
    {"s":"OSPF路由器每30秒向邻居发送整张路由表。","a":false,"e":"这是RIP的特点。OSPF只在发生变化时发送LSA，而Hello包用于维持邻居关系。"},
    {"s":"BGP邻居通过Hello包自动发现。","a":false,"e":"在BGP中，邻居用<code>neighbor … remote-as …</code>手工指定，会话运行在TCP 179之上。"},
    {"s":"按AD来看，eBGP路由优于OSPF路由。","a":true,"e":"eBGP — 20, OSPF — 110."},
@@ -1136,16 +1136,16 @@ print("Jami:", jami)
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
-  [{"q":"Manzil <code>10.1.20.130</code>. Jadvalda <code>10.1.0.0/16</code>, <code>10.1.20.0/24</code>, <code>10.1.20.128/25</code>, <code>0.0.0.0/0</code>. Qaysi yozuv ishlatiladi?","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"最长匹配前缀——/25。"},
+  [{"q":"地址 <code>10.1.20.130</code>。表中有 <code>10.1.0.0/16</code>、<code>10.1.20.0/24</code>、<code>10.1.20.128/25</code>、<code>0.0.0.0/0</code>。使用哪一条？","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"最长匹配前缀——/25。"},
    {"q":"Cisco上静态路由的默认AD是多少？","o":["1","0","110","120"],"a":0,"e":"Connected — 0, static — 1."},
    {"q":"哪条命令能在Windows中添加永久静态路由？","o":["route -p add 10.5.0.0 mask 255.255.0.0 10.0.0.2","ip route 10.5.0.0 255.255.0.0 10.0.0.2","route add -net 10.5.0.0/16 gw 10.0.0.2 -persistent","netsh route add 10.5.0.0"],"a":0,"e":"<code>-p</code>——persistent（永久）。第二个是Cisco语法。"},
    {"q":"OSPF用哪种算法计算最短路径？","o":["Dijkstra (SPF)","Bellman–Ford","Path-vector","Kruskal"],"a":0,"e":"链路状态协议在共同的地图上运行Dijkstra算法。"},
-   {"q":"RIP的度量是什么？","o":["Sakrashlar soni","Kanal tezligi","延迟与速率的组合","AS_PATH的长度"],"a":0,"e":"跳数（hop count），最大15。"},
+   {"q":"RIP的度量是什么？","o":["跳数","链路速率","延迟与速率的组合","AS_PATH的长度"],"a":0,"e":"跳数（hop count），最大15。"},
    {"q":"BGP运行在哪种传输协议和端口上？","o":["TCP 179","UDP 520","IP protokol 89","UDP 179"],"a":0,"e":"UDP 520是RIP，IP 89是OSPF。"},
    {"q":"如果reference bandwidth是100 Mbit/s，1 Gbit/s接口的OSPF cost是多少？","o":["1","10","0","1000"],"a":0,"e":"100/1000 = 0,1 → kamida 1."},
    {"q":"如果主路径是OSPF，floating static路由应该用哪个AD？","o":["200","1","90","110"],"a":0,"e":"备份路由的AD必须大于主协议的AD（110）。"},
-   {"q":"下列哪一项不是距离矢量协议中防止路由环路的机制：","o":["DR/BDR选举","水平分割","Route poisoning","抑制计时器"],"a":0,"e":"DR/BDR是OSPF在多路访问网段上的机制。"},
-   {"q":"<code>10.17.0.0/24 … 10.17.3.0/24</code> uchun summar marshrut?","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 ta /24 = 2 bit → /22."}]
+   {"q":"下列哪一项不是距离矢量协议中防止路由环路的机制：","o":["DR/BDR选举","水平分割","路由中毒（route poisoning）","抑制计时器"],"a":0,"e":"DR/BDR是OSPF在多路访问网段上的机制。"},
+   {"q":"<code>10.17.0.0/24 … 10.17.3.0/24</code> 的汇总路由是什么？","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 个 /24 = 2 位 → /22。"}]
   </script></div>
 </section>
 
@@ -1175,17 +1175,17 @@ print("Jami:", jami)
     <li>简短结论：你为这个组织推荐哪种方法，为什么。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Bank: Toshkent markaz + Andijon va Namangan filiallari; har filialda asosiy optika va zaxira 4G kanal.",
-   "Universitet: 3 ta bino halqa shaklida ulangan, markaziy binoda Internet chiqishi; har binoda 2 ta subnet.",
+  ["银行：塔什干总部 + 安集延和纳曼干分行；每个分行有主用光纤和备用 4G 链路。",
+   "大学：3 栋楼环形互连，互联网出口在主楼；每栋楼 2 个子网。",
    "州政府：一个中心和4个区县（星形），区县只能通过中心出网。",
-   "Internet-kafelar tarmog‘i: 3 ta zal, har birida router; bosh ofis orqali bitta provayder.",
+   "网吧网络：3 个大厅，每厅一台路由器；经总部接入一家运营商。",
    "Uzum仓库：塔什干、撒马尔罕和费尔干纳的仓库全互联（三角形），每处有2个局域网。",
-   "Klinikalar tarmog‘i: bosh klinika va 2 ta filial; laboratoriya serveri bosh klinikada, zaxira kanal filiallar o‘rtasida.",
-   "IT Park: 2 ta bino, ikkita turli provayder; o‘z umumiy IP bloki bilan (eBGP sxemasi).",
+   "诊所网络：总院和 2 个分院；化验室服务器在总院，分院之间有备用链路。",
+   "IT Park：2 栋楼，两家不同的运营商；拥有自己的公网 IP 地址块（eBGP 方案）。",
    "学校网络：区教育局 + 5所学校，学校只能通过教育局出网。",
    "物流公司：安集延–浩罕–塔什干链式结构，安集延–塔什干之间有一条缓慢的备用链路。",
-   "Mehmonxonalar tarmog‘i: 3 ta mehmonxona va markaziy bron serveri; har mehmonxonada mehmon va xodim subnetlari.",
-   "Soliq boshqarmasi: viloyat markazi va 6 ta tuman; ikki tuman o‘zaro ham ulangan (zaxira).",
+   "酒店连锁网络：3 家酒店和一台中央预订服务器；每家酒店设有客人子网和员工子网。",
+   "税务局：州中心和 6 个区；其中两个区之间也直接相连（备份）。",
    "学院校园：4栋楼，校园内有两台核心路由器，通过两个运营商接入互联网。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
@@ -1384,7 +1384,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1398,7 +1398,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1530,7 +1530,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

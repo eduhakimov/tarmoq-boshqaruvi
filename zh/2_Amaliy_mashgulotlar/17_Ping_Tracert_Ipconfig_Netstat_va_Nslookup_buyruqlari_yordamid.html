@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "amaliy", "num": 17, "prog": "tmb", "title": "使用 Ping、Tracert、Ipconfig、Netstat 和 Nslookup 命令诊断网络", "lead": "五条命令——<code>ipconfig</code>、<code>ping</code>、<code>tracert</code>、<code>netstat</code>和<code>nslookup</code>——是网络管理员的“听诊器”。任何Windows电脑上都有它们，无需安装，能在5分钟内定位大部分问题。本课你将在大学实验室电脑的模拟器中结合真实输出使用这些命令，为三台“故障”电脑做诊断，并编写自动分析输出的Python脚本。", "duration": "2 个学时（80 分钟）", "goals": ["从 ipconfig /all 输出中读出 IP、掩码、网关、DNS、MAC 和 DHCP 信息，并使用 /release、/renew、/flushdns", "用 ping 的参数（-n、-l、-t、-a）检查连通性、丢包和延迟", "用 tracert 找出数据包的路径以及延迟在何处增大", "用 netstat -ano 和 tasklist 查出开放端口、连接及其所属进程", "用 nslookup 查询 A 和 MX 记录，并测试其他 DNS 服务器", "按“由内向外”的顺序诊断，区分 APIPA、DNS 和网关问题"], "plan": ["使用 Ping、Tracert、Ipconfig、Netstat 和 Nslookup 命令诊断网络"], "file": "17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "amaliy", "num": 17, "prog": "tmb", "title": "使用 Ping、Tracert、Ipconfig、Netstat 和 Nslookup 命令诊断网络", "lead": "五条命令——<code>ipconfig</code>、<code>ping</code>、<code>tracert</code>、<code>netstat</code>和<code>nslookup</code>——是网络管理员的“听诊器”。任何Windows电脑上都有它们，无需安装，能在5分钟内定位大部分问题。本课你将在大学实验室电脑的模拟器中结合真实输出使用这些命令，为三台“故障”电脑做诊断，并编写自动分析输出的Python脚本。", "duration": "2课时（80分钟）", "goals": ["从 ipconfig /all 输出中读出 IP、掩码、网关、DNS、MAC 和 DHCP 信息，并使用 /release、/renew、/flushdns", "用 ping 的参数（-n、-l、-t、-a）检查连通性、丢包和延迟", "用 tracert 找出数据包的路径以及延迟在何处增大", "用 netstat -ano 和 tasklist 查出开放端口、连接及其所属进程", "用 nslookup 查询 A 和 MX 记录，并测试其他 DNS 服务器", "按“由内向外”的顺序诊断，区分 APIPA、DNS 和网关问题"], "plan": ["使用 Ping、Tracert、Ipconfig、Netstat 和 Nslookup 命令诊断网络"], "file": "17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"ipconfig","d":"在 Windows 中查看和管理 IP 设置： <code>/all</code>, <code>/release</code>, <code>/renew</code>, <code>/flushdns</code>, <code>/displaydns</code>."},
-   {"t":"ping","d":"ICMP 发送Echo Request，测量回复和返回时间 （RTT）. 3层检查连接."},
-   {"t":"tracert","d":"TTL = 1, 2, 3… bilan paket yuborib, yo‘ldagi har bir routerni (hop) va undagi kechikishni ko‘rsatadi. Linux’da — traceroute."},
-   {"t":"netstat","d":"显示正在使用的连接，监听端口，路由表和统计数据. <code>-ano</code> 是一个数字和一个PID."},
-   {"t":"nslookup","d":"DNS serverga so‘rov yuboradi: nom → IP (A), pochta serveri (MX) va h.k. Boshqa serverni ham ko‘rsatish mumkin."},
-   {"t":"APIPA","d":"Automatic Private IP Addressing: DHCP javob bermasa, Windows o‘ziga 169.254.x.x/16 manzil beradi. Bu — «DHCP ishlamadi» belgisi."},
-   {"t":"PID","d":"Process ID — jarayon raqami. netstat -ano dagi PID’ni <code>tasklist /fi \"pid eq N\"</code> bilan dastur nomiga bog‘laymiz."},
-   {"t":"Loopback (127.0.0.1)","d":"连接到计算机本身. 如果它没有 ping，那么 TCP/IP 存储器已经被破坏了，无法进入网络."}
+   {"t":"ipconfig","d":"查看和管理 Windows 的 IP 设置：<code>/all</code>、<code>/release</code>、<code>/renew</code>、<code>/flushdns</code>、<code>/displaydns</code>。"},
+   {"t":"ping","d":"发送 ICMP Echo Request，接收应答（Echo Reply）并测量往返时间（RTT）。用于检查第 3 层连通性。"},
+   {"t":"tracert","d":"以 TTL = 1、2、3……发送数据包，显示路径上每一台路由器（hop）及其延迟。Linux 中对应 traceroute。"},
+   {"t":"netstat","d":"显示活动连接、监听端口、路由表和统计信息。<code>-ano</code>——以数字形式显示并带 PID。"},
+   {"t":"nslookup","d":"向 DNS 服务器发送查询：名称 → IP（A）、邮件服务器（MX）等。也可以指定其他服务器。"},
+   {"t":"APIPA","d":"Automatic Private IP Addressing：如果 DHCP 没有应答，Windows 会给自己分配 169.254.x.x/16 地址。这是“DHCP 没起作用”的标志。"},
+   {"t":"PID","d":"Process ID——进程号。用 <code>tasklist /fi \"pid eq N\"</code> 把 netstat -ano 中的 PID 对应到程序名称。"},
+   {"t":"Loopback (127.0.0.1)","d":"计算机访问“自己”。如果 ping 它不通，说明 TCP/IP 协议栈已损坏——问题还没到网络上。"}
   ]
   </script></div>
 </section>
@@ -673,10 +673,10 @@ h2{letter-spacing:.01em}
     <tr><td><code>nslookup</code></td><td>名称能否解析为正确的 IP？</td><td><code>-type=mx</code>, <code>nslookup nom 8.8.8.8</code></td><td><code>dig</code>, <code>host</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"如果 ping 没有响应，则主机已关闭.","a":false,"e":"大多数服务器 （以及 Windows 标准） 都会使用 ICMP 防火墙来阻止它. 需要检查端口： Test-NetConnection -Port"},
-   {"s":"ipconfig / flushdns 清除 DNS 的缓存.","a":true,"e":"删除旧或不正确的记录，然后将下一个请求转发到DNS服务器."},
-   {"s":"在tracert中，* * *一直表示路线被切断.","a":false,"e":"Ko‘p routerlar ICMP javoblarini cheklaydi; keyingi hop’lar javob bersa — yo‘l ishlayapti."},
-   {"s":"netstat中的最后一个列是过程号码 （PID）.","a":true,"e":"-o 键会添加一个 PID 列."}]
+  [{"s":"ping 没有应答，主机就一定是关机了。","a":false,"e":"很多服务器（以及默认状态下的 Windows）用防火墙屏蔽了 ICMP。需要做端口检查：Test-NetConnection -Port。"},
+   {"s":"ipconfig /flushdns 会清除 DNS 缓存。","a":true,"e":"过期或错误的记录被删除，下一次查询会发往 DNS 服务器。"},
+   {"s":"tracert 中的“* * *”行总是表示路径中断。","a":false,"e":"很多路由器会限制 ICMP 应答；只要后续各跳有应答，路径就是通的。"},
+   {"s":"netstat -ano 的最后一列是进程号（PID）。","a":true,"e":"-o 参数会添加 PID 列。"}]
   </script></div>
 </section>
 
@@ -744,7 +744,7 @@ h2{letter-spacing:.01em}
       if(T[ip]) return {r:'ok',t:T[ip][0],ttl:T[ip][1]}; return {r:'to'}; }
     function ipconfig(all){
       var c=C(), L=['','Windows IP Configuration',''];
-      if(all) L.push('   主机名： ADU-LAB-PC07','   Primary Dns Suffix  . . . . . . . : adu.uz','   Node Type . . . . . . . . . . . . : Hybrid','   IP Routing Enabled. . . . . . . . : No','');
+      if(all) L.push('   Host Name . . . . . . . . . . . . : ADU-LAB-PC07','   Primary Dns Suffix  . . . . . . . : adu.uz','   Node Type . . . . . . . . . . . . : Hybrid','   IP Routing Enabled. . . . . . . . : No','');
       L.push('Ethernet adapter Ethernet:','','   Connection-specific DNS Suffix  . : '+(sc===2||rel?'':'adu.uz'));
       if(all) L.push('   Description . . . . . . . . . . . : Intel(R) Ethernet Connection I219-V','   Physical Address. . . . . . . . . : '+MAC,'   DHCP Enabled. . . . . . . . . . . : '+(c.dhcp?'Yes':'No'),'   Autoconfiguration Enabled . . . . : Yes');
       L.push('   Link-local IPv6 Address . . . . . : fe80::1c4f:2b9a:77e1:5d02%7'+(all?'(Preferred)':''));
@@ -758,8 +758,8 @@ h2{letter-spacing:.01em}
     function ping(a){
       var n=4, tgt=null, sz=32, ra=false, t=false;
       for(var i=1;i<a.length;i++){ var x=a[i].toLowerCase(); if(x==='-n'){ n=parseInt(a[++i],10); } else if(x==='-l'){ sz=parseInt(a[++i],10); } else if(x==='-a'){ ra=true; } else if(x==='-t'){ t=true; } else if(x==='-4'||x==='-f'){} else if(x.charAt(0)==='-'){ say('Bad option '+a[i]+'.'); return; } else tgt=a[i]; }
-      if(!tgt){ say('使用： ping [-t] [-a] [-n数量] [-l大小] [-f] [-4] 目标_名称'); return; }
-      if(isNaN(n)||n<1){ say('对于选项 -n 的坏值，有效范围从 1 到 4294967295.'); return; } if(t) n=6; n=Math.min(n,10);
+      if(!tgt){ say('Usage: ping [-t] [-a] [-n count] [-l size] [-f] [-4] target_name'); return; }
+      if(isNaN(n)||n<1){ say('Bad value for option -n, valid range is from 1 to 4294967295.'); return; } if(t) n=6; n=Math.min(n,10);
       if(isNaN(sz)||sz<0||sz>65500){ say('Bad value for option -l, valid range is from 0 to 65500.'); return; }
       var ip=isIP(tgt)?tgt:resolve(tgt); if(!ip){ say('Ping request could not find host '+tgt+'. Please check the name and try again.'); return; }
       var nm=isIP(tgt)?(ra&&dnsOK()&&REV[ip]?REV[ip]+' ['+ip+']':ip):tgt+' ['+ip+']';
@@ -768,22 +768,22 @@ h2{letter-spacing:.01em}
       for(var k=0;k<n;k++){ if(R.r==='ok'){ var tm=R.t+(R.t>5?Math.round(Math.random()*3):(k%3===1?1:0))+(sz>1000?1:0); ts.push(tm); rc++; L.push('Reply from '+ip+': bytes='+sz+' time'+(tm===0?'<1':'='+tm)+'ms TTL='+R.ttl); }
         else if(R.r==='unr'){ rc++; L.push('Reply from '+C().ip+': Destination host unreachable.'); } else L.push('Request timed out.'); }
       if(t) L.push('Control-C','^C');
-      L.push('','用于ping统计数据 '+ip+':','    Packets: Sent = '+n+', Received = '+rc+', Lost = '+(n-rc)+' ('+Math.round((n-rc)*100/n)+'% loss),');
-      if(ts.length){ var mn=Math.min.apply(null,ts), mx=Math.max.apply(null,ts), av=Math.round(ts.reduce(function(s,v){return s+v;},0)/ts.length); L.push('在毫秒的近似回程时间：','    Minimum = '+mn+'ms, Maximum = '+mx+'ms, Average = '+av+'ms'); }
+      L.push('','Ping statistics for '+ip+':','    Packets: Sent = '+n+', Received = '+rc+', Lost = '+(n-rc)+' ('+Math.round((n-rc)*100/n)+'% loss),');
+      if(ts.length){ var mn=Math.min.apply(null,ts), mx=Math.max.apply(null,ts), av=Math.round(ts.reduce(function(s,v){return s+v;},0)/ts.length); L.push('Approximate round trip times in milli-seconds:','    Minimum = '+mn+'ms, Maximum = '+mx+'ms, Average = '+av+'ms'); }
       say(L.join('\n')); }
     function tracert(a){
       var d=false, tgt=null; for(var i=1;i<a.length;i++){ if(a[i].toLowerCase()==='-d') d=true; else if(a[i].toLowerCase()==='-h'){ i++; } else tgt=a[i]; }
-      if(!tgt){ say('使用者： tracert [-d] [-h maximum_hops] 目标名'); return; }
+      if(!tgt){ say('Usage: tracert [-d] [-h maximum_hops] target_name'); return; }
       var ip=isIP(tgt)?tgt:resolve(tgt); if(!ip){ say('Unable to resolve target system name '+tgt+'.'); return; }
-      var R=reach(ip); if(R.r==='fail'){ say('无法联系 IP 驱动程序. 一般失败'); return; }
-      var hn=(!d&&dnsOK()&&REV[ip])?REV[ip]+' ['+ip+']':ip, L=['','Tracing route to '+hn,'在最多 30 跳中：',''];
+      var R=reach(ip); if(R.r==='fail'){ say('Unable to contact IP driver. General failure.'); return; }
+      var hn=(!d&&dnsOK()&&REV[ip])?REV[ip]+' ['+ip+']':ip, L=['','Tracing route to '+hn,'over a maximum of 30 hops:',''];
       function h(n,t1,t2,t3,addr){ function f(t){ return t==='*'?'    *   ':(t===0?'   <1 ms':('     '+t+' ms').slice(-8)); } return ('  '+n).slice(-3)+'  '+f(t1)+' '+f(t2)+' '+f(t3)+'  '+addr; }
       function nm(x){ return (!d&&dnsOK()&&REV[x])?REV[x]+' ['+x+']':x; }
-      if(sc===3&&!same24(ip)){ L.push(h(1,'*','*','*','')+'  '+C().ip+' reports： 目的地主机无法访问.','','Trace complete.'); say(L.join('\n')); return; }
+      if(sc===3&&!same24(ip)){ L.push(h(1,'*','*','*','')+'  '+C().ip+' reports: Destination host unreachable.','','Trace complete.'); say(L.join('\n')); return; }
       if(same24(ip)){ L.push(R.r==='ok'?h(1,0,0,0,nm(ip)):h(1,'*','*','*','Request timed out.')); }
-      else if(ip.indexOf('10.10.')===0){ L.push(h(1,0,0,0,nm('10.10.20.1'))); if(R.r==='ok') L.push(h(2,1,1,1,nm(ip))); else { for(var j=2;j<=5;j++) L.push(h(j,'*','*','*','Request timed out.')); L.push('','(… 30 hop’gacha davom etadi — Ctrl+C)'); say(L.join('\n')); return; } }
+      else if(ip.indexOf('10.10.')===0){ L.push(h(1,0,0,0,nm('10.10.20.1'))); if(R.r==='ok') L.push(h(2,1,1,1,nm(ip))); else { for(var j=2;j<=5;j++) L.push(h(j,'*','*','*','Request timed out.')); L.push('','（……一直持续到第 30 跳——按 Ctrl+C）'); say(L.join('\n')); return; } }
       else { L.push(h(1,0,0,0,nm('10.10.20.1')),h(2,1,1,1,'10.10.0.254'),h(3,4,3,4,'100.64.12.1'),h(4,'*','*','*','Request timed out.'),h(5,11,12,11,'100.64.0.5'),h(6,27,27,28,'72.14.214.10'));
-        if(R.r==='ok') L.push(h(7,28,27,28,nm(ip))); else { L.push(h(7,'*','*','*','Request timed out.'),h(8,'*','*','*','Request timed out.'),'','(… 30 hop’gacha davom etadi — Ctrl+C)'); say(L.join('\n')); return; } }
+        if(R.r==='ok') L.push(h(7,28,27,28,nm(ip))); else { L.push(h(7,'*','*','*','Request timed out.'),h(8,'*','*','*','Request timed out.'),'','（……一直持续到第 30 跳——按 Ctrl+C）'); say(L.join('\n')); return; } }
       L.push('','Trace complete.'); say(L.join('\n')); }
     var CON=[['TCP','0.0.0.0:135','0.0.0.0:0','LISTENING','1012'],['TCP','0.0.0.0:445','0.0.0.0:0','LISTENING','4'],['TCP','0.0.0.0:3389','0.0.0.0:0','LISTENING','1288'],['TCP','0.0.0.0:5040','0.0.0.0:0','LISTENING','6332'],['TCP','10.10.20.45:139','0.0.0.0:0','LISTENING','4'],
       ['TCP','10.10.20.45:50110','10.10.1.10:443','ESTABLISHED','7720'],['TCP','10.10.20.45:50131','149.154.167.51:443','ESTABLISHED','8812'],['TCP','10.10.20.45:50144','45.141.84.12:4444','ESTABLISHED','6620'],['TCP','10.10.20.45:50152','10.10.1.25:993','TIME_WAIT','0'],
@@ -793,7 +793,7 @@ h2{letter-spacing:.01em}
     function netstat(a){
       var f=a.slice(1).join('').toLowerCase().replace(/-/g,'');
       if(/[^anobre]/.test(f)){ say('\nDisplays protocol statistics and current TCP/IP network connections.\n\nNETSTAT [-a] [-b] [-e] [-n] [-o] [-r]'); return; }
-      if(f.indexOf('r')>=0){ say(['===========================================================================','Interface List','  7...3c 52 82 4a 11 02 ......Intel(R) Ethernet Connection I219-V','  软件回路接口 1','===========================================================================','IPv4 Route Table','===========================================================================','Active Routes:','网络目的地 Netmask网关接口度量','          0.0.0.0          0.0.0.0'+pad('      '+(C().gw||'On-link'),20)+'  '+C().ip+'     25','        127.0.0.0        255.0.0.0         On-link         127.0.0.1    331',(sc===2?'      169.254.0.0      255.255.0.0':'       10.10.20.0    255.255.255.0')+'         On-link      '+C().ip+'    281','==========================================================================='].join('\n')); return; }
+      if(f.indexOf('r')>=0){ say(['===========================================================================','Interface List','  7...3c 52 82 4a 11 02 ......Intel(R) Ethernet Connection I219-V','  1...........................Software Loopback Interface 1','===========================================================================','IPv4 Route Table','===========================================================================','Active Routes:','Network Destination        Netmask          Gateway       Interface  Metric','          0.0.0.0          0.0.0.0'+pad('      '+(C().gw||'On-link'),20)+'  '+C().ip+'     25','        127.0.0.0        255.0.0.0         On-link         127.0.0.1    331',(sc===2?'      169.254.0.0      255.255.0.0':'       10.10.20.0    255.255.255.0')+'         On-link      '+C().ip+'    281','==========================================================================='].join('\n')); return; }
       if(f.indexOf('e')>=0){ say('Interface Statistics\n\n                           Received            Sent\n\nBytes                    1843920114       211873520\nUnicast packets             1422190          803114\nNon-unicast packets           12011            1630\nDiscards                          0               0\nErrors                            0               0'); return; }
       if(f.indexOf('b')>=0&&f.indexOf('o')<0&&false){}
       var all=f.indexOf('a')>=0, num=f.indexOf('n')>=0, pid=f.indexOf('o')>=0, b=f.indexOf('b')>=0;
@@ -804,13 +804,13 @@ h2{letter-spacing:.01em}
         if(b) L.push(' ['+(PROC[c[4]]||'?')+']'); });
       say(L.join('\n')); }
     function tasklist(raw){
-      var m=/\/fi\s+"?pid\s+eq\s+(\d+)"?/i.exec(raw), L=['','图像名称 PID 会话名称会话# Mem 使用','========================= ======== ================ =========== ============'];
+      var m=/\/fi\s+"?pid\s+eq\s+(\d+)"?/i.exec(raw), L=['','Image Name                     PID Session Name        Session#    Mem Usage','========================= ======== ================ =========== ============'];
       var rows=[['System','4','Services','0','144 K'],['svchost.exe','1012','Services','0','14 232 K'],['svchost.exe','1288','Services','0','22 816 K'],['svchost.exe','2210','Services','0','6 104 K'],['svchost.exe','6332','Console','1','9 980 K'],['svch0st.exe','6620','Console','1','3 412 K'],['chrome.exe','7720','Console','1','188 440 K'],['Telegram.exe','8812','Console','1','143 020 K']];
-      if(m){ rows=rows.filter(function(r){return r[1]===m[1];}); if(!rows.length){ say('信息：没有任务正在运行，符合指定的标准.'); return; } }
+      if(m){ rows=rows.filter(function(r){return r[1]===m[1];}); if(!rows.length){ say('INFO: No tasks are running which match the specified criteria.'); return; } }
       rows.forEach(function(r){ L.push(pad(r[0],26)+('        '+r[1]).slice(-8)+' '+pad(r[2],17)+('           '+r[3]).slice(-11)+' '+('            '+r[4]).slice(-12)); }); say(L.join('\n')); }
     function nslookup(a){
       var type='a', args=[]; a.slice(1).forEach(function(x){ var m=/^-(?:type|q|querytype)=(\w+)$/i.exec(x); if(m) type=m[1].toLowerCase(); else args.push(x); });
-      if(!args.length){ say('Interaktiv rejim simulyatorda yo‘q. Masalan: nslookup hemis.adu.uz yoki nslookup -type=mx adu.uz'); return; }
+      if(!args.length){ say('模拟器中没有交互模式。例如：nslookup hemis.adu.uz 或 nslookup -type=mx adu.uz'); return; }
       var n=args[0].toLowerCase(), srv=args[1]||(C().dns[0]||null);
       if(!srv||rel){ say('*** Default servers are not available\nServer:  UnKnown\nAddress:  ::1\n\n*** UnKnown can\'t find '+n+': No response from server'); return; }
       var srvName=srv==='8.8.8.8'?'dns.google':(REV[srv]||'UnKnown');
@@ -823,13 +823,13 @@ h2{letter-spacing:.01em}
       if(isIP(n)){ var r=REV[n]; say(r&&!pub?H+'Name:    '+r+'\nAddress:  '+n:H+'*** '+srvName+' can\'t find '+n+': Non-existent domain'); return; }
       if(NAMES[n]&&!pub){ say(H+'Name:    '+n+'\nAddress:  '+NAMES[n]); return; }
       say(H+'*** '+srvName+' can\'t find '+n+': Non-existent domain'); }
-    function arp(a){ if(!/^-a$/i.test(a[1]||'')&&!/^\/a$/i.test(a[1]||'')){ say('显示ARP-a [inet_addr]  的 ARP 表.'); return; }
+    function arp(a){ if(!/^-a$/i.test(a[1]||'')&&!/^\/a$/i.test(a[1]||'')){ say('ARP -a [inet_addr]  ——显示 ARP 表。'); return; }
       if(sc===2||rel){ say('\nInterface: '+C().ip+' --- 0x7\n  Internet Address      Physical Address      Type\n  169.254.255.255       ff-ff-ff-ff-ff-ff     static\n  224.0.0.22            01-00-5e-00-00-16     static'); return; }
       say('\nInterface: '+C().ip+' --- 0x7\n  Internet Address      Physical Address      Type\n  10.10.20.1            00-1a-2b-3c-4d-5e     dynamic\n  10.10.20.12           3c-52-82-4a-0f-91     dynamic\n  10.10.20.255          ff-ff-ff-ff-ff-ff     static\n  224.0.0.22            01-00-5e-00-00-16     static'); }
     function exec(raw){
       say(pr()+raw); var s=raw.trim(); if(!s) return; var a=s.split(/\s+/), c=a[0].toLowerCase().replace(/\.exe$/,'');
       if(c==='cls'){ out.innerHTML=''; return; }
-      if(c==='help'){ say('Simulyatordagi buyruqlar:\n  ipconfig [/all | /release | /renew | /flushdns | /displaydns]\n  ping [-n N] [-l size] [-t] [-a] manzil\n  tracert [-d] manzil\n  netstat [-a] [-n] [-o] [-b] [-r] [-e]   (masalan: netstat -ano)\n  nslookup [-type=mx] nom [server]\n  tasklist [/fi "pid eq N"]\n  arp -a   hostname   cls'); return; }
+      if(c==='help'){ say('模拟器中的命令：\n  ipconfig [/all | /release | /renew | /flushdns | /displaydns]\n  ping [-n N] [-l size] [-t] [-a] 地址\n  tracert [-d] 地址\n  netstat [-a] [-n] [-o] [-b] [-r] [-e]   （例如：netstat -ano）\n  nslookup [-type=mx] 名称 [服务器]\n  tasklist [/fi "pid eq N"]\n  arp -a   hostname   cls'); return; }
       if(c==='hostname'){ say('ADU-LAB-PC07'); return; }
       if(c==='ipconfig'){ var o=(a[1]||'').toLowerCase();
         if(!o) return ipconfig(false); if(o==='/all') return ipconfig(true);
@@ -839,42 +839,42 @@ h2{letter-spacing:.01em}
         if(o==='/renew'){ if(!C().dhcp){ say('\nWindows IP Configuration\n\nThe operation failed as no adapter is in the state permissible for\nthis operation.'); return; } if(sc===2){ say('\nWindows IP Configuration\n\nAn error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out.'); return; } rel=false; ipconfig(false); return; }
         say('Error: unrecognized or incomplete command line.\n\nUSAGE: ipconfig [/all | /release | /renew | /flushdns | /displaydns]'); return; }
       if(c==='ping') return ping(a);
-      if(c==='tracert'||c==='traceroute') { if(c==='traceroute') say("'traceroute'  是一个Linux命令. 在Windows上： tracert"); else tracert(a); return; }
+      if(c==='tracert'||c==='traceroute') { if(c==='traceroute') say("'traceroute' 是 Linux 命令。Windows 中用：tracert"); else tracert(a); return; }
       if(c==='netstat') return netstat(a);
       if(c==='nslookup') return nslookup(a);
       if(c==='tasklist') return tasklist(s);
       if(c==='arp') return arp(a);
-      if(c==='ifconfig'||c==='ip'||c==='dig'||c==='ss') { say('\''+a[0]+'\' — Linux buyrug‘i. Windows’dagi muqobilini ishlating (jadvalga qarang).'); return; }
+      if(c==='ifconfig'||c==='ip'||c==='dig'||c==='ss') { say('\''+a[0]+'\' 是 Linux 命令。请使用 Windows 中的对应命令（见表格）。'); return; }
       say('\''+a[0]+'\' is not recognized as an internal or external command,\noperable program or batch file.'); }
     function pr(){ return 'C:\\Users\\talaba>'; }
     var Q=[
-      ['1. 计算机的MAC地址？ （正常状态）','3c-52-82-4a-11-02',function(v){return v.replace(/[:.\s]/g,'-');}],
-      ['2. DHCP 服务器的 IP 地址？','10.10.20.1'],
-      ['3. hemis.adu.uz qaysi IP manzilga aylanadi?','10.10.1.10'],
-      ['4. 8.8.8.8 gacha nechta hop (oxirgi manzil bilan birga)?','7'],
-      ['5. 45.141.84.12:4444 ga ulangan jarayon nomi (.exe bilan)?','svch0st.exe'],
-      ['6. adu.uz domenining pochta (MX) serveri nomi?','mail.adu.uz']];
-    var D=[['Muammo A — tashxis',['DNS server (10.10.1.99) javob bermayapti — IP ulanish ishlaydi','没有 DHCP （APIPA）','Shlyuz noto‘g‘ri','Kabel uzilgan'],0],
-           ['Muammo B — tashxis',['DHCP serverdan manzil olinmagan (APIPA 169.254.x.x)','DNS noto‘g‘ri','Shlyuz noto‘g‘ri','Provayder uzilgan'],0],
-           ['Muammo C — tashxis',['Statik sozlamada shlyuz noto‘g‘ri (10.10.20.254 mavjud emas)','DNS 服务器关闭','DHCP ishlamagan','Provayder uzilgan'],0]];
+      ['1. 这台计算机的 MAC（物理）地址是什么？（正常状态）','3c-52-82-4a-11-02',function(v){return v.replace(/[:.\s]/g,'-');}],
+      ['2. DHCP 服务器的 IP 地址是什么？','10.10.20.1'],
+      ['3. hemis.adu.uz 解析为哪个 IP 地址？','10.10.1.10'],
+      ['4. 到 8.8.8.8 一共有多少跳（含最终地址）？','7'],
+      ['5. 连接到 45.141.84.12:4444 的进程名称是什么（带 .exe）？','svch0st.exe'],
+      ['6. adu.uz 域的邮件（MX）服务器名称是什么？','mail.adu.uz']];
+    var D=[['问题 A — 诊断',['DNS 服务器（10.10.1.99）无响应——IP 连通正常','DHCP 未起作用（APIPA）','网关错误','网线断了'],0],
+           ['问题 B — 诊断',['未从 DHCP 服务器获得地址（APIPA 169.254.x.x）','DNS 错误','网关错误','运营商线路中断'],0],
+           ['问题 C — 诊断',['静态配置中的网关错误（10.10.20.254 不存在）','DNS 服务器已关机','DHCP ishlamagan','运营商线路中断'],0]];
     var ok={};
     function qa(){ var h=''; Q.forEach(function(q,i){ h+='<div data-q="'+i+'" class="'+(ok['q'+i]?'ok':'')+'"><span>'+q[0]+'</span><input placeholder="javob"><span class="a17-st">'+(ok['q'+i]?'✓':'•')+'</span></div>'; });
       D.forEach(function(d,i){ var o=d[1].map(function(x,j){return [x,j];}); o.sort(function(a,b){ return (a[0].length%3)-(b[0].length%3)||a[1]-b[1]; });
-        h+='<div data-d="'+i+'" class="'+(ok['d'+i]?'ok':'')+'"><span>'+(7+i)+'. '+d[0]+' <small style="color:var(--muted)">(avval ssenariyni yoqib, buyruqlar bilan tekshiring)</small></span><select><option value="-1">— tanlang —</option>'+o.map(function(x){return '<option value="'+x[1]+'">'+x[0]+'</option>';}).join('')+'</select><span class="a17-st">'+(ok['d'+i]?'✓':'•')+'</span></div>'; });
+        h+='<div data-d="'+i+'" class="'+(ok['d'+i]?'ok':'')+'"><span>'+(7+i)+'. '+d[0]+' <small style="color:var(--muted)">（请先启用场景，再用命令检查）</small></span><select><option value="-1">——请选择——</option>'+o.map(function(x){return '<option value="'+x[1]+'">'+x[0]+'</option>';}).join('')+'</select><span class="a17-st">'+(ok['d'+i]?'✓':'•')+'</span></div>'; });
       w.querySelector('.a17-q').innerHTML=h;
       w.querySelectorAll('[data-q] input').forEach(function(inp2){ inp2.addEventListener('change',function(){ var i=+inp2.parentNode.getAttribute('data-q'), q=Q[i], v=inp2.value.trim().toLowerCase(); if(q[2]) v=q[2](v);
         var g=(v===q[1]); inp2.parentNode.className=g?'ok':''; inp2.parentNode.querySelector('.a17-st').textContent=g?'✓':'✗'; if(g) ok['q'+i]=true; sum(); }); });
       w.querySelectorAll('[data-d] select').forEach(function(sel){ sel.addEventListener('change',function(){ var i=+sel.parentNode.getAttribute('data-d'), g=(+sel.value===D[i][2]); sel.parentNode.className=g?'ok':''; sel.parentNode.querySelector('.a17-st').textContent=g?'✓':'✗'; if(g) ok['d'+i]=true; sum(); }); });
       sum(); }
-    function sum(){ var n=Object.keys(ok).length; w.querySelector('.a17-sum').innerHTML='Natija: '+n+' / 9'+(n===9?' — :ik-kubok: diagnostika ustasi!':''); }
+    function sum(){ var n=Object.keys(ok).length; w.querySelector('.a17-sum').innerHTML='Natija: '+n+' / 9'+(n===9?' — :ik-kubok: 诊断高手！':''); }
     w.querySelectorAll('[data-s]').forEach(function(b){ b.addEventListener('click',function(){ sc=+b.getAttribute('data-s'); rel=false; w.querySelectorAll('[data-s]').forEach(function(x){ x.classList.toggle('on',x===b); });
-      say('\n*** Kompyuter holati o‘zgardi: '+b.textContent+' *** (ipconfig /all dan boshlang)'); }); });
+      say('\n*** 计算机状态已改变： '+b.textContent+' ***（从 ipconfig /all 开始）'); }); });
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; inp.value=''; if(v.trim()) hist.push(v); hi=hist.length; exec(v); }
       else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); }
       else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
     term.addEventListener('click',function(){ inp.focus(); });
-    say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n\n«help» — mavjud buyruqlar ro‘yxati.\n');
+    say('Microsoft Windows [Version 10.0.22631]\n(c) Microsoft Corporation. All rights reserved.\n\n«help»——查看可用命令列表。\n');
     qa();
   })();
   </script>
@@ -898,9 +898,9 @@ $ resolvectl status | grep "DNS Servers"</pre></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="请在模拟器中检查"><script type="application/json">
-  [{"t":"/release dan keyin","task":"<p>«Normal» holatda: <code>ipconfig /release</code>, so‘ng <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Ping ishlaydi","传输失败. 一般失败.","Request timed out","Destination host unreachable"],"a":1},"result":"General failure","why":"Manzil bo‘shatildi (0.0.0.0) — kompyuterning IP manzili yo‘q, paket yuborilmaydi. <code>ipconfig /renew</code> bilan qayta oling.","more":"管理员会使用这个对来从DHCP获取新的设置 （release/renew），例如在VLAN切换后."},
-   {"t":"与不同的 DNS 服务器","task":"<p>«Muammo A» holatida: <code>nslookup hemis.adu.uz</code>, so‘ng <code>nslookup hemis.adu.uz 10.10.1.53</code>.</p>","predict":{"q":"第二个查询的结果？","o":["Yana timeout","Name: hemis.adu.uz Address: 10.10.1.10","Non-existent domain","General failure"],"a":1},"result":"Javob keldi","why":"Kompyuterda noto‘g‘ri DNS (10.10.1.99) ko‘rsatilgan; to‘g‘ri server ishlayapti. Yechim — DNS sozlamasini tuzatish (yoki DHCP opsiyasini).","more":"这样一来，我们可以在10秒钟内找到答案：是DNS服务器被破坏了还是这台计算机无法恢复？"},
-   {"t":"Shlyuz noto‘g‘ri","task":"<p>«Muammo C»: <code>ping 10.10.20.12</code> (qo‘shni kompyuter) va <code>ping 10.10.1.10</code>.</p>","predict":{"q":"Natijalar qanday?","o":["Ikkalasi ishlaydi","邻居运行，服务器目标主机无法访问","Ikkalasi ishlamaydi","邻近的时间停止，服务器正在运行"],"a":1},"result":"当地网络工作，没有外部","why":"在一个子网内，你不需要一个门 （直接通过ARP）. 进入另一个网络时，你需要一个门，而它是没有的.","more":"Ikkinchi belgi: <code>arp -a</code> da 10.10.20.254 yo‘q."}]
+  [{"t":"执行 /release 之后","task":"<p>在“正常”状态下：先执行 <code>ipconfig /release</code>，再执行 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"会发生什么？","o":["Ping 正常","PING: transmit failed. General failure.","Request timed out","Destination host unreachable"],"a":1},"result":"General failure","why":"地址已释放（0.0.0.0）——计算机没有 IP 地址，数据包不会发出。用 <code>ipconfig /renew</code> 重新获取。","more":"管理员用这一对命令（release/renew）从 DHCP 获取新配置——例如在 VLAN 变更之后。"},
+   {"t":"换一台 DNS 服务器","task":"<p>在“问题 A”状态下：先执行 <code>nslookup hemis.adu.uz</code>，再执行 <code>nslookup hemis.adu.uz 10.10.1.53</code>。</p>","predict":{"q":"第二次查询的结果是什么？","o":["再次超时","Name: hemis.adu.uz Address: 10.10.1.10","Non-existent domain","General failure"],"a":1},"result":"收到回复","why":"计算机上配置了错误的 DNS（10.10.1.99），正确的服务器在正常工作。解决办法是修正 DNS 设置（或 DHCP 选项）。","more":"用这个方法，10 秒就能回答“是我们的 DNS 服务器坏了，还是只是这台电脑的设置问题？”"},
+   {"t":"网关错误","task":"<p>“问题 C”：<code>ping 10.10.20.12</code>（相邻计算机）和 <code>ping 10.10.1.10</code>。</p>","predict":{"q":"结果如何？","o":["两者都正常","邻机通，服务器为 Destination host unreachable","两者都不正常","邻机超时，服务器通"],"a":1},"result":"本地网络通，外部不通","why":"同一子网内不需要网关（通过 ARP 直接通信）。访问其他网络需要网关——而这个网关并不存在。","more":"第二个迹象：<code>arp -a</code> 中没有 10.10.20.254。"}]
   </script></div>
 </section>
 
@@ -1057,11 +1057,11 @@ for i in range(1, k + 1):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Kompyuter 169.254.10.5 manzilga ega. Birinchi qaysi buyruqni sinaysiz?","o":["ipconfig / renew （还可以检查 DHCP/ port）","nslookup","tracert 8.8.8.8","netstat -ano"],"a":0,"e":"APIPA 没有从 DHCP 中获取地址."},
-   {"q":"ping 8.8.8.8 ishlaydi, nslookup adu.uz timeout. Muammo?","o":["DNS","Kabel","Shlyuz","TCP/IP 协议栈"],"a":0,"e":"有IP连接，没有匿名."},
-   {"q":"哪个对可以显示哪个端口属于哪个程序？","o":["netstat -ano + tasklist /fi \"pid eq N\"","ping + tracert","ipconfig + arp -a 进行配置","nslookup + hostname"],"a":0,"e":"-o 给出了 PID，然后测试人员将其转换为名称 （或 netstat-b）."},
-   {"q":"在第3节奏中，tracert的延迟从4毫秒跳到150毫秒并保持在最后.这意味着什么？","o":["远 （例如，国际） 道或结合在这个节点","计算机电缆故障","DNS 服务器缓慢","Hech narsa"],"a":0,"e":"后续节点的延迟是实际路径延迟."},
-   {"q":"adu.uz ning pochta serverini qanday bilasiz?","o":["nslookup -type=mx adu.uz","ping -mx adu.uz","ipconfig /mx","netstat -mx"],"a":0,"e":"MX 记录是邮件交换机."}]
+  [{"q":"某台计算机的地址是 169.254.10.5。你首先尝试哪条命令？","o":["ipconfig /renew（并检查 DHCP/端口）","nslookup","tracert 8.8.8.8","netstat -ano"],"a":0,"e":"APIPA——未从 DHCP 获得地址。"},
+   {"q":"ping 8.8.8.8 正常，nslookup adu.uz 超时。问题是什么？","o":["DNS","线缆","Shlyuz","TCP/IP 协议栈"],"a":0,"e":"IP 连通正常，但无法解析名称。"},
+   {"q":"哪一组命令能看出某个端口属于哪个程序？","o":["netstat -ano + tasklist /fi \"pid eq N\"","ping + tracert","ipconfig + arp -a","nslookup + hostname"],"a":0,"e":"-o 给出 PID，tasklist 把它对应为名称（或用 netstat -b）。"},
+   {"q":"tracert 结果中，延迟在第 3 跳从 4 ms 跳到 150 ms，并一直保持到终点。这说明什么？","o":["该段是长距离（例如国际）链路或存在拥塞","计算机网线有故障","DNS 服务器慢","什么都没有"],"a":0,"e":"在后续各跳中持续存在的延迟，才是路径上的真实延迟。"},
+   {"q":"如何查到 adu.uz 的邮件服务器？","o":["nslookup -type=mx adu.uz","ping -mx adu.uz","ipconfig /mx","netstat -mx"],"a":0,"e":"MX 记录——Mail Exchanger。"}]
   </script></div>
 </section>
 
@@ -1089,7 +1089,7 @@ for i in range(1, k + 1):
     <li>画一张诊断“路线图”（流程图）：症状 → 命令 → 结果 → 下一步。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["adu.uz va universitet ichki DNS serveri: A va MX yozuvlari, javob vaqti","Mahalliy provayder shlyuzi va 8.8.8.8: kechikish va jitter taqqoslash","my.gov.uz: tracert -d, eng katta sakrash qaysi hop’da","Ikki xil DNS (provayder va 1.1.1.1) javob vaqtlarini nslookup bilan taqqoslash","您的家用Wi-Fi和移动互联网 （热点）： ping -n 50 的失败与","netstat -ano： 您计算机上的所有监听端口及其应用程序","在 Wireshark （dhcp 过器） 中跟踪 ipconfig /release 和 / renew","64，512，1400，1472字节包与ping -l： 延迟变化和MTU试验与-f","在线游戏服务器 （或远程网站）： tracert 和延迟分析","ipconfig / displaydns 和 / flushdns： 监控缓存的 TTL","arp -a： 查找本地网络设备列表和MAC制造商","在打开Telegram/YouTube时使用netstat-ano：检测新的外部连接"]
+  ["adu.uz 与大学内部 DNS 服务器：A、MX 记录和响应时间","本地运营商网关与 8.8.8.8：比较延迟和抖动","my.gov.uz：用 tracert -d，看哪一跳延迟增幅最大","用 nslookup 比较两个 DNS（运营商的和 1.1.1.1）的响应时间","家中 Wi-Fi 与手机网络（热点）：用 ping -n 50 测丢包和抖动","netstat -ano：你电脑上所有监听端口及其对应程序","在 Wireshark 中观察 ipconfig /release 和 /renew 过程（dhcp 过滤器）","用 ping -l 发送 64、512、1400、1472 字节的数据包：延迟变化，以及用 -f 测试 MTU","在线游戏服务器（或远方国家的网站）：tracert 与延迟分析","ipconfig /displaydns 和 /flushdns：观察缓存记录的 TTL","arp -a：列出本地网络中的设备，并识别 MAC 厂商","打开 Telegram/YouTube 时运行 netstat -ano：找出新的外部连接"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1288,7 +1288,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1302,7 +1302,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1434,7 +1434,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

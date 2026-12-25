@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Physical and logical topology","d":"Fizik — kabellar va qurilmalar haqiqatda qanday ulangan; mantiqiy — ma’lumot qanday oqadi. Masalan, Wi-Fi fizik jihatdan «yulduz», lekin muhit umumiy (shinaga o‘xshash)."},
-   {"t":"Yulduz (star)","d":"All the devices are connected to a central switch. n devices n cables. The center is the single point of failure."},
-   {"t":"Shina (bus)","d":"All devices are connected to a single common cable (the bus), terminators at the ends."},
-   {"t":"Halqa (ring)","d":"Each device is connected to two neighbors, forming a closed loop. n devices n cables."},
-   {"t":"Full mesh","d":"Har qurilma har biri bilan to‘g‘ridan-to‘g‘ri ulangan: n(n−1)/2 kabel, har qurilmada n−1 port. Eng ishonchli va eng qimmat."},
-   {"t":"Mixed topology","d":"A combination of several topologies, such as a star in the tree or a mesh in the core, an entry layer star."},
-   {"t":"Single point of failure (SPOF)","d":"Single Point of Failure: A device that causes one part of the network to be disconnected from another if it fails. In graph theory, is an articulation point."},
-   {"t":"Ortiqchalik (redundancy)","d":"Back up of critical components: second cable, second core switch, second provider."}
+   {"t":"Physical and logical topology","d":"Physical is how cables and devices are actually connected; logical is how data flows. For example, Wi-Fi is physically a “star”, but the medium is shared (like a bus)."},
+   {"t":"Star","d":"All devices connect to one central device (switch). n devices need n cables. The centre is a single point of failure."},
+   {"t":"Shina (bus)","d":"All devices connect to one shared cable (backbone) with terminators at the ends. Old coaxial Ethernet (10BASE2/10BASE5)."},
+   {"t":"Ring","d":"Each device connects to two neighbours, forming a closed circle. n devices need n cables. A dual ring survives one break."},
+   {"t":"Full mesh","d":"Every device is directly connected to every other: n(n−1)/2 cables, n−1 ports on each device. The most reliable and the most expensive."},
+   {"t":"Mixed (hybrid) topology","d":"A combination of several topologies, for example a “star of stars” (tree), or mesh in the core and star at the access layer. Most modern networks."},
+   {"t":"Single point of failure (SPOF)","d":"Single Point of Failure: a device whose failure cuts one part of the network off from another. In graph theory, an articulation point."},
+   {"t":"Redundancy","d":"Backing up critical parts: a second cable, a second core switch, a second ISP. Because this creates loops, it is managed with STP or routing."}
   ]
   </script></div>
 </section>
@@ -674,10 +674,10 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <div class="callout note"><span class="ct">An administrator's view</span><p>In practice a “pure” topology is rare. A university network usually looks like this: a <b>star</b> on each floor (access switches), dual links between buildings to the core switches (<b>partial mesh</b>), and the core itself is two interconnected switches. This is a <b>hierarchical hybrid</b> topology.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"It takes 15 cables to fully connect 6 routers.","a":true,"e":"6 × 5 / 2 = 15."},
-   {"s":"In a stellar topology, if any one cable breaks, the entire network goes down.","a":false,"e":"The only thing that's going to fail is the one on that cable, and if you turn off the central unit -- everybody."},
-   {"s":"A double loop can withstand a single cable breaking.","a":true,"e":"Traffic is circling in the opposite direction."},
-   {"s":"Excess cables between switches are safe without any additional configuration.","a":false,"e":"The loop in layer 2 leads to a broadcast storm STP/RSTP or aggregation (LACP) is required."}]
+  [{"s":"Fully connecting 6 routers requires 15 cables.","a":true,"e":"6 × 5 / 2 = 15."},
+   {"s":"In a star topology, if any cable breaks, the whole network stops working.","a":false,"e":"Only the device on that cable is cut off. If the central device fails, everyone is."},
+   {"s":"A dual ring survives a single cable break.","a":true,"e":"Traffic goes around in the opposite direction."},
+   {"s":"Redundant cables between switches are safe without any extra configuration.","a":false,"e":"A layer 2 loop leads to a broadcast storm: STP/RSTP or aggregation (LACP) is needed."}]
   </script></div>
 </section>
 
@@ -733,10 +733,10 @@ h2{letter-spacing:.01em}
   </div>
 
   <div class="w-trials" data-title="Check it in the builder: predict first"><script type="application/json">
-  [{"t":"Yulduz markazi","task":"<p>Draw 1 switch in the builder and 5 PCs connected to it.</p>","predict":{"q":"How many SPOFs are displayed?","o":["0","1 — switch","5 for each PC","6"],"a":1},"result":"1 unit: central switch","why":"Removing a switch disconnects the PCs from each other, but the PC itself doesn't separate anyone.","more":"In the office, it's an acceptable risk that a switch is cheap and the spare switch is in storage."},
-   {"t":"Halqadagi ko‘priklar","task":"<p>Draw a ring of 5 switches and count the yellow \"bridge\" cables.</p>","predict":{"q":"How many bridge cables will there be?","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"In the loop, there are two paths between each of the switches If one cable breaks down, traffic will be routed.","more":"But for a layer 2 ring, an STP or loop protocol (e.g., ERPS) is mandatory, otherwise broadcast storm."},
-   {"t":"Fully Connected 4 Routers","task":"<p>Fully connect 4 routers.</p>","predict":{"q":"How many cables do you need, and how many ports are occupied on each router?","o":["6 kabel, 3 port","4 kabel, 2 port","8 kabel, 4 port","12 kabel, 3 port"],"a":0},"result":"6 cables, each with 3 ports","why":"n(n−1)/2 = 4·3/2 = 6; har qurilma qolgan n−1 = 3 tasiga ulangan.","more":"For 10 routers, there are already 45 cables so in larger networks it's partially mesh."},
-   {"t":"The railway and its tracks","task":"<p>Draw a board and the 4 PCs connected to it.</p>","predict":{"q":"Which element is SPOF?","o":["The train itself (magistral)","Birinchi PC","Hech biri","For each PC"],"a":0},"result":"Line (main cable)","why":"All the PCs are connected only by a bus its disconnection separates them all.","more":"An additional problem with coaxial chains is that without terminators at the ends, the signal reverberates and the entire segment fails."}]
+  [{"t":"Yulduz markazi","task":"<p>In the builder draw 1 switch with 5 PCs connected to it. Look at the SPOF list in the analysis.</p>","predict":{"q":"How many SPOFs will be shown?","o":["0","1: the switch","5: every PC","6"],"a":1},"result":"1: the central switch","why":"If the switch is removed, the PCs are cut off from each other. A PC itself separates no one.","more":"In an office this is an acceptable risk: a switch is cheap, a spare one sits in storage."},
+   {"t":"Bridges in a ring","task":"<p>Draw a ring of 5 switches and count the yellow “bridge” cables.</p>","predict":{"q":"How many bridge cables will there be?","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"In a ring there are two paths between any two switches: if one cable breaks, traffic goes around.","more":"But a layer 2 ring requires STP or a ring protocol (for example ERPS), otherwise there is a broadcast storm."},
+   {"t":"4 routers in a full mesh","task":"<p>Connect 4 routers in a full mesh.</p>","predict":{"q":"How many cables are needed, and how many ports are used on each router?","o":["6 cables, 3 ports","4 cables, 2 ports","8 cables, 4 ports","12 cables, 3 ports"],"a":0},"result":"6 cables, 3 ports on each","why":"n(n−1)/2 = 4·3/2 = 6; each device is connected to the other n−1 = 3.","more":"For 10 routers it is already 45 cables, so large networks use a partial mesh."},
+   {"t":"A bus and its backbone","task":"<p>Draw a bus with 4 PCs connected to it. Look at the SPOF.</p>","predict":{"q":"Which element is the SPOF?","o":["The bus itself (backbone)","First PC","Hech biri","Every PC"],"a":0},"result":"The bus (backbone cable)","why":"All PCs are connected only through the bus; a break in it separates them all.","more":"A coaxial bus has an extra problem: without terminators at the ends the signal echoes and the whole segment fails."}]
   </script></div>
 </section>
 
@@ -963,7 +963,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
     ol.innerHTML=missions.map(function(m){ return '<li data-k="'+m.k+'">'+m.l+'</li>'; }).join('');
     function nid(){ return 'n'+Math.random().toString(36).slice(2,8); }
     function add(t){
-      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='You can plug in as many PCs as you want on one bus.'; return; }
+      if(t==='bus'&&N.some(function(n){return n.t==='bus';})){ an.textContent='One bus is enough: connect as many PCs to it as you like.'; return; }
       cnt[t]=(cnt[t]||0)+1; var k=N.length, x=70+(k%6)*100, y=50+Math.floor(k/6)*80;
       if(t==='bus'){ x=320; y=360; }
       if(y>370) y=370;
@@ -981,12 +981,12 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       var bus=N.filter(function(x){return x.t==='bus';})[0], type='—', maxd=0, center=null;
       ids.forEach(function(i){ if(deg[i]>maxd){ maxd=deg[i]; center=i; } });
       if(n<2) type='—';
-      else if(!conn) type='Contains unlinked parts';
+      else if(!conn) type='There are unconnected parts';
       else if(bus&&n>=3&&N.every(function(x){ return x.t==='bus'||(deg[x.id]===1&&hasE(x.id,bus.id)>=0); })) type='Shina';
       else if(n>=4&&m===n*(n-1)/2) type='Full mesh';
       else if(n>=3&&m===n-1&&maxd===n-1) type='Yulduz';
-      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'Halqa (= to‘liq bog‘langan)':'Halqa');
-      else if(m===n-1) type='Tree (the star of the stars)';
+      else if(n>=3&&m===n&&ids.every(function(i){return deg[i]===2;})) type=(n===3?'Ring (= full mesh)':'Halqa');
+      else if(m===n-1) type='Tree (star of stars)';
       else type='Aralash';
       return {n:n,m:m,conn:conn,spof:spof,br:br,type:type,deg:deg,maxd:maxd,center:center,bus:bus};
     }
@@ -1003,9 +1003,9 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       svg.innerHTML=h;
       var names=function(arr){ return arr.map(function(i){return byId(i).name;}).join(', '); };
       if(!N.length){ an.textContent='Add a device.'; }
-      else an.textContent='Topologiya: '+A.type+'\nQurilmalar: '+A.n+'   Kabellar: '+A.m+(A.maxd?'   Maximum occupancy by device: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
-        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'yo‘q'):'—')+'\nKo‘prik kabellar: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' Press the second device to connect':'')+(del?'\n[O‘CHIRISH REJIMI]':'');
-      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Topshiriq bajarildi: '+ms.l.replace(/<[^>]+>/g,'')); } });
+      else an.textContent='Topologiya: '+A.type+'\nDevices: '+A.n+'   Cables: '+A.m+(A.maxd?'   Busiest device: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
+        '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'no'):'—')+'\nBridge cables: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' — click the second device to connect':'')+(del?'\n[DELETE MODE]':'');
+      missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Task completed: '+ms.l.replace(/<[^>]+>/g,'')); } });
       if(root.querySelector('.tb-why')&&missions[0].why){ root.querySelector('.tb-why').innerHTML=missions[0].why(A,N,E,byId); }
     }
     function pt(ev){ var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; var m=svg.getScreenCTM(); return m?p.matrixTransform(m.inverse()):{x:0,y:0}; }
@@ -1034,12 +1034,12 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   }
   function leaves(A,N,c,types){ return N.filter(function(x){ return types.indexOf(x.t)>=0&&A.deg[x.id]===1; }).length; }
   var M1=[
-    {k:'star',l:'Star: in the center <b>switch</b>, to which at least 5 PC',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
-    {k:'bus',l:'Line: not less than 4 PC per main line',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
-    {k:'ring',l:'Loop: at least 5 switches, no bridge cable',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
-    {k:'mesh',l:'Fully connected: 4 routers (6 cables)',t:function(A,N){ return A.type==='Full mesh'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
-    {k:'hyb',l:'Mixing: 2 switches (each with ≥ 2 PCs) connected via a higher-level switch or router',t:function(A,N,E,by){
-      if(!A.conn||!(A.type.indexOf('Daraxt')===0||A.type==='Aralash')) return false;
+    {k:'star',l:'Star: a <b>switch</b> in the centre with at least 5 PCs',t:function(A,N,E,by){ return A.type==='Yulduz'&&by(A.center).t==='sw'&&N.filter(function(x){return x.t==='pc';}).length>=5; }},
+    {k:'bus',l:'Bus: at least 4 PCs on the backbone',t:function(A,N){ return A.type==='Shina'&&N.filter(function(x){return x.t==='pc';}).length>=4; }},
+    {k:'ring',l:'Ring: at least 5 switches, no bridge cables',t:function(A,N){ return A.type==='Halqa'&&A.n>=5&&N.every(function(x){return x.t==='sw';}); }},
+    {k:'mesh',l:'Full mesh: 4 routers (6 cables)',t:function(A,N){ return A.type==='Full mesh'&&A.n===4&&N.every(function(x){return x.t==='r';}); }},
+    {k:'hyb',l:'Hybrid: 2 switches (≥ 2 PCs on each) connected through a higher-level switch or router',t:function(A,N,E,by){
+      if(!A.conn||!(A.type.indexOf('Tree')===0||A.type==='Aralash')) return false;
       var good=N.filter(function(s){ if(s.t!=='sw') return false; var pcs=E.filter(function(e){ return (e[0]===s.id&&by(e[1]).t==='pc'&&A.deg[e[1]]===1)||(e[1]===s.id&&by(e[0]).t==='pc'&&A.deg[e[0]]===1); }).length; return pcs>=2; });
       return good.length>=2&&N.some(function(x){ return (x.t==='sw'||x.t==='r')&&good.indexOf(x)<0; }); }}
   ];
@@ -1047,20 +1047,20 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   function bossWhy(A,N,E,by){
     var c=core(N), ids=c.map(function(x){return x.id;}), ce=E.filter(function(e){ return ids.indexOf(e[0])>=0&&ids.indexOf(e[1])>=0; });
     var r=[], sw=N.filter(function(x){return x.t==='sw';}).length, dev=N.filter(function(x){return x.t==='pc'||x.t==='srv';}).length, rt=N.filter(function(x){return x.t==='r';}).length;
-    r.push((sw>=5?'✓':'✗')+' switch’lar: '+sw+' / 5');
+    r.push((sw>=5?'✓':'✗')+' switches: '+sw+' / 5');
     r.push((dev>=6?'✓':'✗')+' PCs and servers: '+dev+' / 6');
     r.push((rt>=1?'✓':'✗')+' router: '+rt+' / 1');
-    r.push((A.conn&&N.length>1?'✓':'✗')+' the entire network is connected');
+    r.push((A.conn&&N.length>1?'✓':'✗')+' the whole network is connected');
     var badN=[], badE=0;
-    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' yadro SPOF’siz'+(badN.length?' — zaif: '+badN.join(', '):'')+(badE?' — ko‘prik kabel: '+badE:'')); }
-    else r.push('Switches and routers are not connected');
+    if(ids.length>2&&connected(ids,ce)){ ids.forEach(function(i){ if(!connected(ids.filter(function(x){return x!==i;}),ce)) badN.push(by(i).name); }); ce.forEach(function(e,k){ if(!connected(ids,ce.filter(function(_,j){return j!==k;}))) badE++; }); r.push((badN.length||badE?'✗':'✓')+' core without SPOF'+(badN.length?' — weak: '+badN.join(', '):'')+(badE?' — bridge cable: '+badE:'')); }
+    else r.push('✗ switches and routers are not interconnected');
     var ok=sw>=5&&dev>=6&&rt>=1&&A.conn&&ids.length>2&&connected(ids,ce)&&!badN.length&&!badE&&N.every(function(x){ return !(x.t==='pc'||x.t==='srv')||E.some(function(e){ return (e[0]===x.id&&by(e[1]).t==='sw')||(e[1]===x.id&&by(e[0]).t==='sw'); }); });
     return {ok:ok,html:r.join('<br>')};
   }
   function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
-  var M2=[{k:'boss',l:'Storage network: ≥ 5 switches, ≥ 6 devices, ≥ 1 router, no SPOF and bridge cable in the core',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
+  var M2=[{k:'boss',l:'Warehouse network: ≥ 5 switches, ≥ 6 devices, ≥ 1 router, no SPOF in the core and no bridge cables',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
   var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Topologiya quruvchi');
-  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Boss: Storage network without SPOF');
+  var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Boss: a warehouse network without SPOF');
 })();
 </script>
 </section>
@@ -1068,11 +1068,11 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How many channels do you need to fully connect 8 branch routers?","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
-   {"q":"In which topology is the central unit a single point of failure?","o":["Yulduz","Full mesh","Double loop","Hierarchical with two cores"],"a":0,"e":"All connections go through the hub."},
-   {"q":"5 switches connected in the loop, STP turned off.","o":["Broadcast frames rotate forever and the network stops","The network works faster","Nothing, the loop is safe","Only one switch will work"],"a":0,"e":"Layer 2 has no TTL frames rotate indefinitely. STP blocks the excess port."},
-   {"q":"How do I connect to a room that's 120 meters away from the switch?","o":["Optical Cable or Intermediate Switch","One 120 m UTP cable","Connect two UTP cables","Koaksial shina"],"a":0,"e":"Copper channel up to 100 m (stationary part 90 m)."},
-   {"q":"Graf bog‘langan, n = 7, m = 6, eng katta daraja 3. Bu qanday topologiya?","o":["Daraxt","Yulduz","Halqa","Full mesh"],"a":0,"e":"m = n − 1 — daraxt; yulduz bo‘lishi uchun markaz darajasi 6 bo‘lishi kerak edi."}]
+  [{"q":"How many links are needed to fully connect 8 branch routers?","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
+   {"q":"In which topology is the central device a single point of failure?","o":["Yulduz","Full mesh","Dual ring","Hierarchical with two cores"],"a":0,"e":"All connections go through the centre."},
+   {"q":"5 switches are connected in a ring with STP disabled. What happens?","o":["Broadcast frames circulate forever and the network stops","The network runs faster","Nothing, a ring is safe","Only one switch works"],"a":0,"e":"Layer 2 has no TTL, so frames circulate endlessly. STP blocks the redundant port."},
+   {"q":"What is the right way to connect a room 120 m away from the switch?","o":["Fibre cable or an intermediate switch","One 120 m UTP cable","Two UTP cables joined together","Koaksial shina"],"a":0,"e":"A copper link is limited to 100 m (permanent part 90 m)."},
+   {"q":"The graph is connected, n = 7, m = 6, maximum degree 3. What topology is this?","o":["Tree","Yulduz","Halqa","Full mesh"],"a":0,"e":"m = n − 1 means a tree; for a star the centre would need degree 6."}]
   </script></div>
 </section>
 
@@ -1100,7 +1100,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
     <li>Summary: why this particular topology was chosen (1 page).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: site"><script type="application/json">
-  ["Andijan State University has a campus with 3 buildings: each building has 4 floors, the distance between them is 150300 m.","District government: 3 floors, 70 employees, office and archive server, guest Wi-Fi.","Bank: head office and 4 branches Inter-branch partial mesh WAN project.","The grape warehouse: sorting room (Wi-Fi scanners), office, server room, cameras at the two entrance gates.","Internet cafe: 40 gaming machines, two rooms and one server.","IT Park is a business incubator: 6 independent startup offices, shared server room.","Multi-storey residential complex: the provider ' s FTTB network (switches in each block).","The school: 3 floors, 2 computer rooms, administration and library.","The bus station: cash registers, bulletin boards, cameras, and passenger Wi-Fi.","Hospital: 5 departments, laboratory, medical data server high reliability requirement.","Automotive factory seam: an industrial Ethernet loop for controllers on the production line.","University TTJ: 5 floors, 2 APs and 1 switch on each floor, 300 students."]
+  ["Andijan State University campus of 3 buildings: 4 floors each, 150–300 m between buildings.","District administration: 3 floors, 70 staff, clerical office and archive server, guest Wi-Fi.","Bank: head office and 4 branches, a partial mesh WAN design between branches.","Uzum warehouse: sorting hall (Wi-Fi scanners), office, server room, cameras at 2 entrance gates.","Internet café: 40 gaming computers, 2 halls, one server.","IT Park business incubator: 6 independent startup offices, a shared server room.","Multi-storey residential complex: the provider's FTTB network (a switch in each block).","School: 3 floors, 2 computer science rooms, administration, library.","Bus station: ticket desks, information boards, cameras, passenger Wi-Fi.","Hospital: 5 departments, laboratory, medical data server; a high reliability requirement.","Car plant workshop: an industrial Ethernet ring for production line controllers.","University dormitory: 5 floors, 2 APs and 1 switch on each floor, 300 students."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1333,7 +1333,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1444,7 +1444,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

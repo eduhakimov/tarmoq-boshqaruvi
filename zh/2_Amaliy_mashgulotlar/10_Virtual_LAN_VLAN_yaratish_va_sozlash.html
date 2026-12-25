@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "tmb", "title": "创建并配置虚拟局域网（VLAN）", "lead": "讲座中你了解了什么是VLAN。今天是控制台实操日：在大学教学楼两层的交换机上创建VLAN、分配端口、建立中继链路（trunk），并通过单臂路由（router-on-a-stick）让各VLAN相互“对话”。每一步都用<code>ping</code>检查，然后用Python编写管理员的日常工具——配置生成器、VLSM规划器和安全审计器。", "duration": "2 个学时（80 分钟）", "goals": ["用命令在 Cisco 交换机上创建 VLAN 并分配接入端口", "在两台交换机之间配置中继链路，并管理允许的 VLAN 和本征 VLAN", "用单臂路由（router-on-a-stick）方式配置子接口，实现 VLAN 间通信", "读懂 show vlan brief、show interfaces trunk、show ip interface brief 的输出并找出错误", "制订 VLAN 规划（用 VLSM 划分子网）并自动生成配置", "按安全要求审计交换机配置"], "plan": ["创建并配置虚拟局域网（VLAN）"], "file": "10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "tmb", "title": "创建并配置虚拟局域网（VLAN）", "lead": "讲座中你了解了什么是VLAN。今天是控制台实操日：在大学教学楼两层的交换机上创建VLAN、分配端口、建立中继链路（trunk），并通过单臂路由（router-on-a-stick）让各VLAN相互“对话”。每一步都用<code>ping</code>检查，然后用Python编写管理员的日常工具——配置生成器、VLSM规划器和安全审计器。", "duration": "2课时（80分钟）", "goals": ["用命令在 Cisco 交换机上创建 VLAN 并分配接入端口", "在两台交换机之间配置中继链路，并管理允许的 VLAN 和本征 VLAN", "用单臂路由（router-on-a-stick）方式配置子接口，实现 VLAN 间通信", "读懂 show vlan brief、show interfaces trunk、show ip interface brief 的输出并找出错误", "制订 VLAN 规划（用 VLSM 划分子网）并自动生成配置", "按安全要求审计交换机配置"], "plan": ["创建并配置虚拟局域网（VLAN）"], "file": "10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"vlan.dat","d":"Switch flash xotirasidagi VLAN bazasi (1–1005 VLAN’lar). <code>erase startup-config</code> uni o‘chirmaydi — <code>delete flash:vlan.dat</code> kerak."},
-   {"t":"interface range","d":"设置多个端口： <code>interface range fa0/1 - 10</code>."},
-   {"t":"DTP","d":"动态串联协议：Cisco端口在2960中默认地交换了数据. <code>dynamic auto</code>如果两边都是汽车，那么箱子就不会被提升."},
-   {"t":"Allowed VLAN","d":"允许通过trunk的 VLAN 的列表. <code>add</code>/<code>remove</code> \" 号为\"第一条"},
-   {"t":"Subinterfeys","d":"Router fizik portining mantiqiy bo‘lagi: <code>G0/0.20</code>. Har biri bitta VLAN uchun shlyuz."},
-   {"t":"encapsulation dot1Q","d":"告诉子界面接收哪个VLAN标签： <code>encapsulation dot1Q 20</code>."},
-   {"t":"显示接口","d":"干端口，它们的原始 VLAN 和允许的 VLAN 的列表."},
-   {"t":"VLSM","d":"可变长度子网面具 为每个 VLAN 提供适合其尺寸 （不同长度） 的子网."}
+   {"t":"vlan.dat","d":"交换机闪存中的 VLAN 数据库（VLAN 1–1005）。<code>erase startup-config</code> 不会删除它——需要执行 <code>delete flash:vlan.dat</code>。"},
+   {"t":"interface range","d":"一次配置多个端口：<code>interface range fa0/1 - 10</code>。"},
+   {"t":"DTP","d":"Dynamic Trunking Protocol——Cisco 端口之间相互协商是否建立 trunk。2960 默认是 <code>dynamic auto</code>：如果两端都是 auto，trunk 不会建立。"},
+   {"t":"Allowed VLAN","d":"允许通过 trunk 的 VLAN 列表。用 <code>add</code>/<code>remove</code> 修改。"},
+   {"t":"Subinterfeys","d":"路由器物理端口的逻辑部分：<code>G0/0.20</code>。每个子接口是一个 VLAN 的网关。"},
+   {"t":"encapsulation dot1Q","d":"告诉子接口接收哪个 VLAN 标签：<code>encapsulation dot1Q 20</code>。"},
+   {"t":"show interfaces trunk","d":"trunk 端口及其 native VLAN 和允许的 VLAN 列表。"},
+   {"t":"VLSM","d":"Variable Length Subnet Mask——按各 VLAN 的规模分配合适的（长度不同的）子网。"}
   ]
   </script></div>
 </section>
@@ -787,47 +787,47 @@ h2{letter-spacing:.01em}
     function swShow(x,t){
       if(Wd(t[0],'vlan',1)&&(!t[1]||Wd(t[1],'brief',2))){ var L=['VLAN Name                             Status    Ports','---- -------------------------------- --------- -------------------------------'];
         Object.keys(x.V).map(Number).sort(function(a,b){return a-b;}).forEach(function(v){ var ps=Object.keys(x.P).filter(function(n){ return x.P[n].mode!=='trunk'&&x.P[n].acc===v; }); var lines=[]; for(var i=0;i<ps.length;i+=4) lines.push(ps.slice(i,i+4).join(', ')+(i+4<ps.length?',':'')); L.push(pad(v,5)+pad(x.V[v],33)+pad('active',10)+(lines[0]||'')); for(var j=1;j<lines.length;j++) L.push(pad('',48)+lines[j]); });
-        L.push('1002 fddi-default act/unsup （已删除的文件）','1003 token-ring-default act/unsup （代币环默认的行为/失效）','1004 fddinet-default act/unsup （已删除的默认行为）','1005 trnet-default act/unsup 没有一个'); say(L.join('\n')); return; }
+        L.push('1002 fddi-default                     act/unsup','1003 token-ring-default               act/unsup','1004 fddinet-default                  act/unsup','1005 trnet-default                    act/unsup'); say(L.join('\n')); return; }
       if(Wd(t[0],'interfaces',2)&&Wd(t[1]||'','trunk',2)){ var tr=Object.keys(x.P).filter(function(n){ return trunkUp(x.name,n); }); if(!tr.length){ say(''); return; }
-        var L2=['端口模式封装状态']; tr.forEach(function(n){ L2.push(pad(n,12)+pad(x.P[n].mode==='trunk'?'on':'auto',13)+pad('802.1q',15)+pad('trunking',14)+x.P[n].nat); });
-        L2.push('','允许在trunk上使用PortVlans'); tr.forEach(function(n){ L2.push(pad(n,12)+fl(x.P[n].allow)); });
-        L2.push('','在管理域中允许和活跃的PortVlans'); tr.forEach(function(n){ var a=x.P[n].allow==='ALL'?Object.keys(x.V).map(Number):x.P[n].allow.filter(function(v){return x.V[v];}); L2.push(pad(n,12)+fl(a.sort(function(p,q){return p-q;}))); }); say(L2.join('\n')); return; }
+        var L2=['Port        Mode         Encapsulation  Status        Native vlan']; tr.forEach(function(n){ L2.push(pad(n,12)+pad(x.P[n].mode==='trunk'?'on':'auto',13)+pad('802.1q',15)+pad('trunking',14)+x.P[n].nat); });
+        L2.push('','Port        Vlans allowed on trunk'); tr.forEach(function(n){ L2.push(pad(n,12)+fl(x.P[n].allow)); });
+        L2.push('','Port        Vlans allowed and active in management domain'); tr.forEach(function(n){ var a=x.P[n].allow==='ALL'?Object.keys(x.V).map(Number):x.P[n].allow.filter(function(v){return x.V[v];}); L2.push(pad(n,12)+fl(a.sort(function(p,q){return p-q;}))); }); say(L2.join('\n')); return; }
       if(Wd(t[0],'running-config',3)){ var R=['hostname '+x.name,'!']; Object.keys(x.V).map(Number).filter(function(v){return v>1;}).forEach(function(v){ R.push('vlan '+v,' name '+x.V[v],'!'); });
-        Object.keys(x.P).forEach(function(n){ var p=x.P[n], y=['interface '+(n.charAt(0)==='F'?'FastEthernet':'GigabitEthernet')+n.slice(2)]; if(p.mode==='access'){ if(p.acc!==1) y.push(' 切换端口访问 '+p.acc); y.push(' 切换端模式访问'); } if(p.mode==='trunk'){ if(p.nat!==1) y.push(' 交换机端子 '+p.nat); if(p.allow!=='ALL') y.push(' 切换端子 '+fl(p.allow)); y.push(' 交换机模式'); } if(p.shut) y.push(' shutdown'); R=R.concat(y,'!'); }); R.push('end'); say(R.join('\n')); return; }
-      say("在 '^' 标记中检测到 % 的无效输入.",'e'); }
+        Object.keys(x.P).forEach(function(n){ var p=x.P[n], y=['interface '+(n.charAt(0)==='F'?'FastEthernet':'GigabitEthernet')+n.slice(2)]; if(p.mode==='access'){ if(p.acc!==1) y.push(' switchport access vlan '+p.acc); y.push(' switchport mode access'); } if(p.mode==='trunk'){ if(p.nat!==1) y.push(' switchport trunk native vlan '+p.nat); if(p.allow!=='ALL') y.push(' switchport trunk allowed vlan '+fl(p.allow)); y.push(' switchport mode trunk'); } if(p.shut) y.push(' shutdown'); R=R.concat(y,'!'); }); R.push('end'); say(R.join('\n')); return; }
+      say("% Invalid input detected at '^' marker.",'e'); }
     function swCmd(x,t,R,line){
       if(x.mode==='vlan'&&Wd(t[0],'name',2)&&R[1]){ x.V[x.cv]=R.slice(1).join(' '); return true; }
       if(x.mode==='ifc'){ var sp=Wd(t[0],'switchport',2);
         if(sp&&Wd(t[1]||'','mode',2)&&t[2]){ var m=Wd(t[2],'access',2)?'access':Wd(t[2],'trunk',2)?'trunk':Wd(t[2],'dynamic',2)?'dynamic':null; if(!m){ say('% Invalid input','e'); return true; } x.cur.forEach(function(n){ x.P[n].mode=m; }); return true; }
-        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return true; } if(!x.V[a]){ x.V[a]='VLAN'+('000'+a).slice(-4); say('% Access 的 VLAN 不存在. 创建一个 '+a,'e'); } x.cur.forEach(function(n){ x.P[n].acc=a; }); return true; }
+        if(sp&&Wd(t[1]||'','access',2)&&Wd(t[2]||'','vlan',1)&&t[3]){ var a=+t[3]; if(!(a>=1&&a<=4094)){ say('% Invalid VLAN','e'); return true; } if(!x.V[a]){ x.V[a]='VLAN'+('000'+a).slice(-4); say('% Access VLAN does not exist. Creating vlan '+a,'e'); } x.cur.forEach(function(n){ x.P[n].acc=a; }); return true; }
         if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','native',2)&&t[4]){ var nv=+t[4]; if(!(nv>=1&&nv<=4094)){ say('% Invalid VLAN','e'); return true; } x.cur.forEach(function(n){ x.P[n].nat=nv; }); return true; }
         if(sp&&Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','allowed',2)&&t[4]){ var op=t[4];
           if(op==='all'){ x.cur.forEach(function(n){ x.P[n].allow='ALL'; }); return true; }
-          if(op==='add'||op==='remove'){ var l2=vlist(t.slice(5).join('')); if(!l2){ say('% 坏的 VLAN list','e'); return true; } x.cur.forEach(function(n){ var p=x.P[n]; if(op==='add'){ if(p.allow==='ALL') return; l2.forEach(function(v){ if(p.allow.indexOf(v)<0) p.allow.push(v); }); p.allow.sort(function(a,b){return a-b;}); } else { if(p.allow==='ALL'){ p.allow=[]; for(var v=1;v<=4094;v++) if(l2.indexOf(v)<0) p.allow.push(v); } else p.allow=p.allow.filter(function(v){ return l2.indexOf(v)<0; }); } }); return true; }
-          var l=vlist(t.slice(4).join('')); if(!l){ say('% 坏的 VLAN list','e'); return true; } x.cur.forEach(function(n){ x.P[n].allow=l.slice(); }); return true; }
+          if(op==='add'||op==='remove'){ var l2=vlist(t.slice(5).join('')); if(!l2){ say('% Bad VLAN list','e'); return true; } x.cur.forEach(function(n){ var p=x.P[n]; if(op==='add'){ if(p.allow==='ALL') return; l2.forEach(function(v){ if(p.allow.indexOf(v)<0) p.allow.push(v); }); p.allow.sort(function(a,b){return a-b;}); } else { if(p.allow==='ALL'){ p.allow=[]; for(var v=1;v<=4094;v++) if(l2.indexOf(v)<0) p.allow.push(v); } else p.allow=p.allow.filter(function(v){ return l2.indexOf(v)<0; }); } }); return true; }
+          var l=vlist(t.slice(4).join('')); if(!l){ say('% Bad VLAN list','e'); return true; } x.cur.forEach(function(n){ x.P[n].allow=l.slice(); }); return true; }
         if(sp&&(Wd(t[1]||'','nonegotiate',2)||(Wd(t[1]||'','trunk',2)&&Wd(t[2]||'','encapsulation',2)))) return true;
         if(Wd(t[0],'shutdown',4)){ x.cur.forEach(function(n){ x.P[n].shut=true; }); say('%LINK-5-CHANGED: '+x.cur.join(', ')+' administratively down','c'); return true; }
         if(Wd(t[0],'no')&&Wd(t[1]||'','shutdown',4)){ x.cur.forEach(function(n){ x.P[n].shut=false; }); return true; }
         if(Wd(t[0],'description',4)||Wd(t[0],'spanning-tree',2)) return true; }
       if(Wd(t[0],'vlan',2)&&t[1]&&/^\d+$/.test(t[1])){ var v=+t[1]; if(v<1||v>4094||(v>=1002&&v<=1005)){ say('% Bad VLAN','e'); return true; } if(!x.V[v]) x.V[v]='VLAN'+('000'+v).slice(-4); x.cv=v; x.mode='vlan'; return true; }
-      if(Wd(t[0],'no')&&Wd(t[1]||'','vlan',2)&&t[2]){ var w=+t[2]; if(w===1){ say('% Default VLAN 1 可能没有被删除.','e'); return true; } delete x.V[w]; return true; }
-      if(Wd(t[0],'interface',3)){ var isR=Wd(t[1]||'','range',1); var lst=ifs(line.split(/\s+/).slice(isR?2:1).join(''),isR); if(!lst){ say('% 不有效的接口类型和号码','e'); return true; } x.cur=lst; x.mode='ifc'; return true; }
+      if(Wd(t[0],'no')&&Wd(t[1]||'','vlan',2)&&t[2]){ var w=+t[2]; if(w===1){ say('% Default VLAN 1 may not be deleted.','e'); return true; } delete x.V[w]; return true; }
+      if(Wd(t[0],'interface',3)){ var isR=Wd(t[1]||'','range',1); var lst=ifs(line.split(/\s+/).slice(isR?2:1).join(''),isR); if(!lst){ say('% Invalid interface type and number','e'); return true; } x.cur=lst; x.mode='ifc'; return true; }
       return false; }
     /* ---------- router ---------- */
     function rIf(s){ var m=String(s||'').toLowerCase().replace(/\s+/g,'').match(/^(g|gi|gig|giga|gigabitethernet)0\/0(?:\.(\d+))?$/); if(!m) return null; return m[2]?'G0/0.'+m[2]:'G0/0'; }
     function subUp(n){ var p=D.R1.IF['G0/0']; return p.up&&D.R1.IF[n]&&!D.R1.IF[n].down; }
     function rShow(t){ var IF=D.R1.IF, ks=Object.keys(IF).sort();
-      if(Wd(t[0],'ip')&&Wd(t[1]||'','interface',3)&&Wd(t[2]||'','brief',2)){ var L=['接口 IP 地址 OK？']; ks.forEach(function(k){ var i=IF[k], ph=k==='G0/0', up=ph?i.up:subUp(k); L.push(pad('GigabitEthernet'+k.slice(1),23)+pad(i.ip===null?'unassigned':n2ip(i.ip),16)+pad('YES',4)+pad(i.ip===null?'unset':'manual',7)+pad(up?'up':(ph?'administratively down':'down'),22)+(up?'up':'down')); }); L.push(pad('GigabitEthernet0/1',23)+pad('unassigned',16)+'设置 YES 在管理层下载'); say(L.join('\n')); return; }
-      if(Wd(t[0],'ip')&&Wd(t[1]||'','route',2)){ var R=['代码：L是局部的，C是连接的，S是静态的','','最后选择的网关未设置','']; ks.forEach(function(k){ var i=IF[k]; if(k!=='G0/0'&&subUp(k)&&i.ip!==null&&i.enc){ var net=(i.ip&i.mask)>>>0; R.push('C        '+n2ip(net)+'/'+pfx(i.mask)+' is directly connected，GigabitEthernet 直接连接'+k.slice(1),'L        '+n2ip(i.ip)+'/32 is directly connected, GigabitEthernet'+k.slice(1)); } }); say(R.join('\n')); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1]||'','interface',3)&&Wd(t[2]||'','brief',2)){ var L=['Interface              IP-Address      OK? Method Status                Protocol']; ks.forEach(function(k){ var i=IF[k], ph=k==='G0/0', up=ph?i.up:subUp(k); L.push(pad('GigabitEthernet'+k.slice(1),23)+pad(i.ip===null?'unassigned':n2ip(i.ip),16)+pad('YES',4)+pad(i.ip===null?'unset':'manual',7)+pad(up?'up':(ph?'administratively down':'down'),22)+(up?'up':'down')); }); L.push(pad('GigabitEthernet0/1',23)+pad('unassigned',16)+'YES unset  administratively down down'); say(L.join('\n')); return; }
+      if(Wd(t[0],'ip')&&Wd(t[1]||'','route',2)){ var R=['Codes: L - local, C - connected, S - static','','Gateway of last resort is not set','']; ks.forEach(function(k){ var i=IF[k]; if(k!=='G0/0'&&subUp(k)&&i.ip!==null&&i.enc){ var net=(i.ip&i.mask)>>>0; R.push('C        '+n2ip(net)+'/'+pfx(i.mask)+' is directly connected, GigabitEthernet'+k.slice(1),'L        '+n2ip(i.ip)+'/32 is directly connected, GigabitEthernet'+k.slice(1)); } }); say(R.join('\n')); return; }
       if(Wd(t[0],'running-config',3)){ var C=['hostname R1','!']; ks.forEach(function(k){ var i=IF[k]; C.push('interface GigabitEthernet'+k.slice(1)); if(i.enc) C.push(' encapsulation dot1Q '+i.enc+(i.nat?' native':'')); C.push(i.ip===null?' no ip address':' ip address '+n2ip(i.ip)+' '+n2ip(i.mask)); if(k==='G0/0'&&!i.up) C.push(' shutdown'); C.push('!'); }); C.push('end'); say(C.join('\n')); return; }
-      say("在 '^' 标记中检测到 % 的无效输入.",'e'); }
+      say("% Invalid input detected at '^' marker.",'e'); }
     function rCmd(x,t,R,line){
-      if(Wd(t[0],'interface',3)){ var n=rIf(R.slice(1).join('')); if(!n){ say('% 不有效的接口类型和号码','e'); return true; } if(!x.IF[n]){ x.IF[n]={up:true,ip:null,mask:null,enc:null,nat:false}; } x.cur=n; x.mode=n.indexOf('.')>0?'sub':'ifc'; return true; }
+      if(Wd(t[0],'interface',3)){ var n=rIf(R.slice(1).join('')); if(!n){ say('% Invalid interface type and number','e'); return true; } if(!x.IF[n]){ x.IF[n]={up:true,ip:null,mask:null,enc:null,nat:false}; } x.cur=n; x.mode=n.indexOf('.')>0?'sub':'ifc'; return true; }
       if(x.mode==='ifc'||x.mode==='sub'){ var i=x.IF[x.cur];
-        if(Wd(t[0],'encapsulation',3)){ if(x.mode!=='sub'){ say("在 '^' 标记中检测到 % 的无效输入.",'e'); return true; } if(!Wd(t[1]||'','dot1q',4)||!/^\d+$/.test(t[2]||'')){ say('% Incomplete command.','e'); return true; } i.enc=+t[2]; i.nat=t[3]==='native'; return true; }
+        if(Wd(t[0],'encapsulation',3)){ if(x.mode!=='sub'){ say("% Invalid input detected at '^' marker.",'e'); return true; } if(!Wd(t[1]||'','dot1q',4)||!/^\d+$/.test(t[2]||'')){ say('% Incomplete command.','e'); return true; } i.enc=+t[2]; i.nat=t[3]==='native'; return true; }
         if(Wd(t[0],'ip')&&Wd(t[1]||'','address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ say('% Incomplete command.','e'); return true; } if(!maskOk(m)){ say('Bad mask /'+t[3]+' for address '+t[2],'e'); return true; }
           if(x.mode==='sub'&&!i.enc){ say('% Configuring IP routing on a LAN subinterface is only allowed if that subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q, or ISL vLAN.','e'); return true; }
-          for(var k in x.IF){ var j=x.IF[k]; if(k!==x.cur&&j.ip!==null&&((j.ip&j.mask)>>>0)===((a&m)>>>0)){ say('% '+n2ip((a&m)>>>0)+' 在 GigabitEthernet 上重叠'+k.slice(1),'e'); return true; } }
+          for(var k in x.IF){ var j=x.IF[k]; if(k!==x.cur&&j.ip!==null&&((j.ip&j.mask)>>>0)===((a&m)>>>0)){ say('% '+n2ip((a&m)>>>0)+' overlaps with GigabitEthernet'+k.slice(1),'e'); return true; } }
           i.ip=a; i.mask=m; return true; }
         if(Wd(t[0],'no')&&Wd(t[1]||'','shutdown',4)){ if(x.cur==='G0/0'&&!i.up){ i.up=true; say('%LINK-5-CHANGED: Interface GigabitEthernet0/0, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/0, changed state to up','c'); } else i.down=false; return true; }
         if(Wd(t[0],'shutdown',4)){ if(x.cur==='G0/0') i.up=false; else i.down=true; return true; }
@@ -836,30 +836,30 @@ h2{letter-spacing:.01em}
     /* ---------- tarmoq mantiqi ---------- */
     var PC={'PC-B1':{sw:'SW1',p:'Fa0/1',ip:'10.10.10.11',gw:'10.10.10.1'},'PC-D1':{sw:'SW1',p:'Fa0/6',ip:'10.10.20.11',gw:'10.10.20.1'},'PC-B2':{sw:'SW2',p:'Fa0/2',ip:'10.10.10.12',gw:'10.10.10.1'},'PC-T1':{sw:'SW2',p:'Fa0/11',ip:'10.10.30.11',gw:'10.10.30.1'}};
     function trunkUp(sw,n){ var p=D[sw].P[n]; if(p.shut) return false; if(sw==='SW1'&&n==='Gi0/2') return p.mode==='trunk'; if(n!=='Gi0/1') return false; var other=D[sw==='SW1'?'SW2':'SW1'].P['Gi0/1']; if(other.shut) return false; return (p.mode==='trunk'&&other.mode!=='access')||(other.mode==='trunk'&&p.mode!=='access'); }
-    function vOf(pc){ var p=D[pc.sw].P[pc.p]; if(p.shut) return {e:pc.sw+' '+pc.p+' o‘chirilgan (shutdown)'}; if(p.mode==='trunk') return {e:pc.sw+' '+pc.p+' 需要在trunk模式下访问计算机'}; if(!D[pc.sw].V[p.acc]) return {e:pc.sw+' da VLAN '+p.acc+' 不存在 （端口不活跃）'}; return {v:p.acc}; }
+    function vOf(pc){ var p=D[pc.sw].P[pc.p]; if(p.shut) return {e:pc.sw+' '+pc.p+' 已关闭（shutdown）'}; if(p.mode==='trunk') return {e:pc.sw+' '+pc.p+' 处于 trunk 模式——连接计算机需要 access 模式'}; if(!D[pc.sw].V[p.acc]) return {e:pc.sw+' da VLAN '+p.acc+' 不存在（port inactive）'}; return {v:p.acc}; }
     function l2(a,v,b,why){ if(a===b) return true; var p1=D.SW1.P['Gi0/1'], p2=D.SW2.P['Gi0/1'];
-      if(!trunkUp('SW1','Gi0/1')){ why.push('SW1SW2 电缆不是树干'+(p1.mode!=='trunk'&&p2.mode!=='trunk'?' (ikkala tomon dynamic auto yoki access)':'')); return false; }
-      if(!D.SW1.V[v]||!D.SW2.V[v]){ why.push('VLAN '+v+' '+(!D.SW1.V[v]?'SW1':'SW2')+' 没有数据库 行本无法传输'); return false; }
-      if(!has(p1,v)||!has(p2,v)){ why.push('VLAN '+v+' 没有在trunk的允许列表中 （'+(!has(p1,v)?'SW1':'SW2')+')'); return false; }
-      if(p1.nat!==p2.nat&&(v===p1.nat||v===p2.nat)){ why.push('不兼容本地 VLAN （'+p1.nat+' / '+p2.nat+'): VLAN '+v+' 它们会在无线上传到另一个 VLAN'); return false; }
+      if(!trunkUp('SW1','Gi0/1')){ why.push('SW1–SW2 之间的链路不是 trunk'+(p1.mode!=='trunk'&&p2.mode!=='trunk'?' （两端都是 dynamic auto 或 access）':'')); return false; }
+      if(!D.SW1.V[v]||!D.SW2.V[v]){ why.push('VLAN '+v+' '+(!D.SW1.V[v]?'SW1':'SW2')+' 的数据库中没有它——trunk 不会传输它'); return false; }
+      if(!has(p1,v)||!has(p2,v)){ why.push('VLAN '+v+' 不在该 trunk 的 allowed 列表中（'+(!has(p1,v)?'SW1':'SW2')+')'); return false; }
+      if(p1.nat!==p2.nat&&(v===p1.nat||v===p2.nat)){ why.push('native VLAN 不匹配（'+p1.nat+' / '+p2.nat+'): VLAN '+v+' 的帧不带标签发出，落入另一个 VLAN'); return false; }
       return true; }
     function toGw(pc,why){ var r=vOf(pc); if(r.e){ why.push(r.e); return false; } var v=r.v; if(!l2(pc.sw,v,'SW1',why)) return false;
-      if(!trunkUp('SW1','Gi0/2')){ why.push('SW1 Gi0/2 （向路由器） 不是干部'); return false; } var p=D.SW1.P['Gi0/2']; if(!has(p,v)){ why.push('在SW1 Gi0 / 2中上的VLAN '+v+' ruxsat etilmagan'); return false; }
-      if(!D.R1.IF['G0/0'].up){ why.push('打开R1 G0/0 （不需要关闭）'); return false; }
-      var sub=null; for(var k in D.R1.IF){ var i=D.R1.IF[k]; if(k!=='G0/0'&&i.enc===v&&!i.down) sub=k; } if(!sub){ why.push('R1 da VLAN '+v+' 这里有一个子接口 （封装点1Q '+v+') yo‘q'); return false; }
-      var i2=D.R1.IF[sub]; if(i2.ip===null||n2ip(i2.ip)!==pc.gw){ why.push('R1 '+sub+' manzili '+(i2.ip===null?'yo‘q':n2ip(i2.ip))+'电脑锁则是 '+pc.gw); return false; } return true; }
+      if(!trunkUp('SW1','Gi0/2')){ why.push('SW1 Gi0/2（连接路由器）不是 trunk'); return false; } var p=D.SW1.P['Gi0/2']; if(!has(p,v)){ why.push('SW1 Gi0/2 trunk 上的 VLAN '+v+' ruxsat etilmagan'); return false; }
+      if(!D.R1.IF['G0/0'].up){ why.push('R1 G0/0 已关闭（需要 no shutdown）'); return false; }
+      var sub=null; for(var k in D.R1.IF){ var i=D.R1.IF[k]; if(k!=='G0/0'&&i.enc===v&&!i.down) sub=k; } if(!sub){ why.push('R1 da VLAN '+v+' 对应的子接口（encapsulation dot1Q '+v+'）缺失'); return false; }
+      var i2=D.R1.IF[sub]; if(i2.ip===null||n2ip(i2.ip)!==pc.gw){ why.push('R1 '+sub+' 地址 '+(i2.ip===null?'否':n2ip(i2.ip))+'，而计算机的网关是 '+pc.gw); return false; } return true; }
     function ping(s,t){ var S=PC[s], why=[], ok=false, inter=false, dstIp;
       if(t==='GW'){ dstIp=S.gw; ok=toGw(S,why); }
       else { var T=PC[t]; dstIp=T.ip; var rs=vOf(S), rt=vOf(T);
-        if(S.ip.split('.').slice(0,3).join('.')===T.ip.split('.').slice(0,3).join('.')){ if(rs.e) why.push(rs.e); else if(rt.e) why.push(rt.e); else if(rs.v!==rt.v) why.push('两个计算机在同一子网上，但不同的VLAN （'+rs.v+' va '+rt.v+')'); else ok=l2(S.sw,rs.v,T.sw,why); }
+        if(S.ip.split('.').slice(0,3).join('.')===T.ip.split('.').slice(0,3).join('.')){ if(rs.e) why.push(rs.e); else if(rt.e) why.push(rt.e); else if(rs.v!==rt.v) why.push('两台计算机在同一子网，但在不同 VLAN（'+rs.v+' va '+rt.v+')'); else ok=l2(S.sw,rs.v,T.sw,why); }
         else { inter=true; ok=toGw(S,why)&&toGw(T,why); } }
       var L=['C:\\> ping '+dstIp,'','Pinging '+dstIp+' with 32 bytes of data:'];
       for(var i=0;i<4;i++) L.push(ok?'Reply from '+dstIp+': bytes=32 time<1ms TTL='+(inter?127:(t==='GW'?255:128)):'Request timed out.');
       L.push('','Packets: Sent = 4, Received = '+(ok?4:0)+', Lost = '+(ok?0:4)+' ('+(ok?0:100)+'% loss)');
-      var html=esc(L.join('\n'))+'\n'+(ok?'<span class="ok">✓ '+(inter?'VLAN’lararo: '+s+' → R1 (subinterfeys) → '+t:'在一个无路由器的 VLAN 中')+'</span>':'<span class="bad">✗ Sabab: '+esc(why.join('; '))+'</span>');
+      var html=esc(L.join('\n'))+'\n'+(ok?'<span class="ok">✓ '+(inter?'VLAN 间： '+s+' → R1 (subinterfeys) → '+t:'同一 VLAN 内，无需路由器参与')+'</span>':'<span class="bad">✗ Sabab: '+esc(why.join('; '))+'</span>');
       W.querySelector('.a10-pl').innerHTML=html; return ok; }
     var PASS={};
-    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a10-sc').textContent=n+' / 8'; if(window.KG&&window.KG.setScore) window.KG.setScore('a10-lab',n,8,'网络实验室：SW1，SW2，R1'); if(n===8&&window.KG) window.KG.toast(':ik-kubok: Bino tarmog‘i tayyor: VLAN, trunk va VLAN’lararo marshrut!'); }
+    function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a10-sc').textContent=n+' / 8'; if(window.KG&&window.KG.setScore) window.KG.setScore('a10-lab',n,8,'VLAN 实验室：SW1、SW2、R1'); if(n===8&&window.KG) window.KG.toast(':ik-kubok: 楼宇网络完成：VLAN、trunk 和 VLAN 间路由！'); }
     function acc(sw,a,b,v){ for(var i=a;i<=b;i++){ var p=D[sw].P['Fa0/'+i]; if(p.mode!=='access'||p.acc!==v) return false; } return true; }
     function check(){ var s1=D.SW1, s2=D.SW2, R=D.R1.IF;
       if(s1.V[10]&&s1.V[20]&&s1.V[30]&&s1.V[99]) done('v1');
@@ -869,35 +869,35 @@ h2{letter-spacing:.01em}
       var okR=R['G0/0'].up&&[10,20,30].every(function(v){ var k='G0/0.'+v; return R[k]&&R[k].enc===v&&R[k].ip!==null&&n2ip(R[k].ip)==='10.10.'+v+'.1'; }); if(okR) done('r1');
       if(PASS['PC-B1,PC-B2']) done('p1'); if(PASS['PC-B1,PC-D1']&&PASS['PC-T1,PC-D1']) done('p2');
       if(D.SW1.saved&&D.SW2.saved&&D.R1.saved&&DONE.v1&&DONE.a1&&DONE.t1&&DONE.s2&&DONE.r1) done('wr'); }
-    function help(x){ var m=x.mode; say(x.type==='sw'?{exec:'enable | show vlan brief | show interfaces trunk',priv:'configure terminal | show vlan brief | show interfaces trunk | show running-config | write memory | disable',conf:'vlan N | no vlan N | interface fa0/N | interface range fa0/A - B | interface gi0/N | end | do show ...',vlan:'name NOM | exit',ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan RO‘YXAT|add N|remove N|all | shutdown | no shutdown | exit | end'}[m]:{exec:'enable | show ip interface brief | show ip route',priv:'configure terminal | show ip interface brief | show ip route | show running-config | write memory',conf:'interface g0/0 | interface g0/0.N | end | do show ...',ifc:'no shutdown | shutdown | exit | end',sub:'encapsulation dot1Q N [native] | ip address IP NIQOB | exit | end'}[m],'c'); }
+    function help(x){ var m=x.mode; say(x.type==='sw'?{exec:'enable | show vlan brief | show interfaces trunk',priv:'configure terminal | show vlan brief | show interfaces trunk | show running-config | write memory | disable',conf:'vlan N | no vlan N | interface fa0/N | interface range fa0/A - B | interface gi0/N | end | do show ...',vlan:'name NOM | exit',ifc:'switchport mode access|trunk | switchport access vlan N | switchport trunk native vlan N | switchport trunk allowed vlan 列表|add N|remove N|all | shutdown | no shutdown | exit | end'}[m]:{exec:'enable | show ip interface brief | show ip route',priv:'configure terminal | show ip interface brief | show ip route | show running-config | write memory',conf:'interface g0/0 | interface g0/0.N | end | do show ...',ifc:'no shutdown | shutdown | exit | end',sub:'encapsulation dot1Q N [native] | ip address IP NIQOB | exit | end'}[m],'c'); }
     function run(raw){ var x=d(), line=raw.trim(); say(pr.textContent+raw); if(!line) return; hist.push(line); hi=hist.length; var t=line.toLowerCase().split(/\s+/), R=line.split(/\s+/);
       if(line==='?'||t[t.length-1]==='?'){ help(x); return; }
-      if(x.mode!=='exec'&&x.mode!=='priv'&&t[0]==='do'){ t=t.slice(1); R=R.slice(1); if(Wd(t[0],'show',2)){ (x.type==='sw'?swShow:function(a,b){rShow(b);})(x,t.slice(1)); return; } if(Wd(t[0],'write',2)){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; } say("在 '^' 标记中检测到 % 的无效输入.",'e'); return; }
+      if(x.mode!=='exec'&&x.mode!=='priv'&&t[0]==='do'){ t=t.slice(1); R=R.slice(1); if(Wd(t[0],'show',2)){ (x.type==='sw'?swShow:function(a,b){rShow(b);})(x,t.slice(1)); return; } if(Wd(t[0],'write',2)){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; } say("% Invalid input detected at '^' marker.",'e'); return; }
       if(x.mode==='exec'||x.mode==='priv'){
         if(x.mode==='exec'&&Wd(t[0],'enable',2)){ x.mode='priv'; prompt(); return; }
-        if(Wd(t[0],'show',2)){ if(x.mode==='exec'&&Wd(t[1]||'','running-config',3)){ say('% 无效输入 （先启用）','e'); return; } if(x.type==='sw') swShow(x,t.slice(1)); else rShow(t.slice(1)); return; }
-        if(x.mode==='priv'&&Wd(t[0],'configure',4)){ say('输入配置命令，每行一个. End with CNTL/Z'); x.mode='conf'; prompt(); return; }
+        if(Wd(t[0],'show',2)){ if(x.mode==='exec'&&Wd(t[1]||'','running-config',3)){ say('% Invalid input（请先执行 enable）','e'); return; } if(x.type==='sw') swShow(x,t.slice(1)); else rShow(t.slice(1)); return; }
+        if(x.mode==='priv'&&Wd(t[0],'configure',4)){ say('Enter configuration commands, one per line.  End with CNTL/Z.'); x.mode='conf'; prompt(); return; }
         if(x.mode==='priv'&&(Wd(t[0],'write',2)||(Wd(t[0],'copy',2)&&Wd(t[1]||'','running-config',3)))){ say('Building configuration...\n[OK]'); x.saved=true; check(); return; }
         if(x.mode==='priv'&&(Wd(t[0],'disable',4)||Wd(t[0],'exit',3))){ x.mode='exec'; prompt(); return; }
-        say("在 '^' 标记中检测到 % 的无效输入.",'e'); return; }
+        say("% Invalid input detected at '^' marker.",'e'); return; }
       if(Wd(t[0],'end',3)){ x.mode='priv'; prompt(); check(); return; }
       if(Wd(t[0],'exit',3)){ x.mode=x.mode==='conf'?'priv':'conf'; prompt(); check(); return; }
       var hnd=x.type==='sw'?swCmd(x,t,R,line):rCmd(x,t,R,line);
-      if(!hnd) say("在 '^' 标记中检测到 % 的无效输入.",'e'); else { x.saved=false; }
+      if(!hnd) say("% Invalid input detected at '^' marker.",'e'); else { x.saved=false; }
       prompt(); check(); }
     W.querySelector('.a10-dv').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; A=b.getAttribute('data-d'); W.querySelectorAll('.a10-dv button').forEach(function(z){ z.classList.toggle('on',z===b); }); o.innerHTML=d().buf; o.scrollTop=o.scrollHeight; prompt(); inp.focus(); });
     W.querySelector('.a10-pg').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var p=b.getAttribute('data-p').split(','); if(ping(p[0],p[1])) PASS[p.join(',')]=1; check(); });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ run(inp.value); inp.value=''; } else if(e.key==='ArrowUp'){ if(hi>0){ hi--; inp.value=hist[hi]; } e.preventDefault(); } else if(e.key==='ArrowDown'){ if(hi<hist.length-1){ hi++; inp.value=hist[hi]; } else { hi=hist.length; inp.value=''; } e.preventDefault(); } });
-    ['SW1','SW2','R1'].forEach(function(n){ A=n; say(n+' con0 is now available\n# Konsol tayyor. «?» — yordam.','c'); }); A='SW1'; o.innerHTML=d().buf; prompt();
+    ['SW1','SW2','R1'].forEach(function(n){ A=n; say(n+' con0 is now available\n# 控制台已就绪。“?”——帮助。','c'); }); A='SW1'; o.innerHTML=d().buf; prompt();
   })();
   </script>
 
   <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"双向式动态自动","task":"<p>完全配置SW1和SW2，只在Gi0/1端口 <code>switchport mode trunk</code> 不用写下来，只需要PC-B1 → PC-B2</p>","predict":{"q":"Natija?","o":["通过pingDTP自行进行链接","没有 ping 没有提取trunk","可以，但要慢","只有半个数据包可以通过"],"a":1},"result":"<code>Request timed out</code> SW1SW2线缆不是干","why":"2960 端口是默认的 <code>dynamic auto</code>双方都在等待，没有人邀请他们. <code>mode trunk</code> 另一个 （自动） 将加入它.","more":"在安全方面 ， 双方都很清楚 <code>mode trunk</code> + <code>nonegotiate</code> 字体是正确的."},
-   {"t":"在 SW2 没有 VLAN 10","task":"<p>在SW2 <code>no vlan 10</code> 输入命令并发送PC-B1 → PC-B2. 然后 <code>show vlan brief</code> 现在，请参阅</p>","predict":{"q":"Nima bo‘ladi?","o":["已 ping， VLAN 在树干中","无法 ping：SW2端口不活跃， VLAN数据库中没有","重载SW2","端口会自动切换到 VLAN 1 和 ping"],"a":1},"result":"Ping o‘tmaydi; Fa0/1–5 <code>show vlan brief</code>da ko‘rinmaydi","why":"端口将被连接到 VLAN 10，但是没有一个VLAN数据库端口不会传输流量 （无活跃）.只需重新创建VLAN."},
-   {"t":"子接口号 ≠ VLAN","task":"<p>R1 da <code>interface g0/0.20</code> ichida <code>encapsulation dot1Q 30</code> deb xato yozing (va .30 ni yaratmang). PC-T1 → PC-D1 ni yuboring.</p>","predict":{"q":"Natija?","o":["转移：子界面的编号是重要的，不是标签","无法传输： VLAN 20 不存在 dot1Q 20 子界面","发生了，因为它们都在路由器上.","路由器不会给出错误，所有人都会通过"],"a":1},"result":"O‘tmaydi","why":"Router kadrni <b>teg raqamiga</b> qarab subinterfeysga beradi. Subinterfeys nomidagi raqam (.20) — faqat qulaylik uchun yorliq; muhimi <code>encapsulation dot1Q N</code>.","more":"因此，在实践中，子接口号码总是与VLAN号码相同."},
-   {"t":"不兼容本地VLAN","task":"<p>在SW2 Gi0/1 <code>switchport trunk native vlan 10</code> 在SW1中留下99并将PC-B1 → PC-B2发送.</p>","predict":{"q":"Natija?","o":["O‘tadi","不能传输：VLAN 10 个从 SW2 完全退出，然后在 SW1 下降到 VLAN 99","只有播放","Trunk o‘chadi"],"a":1},"result":"O‘tmaydi; haqiqiy switchda <code>%CDP-4-NATIVE_VLAN_MISMATCH</code> xabari","why":"SW2将 VLAN 10 发送为 native，而SW1 将该不匹配的放到其 native VLAN （99） 上."}]
+  [{"t":"两端都是“dynamic auto”","task":"<p>完整配置 SW1 和 SW2，只是不要在 Gi0/1 端口上输入 <code>switchport mode trunk</code>。然后执行 PC-B1 → PC-B2。</p>","predict":{"q":"Natija?","o":["ping 通——DTP 会自动建立 trunk","ping 不通——trunk 没有建立","ping 通，但很慢","只有一半数据包能通过"],"a":1},"result":"<code>Request timed out</code>——“SW1–SW2 之间的链路不是 trunk”","why":"2960 端口默认是 <code>dynamic auto</code>：两端都在等待，谁也不发起。若一端配置 <code>mode trunk</code>，另一端（auto）就会随之建立。","more":"不过从安全角度看，正确的做法是在两端都明确配置 <code>mode trunk</code> + <code>nonegotiate</code>。"},
+   {"t":"SW2 上没有 VLAN 10","task":"<p>在 SW2 上执行 <code>no vlan 10</code> 命令，然后执行 PC-B1 → PC-B2。接着查看 <code>show vlan brief</code>。</p>","predict":{"q":"会发生什么？","o":["ping 通，trunk 上有该 VLAN","ping 不通：SW2 端口为 inactive，数据库中没有该 VLAN","SW2 会重启","端口自动转入 VLAN 1，ping 通"],"a":1},"result":"ping 不通；<code>show vlan brief</code> 中看不到 Fa0/1–5","why":"端口仍然划分在 VLAN 10，但数据库中没有该 VLAN——端口不转发流量（inactive）。重新创建该 VLAN 即可。"},
+   {"t":"子接口编号 ≠ VLAN","task":"<p>在 R1 的 <code>interface g0/0.20</code> 下故意错写成 <code>encapsulation dot1Q 30</code>（且不创建 .30）。然后执行 PC-T1 → PC-D1。</p>","predict":{"q":"Natija?","o":["能通：起作用的是子接口编号，而不是标签","不通：没有为 VLAN 20 配置 dot1Q 20 的子接口","能通，因为两者都在路由器上","路由器不报错，全部都能通"],"a":1},"result":"不通","why":"路由器根据<b>标签号</b>把帧交给子接口。子接口名称中的数字（.20）只是方便识别的标记；真正起作用的是 <code>encapsulation dot1Q N</code>。","more":"因此实践中子接口编号总是与 VLAN 号保持一致——以免混淆。"},
+   {"t":"native VLAN 不匹配","task":"<p>在 SW2 的 Gi0/1 上配置 <code>switchport trunk native vlan 10</code>（SW1 保持 99），然后执行 PC-B1 → PC-B2。</p>","predict":{"q":"Natija?","o":["通过","不通：VLAN 10 的帧从 SW2 不带标签发出，在 SW1 上落入 VLAN 99","只有广播能通过","trunk 断开"],"a":1},"result":"不通；真实交换机上会出现 <code>%CDP-4-NATIVE_VLAN_MISMATCH</code> 消息","why":"SW2 把 VLAN 10 当作 native，不带标签发送，而 SW1 把无标签帧放入自己的 native VLAN（99）。"}]
   </script></div>
 </section>
 
@@ -1096,7 +1096,7 @@ for _ in range(m):
   </script></div>
 
   <div class="w-order" data-title="7. 接入新楼层：操作步骤顺序" data-desc="三楼要增加 SW3（需要 VLAN 10 和 30）。请排出正确顺序。"><script type="application/json">
-  ["设置SW3的主机名，管理VLAN （99） 和SSH","在 SW3 中创建 VLAN 10，30，99","将SW3接入端口连接到VLAN","两侧的SW2SW3电缆 （native 99）","检查SW2 中的trunk allowed列表，并使用add扩展","显示接口与trunk和ping进行检查，保存配置"]
+  ["在 SW3 上配置 hostname、管理 VLAN（99）和 SSH","在 SW3 上创建 VLAN 10、30、99","把 SW3 的 access 端口划分到各 VLAN","将 SW2–SW3 链路两端都配置为 trunk（native 99）","检查 SW2 上的 trunk allowed 列表，必要时用 add 扩充","用 show interfaces trunk 和 ping 验证，并保存配置"]
   </script></div>
 </section>
 
@@ -1183,11 +1183,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"两个2960交换机之间的电缆的两端都被置.是否可以提升干部？","o":["没有  都是 dynamic auto","是  自动匹配 DTP","是的，但仅适用于 VLAN 1","只有当它是ACL"],"a":0,"e":"auto + auto = access. Kamida bir tomonda <code>mode trunk</code> (yoki desirable) kerak."},
-   {"q":"添加VLAN 40到现有树干的正确命令是什么？","o":["切换端子托盘允许 vlan add 40","switchport trunk allowed vlan 40","switchport access vlan 40","vlan 40 trunk"],"a":0,"e":"<code>add</code>您的列表将被更换."},
-   {"q":"路由器的子界面会根据哪些数据来接受图像？","o":["在 encapsulation dot1Q 上的 VLAN 号码","在子界面名称的数字上","IP manzilga","MAC manzilga"],"a":0,"e":"Teg raqami muhim; nom — faqat yorliq."},
-   {"q":"没有 VLAN 30 端口，如果需要通过干部切换器创建一个 VLAN 30，该如何？","o":["是  如果 VLAN 不在数据库中 ，则trunk不会传输","没有  将所有数据传输","如果只有VTP","Faqat L3 switchda"],"a":0,"e":"只有现有 VLAN 才能被列为\"Vlans allowed and active\"."},
-   {"q":"10.20.0.0/22 blokidan 300 hostli VLAN uchun eng kichik subnet?","o":["/23 (510 host)","/24 (254 host)","/22 (1022 host)","/25 (126 host)"],"a":0,"e":"/24 — 254 ta, yetmaydi; /23 — 510 ta."}]
+  [{"q":"两台 2960 交换机之间链路的两端都保持默认配置。trunk 能建立吗？","o":["不能——两端都是 dynamic auto","能——DTP 会自动协商","能，但只用于 VLAN 1","只有配置了 ACL 才行"],"a":0,"e":"auto + auto = access。至少一端需要 <code>mode trunk</code>（或 desirable）。"},
+   {"q":"向现有 trunk 添加 VLAN 40 的正确命令是哪一条？","o":["switchport trunk allowed vlan add 40","switchport trunk allowed vlan 40","switchport access vlan 40","vlan 40 trunk"],"a":0,"e":"不加 <code>add</code> 则整个列表会被替换。"},
+   {"q":"路由器子接口依据什么信息接收帧？","o":["encapsulation dot1Q 中的 VLAN 号","子接口名称中的数字","IP manzilga","MAC manzilga"],"a":0,"e":"起作用的是标签号；名称只是个标记。"},
+   {"q":"交换机上没有 VLAN 30 的端口，但 VLAN 30 需要经 trunk 穿过它时，是否需要在该交换机上创建 VLAN 30？","o":["需要——数据库中没有该 VLAN，trunk 就不会传输它","不需要——trunk 会传输所有 VLAN","只有使用 VTP 时才需要","只有三层交换机才需要"],"a":0,"e":"“Vlans allowed and active”列表只包含已存在的 VLAN。"},
+   {"q":"从地址块 10.20.0.0/22 中，为 300 台主机的 VLAN 划分的最小子网是什么？","o":["/23 (510 host)","/24 (254 host)","/22 (1022 host)","/25 (126 host)"],"a":0,"e":"/24 为 254 个，不够；/23 为 510 个。"}]
   </script></div>
 </section>
 
@@ -1209,7 +1209,7 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习课题：<b>“学习 VLAN 技术，并就其在实际案例中的应用撰写分析。”</b>（6学时）。本次实践课要求：在 Cisco Packet Tracer 中搭建你所分题目的拓扑，配置 VLAN、中继和 VLAN 间路由，然后用任务4中你编写的 VLSM 程序计算地址规划。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","Internet-kafe: VLAN O‘YIN (60), KASSA (5), MEHMON (120), CCTV (12); blok 192.168.40.0/24.","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","Hokimlik: 5 bo‘lim VLAN’i (har biri 20–60 host) + MGMT 99; ikki qavat, ikki switch.","Maktab: o‘qituvchilar (40), kompyuter sinfi (35), ma’muriyat (15), Wi-Fi (200); blok 10.8.0.0/23.","Uzum ombori: skanerlar (150), kassalar (20), ofis (40), IoT sensorlar (60); L3 switch.","Shifoxona: qabulxona (25), laboratoriya (30), PACS (10), bemorlar Wi-Fi (250); native VLAN 999.","TTJ: 4 qavat, har qavat VLAN’i 60 talaba; MGMT; trunk allowed ro‘yxatlari aniq.","IT 园区办公室： DEV （50），QA （20），HR （5），VoIP （语音 VLAN 150），客户 （30）.","Zavod: ofis (40), sex PLC (25), kameralar (30), MGMT (10); trunkda faqat kerakli VLAN’lar.","Universitet kafedrasi: o‘qituvchilar (20), laboratoriya 1 va 2 (har biri 30), server (6); blok 10.10.40.0/24."]
+  ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","网吧：VLAN 分为游戏（60）、收银（5）、访客（120）、CCTV（12）；地址块 192.168.40.0/24。","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","政府（hokimiyat）：5 个部门的 VLAN（每个 20–60 台主机）+ MGMT 99；两层楼、两台交换机。","学校：教师（40）、计算机教室（35）、行政（15）、Wi-Fi（200）；地址块 10.8.0.0/23。","Uzum 仓库：扫描器（150）、收银台（20）、办公室（40）、IoT 传感器（60）；三层交换机。","医院：接诊处（25）、化验室（30）、PACS（10）、患者 Wi-Fi（250）；native VLAN 999。","学生宿舍：4 层楼，每层 VLAN 供 60 名学生使用；MGMT；trunk allowed 列表要精确。","IT Park 办公室：DEV（50）、QA（20）、HR（5）、VoIP（voice VLAN 150）、访客（30）。","工厂：办公室（40）、车间 PLC（25）、摄像头（30）、MGMT（10）；trunk 上只放行必要的 VLAN。","大学教研室：教师（20）、实验室 1 和 2（各 30）、服务器（6）；地址块 10.10.40.0/24。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1406,7 +1406,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1420,7 +1420,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1552,7 +1552,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

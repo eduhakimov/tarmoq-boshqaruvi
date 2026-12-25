@@ -653,14 +653,14 @@ h2{letter-spacing:.01em}
   [
    {"t":"The OSI model (Open Systems Interconnection)","d":"A reference 7-layer model standardized by ISO in 1984 (ISO 7498). A \"common language\" for explaining network functions and for troubleshooting."},
    {"t":"The TCP/IP model","d":"The protocol stack the Internet actually runs on. In its classic form it has 4 layers: link, internet, transport, application (RFC 1122)."},
-   {"t":"Qatlam (layer)","d":"A set of specific functions. Each layer uses the service of the layer below and serves the layer above."},
+   {"t":"Layer","d":"A set of specific functions. Each layer uses the service of the layer below and serves the layer above."},
    {"t":"Inkapsulyatsiya (encapsulation)","d":"Each layer adding its own header to the data as it goes from top to bottom."},
    {"t":"PDU (Protocol Data Unit)","d":"The name of the unit of data at a layer: data → segment/datagram → packet → frame → bits."},
-   {"t":"Sarlavha (header)","d":"Service information a layer adds: addresses, ports, sequence numbers, checksum."},
+   {"t":"Header","d":"Service information a layer adds: addresses, ports, sequence numbers, checksum."},
    {"t":"MAC manzil","d":"Layer 2 (data link) address, 48 bits: <code>3C-52-82-1A-7F-07</code>. Used only inside the local segment."},
-   {"t":"IP manzil","d":"3-qatlam (tarmoq) manzili: <code>10.20.5.37</code>. Paketni tarmoqlar orasida yetkazish uchun."},
+   {"t":"IP address","d":"Layer 3 (network) address: <code>10.20.5.37</code>. Used to deliver a packet across networks."},
    {"t":"Port","d":"A layer 4 (transport) number, 0–65535: it shows which application or service a segment belongs to (443 — HTTPS, 22 — SSH)."},
-   {"t":"Soket (socket)","d":"IP manzil + port + protokol juftligi: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Bitta ulanishni aniq belgilaydi."}
+   {"t":"Soket (socket)","d":"IP address + port + protocol pair: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. It uniquely identifies one connection."}
   ]
   </script></div>
 </section>
@@ -717,20 +717,20 @@ h2{letter-spacing:.01em}
     var PDU=[
       [['d','HTTP: GET / Host: uzum.uz',420]],
       [['t','TLS record header',5],['d','encrypted HTTP (unreadable)',444]],
-      [['s','TLS seansi #a91f',0],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
-      [['tcp','TCP 51544→443',20],['t','TLS',5],['d','shifrlangan ma’lumot',444]],
-      [['ip','IP 10.20.5.37→203.0.113.10',20],['tcp','TCP',20],['d','TLS + ma’lumot',449]],
-      [['eth','Eth 3C:52..→00:1A:2B..',14],['ip','IP',20],['tcp','TCP',20],['d','TLS + ma’lumot',449],['fcs','FCS',4]],
+      [['s','TLS seansi #a91f',0],['t','TLS',5],['d','encrypted data',444]],
+      [['tcp','TCP 51544→443',20],['t','TLS',5],['d','encrypted data',444]],
+      [['ip','IP 10.20.5.37→203.0.113.10',20],['tcp','TCP',20],['d','TLS + data',449]],
+      [['eth','Eth 3C:52..→00:1A:2B..',14],['ip','IP',20],['tcp','TCP',20],['d','TLS + data',449],['fcs','FCS',4]],
       [['bit','01010101 … preamble + frame bits … 1011',0]]
     ];
     var TXT=[
-      ['<b>7 — Ilova.</b> Brauzer HTTP so‘rovini tuzadi: <code>GET / HTTP/1.1</code>, <code>Host: uzum.uz</code>. Undan oldin DNS ham ishlagan: «uzum.uz» nomi IP manzilga aylantirilgan.','GET / HTTP/1.1\r\nHost: uzum.uz\r\nUser-Agent: Mozilla/5.0 ...\r\nAccept: text/html'],
-      ['<b>6 — Presentation.</b> Because it is HTTPS, TLS encrypts the data. Now no one along the way (neither the Wi-Fi owner nor the provider) can read the content of the request. Encoding (UTF-8) and compression are also tasks of this layer.','17 03 03 01 bc   ← TLS: 0x17 = ilova ma’lumoti, 0x0303 = TLS 1.2/1.3 yozuv formati\n8f 2a c1 9e 44 07 b3 ... (shifrlangan baytlar)'],
-      ['<b>5 — Session.</b> The session between the browser and the server is maintained: TLS session keys are reused and many requests are sent over one TCP connection. In practice, in TCP/IP this task is done by the application and TLS.','Seans: client_random=5f1c..., kalitlar kelishilgan\nKeep-Alive: bitta ulanishda bir nechta so‘rov'],
-      ['<b>4 — Transport.</b> A TCP header is added: the source port is random (51544), the destination port is 443 (HTTPS). The sequence number (seq), acknowledgment (ack) and window serve reliable delivery. Now this is a <b>segment</b>.','c9 58  01 bb   ← manba port 51544, manzil port 443\n6b 3f 10 a2   ← seq\n00 00 a8 11   ← ack\n50 18 01 f6   ← sarlavha uzunligi=20, bayroqlar PSH+ACK, oyna=502'],
-      ['<b>3 — Tarmoq.</b> IP sarlavhasi: manba 10.20.5.37 (noutbuk), manzil 203.0.113.10 (server; hujjatlar uchun ajratilgan misol manzil). TTL=128, protokol=6 (TCP). Endi bu <b>paket</b> — routerlar faqat shu sarlavhaga qaraydi.','45 00 01 e9   ← versiya 4, sarlavha 20 bayt, umumiy uzunlik 489\n1c 46 40 00   ← identifikator, DF bayrog‘i\n80 06 .. ..   ← TTL=128, protokol=6 (TCP), nazorat yig‘indisi\n0a 14 05 25   ← manba 10.20.5.37\ncb 00 71 0a   ← manzil 203.0.113.10'],
-      ['<b>2 — Kanal.</b> Ethernet sarlavhasi: manzil MAC — <b>serverniki emas, shlyuz (router)niki</b>! Server boshqa tarmoqda, kadr faqat keyingi «sakrash»gacha boradi. EtherType 0x0800 = IPv4. Oxiriga FCS (CRC-32) qo‘shiladi. Endi bu <b>kadr</b>.','00 1a 2b 3c 4d 01   ← manzil MAC (shlyuz 10.20.5.1)\n3c 52 82 1a 7f 07   ← manba MAC (noutbuk)\n08 00              ← EtherType: IPv4\n... IP paket ...\nd4 1e 7a 0c        ← FCS (CRC-32)'],
-      ['<b>1 — Physical.</b> The frame turns into bits and is transmitted as an electrical signal on a cable, as light on fiber and as a radio wave on Wi-Fi. A 7-byte preamble and a 1-byte SFD are added in front — so that the receiver can synchronize.','10101010 10101010 ... 10101011   ← preambula + SFD\n00000000 00011010 00101011 ...   ← kadr bitlari\n1000BASE-T: 4 juft sim, 125 Mbod har juftda']
+      ['<b>7 — Application.</b> The browser builds an HTTP request: <code>GET / HTTP/1.1</code>, <code>Host: uzum.uz</code>. DNS has already worked before this: the name “uzum.uz” was turned into an IP address.','GET / HTTP/1.1\r\nHost: uzum.uz\r\nUser-Agent: Mozilla/5.0 ...\r\nAccept: text/html'],
+      ['<b>6 — Presentation.</b> Because it is HTTPS, TLS encrypts the data. Now no one along the way (neither the Wi-Fi owner nor the provider) can read the content of the request. Encoding (UTF-8) and compression are also tasks of this layer.','17 03 03 01 bc   ← TLS: 0x17 = application data, 0x0303 = TLS 1.2/1.3 record format\n8f 2a c1 9e 44 07 b3 ... (encrypted bytes)'],
+      ['<b>5 — Session.</b> The session between the browser and the server is maintained: TLS session keys are reused and many requests are sent over one TCP connection. In practice, in TCP/IP this task is done by the application and TLS.','Session: client_random=5f1c..., keys agreed\nKeep-Alive: several requests over one connection'],
+      ['<b>4 — Transport.</b> A TCP header is added: a random source port (51544), destination port 443 (HTTPS). Sequence number (seq), acknowledgement (ack) and window are for reliable delivery. Now this is a <b>segment</b>.','c9 58  01 bb   ← source port 51544, destination port 443\n6b 3f 10 a2   ← seq\n00 00 a8 11   ← ack\n50 18 01 f6   ← header length=20, flags PSH+ACK, window=502'],
+      ['<b>3 — Network.</b> IP header: source 10.20.5.37 (laptop), destination 203.0.113.10 (server; an example address reserved for documentation). TTL=128, protocol=6 (TCP). Now this is a <b>packet</b>: routers look only at this header.','45 00 01 e9   ← version 4, header 20 bytes, total length 489\n1c 46 40 00   ← identification, DF flag\n80 06 .. ..   ← TTL=128, protocol=6 (TCP), checksum\n0a 14 05 25   ← source 10.20.5.37\ncb 00 71 0a   ← destination 203.0.113.10'],
+      ['<b>2 — Data link.</b> Ethernet header: the destination MAC is <b>not the server\'s but the gateway\'s (router\'s)</b>! The server is in another network, so the frame travels only to the next hop. EtherType 0x0800 = IPv4. An FCS (CRC-32) is appended at the end. Now this is a <b>frame</b>.','00 1a 2b 3c 4d 01   ← destination MAC (gateway 10.20.5.1)\n3c 52 82 1a 7f 07   ← source MAC (laptop)\n08 00              ← EtherType: IPv4\n... IP packet ...\nd4 1e 7a 0c        ← FCS (CRC-32)'],
+      ['<b>1 — Physical.</b> The frame turns into bits and is transmitted as an electrical signal on a cable, as light on fiber and as a radio wave on Wi-Fi. A 7-byte preamble and a 1-byte SFD are added in front — so that the receiver can synchronize.','10101010 10101010 ... 10101011   ← preamble + SFD\n00000000 00011010 00101011 ...   ← frame bits\n1000BASE-T: 4 wire pairs, 125 Mbaud on each pair']
     ];
     var step=0, recv=false, stack=w.querySelector('.m02e-stack');
     L.forEach(function(n,i){ var r=document.createElement('div'); r.className='m02e-row'; r.innerHTML='<div class="m02e-ln">'+n+'</div><div class="m02e-pdu"></div>'; stack.appendChild(r); });
@@ -743,12 +743,12 @@ h2{letter-spacing:.01em}
         if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bayt)':''); p.appendChild(s); }); }
       });
       var t=TXT[idx];
-      w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Qabul qiluvchi:</b> '+['The server\'s web application received the request and is preparing a response.','TLS decrypts the data — now the HTTP text is visible.','The session context is restored.','TCP sees the port (443), hands the segment to the web server process and sends an ACK.','The IP address belongs to the server — the packet is passed upward.','The server\'s network card checks the FCS, the MAC is its own — the header is removed.','The signal was received and converted to bits.'][idx]+'<br><span style="color:var(--muted)">When sending, at this layer:</span> ':'')+t[0];
+      w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Receiver:</b> '+['The server\'s web application received the request and is preparing a response.','TLS decrypts the data — now the HTTP text is visible.','The session context is restored.','TCP sees the port (443), hands the segment to the web server process and sends an ACK.','The IP address belongs to the server — the packet is passed upward.','The server\'s network card checks the FCS, the MAC is its own — the header is removed.','The signal was received and converted to bits.'][idx]+'<br><span style="color:var(--muted)">When sending, at this layer:</span> ':'')+t[0];
       w.querySelector('.m02e-hex').textContent=t[1];
-      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Yuborish: inkapsulyatsiya';
+      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Sending: encapsulation';
       var over=14+4+20+20+5;
       w.querySelector('.m02e-st').textContent=(!recv&&step===6)?'Total frame: 420 bytes of payload + '+over+' bytes of headers (TLS+TCP+IP+Ethernet+FCS) + 24 bytes of encryption overhead. Efficiency ≈ '+Math.round(420/(420+over+24)*100)+'%':'Step '+(step+1)+' / 7';
-      if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Inkapsulyatsiya simulyatori');
+      if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Encapsulation simulator');
     }
     w.querySelector('.m02e-next').addEventListener('click',function(){ if(step<6) step++; else if(!recv){ recv=true; step=0; } render(); });
     w.querySelector('.m02e-back').addEventListener('click',function(){ if(step>0) step--; else if(recv){ recv=false; step=6; } render(); });
@@ -760,7 +760,7 @@ h2{letter-spacing:.01em}
   <div class="callout warn"><span class="ct">Key point</span><p>The frame is <b>re-created</b> at every router along the way: MAC addresses change at each "hop", while IP addresses (without NAT) stay unchanged to the end. If you cannot find the server's MAC address in Wireshark, that is not a mistake — the frame carries the gateway's MAC address.</p></div>
 
   <div class="w-order" data-title="Arrange the OSI layers from bottom to top"><script type="application/json">
-  ["Fizik (Physical)","Data Link","Tarmoq (Network)","Transport","Seans (Session)","Taqdimot (Presentation)","Ilova (Application)"]
+  ["Physical","Data Link","Tarmoq (Network)","Transport","Seans (Session)","Presentation","Application"]
   </script></div>
 </section>
 
@@ -856,13 +856,13 @@ Image Name                     PID Session Name        Session#    Mem Usage
 dns.exe                       2716 Services                   0     98,412 K</pre></div>
 
   <div class="w-match" data-title="Match the service to its port"><script type="application/json">
-  [["SSH","TCP 22"],["DNS","UDP/TCP 53"],["DHCP server","UDP 67"],["HTTPS","TCP 443"],["SNMP so‘rovlari","UDP 161"],["RDP","TCP 3389"],["SMB (shared folders)","TCP 445"]]
+  [["SSH","TCP 22"],["DNS","UDP/TCP 53"],["DHCP server","UDP 67"],["HTTPS","TCP 443"],["SNMP requests","UDP 161"],["RDP","TCP 3389"],["SMB (shared folders)","TCP 445"]]
   </script></div>
 
   <div class="w-trials" data-title="Predict: which protocol worked?"><script type="application/json">
-  [{"t":"A new computer connected to the network","task":"<p>Kompyuter tarmoq kabeli ulangan zahoti, hech narsa sozlanmasdan <code>10.20.5.41</code> manzilini, shlyuz va DNS ni oldi.</p>","predict":{"q":"Which protocol worked?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP UDP 67/68 orqali IP sozlamalarini avtomatik beradi. Agar DHCP server javob bermasa, Windows 169.254.x.x (APIPA) manzil oladi."},
-   {"t":"Birinchi ping","task":"<p>Ma’mur <code>arp -d *</code> bilan ARP keshini tozalab, <code>ping 10.20.5.1</code> yubordi. Wireshark’da ICMP dan oldin yana bitta so‘rov ko‘rindi.</p>","predict":{"q":"Which request was sent before ICMP?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS so‘rovi","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"To send a frame, the gateway's MAC address is needed. The cache is empty — ARP is asked first."},
-   {"t":"Site name and IP","task":"<p><code>ping 8.8.8.8</code> javob beradi, lekin <code>ping google.com</code> — «Ping request could not find host».</p>","predict":{"q":"Which protocol (service) is not working?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — the name does not turn into an IP","why":"IP darajasida aloqa bor (8.8.8.8 ga ping o‘tyapti). Muammo — nomlarni hal qilishda: DNS server manzili noto‘g‘ri yoki DNS server ishlamayapti."}]
+  [{"t":"A new computer connected to the network","task":"<p>As soon as the network cable was plugged in, without any configuration the computer received the address <code>10.20.5.41</code>, a gateway and DNS.</p>","predict":{"q":"Which protocol worked?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP hands out IP settings automatically over UDP 67/68. If the DHCP server does not respond, Windows takes a 169.254.x.x (APIPA) address."},
+   {"t":"First ping","task":"<p>The administrator cleared the ARP cache with <code>arp -d *</code> and sent <code>ping 10.20.5.1</code>. In Wireshark one more request appeared before the ICMP.</p>","predict":{"q":"Which request was sent before ICMP?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS query","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"To send a frame, the gateway's MAC address is needed. The cache is empty — ARP is asked first."},
+   {"t":"Site name and IP","task":"<p><code>ping 8.8.8.8</code> gets a reply, but <code>ping google.com</code> says “Ping request could not find host”.</p>","predict":{"q":"Which protocol (service) is not working?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — the name does not turn into an IP","why":"There is connectivity at the IP level (ping to 8.8.8.8 works). The problem is name resolution: the DNS server address is wrong or the DNS server is not working."}]
   </script></div>
 </section>
 
@@ -921,17 +921,17 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
   <script>
   (function(){
     var w=document.getElementById('m02-tri'); if(!w) return;
-    var N=['L1 Fizik','L2 Kanal','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Taqdim.','L7 Ilova'];
+    var N=['L1 Physical','L2 Data Link','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Present.','L7 Application'];
     var T=[
       ['#4102 · 214-xona','The computer says "Network cable unplugged". The cable is plugged into the socket, but the LED on the network card does not light up at all.',1,'No signal — the cable, connector, wall socket or switch port. A cable tester and <code>show interfaces status</code> (notconnect).'],
       ['#4103 · Kommutator jurnali','%SW_MATM-4-MACFLAP_NOTIF: Host 3c52.821a.7f07 in vlan 10 is flapping between port Gi0/5 and port Gi0/6',2,'One MAC "jumps" between two ports — a sign of a loop at layer 2. Check the STP state and the cable connections.'],
-      ['#4104 · Buxgalteriya','Windows xabari: «Windows has detected an IP address conflict». Ikki kompyuterda ham 10.20.5.37 manzili.',3,'The IP address is layer 3. Someone set a static address from the DHCP pool. Make an exclusion or a reservation in DHCP.'],
-      ['#4105 · Masofaviy ish','<code>ping 10.20.0.25</code> javob beradi, lekin <code>Test-NetConnection 10.20.0.25 -Port 3389</code> → TcpTestSucceeded: False',4,'Layer 3 is fine, the TCP port is closed: a Windows Firewall rule or the RDP service is off. This is a sign of layer 4.'],
-      ['#4106 · Kutubxona sayti','Brauzer: NET::ERR_CERT_DATE_INVALID. Boshqa saytlar ishlaydi.',6,'Certificates and TLS encryption belong to the presentation layer in OSI. The server certificate has expired or the computer\'s clock is wrong.'],
-      ['#4107 · Dekanat','<code>ping 8.8.8.8</code> ishlaydi, <code>ping hemis.adu.local</code> → «could not find host».',7,'Turning a name into an IP is DNS, an application-layer service. Check the DNS server address in <code>ipconfig /all</code>.'],
-      ['#4108 · Server xonasi','Optik modul: <code>Rx power: -32.5 dBm</code> (me’yor −1 … −14 dBm). Port tez-tez down/up bo‘lyapti.',1,'The light signal is too weak — a dirty connector or a damaged fiber. A pure layer 1 problem.'],
+      ['#4104 · Buxgalteriya','Windows message: “Windows has detected an IP address conflict”. Both computers have the address 10.20.5.37.',3,'The IP address is layer 3. Someone set a static address from the DHCP pool. Make an exclusion or a reservation in DHCP.'],
+      ['#4105 · Masofaviy ish','<code>ping 10.20.0.25</code> gets a reply, but <code>Test-NetConnection 10.20.0.25 -Port 3389</code> → TcpTestSucceeded: False',4,'Layer 3 is fine, the TCP port is closed: a Windows Firewall rule or the RDP service is off. This is a sign of layer 4.'],
+      ['#4106 · Kutubxona sayti','Browser: NET::ERR_CERT_DATE_INVALID. Other sites work.',6,'Certificates and TLS encryption belong to the presentation layer in OSI. The server certificate has expired or the computer\'s clock is wrong.'],
+      ['#4107 · Dekanat','<code>ping 8.8.8.8</code> works, <code>ping hemis.adu.local</code> → «could not find host».',7,'Turning a name into an IP address is DNS, an application layer service. Check the DNS server address in <code>ipconfig /all</code>.'],
+      ['#4108 · Server xonasi','Optical module: <code>Rx power: -32.5 dBm</code> (normal −1 … −14 dBm). The port keeps going down/up.',1,'The light signal is too weak — a dirty connector or a damaged fiber. A pure layer 1 problem.'],
       ['#4109 · 3-qavat','Port <code>err-disabled</code> holatida. Jurnal: %PORT_SECURITY-2-PSECURE_VIOLATION … caused by MAC address a8db.0326.5e90',2,'Port security caught an unauthorized MAC address — a data link layer mechanism.'],
-      ['#4110 · Filial routeri','<code>show ip route</code> da 10.30.0.0/16 (Asaka filiali) tarmog‘iga yozuv yo‘q. Filialga ping — «Destination host unreachable».',3,'A missing route is the network layer. Add a static route or check the dynamic routing neighbor.'],
+      ['#4110 · Filial routeri','<code>show ip route</code> has no entry for the 10.30.0.0/16 network (Asaka branch). Ping to the branch gives “Destination host unreachable”.',3,'A missing route is the network layer. Add a static route or check the dynamic routing neighbor.'],
       ['#4111 · 1C foydalanuvchilari','After 30 minutes of inactivity the application says "session ended" and asks for a login again. The network has not dropped.',5,'Keeping and ending a session is a session layer task (the session timeout setting).'],
       ['#4112 · Pochta','In letters, characters like "Ð¡Ð°Ð»Ð¾Ð¼" appear instead of the text.',6,'Character encoding (a mismatch between UTF-8 and another encoding) — the presentation layer.'],
       ['#4113 · Veb-portal','"503 Service Unavailable" appears instead of the page. The connection to the port works, the TLS certificate is correct.',7,'The connection and encryption work, the application itself is returning the response — the web application or the service behind it has stopped.']
@@ -950,10 +950,10 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
       bt.querySelectorAll('button').forEach(function(x,j){ x.disabled=true; if(j+1===t[2]) x.className='btn sm ok'; });
       if(!ok) b.className='btn sm no';
       pr.children[i].className=ok?'ok':'no';
-      w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>To‘g‘ri.</b> ':':ik-xato: <b>To‘g‘ri javob: '+N[t[2]-1]+'.</b> ')+t[3];
+      w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>Correct.</b> ':':ik-xato: <b>Correct answer: '+N[t[2]-1]+'.</b> ')+t[3];
       w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
       var nx=w.querySelector('.m02t-nx'); nx.disabled=false;
-      if(i===T.length-1){ nx.textContent='Qaytadan boshlash'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Tickets by layer'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: Siz tayyor NOC navbatchisisiz!'); }
+      if(i===T.length-1){ nx.textContent='Start again'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Tickets by layer'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: You are a ready NOC duty engineer!'); }
     }
     w.querySelector('.m02t-nx').addEventListener('click',function(){ if(i<T.length-1){ i++; } else { i=0; sc=0; pr.querySelectorAll('i').forEach(function(x){ x.className=''; }); this.textContent='Next ticket ▶'; } show(); });
     show();
@@ -1005,23 +1005,23 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
     <div><span class="e">:ik-qulf:</span><b>Payment in Payme</b>Card details are encrypted with TLS (L6) — even if the Wi-Fi owner sees the traffic, they cannot read it.</div>
   </div>
   <div class="w-match" data-title="Match the device to the OSI layer"><script type="application/json">
-  [["Hub (konsentrator)","1 — Fizik"],["Kommutator (L2 switch)","2 — Kanal"],["Marshrutizator (router)","3 — Tarmoq"],["A firewall that filters by port (ACL)","4 — Transport"],["A web application firewall (WAF)","7 — Ilova"]]
+  [["Hub (konsentrator)","1 — Physical"],["Switch (L2 switch)","2 — Data Link"],["Marshrutizator (router)","3 — Network"],["A firewall that filters by port (ACL)","4 — Transport"],["A web application firewall (WAF)","7 — Application"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 2"><script type="application/json">
-  [{"q":"Which layer of the OSI model is responsible for routing and logical (IP) addressing?","o":["3 — Tarmoq","2 — Kanal","4 — Transport","5 — Seans"],"a":0,"e":"A router works at exactly layer 3."},
+  [{"q":"Which layer of the OSI model is responsible for routing and logical (IP) addressing?","o":["3 — Network","2 — Data Link","4 — Transport","5 — Seans"],"a":0,"e":"A router works at exactly layer 3."},
    {"q":"What is the PDU at layer 2 called?","o":["Frame","Packet","Segment","Bit"],"a":0,"e":"The data link layer packs data into frames."},
-   {"q":"Which layers of OSI does the Application layer of the TCP/IP model correspond to?","o":["5, 6 va 7","faqat 7","4 va 7","6 va 7"],"a":0,"e":"The tasks of session, presentation and application are merged into one layer."},
+   {"q":"Which layers of OSI does the Application layer of the TCP/IP model correspond to?","o":["5, 6 and 7","only 7","4 and 7","6 and 7"],"a":0,"e":"The tasks of session, presentation and application are merged into one layer."},
    {"q":"In a frame going to a server on another network, whose MAC address is the destination?","o":["That of the gateway (router) interface","Serverniki","Broadcast ff:ff:ff:ff:ff:ff","DNS serverniki"],"a":0,"e":"The frame goes only as far as the next hop."},
    {"q":"Which port and transport does a DHCP server use?","o":["UDP 67","TCP 67","UDP 53","TCP 443"],"a":0,"e":"The server uses UDP 67, the client UDP 68."},
-   {"q":"<code>ping</code> answers, but <code>Test-NetConnection -Port 443</code> gives False. At which layer is the problem most likely?","o":["4 — Transport (the port is closed / the service is not working)","1 — Fizik","2 — Kanal","3 — Tarmoq"],"a":0,"e":"IP connectivity exists, the TCP port is not responding."},
-   {"q":"At which layer is TLS encryption usually placed in the OSI model?","o":["6 — Taqdimot","3 — Tarmoq","2 — Kanal","1 — Fizik"],"a":0,"e":"Encryption, encoding and compression are tasks of the presentation layer."},
-   {"q":"IP sarlavhasidagi «protokol=6» nimani bildiradi?","o":["It contains a TCP segment","It contains a UDP datagram","It contains an ICMP message","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
-   {"q":"A port went err-disabled because of a port-security violation. Which layer's mechanism is this?","o":["2 — Data Link (by MAC address)","3 — Tarmoq","4 — Transport","7 — Ilova"],"a":0,"e":"Port-security controls MAC addresses."},
-   {"q":"In the \"divide and conquer\" method, what does diagnostics usually start with?","o":["Layer 3 — with ping","Kabelni almashtirishdan","Clearing the browser cache","Rebooting the server"],"a":0,"e":"Depending on the ping result, you move up or down."}]
+   {"q":"<code>ping</code> answers, but <code>Test-NetConnection -Port 443</code> gives False. At which layer is the problem most likely?","o":["4 — Transport (the port is closed / the service is not working)","1 — Physical","2 — Data Link","3 — Network"],"a":0,"e":"IP connectivity exists, the TCP port is not responding."},
+   {"q":"At which layer is TLS encryption usually placed in the OSI model?","o":["6 — Presentation","3 — Network","2 — Data Link","1 — Physical"],"a":0,"e":"Encryption, encoding and compression are tasks of the presentation layer."},
+   {"q":"What does “protocol=6” in the IP header mean?","o":["It contains a TCP segment","It contains a UDP datagram","It contains an ICMP message","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
+   {"q":"A port went err-disabled because of a port-security violation. Which layer's mechanism is this?","o":["2 — Data Link (by MAC address)","3 — Network","4 — Transport","7 — Application"],"a":0,"e":"Port-security controls MAC addresses."},
+   {"q":"In the \"divide and conquer\" method, what does diagnostics usually start with?","o":["Layer 3 — with ping","Replacing the cable","Clearing the browser cache","Rebooting the server"],"a":0,"e":"Depending on the ping result, you move up or down."}]
   </script></div>
 </section>
 
@@ -1050,7 +1050,7 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
     <li>Suppose the service of your variant has stopped working, and write a 5-step "bottom-up" diagnostic plan.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: the service to be checked"><script type="application/json">
-  ["my.gov.uz portali (HTTPS)","The university HEMIS system","Telegram veb-versiyasi","The university Wi-Fi network and DHCP","Corporate mail (SMTP 587 / IMAP 993)","Connecting to a server by Remote Desktop (RDP 3389)","Umumiy papka (SMB 445) — \\\\srv-files\\kafedra","The Uzum Market website","Payme veb-kabineti","The library's electronic catalog (web)","A network printer (IPP 631 / RAW 9100)","Connecting to a Linux server over SSH (TCP 22)"]
+  ["my.gov.uz portali (HTTPS)","The university HEMIS system","Telegram web version","The university Wi-Fi network and DHCP","Corporate mail (SMTP 587 / IMAP 993)","Connecting to a server by Remote Desktop (RDP 3389)","Shared folder (SMB 445) — \\\\srv-files\\kafedra","The Uzum Market website","Payme veb-kabineti","The library's electronic catalog (web)","A network printer (IPP 631 / RAW 9100)","Connecting to a Linux server over SSH (TCP 22)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1283,7 +1283,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1394,7 +1394,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

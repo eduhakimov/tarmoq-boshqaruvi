@@ -657,8 +657,8 @@ h2{letter-spacing:.01em}
    {"t":"Longest prefix rule","d":"Longest prefix match: if several entries match an address, the one with the longest (most specific) prefix is chosen: /28 &gt; /24 &gt; /0."},
    {"t":"Administrative distance (AD)","d":"The level of trust in a route's source (0–255, smaller is better): connected 0, static 1, eBGP 20, OSPF 110, RIP 120, iBGP 200."},
    {"t":"Metrika (metric)","d":"The measure for comparing paths within one protocol: RIP — the number of hops, OSPF — cost (depends on bandwidth)."},
-   {"t":"Yaqinlashish (convergence)","d":"The time that passes after a topology change until all routers' tables are again identical and correct."},
-   {"t":"Default route","d":"<code>0.0.0.0/0</code> — boshqa hech bir yozuv mos kelmaganda ishlatiladigan «oxirgi chora» yo‘li. Cisco: Gateway of last resort."},
+   {"t":"Convergence","d":"The time that passes after a topology change until all routers' tables are again identical and correct."},
+   {"t":"Default route","d":"<code>0.0.0.0/0</code> is the “last resort” route used when no other entry matches. Cisco: Gateway of last resort."},
    {"t":"Autonomous system (AS)","d":"A set of networks with a single routing policy (a provider, a large organization). IGP (OSPF) inside, EGP (BGP) between."},
    {"t":"Floating static","d":"A backup static route whose AD is deliberately made large: it enters the table only when the main (dynamic or static) path is lost."}
   ]
@@ -752,20 +752,20 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     function paint(res){ W.querySelectorAll('.m07-rows tr').forEach(function(tr){ var i=+tr.getAttribute('data-i'); tr.className=(i===res.best?'win':(res.m.indexOf(i)>=0?'mt':'')); }); }
     var Q=['10.1.20.200','10.1.20.77','10.1.99.5','10.0.0.2','192.168.10.44','8.8.8.8','10.2.0.1'];
     var opts='<option value="">— tanlang —</option>'+RT.map(function(r,i){return '<option value="'+i+'">'+r.lab+'</option>';}).join('');
-    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' uchun yozuv">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
+    $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' entry">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
     $('.m07-chk').addEventListener('click',function(){
       var ok=0, done=0;
       W.querySelectorAll('.m07-q select').forEach(function(s){ var k=+s.getAttribute('data-k'), b=lookup(ip2n(Q[k])).best, mkx=W.querySelector('.m07-mk[data-k="'+k+'"]');
         if(s.value===''){ mkx.textContent=''; return; } done++; if(+s.value===b){ ok++; mkx.innerHTML='<b style="color:var(--ok)">✓</b>'; } else mkx.innerHTML='<b style="color:var(--bad)">✗</b>'; });
-      $('.m07-log').innerHTML=(done<Q.length?'Not everything is selected yet. ':'')+'To‘g‘ri: <b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' Write an address marked wrong into the free search below and see the candidates.':' :ik-kubok: Barakalla — eng uzun prefiks qoidasi o‘zlashtirildi!');
+      $('.m07-log').innerHTML=(done<Q.length?'Not everything is selected yet. ':'')+'Correct: <b>'+ok+' / '+Q.length+'</b>.'+(ok<Q.length?' Write an address marked wrong into the free search below and see the candidates.':' :ik-kubok: Well done, you have mastered the longest prefix rule!');
       if(done===Q.length&&window.KG&&KG.setScore) KG.setScore('m07-rt',ok,Q.length,'Longest prefix: R-Toshkent');
     });
     function go(){ var s=$('.m07-in').value.trim(), d=ip2n(s), log=$('.m07-log');
       if(d===null){ log.textContent='The IP address is wrong.'; return; }
       var r=lookup(d); paint(r);
       var L=['Manzil '+s+' — matching entries (blue):'];
-      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   (prefiks uzunligi '+RT[i].p+')'); });
-      var b=RT[r.best]; L.push('G‘olib (sariq): '+b.net+'/'+b.p+' → '+b.via+'  — the longest prefix /'+b.p+'.');
+      r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   (prefix length '+RT[i].p+')'); });
+      var b=RT[r.best]; L.push('Winner (yellow): '+b.net+'/'+b.p+' → '+b.via+'  — the longest prefix /'+b.p+'.');
       if(b.p===0) L.push('There is no specific entry for this address: the packet goes to the Internet by the "last resort" — the default route.');
       if(r.m.length>2&&b.p!==0) L.push('Note: the AD (1 or 110) is irrelevant here — the prefixes differ, so the length is compared first.');
       log.textContent=L.join('\n'); }
@@ -779,9 +779,9 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     <div class="card"><h4 style="margin-top:0;color:var(--bad)">Disadvantages</h4><ul><li>If the link goes down it does not switch to another path by itself</li><li>Every new network means a manual entry on every router</li><li>A wrong entry can create a routing loop or a "black hole"</li><li>It cannot be managed in a network of 50 routers</li></ul></div>
   </div>
   <div class="w-tf" data-title="Quick check: Topic 7.1"><script type="application/json">
-  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> — standart marshrut.","a":true,"e":"The /0 prefix matches any address, but, being the shortest, it is used only when there is no other entry."},
+  [{"s":"<code>ip route 0.0.0.0 0.0.0.0 203.0.113.1</code> is the default route.","a":true,"e":"The /0 prefix matches any address, but, being the shortest, it is used only when there is no other entry."},
    {"s":"If entries <code>/16</code> and <code>/24</code> match an address, the one with the smaller AD is chosen.","a":false,"e":"If the prefixes differ, only the length decides: /24 is chosen. The AD is compared only for the <b>same prefix</b>."},
-   {"s":"If <code>-p</code> is not added to <code>route add</code> on Windows, the route disappears when the computer reboots.","a":true,"e":"<code>-p</code> (persistent) writes the route to the registry."},
+   {"s":"In Windows, unless <code>-p</code> is added to <code>route add</code>, the route is lost after a reboot.","a":true,"e":"<code>-p</code> (persistent) writes the route to the registry."},
    {"s":"A floating static route is given an AD smaller than the main route's.","a":false,"e":"On the contrary — larger: while the main path exists, the backup must not enter the table."}]
   </script></div>
 </section>
@@ -832,9 +832,9 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
   </div>
 
   <div class="w-trials" data-title="Predict"><script type="application/json">
-  [{"t":"Three sources — one prefix","task":"<p>R1 <code>10.5.0.0/16</code> ni RIP dan (2 sakrash), OSPF dan (cost 300) va statik marshrutdan oladi.</p>","predict":{"q":"Which one enters the table?","o":["Statik (AD 1)","OSPF (AD 110)","RIP — its metric is smaller","Uchalasi ham"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"The prefix is the same — the AD is compared first: 1 &lt; 110 &lt; 120. The metrics (2 and 300) are not compared at all.","more":"If the static route is removed — OSPF; if that is gone too — RIP enters the table. The RIP and OSPF routes remain kept in the protocols' internal databases."},
-   {"t":"Floating static","task":"<p>R1 da: OSPF orqali <code>10.5.0.0/16</code> bor va <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code> yozilgan.</p>","predict":{"q":"Which entry is in the table under normal conditions?","o":["OSPF (110)","Statik (130)","Both — the load is shared","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110 — the backup route waits. If the OSPF neighbor is lost, the static [130/0] automatically enters the table.","more":"Had the AD been written as 100, the static would always win and OSPF would go unused — the bank situation in the hook is exactly like that."},
-   {"t":"Turli prefikslar","task":"<p>R1 da: <code>S 10.0.0.0/8 [1/0]</code> va <code>R 10.1.1.0/24 [120/3]</code>. Manzil — <code>10.1.1.9</code>.</p>","predict":{"q":"By which entry does the packet go?","o":["RIP /24","Static /8 — the AD is smaller","Default","Tashlanadi"],"a":0},"result":"The RIP entry, because /24","why":"Both entries are in the table (the prefixes differ). In forwarding the longest prefix wins — the AD plays no role at this stage.","more":"Do not mix up the two rules: the AD is the decision to <b>enter</b> into the table, the longest prefix is the decision to <b>forward</b>."}]
+  [{"t":"Three sources — one prefix","task":"<p>R1 learns <code>10.5.0.0/16</code> from RIP (2 hops), OSPF (cost 300) and a static route.</p>","predict":{"q":"Which one enters the table?","o":["Static (AD 1)","OSPF (AD 110)","RIP — its metric is smaller","All three"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"The prefix is the same — the AD is compared first: 1 &lt; 110 &lt; 120. The metrics (2 and 300) are not compared at all.","more":"If the static route is removed — OSPF; if that is gone too — RIP enters the table. The RIP and OSPF routes remain kept in the protocols' internal databases."},
+   {"t":"Floating static","task":"<p>On R1: <code>10.5.0.0/16</code> exists via OSPF, and <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code> is configured.</p>","predict":{"q":"Which entry is in the table under normal conditions?","o":["OSPF (110)","Static (130)","Both — the load is shared","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110 — the backup route waits. If the OSPF neighbor is lost, the static [130/0] automatically enters the table.","more":"Had the AD been written as 100, the static would always win and OSPF would go unused — the bank situation in the hook is exactly like that."},
+   {"t":"Different prefixes","task":"<p>On R1: <code>S 10.0.0.0/8 [1/0]</code> and <code>R 10.1.1.0/24 [120/3]</code>. The address is <code>10.1.1.9</code>.</p>","predict":{"q":"By which entry does the packet go?","o":["RIP /24","Static /8 — the AD is smaller","Default","It is dropped"],"a":0},"result":"The RIP entry, because /24","why":"Both entries are in the table (the prefixes differ). In forwarding the longest prefix wins — the AD plays no role at this stage.","more":"Do not mix up the two rules: the AD is the decision to <b>enter</b> into the table, the longest prefix is the decision to <b>forward</b>."}]
   </script></div>
 </section>
 
@@ -958,7 +958,7 @@ for tugun in sorted(masofa, key=masofa.get):
     var W=document.getElementById('m07-path'); if(!W) return;
     var $=function(s){return W.querySelector(s);};
     var NS='http://www.w3.org/2000/svg';
-    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'Farg‘ona',x:430,y:250},Q:{n:'Qo‘qon',x:230,y:250}};
+    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'Fergana',x:430,y:250},Q:{n:'Kokand',x:230,y:250}};
     var E=[{a:'A',b:'Na',bw:1000},{a:'Na',b:'T',bw:1000},{a:'A',b:'F',bw:100},{a:'F',b:'Q',bw:100},{a:'Q',b:'T',bw:1000},{a:'A',b:'T',bw:2}];
     E.forEach(function(e){ e.up=true; });
     var keys=Object.keys(N);
@@ -979,20 +979,20 @@ for tugun in sorted(masofa, key=masofa.get):
       var gl=$('.m07p-l'), gp=$('.m07p-pt'), gn=$('.m07p-n'); gl.innerHTML=''; gp.innerHTML=''; gn.innerHTML='';
       E.forEach(function(e,i){ var a=N[e.a], b=N[e.b], mx=(a.x+b.x)/2, my=(a.y+b.y)/2+(e.bw===2?-8:0);
         var ln=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'ln'+(e.up?'':' down')}); gl.appendChild(ln);
-        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · UZILGAN'); gl.appendChild(t);
+        var t=el('text',{x:mx,y:my-6,'text-anchor':'middle','class':'lb'}); t.textContent=bwTxt(e.bw)+' · cost '+cost(e)+(e.up?'':' · DOWN'); gl.appendChild(t);
         var h=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,'class':'hit'}); h.addEventListener('click',function(){ e.up=!e.up; draw(); }); var tt=el('title',{}); tt.textContent='Click: cut/restore the link'; h.appendChild(tt); gl.appendChild(h); });
       var s=$('.m07p-s').value, d=$('.m07p-d').value;
       var r=best(s,d,function(){return 1;}), o=best(s,d,cost);
       function poly(res,cls,off){ if(!res) return; var pts=res.path.map(function(k){return (N[k].x+off)+','+(N[k].y+off);}).join(' '); gp.appendChild(el('polyline',{points:pts,'class':cls})); }
       poly(o,'ospf',0); poly(r,'rip',4);
       keys.forEach(function(k){ var g=el('g',{'class':'nd'}); g.appendChild(el('rect',{x:N[k].x-52,y:N[k].y-16,width:104,height:32,rx:8})); var t=el('text',{x:N[k].x,y:N[k].y+4,'text-anchor':'middle'}); t.textContent='R-'+N[k].n; g.appendChild(t); gn.appendChild(g); });
-      function txt(res,name,unit){ if(s===d) return name+': manba va manzil bir xil.'; if(!res) return name+': yo‘l yo‘q — tarmoq bo‘lingan!\nJadvalda marshrut yo‘q → «Destination unreachable».';
+      function txt(res,name,unit){ if(s===d) return name+': source and destination are the same.'; if(!res) return name+': no path, the network is partitioned!\nNo route in the table → “Destination unreachable”.';
         var minbw=Math.min.apply(null,res.es.map(function(e){return e.bw;}));
-        return name+'\n  Yo‘l: '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
-      $('.m07p-r').textContent=txt(r,'RIP (sakrashlar)','sakrash');
+        return name+'\n  Path: '+res.path.map(function(k){return N[k].n;}).join(' → ')+'\n  Metrika: '+res.d+' '+unit+'\n  Eng tor joy: '+bwTxt(minbw); }
+      $('.m07p-r').textContent=txt(r,'RIP (hops)','sakrash');
       var ot=txt(o,'OSPF (cost)','cost');
-      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\nYo‘llar farq qiladi: RIP kanal tezligini bilmaydi, faqat sakrashlarni sanaydi.';
-      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\nreference 100 Mbit/s da 1 Gbit/s va 100 Mbit/s bir xil cost=1 oladi — OSPF ularni farqlamaydi.';
+      if(r&&o&&r.path.join()!==o.path.join()) ot+='\n\nThe paths differ: RIP does not know link speed, it only counts hops.';
+      else if(r&&o&&+$('.m07p-ref').value===100&&s!==d) ot+='\n\nWith a reference of 100 Mbit/s, 1 Gbit/s and 100 Mbit/s both get cost=1, so OSPF does not tell them apart.';
       $('.m07p-o').textContent=ot;
     }
     $('.m07p-s').addEventListener('change',draw); $('.m07p-d').addEventListener('change',draw); $('.m07p-ref').addEventListener('change',draw);
@@ -1002,8 +1002,8 @@ for tugun in sorted(masofa, key=masofa.get):
   </script>
   <div class="w-trials" data-title="Try it in the simulator"><script type="application/json">
   [{"t":"The slow direct link","task":"<p>Andijan → Tashkent, all links up, reference 10 Gbit/s.</p>","predict":{"q":"Which path does RIP choose?","o":["Andijan → Tashkent (2 Mbit/s)","Andijan → Namangan → Tashkent","Andijan → Fergana → Kokand → Tashkent","Yuklamani taqsimlaydi"],"a":0},"result":"RIP: 1 sakrash, 2 Mbit/s kanal orqali; OSPF: Namangan orqali, cost 20","why":"For RIP 1 hop is always better than 2 hops — the speed is not taken into account. Users complain that \"the Internet froze\".","more":"That is why RIP is not used in networks with links of different speeds."},
-   {"t":"The Namangan link went down","task":"<p>Click the Andijan–Namangan link to cut it.</p>","predict":{"q":"Which path does OSPF choose now?","o":["Through Fergana → Kokand (cost 210)","Directly, 2 Mbit/s (cost 5000)","Yo‘l yo‘q","Through Namangan anyway"],"a":0},"result":"Andijon → Farg‘ona → Qo‘qon → Toshkent, cost 100+100+10 = 210","why":"210 &lt; 5000: a three-hop but fast path is better than the slow direct link.","more":"In OSPF this switchover happens within seconds: the LSA about the failed link spreads, and every router recalculates the SPF."},
-   {"t":"The old reference bandwidth","task":"<p>Restore all the links, set the reference to 100 Mbit/s and cut the Andijan–Namangan link.</p>","predict":{"q":"What will the OSPF path's cost be?","o":["3","210","50","2"],"a":0},"result":"Farg‘ona → Qo‘qon orqali cost 1+1+1 = 3; to‘g‘ridan-to‘g‘ri kanal cost 50","why":"100/1000 and 100/100 — both give cost 1 (at least 1). OSPF can no longer tell 1 Gbit/s from 100 Mbit/s.","more":"Administrator's habit: setting <code>auto-cost reference-bandwidth</code> to the same value on all routers."}]
+   {"t":"The Namangan link went down","task":"<p>Click the Andijan–Namangan link to cut it.</p>","predict":{"q":"Which path does OSPF choose now?","o":["Through Fergana → Kokand (cost 210)","Directly, 2 Mbit/s (cost 5000)","No path","Through Namangan anyway"],"a":0},"result":"Andijan → Fergana → Kokand → Tashkent, cost 100+100+10 = 210","why":"210 &lt; 5000: a three-hop but fast path is better than the slow direct link.","more":"In OSPF this switchover happens within seconds: the LSA about the failed link spreads, and every router recalculates the SPF."},
+   {"t":"The old reference bandwidth","task":"<p>Restore all the links, set the reference to 100 Mbit/s and cut the Andijan–Namangan link.</p>","predict":{"q":"What will the OSPF path's cost be?","o":["3","210","50","2"],"a":0},"result":"Via Fergana → Kokand cost 1+1+1 = 3; the direct link cost 50","why":"100/1000 and 100/100 — both give cost 1 (at least 1). OSPF can no longer tell 1 Gbit/s from 100 Mbit/s.","more":"Administrator's habit: setting <code>auto-cost reference-bandwidth</code> to the same value on all routers."}]
   </script></div>
 </section>
 
@@ -1125,7 +1125,7 @@ print("Jami:", jami)
     <div><span class="e">:ik-globus:</span><b>Local websites</b>Providers peer through BGP at an exchange point — traffic to local resources stays inside the country.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"RIP considers a network 16 hops away \"unreachable\".","a":true,"e":"Maksimal metrika 15; 16 — cheksizlik."},
+  [{"s":"RIP considers a network 16 hops away \"unreachable\".","a":true,"e":"The maximum metric is 15; 16 is infinity."},
    {"s":"OSPF routers send their whole routing table to neighbors every 30 seconds.","a":false,"e":"That is a feature of RIP. OSPF sends an LSA only on a change, and the Hello packets are for keeping the neighbor relationship."},
    {"s":"A BGP neighbor is found automatically through Hello packets.","a":false,"e":"In BGP the neighbor is given by hand with <code>neighbor … remote-as …</code>, and the session runs over TCP 179."},
    {"s":"An eBGP route beats an OSPF route by AD.","a":true,"e":"eBGP — 20, OSPF — 110."},
@@ -1136,16 +1136,16 @@ print("Jami:", jami)
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 7"><script type="application/json">
-  [{"q":"Manzil <code>10.1.20.130</code>. Jadvalda <code>10.1.0.0/16</code>, <code>10.1.20.0/24</code>, <code>10.1.20.128/25</code>, <code>0.0.0.0/0</code>. Qaysi yozuv ishlatiladi?","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"The longest matching prefix — /25."},
+  [{"q":"Address <code>10.1.20.130</code>. The table has <code>10.1.0.0/16</code>, <code>10.1.20.0/24</code>, <code>10.1.20.128/25</code>, <code>0.0.0.0/0</code>. Which entry is used?","o":["10.1.20.128/25","10.1.20.0/24","10.1.0.0/16","0.0.0.0/0"],"a":0,"e":"The longest matching prefix — /25."},
    {"q":"What is the default AD of a static route on Cisco?","o":["1","0","110","120"],"a":0,"e":"Connected — 0, static — 1."},
    {"q":"Which command adds a persistent static route on Windows?","o":["route -p add 10.5.0.0 mask 255.255.0.0 10.0.0.2","ip route 10.5.0.0 255.255.0.0 10.0.0.2","route add -net 10.5.0.0/16 gw 10.0.0.2 -persistent","netsh route add 10.5.0.0"],"a":0,"e":"<code>-p</code> — persistent. The second is Cisco syntax."},
    {"q":"With which algorithm does OSPF calculate the shortest path?","o":["Dijkstra (SPF)","Bellman–Ford","Path-vector","Kruskal"],"a":0,"e":"Link-state protocols run Dijkstra over the common map."},
-   {"q":"What is RIP's metric?","o":["Sakrashlar soni","Kanal tezligi","A combination of delay and speed","The AS_PATH length"],"a":0,"e":"Hop count, maximum 15."},
+   {"q":"What is RIP's metric?","o":["Number of hops","Link speed","A combination of delay and speed","The AS_PATH length"],"a":0,"e":"Hop count, maximum 15."},
    {"q":"Over which transport and port does BGP work?","o":["TCP 179","UDP 520","IP protokol 89","UDP 179"],"a":0,"e":"UDP 520 is RIP, IP 89 is OSPF."},
    {"q":"If the reference bandwidth is 100 Mbit/s, what is the OSPF cost of a 1 Gbit/s interface?","o":["1","10","0","1000"],"a":0,"e":"100/1000 = 0,1 → kamida 1."},
    {"q":"Which AD is right for a floating static route if the main path is OSPF?","o":["200","1","90","110"],"a":0,"e":"The backup AD must be larger than the main protocol's (110)."},
    {"q":"Which of these is not a mechanism against routing loops in distance-vector protocols:","o":["DR/BDR election","Split horizon","Route poisoning","Hold-down timer"],"a":0,"e":"DR/BDR is OSPF's mechanism on multi-access segments."},
-   {"q":"<code>10.17.0.0/24 … 10.17.3.0/24</code> uchun summar marshrut?","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 ta /24 = 2 bit → /22."}]
+   {"q":"Summary route for <code>10.17.0.0/24 … 10.17.3.0/24</code>?","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 × /24 = 2 bits → /22."}]
   </script></div>
 </section>
 
@@ -1175,17 +1175,17 @@ print("Jami:", jami)
     <li>A short conclusion: which method do you recommend for this organization, and why.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Bank: Toshkent markaz + Andijon va Namangan filiallari; har filialda asosiy optika va zaxira 4G kanal.",
-   "Universitet: 3 ta bino halqa shaklida ulangan, markaziy binoda Internet chiqishi; har binoda 2 ta subnet.",
+  ["Bank: Tashkent head office + Andijan and Namangan branches; each branch has a primary fibre link and a backup 4G link.",
+   "University: 3 buildings connected in a ring, internet access in the central building; 2 subnets in each building.",
    "A regional administration: a center and 4 districts (a star), the districts go out only through the center.",
-   "Internet-kafelar tarmog‘i: 3 ta zal, har birida router; bosh ofis orqali bitta provayder.",
+   "Internet café network: 3 halls, a router in each; one ISP through the head office.",
    "Uzum warehouses: the Tashkent, Samarkand and Fergana warehouses are fully connected (a triangle), each with 2 LANs.",
-   "Klinikalar tarmog‘i: bosh klinika va 2 ta filial; laboratoriya serveri bosh klinikada, zaxira kanal filiallar o‘rtasida.",
-   "IT Park: 2 ta bino, ikkita turli provayder; o‘z umumiy IP bloki bilan (eBGP sxemasi).",
+   "Clinic network: a main clinic and 2 branches; the laboratory server is in the main clinic, with a backup link between the branches.",
+   "IT Park: 2 buildings, two different ISPs; with its own public IP block (eBGP design).",
    "A network of schools: the district public-education department + 5 schools, the schools go out only through the department.",
    "A logistics company: an Andijan–Kokand–Tashkent chain, a slow backup link Andijan–Tashkent.",
-   "Mehmonxonalar tarmog‘i: 3 ta mehmonxona va markaziy bron serveri; har mehmonxonada mehmon va xodim subnetlari.",
-   "Soliq boshqarmasi: viloyat markazi va 6 ta tuman; ikki tuman o‘zaro ham ulangan (zaxira).",
+   "Hotel chain network: 3 hotels and a central booking server; guest and staff subnets in each hotel.",
+   "Tax department: the regional centre and 6 districts; two districts are also connected to each other (backup).",
    "A college campus: 4 buildings, two core routers inside the campus, the Internet through two providers."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
@@ -1530,7 +1530,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

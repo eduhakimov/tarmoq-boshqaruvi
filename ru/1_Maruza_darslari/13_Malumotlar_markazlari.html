@@ -653,14 +653,14 @@ h2{letter-spacing:.01em}
   [
    {"t":"Центр обработки данных (Data Center, ЦОД)","d":"Специальное здание или зал, обеспечивающий серверы, системы хранения и сетевое оборудование бесперебойным питанием, охлаждением и защитой."},
    {"t":"Стойка (rack)","d":"Стандартный 19-дюймовый шкаф для установки оборудования. Самая распространённая высота — 42U."},
-   {"t":"U (unit, юнит)","d":"Stoykadagi balandlik birligi: 1U = 1,75 dyuym = 44,45 mm. «1U server» — bitta katakni egallaydigan server."},
+   {"t":"U (unit, юнит)","d":"Единица высоты в стойке: 1U = 1,75 дюйма = 44,45 мм. «1U-сервер» — сервер, занимающий одну ячейку."},
    {"t":"UPS (ИБП)","d":"Источник бесперебойного питания: при отключении электричества питает оборудование от аккумуляторов, пока не запустится генератор."},
    {"t":"PDU","d":"Power Distribution Unit — «умный удлинитель», распределяющий питание по серверам внутри стойки. Обычно их два: A и B."},
-   {"t":"PUE","d":"Power Usage Effectiveness: markazning umumiy iste’moli / IT uskunalar iste’moli. 1,0 — ideal; qancha kichik, shuncha samarali."},
+   {"t":"PUE","d":"Power Usage Effectiveness: общее потребление центра / потребление ИТ-оборудования. 1,0 — идеал; чем меньше, тем эффективнее."},
    {"t":"Горячий / холодный коридор (hot/cold aisle)","d":"Расстановка стоек лицевыми сторонами друг к другу: холодный воздух входит спереди, горячий выходит сзади, и они не смешиваются."},
    {"t":"Tier (Uptime Institute)","d":"Уровень надёжности центра обработки данных: от Tier I (базовый) до Tier IV (отказоустойчивый)."},
    {"t":"Spine-leaf","d":"Современная сетевая архитектура ЦОД: каждый leaf (коммутатор стойки) подключён к каждому spine (магистральному коммутатору)."},
-   {"t":"N+1 / 2N","d":"Zaxiralash sxemalari: N+1 — kerakli N ta qurilma + 1 ta zaxira; 2N — butun tizim to‘liq ikki nusxada."}
+   {"t":"N+1 / 2N","d":"Схемы резервирования: N+1 — нужные N устройств + 1 резервное; 2N — вся система полностью в двух экземплярах."}
   ]
   </script></div>
 </section>
@@ -862,11 +862,11 @@ leaf1# show ip route 10.20.4.0/24
   (function(){
     var w=document.getElementById('m13-rack'); if(!w) return;
     var T={
-      sw:{n:'ToR kommutator',u:1,w:350,kg:9,c:'#38BDF8'},
+      sw:{n:'ToR-коммутатор',u:1,w:350,kg:9,c:'#38BDF8'},
       pp:{n:'Patch-panel',u:1,w:0,kg:2,c:'#94A3B8'},
       s1:{n:'1U server',u:1,w:450,kg:18,c:'#F5A524'},
       s2:{n:'2U server',u:2,w:750,kg:28,c:'#FBBF24'},
-      st:{n:'Saqlash tizimi',u:2,w:600,kg:32,c:'#A78BFA'},
+      st:{n:'Система хранения',u:2,w:600,kg:32,c:'#A78BFA'},
       gpu:{n:'GPU server',u:4,w:2400,kg:45,c:'#F472B6'},
       kvm:{n:'KVM/konsol',u:1,w:30,kg:8,c:'#64748B'},
       fw:{n:'Firewall',u:1,w:200,kg:7,c:'#F87171'}
@@ -877,7 +877,7 @@ leaf1# show ip route 10.20.4.0/24
       b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
     function used(){return items.reduce(function(s,k){return s+T[k].u;},0);}
     function add(k){
-      if(used()+T[k].u>42){log.innerHTML=':ik-yoq: Joy yetmaydi: '+T[k].n+' uchun '+T[k].u+'U нужно, свободно'+(42-used())+'U.';return;}
+      if(used()+T[k].u>42){log.innerHTML=':ik-yoq: Не хватает места: '+T[k].n+' для '+T[k].u+'U нужно, свободно'+(42-used())+'U.';return;}
       items.push(k);draw();
     }
     function budget(){var a=parseInt(pdu.value,10);return a===63?Math.round(3*16*230*0.8):Math.round(a*230*0.8);}
@@ -889,7 +889,7 @@ leaf1# show ip route 10.20.4.0/24
       while(top>=1){
         var s=byStart[top];
         if(s){var h=T[s.k].u*13-2;
-          html+='<div class="m13-dev" data-i="'+s.i+'" style="height:'+h+'px;background:'+T[s.k].c+'" title="O‘chirish uchun bosing"><span>U'+s.from+(T[s.k].u>1?'–'+(s.from+T[s.k].u-1):'')+' '+T[s.k].n+'</span><span>'+T[s.k].w+'W</span></div>';
+          html+='<div class="m13-dev" data-i="'+s.i+'" style="height:'+h+'px;background:'+T[s.k].c+'" title="Нажмите, чтобы удалить"><span>U'+s.from+(T[s.k].u>1?'–'+(s.from+T[s.k].u-1):'')+' '+T[s.k].n+'</span><span>'+T[s.k].w+'W</span></div>';
           top-=T[s.k].u;}
         else {html+='<div class="m13-u">U'+top+'</div>';top--;}
       }
@@ -905,13 +905,13 @@ leaf1# show ip route 10.20.4.0/24
       var m=[];
       if(!items.length){log.innerHTML='Стойка пуста. Добавьте оборудование.';return;}
       m.push('Бюджет PDU (даже при отказе одного PDU): <b>'+B+' W</b>. Joriy yuk: <b>'+W+' W</b> ('+Math.round(W/B*100)+'%).');
-      if(W>B) m.push(':ik-yoq: <b>Ortiqcha yuk!</b> A yoki B PDU o‘chsa, qolgan PDU avtomati o‘chib, butun stoyka «yiqiladi». Yuklamani boshqa stoykaga bo‘ling yoki kuchliroq PDU tanlang.');
-      else if(W>B*0.85) m.push(':ik-ogoh: Byudjet chegarasiga yaqin — yangi server qo‘shishdan oldin o‘ylab ko‘ring.');
-      else m.push(':ik-ok: Quvvat byudjeti me’yorida.');
-      if(items.indexOf('sw')<0) m.push(':ik-ogoh: Stoykada ToR kommutator yo‘q — serverlar qanday ulanadi?');
+      if(W>B) m.push(':ik-yoq: <b>Перегрузка!</b> Если отключится PDU A или B, сработает автомат оставшегося PDU и вся стойка «упадёт». Перенесите часть нагрузки в другую стойку или выберите PDU мощнее.');
+      else if(W>B*0.85) m.push(':ik-ogoh: Близко к пределу бюджета — подумайте, прежде чем добавлять новый сервер.');
+      else m.push(':ik-ok: Бюджет мощности в норме.');
+      if(items.indexOf('sw')<0) m.push(':ik-ogoh: В стойке нет ToR-коммутатора — как подключаются серверы?');
       var heavyHigh=slots.some(function(s){return (s.k==='st'||s.k==='gpu')&&s.from>21;});
-      if(heavyHigh) m.push(':ik-ogoh: Og‘ir uskuna (saqlash tizimi / GPU server) stoykaning yuqori yarmida — ag‘darilish xavfi, ularni pastroqqa qo‘ying.');
-      m.push('Sovutish talabi: ≈ '+(W*3.412/12000).toFixed(2)+' «tonna» (1 tonna = 12 000 BTU/soat).');
+      if(heavyHigh) m.push(':ik-ogoh: Тяжёлое оборудование (система хранения / GPU-сервер) в верхней половине стойки — риск опрокидывания, разместите его ниже.');
+      m.push('Требуемое охлаждение: ≈ '+(W*3.412/12000).toFixed(2)+' «tonna» (1 tonna = 12 000 BTU/soat).');
       log.innerHTML=m.join('<br>');
     }
     pdu.addEventListener('change',draw);
@@ -923,7 +923,7 @@ leaf1# show ip route 10.20.4.0/24
   <div class="callout tip"><p><b>Мини-исследование</b> <span class="xp">+15 XP</span>: (1) нажмите кнопку «Пример» и замените PDU на 2 × 16 A — что произошло? (2) Сколько GPU-серверов поместится с PDU на 32 A? (3) Поставьте систему хранения наверх стойки и прочитайте предупреждение.</p></div>
 
   <div class="w-match" data-title="Компонент и его назначение"><script type="application/json">
-  [["ATS","Автоматическое переключение между городской сетью и генератором"],["UPS","Питание от аккумулятора до запуска генератора"],["CRAH","Прецизионное устройство, охлаждающее воздух зала"],["ToR kommutator","Подключает серверы стойки к сети (leaf)"],["Spine","Магистральный коммутатор, соединяющий все leaf"],["BMC (iDRAC/iLO)","Управление сервером «извне» по сети"]]
+  [["ATS","Автоматическое переключение между городской сетью и генератором"],["UPS","Питание от аккумулятора до запуска генератора"],["CRAH","Прецизионное устройство, охлаждающее воздух зала"],["ToR-коммутатор","Подключает серверы стойки к сети (leaf)"],["Spine","Магистральный коммутатор, соединяющий все leaf"],["BMC (iDRAC/iLO)","Управление сервером «извне» по сети"]]
   </script></div>
 </section>
 
@@ -976,12 +976,12 @@ leaf1# show ip route 10.20.4.0/24
       q('.m13p-pue').textContent=pue.toFixed(2);
       q('.m13p-dcie').textContent=(100/pue).toFixed(1)+'%';
       q('.m13p-mwh').textContent=fmt(yil)+' MVt·soat';
-      q('.m13p-loss').textContent=fmt(over/1e6)+' mln so‘m';
+      q('.m13p-loss').textContent=fmt(over/1e6)+' млн сум';
       var m;
-      if(pue>=2) m=':ik-pasayish: Past samaradorlik: har 1 kW IT yukiga '+(pue-1).toFixed(2)+' кВт «служебного» потребления. Проверьте охлаждение: горячие/холодные коридоры, заглушки, уставку температуры.';
-      else if(pue>=1.5) m=':ik-ogoh: O‘rtacha ko‘rsatkich. Yo‘lak izolyatsiyasi va kirish havosi haroratini ASHRAE tavsiyasi (18–27 °C) ning yuqoriroq qismiga ko‘tarish iste’molni kamaytiradi.';
-      else if(pue>=1.2) m=':ik-ok: Yaxshi — zamonaviy markaz darajasi.';
-      else m=':ik-kubok: A’lo! Bunday PUE ga odatda free cooling va yuqori samarali UPS bilan erishiladi.';
+      if(pue>=2) m=':ik-pasayish: Низкая эффективность: на каждый 1 кВт ИТ-нагрузки '+(pue-1).toFixed(2)+' кВт «служебного» потребления. Проверьте охлаждение: горячие/холодные коридоры, заглушки, уставку температуры.';
+      else if(pue>=1.5) m=':ik-ogoh: Средний показатель. Изоляция коридоров и повышение температуры входящего воздуха к верхней части рекомендации ASHRAE (18–27 °C) снижают потребление.';
+      else if(pue>=1.2) m=':ik-ok: Хорошо — уровень современного ЦОД.';
+      else m=':ik-kubok: Отлично! Такого PUE обычно достигают с free cooling и высокоэффективными ИБП.';
       q('.m13p-msg').innerHTML=m+'<br>Снижение PUE на 0,1 экономит ≈ <b>'+fmt(it*0.1*8760*tar/1e6)+' млн сум в год</b> (при этом тарифе).';
     }
     w.querySelectorAll('input').forEach(function(i){i.addEventListener('input',upd);});
@@ -1045,9 +1045,9 @@ if daqiqa < 10:
   </ul>
   <div class="w-quiz" data-title="Ситуационные вопросы"><script type="application/json">
   [{"q":"В центре ИТ-нагрузка 1000 кВт, общее потребление 1300 кВт. Чему равен PUE?","o":["1,3","0,77","1,0","300"],"a":0,"e":"PUE = 1300 / 1000 = 1,3."},
-   {"q":"Нужно 5 кондиционеров, установлено 6. Какая это схема?","o":["N+1","2N","N","2N+1"],"a":0,"e":"Kerakli N=5, qo‘shimcha bitta — N+1."},
+   {"q":"Нужно 5 кондиционеров, установлено 6. Какая это схема?","o":["N+1","2N","N","2N+1"],"a":0,"e":"Нужно N=5, один дополнительный — N+1."},
    {"q":"Что предпочтительнее для пожаротушения в машинном зале?","o":["Газовая система (например, Novec 1230)","Обычные водяные спринклеры","Qum chelaklari","Только ручные огнетушители"],"a":0,"e":"Газ останавливает горение, не повреждая оборудование."},
-   {"q":"В мониторинге «upsSecondsOnBattery» вырос до 120. Что это означает?","o":["Центр уже 2 минуты работает от аккумуляторов — нужно проверить электропитание или генератор","Аккумулятор полностью заряжен","UPS o‘chirilgan","Harorat 120 °C"],"a":0,"e":"Это показывает, что городская сеть отключилась и ИБП работает от аккумулятора."}]
+   {"q":"В мониторинге «upsSecondsOnBattery» вырос до 120. Что это означает?","o":["Центр уже 2 минуты работает от аккумуляторов — нужно проверить электропитание или генератор","Аккумулятор полностью заряжен","ИБП отключён","Температура 120 °C"],"a":0,"e":"Это показывает, что городская сеть отключилась и ИБП работает от аккумулятора."}]
   </script></div>
 </section>
 
@@ -1098,8 +1098,8 @@ print(f"DCiE: {dcie:.1f}%")
     <div><span class="e">:ik-talaba:</span><b>Университет</b>Серверы HEMIS, LMS и электронной библиотеки в одной стойке: PDU A/B и заглушки — первое, что проверяет администратор.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"PUE = 1,0 bo‘lsa, barcha energiya faqat IT uskunalarga sarflanadi.","a":true,"e":"Это теоретический идеал: охлаждение и потери равны нулю."},
-   {"s":"В spine-leaf коммутаторы leaf подключаются непосредственно друг к другу.","a":false,"e":"Leaf’lar faqat spine’larga ulanadi; leaf–leaf aloqasi doim spine orqali."},
+  [{"s":"Если PUE = 1,0, вся энергия расходуется только на ИТ-оборудование.","a":true,"e":"Это теоретический идеал: охлаждение и потери равны нулю."},
+   {"s":"В spine-leaf коммутаторы leaf подключаются непосредственно друг к другу.","a":false,"e":"Leaf подключаются только к spine; связь leaf–leaf всегда идёт через spine."},
    {"s":"В схеме 2N каждый сервер подключён к двум независимым цепям питания.","a":true,"e":"Цепи A и B — даже если одна полностью выйдет из строя, другая потянет всю нагрузку."},
    {"s":"Mantrap предотвращает tailgating (проход вслед за кем-то).","a":true,"e":"Две двери не открываются одновременно, в кабину входит только один человек."},
    {"s":"Оставлять пустые места в стойке открытыми улучшает охлаждение.","a":false,"e":"Наоборот — горячий воздух возвращается вперёд. Устанавливаются заглушки."}]
@@ -1112,8 +1112,8 @@ print(f"DCiE: {dcie:.1f}%")
   [{"q":"Какова основная задача центра обработки данных?","o":["Обеспечивать бесперебойную и безопасную работу вычислительных ресурсов, ресурсов хранения и сети","Только архивирование файлов","Раздавать Wi-Fi пользователям","Только разработка веб-сайтов"],"a":0,"e":"ЦОД — инфраструктура с бесперебойным питанием, охлаждением, защитой и мониторингом."},
    {"q":"Как называется модель, в которой клиент размещает свои серверы, используя здание, электричество и каналы провайдера?","o":["Colocation","Hyperscale","Edge","Korporativ"],"a":0,"e":"Colocation — аренда места, питания и охлаждения."},
    {"q":"Какому уровню Tier соответствует доступность 99,982% (широко приводимый показатель)?","o":["Tier III","Tier I","Tier II","Tier IV"],"a":0,"e":"Tier III ≈ 99,982% — около 1,6 часа в год."},
-   {"q":"Чему равна высота 1U?","o":["44,45 mm (1,75 dyuym)","19 dyuym","10 sm","1 dyuym"],"a":0,"e":"19 dyuym — stoyka kengligi, 1U = 1,75 dyuym."},
-   {"q":"Для чего нужен ATS?","o":["Автоматическое переключение между городской сетью и генератором","Havoni sovutish","Удалённое включение серверов","Paketlarni marshrutlash"],"a":0,"e":"Automatic Transfer Switch."},
+   {"q":"Чему равна высота 1U?","o":["44,45 мм (1,75 дюйма)","19 дюймов","10 sm","1 дюйм"],"a":0,"e":"19 dyuym — stoyka kengligi, 1U = 1,75 dyuym."},
+   {"q":"Для чего нужен ATS?","o":["Автоматическое переключение между городской сетью и генератором","Охлаждает воздух","Удалённое включение серверов","Paketlarni marshrutlash"],"a":0,"e":"Automatic Transfer Switch."},
    {"q":"В чём главное преимущество архитектуры spine-leaf?","o":["Одинаковый короткий путь между любыми двумя серверами, удобна для трафика «восток–запад»","Минимальное число кабелей","Нужен только один коммутатор","Много блокировок STP"],"a":0,"e":"leaf → spine → leaf, при ECMP все пути активны."},
    {"q":"У leaf 48 × 25G серверных портов и 4 × 100G аплинков. Каково отношение oversubscription?","o":["3:1","2:1","1:1","12:1"],"a":0,"e":"1200 / 400 = 3:1."},
    {"q":"ИТ-нагрузка 400 кВт, общее потребление 720 кВт. Чему равен PUE?","o":["1,8","0,56","1,6","2,8"],"a":0,"e":"720 / 400 = 1,8."},
@@ -1494,7 +1494,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

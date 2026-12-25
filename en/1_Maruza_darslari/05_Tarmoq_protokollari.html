@@ -658,7 +658,7 @@ h2{letter-spacing:.01em}
    {"t":"TTL (DNS)","d":"How many seconds a record may be kept in the cache. A small TTL — changes spread quickly; a large TTL — less load on the server."},
    {"t":"DHCP","d":"A protocol that automatically gives a client an IP address, mask, gateway and DNS. Four messages: Discover, Offer, Request, Ack (DORA). UDP 67/68."},
    {"t":"HTTP status code","d":"The 3-digit code of a server's response: 2xx — success, 3xx — redirection, 4xx — client error, 5xx — server error."},
-   {"t":"TLS","d":"Transport Layer Security: HTTPS, SMTPS, FTPS kabi protokollarni shifrlaydi va serverni sertifikat orqali tasdiqlaydi. Joriy versiyasi — TLS 1.3."},
+   {"t":"TLS","d":"Transport Layer Security: encrypts protocols such as HTTPS, SMTPS and FTPS and authenticates the server with a certificate. The current version is TLS 1.3."},
    {"t":"SMTP","d":"A protocol for transferring e-mail between servers: 25 (between servers), 587 (submission from a client, STARTTLS), 465 (SMTPS)."},
    {"t":"SNMP, MIB, OID","d":"Simple Network Management Protocol: a manager asks agents for data (UDP 161), agents send traps (UDP 162). MIB is a reference of objects, OID is each object's numeric address."}
   ]
@@ -758,35 +758,35 @@ h2{letter-spacing:.01em}
     var w=document.getElementById('m05-dns'); if(!w) return;
     function $(s){return w.querySelector(s);}
     var Q=[
-      {n:'my.gov.uz',t:'A',auth:'gov.uz NS',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:'gov.uz uchun NS: ns1.gov.uz, ns2.gov.uz',ans:[['my.gov.uz A','203.0.113.25',300]],fin:'my.gov.uz → 203.0.113.25 (TTL 300 s)'},
-      {n:'adu.uz',t:'MX',auth:'adu.uz NS',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:'adu.uz uchun NS: ns1.adu.uz',ans:[['adu.uz MX','10 mail.adu.uz',3600],['mail.adu.uz A','198.51.100.7',3600]],fin:'adu.uz MX 10 mail.adu.uz (+ qo‘shimcha bo‘limda uning A yozuvi)'},
-      {n:'lms.adu.uz',t:'A',auth:'adu.uz NS',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:'adu.uz uchun NS: ns1.adu.uz',ans:[['lms.adu.uz CNAME','moodle.adu.uz',1800],['moodle.adu.uz A','198.51.100.30',1800]],fin:'lms.adu.uz → CNAME moodle.adu.uz → 198.51.100.30'},
+      {n:'my.gov.uz',t:'A',auth:'gov.uz NS',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:'NS for gov.uz: ns1.gov.uz, ns2.gov.uz',ans:[['my.gov.uz A','203.0.113.25',300]],fin:'my.gov.uz → 203.0.113.25 (TTL 300 s)'},
+      {n:'adu.uz',t:'MX',auth:'adu.uz NS',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:'NS for adu.uz: ns1.adu.uz',ans:[['adu.uz MX','10 mail.adu.uz',3600],['mail.adu.uz A','198.51.100.7',3600]],fin:'adu.uz MX 10 mail.adu.uz (+ its A record in the additional section)'},
+      {n:'lms.adu.uz',t:'A',auth:'adu.uz NS',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:'NS for adu.uz: ns1.adu.uz',ans:[['lms.adu.uz CNAME','moodle.adu.uz',1800],['moodle.adu.uz A','198.51.100.30',1800]],fin:'lms.adu.uz → CNAME moodle.adu.uz → 198.51.100.30'},
       {n:'yoq-domen.uz',t:'A',auth:'.uz TLD',ref1:'.uz uchun NS: TLD serverlari ro‘yxati',ref2:null,ans:[['yoq-domen.uz A','NXDOMAIN',900]],fin:'NXDOMAIN — no such domain (a negative answer is cached too)'}
     ];
     var cache={}, step=0, cq=null;
     function arr(k){ w.querySelectorAll('.ar').forEach(function(a){ a.classList.toggle('on',a.getAttribute('data-a')===k); }); }
-    function ctab(){ var k=Object.keys(cache).filter(function(x){return cache[x].ttl>0;}); $('.m05d-c').innerHTML=k.length?k.map(function(x){ return '<tr><td>'+x+'</td><td>'+cache[x].v+'</td><td>'+cache[x].ttl+'</td></tr>'; }).join(''):'<tr><td colspan="3">bo‘sh</td></tr>'; }
+    function ctab(){ var k=Object.keys(cache).filter(function(x){return cache[x].ttl>0;}); $('.m05d-c').innerHTML=k.length?k.map(function(x){ return '<tr><td>'+x+'</td><td>'+cache[x].v+'</td><td>'+cache[x].ttl+'</td></tr>'; }).join(''):'<tr><td colspan="3">empty</td></tr>'; }
     function key(q){ return q.ans[0][0]; }
-    function reset(){ cq=Q[+$('.m05d-q').value]; step=0; arr(''); $('.m05d-st').textContent=''; $('.m05d-an').textContent=cq.auth; $('.m05d-log').textContent='So‘rov: '+cq.n+' ('+cq.t+'). Press "Next step".'; }
+    function reset(){ cq=Q[+$('.m05d-q').value]; step=0; arr(''); $('.m05d-st').textContent=''; $('.m05d-an').textContent=cq.auth; $('.m05d-log').textContent='Query: '+cq.n+' ('+cq.t+'). Press "Next step".'; }
     function log(s){ $('.m05d-log').textContent+= '\n'+s; }
     function next(){
       if(!cq) reset();
       var k=key(cq), hit=cache[k]&&cache[k].ttl>0;
-      if(step===0){ $('.m05d-log').textContent='1) PC → resolver (recursive query, UDP/53): «'+cq.n+' '+cq.t+' ?»'; arr('pc'); $('.m05d-st').textContent='1-qadam';
+      if(step===0){ $('.m05d-log').textContent='1) PC → resolver (recursive query, UDP/53): «'+cq.n+' '+cq.t+' ?»'; arr('pc'); $('.m05d-st').textContent='Step 1';
         if(hit){ log('2) Rezolver keshida bor! TTL='+cache[k].ttl+' s left → immediate reply, no requests to external servers.'); log('   Response time: ~1 ms. '+cq.fin); log('   The reply carries the "non-authoritative answer" flag — this is the cache.'); step=9; if(window.KG&&window.KG.setScore) window.KG.setScore('m05-dns',1,1,'DNS: watching the cache work'); return; }
         log('   Not in the cache → the resolver starts searching itself.'); step=1; return; }
-      if(step===1){ arr('root'); $('.m05d-st').textContent='2-qadam'; log('2) Resolver → root server (iterative): «'+cq.n+'?»'); log('   Reply (referral): «I don\'t know, '+cq.ref1+'»'); step=2; return; }
-      if(step===2){ arr('tld'); $('.m05d-st').textContent='3-qadam'; log('3) Resolver → .uz TLD: «'+cq.n+'?»');
+      if(step===1){ arr('root'); $('.m05d-st').textContent='Step 2'; log('2) Resolver → root server (iterative): «'+cq.n+'?»'); log('   Reply (referral): «I don\'t know, '+cq.ref1+'»'); step=2; return; }
+      if(step===2){ arr('tld'); $('.m05d-st').textContent='Step 3'; log('3) Resolver → .uz TLD: «'+cq.n+'?»');
         if(!cq.ref2){ log('   Reply: NXDOMAIN — no such name is registered in the .uz zone.'); finish(); return; }
-        log('   Javob (referral): «'+cq.ref2+'»'); step=3; return; }
-      if(step===3){ arr('auth'); $('.m05d-st').textContent='4-qadam'; log('4) Rezolver → '+cq.auth+' (avtoritar): «'+cq.n+' '+cq.t+'?»'); log('   Reply (authoritative, AA flag): '+cq.ans.map(function(a){return a[0]+' = '+a[1];}).join('; ')); finish(); return; }
+        log('   Response (referral): “'+cq.ref2+'»'); step=3; return; }
+      if(step===3){ arr('auth'); $('.m05d-st').textContent='Step 4'; log('4) Rezolver → '+cq.auth+' (avtoritar): «'+cq.n+' '+cq.t+'?»'); log('   Reply (authoritative, AA flag): '+cq.ans.map(function(a){return a[0]+' = '+a[1];}).join('; ')); finish(); return; }
       if(step>=9){ reset(); next(); }
     }
-    function finish(){ cq.ans.forEach(function(a){ cache[a[0]]={v:a[1],ttl:a[2]}; }); ctab(); log('5) Rezolver javobni TTL muddatiga keshga yozdi va PC’ga qaytardi:\n   '+cq.fin); log('   Now send the same query again!'); arr('pc'); step=9; }
+    function finish(){ cq.ans.forEach(function(a){ cache[a[0]]={v:a[1],ttl:a[2]}; }); ctab(); log('5) The resolver cached the answer for the TTL period and returned it to the PC:\n   '+cq.fin); log('   Now send the same query again!'); arr('pc'); step=9; }
     $('.m05d-nx').addEventListener('click',next);
     $('.m05d-q').addEventListener('change',reset);
-    $('.m05d-tm').addEventListener('click',function(){ Object.keys(cache).forEach(function(k){ cache[k].ttl=Math.max(0,cache[k].ttl-300); }); ctab(); $('.m05d-log').textContent+='\n[+5 daqiqa] TTL’lar 300 s ga kamaydi. 0 ga yetgan yozuvlar keshdan o‘chdi.'; });
-    $('.m05d-fl').addEventListener('click',function(){ cache={}; ctab(); $('.m05d-log').textContent='Kesh tozalandi. (Haqiqatda ipconfig /flushdns faqat kompyuterning o‘z keshini tozalaydi; rezolver keshini server ma’muri tozalaydi: Clear-DnsServerCache yoki rndc flush.)'; step=0; });
+    $('.m05d-tm').addEventListener('click',function(){ Object.keys(cache).forEach(function(k){ cache[k].ttl=Math.max(0,cache[k].ttl-300); }); ctab(); $('.m05d-log').textContent+='\n[+5 minutes] TTLs decreased by 300 s. Records that reached 0 were removed from the cache.'; });
+    $('.m05d-fl').addEventListener('click',function(){ cache={}; ctab(); $('.m05d-log').textContent='Cache cleared. (In reality ipconfig /flushdns clears only the computer\'s own cache; the resolver cache is cleared by the server administrator: Clear-DnsServerCache or rndc flush.)'; step=0; });
     reset();
   })();
   </script>
@@ -844,7 +844,7 @@ $ dig @8.8.8.8 my.gov.uz        # ask a specific server: is the problem in our r
   <div class="callout tip"><span class="ct">From an administrator's experience</span><p>On guest and student Wi-Fi make the lease <b>short</b> (1–4 hours): devices come and go, and with a long lease the scope quickly "fills up". For servers and printers use a static address or a <b>reservation</b>. And always set up a second DHCP server or failover.</p></div>
 
   <div class="w-order" data-title="DHCP: from power-on to getting an address" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["Mijoz 0.0.0.0 manzildan DISCOVER yuboradi (broadcast)","The router unicasts the request to the central server via ip helper-address","The server chooses the scope by giaddr and sends an OFFER","The client announces with REQUEST that it accepts the offer","The server sends an ACK and records the lease","The client starts using the address and renews the lease at 50%"]
+  ["The client sends a DISCOVER from the address 0.0.0.0 (broadcast)","The router unicasts the request to the central server via ip helper-address","The server chooses the scope by giaddr and sends an OFFER","The client announces with REQUEST that it accepts the offer","The server sends an ACK and records the lease","The client starts using the address and renews the lease at 50%"]
   </script></div>
 </section>
 
@@ -950,8 +950,8 @@ notAfter=Nov 30 23:59:59 2026 GMT       # expires in 2 days! — add it to monit
     function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.m05t-sc').textContent=n+' / 4'; if(window.KG&&window.KG.setScore) window.KG.setScore('m05-tel',n,4,'SMTP/HTTP by hand'); }
     function connect(){
       o.innerHTML='';
-      if(srv.value==='smtp'){ st={p:'smtp',helo:false,from:null,rcpt:[],data:false,body:[]}; say('Trying 198.51.100.7...\nConnected to mail.adu.uz.\nEscape character is \'^]\'.','c'); say('220 mail.adu.uz ESMTP Postfix (ADU pochta serveri)','s'); }
-      else { st={p:'http',lines:[]}; say('Trying 198.51.100.20...\nConnected to www.adu.uz.\nEscape character is \'^]\'.\n(Server sizning so‘rovingizni kutmoqda. Oxirida bo‘sh qator yuboring.)','c'); }
+      if(srv.value==='smtp'){ st={p:'smtp',helo:false,from:null,rcpt:[],data:false,body:[]}; say('Trying 198.51.100.7...\nConnected to mail.adu.uz.\nEscape character is \'^]\'.','c'); say('220 mail.adu.uz ESMTP Postfix (ADU mail server)','s'); }
+      else { st={p:'http',lines:[]}; say('Trying 198.51.100.20...\nConnected to www.adu.uz.\nEscape character is \'^]\'.\n(The server is waiting for your request. Send an empty line at the end.)','c'); }
       inp.focus();
     }
     function addr(s){ var m=s.match(/<\s*([^<>\s]+@[^<>\s]+)\s*>/); return m?m[1].toLowerCase():null; }
@@ -962,15 +962,15 @@ notAfter=Nov 30 23:59:59 2026 GMT       # expires in 2 days! — add it to monit
       if(/^(HELO|EHLO)$/.test(u)){ say('501 Syntax: '+u+' hostname','e'); return; }
       if(u.indexOf('MAIL FROM:')===0){ if(!st.helo){ say('503 5.5.1 Error: send HELO/EHLO first','e'); return; } var f=addr(l); if(!f){ say('501 5.1.7 Bad sender address syntax','e'); return; } st.from=f; say('250 2.1.0 Ok','s'); return; }
       if(u.indexOf('RCPT TO:')===0){ if(!st.from){ say('503 5.5.1 Error: need MAIL command','e'); return; } var r=addr(l); if(!r){ say('501 5.1.3 Bad recipient address syntax','e'); return; }
-        var dom=r.split('@')[1]; if(dom!=='adu.uz'){ say('554 5.7.1 <'+r+'>: Relay access denied','e'); say('(Server begona domenga xatni faqat autentifikatsiyadan o‘tgan foydalanuvchidan (587-port) qabul qiladi. Aks holda u «ochiq relay» bo‘lib, spamerlar quroliga aylanardi.)','c'); done('relay'); return; }
+        var dom=r.split('@')[1]; if(dom!=='adu.uz'){ say('554 5.7.1 <'+r+'>: Relay access denied','e'); say('(The server accepts mail for a foreign domain only from an authenticated user (port 587). Otherwise it would be an “open relay” and a weapon for spammers.)','c'); done('relay'); return; }
         if(['dekanat','rektorat','talaba','admin','kafedra'].indexOf(r.split('@')[0])<0){ say('550 5.1.1 <'+r+'>: Recipient address rejected: User unknown in local recipient table','e'); return; }
         st.rcpt.push(r); say('250 2.1.5 Ok','s'); return; }
       if(u==='DATA'){ if(!st.rcpt.length){ say('503 5.5.1 Error: need RCPT command','e'); return; } st.data=true; st.body=[]; say('354 End data with <CR><LF>.<CR><LF>','s'); return; }
       if(u==='RSET'){ st.from=null; st.rcpt=[]; say('250 2.0.0 Ok','s'); return; }
       if(u==='NOOP'){ say('250 2.0.0 Ok','s'); return; }
       if(u==='QUIT'){ say('221 2.0.0 Bye','s'); say('Connection closed by foreign host.','c'); st=null; return; }
-      if(u.indexOf('VRFY')===0){ say('252 2.0.0 VRFY o‘chirilgan (foydalanuvchilarni sanab chiqishdan himoya)','s'); return; }
-      if(u==='STARTTLS'){ say('220 2.0.0 Ready to start TLS','s'); say('(Bu yerda shifrlangan kanal boshlanadi. Simulyatorda davom etamiz.)','c'); return; }
+      if(u.indexOf('VRFY')===0){ say('252 2.0.0 VRFY is disabled (protection against user enumeration)','s'); return; }
+      if(u==='STARTTLS'){ say('220 2.0.0 Ready to start TLS','s'); say('(The encrypted channel starts here. We continue in the simulator.)','c'); return; }
       say('502 5.5.2 Error: command not recognized','e');
     }
     function http(l){
@@ -979,22 +979,22 @@ notAfter=Nov 30 23:59:59 2026 GMT       # expires in 2 days! — add it to monit
       var req=st.lines[0].trim().split(/\s+/), host=null;
       st.lines.slice(1).forEach(function(h){ var m=h.match(/^host:\s*(\S+)/i); if(m) host=m[1].toLowerCase(); });
       var resp;
-      if(req.length!==3||!/^HTTP\/1\.[01]$/.test(req[2])){ resp=['HTTP/1.1 400 Bad Request','Content-Length: 0','','(So‘rov qatori formati: METOD /yo‘l HTTP/1.1)']; }
-      else if(req[2]==='HTTP/1.1'&&!host){ resp=['HTTP/1.1 400 Bad Request','Server: nginx','','(HTTP/1.1 da Host sarlavhasi majburiy: bitta IP’da ko‘p sayt bo‘lishi mumkin)']; }
+      if(req.length!==3||!/^HTTP\/1\.[01]$/.test(req[2])){ resp=['HTTP/1.1 400 Bad Request','Content-Length: 0','','(Request line format: METHOD /path HTTP/1.1)']; }
+      else if(req[2]==='HTTP/1.1'&&!host){ resp=['HTTP/1.1 400 Bad Request','Server: nginx','','(In HTTP/1.1 the Host header is mandatory: one IP may host many sites)']; }
       else if(host&&host!=='www.adu.uz'&&host!=='adu.uz'){ resp=['HTTP/1.1 404 Not Found','Server: nginx','','(Bu serverda «'+host+'» — virtual hosts are chosen by the Host header)']; }
       else {
         var m=req[0].toUpperCase(), p=req[1];
         if(['GET','HEAD','POST','PUT','DELETE','OPTIONS'].indexOf(m)<0) resp=['HTTP/1.1 405 Method Not Allowed','Allow: GET, HEAD, POST'];
-        else if(p==='/'||p==='/index.html'){ resp=['HTTP/1.1 200 OK','Server: nginx','Content-Type: text/html; charset=utf-8','Content-Length: 612','Connection: keep-alive','']; if(m!=='HEAD') resp.push('<!doctype html><html><head><title>ADU</title></head><body><h1>Andijan State University</h1>…</body></html>'); else resp.push('(HEAD — faqat sarlavhalar, tana yo‘q)'); done('h200'); }
-        else if(p==='/eski-sahifa'){ resp=['HTTP/1.1 301 Moved Permanently','Server: nginx','Location: https://www.adu.uz/yangi-sahifa','','(Sahifa doimiy ko‘chgan. Brauzer avtomatik Location’ga o‘tadi; qidiruv tizimlari ham manzilni yangilaydi.)']; done('h404'); }
-        else if(p.indexOf('/admin')===0){ resp=['HTTP/1.1 403 Forbidden','Server: nginx','','(Admin panelga faqat ichki tarmoqdan ruxsat: nginx’da allow 10.0.0.0/8; deny all;)']; }
+        else if(p==='/'||p==='/index.html'){ resp=['HTTP/1.1 200 OK','Server: nginx','Content-Type: text/html; charset=utf-8','Content-Length: 612','Connection: keep-alive','']; if(m!=='HEAD') resp.push('<!doctype html><html><head><title>ADU</title></head><body><h1>Andijan State University</h1>…</body></html>'); else resp.push('(HEAD: headers only, no body)'); done('h200'); }
+        else if(p==='/eski-sahifa'){ resp=['HTTP/1.1 301 Moved Permanently','Server: nginx','Location: https://www.adu.uz/yangi-sahifa','','(The page has moved permanently. The browser follows Location automatically; search engines also update the address.)']; done('h404'); }
+        else if(p.indexOf('/admin')===0){ resp=['HTTP/1.1 403 Forbidden','Server: nginx','','(Access to the admin panel only from the internal network: in nginx, allow 10.0.0.0/8; deny all;)']; }
         else { resp=['HTTP/1.1 404 Not Found','Server: nginx','Content-Type: text/html','','<html><body><h1>404 Not Found</h1></body></html>']; done('h404'); }
       }
       say(resp.join('\n'),'s'); st.lines=[];
     }
     inp.addEventListener('keydown',function(e){
       if(e.key!=='Enter') return; e.preventDefault(); var v=inp.value; inp.value='';
-      if(!st){ say('(Ulanish yo‘q. «Ulanish» tugmasini bosing.)','c'); return; }
+      if(!st){ say('(Not connected. Press the “Connect” button.)','c'); return; }
       say(v); if(st.p==='smtp') smtp(v); else http(v);
     });
     w.querySelector('.m05t-con').addEventListener('click',connect);
@@ -1005,7 +1005,7 @@ notAfter=Nov 30 23:59:59 2026 GMT       # expires in 2 days! — add it to monit
   </script>
 
   <div class="w-match" data-title="Port and protocol"><script type="application/json">
-  [["443/tcp","HTTPS"],["21/tcp","FTP control channel"],["587/tcp","SMTP submission (from a client, with authentication)"],["53/udp","DNS so‘rovlari"],["67/udp","DHCP server"],["161/udp","SNMP agent"]]
+  [["443/tcp","HTTPS"],["21/tcp","FTP control channel"],["587/tcp","SMTP submission (from a client, with authentication)"],["53/udp","DNS queries"],["67/udp","DHCP server"],["161/udp","SNMP agent"]]
   </script></div>
 </section>
 
@@ -1116,7 +1116,7 @@ no snmp-server community public                         <span class="tc">! remov
       a0.forEach(function(t,i){ var m=t.match(/^-([vclauAxX])(.+)$/); if(i>0&&m){ a.push('-'+m[1]); a.push(m[2]); } else a.push(t); });
       var c=a[0];
       if(!c) return;
-      if(c==='help'){ say('snmpget  -v2c -c COMMUNITY HOST OID [OID…]\nsnmpwalk -v2c -c COMMUNITY HOST [OID]\nsnmpset  -v2c -c COMMUNITY HOST OID s QIYMAT\nsnmpget  -v3 -l authPriv -u USER -a SHA -A AUTHPASS -x AES -X PRIVPASS HOST OID\nNomlar: sysDescr sysUpTime sysContact sysName sysLocation ifNumber ifDescr ifOperStatus ifInOctets ifOutOctets ifSpeed\nclear — ekranni tozalash','c'); return; }
+      if(c==='help'){ say('snmpget  -v2c -c COMMUNITY HOST OID [OID…]\nsnmpwalk -v2c -c COMMUNITY HOST [OID]\nsnmpset  -v2c -c COMMUNITY HOST OID s VALUE\nsnmpget  -v3 -l authPriv -u USER -a SHA -A AUTHPASS -x AES -X PRIVPASS HOST OID\nNames: sysDescr sysUpTime sysContact sysName sysLocation ifNumber ifDescr ifOperStatus ifInOctets ifOutOctets ifSpeed\nclear — clear the screen','c'); return; }
       if(c==='clear'){ o.innerHTML=''; return; }
       if(['snmpget','snmpwalk','snmpset','snmpbulkwalk'].indexOf(c)<0){ say(c+': command not found','e'); return; }
       var v=opt(a,'-v'), host=null, rest=[];
@@ -1125,19 +1125,19 @@ no snmp-server community public                         <span class="tc">! remov
       if(host!=='10.0.0.2'&&host!=='sw-korpus2'){ say('Timeout: No Response from '+(host||'?')+'.','e'); return; }
       if(v==='1'||v==='2c'){
         var cm=opt(a,'-c'); if(!cm){ say('No community name specified.','e'); return; }
-        if(cm!=='noc-ro'){ say('Timeout: No Response from '+host+'.','e'); say('(Noto‘g‘ri community’ga agent JAVOB BERMAYDI — xato ham qaytarmaydi. Bu taxmin qilishni qiyinlashtiradi, lekin community tarmoqda ochiq matnda ketadi: paket analizatorida uni ko‘rish mumkin. Shuning uchun SNMPv3.)','c'); done('comm'); return; }
-        if(c==='snmpset'){ say('Error in packet.\nReason: noAccess\n(noc-ro — faqat o‘qish uchun. Yozish huquqi monitoring uchun berilmaydi.)','e'); return; }
+        if(cm!=='noc-ro'){ say('Timeout: No Response from '+host+'.','e'); say('(The agent DOES NOT REPLY to a wrong community and returns no error either. This makes guessing harder, but the community string travels over the network in plain text and can be seen in a packet analyser. Hence SNMPv3.)','c'); done('comm'); return; }
+        if(c==='snmpset'){ say('Error in packet.\nReason: noAccess\n(noc-ro is read-only. Write access is not granted for monitoring.)','e'); return; }
       } else if(v==='3'){
         var l=opt(a,'-l'), u=opt(a,'-u');
         if(u!=='nocadmin'){ say('snmpget: Unknown user name','e'); return; }
-        if(l!=='authPriv'){ say('Error in packet\nReason: authorizationError (access denied to that object)\n(Guruh «priv» darajasini talab qiladi: -l authPriv)','e'); return; }
+        if(l!=='authPriv'){ say('Error in packet\nReason: authorizationError (access denied to that object)\n(The group requires the “priv” level: -l authPriv)','e'); return; }
         if(opt(a,'-a')!=='SHA'||opt(a,'-A')!=='Auth#2026!'){ say('snmpget: Authentication failure (incorrect password, community or key)','e'); return; }
         if(opt(a,'-x')!=='AES'||opt(a,'-X')!=='Priv#2026!'){ say('snmpget: Decryption error','e'); return; }
       } else { say('Invalid version specified after -v flag: '+v,'e'); return; }
       var d=db(), keys=Object.keys(d).sort(cmpOid);
       if(c==='snmpget'){ if(!rest.length){ say('snmpget: Missing object name','e'); return; }
         rest.forEach(function(r){ var oid=resolve(r); if(!oid){ say(r+': Unknown Object Identifier','e'); return; }
-          if(!d[oid]){ say(name(oid)+' = No Such Instance currently exists at this OID','e'); if(d[oid+'.0']) say('(Skalyar ob’ekt uchun oxiriga .0 qo‘shing: '+r+'.0)','c'); return; }
+          if(!d[oid]){ say(name(oid)+' = No Such Instance currently exists at this OID','e'); if(d[oid+'.0']) say('(For a scalar object add .0 at the end: '+r+'.0)','c'); return; }
           say(name(oid)+' = '+d[oid][0]+': '+d[oid][1]);
           if(oid==='1.3.6.1.2.1.1.5.0') done('name'); if(oid==='1.3.6.1.2.1.1.3.0'&&v==='3') done('v3'); });
         return; }
@@ -1191,7 +1191,7 @@ print(f"Yuklama: {bps / speed * 100:.2f}%")
   <div class="w-tf" data-title="Quick check: SNMP"><script type="application/json">
   [{"s":"SNMP traps are sent from the agent to the manager through UDP port 162.","a":true,"e":"Queries use 161, trap/inform use 162."},
    {"s":"The SNMPv2c community string is transmitted encrypted.","a":false,"e":"In v1/v2c the community is in clear text — anyone who listens to the network sees it."},
-   {"s":"ifInOctets returns the interface's current speed in bit/s.","a":false,"e":"U kirgan baytlarning yig‘indi hisoblagichi; tezlik ikki o‘lchov farqidan hisoblanadi."},
+   {"s":"ifInOctets returns the interface's current speed in bit/s.","a":false,"e":"It is a cumulative counter of incoming bytes; the speed is calculated from the difference between two measurements."},
    {"s":"authPriv is the most secure level of SNMPv3.","a":true,"e":"Authentication (SHA) and encryption (AES) together."}]
   </script></div>
 </section>
@@ -1251,7 +1251,7 @@ if son["5xx"] / n * 100 > 10:
     <div><span class="e">:ik-grafik:</span><b>Uzum warehouse Wi-Fi is slow</b>A Zabbix graph: 95% load on the uplink port — the SNMP counters showed the problem, and a second channel was added.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"A CNAME record points directly to an IP address.","a":false,"e":"CNAME boshqa nomga ishora qiladi; IP’ni A/AAAA beradi."},
+  [{"s":"A CNAME record points directly to an IP address.","a":false,"e":"CNAME points to another name; the IP is given by A/AAAA."},
    {"s":"The DHCP REQUEST message is sent as a broadcast.","a":true,"e":"So that the other servers that made offers also learn the result of the choice."},
    {"s":"In HTTPS the structure of the HTTP request changes.","a":false,"e":"HTTP itself does not change; it travels inside a TLS tunnel."},
    {"s":"In FTP passive mode the client opens the data connection.","a":true,"e":"That is why it works for clients behind NAT and a firewall."},
@@ -1263,11 +1263,11 @@ if son["5xx"] / n * 100 > 10:
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
   [{"q":"Which DNS record points to the server that receives a domain's mail?","o":["MX","A","PTR","SOA"],"a":0,"e":"MX — mail exchanger, with a priority number."},
-   {"q":"Rezolver ildiz serverdan «my.gov.uz?» deb so‘raganda odatda qanday javob oladi?","o":[".uz TLD serverlariga yo‘llanma (referral)","my.gov.uz ning IP manzili","NXDOMAIN","SOA yozuvi"],"a":0,"e":"The root knows only the TLD servers — this is an iterative query."},
-   {"q":"Kompyuter 169.254.12.7 manzil oldi. Eng ehtimolli sabab?","o":["There was no answer from the DHCP server","DNS ishlamayapti","Shlyuz noto‘g‘ri","IPv6 yoqilgan"],"a":0,"e":"APIPA is the address Windows gives itself when DHCP fails."},
+   {"q":"When the resolver asks a root server “my.gov.uz?”, what answer does it usually get?","o":[".uz TLD serverlariga yo‘llanma (referral)","The IP address of my.gov.uz","NXDOMAIN","SOA record"],"a":0,"e":"The root knows only the TLD servers — this is an iterative query."},
+   {"q":"A computer got the address 169.254.12.7. What is the most likely cause?","o":["There was no answer from the DHCP server","DNS ishlamayapti","Wrong gateway","IPv6 is enabled"],"a":0,"e":"APIPA is the address Windows gives itself when DHCP fails."},
    {"q":"What is configured on a Cisco router so that a central DHCP server can give addresses to clients in other VLANs?","o":["ip helper-address","ip dhcp snooping","ip nat inside","ip domain-name"],"a":0,"e":"The relay turns the broadcast into a unicast to the server."},
    {"q":"The application server behind Nginx has gone down. Which code does the user see?","o":["502 Bad Gateway","404 Not Found","301 Moved Permanently","401 Unauthorized"],"a":0,"e":"The proxy could not get a proper reply from the server behind it."},
-   {"q":"HTTP/1.1 so‘rovida qaysi sarlavha majburiy?","o":["Host","User-Agent","Cookie","Accept"],"a":0,"e":"Because many sites share one IP, the server learns which site is needed from Host."},
+   {"q":"Which header is mandatory in an HTTP/1.1 request?","o":["Host","User-Agent","Cookie","Accept"],"a":0,"e":"Because many sites share one IP, the server learns which site is needed from Host."},
    {"q":"Why is plain FTP considered dangerous?","o":["The login and password are sent in clear text","It uses only UDP","It occupies port 443","It compresses the files"],"a":0,"e":"The alternative is SFTP (SSH) or FTPS (TLS)."},
    {"q":"Through which port, and with authentication, does a mail client (Outlook) submit a letter to its own server?","o":["587","25","110","21"],"a":0,"e":"587 — submission, with STARTTLS and login. 25 — between servers."},
    {"q":"What is it called when an SNMP agent sends a message about a problem on its own, and which port?","o":["Trap, UDP 162","Get, UDP 161","Set, TCP 22","Walk, UDP 53"],"a":0,"e":"Trap (or the acknowledged Inform) — port 162."},
@@ -1301,7 +1301,7 @@ if son["5xx"] / n * 100 > 10:
     <li>A "quick guide" for the administrator (1 page): the 3 most common faults, their symptoms and the commands to fix them.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: protocol and scenario"><script type="application/json">
-  ["DNS: universitet uchun ichki zona (adu.local) loyihasi — A, CNAME, MX, PTR yozuvlari va ikkinchi server.","DNS: SPF, DKIM va DMARC — soxta xatlardan himoya; real domenlarning TXT yozuvlari tahlili.","DHCP: TTJ Wi-Fi’si uchun qamrov, ijara muddati va rezervatsiyalarni hisoblash; failover.","DHCP: relay and giaddr — a diagram of a central server for a building with 5 VLANs.","DHCP security: a rogue DHCP server and DHCP snooping.","HTTP: so‘rov/javob tuzilishi, metodlar, holat kodlari; veb-server jurnalini tahlil qilish.","HTTPS va TLS 1.3: qo‘l siqishish, sertifikat zanjiri, muddatni monitoring qilish.","HTTP/2 va HTTP/3 (QUIC): HTTP/1.1 dan farqlari va firewall uchun ahamiyati.","FTP: faol va passiv rejim, NAT muammosi; SFTP va FTPS bilan taqqoslash.","SMTP: the path of a letter (MUA → MSA → MTA → MDA), ports 25/587/465, the open-relay risk.","POP3 and IMAP: differences, ports, the choice for corporate mail.","SNMP: v2c and v3, MIB/OID, a plan for adding a switch to monitoring in Zabbix."]
+  ["DNS: design an internal zone (adu.local) for the university: A, CNAME, MX, PTR records and a secondary server.","DNS: SPF, DKIM and DMARC, protection against forged mail; analysis of TXT records of real domains.","DHCP: calculate the scope, lease time and reservations for the dormitory Wi-Fi; failover.","DHCP: relay and giaddr — a diagram of a central server for a building with 5 VLANs.","DHCP security: a rogue DHCP server and DHCP snooping.","HTTP: request/response structure, methods, status codes; analysing a web server log.","HTTPS and TLS 1.3: the handshake, the certificate chain, monitoring expiry dates.","HTTP/2 and HTTP/3 (QUIC): differences from HTTP/1.1 and significance for firewalls.","FTP: active and passive mode, the NAT problem; comparison with SFTP and FTPS.","SMTP: the path of a letter (MUA → MSA → MTA → MDA), ports 25/587/465, the open-relay risk.","POP3 and IMAP: differences, ports, the choice for corporate mail.","SNMP: v2c and v3, MIB/OID, a plan for adding a switch to monitoring in Zabbix."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1645,7 +1645,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

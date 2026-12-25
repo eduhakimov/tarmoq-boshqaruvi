@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "tmb", "title": "OSI 模型各层的实践分析", "lead": "在讲座中你看到的是表格形式的OSI各层。今天你将在<b>实时流量</b>中捕捉它们：在类似Wireshark的分析器里，逐层“解剖”从笔记本接入网络（DHCP、ARP）到打开图书馆网站（DNS、TCP、HTTP）的18个帧，编写显示过滤器，并用Python制作一个能从字节中读取Ethernet和IPv4头部的分析器。", "duration": "2 个学时（80 分钟）", "goals": ["运用 Windows、Linux 和 Cisco 命令实际检查 OSI 的每一层", "分辨 Wireshark 帧详情（Ethernet II、IPv4、TCP/UDP、应用层）中的各行分别属于哪一层", "编写显示过滤器（arp、dns、ip.addr ==、tcp.flags.syn == 1 && …）并找到所需的帧", "在帧序列中识别 DHCP、ARP、DNS、TCP 三次握手和 HTTP 交互", "手工以及用 Python 从十六进制字节解码 Ethernet 和 IPv4 头部", "计算 IPv4 校验和并发现头部已损坏"], "plan": ["OSI 模型各层的实践分析"], "file": "02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "tmb", "title": "OSI 模型各层的实践分析", "lead": "在讲座中你看到的是表格形式的OSI各层。今天你将在<b>实时流量</b>中捕捉它们：在类似Wireshark的分析器里，逐层“解剖”从笔记本接入网络（DHCP、ARP）到打开图书馆网站（DNS、TCP、HTTP）的18个帧，编写显示过滤器，并用Python制作一个能从字节中读取Ethernet和IPv4头部的分析器。", "duration": "2课时（80分钟）", "goals": ["运用 Windows、Linux 和 Cisco 命令实际检查 OSI 的每一层", "分辨 Wireshark 帧详情（Ethernet II、IPv4、TCP/UDP、应用层）中的各行分别属于哪一层", "编写显示过滤器（arp、dns、ip.addr ==、tcp.flags.syn == 1 && …）并找到所需的帧", "在帧序列中识别 DHCP、ARP、DNS、TCP 三次握手和 HTTP 交互", "手工以及用 Python 从十六进制字节解码 Ethernet 和 IPv4 头部", "计算 IPv4 校验和并发现头部已损坏"], "plan": ["OSI 模型各层的实践分析"], "file": "02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"包分析仪 （sniffer）","d":"通过网络接口捕捉图像并将其分层解码：Wireshark，tcpdump，shark."},
-   {"t":"捕获过器 （capture filter）","d":"Qaysi kadrlarni yozib olishni belgilaydi (BPF sintaksisi): <code>port 53</code>, <code>host 10.20.0.40</code>. Ushlashdan oldin beriladi."},
-   {"t":"显示过器","d":"Yozib olingan kadrlardan qaysilarini ko‘rsatishni belgilaydi (Wireshark sintaksisi): <code>dns</code>, <code>ip.addr == 10.20.0.40</code>."},
-   {"t":"EtherType","d":"在以太网标题中的2字节域：表示其中的协议. 0x0800  IPv4， 0x0806  ARP， 0x86DD  IPv6."},
-   {"t":"TTL（Time To Live）","d":"IP 标题计数器：每个路由器将其减小为 1，0 将丢弃该包. 起始值：Windows  128，Linux  64，大多数路由器  255."},
-   {"t":"校验和（checksum）","d":"这是一个值，用于检测标题是否被破坏. 在IPv4中，是标题的16位单词总和的补充值."},
-   {"t":"Promiscuous rejim","d":"网络卡不仅仅是对自己而言，还可以接收段中的所有图像.在交换机网络中，你也需要端口镜头 （SPAN） 来查看其他人的流量."},
-   {"t":"镜像SPAN / 端口","d":"交换机会复制一个或多个端口的流量，然后将其发送到分析器连接的端口： <code>monitor session 1 source interface gi0/5</code>."}
+   {"t":"抓包分析器（sniffer）","d":"捕获经过网络接口的帧并逐层解码的程序：Wireshark、tcpdump、tshark。"},
+   {"t":"捕获过滤器（capture filter）","d":"决定记录哪些帧（BPF 语法）：<code>port 53</code>、<code>host 10.20.0.40</code>。在捕获之前设置。"},
+   {"t":"显示过滤器（display filter）","d":"决定显示已记录帧中的哪些（Wireshark 语法）：<code>dns</code>、<code>ip.addr == 10.20.0.40</code>。"},
+   {"t":"EtherType","d":"以太网头部中的 2 字节字段，指明内部承载的协议。0x0800 为 IPv4，0x0806 为 ARP，0x86DD 为 IPv6。"},
+   {"t":"TTL（Time To Live）","d":"IP 头部中的计数器：每经过一台路由器减 1，减到 0 时丢弃数据包。初始值：Windows 为 128，Linux 为 64，许多路由器为 255。"},
+   {"t":"校验和（checksum）","d":"用于检测头部是否损坏的计算值。在 IPv4 中是头部各 16 位字之和的反码。"},
+   {"t":"混杂模式","d":"网卡接收网段中所有帧（而不仅是发给自己的帧）的模式。在交换式网络中，要看到他人的流量仍需端口镜像（SPAN）。"},
+   {"t":"SPAN / 端口镜像（port mirroring）","d":"交换机复制一个或多个端口的流量，发送到连接分析器的端口：<code>monitor session 1 source interface gi0/5</code>。"}
   ]
   </script></div>
 </section>
@@ -767,23 +767,23 @@ LocalPort RemoteAddress RemotePort OwningProcess
     var CS=0x6b3f10a2, SS=0x1c46a010;
     function F(o){ return o; }
     var FR=[
-      F({t:0.000000,p:'dhcp',sm:C,dm:B,src:'0.0.0.0',dst:'255.255.255.255',l4:'udp',sp:68,dp:67,ttl:128,id:0x0a11,df:0,pl:300,info:'DHCP Discover - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Discover (1)','Transaction ID: 0x3e5a91c4','Client MAC: 3c:52:82:1a:7f:07','选项 12 主机名： KAF-NB-07','选项 55 请求参数列表：子网面具，路由器，DNS，域名']}),
-      F({t:0.004812,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP Offer    - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Offer (2)','Your (client) IP address: 10.20.5.37','Relay agent IP address: 10.20.5.1','Option 54 DHCP Server Identifier: 10.20.0.10','选择51租时间： 86400秒 （1天）','Option 1 Subnet Mask: 255.255.255.0','Option 3 Router: 10.20.5.1','Option 6 DNS: 10.20.0.11','Option 15 Domain Name: adu.local']}),
+      F({t:0.000000,p:'dhcp',sm:C,dm:B,src:'0.0.0.0',dst:'255.255.255.255',l4:'udp',sp:68,dp:67,ttl:128,id:0x0a11,df:0,pl:300,info:'DHCP Discover - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Discover (1)','Transaction ID: 0x3e5a91c4','Client MAC: 3c:52:82:1a:7f:07','Option 12 Host Name: KAF-NB-07','Option 55 Parameter Request List: Subnet Mask, Router, DNS, Domain Name']}),
+      F({t:0.004812,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP Offer    - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Offer (2)','Your (client) IP address: 10.20.5.37','Relay agent IP address: 10.20.5.1','Option 54 DHCP Server Identifier: 10.20.0.10','Option 51 Lease Time: 86400 s（1 天）','Option 1 Subnet Mask: 255.255.255.0','Option 3 Router: 10.20.5.1','Option 6 DNS: 10.20.0.11','Option 15 Domain Name: adu.local']}),
       F({t:0.005901,p:'dhcp',sm:C,dm:B,src:'0.0.0.0',dst:'255.255.255.255',l4:'udp',sp:68,dp:67,ttl:128,id:0x0a12,df:0,pl:312,info:'DHCP Request  - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Request (3)','Option 50 Requested IP Address: 10.20.5.37','Option 54 DHCP Server Identifier: 10.20.0.10']}),
-      F({t:0.010233,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP ACK      - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = ACK (5)','Your (client) IP address: 10.20.5.37','Option 54 DHCP Server Identifier: 10.20.0.10','选择51 租时间： 86400 s']}),
+      F({t:0.010233,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP ACK      - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = ACK (5)','Your (client) IP address: 10.20.5.37','Option 54 DHCP Server Identifier: 10.20.0.10','Option 51 Lease Time: 86400 s']}),
       F({t:0.512004,p:'arp',sm:C,dm:B,op:1,spa:'10.20.5.37',tpa:'10.20.5.1',tha:'00:00:00:00:00:00',info:'Who has 10.20.5.1? Tell 10.20.5.37'}),
       F({t:0.512690,p:'arp',sm:G,dm:C,op:2,spa:'10.20.5.1',tpa:'10.20.5.37',tha:C,info:'10.20.5.1 is at 00:1a:2b:3c:4d:01'}),
-      F({t:1.020117,p:'dns',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.11',l4:'udp',sp:53122,dp:53,ttl:128,id:0x2b1f,df:0,pl:40,info:'Standard query 0x5c21 A kutubxona.adu.local',qn:'kutubxona.adu.local',resp:0,app:['DNS： 交易ID 0x5c21，标志 0x0100 （标准查询，要求进行递归）','Queries: kutubxona.adu.local: type A, class IN']}),
-      F({t:1.021845,p:'dns',sm:G,dm:C,src:'10.20.0.11',dst:'10.20.5.37',l4:'udp',sp:53,dp:53122,ttl:127,id:0x5d02,df:0,pl:56,info:'Standard query response 0x5c21 A kutubxona.adu.local A 10.20.0.40',qn:'kutubxona.adu.local',resp:1,da:'10.20.0.40',app:['DNS： 交易ID 0x5c21，标志 0x8580 （标准查询响应，没有错误）','Queries: kutubxona.adu.local: type A','Answers: kutubxona.adu.local: type A, class IN, TTL 3600, addr 10.20.0.40']}),
+      F({t:1.020117,p:'dns',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.11',l4:'udp',sp:53122,dp:53,ttl:128,id:0x2b1f,df:0,pl:40,info:'Standard query 0x5c21 A kutubxona.adu.local',qn:'kutubxona.adu.local',resp:0,app:['DNS: Transaction ID 0x5c21, Flags 0x0100 (Standard query，请求递归)','Queries: kutubxona.adu.local: type A, class IN']}),
+      F({t:1.021845,p:'dns',sm:G,dm:C,src:'10.20.0.11',dst:'10.20.5.37',l4:'udp',sp:53,dp:53122,ttl:127,id:0x5d02,df:0,pl:56,info:'Standard query response 0x5c21 A kutubxona.adu.local A 10.20.0.40',qn:'kutubxona.adu.local',resp:1,da:'10.20.0.40',app:['DNS: Transaction ID 0x5c21, Flags 0x8580 (Standard query response, No error)','Queries: kutubxona.adu.local: type A','Answers: kutubxona.adu.local: type A, class IN, TTL 3600, addr 10.20.0.40']}),
       F({t:1.022410,p:'tcp',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c46,df:1,fl:0x02,seq:0,ack:0,raws:CS,rawa:0,win:64240,pl:0,info:'51544 → 80 [SYN] Seq=0 Win=64240 Len=0'}),
       F({t:1.023102,p:'tcp',sm:G,dm:C,src:'10.20.0.40',dst:'10.20.5.37',l4:'tcp',sp:80,dp:51544,ttl:63,id:0x0000,df:1,fl:0x12,seq:0,ack:1,raws:SS,rawa:CS+1,win:65535,pl:0,info:'80 → 51544 [SYN, ACK] Seq=0 Ack=1 Win=65535 Len=0'}),
       F({t:1.023170,p:'tcp',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c47,df:1,fl:0x10,seq:1,ack:1,raws:CS+1,rawa:SS+1,win:64240,pl:0,info:'51544 → 80 [ACK] Seq=1 Ack=1 Win=64240 Len=0'}),
-      F({t:1.023501,p:'http',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c48,df:1,fl:0x18,seq:1,ack:1,raws:CS+1,rawa:SS+1,win:64240,pl:GL,pay:GETP,req:1,meth:'GET',host:'kutubxona.adu.local',info:'GET /katalog?q=tarmoq HTTP/1.1',app:['HTTP: GET /katalog?q=tarmoq HTTP/1.1','Host: kutubxona.adu.local','User-Agent: Mozilla/5.0 (Windows NT 10.0)','接受： text/html']}),
+      F({t:1.023501,p:'http',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c48,df:1,fl:0x18,seq:1,ack:1,raws:CS+1,rawa:SS+1,win:64240,pl:GL,pay:GETP,req:1,meth:'GET',host:'kutubxona.adu.local',info:'GET /katalog?q=tarmoq HTTP/1.1',app:['HTTP: GET /katalog?q=tarmoq HTTP/1.1','Host: kutubxona.adu.local','User-Agent: Mozilla/5.0 (Windows NT 10.0)','Accept: text/html']}),
       F({t:1.024890,p:'tcp',sm:G,dm:C,src:'10.20.0.40',dst:'10.20.5.37',l4:'tcp',sp:80,dp:51544,ttl:63,id:0x0001,df:1,fl:0x10,seq:1,ack:1+GL,raws:SS+1,rawa:CS+1+GL,win:65535,pl:0,info:'80 → 51544 [ACK] Seq=1 Ack='+(1+GL)+' Win=65535 Len=0'}),
       F({t:1.031207,p:'http',sm:G,dm:C,src:'10.20.0.40',dst:'10.20.5.37',l4:'tcp',sp:80,dp:51544,ttl:63,id:0x0002,df:1,fl:0x18,seq:1,ack:1+GL,raws:SS+1,rawa:CS+1+GL,win:65535,pl:1460,pay:RESP,rsp:1,code:200,info:'HTTP/1.1 200 OK  (text/html)',app:['HTTP: HTTP/1.1 200 OK','Server: nginx','Content-Type: text/html; charset=utf-8','Content-Length: 18430','[bu kadrda javobning dastlabki 1460 bayti]']}),
       F({t:2.400113,p:'icmp',sm:C,dm:G,src:'10.20.5.37',dst:'8.8.8.8',l4:'icmp',it:8,ttl:128,id:0x3a01,df:0,pl:32,info:'Echo (ping) request  id=0x0001, seq=17/4352, ttl=128'}),
       F({t:2.418702,p:'icmp',sm:G,dm:C,src:'8.8.8.8',dst:'10.20.5.37',l4:'icmp',it:0,ttl:117,id:0x0000,df:0,pl:32,info:'Echo (ping) reply    id=0x0001, seq=17/4352, ttl=117'}),
-      F({t:3.105522,p:'tls',sm:C,dm:G,src:'10.20.5.37',dst:'203.0.113.25',l4:'tcp',sp:51600,dp:443,ttl:128,id:0x1c90,df:1,fl:0x18,seq:1,ack:1,raws:0x2210ab01,rawa:0x9c01e0f2,win:64240,pl:517,sni:'uzum.uz',info:'Client Hello (SNI=uzum.uz)',app:['TLS： 手动协议： 客户端Hello','Version: TLS 1.2 (0x0303) — haqiqiy versiya kengaytmada: TLS 1.3','Extension server_name: uzum.uz','密码套件： TLS_AES_128_GCM_SHA256 ， ...','[qolgan barcha ma’lumot shifrlanadi — mazmun ko‘rinmaydi]']}),
+      F({t:3.105522,p:'tls',sm:C,dm:G,src:'10.20.5.37',dst:'203.0.113.25',l4:'tcp',sp:51600,dp:443,ttl:128,id:0x1c90,df:1,fl:0x18,seq:1,ack:1,raws:0x2210ab01,rawa:0x9c01e0f2,win:64240,pl:517,sni:'uzum.uz',info:'Client Hello (SNI=uzum.uz)',app:['TLS: Handshake Protocol: Client Hello','Version: TLS 1.2 (0x0303) — 真实版本在扩展字段中：TLS 1.3','Extension server_name: uzum.uz','Cipher Suites: TLS_AES_128_GCM_SHA256, …','[qolgan barcha ma’lumot shifrlanadi — mazmun ko‘rinmaydi]']}),
       F({t:4.200010,p:'tcp',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c4b,df:1,fl:0x11,seq:1+GL,ack:1461,raws:CS+1+GL,rawa:SS+1461,win:64240,pl:0,info:'51544 → 80 [FIN, ACK] Seq='+(1+GL)+' Ack=1461 Win=64240 Len=0'})
     ];
     function macB(m){ return m.split(':').map(function(h){return parseInt(h,16);}); }
@@ -825,12 +825,12 @@ LocalPort RemoteAddress RemotePort OwningProcess
         case 'http': return f.p==='http'?[1]:null; case 'http.request': return f.req?[1]:null; case 'http.response': return f.rsp?[1]:null; case 'http.request.method': return f.meth?[f.meth]:null; case 'http.host': return f.host?[f.host]:null; case 'http.response.code': return f.code?[f.code]:null;
         case 'tls': return f.p==='tls'?[1]:null; case 'tls.handshake.extensions_server_name': return f.sni?[f.sni]:null;
       }
-      throw new Error('Noma’lum maydon: «'+n+'»');
+      throw new Error('未知字段：«'+n+'»');
     }
     var KNOWN='frame frame.number frame.len eth eth.src eth.dst eth.addr eth.type arp arp.opcode arp.src.proto_ipv4 arp.dst.proto_ipv4 ip ip.src ip.dst ip.addr ip.ttl ip.len ip.id ip.proto icmp icmp.type udp udp.port udp.srcport udp.dstport tcp tcp.port tcp.srcport tcp.dstport tcp.flags.syn tcp.flags.ack tcp.flags.fin tcp.flags.reset tcp.flags.push tcp.seq tcp.ack tcp.len tcp.window_size dns dns.qry.name dns.a dns.flags.response dhcp bootp http http.request http.response http.request.method http.host http.response.code tls tls.handshake.extensions_server_name'.split(' ');
     /* ---- filter parser ---- */
     function lex(s){ var T=[], m, re=/\s*(?:(\(|\)|&&|\|\||==|!=|>=|<=|>|<|!)|([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})|("[^"]*")|(0x[0-9A-Fa-f]+|\d[\d.]*)|([A-Za-z_][\w.\-]*))/y, i=0;
-      s=s.trim(); while(i<s.length){ re.lastIndex=i; m=re.exec(s); if(!m||m[0].length===0) throw new Error('Tushunarsiz belgi: «'+s.slice(i,i+8)+'»'); i=re.lastIndex;
+      s=s.trim(); while(i<s.length){ re.lastIndex=i; m=re.exec(s); if(!m||m[0].length===0) throw new Error('无法识别的字符：«'+s.slice(i,i+8)+'»'); i=re.lastIndex;
         if(m[1]) T.push({k:'op',v:m[1]}); else if(m[2]) T.push({k:'val',v:m[2].toLowerCase()}); else if(m[3]) T.push({k:'val',v:m[3].slice(1,-1)}); else if(m[4]) T.push({k:'val',v:m[4]});
         else { var w2=m[5].toLowerCase(); if(w2==='and') T.push({k:'op',v:'&&'}); else if(w2==='or') T.push({k:'op',v:'||'}); else if(w2==='not') T.push({k:'op',v:'!'}); else if({eq:1,ne:1,gt:1,lt:1,ge:1,le:1,contains:1}[w2]) T.push({k:'op',v:{eq:'==',ne:'!=',gt:'>',lt:'<',ge:'>=',le:'<=',contains:'contains'}[w2]}); else T.push({k:'id',v:w2}); } }
       return T; }
@@ -839,12 +839,12 @@ LocalPort RemoteAddress RemotePort OwningProcess
       function OR(){ var a=AND(); while(ex('||')){ var b=AND(); a=(function(x,y){return function(f){return x(f)||y(f);};})(a,b); } return a; }
       function AND(){ var a=NOT(); while(ex('&&')){ var b=NOT(); a=(function(x,y){return function(f){return x(f)&&y(f);};})(a,b); } return a; }
       function NOT(){ if(ex('!')){ var a=NOT(); return function(f){return !a(f);}; } return PRI(); }
-      function PRI(){ if(ex('(')){ var a=OR(); if(!ex(')')) throw new Error('缺少闭括号'); return a; }
-        var t=pk(); if(!t||t.k!=='id') throw new Error('预期的域名'+(t?': «'+t.v+'»':'')); p++;
-        if(KNOWN.indexOf(t.v)<0) throw new Error('Noma’lum maydon: «'+t.v+'»');
-        var o=pk(); if(o&&o.k==='op'&&['==','!=','>','<','>=','<=','contains'].indexOf(o.v)>=0){ p++; var vv=pk(); if(!vv||vv.k==='op') throw new Error('Qiymat kutilgan'); p++; return cmp(t.v,o.v,vv.v); }
+      function PRI(){ if(ex('(')){ var a=OR(); if(!ex(')')) throw new Error('缺少右括号“)”'); return a; }
+        var t=pk(); if(!t||t.k!=='id') throw new Error('应为字段名'+(t?': «'+t.v+'»':'')); p++;
+        if(KNOWN.indexOf(t.v)<0) throw new Error('未知字段：«'+t.v+'»');
+        var o=pk(); if(o&&o.k==='op'&&['==','!=','>','<','>=','<=','contains'].indexOf(o.v)>=0){ p++; var vv=pk(); if(!vv||vv.k==='op') throw new Error('应为取值'); p++; return cmp(t.v,o.v,vv.v); }
         return function(f){ var r=V(f,t.v); return !!(r&&r.length&&r.some(function(x){ return x!==0; })); }; }
-      var fn=OR(); if(p<T.length) throw new Error('Ortiqcha: «'+T[p].v+'»'); return fn; }
+      var fn=OR(); if(p<T.length) throw new Error('多余内容：“'+T[p].v+'»'); return fn; }
     function num(x){ if(typeof x==='number') return x; if(/^0x[0-9a-f]+$/i.test(x)) return parseInt(x,16); if(/^\d+$/.test(x)) return +x; return NaN; }
     function cmp(fld,op,val){ return function(f){ var r=V(f,fld); if(!r) return op==='!='?false:false;
       function one(x){ var a=num(x), b=num(val);
@@ -861,48 +861,48 @@ LocalPort RemoteAddress RemotePort OwningProcess
     function flg(x){ var n=[]; if(x&2) n.push('SYN'); if(x&1) n.push('FIN'); if(x&4) n.push('RST'); if(x&8) n.push('PSH'); if(x&16) n.push('ACK'); return n.join(', '); }
     function show(f){ sel=f.no; tb.querySelectorAll('tr').forEach(function(r){ r.className=(+r.dataset.no===f.no)?'sel':''; });
       var L=[], E=function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
-      L.push('<span class="lv">L1</span><b>Frame '+f.no+':</b> '+f.len+' bayt ('+(f.len*8)+' 接口以太网，时间 '+f.t.toFixed(6)+' s');
-      L.push('<span class="lv">L2</span><b>互联网 II</b>, Src: '+f.sm+(f.sm===C?' (noutbuk)':(f.sm===G?' (shlyuz)':''))+', Dst: '+f.dm+(f.dm===B?' (Broadcast)':(f.dm===G?' (shlyuz)':(f.dm===C?' (noutbuk)':'')))+'\n      Type: '+(f.p==='arp'?'ARP (0x0806)':'IPv4 (0x0800)'));
-      if(f.p==='arp'){ L.push('<span class="lv">在L2/3</span><b>地址解析协议</b> ('+(f.op===1?'request':'reply')+')\n      Opcode: '+f.op+'\n      Sender MAC: '+f.sm+'   Sender IP: '+f.spa+'\n      Target MAC: '+f.tha+'   Target IP: '+f.tpa); }
+      L.push('<span class="lv">L1</span><b>Frame '+f.no+':</b> '+f.len+' 字节（'+(f.len*8)+' 位），接口 Ethernet，时间 '+f.t.toFixed(6)+' s');
+      L.push('<span class="lv">L2</span><b>Ethernet II</b>, Src: '+f.sm+(f.sm===C?' （笔记本电脑）':(f.sm===G?' (shlyuz)':''))+', Dst: '+f.dm+(f.dm===B?' (Broadcast)':(f.dm===G?' (shlyuz)':(f.dm===C?' （笔记本电脑）':'')))+'\n      Type: '+(f.p==='arp'?'ARP (0x0806)':'IPv4 (0x0800)'));
+      if(f.p==='arp'){ L.push('<span class="lv">L2/3</span><b>Address Resolution Protocol</b> ('+(f.op===1?'request':'reply')+')\n      Opcode: '+f.op+'\n      Sender MAC: '+f.sm+'   Sender IP: '+f.spa+'\n      Target MAC: '+f.tha+'   Target IP: '+f.tpa); }
       else {
-        L.push('<span class="lv">L3</span><b>互联网协议版本 4</b>, Src: '+f.src+', Dst: '+f.dst+'\n      Header Length: 20 bytes, Total Length: '+f.iplen+', Identification: 0x'+('000'+f.id.toString(16)).slice(-4)+'\n      Flags: '+(f.df?'0x2, Don\'t fragment':'0x0')+'时间到 Live： '+f.ttl+', Protocol: '+(f.l4==='tcp'?'TCP (6)':(f.l4==='udp'?'UDP (17)':'ICMP (1)'))+'\n      Header Checksum: 0x'+('000'+f.ipck.toString(16)).slice(-4)+' [to‘g‘ri]');
-        if(f.l4==='udp') L.push('<span class="lv">L4</span><b>用户数据协议</b>， Src 端口： '+f.sp+', Dst Port: '+f.dp+'\n      Length: '+(8+f.pl));
-        if(f.l4==='tcp') L.push('<span class="lv">L4</span><b>传输控制协议</b>， Src 端口： '+f.sp+', Dst Port: '+f.dp+', Seq: '+f.seq+', Ack: '+f.ack+', Len: '+f.pl+'\n      Sequence Number (raw): '+(f.raws>>>0)+'\n      Flags: 0x0'+('0'+f.fl.toString(16)).slice(-2)+' ('+flg(f.fl)+')\n      Window: '+f.win);
-        if(f.l4==='icmp') L.push('<span class="lv">L3</span><b>Internet Control Message Protocol</b>\n      Type: '+f.it+' ('+(f.it===8?'响应 （ping） 请求':'响应回复')+'), Code: 0\n      Identifier: 0x0001, Sequence: 17, Data: 32 bayt');
+        L.push('<span class="lv">L3</span><b>Internet Protocol Version 4</b>, Src: '+f.src+', Dst: '+f.dst+'\n      Header Length: 20 bytes, Total Length: '+f.iplen+', Identification: 0x'+('000'+f.id.toString(16)).slice(-4)+'\n      Flags: '+(f.df?'0x2, Don\'t fragment':'0x0')+', Time to Live: '+f.ttl+', Protocol: '+(f.l4==='tcp'?'TCP (6)':(f.l4==='udp'?'UDP (17)':'ICMP (1)'))+'\n      Header Checksum: 0x'+('000'+f.ipck.toString(16)).slice(-4)+' [to‘g‘ri]');
+        if(f.l4==='udp') L.push('<span class="lv">L4</span><b>User Datagram Protocol</b>, Src Port: '+f.sp+', Dst Port: '+f.dp+'\n      Length: '+(8+f.pl));
+        if(f.l4==='tcp') L.push('<span class="lv">L4</span><b>Transmission Control Protocol</b>, Src Port: '+f.sp+', Dst Port: '+f.dp+', Seq: '+f.seq+', Ack: '+f.ack+', Len: '+f.pl+'\n      Sequence Number (raw): '+(f.raws>>>0)+'\n      Flags: 0x0'+('0'+f.fl.toString(16)).slice(-2)+' ('+flg(f.fl)+')\n      Window: '+f.win);
+        if(f.l4==='icmp') L.push('<span class="lv">L3</span><b>Internet Control Message Protocol</b>\n      Type: '+f.it+' ('+(f.it===8?'Echo (ping) request':'Echo (ping) reply')+'), Code: 0\n      Identifier: 0x0001, Sequence: 17, Data: 32 字节');
         if(f.app) L.push('<span class="lv">L'+(f.p==='tls'?'6/7':'7')+'</span><b>'+E(f.app[0])+'</b>'+f.app.slice(1).map(function(x){return '\n      '+E(x);}).join(''));
       }
       w.querySelector('.a02-d').innerHTML=L.join('\n');
       var h='', b=f.bytes; for(var i=0;i<b.length;i+=16){ var ch=b.slice(i,i+16), hx=ch.map(function(x){return ('0'+x.toString(16)).slice(-2);}).join(' '), as=ch.map(function(x){return x>=32&&x<127?String.fromCharCode(x):'.';}).join('');
         h+=('000'+i.toString(16)).slice(-4)+'  '+pad(hx,48)+'  '+as+'\n'; }
-      var shown=b.length, rest=f.len-shown; if(rest>0) h+='…  (+'+rest+' bayt: '+(f.p==='arp'?'to‘ldiruvchi (padding)':'ilova ma’lumoti')+')';
+      var shown=b.length, rest=f.len-shown; if(rest>0) h+='…  (+'+rest+' 字节： '+(f.p==='arp'?'填充（padding）':'应用数据')+')';
       w.querySelector('.a02-h').textContent=h;
     }
     /* ---- tasks ---- */
-    var Q=[['шлюз 的 MAC 地址 （来自 ARP 回复）',function(v){ return v.replace(/-/g,':').toLowerCase()===G; }],
-           ['图书馆服务器的IP地址 （来自DNS回复）',function(v){ return v==='10.20.0.40'; }],
-           ['在 HTTP 请求中使用客户端的源端口',function(v){ return v==='51544'; }],
-           ['8.8.8.8 dan kelgan javobdagi TTL',function(v){ return v==='117'; }],
-           ['DHCP 服务器标识符 （选项 54）',function(v){ return v==='10.20.0.10'; }],
-           ['什么时候 TCP 三边交手结束？ （数字）',function(v){ return v==='11'; }],
-           ['什么运输协议发送了DNS请求？',function(v){ return v.toLowerCase()==='udp'; }],
-           ['Kutubxona serveri (10.20.0.40) bilan nechta kadr almashilgan?',function(v){ return v==='7'; }]];
-    var TK=[['只有ARP的员工',[5,6]],['只有DNS',[7,8]],['4个DHCP进程 （DORA） 框架',[1,2,3,4]],['所有与图书馆服务器的流量',[9,10,11,12,13,14,18]],['只有连接请求 （SYN，但不是 SYN-ACK）',[9]],['仅播放 （以太网级）',[1,2,3,4,5]]];
+    var Q=[['网关的 MAC 地址（来自 ARP 应答）',function(v){ return v.replace(/-/g,':').toLowerCase()===G; }],
+           ['图书馆服务器的 IP 地址（来自 DNS 应答）',function(v){ return v==='10.20.0.40'; }],
+           ['HTTP 请求中客户端的源端口',function(v){ return v==='51544'; }],
+           ['来自 8.8.8.8 应答中的 TTL',function(v){ return v==='117'; }],
+           ['DHCP 服务器标识符（Option 54）',function(v){ return v==='10.20.0.10'; }],
+           ['TCP 三次握手在哪个帧完成？（填编号）',function(v){ return v==='11'; }],
+           ['DNS 查询是通过哪种传输协议发送的？',function(v){ return v.toLowerCase()==='udp'; }],
+           ['与图书馆服务器（10.20.0.40）一共交换了多少个帧？',function(v){ return v==='7'; }]];
+    var TK=[['仅 ARP 帧',[5,6]],['仅 DNS 帧',[7,8]],['DHCP 过程的 4 个帧（DORA）',[1,2,3,4]],['与图书馆服务器的全部流量',[9,10,11,12,13,14,18]],['仅连接请求（SYN，不含 SYN-ACK）',[9]],['仅广播帧（以太网层面）',[1,2,3,4,5]]];
     var DONE={};
-    function score(k){ if(DONE[k]) return; DONE[k]=1; var n=Object.keys(DONE).length; w.querySelector('.a02-sc').textContent=n+' / 14'; if(window.KG&&window.KG.setScore) window.KG.setScore('a02-ws',n,14,'Kadrlar analizatori'); if(n===14&&window.KG) window.KG.toast(':ik-kubok: Siz trafikni qatlamlar bo‘yicha o‘qiy olasiz!'); }
+    function score(k){ if(DONE[k]) return; DONE[k]=1; var n=Object.keys(DONE).length; w.querySelector('.a02-sc').textContent=n+' / 14'; if(window.KG&&window.KG.setScore) window.KG.setScore('a02-ws',n,14,'帧分析器'); if(n===14&&window.KG) window.KG.toast(':ik-kubok: 你能够逐层读懂流量了！'); }
     var qs=w.querySelector('.a02-qs');
     Q.forEach(function(q,i){ var d=document.createElement('div'); d.innerHTML='<label>'+(i+1)+'. '+q[0]+'</label><input aria-label="'+q[0]+'" spellcheck="false">'; var inp=d.querySelector('input');
       inp.addEventListener('change',function(){ var v=inp.value.trim(); if(q[1](v)){ inp.className='ok'; inp.disabled=true; score('q'+i); } else inp.className='no'; }); qs.appendChild(d); });
     var tl=w.querySelector('.a02-tl'); TK.forEach(function(t,i){ var li=document.createElement('li'); li.textContent=t[0]; li.dataset.i=i; tl.appendChild(li); });
     function apply(){ var inp=w.querySelector('.a02-fi'), s=inp.value, st=w.querySelector('.a02-st');
-      try{ var fn=parse(s); cur=FR.filter(fn); inp.className=s.trim()?'a02-fi ok':'a02-fi'; st.textContent='Ko‘rsatildi: '+cur.length+' / '+FR.length+' kadr';
+      try{ var fn=parse(s); cur=FR.filter(fn); inp.className=s.trim()?'a02-fi ok':'a02-fi'; st.textContent='已显示： '+cur.length+' / '+FR.length+' 帧';
         var got=cur.map(function(f){return f.no;}).join(',');
         TK.forEach(function(t,i){ if(t[1].join(',')===got&&s.trim()){ tl.children[i].className='ok'; score('t'+i); } });
       }catch(e){ inp.className='a02-fi bad'; st.textContent=':ik-xato: '+e.message; cur=[]; }
-      render(); if(cur.length) show(cur[0]); else { w.querySelector('.a02-d').textContent='没有合适的.'; w.querySelector('.a02-h').textContent=''; } }
+      render(); if(cur.length) show(cur[0]); else { w.querySelector('.a02-d').textContent='没有符合过滤条件的帧。'; w.querySelector('.a02-h').textContent=''; } }
     w.querySelector('.a02-ap').addEventListener('click',apply);
     w.querySelector('.a02-fi').addEventListener('keydown',function(e){ if(e.key==='Enter') apply(); });
     w.querySelector('.a02-cl').addEventListener('click',function(){ w.querySelector('.a02-fi').value=''; apply(); });
-    render(); show(FR[0]); w.querySelector('.a02-st').textContent='Ko‘rsatildi: 18 / 18 kadr';
+    render(); show(FR[0]); w.querySelector('.a02-st').textContent='已显示：18 / 18 帧';
   })();
   </script>
 
@@ -910,10 +910,10 @@ LocalPort RemoteAddress RemotePort OwningProcess
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="层次与设备"><script type="application/json">
-  [{"t":"通过路由器切换","task":"<p>一个路由器将数据包从办公室网络传输到服务器网络. 员工在进入和退出路由器时会被匹配.</p>","predict":{"q":"哪些领域会发生变化？","o":["MAC 地址，TTL 和 IP 控制总和","仅限 IP 地址","Faqat portlar","什么都不会改变"],"a":0},"result":"新的以太网标题 （MAC）， TTL − 1， IP 检查总数","why":"Router 2-qatlam sarlavhasini olib tashlab, yangisini yasaydi; 3-qatlamda TTL ni kamaytiradi, shuning uchun sarlavha nazorat yig‘indisi ham o‘zgaradi. IP manzillar va portlar (NAT bo‘lmasa) o‘zgarmaydi."},
-   {"t":"交换机看到的是什么？","task":"<p>一个简单的L2交换机接收了HTTP GET.</p>","predict":{"q":"他将运算转移到哪个区域？","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: sarlavhasi"],"a":0},"result":"根据MAC地址表选择端口","why":"L2 交换机只能读取以太网标题. IP，端口和 HTTP 都是它所需要的重."},
-   {"t":"使用 HTTPS 和 Wireshark","task":"<p>17-kadr: uzum.uz ga TLS Client Hello. Ma’mur keyingi kadrlarda foydalanuvchi qaysi mahsulotni qidirganini ko‘rmoqchi.</p>","predict":{"q":"Ko‘ra oladimi?","o":["没有 只显示网站名称 （SNI） 和大小，内容是加密的","是的，HTTP标题包含了开放","是的，在 DNS 的答案中","仅通过 TTL"],"a":0},"result":"内容加密 （应用数据）","why":"在 TLS 中，它可以在提交/应用程序层面进行加密. 管理员可以看到 IP 地址，端口， SNI 和流量，但不能看到 URL 道，搜索词和页面内容. 而在第 12 框的简单 HTTP 中，这一切都是开放式的，因此HTTP 不安全."},
-   {"t":"广播和路由器","task":"<p>5-kadr (ARP so‘rovi, manzil ff:ff:ff:ff:ff:ff) yuborildi. Server tarmog‘idagi kompyuterlar (boshqa VLAN/tarmoq) uni oladimi?</p>","predict":{"q":"Javob?","o":["没有 路由器不会将广播传送到另一个网络","是的，广播是所有人的.","仅接收DNS服务器","是的，但TTL会减少"],"a":0},"result":"广播只保留在自己的分段 （广播域）","why":"Router broadcast domenlarini ajratadi. DHCP da shu sababli relay agent (ip helper-address) kerak bo‘ladi — 2- va 4-kadrlarda aynan relay manzili 10.20.5.1 ko‘rindi."}]
+  [{"t":"经过路由器","task":"<p>数据包经过一台路由器从教研室网络到达服务器网络。比较帧进入和离开路由器时的内容。</p>","predict":{"q":"哪些字段会改变？","o":["MAC 地址、TTL 和 IP 校验和","只有 IP 地址","只有端口","什么都不会改变"],"a":0},"result":"新的以太网头部（MAC）、TTL − 1、重新计算 IP 校验和","why":"路由器去掉第 2 层头部并生成新的头部；在第 3 层减小 TTL，因此头部校验和也会改变。IP 地址和端口不变（无 NAT 时）。"},
+   {"t":"交换机看到什么？","task":"<p>一台普通的 L2 交换机收到了第 12 帧（HTTP GET）。</p>","predict":{"q":"它根据哪个字段转发该帧？","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: 头部"],"a":0},"result":"根据 MAC 地址表选择端口","why":"L2 交换机只读取以太网头部。IP、端口和 HTTP 对它来说只是“载荷”。"},
+   {"t":"HTTPS 与 Wireshark","task":"<p>第 17 帧：发往 uzum.uz 的 TLS Client Hello。管理员想从后续帧中查看用户搜索了什么商品。</p>","predict":{"q":"能看到吗？","o":["不能，只能看到网站名（SNI）和数据量，内容已加密","能，它明文写在 HTTP 头部中","能，在 DNS 应答中","只能通过 TTL"],"a":0},"result":"内容已加密（Application Data）","why":"TLS 在表示层/应用层加密。管理员能看到 IP、端口、SNI 和流量大小，但看不到 URL 路径、搜索词和页面内容。而第 12 帧的普通 HTTP 中一切都是明文，所以 HTTP 不安全。"},
+   {"t":"广播与路由器","task":"<p>第 5 帧（ARP 请求，目的地址 ff:ff:ff:ff:ff:ff）已发出。服务器网络（另一个 VLAN/网络）中的计算机能收到吗？</p>","predict":{"q":"答案是？","o":["不能，路由器不会把广播转发到其他网络","能，广播会发给所有人","只有 DNS 服务器能收到","能，但 TTL 会减小"],"a":0},"result":"广播只停留在本网段（广播域）内","why":"路由器分隔广播域。因此 DHCP 需要中继代理（ip helper-address）：第 2 和第 4 帧中出现的正是中继地址 10.20.5.1。"}]
   </script></div>
 </section>
 
@@ -922,11 +922,11 @@ LocalPort RemoteAddress RemotePort OwningProcess
   <p class="lead-p">第 1–2 题为配对和排序；第 3–6 题用 Python 编写自己的分析器。字节输入时带不带空格都可以：<code>bytes.fromhex()</code> 两种都能识别。</p>
 
   <div class="w-match" data-title="1. Wireshark 中的行 → OSI 层"><script type="application/json">
-  [["12： 在线上的177字节 （1416位）","1 — Fizik (bitlar)"],["Ethernet II, Src: 3c:52:82:1a:7f:07, Dst: 00:1a:2b:3c:4d:01","2 — Kanal"],["Internet Protocol Version 4, Src: 10.20.5.37, Dst: 10.20.0.40","3 — Tarmoq"],["传输控制协议，Src端口：51544，DST端口：80","4 — Transport"],["运输层安全： Hello客户端","6 — Taqdimot (shifrlash)"],["Hypertext Transfer Protocol: GET /katalog HTTP/1.1","7 — Ilova"]]
+  [["Frame 12: 177 bytes on wire (1416 bits)","1 — 物理层（比特）"],["Ethernet II, Src: 3c:52:82:1a:7f:07, Dst: 00:1a:2b:3c:4d:01","2 — 数据链路层"],["Internet Protocol Version 4, Src: 10.20.5.37, Dst: 10.20.0.40","3 — 网络层"],["Transmission Control Protocol, Src Port: 51544, Dst Port: 80","4 — Transport"],["Transport Layer Security: Client Hello","6 — 表示层（加密）"],["Hypertext Transfer Protocol: GET /katalog HTTP/1.1","7 — 应用层"]]
   </script></div>
 
   <div class="w-order" data-title="2. 服务器端的解封装顺序"><script type="application/json">
-  ["网络卡将信号转换为比特并检查FCS","以太网：删除了地址MAC服务器的标题，EtherType 0x0800 → IPv4","IPv4：地址是IP服务器，协议6 → TCP","TCP：端口80 → 网络服务器进程，发送ACK","HTTP： 读取查询行和标题，准备回复"]
+  ["网卡把信号转换为比特并校验 FCS","以太网：目的 MAC 是服务器的，去掉头部，EtherType 0x0800 → IPv4","IPv4：目的 IP 是服务器的，协议 6 → TCP","TCP：端口 80 → Web 服务器进程，发送 ACK","HTTP：读取请求行和头部，准备响应"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. 解码 Ethernet 头部" data-desc="输入一个十六进制的 14 字节 Ethernet II 头部。输出：「Manzil MAC: …」、「Manba MAC: …」（小写，用冒号分隔）、「EtherType: 0x0806 (ARP)」。已知类型：0x0800 IPv4、0x0806 ARP、0x86dd IPv6、0x8100 802.1Q；其他一律为「Noma’lum」。" data-stdin="ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06">
@@ -1078,11 +1078,11 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"什么是仅显示DNS的显示过器？","o":["dns","port 53","udp 53","filter dns"],"a":0,"e":"<code>port 53</code> 触摸过器 （BPF） 的语法在显示过器中不起作用."},
-   {"q":"什么是0x0806的EtherType？","o":["在内发布ARP消息","IPv4 paket","IPv6 paket","VLAN tegi"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
-   {"q":"Serverdan kelgan paketda TTL=63. Eng ehtimolli talqin?","o":["在一个路由器上运行 Linux 服务器 （64）","通过单个路由器访问 Windows Server （128）","Paket buzilgan","服务器距离 63 个路由器"],"a":0,"e":"起始的TTL 64 （Linux） - 一个跳转."},
-   {"q":"仅显示 TCP 连接请求 （而不是 SYN，SYN-ACK） 的过器？","o":["tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp.flags.syn == 1","tcp.flags.ack == 1","tcp && syn"],"a":0,"e":"SYN-ACK da ham SYN=1, shuning uchun ACK=0 sharti qo‘shiladi."},
-   {"q":"在一个交换机网络中，你怎么能看到另一个计算机的Unicast流量？","o":["在交换机上设置SPAN （端口镜像）","在Wireshark中只需清除过器","关闭有望模式","改变MAC地址"],"a":0,"e":"Kommutator unicast kadrni faqat kerakli portga yuboradi; nusxa olish uchun SPAN kerak."}]
+  [{"q":"哪个显示过滤器只显示 DNS 帧？","o":["dns","port 53","udp 53","filter dns"],"a":0,"e":"<code>port 53</code> 是捕获过滤器（BPF）语法，在显示过滤器中无效。"},
+   {"q":"EtherType 0x0806 表示什么？","o":["帧内是 ARP 报文","IPv4 数据包","IPv6 数据包","VLAN tegi"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
+   {"q":"来自服务器的数据包 TTL=63。最可能的解释是什么？","o":["Linux 服务器（64），经过一台路由器","Windows 服务器（128），经过一台路由器","数据包已损坏","服务器相隔 63 台路由器"],"a":0,"e":"初始 TTL 64（Linux）− 1 跳。"},
+   {"q":"哪个过滤器只显示 TCP 连接请求（SYN，不含 SYN-ACK）？","o":["tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp.flags.syn == 1","tcp.flags.ack == 1","tcp && syn"],"a":0,"e":"SYN-ACK 中 SYN 也为 1，所以要加上 ACK=0 的条件。"},
+   {"q":"在交换式网络中，要看到另一台计算机的单播流量该怎么做？","o":["在交换机上配置 SPAN（端口镜像）","在 Wireshark 中清除过滤器即可","关闭混杂模式","修改 MAC 地址"],"a":0,"e":"交换机只把单播帧发到目标端口；要获得副本需使用 SPAN。"}]
   </script></div>
 </section>
 
@@ -1110,7 +1110,7 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
     <li>小结：哪一层的哪些数据是加密的，管理员能看到什么、看不到什么。</li>
   </ol>
   <div class="w-variant" data-title="个人作业：待分析的流量"><script type="application/json">
-  ["ipconfig /release 和 /renew （DHCP DORA） 进行更新","ping 8.8.8.8 va tracert 8.8.8.8 (ICMP, TTL)","nslookup my.gov.uz (DNS so‘rov-javob)","http://neverssl.com sahifasini ochish (ochiq HTTP)","https://uzum.uz ni ochish (TLS Client Hello, SNI)","在 arp -d * 之后 ， ping 到 шлюз （ARP）","启动Telegram桌面 （任何IP和端口）","Umumiy papkaga ulanish \\\\server\\share (SMB, port 445)","通过 ssh 连接到 Linux 服务器 （TCP 22 加密）","检查Windows更新 （HTTPS，CDN地址）","在线视频 （YouTube）  UDP 443 / QUIC 的流量","curl -v https://adu.uz (TCP handshake + TLS)"]
+  ["ipconfig /release 和 /renew（DHCP DORA）","ping 8.8.8.8 和 tracert 8.8.8.8（ICMP、TTL）","nslookup my.gov.uz（DNS 查询与应答）","http://neverssl.com sahifasini ochish (ochiq HTTP)","https://uzum.uz ni ochish (TLS Client Hello, SNI)","arp -d * 之后 ping 网关（ARP）","启动 Telegram Desktop（使用哪些 IP 和端口）","连接共享文件夹 \\\\server\\share（SMB，445 端口）","通过 ssh 连接 Linux 服务器（TCP 22，加密）","检查 Windows 更新（HTTPS、CDN 地址）","在线视频（YouTube）：UDP 443 / QUIC 流量","curl -v https://adu.uz (TCP handshake + TLS)"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1308,7 +1308,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1322,7 +1322,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1454,7 +1454,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

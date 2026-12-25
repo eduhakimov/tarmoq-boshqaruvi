@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Virtualizatsiya (virtualization)","d":"A technology that divides a single physical resource (server, disk, network) into multiple logically separated resources."},
-   {"t":"Hypervisor (VMM)","d":"The software layer that creates virtual machines and allocates physical CPU, RAM, disk, and network to them."},
-   {"t":"Virtual machine (VM)","d":"A software computer with its own operating system, vCPU, vRAM, virtual disk and virtual network card."},
-   {"t":"Host / guest (host / guest)","d":"Xost — gipervizor o‘rnatilgan jismoniy server; mehmon — uning ichidagi virtual mashina operatsion tizimi."},
-   {"t":"Virtual Switch (vSwitch)","d":"A software switch within a hypervisor: connects VMs to each other and the physical network, supports VLANs."},
-   {"t":"Konteyner (container)","d":"A Docker is a lightweight isolated environment that works by splitting the core of the host computer. It's lighter than VM, but less isolated."},
-   {"t":"IaaS / PaaS and SaaS","d":"Cloud service models include infrastructure (VM, network), platform (ready-made environment, database), and ready to use software (Gmail, Microsoft 365)."},
-   {"t":"SDDC","d":"Software-Defined Data Center A computing, networking and storage center that is fully virtualized and software-controlled."},
-   {"t":"Live migration","d":"Migrate a running VM from one host to another without interrupting it (vMotion, Hyper-V Live Migration)."},
-   {"t":"General liability model","d":"In the cloud, security is split between provider and customer: provider the cloud itself, customer what's in the cloud."}
+   {"t":"Virtualizatsiya (virtualization)","d":"A technology that divides one physical resource (server, disk, network) into several logical resources isolated from each other."},
+   {"t":"Hypervisor (VMM)","d":"A software layer that creates virtual machines and allocates physical CPU, RAM, disk and network to them."},
+   {"t":"Virtual machine (VM)","d":"A “software computer” with its own operating system, vCPU, vRAM, virtual disk and virtual network card."},
+   {"t":"Host / guest","d":"The host is the physical server with a hypervisor installed; the guest is the operating system of a virtual machine inside it."},
+   {"t":"Virtual switch (vSwitch)","d":"A software switch inside the hypervisor: connects VMs with each other and with the physical network, supports VLANs."},
+   {"t":"Konteyner (container)","d":"A lightweight isolated environment that shares the host OS kernel (Docker). Lighter than a VM but with weaker isolation."},
+   {"t":"IaaS / PaaS / SaaS","d":"Cloud service models: infrastructure (VMs, network), platform (ready environment, database), ready software (Gmail, Microsoft 365)."},
+   {"t":"SDDC","d":"Software-Defined Data Center: a centre where compute, network and storage are fully virtualized and software-managed."},
+   {"t":"Live migration","d":"Moving a running VM from one host to another without stopping it (vMotion, Hyper-V Live Migration)."},
+   {"t":"Shared responsibility model","d":"In the cloud, security is split between provider and customer: the provider answers for “the cloud itself”, the customer for what is “inside the cloud”."}
   ]
   </script></div>
 </section>
@@ -701,16 +701,16 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <p><b>Deployment models:</b> <b>public</b> (AWS, Azure, Google Cloud, Yandex Cloud), <b>private</b> (the organization's own cloud platform, for example based on OpenStack or VMware), <b>community</b> (shared by organizations in one field), <b>hybrid</b> (private and public cloud together, for example personal data in a local DC and the website in a public cloud).</p>
   <div class="w-match" data-title="Identify the service model"><script type="application/json">
-  [["The student uses Microsoft 365 email","SaaS"],["An administrator creates a Ubuntu VM in the cloud and installs Nginx","IaaS"],["The programmer loads the code, and the server and OT are managed by the provider","PaaS"],["Bank manages virtualization cluster on its servers","On-premise (xususiy)"],["Part of the system is on-premises DC, part in the public cloud.","Gibrid bulut"]]
+  [["A student uses the university's Microsoft 365 mail","SaaS"],["An administrator creates an Ubuntu VM in the cloud and installs Nginx","IaaS"],["A developer uploads code, and the provider manages the server and OS","PaaS"],["A bank manages a virtualization cluster on servers in its own building","On-premise (xususiy)"],["Part of the system is in a local DC, part in a public cloud","Hybrid cloud"]]
   </script></div>
 
   <div class="callout info"><span class="ct">The Uzbekistan context</span><p>Because of the requirement to store personal data within the country, many organizations choose the <b>hybrid</b> model: the customer database is in a private cloud in a local data center, while the public website, CDN or test environments are in a public cloud. The administrator must be able to manage both worlds as one network (over VPN or a dedicated link).</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 14.1"><script type="application/json">
-  [{"s":"In IaaS, the task of updating an operating system is the customer's responsibility.","a":true,"e":"IaaS da provayder virtualizatsiyagacha bo‘lgan qatlamlarni boshqaradi; OT, patchlar, ilovalar — mijozda."},
-   {"s":"In SaaS, the client configures the operating system of its servers.","a":false,"e":"In SaaS, the client only uses the application and is responsible for its data and user accounts."},
-   {"s":"Rapid elasticity Automatically adding and subtracting resources as you load.","a":true,"e":"For example, the number of web servers automatically increases from 4 to 20 on a discount day."},
-   {"s":"In an SDDC, only the servers are virtualized and the network remains physical.","a":false,"e":"SDDC all three computing, network (SDN) and storage (SDS) are software defined."}]
+  [{"s":"In IaaS, updating the operating system is the customer's task.","a":true,"e":"In IaaS the provider manages the layers up to virtualization; OS, patches and applications are the customer's."},
+   {"s":"In SaaS the customer configures the servers' operating system.","a":false,"e":"In SaaS the customer only uses the software and is responsible for their own data and user accounts."},
+   {"s":"Rapid elasticity: automatically adding and removing resources according to load.","a":true,"e":"For example, on a sale day the number of web servers automatically grows from 4 to 20."},
+   {"s":"In an SDDC only servers are virtualized, and the network remains physical.","a":false,"e":"SDDC: compute, network (SDN) and storage (SDS) are all software-defined."}]
   </script></div>
 </section>
 
@@ -846,23 +846,23 @@ az vm list -g rg-andijan -o table</pre>
   (function(){
     var w=document.getElementById('m14-hv'); if(!w) return;
     var CORES=16, RAM=128;
-    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'Baza (SQL)',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'Pochta',c:4,r:16},hemis:{n:'HEMIS ilova',c:6,r:24}};
+    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'Database (SQL)',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'Mail',c:4,r:16},hemis:{n:'HEMIS application',c:6,r:24}};
     var hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}], seq=0;
     var pal=w.querySelector('.m14-pal'), box=w.querySelector('.m14-hosts'), log=w.querySelector('.m14-log');
     Object.keys(TPL).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+TPL[k].n+' ('+TPL[k].c+' vCPU, '+TPL[k].r+' GB)';b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
     function load(h){return h.vms.reduce(function(a,v){a.c+=TPL[v.k].c;a.r+=TPL[v.k].r;return a;},{c:0,r:0});}
     function best(need){var bi=-1,bf=-1;hosts.forEach(function(h,i){if(!h.up)return;var l=load(h),free=RAM-l.r;if(free>=need&&free>bf){bf=free;bi=i;}});return bi;}
-    function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' uchun '+TPL[k].r+' No running host with GB of free RAM.';return false;}
-      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' (eng ko‘p bo‘sh RAM).';draw();return true;}
+    function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' for '+TPL[k].r+' GB of free RAM is not available on any running host.';return false;}
+      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' (most free RAM).';draw();return true;}
     function fail(i){
-      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' restarted. VMs remain in place (they can then be rebalanced manually).';draw();return;}
+      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' restarted. The VMs stay where they are (you can move them back manually later to rebalance).';draw();return;}
       var up=hosts.filter(function(h){return h.up;}).length;
-      if(up<=1){log.innerHTML=':ik-ogoh: Oxirgi xostni o‘chirib bo‘lmaydi.';return;}
+      if(up<=1){log.innerHTML=':ik-ogoh: The last host cannot be turned off.';return;}
       hosts[i].up=false; var orphan=hosts[i].vms; hosts[i].vms=[]; var lost=[];
       orphan.sort(function(a,b){return TPL[b.k].r-TPL[a.k].r;}).forEach(function(v){var j=best(TPL[v.k].r);if(j<0){lost.push(TPL[v.k].n);}else{v.mig=true;hosts[j].vms.push(v);}});
-      var m=':ik-ogoh: <b>Xost-'+(i+1)+' It\'s not working!</b> HA restarted its VMs on the remaining hosts (blue).';
-      if(lost.length) m+='<br>:ik-yoq: <b>Sig‘madi:</b> '+lost.join(', ')+' these services have stopped. The cluster does not meet the N+1 requirement: each host has approximately '+Math.round((up-1)/up*100)+'It should not exceed %.';
-      else m+='<br>:ik-ok: Barcha VM lar sig‘di — klaster N+1 ga mos.';
+      var m=':ik-ogoh: <b>Xost-'+(i+1)+' has failed!</b> HA restarted its VMs on the remaining hosts (shown in blue).';
+      if(lost.length) m+='<br>:ik-yoq: <b>Did not fit:</b> '+lost.join(', ')+' , so these services stopped. The cluster does not meet N+1: RAM usage on each host should not have exceeded about '+Math.round((up-1)/up*100)+'%.';
+      else m+='<br>:ik-ok: All VMs fit; the cluster meets N+1.';
       log.innerHTML=m; draw();
     }
     function draw(){
@@ -871,17 +871,17 @@ az vm list -g rg-andijan -o table</pre>
         var l=load(h), d=document.createElement('div'); d.className='m14-h'+(h.up?'':' down');
         var rp=l.r/RAM*100, cp=l.c/CORES;
         var rc=rp>90?'var(--bad)':rp>70?'var(--warn)':'var(--ok)';
-        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' (o‘chiq)')+'</span><button type="button">'+(h.up?'Ishdan chiqdi':'Qayta yoqish')+'</button></h5>'+
+        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' (off)')+'</span><button type="button">'+(h.up?'Fail':'Turn back on')+'</button></h5>'+
           '<div class="m14-s">RAM '+l.r+' / '+RAM+' GB</div><div class="m14-bar"><i style="width:'+Math.min(100,rp)+'%;background:'+rc+'"></i></div>'+
-          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' yadro → nisbat '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
+          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' core → ratio '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
         var vv=d.querySelector('.m14-v');
-        h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='O‘chirish';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
+        h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='Delete';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
         d.querySelector('h5 button').addEventListener('click',function(){fail(i);});
         box.appendChild(d);
       });
     }
-    w.querySelector('.m14-demo').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];['db','db','hemis','hemis','web','web','web','mail','mail','dc','dc','dc','file','file'].forEach(function(k){add(k,true);});log.innerHTML='The template is installed. Now click Outdated on any host Will all VMs hold?';draw();});
-    w.querySelector('.m14-clr').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];log.innerHTML='Klaster bo‘sh.';draw();});
+    w.querySelector('.m14-demo').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];['db','db','hemis','hemis','web','web','web','mail','mail','dc','dc','dc','file','file'].forEach(function(k){add(k,true);});log.innerHTML='The sample is placed. Now press “Fail” on any host: will all the VMs fit?';draw();});
+    w.querySelector('.m14-clr').addEventListener('click',function(){hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}];log.innerHTML='The cluster is empty.';draw();});
     draw();
   })();
   </script>
@@ -943,9 +943,9 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
     <li><div class="st-title">Logging and monitoring</div><p>Logging of all API calls (CloudTrail, Azure Activity Log) is enabled and sent to the SIEM; spending alerts are configured.</p></li>
   </ol>
   <div class="w-quiz" data-title="Situational questions"><script type="application/json">
-  [{"q":"An OpenSSH vulnerability has been detected in the Ubuntu cloud VM (IaaS). Who needs to upgrade?","o":["The client (VM administrator)","Bulut provayderi","Install Ubuntu by the developer","Nobody automatically protected by cloud"],"a":0,"e":"In IaaS, guest OT is the responsibility of the client."},
-   {"q":"Security group’da 3389-port 0.0.0.0/0 uchun ochiq. Eng to‘g‘ri harakat?","o":["Restrict source to office IP or VPN subnet","Change port to 3390 and leave it as is","Simply set a longer password","None RDP is safe"],"a":0,"e":"RDP , which is open to the Internet, is a constant target of password-collection attacks."},
-   {"q":"Which tool can control the traffic between two VMs on a host?","o":["vSwitch VLAN and distributed (microsegmentation) firewall","Building boundary firewall only","Antivirus","UPS"],"a":0,"e":"This traffic might not be going to the physical network."}]
+  [{"q":"An OpenSSH vulnerability was found in an Ubuntu VM in the cloud (IaaS). Who must update it?","o":["The customer (VM administrator)","Cloud provider","The Ubuntu developer installs it","Nobody, the cloud is protected automatically"],"a":0,"e":"In IaaS the guest OS is the customer's responsibility."},
+   {"q":"In a security group port 3389 is open to 0.0.0.0/0. What is the most correct action?","o":["Restrict the source to the office IP or VPN subnet","Change the port to 3390 and leave it that way","Making the password longer is enough","Nothing, RDP is safe"],"a":0,"e":"RDP open to the internet is a constant target of password-guessing attacks."},
+   {"q":"Which tool can control traffic between two VMs on the same host?","o":["vSwitch VLANs and a distributed (microsegmentation) firewall","Only the building's perimeter firewall","Antivirus","UPS"],"a":0,"e":"Such traffic may never reach the physical network."}]
   </script></div>
 </section>
 
@@ -978,27 +978,27 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
     <div><span class="e">:ik-kompyuter:</span><b>Student</b>VirtualBox on a laptop: Windows Server, Ubuntu and Kali Linux — a whole network lab on one computer.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"KVM Type 1 is a hypervisor, which is part of the Linux kernel.","a":true,"e":"KVM is the core module that turns Linux into a bare metal hypervisor."},
-   {"s":"Each container is powered by a separate CPU core.","a":false,"e":"Konteynerlar xost yadrosini bo‘lishadi; alohida yadro — VM xususiyati."},
-   {"s":"VMs connected to the Hyper-V's Private switch can also communicate with a host.","a":false,"e":"Private only VMs interact. Internal is required to communicate with the host."},
-   {"s":"Snapshot replaces the full backup.","a":false,"e":"The snapshot stays on that storage system and doesn't protect it from tampering."},
-   {"s":"Configuring security group policies in the cloud is a client task.","a":true,"e":"It's the security in the cloud, or customer accountability."}]
+  [{"s":"KVM is a type 1 hypervisor that is part of the Linux kernel.","a":true,"e":"KVM is a kernel module that turns Linux into a bare-metal hypervisor."},
+   {"s":"Containers each run with a separate OS kernel.","a":false,"e":"Containers share the host kernel; a separate kernel is a property of VMs."},
+   {"s":"VMs connected to a Hyper-V Private switch can also communicate with the host.","a":false,"e":"Private is only between VMs. Communication with the host requires Internal."},
+   {"s":"A snapshot replaces a full backup.","a":false,"e":"A snapshot sits on the same storage system and does not protect against its failure."},
+   {"s":"Configuring security group rules in the cloud is the customer's task.","a":true,"e":"This is security “inside the cloud”, that is, the customer's responsibility."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
-  [{"q":"What's the basic idea of virtualization?","o":["Dividing one physical resource into several isolated logical resources","Connecting servers with cables","Ma’lumotlarni siqish","Launch all applications in one OT"],"a":0,"e":"A hypervisor divides the CPU, RAM, disk and network into VMs."},
-   {"q":"Which one is the type 2 (hosted) hypervisor?","o":["Oracle VirtualBox","VMware ESXi","Microsoft Hyper-V Server is also available .","KVM"],"a":0,"e":"VirtualBox runs as an application on top of a normal OT."},
-   {"q":"The NIST definition of a cloud is NOT:","o":["Required physical server allocated to one user","Rapid elasticity","Measured service","Self-service"],"a":0,"e":"Instead, the cloud is based on a resource pool and multi-tenancy."},
-   {"q":"The developer just loads the code, and the OT and runtime are managed by the provider.","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"Platform as a service."},
-   {"q":"The type of switch that outputs VMs to a physical LAN in Hyper-V?","o":["External","Internal","Private","Loopback"],"a":0,"e":"Connects to an external physical network card."},
-   {"q":"What is the file extension of Hyper-V virtual disk?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
-   {"q":"What about moving a running VM to another host without stopping it?","o":["Live migration","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"I've used vMotion, Hyper-V Live Migration and virsh migrate --live."},
-   {"q":"In a cluster of 4 hosts, for N+1, what is the approximate amount of RAM each host should have?","o":["75%","50%","95%","25%"],"a":0,"e":"Bitta xost o‘chsa, uning yuki qolgan 3 taga taqsimlanadi: (n−1)/n = 3/4."},
-   {"q":"What is VM escape?","o":["Unauthorized Exit from guest OT to hypervisor or host","Move the VM to another host","Shutting down the VM","Go to Internet from VM"],"a":0,"e":"And this disruption of isolation is one of the most dangerous threats."},
-   {"q":"What does the provider answer to in a shared responsibility model?","o":["Security of data centers, physical servers and hypervisors","Mijozning parollari","Client security group policies","OT updates on the client VM"],"a":0,"e":"The cloud itself is on the provider, and the client in the cloud."}]
+  [{"q":"What is the main idea of virtualization?","o":["Dividing one physical resource into several isolated logical resources","Connecting servers to each other with cables","Compressing the data","Running all programs in a single OS"],"a":0,"e":"The hypervisor shares CPU, RAM, disk and network among VMs."},
+   {"q":"Which one is a type 2 (hosted) hypervisor?","o":["Oracle VirtualBox","VMware ESXi","Microsoft Hyper-V Server","KVM"],"a":0,"e":"VirtualBox runs as a program on top of an ordinary OS."},
+   {"q":"According to the NIST definition, which is NOT a characteristic of the cloud:","o":["A mandatory physical server dedicated to a single user","Rapid elasticity","Measured service","Self-service"],"a":0,"e":"On the contrary, the cloud is based on resource pooling and multi-tenancy."},
+   {"q":"A developer only uploads code; the provider manages the OS and runtime. Which model is this?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"Platform as a Service."},
+   {"q":"Which type of Hyper-V switch connects VMs to the physical LAN?","o":["External","Internal","Private","Loopback"],"a":0,"e":"External is bound to a physical network card."},
+   {"q":"What is the extension of a Hyper-V virtual disk file?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
+   {"q":"What is moving a running VM to another host without stopping it called?","o":["Live migration","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"vMotion, Hyper-V Live Migration, virsh migrate --live."},
+   {"q":"In a 4-host cluster, about what RAM usage per host must not be exceeded for N+1?","o":["75%","50%","95%","25%"],"a":0,"e":"If one host goes down, its load is spread over the other 3: (n−1)/n = 3/4."},
+   {"q":"What is VM escape?","o":["Unauthorized “breakout” from the guest OS to the hypervisor or host","Moving a VM to another host","Shutting down the VM","Going out to the internet from a VM"],"a":0,"e":"It breaks isolation and is one of the most dangerous threats."},
+   {"q":"What is the provider responsible for in the shared responsibility model?","o":["Security of data centres, physical servers and the hypervisor","The customer's passwords","The customer's security group rules","OS updates in the customer's VM"],"a":0,"e":"“The cloud itself” is the provider's, “inside the cloud” is the customer's."}]
   </script></div>
 </section>
 
@@ -1029,7 +1029,7 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
     <li>Security section: the shared responsibility table, IAM, MFA, security group rules, backup.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Regional government: consolidation of 20 old servers into a Hyper-V cluster.","University: Moving the LMS and HEMIS to a Proxmox VE (KVM) cluster with 3 hosts.","Internet cafe: the concept of transferring 25 workplaces to VDI (virtual desktops).","Commercial bank branch: hybrid model customer data is on-premises, internal portal in public cloud.","Marketplays like Grape: moving the web layer to the cloud with autoscaling.","The IT Park startup is a fully cloud-based (IaaS + PaaS) development, testing and production environment.","Private clinic: the requirements for deploying and encrypting a medical system in a private cloud.","School network: centralized virtual servers for the 15 schools in the district.","Logistics company: edge VMs and a central cloud for the warehouse system.","Television: virtual workstations with GPUs for video editing.","Center for Government Services: Combining containers (Docker) and VMs.","College lab: A networked student lab based on VirtualBox/Hyper-V."]
+  ["Regional administration: consolidate 20 old servers into a Hyper-V cluster.","University: migrate the LMS and HEMIS to a 3-host Proxmox VE (KVM) cluster.","Internet café: a concept for moving 25 workstations to VDI (virtual desktops).","Commercial bank branch: a hybrid model with customer data on premises and the internal portal in a public cloud.","A marketplace like Uzum: move the web tier to the cloud with autoscaling.","IT Park startup: development, test and production environments fully in the cloud (IaaS + PaaS).","Private clinic: hosting a medical system in a private cloud and the encryption requirements.","School network: centralized virtual servers for 15 schools in a district.","Logistics company: edge VMs and a central cloud for the warehouse system.","Television: virtual workstations with GPUs for video editing.","Public services centre: combined use of containers (Docker) and VMs.","College lab: a network lab for students based on VirtualBox/Hyper-V."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1374,7 +1374,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

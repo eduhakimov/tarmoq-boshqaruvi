@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "使用 Windows Firewall 管理网络连接", "lead": "银行分行的<code>BANK-APP01</code>服务器：收银台通过443端口连接它，管理员用RDP登录，其余一切都必须关闭。本课你将通过图形控制台（<code>wf.msc</code>）、<b>PowerShell</b>和<code>netsh</code>管理Windows Defender Firewall：配置文件、入站/出站规则、按IP和程序限制、日志记录和规则测试——全部在浏览器中的防火墙模拟器里自动检查。", "duration": "2 个学时（80 分钟）", "goals": ["解释 Windows Firewall 的配置文件（Domain、Private、Public）和默认动作（入站——阻止，出站——允许）", "根据规则的评估顺序（显式阻止 → 显式允许 → 默认动作）预判数据包的去向", "用 New-NetFirewallRule 和 netsh advfirewall 按端口、协议、IP 地址、配置文件和程序创建规则", "用 Set-NetFirewallProfile 管理配置文件并开启被阻止连接的日志", "分析pfirewall.log日志并识别攻击迹象", "用 Test-NetConnection 和模拟器验证规则"], "plan": ["使用 Windows Firewall 管理网络连接"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "使用 Windows Firewall 管理网络连接", "lead": "银行分行的<code>BANK-APP01</code>服务器：收银台通过443端口连接它，管理员用RDP登录，其余一切都必须关闭。本课你将通过图形控制台（<code>wf.msc</code>）、<b>PowerShell</b>和<code>netsh</code>管理Windows Defender Firewall：配置文件、入站/出站规则、按IP和程序限制、日志记录和规则测试——全部在浏览器中的防火墙模拟器里自动检查。", "duration": "2课时（80分钟）", "goals": ["解释 Windows Firewall 的配置文件（Domain、Private、Public）和默认动作（入站——阻止，出站——允许）", "根据规则的评估顺序（显式阻止 → 显式允许 → 默认动作）预判数据包的去向", "用 New-NetFirewallRule 和 netsh advfirewall 按端口、协议、IP 地址、配置文件和程序创建规则", "用 Set-NetFirewallProfile 管理配置文件并开启被阻止连接的日志", "分析pfirewall.log日志并识别攻击迹象", "用 Test-NetConnection 和模拟器验证规则"], "plan": ["使用 Windows Firewall 管理网络连接"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Windows Defender Firewall","d":"Windows’ga o‘rnatilgan holatni kuzatuvchi (stateful) xost firewall’i. Grafik konsol — <code>wf.msc</code> (Advanced Security)."},
-   {"t":"Profil","d":"根据网络类型的应用规则集： <b>域名：</b> （域网）， <b>没有私人</b> （家庭/信托）， <b>公共的</b> （咖啡馆，机场）"},
-   {"t":"输入规则 （Inbound）","d":"允许或阻止来自外部的新连接. 标准：禁止."},
-   {"t":"输出规则","d":"对于离线连接. 标准： 允许 （但可由应用程序自行阻止）."},
-   {"t":"Stateful filtrlash","d":"已被授权的输出回复包会自动传送，不需要单独的输入规则."},
-   {"t":"New-NetFirewallRule","d":"在 PowerShell 中创建一个新的防火墙规则的cmdlet （NetSecurity模块）."},
-   {"t":"netsh advfirewall","d":"这是一个旧的，但仍然有效的防火墙命令行工具."},
-   {"t":"pfirewall.log","d":"Firewall jurnali: <code>%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log</code>. Standart holatda o‘chiq — yoqish kerak."}
+   {"t":"Windows Defender Firewall","d":"Windows 内置的有状态（stateful）主机防火墙。图形控制台为 <code>wf.msc</code>（Advanced Security）。"},
+   {"t":"Profil","d":"按网络类型应用的一组规则：<b>Domain</b>（域网络）、<b>Private</b>（家庭/受信任）、<b>Public</b>（咖啡馆、机场）。"},
+   {"t":"入站规则（Inbound）","d":"允许或阻止从外部发起到本机的新连接。默认：阻止。"},
+   {"t":"出站规则（Outbound）","d":"针对从本机发出的连接。默认：允许（但可按程序阻止）。"},
+   {"t":"有状态过滤","d":"对已允许的出站连接返回的应答包会自动放行——无需单独的入站规则。"},
+   {"t":"New-NetFirewallRule","d":"创建新防火墙规则的 PowerShell cmdlet（NetSecurity 模块）。"},
+   {"t":"netsh advfirewall","d":"管理防火墙的旧版命令行工具，目前仍然可用。"},
+   {"t":"pfirewall.log","d":"防火墙日志：<code>%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log</code>。默认关闭——需要手动开启。"}
   ]
   </script></div>
 </section>
@@ -690,10 +690,10 @@ h2{letter-spacing:.01em}
   </figure>
   <div class="callout warn"><span class="ct">别和 ACL 搞混</span><p>Cisco ACL 中行的顺序很重要（首次匹配）。而在 Windows Firewall 中，只要有<b>一条匹配的阻止规则</b>，所有允许规则都会失效。因此“阻止所有人、只放行管理员”不能用两条规则（Block Any + Allow admin）来实现——管理员也会被挡住。正确做法：不要写阻止规则，只给需要的源写 <b>allow</b>，其余由默认动作阻止。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在Windows防火墙中，默认允许外接.","a":true,"e":"在所有三个配置文件中 ，允许 DefaultOutboundAction  （如果没有更改 GPO）."},
-   {"s":"浏览器需要一个进入443端口的规则才能打开这个页面.","a":false,"e":"Brauzer chiquvchi ulanish ochadi; javob paketlarini stateful firewall o‘zi o‘tkazadi."},
-   {"s":"如果有相同流量的 block 和 allow 规则，那么列表中的上一个就能运行.","a":false,"e":"不管是哪个顺序，一个区块都会被吞."},
-   {"s":"公共配置文件是最需要严格的配置文件.","a":true,"e":"不知名网络：咖啡馆，机场和酒店的Wi-Fi."}]
+  [{"s":"Windows Firewall 默认允许出站连接。","a":true,"e":"三个配置文件中 DefaultOutboundAction 均为 Allow（除非 GPO 做过修改）。"},
+   {"s":"浏览器打开网站需要一条 443 端口的入站规则。","a":false,"e":"浏览器发起的是出站连接；有状态防火墙会自动放行应答包。"},
+   {"s":"同一流量同时匹配 block 和 allow 规则时，列表中靠上的一条生效。","a":false,"e":"无论顺序如何，block 都胜出。"},
+   {"s":"Public 是必须配置得最严格的配置文件。","a":true,"e":"用于未知网络：咖啡馆、机场、酒店的 Wi-Fi。"}]
   </script></div>
 </section>
 
@@ -790,11 +790,11 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
     var out=w.querySelector('.a15-out'), inp=w.querySelector('.a15-in'), term=w.querySelector('.a15-term'), R, PF, hist=[], hi=0;
     var PROFS=['Domain','Private','Public'], LOCALNET='10.40.1.0/24';
     function fresh(){
-      R=[{n:'远程桌面 - 用户模式 （TCP-In）',dir:'Inbound',act:'Allow',pr:'TCP',lp:['3389'],rp:['Any'],ra:['Any'],pf:['Any'],pg:'Any',ic:null,en:false,sys:true},
-         {n:'文件与打印机共享 （回声请求 - ICMPv4-In）',dir:'Inbound',act:'Allow',pr:'ICMPv4',lp:['Any'],rp:['Any'],ra:['LocalSubnet'],pf:['Any'],pg:'Any',ic:'8',en:false,sys:true},
-         {n:'核心网络 - DNS （UDP-Out）',dir:'Outbound',act:'Allow',pr:'UDP',lp:['Any'],rp:['53'],ra:['Any'],pf:['Any'],pg:'Any',ic:null,en:true,sys:true}];
+      R=[{n:'Remote Desktop - User Mode (TCP-In)',dir:'Inbound',act:'Allow',pr:'TCP',lp:['3389'],rp:['Any'],ra:['Any'],pf:['Any'],pg:'Any',ic:null,en:false,sys:true},
+         {n:'File and Printer Sharing (Echo Request - ICMPv4-In)',dir:'Inbound',act:'Allow',pr:'ICMPv4',lp:['Any'],rp:['Any'],ra:['LocalSubnet'],pf:['Any'],pg:'Any',ic:'8',en:false,sys:true},
+         {n:'Core Networking - DNS (UDP-Out)',dir:'Outbound',act:'Allow',pr:'UDP',lp:['Any'],rp:['53'],ra:['Any'],pf:['Any'],pg:'Any',ic:null,en:true,sys:true}];
       PF={Domain:{en:true,inb:'Block',outb:'Allow',log:false},Private:{en:true,inb:'Block',outb:'Allow',log:false},Public:{en:false,inb:'Allow',outb:'Allow',log:false}};
-      out.innerHTML=''; say('Windows PowerShell  BANK-APP01 （学习模拟器） 使用','g'); say('警告：有人删除了Public的配置文件，并设置Allow作为标准访问. 请检查：Get-NetFirewallProfile','h'); tasks();
+      out.innerHTML=''; say('Windows PowerShell — BANK-APP01（教学模拟器）','g'); say('注意：有人关闭了 Public 配置文件，并把默认入站操作设为 Allow。请检查：Get-NetFirewallProfile','h'); tasks();
     }
     function say(t,c){ var d=document.createElement('div'); d.className=c||''; d.textContent=t; out.appendChild(d); term.scrollTop=term.scrollHeight; }
     function ip2n(s){ var p=String(s).split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d+$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n>>>0; }
@@ -818,21 +818,21 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
       if(r.pg!=='Any'&&r.pg.toLowerCase()!==k.pg.toLowerCase()) return false;
       return true; }
     function decide(k){
-      var P=PF[k.pf]; if(!P.en) return {a:'Allow',why:k.pf+' 防火墙没有过任何东西！'};
-      var b=R.filter(function(r){return r.act==='Block'&&match(r,k);}); if(b.length) return {a:'Block',why:'Block qoida: «'+b[0].n+'（块总是赢）'};
-      var a=R.filter(function(r){return r.act==='Allow'&&match(r,k);}); if(a.length) return {a:'Allow',why:'Allow qoida: «'+a[0].n+'»'};
-      var d=k.dir==='Inbound'?P.inb:P.outb; return {a:d,why:'没有合适的规则 → '+k.pf+' 标准运动 （'+(k.dir==='Inbound'?'DefaultInboundAction':'DefaultOutboundAction')+' = '+d+')'}; }
+      var P=PF[k.pf]; if(!P.en) return {a:'Allow',why:k.pf+' 配置文件已关闭——防火墙不过滤任何流量！'};
+      var b=R.filter(function(r){return r.act==='Block'&&match(r,k);}); if(b.length) return {a:'Block',why:'Block 规则：“'+b[0].n+'”（block 总是胜出）'};
+      var a=R.filter(function(r){return r.act==='Allow'&&match(r,k);}); if(a.length) return {a:'Allow',why:'Allow 规则：“'+a[0].n+'»'};
+      var d=k.dir==='Inbound'?P.inb:P.outb; return {a:d,why:'没有匹配的规则 → '+k.pf+' 配置文件的默认操作（'+(k.dir==='Inbound'?'DefaultInboundAction':'DefaultOutboundAction')+' = '+d+')'}; }
     function pkt(pf,dir,pr,po,ip,pg){ return {pf:pf,dir:dir,pr:pr,po:+po,ip:ip,pg:pg||'System'}; }
     var QB='C:\\Program Files\\qBittorrent\\qbittorrent.exe', CH='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
     var T=[
-      ['<b>1.</b> 启动 Public 配置文件并执行其中的标准访问 <b>区块链</b> 让我们来看.',[[pkt('Public','Inbound','TCP',445,'91.200.14.7'),'Block'],[pkt('Public','Inbound','TCP',3389,'10.40.99.10'),'Block']],function(){return PF.Public.en&&PF.Public.inb==='Block';}],
-      ['<b>2.</b> Ping (ICMPv4 echo, type 8) faqat <code>10.40.0.0/16</code> dan, Domain profilida.',[[pkt('Domain','Inbound','ICMPv4',0,'10.40.3.23'),'Allow'],[pkt('Domain','Inbound','ICMPv4',0,'91.200.14.7'),'Block']]],
-      ['<b>3.</b> RDP (TCP 3389) faqat ma’murlar tarmog‘idan <code>10.40.99.0/24</code>, faqat Domain profilida.',[[pkt('Domain','Inbound','TCP',3389,'10.40.99.10'),'Allow'],[pkt('Domain','Inbound','TCP',3389,'10.40.3.23'),'Block'],[pkt('Private','Inbound','TCP',3389,'10.40.99.10'),'Block']]],
-      ['<b>4.</b> 银行应用程序：让 TCP 443 对所有人开放 （域名配置文件），保持 80 端口关闭.',[[pkt('Domain','Inbound','TCP',443,'10.40.3.23'),'Allow'],[pkt('Domain','Inbound','TCP',443,'10.40.7.5'),'Allow'],[pkt('Domain','Inbound','TCP',80,'10.40.3.23'),'Block']]],
-      ['<b>5.</b> 阻止服务器外的 Telnet （TCP 23） 连接 （所有配置文件）.',[[pkt('Domain','Outbound','TCP',23,'10.40.0.1'),'Block'],[pkt('Public','Outbound','TCP',23,'8.8.8.8'),'Block'],[pkt('Domain','Outbound','TCP',443,'10.40.0.1',CH),'Allow']]],
-      ['<b>6.</b> 阻止 qBittorrent 的所有外出的连接 （让 Chrome 继续运行）.',[[pkt('Domain','Outbound','TCP',443,'93.184.216.34',QB),'Block'],[pkt('Domain','Outbound','UDP',6881,'93.184.216.34',QB),'Block'],[pkt('Domain','Outbound','TCP',443,'93.184.216.34',CH),'Allow']]]];
+      ['<b>1.</b> 启用 Public 配置文件，并将其默认入站操作设为 <b>Block</b>。',[[pkt('Public','Inbound','TCP',445,'91.200.14.7'),'Block'],[pkt('Public','Inbound','TCP',3389,'10.40.99.10'),'Block']],function(){return PF.Public.en&&PF.Public.inb==='Block';}],
+      ['<b>2.</b> Ping（ICMPv4 echo，type 8）仅允许来自 <code>10.40.0.0/16</code>，在 Domain 配置文件中。',[[pkt('Domain','Inbound','ICMPv4',0,'10.40.3.23'),'Allow'],[pkt('Domain','Inbound','ICMPv4',0,'91.200.14.7'),'Block']]],
+      ['<b>3.</b> RDP（TCP 3389）只允许来自管理员网络 <code>10.40.99.0/24</code>，且仅限 Domain 配置文件。',[[pkt('Domain','Inbound','TCP',3389,'10.40.99.10'),'Allow'],[pkt('Domain','Inbound','TCP',3389,'10.40.3.23'),'Block'],[pkt('Private','Inbound','TCP',3389,'10.40.99.10'),'Block']]],
+      ['<b>4.</b> 银行应用：TCP 443 对所有人开放（Domain 配置文件），80 端口保持关闭。',[[pkt('Domain','Inbound','TCP',443,'10.40.3.23'),'Allow'],[pkt('Domain','Inbound','TCP',443,'10.40.7.5'),'Allow'],[pkt('Domain','Inbound','TCP',80,'10.40.3.23'),'Block']]],
+      ['<b>5.</b> 阻止从服务器向外发起的 Telnet（TCP 23）连接（所有配置文件）。',[[pkt('Domain','Outbound','TCP',23,'10.40.0.1'),'Block'],[pkt('Public','Outbound','TCP',23,'8.8.8.8'),'Block'],[pkt('Domain','Outbound','TCP',443,'10.40.0.1',CH),'Allow']]],
+      ['<b>6.</b> 阻止 qBittorrent 程序的所有出站连接（Chrome 仍要能正常使用）。',[[pkt('Domain','Outbound','TCP',443,'93.184.216.34',QB),'Block'],[pkt('Domain','Outbound','UDP',6881,'93.184.216.34',QB),'Block'],[pkt('Domain','Outbound','TCP',443,'93.184.216.34',CH),'Allow']]]];
     function tasks(){ var h='', n=0; T.forEach(function(t){ var ok=t[1].every(function(c){ return decide(c[0]).a===c[1]; })&&(!t[2]||t[2]()); if(ok) n++; h+='<li class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'• ')+t[0]+'</li>'; });
-      w.querySelector('.a15-tasks').innerHTML='<li style="border:0;padding:0"><b>Topshiriqlar: '+n+' / 6</b>'+(n===6?' 服务器符合政策！':'')+'</li>'+h; }
+      w.querySelector('.a15-tasks').innerHTML='<li style="border:0;padding:0"><b>任务： '+n+' / 6</b>'+(n===6?' ——服务器已符合策略！':'')+'</li>'+h; }
     function toks(s){ var re=/([^\s"']*)"([^"]*)"|([^\s"']*)'([^']*)'|(\S+)/g, m, a=[]; while((m=re.exec(s))){ a.push(m[2]!==undefined?m[1]+m[2]:m[4]!==undefined?m[3]+m[4]:m[5]); } return a; }
     var PRM=['displayname','name','direction','protocol','localport','remoteport','remoteaddress','action','profile','program','icmptype','enabled','defaultinboundaction','defaultoutboundaction','logblocked','logfilename','logmaxsizekilobytes','all'];
     function params(a){ var o={}, cur=null; for(var i=1;i<a.length;i++){ var t=a[i]; if(/^-[A-Za-z]/.test(t)&&!/^-\d/.test(t)){ var key=t.slice(1).toLowerCase(), c=PRM.filter(function(p){return p.indexOf(key)===0;});
@@ -842,14 +842,14 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
     function list(v){ return String(v).split(',').map(function(x){return x.trim();}).filter(Boolean); }
     function norm(v,opts){ var l=String(v).toLowerCase(); for(var i=0;i<opts.length;i++){ if(opts[i].toLowerCase()===l) return opts[i]; } return null; }
     function mkRule(o){
-      var n=o.displayname||o.name; if(!n) return {err:'需要规则名： -DisplayName "..."'};
+      var n=o.displayname||o.name; if(!n) return {err:'Rule name required: -DisplayName "…"'};
       var dir=norm(o.direction||'Inbound',['Inbound','Outbound']); if(!dir) return {err:'Cannot validate argument on parameter \'Direction\'. Inbound | Outbound'};
       var act=norm(o.action||'Allow',['Allow','Block']); if(!act) return {err:'Cannot validate argument on parameter \'Action\'. Allow | Block'};
       var pr=o.protocol?norm(o.protocol,['TCP','UDP','ICMPv4','Any']):'Any'; if(!pr) return {err:'Protokol: TCP | UDP | ICMPv4 | Any'};
       var lp=o.localport?list(o.localport):['Any'], rp=o.remoteport?list(o.remoteport):['Any'];
-      if((!anyP(lp)||!anyP(rp))&&pr!=='TCP'&&pr!=='UDP') return {err:'该端口仅适用于TCP或UDP协议'};
-      var bad=lp.concat(rp).filter(function(p){ return !/^any$/i.test(p)&&!/^\d{1,5}(-\d{1,5})?$/.test(p); }); if(bad.length) return {err:'Noto‘g‘ri port: '+bad[0]};
-      var ra=o.remoteaddress?list(o.remoteaddress):['Any']; var badA=ra.filter(function(a){ return !/^(any|localsubnet)$/i.test(a)&&ip2n(a.split('/')[0].split('-')[0])===null; }); if(badA.length) return {err:'Noto‘g‘ri manzil: '+badA[0]};
+      if((!anyP(lp)||!anyP(rp))&&pr!=='TCP'&&pr!=='UDP') return {err:'The port is only valid for TCP or UDP protocol.（需要 -Protocol TCP 或 UDP）'};
+      var bad=lp.concat(rp).filter(function(p){ return !/^any$/i.test(p)&&!/^\d{1,5}(-\d{1,5})?$/.test(p); }); if(bad.length) return {err:'端口无效： '+bad[0]};
+      var ra=o.remoteaddress?list(o.remoteaddress):['Any']; var badA=ra.filter(function(a){ return !/^(any|localsubnet)$/i.test(a)&&ip2n(a.split('/')[0].split('-')[0])===null; }); if(badA.length) return {err:'地址无效： '+badA[0]};
       var pf=o.profile?list(o.profile).map(function(p){ return norm(p,['Domain','Private','Public','Any']); }):['Any']; if(pf.indexOf(null)>=0) return {err:'Profile: Domain | Private | Public | Any'};
       var en=o.enabled===undefined?true:/^true$/i.test(o.enabled);
       return {n:n,dir:dir,act:act,pr:pr,lp:lp,rp:rp,ra:ra,pf:pf,pg:o.program||'Any',ic:o.icmptype||null,en:en};
@@ -863,25 +863,25 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
       var o=params(a); if(o.err){ say(o.err,'e'); return; }
       if(c==='new-netfirewallrule'){ var r=mkRule(o); if(r.err){ say('New-NetFirewallRule : '+r.err,'e'); return; } R.push(r); say(show(r)); say('PrimaryStatus         : OK','g'); return; }
       if(c==='get-netfirewallrule'){ var L=o.displayname||o.name?find(o.displayname||o.name):R; if(!L.length){ say('Get-NetFirewallRule : No MSFT_NetFirewallRule objects found with property \'DisplayName\' equal to \''+(o.displayname||o.name)+'\'.','e'); return; } L.forEach(function(r){ say(show(r)); }); return; }
-      if(c==='remove-netfirewallrule'||c==='enable-netfirewallrule'||c==='disable-netfirewallrule'){ var M=find(o.displayname||o.name||'§'); if(!M.length){ say(a[0]+' : No MSFT_NetFirewallRule objects found. (-DisplayName "…" kerak)','e'); return; }
-        M.forEach(function(r){ if(c.indexOf('remove')===0) R.splice(R.indexOf(r),1); else r.en=(c.indexOf('enable')===0); }); say(M.length+' ta qoida: '+(c.indexOf('remove')===0?'o‘chirildi':c.indexOf('enable')===0?'yoqildi':'o‘chirib qo‘yildi'),'g'); return; }
+      if(c==='remove-netfirewallrule'||c==='enable-netfirewallrule'||c==='disable-netfirewallrule'){ var M=find(o.displayname||o.name||'§'); if(!M.length){ say(a[0]+' : No MSFT_NetFirewallRule objects found.（需要 -DisplayName "…"）','e'); return; }
+        M.forEach(function(r){ if(c.indexOf('remove')===0) R.splice(R.indexOf(r),1); else r.en=(c.indexOf('enable')===0); }); say(M.length+' 条规则： '+(c.indexOf('remove')===0?'已删除':c.indexOf('enable')===0?'yoqildi':'已禁用'),'g'); return; }
       if(c==='set-netfirewallprofile'){ var P=o.all!==undefined?PROFS:(o.profile?list(o.profile).map(function(p){return norm(p,PROFS);}):PROFS); if(P.indexOf(null)>=0){ say('Profile: Domain | Private | Public','e'); return; }
         var en=o.enabled, di=o.defaultinboundaction, dout=o.defaultoutboundaction, lb=o.logblocked;
         if(en!==undefined&&!/^(true|false)$/i.test(en)){ say('-Enabled True | False','e'); return; }
         if(di!==undefined&&!norm(di,['Allow','Block'])){ say('-DefaultInboundAction Allow | Block','e'); return; }
         P.forEach(function(p){ if(en!==undefined) PF[p].en=/^true$/i.test(en); if(di!==undefined) PF[p].inb=norm(di,['Allow','Block']); if(dout!==undefined&&norm(dout,['Allow','Block'])) PF[p].outb=norm(dout,['Allow','Block']); if(lb!==undefined) PF[p].log=/^true$/i.test(lb); });
-        if(di&&norm(di,['Allow','Block'])==='Allow') say('模拟器：入口标准 Allow  这实际上是关闭防火墙！','h'); return; }
+        if(di&&norm(di,['Allow','Block'])==='Allow') say('模拟器：默认入站设为 Allow，几乎等于关闭防火墙！','h'); return; }
       if(c==='get-netfirewallprofile'){ var Q=o.profile?list(o.profile).map(function(p){return norm(p,PROFS);}).filter(Boolean):PROFS; Q.forEach(function(p){ say(['','Name                    : '+p,'Enabled                 : '+(PF[p].en?'True':'False'),'DefaultInboundAction    : '+PF[p].inb,'DefaultOutboundAction   : '+PF[p].outb,'LogBlocked              : '+(PF[p].log?'True':'False'),'LogFileName             : %SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log'].join('\n')); }); return; }
-      say(a[0]+' : The term \''+a[0]+'\' is not recognized as the name of a cmdlet. (Simulyatorda: New-/Get-/Remove-/Enable-/Disable-NetFirewallRule, Set-/Get-NetFirewallProfile, netsh advfirewall …)','e');
+      say(a[0]+' : The term \''+a[0]+'\' is not recognized as the name of a cmdlet. （模拟器支持：New-/Get-/Remove-/Enable-/Disable-NetFirewallRule、Set-/Get-NetFirewallProfile、netsh advfirewall …）','e');
     }
     function netsh(a){
       var low=a.map(function(x){return x.toLowerCase();});
-      if(low[1]==='advfirewall'&&low[2]==='set'&&/profile$/.test(low[3])&&low[4]==='state'){ var map={allprofiles:PROFS,domainprofile:['Domain'],privateprofile:['Private'],publicprofile:['Public'],currentprofile:['Domain']}; var P=map[low[3]]; if(!P){ say('没有找到下面的命令','e'); return; } P.forEach(function(p){ PF[p].en=(low[5]==='on'); }); say('Ok.'); return; }
+      if(low[1]==='advfirewall'&&low[2]==='set'&&/profile$/.test(low[3])&&low[4]==='state'){ var map={allprofiles:PROFS,domainprofile:['Domain'],privateprofile:['Private'],publicprofile:['Public'],currentprofile:['Domain']}; var P=map[low[3]]; if(!P){ say('The following command was not found.','e'); return; } P.forEach(function(p){ PF[p].en=(low[5]==='on'); }); say('Ok.'); return; }
       if(low[1]==='advfirewall'&&low[2]==='set'&&/profile$/.test(low[3])&&low[4]==='firewallpolicy'){ var mp={allprofiles:PROFS,domainprofile:['Domain'],privateprofile:['Private'],publicprofile:['Public']}[low[3]]||[]; var pol=(low[5]||'').split(','); mp.forEach(function(p){ if(pol[0]==='blockinbound'||pol[0]==='blockinboundalways') PF[p].inb='Block'; if(pol[0]==='allowinbound') PF[p].inb='Allow'; if(pol[1]==='allowoutbound') PF[p].outb='Allow'; if(pol[1]==='blockoutbound') PF[p].outb='Block'; }); say('Ok.'); return; }
       if(low[1]==='advfirewall'&&low[2]==='show'){ PROFS.forEach(function(p){ say(p+' Profile Settings:\n----------------------------------------------------------------------\nState                                 '+(PF[p].en?'ON':'OFF')+'\nFirewall Policy                       '+PF[p].inb+'Inbound,'+PF[p].outb+'Outbound\n'); }); return; }
       if(low[1]==='advfirewall'&&low[2]==='firewall'&&(low[3]==='add'||low[3]==='delete')&&low[4]==='rule'){
         var o={}; a.slice(5).forEach(function(t){ var i=t.indexOf('='); if(i>0) o[t.slice(0,i).toLowerCase()]=t.slice(i+1); });
-        if(low[3]==='delete'){ var M=find(o.name||'§'); M.forEach(function(r){ R.splice(R.indexOf(r),1); }); say(M.length?'Deleted '+M.length+' rule(s).\nOk.':'没有规则符合指定的标准.',M.length?'':'e'); return; }
+        if(low[3]==='delete'){ var M=find(o.name||'§'); M.forEach(function(r){ R.splice(R.indexOf(r),1); }); say(M.length?'Deleted '+M.length+' rule(s).\nOk.':'No rules match the specified criteria.',M.length?'':'e'); return; }
         var pr=o.protocol||'any', ic=null; if(/^icmpv4/i.test(pr)){ var pp=pr.split(':'); pr='ICMPv4'; if(pp[1]) ic=pp[1].split(',')[0]; }
         var r=mkRule({displayname:o.name,direction:(o.dir||'').toLowerCase()==='out'?'Outbound':((o.dir||'').toLowerCase()==='in'?'Inbound':'?'),action:o.action,protocol:pr,localport:o.localport,remoteport:o.remoteport,remoteaddress:o.remoteip,profile:o.profile==='any'?undefined:o.profile,program:o.program,icmptype:ic});
         if(!o.dir||!o.action){ say('A specified value is not valid. (name=, dir=in|out, action=allow|block majburiy)','e'); return; }
@@ -890,7 +890,7 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
     }
     function test(){
       var k=pkt(w.querySelector('.a15-p').value,w.querySelector('.a15-d').value,w.querySelector('.a15-pr2').value,w.querySelector('.a15-po').value,w.querySelector('.a15-ip').value.trim(),w.querySelector('.a15-pg').value);
-      if(ip2n(k.ip)===null){ w.querySelector('.a15-res').innerHTML='不正确的 IP 地址'; return; }
+      if(ip2n(k.ip)===null){ w.querySelector('.a15-res').innerHTML='✗ IP 地址无效'; return; }
       var d=decide(k); w.querySelector('.a15-res').innerHTML=(d.a==='Allow'?'<b style="color:var(--ok)">:ik-ok: ALLOW</b>':'<b style="color:var(--bad)">:ik-taqiq: BLOCK</b>')+'<br>'+d.why; }
     inp.addEventListener('keydown',function(e){
       if(e.key==='Enter'){ var v=inp.value; inp.value=''; if(v.trim()) hist.push(v); hi=hist.length; exec(v); tasks(); }
@@ -899,7 +899,7 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
     term.addEventListener('click',function(){ inp.focus(); });
     w.querySelector('.a15-go').addEventListener('click',test);
     w.querySelector('.a15-rst').addEventListener('click',function(){ fresh(); });
-    w.querySelector('.a15-ex').addEventListener('click',function(){ say('Namuna (3-topshiriq uchun emas!): New-NetFirewallRule -DisplayName "SNMP monitoring" -Direction Inbound -Protocol UDP -LocalPort 161 -RemoteAddress 10.40.99.5 -Profile Domain -Action Allow','h'); });
+    w.querySelector('.a15-ex').addEventListener('click',function(){ say('示例（不是第 3 题的答案！）：New-NetFirewallRule -DisplayName "SNMP monitoring" -Direction Inbound -Protocol UDP -LocalPort 161 -RemoteAddress 10.40.99.5 -Profile Domain -Action Allow','h'); });
     fresh();
   })();
   </script>
@@ -907,9 +907,9 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="数据包的去向"><script type="application/json">
-  [{"t":"区块可以吞所有内容","task":"<p>Simulyatorda: <code>New-NetFirewallRule -DisplayName \"RDP hamma\" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Block</code>, keyin 3-topshiriqdagi admin RDP qoidasini ham yarating. Paket: Domain, Inbound, TCP 3389, 10.40.99.10.</p>","predict":{"q":"Natija?","o":["允许管理员更明确","阻止规则获胜","首先创建的规则","错误"],"a":1},"result":"BLOCK","why":"Windows Firewall’da block qoidalar allow’lardan oldin baholanadi; «aniqroq» qoida tushunchasi yo‘q.","more":"Bloklovchi qoidani o‘chiring: <code>Remove-NetFirewallRule -DisplayName \"RDP hamma\"</code> — standart Inbound Block baribir qolganlarni yopadi."},
-   {"t":"Profil o‘chiq","task":"<p>Boshlang‘ich holatda (Public profili o‘chiq) paket: Public, Inbound, TCP 445, 91.200.14.7.</p>","predict":{"q":"Natija?","o":["Block","Allow"],"a":1},"result":"ALLOW","why":"如果配置文件被禁用，防火墙在该网络上将完全失效  SMB 将保持对互联网的开放.","more":"所以第一个任务是第一."},
-   {"t":"Chiquvchi standart","task":"<p>Hech qanday chiquvchi qoida yozmasdan: Domain, Outbound, TCP 443, 93.184.216.34, chrome.exe.</p>","predict":{"q":"Natija?","o":["Allow","Block"],"a":0},"result":"ALLOW","why":"DefaultOutboundAction = Allow. Chiquvchi trafikni cheklash uchun aniq block qoidalar yoziladi yoki (qattiq muhitda) standart Block qilinib, ruxsatlar oq ro‘yxat bilan beriladi."}]
+  [{"t":"Block 压倒一切","task":"<p>在模拟器中：<code>New-NetFirewallRule -DisplayName \"RDP hamma\" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Block</code>，然后再创建第 3 题中的管理员 RDP 规则。数据包：Domain、Inbound、TCP 3389、10.40.99.10。</p>","predict":{"q":"Natija?","o":["Allow——管理员规则更具体","Block——阻止规则胜出","取决于哪条规则先创建","错误"],"a":1},"result":"BLOCK","why":"在 Windows Firewall 中，阻止规则先于允许规则评估；不存在“更具体”规则这一概念。","more":"删除阻止规则：<code>Remove-NetFirewallRule -DisplayName \"RDP hamma\"</code>——默认的 Inbound Block 仍会挡住其他来源。"},
+   {"t":"配置文件已关闭","task":"<p>初始状态下（Public 配置文件关闭），数据包：Public、Inbound、TCP 445、91.200.14.7。</p>","predict":{"q":"Natija?","o":["Block","Allow"],"a":1},"result":"ALLOW","why":"配置文件一旦关闭，防火墙在该网络中就完全不起作用——SMB 仍对 Internet 开放。","more":"因此第 1 题排在最前面。"},
+   {"t":"出站默认策略","task":"<p>不编写任何出站规则：Domain、Outbound、TCP 443、93.184.216.34、chrome.exe。</p>","predict":{"q":"Natija?","o":["Allow","Block"],"a":0},"result":"ALLOW","why":"DefaultOutboundAction = Allow。要限制出站流量，需编写明确的阻止规则，或（在严格环境中）把默认值设为 Block，再用白名单放行。"}]
   </script></div>
 </section>
 
@@ -944,14 +944,14 @@ print(f"Noyob manbalar: {len(manbalar)}")
   </script></div>
 
   <div class="w-match" data-title="8. netsh ↔ PowerShell"><script type="application/json">
-  [["netsh advfirewall 设置所有配置文件状态","设置NetFirewallProfile -Profile域名，私有，公共 -启用真"],["netsh advfirewall firewall add rule name=\"Web\" dir=in action=allow protocol=TCP localport=443","New-NetFirewallRule -DisplayName \"Web\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow"],["netsh advfirewall firewall delete rule name=\"Web\"","Remove-NetFirewallRule -DisplayName \"Web\""],["netsh advfirewall show allprofiles","Get-NetFirewallProfile"],["netsh advfirewall set publicprofile 防火墙策略封锁中bound，allowoutbound","设置NetFirewallProfile -Profile 公开 -DefaultInboundAction 阻止 -DefaultOutboundAction 允许"]]
+  [["netsh advfirewall set allprofiles state on","Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True"],["netsh advfirewall firewall add rule name=\"Web\" dir=in action=allow protocol=TCP localport=443","New-NetFirewallRule -DisplayName \"Web\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow"],["netsh advfirewall firewall delete rule name=\"Web\"","Remove-NetFirewallRule -DisplayName \"Web\""],["netsh advfirewall show allprofiles","Get-NetFirewallProfile"],["netsh advfirewall set publicprofile firewallpolicy blockinbound,allowoutbound","Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block -DefaultOutboundAction Allow"]]
   </script></div>
 
   <div class="w-quiz" data-title="9. 选择正确的命令"><script type="application/json">
-  [{"q":"SQL Server (TCP 1433) ga faqat ilova serveri 10.40.1.20 ulanishi kerak. Qaysi qoida?","o":["New-NetFirewallRule -DisplayName \"SQL app\" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress 10.40.1.20 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Outbound -Protocol TCP -RemotePort 1433 -Action Allow","设置NetFirewallProfile - 有了错误"],"a":0,"e":"Manba bilan cheklangan kiruvchi allow; qolganlarini standart Block yopadi."},
-   {"q":"启用已被阻止的连接日志：","o":["设置NetFirewallProfile -Profile域名 -LogBlocked 真的","Get-NetFirewallRule -Log","Enable-NetFirewallRule -DisplayName Log","netsh advfirewall重置"],"a":0,"e":"配置文件参数LogBlocked （或可能是LogAllowed）"},
-   {"q":"启动\"远程桌面\"组中的已备好的规则：","o":["Enable-NetFirewallRule -DisplayGroup \"Remote Desktop\"","在 New-NetFirewallRule -Group RDP 中","Set-NetFirewallProfile -RDP On","netsh rdp enable"],"a":0,"e":"预定义的规则被组合成一个群."},
-   {"q":"客户端检查服务器端口是否开放：","o":["Test-NetConnection 10.40.1.10 -Port 443","ping -p 443 10.40.1.10","Get-NetFirewallProfile -Port 443","ipconfig /port 443"],"a":0,"e":"TcpTestSucceeded： 是真/是假的"}]
+  [{"q":"只有应用服务器 10.40.1.20 可以连接 SQL Server（TCP 1433）。应使用哪条规则？","o":["New-NetFirewallRule -DisplayName \"SQL app\" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress 10.40.1.20 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Outbound -Protocol TCP -RemotePort 1433 -Action Allow","Set-NetFirewallProfile -Enabled False"],"a":0,"e":"按来源限制的入站允许规则；其余由默认的 Block 拦截。"},
+   {"q":"开启被阻止连接的日志记录：","o":["Set-NetFirewallProfile -Profile Domain -LogBlocked True","Get-NetFirewallRule -Log","Enable-NetFirewallRule -DisplayName Log","netsh advfirewall reset"],"a":0,"e":"配置文件参数 LogBlocked（需要时还有 LogAllowed）。"},
+   {"q":"用一条命令启用“Remote Desktop”组中的现成规则：","o":["Enable-NetFirewallRule -DisplayGroup \"Remote Desktop\"","New-NetFirewallRule -Group RDP","Set-NetFirewallProfile -RDP On","netsh rdp enable"],"a":0,"e":"预定义（predefined）规则按组归类。"},
+   {"q":"从客户端检查服务器端口是否开放：","o":["Test-NetConnection 10.40.1.10 -Port 443","ping -p 443 10.40.1.10","Get-NetFirewallProfile -Port 443","ipconfig /port 443"],"a":0,"e":"TcpTestSucceeded : True/False."}]
   </script></div>
 </section>
 
@@ -1023,11 +1023,11 @@ for pk in paketlar:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如何使用Windows防火墙的默认输入和退出？","o":["输入者： 阻止，输出者： 允许","允许两者","两者都可以 Block","输入者： Allow，输出者： Block"],"a":0,"e":"这三个配置文件都是这样的 （除非GPO没有改变）."},
-   {"q":"如果一个包有 allow 和 block 规则？","o":["Block ishlaydi","Allow ishlaydi","Birinchi yaratilgani","Yangi yaratilgani"],"a":0,"e":"确切的区块规则优先于 allow."},
-   {"q":"连接到咖啡馆Wi-Fi的笔记本电脑上，哪个配置文件会被激活？","o":["Public","Domain","Private","Hech qaysi"],"a":0,"e":"不知名的网络  Public"},
-   {"q":"RDP’ni faqat 10.40.99.0/24 dan ruxsat etish uchun qaysi parametr kerak?","o":["-RemoteAddress 10.40.99.0/24","-LocalAddress 10.40.99.0/24","-Program mstsc.exe","-Profile Public"],"a":0,"e":"设置一个距离 （源） 地址限制"},
-   {"q":"防火墙的日志通常存储在哪里？","o":["%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log","C:\\firewall.txt","仅在事件查看器中","Registrda"],"a":0,"e":"开启日志的标准模式是打开LogBlocked True."}]
+  [{"q":"Windows Firewall 默认的入站和出站操作是什么？","o":["入站 Block，出站 Allow","两者都是 Allow","两者都是 Block","入站 Allow，出站 Block"],"a":0,"e":"三个配置文件均如此（除非 GPO 做过修改）。"},
+   {"q":"如果一个数据包同时匹配 allow 和 block 规则，会怎样？","o":["Block 生效","Allow 生效","最先创建的","以较新创建的为准"],"a":0,"e":"明确的阻止规则优先于 allow。"},
+   {"q":"连接到咖啡馆 Wi-Fi 的笔记本，启用的是哪个配置文件？","o":["Public","Domain","Private","都不是"],"a":0,"e":"未知网络——Public。"},
+   {"q":"要只允许 10.40.99.0/24 访问 RDP，需要哪个参数？","o":["-RemoteAddress 10.40.99.0/24","-LocalAddress 10.40.99.0/24","-Program mstsc.exe","-Profile Public"],"a":0,"e":"按远程（来源）地址进行限制。"},
+   {"q":"防火墙日志默认保存在哪里？","o":["%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log","C:\\firewall.txt","只在 Event Viewer 中","Registrda"],"a":0,"e":"日志默认关闭——用 LogBlocked True 开启。"}]
   </script></div>
 </section>
 
@@ -1055,7 +1055,7 @@ for pk in paketlar:
     <li>2–3 页的分析报告：针对哪些威胁设置了哪些规则，哪些威胁是主机防火墙挡不住的，原因是什么。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["银行分支机构的ATM：只有银行应用程序 （443） 和DNS，互联网浏览器被封锁","Universitet HEMIS veb-serveri: 443 hamma uchun, RDP faqat 10.10.99.0/24, SQL faqat ichki ilova serveridan","Hokimiyat fayl serveri: SMB (445) faqat 192.168.10.0/24 dan, ping faqat ma’murdan","网络咖啡馆游戏机： torrent和VPN被禁用，游戏服务器端口打开","学校教师的笔记本： 公共档案是封闭的，Domain是一个投影服务","医院的X-ray工作站：仅与PACS服务器连接 （端口104），互联网关闭","IT Park 开发者计算机：只能从localhost上使用Docker/WSL端口","在线商店数据库服务器： 3306/1433 仅在Web服务器上","酒店管理员计算机：预订系统，打印机，仅使用VPN地址的RDP","Ombor skaner-terminallari serveri: UDP 9100–9110 faqat 10.60.5.0/24 dan","公证员的计算机： 只有允许的程序可以连接到 （白名单）","工厂 SCADA 操作站： Modbus TCP （502） 仅在控制器网络上"]
+  ["银行分行的收银电脑：只允许银行应用（443）和 DNS，浏览器被阻止","大学 HEMIS Web 服务器：443 对所有人开放，RDP 仅限 10.10.99.0/24，SQL 仅限内部应用服务器","政府（hokimiyat）文件服务器：SMB（445）仅限 192.168.10.0/24，ping 仅限管理员","网吧游戏电脑：阻止 torrent 和 VPN 程序，开放游戏服务器端口","学校教师笔记本：Public 配置文件下关闭所有入站，Domain 下开放投影仪服务","医院 X 光工作站：只与 PACS 服务器通信（端口 104），禁止访问 Internet","IT Park 开发人员电脑：Docker/WSL 端口仅限 localhost 访问","网店数据库服务器：3306/1433 仅限 Web 服务器访问","酒店前台电脑：预订系统、打印机，RDP 仅限来自 VPN 地址","仓库扫描终端服务器：UDP 9100–9110 仅限 10.60.5.0/24","公证员电脑：出站连接只限获准的程序（白名单）","工厂 SCADA 操作员站：Modbus TCP（502）仅限来自控制器网络"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1254,7 +1254,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1268,7 +1268,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1289,7 +1289,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1400,7 +1400,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

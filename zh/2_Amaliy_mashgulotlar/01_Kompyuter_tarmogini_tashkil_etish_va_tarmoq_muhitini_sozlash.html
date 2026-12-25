@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A01", "kind": "amaliy", "num": 1, "prog": "tmb", "title": "组建计算机网络并配置网络环境", "lead": "今天你将从零搭建教研室新214室的<b>12座计算机实验室</b>网络：制定IP规划，对Cisco交换机进行初始配置，通过图形界面、<code>netsh</code>、PowerShell和<code>netplan</code>为Windows和Linux电脑设置网络参数，然后用<code>ping</code>、<code>ipconfig</code>、<code>nslookup</code>进行检查。全部在接受真实命令的控制台练习器中完成。", "duration": "2 个学时（80 分钟）", "goals": ["根据组织需求为小型 LAN 制定 IP 规划（地址表）", "在 Cisco 交换机上配置 hostname、密码、管理地址（SVI）、网关和 SSH，并保存配置", "用 netsh 和 PowerShell（New-NetIPAddress、Set-DnsClientServerAddress）在 Windows 中设置静态 IP、网关和 DNS", "用 netplan 和 nmcli 配置 Linux 中的网络接口", "用 ipconfig、ping、nslookup、arp、Test-NetConnection 检查配置并找出典型错误", "用 Python 脚本自动生成 IP 规划和配置命令"], "plan": ["组建计算机网络并配置网络环境"], "file": "01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A01", "kind": "amaliy", "num": 1, "prog": "tmb", "title": "组建计算机网络并配置网络环境", "lead": "今天你将从零搭建教研室新214室的<b>12座计算机实验室</b>网络：制定IP规划，对Cisco交换机进行初始配置，通过图形界面、<code>netsh</code>、PowerShell和<code>netplan</code>为Windows和Linux电脑设置网络参数，然后用<code>ping</code>、<code>ipconfig</code>、<code>nslookup</code>进行检查。全部在接受真实命令的控制台练习器中完成。", "duration": "2课时（80分钟）", "goals": ["根据组织需求为小型 LAN 制定 IP 规划（地址表）", "在 Cisco 交换机上配置 hostname、密码、管理地址（SVI）、网关和 SSH，并保存配置", "用 netsh 和 PowerShell（New-NetIPAddress、Set-DnsClientServerAddress）在 Windows 中设置静态 IP、网关和 DNS", "用 netplan 和 nmcli 配置 Linux 中的网络接口", "用 ipconfig、ping、nslookup、arp、Test-NetConnection 检查配置并找出典型错误", "用 Python 脚本自动生成 IP 规划和配置命令"], "plan": ["组建计算机网络并配置网络环境"], "file": "01_Kompyuter_tarmogini_tashkil_etish_va_tarmoq_muhitini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"IP 定位计划","d":"网络中的每个设备都被分配了哪个地址：网，掩码，门，DNS，静态和动态地址区间."},
-   {"t":"默认网关（default gateway）","d":"路由器接口的地址 ，用于将计算机发送数据包到其他网络 （例如互联网）. 通常是网络上的第一个地址： .1"},
-   {"t":"切换虚拟接口 （SVI）","d":"切换机的虚拟控制接口 （<code>interface vlan 1</code>它被赋予IP，并通过SSH连接到开关."},
-   {"t":"静态和动态地址","d":"静态是手动提供 （服务器，打印机，交换机）. 动态 DHCP服务器自动提供 （用户计算机）."},
-   {"t":"APIPA (169.254.x.x)","d":"如果 DHCP 服务器没有响应，Windows 会自动给出一个地址. 这里可以看到：  是 DHCP 问题的标志."},
-   {"t":"running-config / startup-config","d":"在Cisco中，当前的 （在内存中的） 和保存的 （在NVRAM中的） 配置.未保存的更改将会被重载时丢失."},
-   {"t":"Auto-MDIX","d":"端口可以自动识别电缆类型 （直线或交叉）.现代的千兆级端口几乎总是这样."},
-   {"t":"netplan / nmcli","d":"在Ubuntu上 ，netplan是编写网络设置到YAML文件中的工具 ，NetworkManager则是命令行 （nmcli）."}
+   {"t":"IP 地址规划（IP addressing plan）","d":"说明网络中每台设备分配哪个地址的表格：网络、掩码、网关、DNS、静态和动态地址范围。"},
+   {"t":"默认网关（default gateway）","d":"计算机访问其他网络（互联网）时发送数据包的路由器接口地址。通常是网络中的第一个地址：.1"},
+   {"t":"SVI（Switch Virtual Interface，交换机虚拟接口）","d":"交换机用于管理的虚拟接口（<code>interface vlan 1</code>）。给它配置 IP 后，即可通过 SSH 连接交换机。"},
+   {"t":"静态地址与动态地址","d":"静态地址手动配置（服务器、打印机、交换机）。动态地址由 DHCP 服务器自动分配（用户计算机）。"},
+   {"t":"APIPA (169.254.x.x)","d":"DHCP 服务器无响应时 Windows 自动分配给自己的地址。看到它，就说明 DHCP 有问题。"},
+   {"t":"running-config / startup-config","d":"Cisco 中的当前配置（在内存中）和已保存配置（在 NVRAM 中）。未保存的改动会在重启后丢失。"},
+   {"t":"Auto-MDIX","d":"自动识别端口线缆类型（直通线或交叉线）的功能。现代千兆端口几乎都支持。"},
+   {"t":"netplan / nmcli","d":"Ubuntu 中用 YAML 文件编写网络设置的工具（netplan）和 NetworkManager 的命令行工具（nmcli）。"}
   ]
   </script></div>
 </section>
@@ -677,9 +677,9 @@ h2{letter-spacing:.01em}
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">组网的各个阶段</h4><p>收集需求 → 拓扑与设备 → IP 规划 → 布线与标记 → 配置设备 → 测试 → 编写文档与交付。</p></div>
   </div>
   <div class="w-tf" data-title="热身"><script type="application/json">
-  [{"s":"Kompyuter 169.254.10.20 manzilini olgan bo‘lsa, DHCP server ishlagan.","a":false,"e":"Aksincha: 169.254.x.x (APIPA) — DHCP javob bermaganining belgisi."},
-   {"s":"网关必须与计算机处于同一网络。","a":true,"e":"计算机直接通过ARP访问门，它必须在本地网络上."},
-   {"s":"在Cisco中，一旦输入命令，它就会被保存到重载之后.","a":false,"e":"在运行配置中进行更改. 要保存： <code>copy running-config startup-config</code>."}]
+  [{"s":"如果计算机获得了地址 169.254.10.20，说明 DHCP 服务器工作正常。","a":false,"e":"恰恰相反：169.254.x.x（APIPA）说明 DHCP 没有响应。"},
+   {"s":"网关必须与计算机处于同一网络。","a":true,"e":"计算机直接（通过 ARP）访问网关，因此网关必须在本地网络中。"},
+   {"s":"在 Cisco 中，命令一经输入，重启后仍会保留。","a":false,"e":"改动保存在 running-config 中。要保存请执行：<code>copy running-config startup-config</code>。"}]
   </script></div>
 </section>
 
@@ -844,7 +844,7 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
     var LOG={pc:'', sw:''};
     function say(s,c){ var h=(c?'<span class="'+c+'">'+esc(s)+'</span>':esc(s))+'\n'; LOG[cur]+=h; out.innerHTML+=h; out.scrollTop=out.scrollHeight; }
     function done(k){ if(DONE[k]) return; DONE[k]=1; var li=w.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; w.querySelector('.a01c-sc').textContent=n+' / 12';
-      if(window.KG&&window.KG.setScore) window.KG.setScore('a01-cli',n,12,'214号房的控制台训练器'); if(n===12&&window.KG) window.KG.toast(':ik-kubok: 214-xona tarmog‘i tayyor!'); }
+      if(window.KG&&window.KG.setScore) window.KG.setScore('a01-cli',n,12,'214 室控制台训练器'); if(n===12&&window.KG) window.KG.toast(':ik-kubok: 214 室网络已就绪！'); }
     /* ---------- PC ---------- */
     var PC={name:'DESKTOP-7K2QF1M', pend:null, ip:null, m:null, gw:null, dns:[], apipa:ip2n('169.254.37.12'), dhcp:true};
     var LAN={}; LAN[ip2n('192.168.14.1')]={ttl:255,mac:'00-1a-2b-3c-4d-01'}; LAN[ip2n('192.168.14.5')]={ttl:64,mac:'a4-5d-36-11-0e-c2'};
@@ -876,7 +876,7 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(rt==='ok'||rt==='self'){ rec++; say('Reply from '+dst+': bytes=32 time<1ms TTL='+(rt==='self'?128:lanHost(a).ttl)); }
         else if(rt==='inet'){ rec++; say('Reply from '+dst+': bytes=32 time='+(17+i*3)+'ms TTL=117'); }
         else if(rt==='unreach'){ rec++; say('Reply from '+n2ip(pcIp())+': Destination host unreachable.','e'); }
-        else if(rt==='fail'){ say('传输失败. 一般失败.','e'); }
+        else if(rt==='fail'){ say('PING: transmit failed. General failure.','e'); }
         else say('Request timed out.','e');
       }
       var ok=(rt==='ok'||rt==='inet'||rt==='self')?4:0;
@@ -898,8 +898,8 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
     }
     function setIp(ip,m,gw){
       var a=ip2n(ip), mm=ip2n(m);
-      if(a===null||m2pfx(mm)<1){ say('为此命令提供的语法是不有效的. 请查看正确语法的帮助.','e'); return false; }
-      var g=gw?ip2n(gw):null; if(gw&&g===null){ say('为此命令提供的语法不有效.','e'); return false; }
+      if(a===null||m2pfx(mm)<1){ say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return false; }
+      var g=gw?ip2n(gw):null; if(gw&&g===null){ say('The syntax supplied for this command is not valid.','e'); return false; }
       PC.ip=a; PC.m=mm; PC.gw=g; chkPc(); return true;
     }
     function chkPc(){
@@ -909,14 +909,14 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
     }
     function kv(t){ var r={}; t.forEach(function(x){ var i=x.indexOf('='); if(i>0) r[x.slice(0,i).toLowerCase()]=x.slice(i+1).replace(/^["']|["']$/g,''); }); return r; }
     function params(t){ var r={}; for(var i=1;i<t.length;i++){ if(t[i].charAt(0)==='-'){ var k=t[i].slice(1).toLowerCase(); var v=(i+1<t.length&&t[i+1].charAt(0)!=='-')?t[++i]:true; r[k]=v; } } return r; }
-    function ifName(n){ if(String(n).toLowerCase()!=='ethernet'){ say('没有找到元素. （"'+n+'没有名为 " 的适配器  用Get-NetAdapter检查： Ethernet）','e'); return false; } return true; }
+    function ifName(n){ if(String(n).toLowerCase()!=='ethernet'){ say('Element not found. ("'+n+'" 适配器不存在，请用 Get-NetAdapter 检查：Ethernet）','e'); return false; } return true; }
     function pcCmd(line){
       var t=toks(line); if(!t.length) return; var c=t[0].toLowerCase(), L=line.toLowerCase();
       if(c==='cls'||c==='clear'){ out.innerHTML=''; LOG.pc=''; return; }
-      if(c==='help'){ say('Qo‘llab-quvvatlanadigan buyruqlar (simulyator):\n  ipconfig [/all] [/release] [/renew]   hostname   ping   tracert   nslookup   arp -a\n  netsh interface ip set address name="Ethernet" static IP MASKA SHLYUZ | dhcp\n  netsh interface ip set dns name="Ethernet" static IP   |   netsh interface ip add dns name="Ethernet" IP index=2\n  New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress IP -PrefixLength N -DefaultGateway IP\n  Remove-NetIPAddress -InterfaceAlias "Ethernet" -Confirm:$false\n  Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses IP1,IP2\n  Get-NetIPAddress   Get-NetIPConfiguration   Get-NetAdapter   Test-NetConnection IP -Port N\n  Rename-Computer -NewName NOM   Restart-Computer','c'); return; }
+      if(c==='help'){ say('支持的命令（模拟器）：\n  ipconfig [/all] [/release] [/renew]   hostname   ping   tracert   nslookup   arp -a\n  netsh interface ip set address name="Ethernet" static IP 掩码 网关 | dhcp\n  netsh interface ip set dns name="Ethernet" static IP   |   netsh interface ip add dns name="Ethernet" IP index=2\n  New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress IP -PrefixLength N -DefaultGateway IP\n  Remove-NetIPAddress -InterfaceAlias "Ethernet" -Confirm:$false\n  Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses IP1,IP2\n  Get-NetIPAddress   Get-NetIPConfiguration   Get-NetAdapter   Test-NetConnection IP -Port N\n  Rename-Computer -NewName 名称   Restart-Computer','c'); return; }
       if(c==='hostname'){ say(PC.name); return; }
-      if(c==='ipconfig'){ var a=(t[1]||'').toLowerCase(); if(a==='/release'){ if(PC.ip!==null) say('操作失败了，因为没有适配器在允许的状态中进行此操作.','e'); else say('网络适配器 网络：IP地址已被释放.'); return; }
-        if(a==='/renew'){ if(PC.ip!==null){ say('操作失败了，因为没有适配器处于该操作允许的状态.','e'); return; } say('在更新以太网接口时发生错误：无法联系您的DHCP服务器. 请求已过期','e'); say('(Bu xonada hali DHCP server yo‘q — shuning uchun 169.254.x.x. Statik manzil bering.)','c'); return; }
+      if(c==='ipconfig'){ var a=(t[1]||'').toLowerCase(); if(a==='/release'){ if(PC.ip!==null) say('The operation failed as no adapter is in the state permissible for this operation. （静态地址：/release 只适用于 DHCP。）','e'); else say('Ethernet adapter Ethernet：IP 地址已释放。'); return; }
+        if(a==='/renew'){ if(PC.ip!==null){ say('The operation failed as no adapter is in the state permissible for this operation.','e'); return; } say('An error occurred while renewing interface Ethernet : unable to contact your DHCP server. Request has timed out.','e'); say('（这间教室还没有 DHCP 服务器，所以是 169.254.x.x。请设置静态地址。）','c'); return; }
         ipconfig(a==='/all'); return; }
       if(c==='ping'){ ping(t.filter(function(x,i){ return i>0&&x.charAt(0)!=='-'&&!/^\d+$/.test(x)||(i>0&&ip2n(x)!==null); }).pop()); return; }
       if(c==='tracert'){ var r=resolve(t[1]||''); if(!t[1]||r.err){ say('Unable to resolve target system name '+(t[1]||'')+'.','e'); return; } var rt=route(r.ip); say('\nTracing route to '+n2ip(r.ip)+' over a maximum of 30 hops\n');
@@ -934,48 +934,48 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         var rest=t.slice(1).map(function(x){return x.toLowerCase();});
         if(!(rest[0]&&'interface'.indexOf(rest[0])===0&&(rest[1]==='ip'||rest[1]==='ipv4'))){ say('The following command was not found: '+line.slice(6),'e'); return; }
         var op=rest[2], what=rest[3], K=kv(t), pos=t.slice(5).filter(function(x){ return x.indexOf('=')<0; });
-        if(!K.name){ say('One or more essential parameters were not entered. (name="Ethernet" kerak)','e'); return; }
+        if(!K.name){ say('One or more essential parameters were not entered. （需要 name="Ethernet"）','e'); return; }
         if(!ifName(K.name)) return;
         if(op==='set'&&what==='address'){
           var mode=(K.source||pos[0]||'').toLowerCase();
-          if(mode==='dhcp'){ PC.ip=null; PC.m=null; PC.gw=null; say(''); say('(DHCP rejimi. Server yo‘q — manzil 169.254.37.12)','c'); return; }
-          if(mode!=='static'){ say('为此命令提供的语法是不有效的. 请查看正确语法的帮助.','e'); return; }
+          if(mode==='dhcp'){ PC.ip=null; PC.m=null; PC.gw=null; say(''); say('（DHCP 模式。没有服务器，地址为 169.254.37.12）','c'); return; }
+          if(mode!=='static'){ say('The syntax supplied for this command is not valid. Check help for the correct syntax.','e'); return; }
           var ipa=K.address||pos[1], msk=K.mask||pos[2], g=K.gateway||pos[3];
           if(setIp(ipa,msk,g)) say(''); return; }
         if((op==='set'||op==='add')&&(what==='dns'||what==='dnsservers'||what==='dnsserver')){
           var md=(K.source||pos[0]||'').toLowerCase(), addr=K.address||(op==='set'?pos[1]:pos[0]);
           if(op==='set'&&md==='dhcp'){ PC.dns=[]; say(''); return; }
-          if(op==='set'&&md!=='static'){ say('为此命令提供的语法不有效.','e'); return; }
-          var d=ip2n(addr); if(d===null){ say('为此命令提供的语法不有效.','e'); return; }
+          if(op==='set'&&md!=='static'){ say('The syntax supplied for this command is not valid.','e'); return; }
+          var d=ip2n(addr); if(d===null){ say('The syntax supplied for this command is not valid.','e'); return; }
           if(op==='set') PC.dns=[d]; else if(PC.dns.indexOf(d)<0) PC.dns.push(d);
           say(''); chkPc(); return; }
         say('The following command was not found: '+line.slice(6),'e'); return; }
-      if(c==='new-netipaddress'){ var P=params(t); if(!P.interfacealias||!P.ipaddress){ say('New-NetIPAddress： Cannot process 参数.需要一个 -InterfaceAlias 和一个 -IPAddress .','e'); return; }
-        if(!ifName(P.interfacealias)) return; var pl=parseInt(P.prefixlength||'',10); if(!(pl>=1&&pl<=30)){ say('New-NetIPAddress： -PrefixLength 必须是 1..30 的','e'); return; }
-        if(PC.ip!==null&&PC.ip!==ip2n(P.ipaddress)){ say('(Ogohlantirish: eski manzil '+n2ip(PC.ip)+' 在真正的Windows中，它仍然存在. 首先使用Remove-NetIPAddress.模拟器已经取代了它.）','y'); }
-        if(P.defaultgateway&&PC.gw!==null&&PC.gw!==ip2n(P.defaultgateway)){ say('New- NetIPAddress： 实例默认网关已经存在','e'); say('(Avval: Remove-NetRoute -InterfaceAlias "Ethernet" -DestinationPrefix 0.0.0.0/0 -Confirm:$false)','c'); return; }
+      if(c==='new-netipaddress'){ var P=params(t); if(!P.interfacealias||!P.ipaddress){ say('New-NetIPAddress : Cannot process argument. 需要 -InterfaceAlias 和 -IPAddress。','e'); return; }
+        if(!ifName(P.interfacealias)) return; var pl=parseInt(P.prefixlength||'',10); if(!(pl>=1&&pl<=30)){ say('New-NetIPAddress : -PrefixLength 应为 1..30。','e'); return; }
+        if(PC.ip!==null&&PC.ip!==ip2n(P.ipaddress)){ say('（警告：原有旧地址 '+n2ip(PC.ip)+' 。在真实的 Windows 中它也会保留，请先使用 Remove-NetIPAddress。模拟器已将其替换。）','y'); }
+        if(P.defaultgateway&&PC.gw!==null&&PC.gw!==ip2n(P.defaultgateway)){ say('New-NetIPAddress : Instance DefaultGateway already exists','e'); say('（先执行：Remove-NetRoute -InterfaceAlias "Ethernet" -DestinationPrefix 0.0.0.0/0 -Confirm:$false）','c'); return; }
         if(setIp(P.ipaddress,n2ip(pfx2m(pl)),P.defaultgateway||(PC.gw!==null?n2ip(PC.gw):null))) say('\nIPAddress         : '+P.ipaddress+'\nInterfaceAlias    : Ethernet\nAddressFamily     : IPv4\nType              : Unicast\nPrefixLength      : '+pl+'\nPrefixOrigin      : Manual\nAddressState      : Tentative\n'); return; }
       if(c==='remove-netipaddress'){ PC.ip=null; PC.m=null; say(''); return; }
       if(c==='remove-netroute'){ PC.gw=null; say(''); return; }
-      if(c==='set-dnsclientserveraddress'){ var Q=params(t); if(!Q.interfacealias||!Q.serveraddresses){ say('需要 Set-DnsClientServerAddress： -InterfaceAlias 和 -ServerAddresses 的两个字符.','e'); return; } if(!ifName(Q.interfacealias)) return;
-        var lst=String(Q.serveraddresses).replace(/[()"'@]/g,'').split(',').map(function(x){return ip2n(x.trim());}); if(lst.some(function(x){return x===null;})){ say('设置DnsClientServerAddress： 不有效的参数 ServerAddresses','e'); return; } PC.dns=lst; chkPc(); return; }
+      if(c==='set-dnsclientserveraddress'){ var Q=params(t); if(!Q.interfacealias||!Q.serveraddresses){ say('Set-DnsClientServerAddress : 需要 -InterfaceAlias 和 -ServerAddresses。','e'); return; } if(!ifName(Q.interfacealias)) return;
+        var lst=String(Q.serveraddresses).replace(/[()"'@]/g,'').split(',').map(function(x){return ip2n(x.trim());}); if(lst.some(function(x){return x===null;})){ say('Set-DnsClientServerAddress : Invalid parameter ServerAddresses','e'); return; } PC.dns=lst; chkPc(); return; }
       if(c==='get-netipaddress'||c==='get-netipconfiguration'){ say('\nInterfaceAlias       : Ethernet\nInterfaceIndex       : 12\nIPv4Address          : '+n2ip(pcIp())+(PC.ip===null?' (APIPA)':'/'+m2pfx(PC.m))+'\nIPv4DefaultGateway   : '+(PC.gw!==null?n2ip(PC.gw):'')+'\nDNSServer            : '+PC.dns.map(n2ip).join(', ')+'\n'); return; }
       if(c==='get-netadapter'){ say('\nName       InterfaceDescription                 ifIndex Status  LinkSpeed\n----       --------------------                 ------- ------  ---------\nEthernet   Intel(R) Ethernet Connection I219-V       12 Up      1 Gbps\n'); return; }
-      if(c==='test-netconnection'){ var R=params(t), tg=t[1]&&t[1].charAt(0)!=='-'?t[1]:(R.computername||''); var r3=resolve(tg); if(r3.err){ say('警告： 名稱解析度 '+tg+' failed','e'); return; } var rt3=route(r3.ip), pok=(rt3==='ok'||rt3==='inet');
+      if(c==='test-netconnection'){ var R=params(t), tg=t[1]&&t[1].charAt(0)!=='-'?t[1]:(R.computername||''); var r3=resolve(tg); if(r3.err){ say('WARNING: Name resolution of '+tg+' failed','e'); return; } var rt3=route(r3.ip), pok=(rt3==='ok'||rt3==='inet');
         var port=R.port?parseInt(R.port,10):null, tcp=false;
         if(port){ if(r3.ip===SW.ip&&swUp()) tcp=(port===22&&sshOk())||(port===23&&SW.vty.tel); else if(rt3==='inet') tcp=(port===443||port===80); else if(r3.ip===ip2n('192.168.14.1')) tcp=(port===53); else if(r3.ip===ip2n('192.168.14.5')) tcp=(port===9100||port===631); }
         say('\nComputerName     : '+tg+'\nRemoteAddress    : '+n2ip(r3.ip)+(port?'\nRemotePort       : '+port:'')+'\nInterfaceAlias   : Ethernet\nSourceAddress    : '+n2ip(pcIp())+'\nPingSucceeded    : '+(pok?'True':'False')+(port?'\nTcpTestSucceeded : '+(tcp?'True':'False'):'')+'\n'); return; }
-      if(c==='rename-computer'){ var Rn=params(t), nn=Rn.newname||t[1]; if(!nn||nn===true){ say('需要重命名计算机： -NewName参数','e'); return; } if(!/^[A-Za-z0-9-]{1,15}$/.test(nn)){ say('Rename-Computer ： Skipping computer because the new name is not valid （不超过 15 个字符，字母/数字/-）. 这是一个错误的名称.','e'); return; }
-        PC.pend=nn; if(Rn.restart){ PC.name=nn; say('(Kompyuter qayta yuklandi.)','c'); } else say('警告： 在重新启动计算机后 ，这些更改将生效 '+PC.name+'.','y'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
-      if(c==='restart-computer'||L==='shutdown /r /t 0'){ if(PC.pend) PC.name=PC.pend; say('(Kompyuter qayta yuklandi. Hostname: '+PC.name+')','c'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
-      say("'"+t[0]+"' 不被认为是内部或外部命令，可操作程序或批量文件. （帮助 ）",'e');
+      if(c==='rename-computer'){ var Rn=params(t), nn=Rn.newname||t[1]; if(!nn||nn===true){ say('Rename-Computer : 需要 -NewName 参数。','e'); return; } if(!/^[A-Za-z0-9-]{1,15}$/.test(nn)){ say('Rename-Computer : Skipping computer because the new name is not valid （最多 15 个字符，字母/数字/“-”）。','e'); return; }
+        PC.pend=nn; if(Rn.restart){ PC.name=nn; say('（计算机已重新启动。）','c'); } else say('WARNING: The changes will take effect after you restart the computer '+PC.name+'.','y'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
+      if(c==='restart-computer'||L==='shutdown /r /t 0'){ if(PC.pend) PC.name=PC.pend; say('（计算机已重新启动。Hostname: '+PC.name+')','c'); if(PC.name.toUpperCase()==='LAB214-PC01') done('p5'); return; }
+      say("'"+t[0]+"' is not recognized as an internal or external command, operable program or batch file. （help — 命令列表）",'e');
     }
     /* ---------- SWITCH ---------- */
-    var SW={host:'Switch', mode:'user', secret:null, ip:null, m:null, up:false, gw:null, dom:null, rsa:false, users:{}, vty:{ssh:false,tel:true,local:false,pw:null,login:false}, con:{pw:null,login:false}, pe:false, ifc:null, line:null, saved:false, pwWait:false};
+    var SW={host:'交换机', mode:'user', secret:null, ip:null, m:null, up:false, gw:null, dom:null, rsa:false, users:{}, vty:{ssh:false,tel:true,local:false,pw:null,login:false}, con:{pw:null,login:false}, pe:false, ifc:null, line:null, saved:false, pwWait:false};
     function sshOk(){ return SW.dom&&SW.rsa&&SW.vty.ssh&&SW.vty.local&&Object.keys(SW.users).length>0; }
     function W(tk,word,min){ tk=(tk||'').toLowerCase(); return tk.length>=(min||1)&&word.indexOf(tk)===0; }
     function swPrompt(){ return SW.host+({user:'>',priv:'#',conf:'(config)#','if':'(config-if)#',line:'(config-line)#'}[SW.mode]); }
-    function bad(line,pos){ var p=swPrompt().length; say(new Array(p+pos+1).join(' ')+'^','e'); say("在 '^' 标记中检测到 % 的无效输入.",'e'); }
+    function bad(line,pos){ var p=swPrompt().length; say(new Array(p+pos+1).join(' ')+'^','e'); say("% Invalid input detected at '^' marker.",'e'); }
     function inc(){ say('% Incomplete command.','e'); }
     function chkSw(){ if(SW.host==='SW-214') done('s1'); if(SW.secret) done('s2'); if(SW.ip===ip2n('192.168.14.2')&&SW.m===pfx2m(24)&&SW.up) done('s3'); if(SW.gw===ip2n('192.168.14.1')) done('s4'); if(sshOk()) done('s5'); }
     function runCfg(){ var s='Building configuration...\n\nCurrent configuration : 1486 bytes\n!\nversion 15.2\n'+(SW.pe?'service password-encryption\n':'no service password-encryption\n')+'!\nhostname '+SW.host+'\n!\n'+(SW.secret?'enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0\n':'')+'!\n';
@@ -985,28 +985,28 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
       s+='interface Vlan1\n'+(SW.ip!==null?' ip address '+n2ip(SW.ip)+' '+n2ip(SW.m)+'\n':' no ip address\n')+(SW.up?'':' shutdown\n')+'!\n'+(SW.gw!==null?'ip default-gateway '+n2ip(SW.gw)+'\n':'')+'!\nline con 0\n'+(SW.con.pw?' password '+(SW.pe?'7 0822455D0A16':SW.con.pw)+'\n':'')+(SW.con.login?' login\n':'')+'line vty 0 4\n'+(SW.vty.pw?' password '+(SW.pe?'7 13061E010803':SW.vty.pw)+'\n':'')+(SW.vty.local?' login local\n':(SW.vty.login?' login\n':''))+(SW.vty.ssh?' transport input ssh\n':'')+'line vty 5 15\n login\n!\nend';
       say(s); }
     function ipbr(){ var s='Interface              IP-Address      OK? Method Status                Protocol\n';
-      s+=('Vlan1                  '+(SW.ip!==null?n2ip(SW.ip):'unassigned')+'                ').slice(0,39)+' YES '+(SW.ip!==null?'manual':'unset ')+' '+(SW.up?'up                    up':'在管理层下面')+'\n';
+      s+=('Vlan1                  '+(SW.ip!==null?n2ip(SW.ip):'unassigned')+'                ').slice(0,39)+' YES '+(SW.ip!==null?'manual':'unset ')+' '+(SW.up?'up                    up':'administratively down down')+'\n';
       for(var i=1;i<=24;i++) s+=('FastEthernet0/'+i+'                    ').slice(0,23)+'unassigned      YES unset  '+(i===1||i===24?'up                    up':'down                  down')+'\n';
-      s+='GigabitEthernet0/1 未分配的 YES unset up'; say(s); }
+      s+='GigabitEthernet0/1     unassigned      YES unset  up                    up'; say(s); }
     function show(t){ var a=t[0]; if(!a){ inc(); return; }
       if(W(a,'running-config',3)){ if(SW.mode==='user'){ bad('',5); return; } runCfg(); return; }
-      if(W(a,'startup-config',3)){ if(!SW.saved){ say('startup-config 不存在','e'); return; } say('(Saqlangan konfiguratsiya — running-config bilan bir xil)','c'); return; }
+      if(W(a,'startup-config',3)){ if(!SW.saved){ say('startup-config is not present','e'); return; } say('（已保存的配置与 running-config 相同）','c'); return; }
       if(W(a,'ip',2)&&W(t[1],'interface',3)&&W(t[2],'brief',2)){ ipbr(); return; }
       if(W(a,'version',1)){ say('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E7\n'+SW.host+' uptime is 2 hours, 14 minutes\ncisco WS-C2960-24TT-L (PowerPC405) processor\n24 FastEthernet interfaces, 2 Gigabit Ethernet interfaces'); return; }
-      if(W(a,'ssh',2)){ say(sshOk()?'%No SSHv2 服务器连接正在运行.':'% SSH 没有被启用'); return; }
+      if(W(a,'ssh',2)){ say(sshOk()?'%No SSHv2 server connections running.':'%SSH has not been enabled'); return; }
       bad('',5);
     }
-    function swPing(t){ var a=ip2n(t||''); if(a===null){ say('% 未识别的主机或地址，或协议没有运行.','e'); return; }
-      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+n2ip(a)+'， 截止时间为2秒：');
+    function swPing(t){ var a=ip2n(t||''); if(a===null){ say('% Unrecognized host or address, or protocol not running.','e'); return; }
+      say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+n2ip(a)+', timeout is 2 seconds:');
       var ok=SW.up&&SW.ip!==null&&(((a&SW.m)>>>0)===((SW.ip&SW.m)>>>0))&&(LAN[a]||(a===PC.ip&&PC.ip!==null&&same(SW.ip)));
       say(ok?'.!!!!\nSuccess rate is 80 percent (4/5), round-trip min/avg/max = 1/1/2 ms':'.....\nSuccess rate is 0 percent (0/5)'); }
     function swCmd(line){
       if(SW.pwWait){ SW.pwWait=false; if(line===SW.secret){ SW.mode='priv'; } else say('% Access denied','e'); return; }
       var t=toks(line); if(!t.length) return; var c=t[0].toLowerCase();
-      if(c==='?'||line.trim().slice(-1)==='?'){ var H={user:'启动退出ping显示',priv:'configure terminal  copy running-config startup-config  write memory  disable  exit  ping  show running-config | ip interface brief | version | ssh',conf:'hostname enable secret service password-encryption no ip domain-lookup interface vlan 1 ip default-gateway ip domain-name username NOM privilege 15 secret PAROL crypto key generate rsa模块 2048 线路控制台 0 线路vty 0 4 最后退出',
-        'if':'ip地址 IP MASKA no shutdown 关闭描述 出口结束',line:'密码登录登录本地传输输入 ssh 出口结束'}; say(H[SW.mode],'c'); return; }
+      if(c==='?'||line.trim().slice(-1)==='?'){ var H={user:'enable  exit  ping  show',priv:'configure terminal  copy running-config startup-config  write memory  disable  exit  ping  show running-config | ip interface brief | version | ssh',conf:'hostname  enable secret  service password-encryption  no ip domain-lookup  interface vlan 1  ip default-gateway  ip domain-name  username 用户名 privilege 15 secret 密码  crypto key generate rsa modulus 2048  line console 0  line vty 0 4  end  exit  do',
+        'if':'ip address IP 掩码  no shutdown  shutdown  description  exit  end  do',line:'password  login  login local  transport input ssh  exit  end  do'}; say(H[SW.mode],'c'); return; }
       if(c==='do'&&SW.mode!=='user'&&SW.mode!=='priv'){ t=t.slice(1); c=(t[0]||'').toLowerCase(); if(W(c,'show',2)){ show(t.slice(1)); return; } if(W(c,'ping',2)){ swPing(t[1]); return; } if(W(c,'copy',2)||W(c,'write',2)){ save(t); return; } bad(line,3); return; }
-      if(W(c,'end',3)&&SW.mode!=='user'&&SW.mode!=='priv'){ SW.mode='priv'; say('% SYS-5-CONFIG_I： 由主机对主机进行配置','c'); return; }
+      if(W(c,'end',3)&&SW.mode!=='user'&&SW.mode!=='priv'){ SW.mode='priv'; say('%SYS-5-CONFIG_I: Configured from console by console','c'); return; }
       if(W(c,'exit',3)){ if(SW.mode==='if'||SW.mode==='line') SW.mode='conf'; else if(SW.mode==='conf') SW.mode='priv'; else { SW.mode='user'; say('\n'+SW.host+' con0 is now available\n\nPress RETURN to get started.','c'); } return; }
       if(SW.mode==='user'){
         if(W(c,'enable',2)){ if(SW.secret){ SW.pwWait=true; } else SW.mode='priv'; return; }
@@ -1015,12 +1015,12 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(W(c,'configure',4)){ bad(line,0); return; }
         bad(line,0); return; }
       if(SW.mode==='priv'){
-        if(W(c,'configure',4)){ if(!t[1]||W(t[1],'terminal',1)){ SW.mode='conf'; say('输入配置命令，每行一个. End with CNTL/Z'); return; } bad(line,line.indexOf(t[1])); return; }
+        if(W(c,'configure',4)){ if(!t[1]||W(t[1],'terminal',1)){ SW.mode='conf'; say('Enter configuration commands, one per line.  End with CNTL/Z.'); return; } bad(line,line.indexOf(t[1])); return; }
         if(W(c,'disable',4)){ SW.mode='user'; return; }
         if(W(c,'show',2)){ show(t.slice(1)); return; }
         if(W(c,'ping',2)){ swPing(t[1]); return; }
         if(W(c,'copy',2)||W(c,'write',2)){ save(t); return; }
-        if(W(c,'reload',3)){ say('Proceed with reload? [confirm]\n(Simulyator: qayta yuklash o‘chirilgan. Saqlanmagan o‘zgarishlar haqiqiy qurilmada yo‘qolardi!)','y'); return; }
+        if(W(c,'reload',3)){ say('Proceed with reload? [confirm]\n（模拟器：重启功能已禁用。在真实设备上未保存的改动会丢失！）','y'); return; }
         bad(line,0); return; }
       if(SW.mode==='conf'){
         if(W(c,'hostname',3)){ if(!t[1]){ inc(); return; } SW.host=t[1]; chkSw(); return; }
@@ -1028,23 +1028,23 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(W(c,'service',3)&&W(t[1],'password-encryption',3)){ SW.pe=true; return; }
         if(c==='no'&&W(t[1],'ip',2)&&W(t[2],'domain-lookup',8)){ return; }
         if(W(c,'interface',3)){ var nm=t.slice(1).join('').toLowerCase(); if(!nm){ inc(); return; } var mv=nm.match(/^v(?:l(?:a(?:n)?)?)?(\d+)$/);
-          if(mv){ if(mv[1]!=='1'){ say('(Simulyatorda faqat VLAN 1 boshqaruv interfeysi)','c'); } SW.ifc='vlan'+mv[1]; SW.mode='if'; if(mv[1]==='1') return; return; }
+          if(mv){ if(mv[1]!=='1'){ say('（模拟器中只有 VLAN 1 管理接口）','c'); } SW.ifc='vlan'+mv[1]; SW.mode='if'; if(mv[1]==='1') return; return; }
           if(/^(f|fa|fastethernet)0\/(\d+)$/.test(nm)||/^(g|gi|gigabitethernet)0\/[12]$/.test(nm)){ SW.ifc=nm; SW.mode='if'; return; }
           if(/^range/.test(nm)){ SW.ifc='range'; SW.mode='if'; return; }
           bad(line,line.indexOf(t[1])); return; }
         if(W(c,'ip',2)){ var s1=(t[1]||'').toLowerCase();
           if(W(s1,'default-gateway',3)){ var g=ip2n(t[2]); if(g===null){ inc(); return; } SW.gw=g; chkSw(); return; }
           if(W(s1,'domain-name',8)||(W(s1,'domain',3)&&W(t[2],'name',2))){ var dn=W(s1,'domain-name',8)?t[2]:t[3]; if(!dn){ inc(); return; } SW.dom=dn; chkSw(); return; }
-          if(W(s1,'address',3)){ bad(line,line.indexOf(t[1])); say('(ip address — interfeys rejimida beriladi: interface vlan 1)','c'); return; }
+          if(W(s1,'address',3)){ bad(line,line.indexOf(t[1])); say('（ip address 要在接口模式下配置：interface vlan 1）','c'); return; }
           bad(line,line.indexOf(t[1]||'')); return; }
         if(W(c,'username',3)){ if(!t[1]||t.length<4){ inc(); return; } SW.users[t[1]]=1; chkSw(); return; }
         if(W(c,'crypto',2)){ if(!(W(t[1],'key',3)&&W(t[2],'generate',3)&&W(t[3],'rsa',3))){ inc(); return; }
-          if(SW.host.toLowerCase()==='switch'){ say('% 请定义一个除Switch之外的主机名','e'); return; }
-          if(!SW.dom){ say('% 请先定义一个域名','e'); return; }
+          if(SW.host.toLowerCase()==='switch'){ say('% Please define a hostname other than Switch.','e'); return; }
+          if(!SW.dom){ say('% Please define a domain-name first.','e'); return; }
           var mi=t.map(function(x){return x.toLowerCase();}).indexOf('modulus'), mod=mi>0?parseInt(t[mi+1],10):2048;
-          if(!(mod>=360&&mod<=4096)){ say('% 模块必须为 360..4096','e'); return; }
-          say('键的名称是： '+SW.host+'.'+SW.dom+'\n% The key modulus size is '+mod+' bits\n% Generating '+mod+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 3 seconds)'); SW.rsa=true;
-          if(mod<768) say('(Eslatma: SSH v2 uchun kamida 768 bit kerak — 2048 tavsiya etiladi.)','y'); else say('%SSH-5-ENABLED: SSH 1.99 has been enabled','c'); chkSw(); return; }
+          if(!(mod>=360&&mod<=4096)){ say('% Modulus 应为 360..4096','e'); return; }
+          say('The name for the keys will be: '+SW.host+'.'+SW.dom+'\n% The key modulus size is '+mod+' bits\n% Generating '+mod+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 3 seconds)'); SW.rsa=true;
+          if(mod<768) say('（注意：SSH v2 至少需要 768 位，建议使用 2048 位。）','y'); else say('%SSH-5-ENABLED: SSH 1.99 has been enabled','c'); chkSw(); return; }
         if(W(c,'line',2)){ var l1=(t[1]||'').toLowerCase(); if(W(l1,'console',3)&&t[2]==='0'){ SW.line='con'; SW.mode='line'; return; } if(W(l1,'vty',1)&&t[2]==='0'&&(t[3]==='4'||t[3]==='15')){ SW.line='vty'; SW.mode='line'; return; } inc(); return; }
         if(W(c,'banner',3)){ return; }
         bad(line,0); return; }
@@ -1052,21 +1052,21 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
         if(SW.ifc==='vlan1'){
           if(W(c,'ip',2)&&W(t[1],'address',3)){ var a=ip2n(t[2]), m=ip2n(t[3]); if(a===null||m===null){ inc(); return; } if(m2pfx(m)<1){ say('% Bad mask '+t[3]+' for address '+t[2],'e'); return; } var hp=(a&~m)>>>0; if(hp===0||hp===((~m)>>>0)){ say('% Bad mask /'+m2pfx(m)+' for address '+t[2],'e'); return; } SW.ip=a; SW.m=m; chkSw(); return; }
           if(c==='no'&&W(t[1],'shutdown',4)){ if(!SW.up){ SW.up=true; say('%LINK-5-CHANGED: Interface Vlan1, changed state to up\n%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up','c'); } chkSw(); return; }
-          if(W(c,'shutdown',4)){ SW.up=false; say('%LINK-5-CHANGED： 界面Vlan1已被更改为管理上下载','c'); return; }
+          if(W(c,'shutdown',4)){ SW.up=false; say('%LINK-5-CHANGED: Interface Vlan1, changed state to administratively down','c'); return; }
         }
         if(W(c,'description',4)||W(c,'switchport',3)||W(c,'spanning-tree',3)||W(c,'speed',3)||W(c,'duplex',3)){ return; }
         if(c==='no'&&W(t[1],'shutdown',4)){ return; }
-        if(W(c,'ip',2)&&W(t[1],'address',3)){ say('% IP 地址可能未在 L2 链接上配置.','e'); return; }
+        if(W(c,'ip',2)&&W(t[1],'address',3)){ say('% IP addresses may not be configured on L2 links.','e'); return; }
         bad(line,0); return; }
       if(SW.mode==='line'){ var o=SW.line==='con'?SW.con:SW.vty;
         if(W(c,'password',3)){ if(!t[1]){ inc(); return; } o.pw=t[1]; return; }
         if(W(c,'login',3)){ if(W(t[1],'local',3)){ o.local=true; } else { o.login=true; if(SW.line==='vty') SW.vty.local=false; } chkSw(); return; }
-        if(W(c,'transport',3)&&W(t[1],'input',2)){ var v=(t[2]||'').toLowerCase(); if(!v){ inc(); return; } if(SW.line!=='vty'){ say('(transport input — vty liniyalari uchun)','c'); return; } SW.vty.ssh=(v==='ssh'||v==='all'); SW.vty.tel=(v==='telnet'||v==='all'); chkSw(); return; }
+        if(W(c,'transport',3)&&W(t[1],'input',2)){ var v=(t[2]||'').toLowerCase(); if(!v){ inc(); return; } if(SW.line!=='vty'){ say('（transport input 用于 vty 线路）','c'); return; } SW.vty.ssh=(v==='ssh'||v==='all'); SW.vty.tel=(v==='telnet'||v==='all'); chkSw(); return; }
         if(W(c,'exec-timeout',3)||W(c,'logging',3)){ return; }
         bad(line,0); return; }
     }
     function save(t){ var a=(t[0]||'').toLowerCase(), ok=W(a,'write',2)&&(!t[1]||W(t[1],'memory',3))||(W(a,'copy',2)&&W(t[1],'running-config',3)&&W(t[2],'startup-config',3));
-      if(!ok){ inc(); return; } if(W(a,'copy',2)) say('目的地文件名 [startup-config]？ '); say('Building configuration...\n[OK]'); SW.saved=true; if(DONE.s1&&DONE.s2&&DONE.s3&&DONE.s4) done('s6'); else say('(Saqlandi, lekin s1–s4 vazifalar hali tugamagan — tugatib, yana saqlang.)','y'); }
+      if(!ok){ inc(); return; } if(W(a,'copy',2)) say('Destination filename [startup-config]? '); say('Building configuration...\n[OK]'); SW.saved=true; if(DONE.s1&&DONE.s2&&DONE.s3&&DONE.s4) done('s6'); else say('（已保存，但任务 s1–s4 尚未完成，请完成后再次保存。）','y'); }
     /* ---------- UI ---------- */
     var HIST={pc:[],sw:[]}, hi=-1;
     function setPrompt(){ pr.textContent=cur==='pc'?'PS C:\\Users\\admin>':(SW.pwWait?'Password:':swPrompt()); }
@@ -1081,21 +1081,21 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
       var shown=(cur==='sw'&&SW.pwWait)?'':v;
       say(pr.textContent+' '+shown, 'y');
       if(v.trim()&&!(cur==='sw'&&SW.pwWait)) H.push(v);
-      try{ if(cur==='pc') pcCmd(v.trim()); else swCmd(v.trim()); }catch(err){ say('(simulyator xatosi: '+err.message+')','e'); }
+      try{ if(cur==='pc') pcCmd(v.trim()); else swCmd(v.trim()); }catch(err){ say('（模拟器错误： '+err.message+')','e'); }
       setPrompt();
     });
     cur='sw'; say('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.2(7)E7\n\nPress RETURN to get started!\n','c');
-    cur='pc'; say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n(Simulyator. Buyruqlar ro‘yxati: help)\n','c');
+    cur='pc'; say('Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\n（模拟器。命令列表：help）\n','c');
     sw2('pc');
   })();
   </script>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"锁是错误编写的","task":"<p>PC-03 da: IP <code>192.168.14.13/24</code>, shlyuz <code>192.168.14.100</code> (bunday qurilma yo‘q). <code>ping 192.168.14.5</code> (printer) va <code>ping 8.8.8.8</code> bajariladi.</p>","predict":{"q":"Natija qanday?","o":["Printerga ping o‘tadi, 8.8.8.8 ga — yo‘q","两者都没有通过","两者都可以通过","Printerga o‘tmaydi, 8.8.8.8 ga o‘tadi"],"a":0},"result":"Printer: Reply… / 8.8.8.8: Destination host unreachable (Reply from 192.168.14.13)","why":"一个网络上的设备直接发送数据包，不需要门.另一个网络的数据包将被发送到 .100 位，而该数据包并不存在，然后消失了."},
-   {"t":"Turli maskalar","task":"<p>PC-A: <code>192.168.14.11/24</code>. PC-B: <code>192.168.14.140/25</code>, shlyuz <code>192.168.14.1</code>. PC-A dan PC-B ga <code>ping</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Request timed out 没有回复","Ping muvaffaqiyatli","目的地主机无法访问","IP 地址冲突"],"a":0},"result":"Request timed out","why":"对于PC-A来说， .140在自己的网络上接收了请求. PC-B认为 （/25： .128.255） 是另一个网络，并试图将答复发送到 шлюз中，但不是在其 /25网络上的1. 没有回应. 不对称问题是面具必须相同."},
-   {"t":"没有 DHCP 的网络","task":"<p>新的计算机处于\"自动获取 IP 地址\"模式，没有 DHCP 服务器. <code>ipconfig</code> 这样做是很好的.</p>","predict":{"q":"这个地址是什么样子？","o":["169.254.x.x (Autoconfiguration)","0.0.0.0","192.168.14.11","127.0.0.1"],"a":0},"result":"Autoconfiguration IPv4 Address: 169.254.37.12","why":"Windows DHCP javobini olmagach, APIPA mexanizmi bilan 169.254.0.0/16 dan manzil tanlaydi. Bu manzil bilan faqat xuddi shunday APIPA manzilli qo‘shnilar ko‘rinadi."},
-   {"t":"两个电脑与正确的线缆","task":"<p>两台现代笔记本电脑 （Gigabit端口） 直接通过简单的直通线路连接，IP都在同一网络上.</p>","predict":{"q":"Aloqa bo‘ladimi?","o":["是  自动设置MDIX电缆类型","没有 只支持交叉线","只有10 Mbit/s的速度","只有当Wi-Fi关闭时"],"a":0},"result":"Ping muvaffaqiyatli","why":"1000BASE-T设备几乎总是有Auto-MDIX. 跨线历史上对于旧的10/100端口来说都是必要的，这应该被认为是一种知识，但今天很少出现问题."}]
+  [{"t":"网关填写错误","task":"<p>PC-03 上：IP <code>192.168.14.13/24</code>，网关 <code>192.168.14.100</code>（并不存在该设备）。分别执行 <code>ping 192.168.14.5</code>（打印机）和 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"Natija qanday?","o":["ping 打印机通，ping 8.8.8.8 不通","两者都不通","两者都通","ping 打印机不通，ping 8.8.8.8 通"],"a":0},"result":"Printer: Reply… / 8.8.8.8: Destination host unreachable (Reply from 192.168.14.13)","why":"发给同一网络内设备的数据包直接送达，不需要网关。而发往其他网络的数据包会送到不存在的 .100，从而丢失。"},
+   {"t":"掩码不同","task":"<p>PC-A：<code>192.168.14.11/24</code>。PC-B：<code>192.168.14.140/25</code>，网关 <code>192.168.14.1</code>。PC-A 对 PC-B 执行 <code>ping</code>。</p>","predict":{"q":"会发生什么？","o":["Request timed out，收不到应答","Ping muvaffaqiyatli","PC-A 返回 Destination host unreachable","IP address conflict"],"a":0},"result":"Request timed out","why":"对 PC-A 来说，.140 在本网络内，请求能够到达。而 PC-B（/25：.128–.255）认为 .11 属于其他网络，想把应答发给网关，但 .1 不在它的 /25 网络内，应答发不出去。这是不对称问题，掩码必须一致。"},
+   {"t":"没有 DHCP 的网络","task":"<p>一台新计算机处于“Obtain an IP address automatically”模式，教室里没有 DHCP 服务器。执行 <code>ipconfig</code>。</p>","predict":{"q":"会看到什么地址？","o":["169.254.x.x (Autoconfiguration)","0.0.0.0","192.168.14.11","127.0.0.1"],"a":0},"result":"Autoconfiguration IPv4 Address: 169.254.37.12","why":"收不到 DHCP 应答后，Windows 通过 APIPA 机制从 169.254.0.0/16 中选取地址。用这个地址只能访问同样使用 APIPA 地址的邻居。"},
+   {"t":"用直通线连接两台计算机","task":"<p>两台现代笔记本电脑（千兆端口）用普通直通线（straight-through）直接相连，IP 在同一网络。</p>","predict":{"q":"能连通吗？","o":["能，Auto-MDIX 会自动适配线缆类型","不能，只有交叉线才行","只能以 10 Mbit/s 工作","只有关闭 Wi-Fi 才行"],"a":0},"result":"Ping muvaffaqiyatli","why":"1000BASE-T 设备几乎都支持 Auto-MDIX。交叉线过去是老式 10/100 端口所需的：这是应当了解的知识，但如今很少成为问题。"}]
   </script></div>
 
   <h3>报告格式</h3>
@@ -1114,11 +1114,11 @@ $ sudo hostnamectl set-hostname lab214-pc11</pre></div>
   <p class="lead-p">按由易到难排列。Python 题目中可以使用 <code>ipaddress</code> 模块；<code>input()</code> 不要带提示文字，写完点击<b>检查</b>按钮。</p>
 
   <div class="w-match" data-title="1. 适合该连接的线缆"><script type="application/json">
-  [["Kompyuter ↔ kommutator","直通电缆 （T568BT568B）"],["旧交换机 旧交换机 （Auto-MDIX）","Kross kabel (T568A–T568B)"],["笔记本电脑的控制台端口","控制台电缆 （RJ-45  USB/COM）"],["Binolar orasida 400 m","光纤 （多模式或单模式）"],["在室内1 Gbit/s，60 m","UTP Cat6"]]
+  [["计算机 ↔ 交换机","直通线（straight-through，T568B–T568B）"],["旧交换机 ↔ 旧交换机（无 Auto-MDIX）","交叉线（T568A–T568B）"],["笔记本电脑 ↔ 交换机控制台端口","控制台线（RJ-45 ↔ USB/COM）"],["楼间距离 400 米","光纤（多模或单模）"],["室内 1 Gbit/s，60 米","UTP Cat6"]]
   </script></div>
 
   <div class="w-order" data-title="2. 将组网的各阶段排序"><script type="application/json">
-  ["收集需求 （用户，服务，预算）","选择拓和设备","IP-reja tuzish","标记电缆和端口","交换机和路由器的设置","在计算机上设置网络配置","检查： ping，nslookup 和测试网连接","保存文档和配置备份"]
+  ["收集需求（用户、服务、预算）","选择拓扑结构和设备","制定 IP 规划","布线并给端口贴标签","配置交换机和路由器","在计算机上配置网络参数","验证：ping、nslookup、Test-NetConnection","编写文档并备份配置"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. 网络参数计算器" data-desc="输入一行 CIDR 形式的地址（也可以是主机地址：10.20.5.37/23）。按示例输出 6 行。" data-stdin="192.168.14.0/24">
@@ -1291,11 +1291,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"为了通过SSH从其他网络连接到Switch，需要哪两个设置？","o":["在 SVI 中的 IP 地址和字符串默认网关","Faqat hostname","在spanning-tree的portfast和description","仅限授权秘密"],"a":0,"e":"需要一个管理地址和回路到另一个网络 （除了SSH设置）."},
-   {"q":"在重新加载后保存配置的命令？","o":["copy running-config 启动配置","show running-config","reload","erase startup-config"],"a":0,"e":"运行配置文件将被迁移到NVRAM中的启动配置文件."},
-   {"q":"Kompyuterda 169.254.37.12 manzil. Eng ehtimolli sabab?","o":["DHCP 服务器没有响应","DNS 服务器不工作","Shlyuz noto‘g‘ri","在电缆交叉"],"a":0,"e":"APIPA  是一个 DHCP 失败的标志."},
-   {"q":"<code>ping 8.8.8.8</code> ishlaydi, <code>nslookup uzum.uz</code> — «timed out». Nimani tekshirasiz?","o":["设置DNS服务器地址","Shlyuzni","Kabelni","Maskani"],"a":0,"e":"无法解决已连接的 IP 名称."},
-   {"q":"<code>crypto key generate rsa</code> 给出了% Please define a domain-name first. 的错误.需要什么命令？","o":["ip domain-name lab.local","hostname SW-214","transport input ssh","enable secret"],"a":0,"e":"RSA kalit nomi hostname.domain ko‘rinishida tuziladi."}]
+  [{"q":"要从其他网络通过 SSH 连接交换机，必须配置哪两项？","o":["SVI 上的 IP 地址和 ip default-gateway","只需 hostname","spanning-tree portfast 和 description","只需 enable secret"],"a":0,"e":"除 SSH 设置外，还需要管理地址和返回其他网络的路径。"},
+   {"q":"让配置在重启后仍保留的命令是什么？","o":["copy running-config startup-config","show running-config","reload","erase startup-config"],"a":0,"e":"running-config 被复制到 NVRAM 中的 startup-config。"},
+   {"q":"计算机的地址是 169.254.37.12。最可能的原因是什么？","o":["DHCP 服务器没有响应","DNS 服务器不工作","网关错误","网线是交叉线"],"a":0,"e":"APIPA 是 DHCP 失败的标志。"},
+   {"q":"<code>ping 8.8.8.8</code> 正常，<code>nslookup uzum.uz</code> 显示“timed out”。你会检查什么？","o":["DNS 服务器地址（Set-DnsClientServerAddress）","Shlyuzni","网线","Maskani"],"a":0,"e":"IP 连通正常，是名称解析失效。"},
+   {"q":"<code>crypto key generate rsa</code> 报错“% Please define a domain-name first.”。需要哪条命令？","o":["ip domain-name lab.local","hostname SW-214","transport input ssh","enable secret"],"a":0,"e":"RSA 密钥名称按 hostname.domain 的形式组成。"}]
   </script></div>
 </section>
 
@@ -1323,7 +1323,7 @@ else:
     <li>在报告中附上配置文件、命令输出和屏幕截图。</li>
   </ol>
   <div class="w-variant" data-title="个人作业：网络参数"><script type="application/json">
-  ["192.168.21.0/24, server .10, DHCP hovuzi .100–.150, domen lab21.local","192.168.22.0/24, server .5, DHCP .50–.99, domen kafedra.local","10.10.1.0/24, server .2, DHCP .20–.80, domen dekanat.local","10.10.2.0/25, server .3, DHCP .10–.60, domen kutubxona.local","172.16.4.0/24, server .254, DHCP .100–.200, domen bank-filial.local","172.16.8.0/23, server 172.16.8.10, DHCP 172.16.9.1–172.16.9.100, domen ombor.local","192.168.30.0/26, server .1, DHCP .10–.50, domen cafe.local","192.168.31.0/24, server .20, DHCP .150–.199, domen hokimiyat.local","10.50.0.0/24, server .100, DHCP .10–.90, domen itpark.local","10.60.5.0/24, server .2, DHCP .200–.250, domen klinika.local","192.168.40.0/25, server .126, DHCP .2–.60, domen maktab.local","172.20.0.0/24, server .1, DHCP .30–.130, domen mehmonxona.local"]
+  ["192.168.21.0/24，服务器 .10，DHCP 地址池 .100–.150，域 lab21.local","192.168.22.0/24，服务器 .5，DHCP .50–.99，域 kafedra.local","10.10.1.0/24，服务器 .2，DHCP .20–.80，域 dekanat.local","10.10.2.0/25，服务器 .3，DHCP .10–.60，域 kutubxona.local","172.16.4.0/24，服务器 .254，DHCP .100–.200，域 bank-filial.local","172.16.8.0/23，服务器 172.16.8.10，DHCP 172.16.9.1–172.16.9.100，域 ombor.local","192.168.30.0/26，服务器 .1，DHCP .10–.50，域 cafe.local","192.168.31.0/24，服务器 .20，DHCP .150–.199，域 hokimiyat.local","10.50.0.0/24，服务器 .100，DHCP .10–.90，域 itpark.local","10.60.5.0/24，服务器 .2，DHCP .200–.250，域 klinika.local","192.168.40.0/25，服务器 .126，DHCP .2–.60，域 maktab.local","172.20.0.0/24，服务器 .1，DHCP .30–.130，域 mehmonxona.local"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1522,7 +1522,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1536,7 +1536,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1668,7 +1668,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

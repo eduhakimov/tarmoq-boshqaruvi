@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "amaliy", "num": 18, "prog": "tmb", "title": "数据中心基础设施建模", "lead": "今天你是一座小型区域数据中心的<b>总工程师</b>。客户是州里的一家银行和一所大学：他们需要可靠、节能且可扩展的基础设施。你将规划机房，计算机柜的功率和发热量、按N+1配置的UPS和制冷模块、可用性、spine-leaf网络以及管理网络的IP规划。所有计算都会自动检查。", "duration": "2 个学时（80 分钟）", "goals": ["计算单个机柜和整个机房的功率（kW）与发热（BTU/h、冷吨）预算", "按 N、N+1、2N 方案确定 UPS 和制冷模块数量", "根据串联和并联组件计算系统可用性与年停机时间", "求出 spine-leaf 网络的 leaf/spine 数量和收敛比（oversubscription）", "用 Python 的 ipaddress 模块为带外管理（OOB）网络编制 VLSM 规划", "按冷热通道、冗余和供电要求建立机房平面模型"], "plan": ["数据中心基础设施建模"], "file": "18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "amaliy", "num": 18, "prog": "tmb", "title": "数据中心基础设施建模", "lead": "今天你是一座小型区域数据中心的<b>总工程师</b>。客户是州里的一家银行和一所大学：他们需要可靠、节能且可扩展的基础设施。你将规划机房，计算机柜的功率和发热量、按N+1配置的UPS和制冷模块、可用性、spine-leaf网络以及管理网络的IP规划。所有计算都会自动检查。", "duration": "2课时（80分钟）", "goals": ["计算单个机柜和整个机房的功率（kW）与发热（BTU/h、冷吨）预算", "按 N、N+1、2N 方案确定 UPS 和制冷模块数量", "根据串联和并联组件计算系统可用性与年停机时间", "求出 spine-leaf 网络的 leaf/spine 数量和收敛比（oversubscription）", "用 Python 的 ipaddress 模块为带外管理（OOB）网络编制 VLSM 规划", "按冷热通道、冗余和供电要求建立机房平面模型"], "plan": ["数据中心基础设施建模"], "file": "18_Malumotlar_markazi_infratuzilmasini_modellashtirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Quvvat byudjeti","d":"电池或房间的最大发电量 （kW）.通常是机器名额的80%."},
-   {"t":"BTU/soat","d":"Issiqlik o‘lchov birligi: 1 W ≈ 3,412 BTU/soat. 12 000 BTU/soat = 1 «sovutish tonnasi»."},
-   {"t":"N+1","d":"如果需要N个设备，我们会加上一个备份：如果需要4个空调，那么就安装5个."},
-   {"t":"Ketma-ket mavjudlik","d":"Komponentlar zanjiri: A = A1 × A2 × … Bittasi ishdan chiqsa, tizim to‘xtaydi."},
-   {"t":"Parallel mavjudlik","d":"Zaxiralangan komponentlar: A = 1 − (1 − A1)(1 − A2). Ikkalasi bir vaqtda buzilgandagina to‘xtaydi."},
-   {"t":"Leaf / Spine","d":"叶子是存储器交换机 （服务器连接），脊柱是所有叶子的总线交换机."},
-   {"t":"Oversubscription","d":"Leaf’ning serverlarga qaragan umumiy tezligi / spine’ga qaragan umumiy tezligi. 3:1 — keng tarqalgan qiymat."},
-   {"t":"OOB tarmog‘i","d":"外带  iDRAC/iLO，PDU，控制台端口的独立管理网络."}
+   {"t":"功率预算","d":"分配给机柜或机房的最大电功率（kW）。通常取断路器额定值的 80%。"},
+   {"t":"BTU/soat","d":"热量单位：1 W ≈ 3.412 BTU/h。12 000 BTU/h = 1 “冷吨”。"},
+   {"t":"N+1","d":"在所需的 N 台设备上再加一台备用：需要 4 台空调时安装 5 台。"},
+   {"t":"串联可用性","d":"组件链：A = A1 × A2 × … 任意一个故障，系统即停止。"},
+   {"t":"并联可用性","d":"冗余组件：A = 1 − (1 − A1)(1 − A2)。只有两者同时故障时才会停止。"},
+   {"t":"Leaf / Spine","d":"leaf——机柜交换机（连接服务器），spine——连接所有 leaf 的骨干交换机。"},
+   {"t":"Oversubscription","d":"leaf 面向服务器的总速率 / 面向 spine 的总速率。3:1 是常见取值。"},
+   {"t":"OOB 网络","d":"Out-of-band（带外）——供 iDRAC/iLO、PDU、控制台端口使用的独立管理网络。"}
   ]
   </script></div>
 </section>
@@ -675,10 +675,10 @@ h2{letter-spacing:.01em}
     <tr><td>收敛比（Oversubscription）</td><td>（服务器端口数 × 速率）/（上行链路数 × 速率）</td><td>48×25G / 4×100G = 3:1</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"两个平行UPS （每个为99%） 一起提供99.99%的可用性.","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
-   {"s":"三个连续99%的组件链具有99%的可用性.","a":false,"e":"每个连续节的 0.993 ≈ 0.9703  都会减少."},
-   {"s":"对于100千瓦的载荷和40千瓦的模块，N+14个模块.","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
-   {"s":"10千BTU/小时的空调足以承载10kW的IT负荷.","a":false,"e":"10 kW ≈ 34 120 BTU/小时 需要约2.84."}]
+  [{"s":"两台并联 UPS（各 99%）合起来可达 99.99% 的可用性。","a":true,"e":"1 − 0,01 × 0,01 = 0,9999."},
+   {"s":"三个可用性 99% 的组件串联，整条链的可用性为 99%。","a":false,"e":"0.99³ ≈ 0.9703——每增加一个串联环节，可用性都会下降。"},
+   {"s":"100 kW 负载、40 kW 模块时，N+1 为 4 个模块。","a":true,"e":"⌈100/40⌉ = 3, +1 = 4."},
+   {"s":"10 kW 的 IT 负载用一台 10 000 BTU/h 的空调就够了。","a":false,"e":"10 kW ≈ 34 120 BTU/h——约需 2.84 冷吨。"}]
   </script></div>
 </section>
 
@@ -776,7 +776,7 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
   (function(){
     var w=document.getElementById('a18-dc'); if(!w) return;
     var STEPS=[0,3,5,8,12], load, flipB, out=w.querySelector('.a18-out');
-    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='起始状态：所有3kW的电池，B行着A行.';}
+    function reset(){load=[[3,3,3,3,3,3],[3,3,3,3,3,3]];flipB=false;w.querySelector('.a18-ups').value=3;w.querySelector('.a18-cool').value=2;draw();out.textContent='初始状态：所有机柜均为 3 kW，B 排背对 A 排摆放。';}
     function it(){return load[0].concat(load[1]).reduce(function(a,b){return a+b;},0);}
     function pue(){
       var I=it(); if(!I) return 0;
@@ -789,15 +789,15 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
         var row=w.querySelector('.a18-r'+r); row.innerHTML='';
         load[r].forEach(function(v,i){var d=document.createElement('div');d.className='a18-rk';
           var col=v===0?'var(--text-2)':v>8?'var(--bad)':v>5?'var(--warn)':'var(--ok)';
-          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'bo‘sh')+'</small>';
+          d.style.borderColor=col; d.innerHTML=(r?'B':'A')+(i+1)+'<small style="color:'+col+'">'+(v?v+' kW':'空')+'</small>';
           d.addEventListener('click',function(){var k=STEPS.indexOf(v);load[r][i]=STEPS[(k+1)%STEPS.length];draw();});
           row.appendChild(d);});
       });
-      w.querySelector('.a18-f0').textContent='A行： 前面↓ （向下）';
-      w.querySelector('.a18-f1').textContent='B行： 前面 '+(flipB?'↑ (yuqoriga)':'↓ (pastga)');
+      w.querySelector('.a18-f0').textContent='A 排：正面 ↓（朝下）';
+      w.querySelector('.a18-f1').textContent='B 排：正面 '+(flipB?'↑（向上）':'↓（向下）');
       var ai=w.querySelector('.a18-aisle');
-      if(flipB){ai.textContent='两行前面向这边';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
-      else {ai.textContent='A的前面要求B从后面得到热气！';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
+      if(flipB){ai.textContent='冷通道——两排机柜的正面都朝向这里';ai.style.background='rgba(56,189,248,.18)';ai.style.color='#38BDF8';}
+      else {ai.textContent='混合通道——A 的正面吸入了从 B 背面排出的热空气！';ai.style.background='rgba(248,113,113,.15)';ai.style.color='var(--bad)';}
       var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0;
       w.querySelector('.a18-it').textContent=I+' kW';
       w.querySelector('.a18-uc').textContent=(u*25)+' kW ('+u+' modul)';
@@ -810,11 +810,11 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
     w.querySelector('.a18-chk').addEventListener('click',function(){
       var I=it(), u=+w.querySelector('.a18-ups').value||0, c=+w.querySelector('.a18-cool').value||0, mx=Math.max.apply(null,load[0].concat(load[1])), p=pue();
       var needU=Math.ceil(I/25)+1, needC=Math.ceil(I/30)+1;
-      var T=[[I>=60&&I<=80,'总IT负载为6080千瓦 （现 '+I+' kW)'],[mx<=8,'任何存储器不能超过8kW （最大 '+mx+' kW)'],[flipB,'排队与前面相对应 冷行'],[u>=needU,'UPS N+1: kerak ≥ '+needU+' modul, o‘rnatilgan '+u],[c>=needC,'Sovutish N+1: kerak ≥ '+needC+' blok, o‘rnatilgan '+c],[p>0&&p<=1.6,'预计PUE ≤ 1.6 （目前 '+(p?p.toFixed(2):'—')+')']];
+      var T=[[I>=60&&I<=80,'IT 总负载 60–80 kW（当前 '+I+' kW)'],[mx<=8,'没有机柜超过 8 kW（最大的为 '+mx+' kW)'],[flipB,'两排正面相对——冷通道'],[u>=needU,'UPS N+1：需要 ≥ '+needU+' 个模块，已安装 '+u],[c>=needC,'制冷 N+1：需要 ≥ '+needC+' 台，已安装 '+c],[p>0&&p<=1.6,'预估 PUE ≤ 1.6（当前 '+(p?p.toFixed(2):'—')+')']];
       var ok=T.filter(function(t){return t[0];}).length, s=T.map(function(t){return (t[0]?'✓ ':'✗ ')+t[1];}).join('\n');
-      if(u>needU+1||c>needC+1) s+='\n(Eslatma: ortiqcha modul — ortiqcha xarajat va PUE yomonlashadi; N+1 yetarli.)';
-      s+='\n\n'+ok+' / 6 talab bajarildi.';
-      if(ok===6) s+='\n:ik-kubok: Loyiha qabul qilindi! +40 XP';
+      if(u>needU+1||c>needC+1) s+='\n（提示：多余的模块意味着额外成本和更差的 PUE；N+1 就够了。）';
+      s+='\n\n'+ok+' / 6 项要求已满足。';
+      if(ok===6) s+='\n:ik-kubok: 项目通过验收！+40 XP';
       out.innerHTML=s;
     });
     reset();
@@ -823,10 +823,10 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"两个空调，一个损耗","task":"<p>房间容量为50千瓦. 每个装有30千瓦的2个冷却块. 一个停留在维修中.</p>","predict":{"q":"Nima bo‘ladi?","o":["没有什么能达到60kW","Zal qiziydi: qolgan 30 kW < 50 kW","冷却速度加快了两倍","PUE 降至 1.0"],"a":1},"result":"升高室温","why":"⌈50/30⌉ = 2 blok — bu N. N+1 uchun 3 ta blok kerak edi.","more":"维修就像是\"工程\". 这也是 Tier III 的基本要求：任何部件都能被拆除和修理."},
-   {"t":"PDU va 2N","task":"<p>每个电源单元的功率约为3500W，每一个电源单元能承受大约一半的负载.</p>","predict":{"q":"A PDU o‘chsa-chi?","o":["B PDU 提供 7000 W 没有问题","B PDU 预算增加 （5888 W） 可以自动关闭","服务器运行在半功率","没有任何变化，因为负载被分开."],"a":1},"result":"B PDU 过载","why":"在2N的每个边 <b>整个人</b> 3500+3500看起来很正常，但这只是一个骗局.","more":"规则：A和B负载的总和不能超过一个PDU预算."},
-   {"t":"链条和弱关节","task":"<p>系统：输入 99.9% → ATS 99.99% →两个并行UPS （每一个为99.9%）.</p>","predict":{"q":"存在的最大限制是什么？","o":["UPS lar","ATS","Shahar kiritishi","Hammasi teng"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Parallel UPS ≈ 99,9999%, ATS 99,99%; eng past ko‘rsatkich — yagona kiritish. Zanjir eng zaif bo‘g‘inidan kuchli bo‘lmaydi.","more":"因此，三级四级中心需要两个独立的输入和发电机."},
-   {"t":"Oversubscription","task":"<p>叶子： 48 × 10G服务器端口，2 × 40G上网链接.</p>","predict":{"q":"Nisbat qancha?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. Bu juda yuqori — sharq–g‘arb trafigi ko‘p bo‘lsa tiqilishlar bo‘ladi.","more":"Odatda 3:1 dan yuqori bo‘lmasligi tavsiya etiladi; 4 × 40G uplink bilan 3:1 bo‘ladi."}]
+  [{"t":"两台空调，损失一台","task":"<p>机房负载 50 kW。装有 2 台各 30 kW 的制冷机组，其中一台停机检修。</p>","predict":{"q":"会发生什么？","o":["没有影响——60 kW 足够","机房会过热：剩余的 30 kW < 50 kW","制冷速度快一倍","PUE 降到 1.0"],"a":1},"result":"机房温度上升","why":"⌈50/30⌉ = 2 台——这是 N。要做到 N+1 需要 3 台。","more":"检修同样按“故障”计算——这正是 Tier III 的核心要求：任何部件都能停机维修。"},
+   {"t":"PDU 与 2N","task":"<p>机柜负载 7000 W，PDU 为 2 × 32 A（A/B）。每路 PDU 大约承担一半负载：3500 W。</p>","predict":{"q":"如果 A 路 PDU 断电呢？","o":["B 路 PDU 承担 7000 W——没有问题","超出 B 路 PDU 预算（5888 W）——断路器可能跳闸","服务器以一半功率运行","什么都不会变，因为负载是分开的"],"a":1},"result":"B 路 PDU 过载","why":"在 2N 中，每一侧都必须能承担<b>全部</b>负载。3500 + 3500 看似“正常”，其实是假象。","more":"规则：A、B 两路负载之和不得超过单个 PDU 的预算。"},
+   {"t":"链条与薄弱环节","task":"<p>系统：市电引入 99.9% → ATS 99.99% → 两台并联 UPS（各 99.9%）。</p>","predict":{"q":"什么对可用性的限制最大？","o":["UPS lar","ATS","Shahar kiritishi","全部相同"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"并联 UPS ≈ 99.9999%，ATS 99.99%；最低的是唯一的那路市电引入。链条的强度不会超过它最薄弱的环节。","more":"因此 Tier III/IV 数据中心要求两路独立市电和发电机。"},
+   {"t":"Oversubscription","task":"<p>leaf：48 × 10G 服务器端口，2 × 40G 上行链路。</p>","predict":{"q":"比值是多少？","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6。这个值很高——东西向流量大时会出现拥塞。","more":"通常建议不超过 3:1；用 4 × 40G 上行链路即可达到 3:1。"}]
   </script></div>
 </section>
 
@@ -1052,11 +1052,11 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"电池的功率是4.5千瓦，它会产生多少热量？","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
-   {"q":"房间容量为95千瓦，冷却装置是30千瓦. 在N+1的角度有多少个？","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
-   {"q":"两个平行组成部分，每一个为98%.","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
-   {"q":"150 个设备的控制子网最小前 （含 шлюз）？","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
-   {"q":"如果两列的前面是对角，那么它们之间的距离是多少？","o":["Sovuq yo‘lak","Issiq yo‘lak","Kabel yo‘lagi","Aralash yo‘lak"],"a":0,"e":"服务器从前面请求空气，中间提供冷空气."}]
+  [{"q":"机柜负载 4.5 kW。大约产生多少热量？","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
+   {"q":"机房负载 95 kW，制冷机组 30 kW。按 N+1 需要几台？","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
+   {"q":"两个并联组件，各 98%。组合可用性是多少？","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
+   {"q":"供 150 台设备（含网关）使用的管理子网，最小前缀是什么？","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
+   {"q":"两排机柜正面相对时，中间的通道是什么通道？","o":["冷通道","热通道","线缆通道","混合通道"],"a":0,"e":"服务器从正面吸风——因此向中间通道送冷风。"}]
   </script></div>
 </section>
 
@@ -1085,7 +1085,7 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
     <li>估算 PUE 和年度电费。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["商业银行： 10个存储器 × 5千瓦，Tier III，2N UPS.","Universitet: 6 ta stoyka × 3,5 kW, N+1, OOB bloki 10.250.0.0/23.","配合室： 24个×4千瓦，背叶48×25G.","Marketpleys: 16 ta stoyka × 7 kW, oversubscription ≤ 3:1.","人工智能实验室： 4 个GPU存储器 × 18 kW （液冷）， 4 个普通的 × 4 kW.","管理服务器室： 2个存储×2.5千瓦，一个空调N+1.","移动运营商边缘中心： 3个容器存储箱 × 6千瓦.","诊所网络：8个仓库，存储系统是主要的 （每台4.5千瓦）.","Provayder: 30 ta stoyka × 3 kW, OOB bloki 10.200.0.0/22.","IT Park： 12个5千瓦的存储库，两个不同的客户细分.","电视机： 6台×6千瓦，视频档案.","公共服务门户： 20个存储器 × 5千瓦，Tier IV概念."]
+  ["商业银行：10 个机柜 × 5 kW，Tier III，2N UPS。","大学：6 个机柜 × 3.5 kW，N+1，OOB 地址块 10.250.0.0/23。","托管（colocation）机房：24 个机柜 × 4 kW，spine-leaf 48×25G。","电商平台：16 个机柜 × 7 kW，oversubscription ≤ 3:1。","人工智能实验室：4 个 GPU 机柜 × 18 kW（液冷），4 个普通机柜 × 4 kW。","政府（hokimiyat）机房：2 个机柜 × 2.5 kW，用 N+1 代替单台空调。","移动运营商边缘节点：集装箱内 3 个机柜 × 6 kW。","诊所网络：8 个机柜，以存储系统为主（每柜 4.5 kW）。","运营商：30 个机柜 × 3 kW，OOB 地址块 10.200.0.0/22。","IT Park：12 个机柜 × 5 kW，两类客户分段隔离。","电视台：6 个机柜 × 6 kW，视频档案库。","政务服务门户：20 个机柜 × 5 kW，Tier IV 方案。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1283,7 +1283,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1297,7 +1297,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1429,7 +1429,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

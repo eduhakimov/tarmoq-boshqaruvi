@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Sniffer of packets","d":"Wireshark, tcpdump, tshark: a program that captures frames as they pass through the network interface and decodes them in layers."},
-   {"t":"Capture filter","d":"Qaysi kadrlarni yozib olishni belgilaydi (BPF sintaksisi): <code>port 53</code>, <code>host 10.20.0.40</code>. Ushlashdan oldin beriladi."},
-   {"t":"Filter to display","d":"Yozib olingan kadrlardan qaysilarini ko‘rsatishni belgilaydi (Wireshark sintaksisi): <code>dns</code>, <code>ip.addr == 10.20.0.40</code>."},
-   {"t":"EtherType","d":"The 2-byte field in the Ethernet header indicates which protocol is inside. 0x0800 IPv4, 0x0806 ARP, 0x86DD IPv6."},
-   {"t":"TTL (Time To Live)","d":"IP address counter: each router reduces it by 1, and 0 throws the packet away."},
-   {"t":"Checksum","d":"The value that is calculated to determine if a header has been corrupted. in IPv4 is the complement of the 16-bit word sum of the header."},
-   {"t":"Promiscuous rejim","d":"A network card is a mode that accepts all frames in the segment, not just itself."},
-   {"t":"Mirroring SPAN / port","d":"The commutator copies one or more ports of traffic and sends it to the port that the analyzer is connected to: <code>monitor session 1 source interface gi0/5</code>."}
+   {"t":"Packet analyser (sniffer)","d":"A program that captures frames passing through a network interface and decodes them layer by layer: Wireshark, tcpdump, tshark."},
+   {"t":"Capture filter","d":"Determines which frames are recorded (BPF syntax): <code>port 53</code>, <code>host 10.20.0.40</code>. Set before capturing."},
+   {"t":"Display filter","d":"Determines which of the recorded frames are shown (Wireshark syntax): <code>dns</code>, <code>ip.addr == 10.20.0.40</code>."},
+   {"t":"EtherType","d":"A 2-byte field in the Ethernet header telling which protocol is inside. 0x0800 is IPv4, 0x0806 is ARP, 0x86DD is IPv6."},
+   {"t":"TTL (Time To Live)","d":"A counter in the IP header: each router decreases it by 1, and at 0 the packet is dropped. Initial value: Windows 128, Linux 64, many routers 255."},
+   {"t":"Checksum","d":"A value calculated to detect header corruption. In IPv4 it is the complement of the sum of the header's 16-bit words."},
+   {"t":"Promiscuous mode","d":"A mode in which the network card accepts all frames in the segment, not only its own. In a switched network, port mirroring (SPAN) is still needed to see others' traffic."},
+   {"t":"SPAN / port mirroring","d":"The switch copies the traffic of one or several ports and sends it to the port where the analyser is connected: <code>monitor session 1 source interface gi0/5</code>."}
   ]
   </script></div>
 </section>
@@ -767,23 +767,23 @@ LocalPort RemoteAddress RemotePort OwningProcess
     var CS=0x6b3f10a2, SS=0x1c46a010;
     function F(o){ return o; }
     var FR=[
-      F({t:0.000000,p:'dhcp',sm:C,dm:B,src:'0.0.0.0',dst:'255.255.255.255',l4:'udp',sp:68,dp:67,ttl:128,id:0x0a11,df:0,pl:300,info:'DHCP Discover - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Discover (1)','Transaction ID: 0x3e5a91c4','Client MAC: 3c:52:82:1a:7f:07','Option 12 Host name: KAF-NB-07','Option 55 Parameter Request List: Subnet Mask, Router, DNS, and Domain Name is also available']}),
-      F({t:0.004812,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP Offer    - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Offer (2)','Your (client) IP address: 10.20.5.37','Relay agent IP address: 10.20.5.1','Option 54 DHCP Server Identifier: 10.20.0.10','Option 51 Lease time: 86400 s (1 day)','Option 1 Subnet Mask: 255.255.255.0','Option 3 Router: 10.20.5.1','Option 6 DNS: 10.20.0.11','Option 15 Domain Name: adu.local']}),
+      F({t:0.000000,p:'dhcp',sm:C,dm:B,src:'0.0.0.0',dst:'255.255.255.255',l4:'udp',sp:68,dp:67,ttl:128,id:0x0a11,df:0,pl:300,info:'DHCP Discover - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Discover (1)','Transaction ID: 0x3e5a91c4','Client MAC: 3c:52:82:1a:7f:07','Option 12 Host Name: KAF-NB-07','Option 55 Parameter Request List: Subnet Mask, Router, DNS, Domain Name']}),
+      F({t:0.004812,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP Offer    - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Offer (2)','Your (client) IP address: 10.20.5.37','Relay agent IP address: 10.20.5.1','Option 54 DHCP Server Identifier: 10.20.0.10','Option 51 Lease Time: 86400 s (1 day)','Option 1 Subnet Mask: 255.255.255.0','Option 3 Router: 10.20.5.1','Option 6 DNS: 10.20.0.11','Option 15 Domain Name: adu.local']}),
       F({t:0.005901,p:'dhcp',sm:C,dm:B,src:'0.0.0.0',dst:'255.255.255.255',l4:'udp',sp:68,dp:67,ttl:128,id:0x0a12,df:0,pl:312,info:'DHCP Request  - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = Request (3)','Option 50 Requested IP Address: 10.20.5.37','Option 54 DHCP Server Identifier: 10.20.0.10']}),
-      F({t:0.010233,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP ACK      - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = ACK (5)','Your (client) IP address: 10.20.5.37','Option 54 DHCP Server Identifier: 10.20.0.10','Option 51 Lease time: 86400 s']}),
+      F({t:0.010233,p:'dhcp',sm:G,dm:B,src:'10.20.5.1',dst:'255.255.255.255',l4:'udp',sp:67,dp:68,ttl:255,id:0x0000,df:0,pl:300,info:'DHCP ACK      - Transaction ID 0x3e5a91c4',app:['DHCP: Message type = ACK (5)','Your (client) IP address: 10.20.5.37','Option 54 DHCP Server Identifier: 10.20.0.10','Option 51 Lease Time: 86400 s']}),
       F({t:0.512004,p:'arp',sm:C,dm:B,op:1,spa:'10.20.5.37',tpa:'10.20.5.1',tha:'00:00:00:00:00:00',info:'Who has 10.20.5.1? Tell 10.20.5.37'}),
       F({t:0.512690,p:'arp',sm:G,dm:C,op:2,spa:'10.20.5.1',tpa:'10.20.5.37',tha:C,info:'10.20.5.1 is at 00:1a:2b:3c:4d:01'}),
-      F({t:1.020117,p:'dns',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.11',l4:'udp',sp:53122,dp:53,ttl:128,id:0x2b1f,df:0,pl:40,info:'Standard query 0x5c21 A kutubxona.adu.local',qn:'kutubxona.adu.local',resp:0,app:['DNS: Transaction ID 0x5c21, Flags 0x0100 (Standard query, which is a recursive request)','Queries: kutubxona.adu.local: type A, class IN']}),
+      F({t:1.020117,p:'dns',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.11',l4:'udp',sp:53122,dp:53,ttl:128,id:0x2b1f,df:0,pl:40,info:'Standard query 0x5c21 A kutubxona.adu.local',qn:'kutubxona.adu.local',resp:0,app:['DNS: Transaction ID 0x5c21, Flags 0x0100 (Standard query, recursion requested)','Queries: kutubxona.adu.local: type A, class IN']}),
       F({t:1.021845,p:'dns',sm:G,dm:C,src:'10.20.0.11',dst:'10.20.5.37',l4:'udp',sp:53,dp:53122,ttl:127,id:0x5d02,df:0,pl:56,info:'Standard query response 0x5c21 A kutubxona.adu.local A 10.20.0.40',qn:'kutubxona.adu.local',resp:1,da:'10.20.0.40',app:['DNS: Transaction ID 0x5c21, Flags 0x8580 (Standard query response, No error)','Queries: kutubxona.adu.local: type A','Answers: kutubxona.adu.local: type A, class IN, TTL 3600, addr 10.20.0.40']}),
       F({t:1.022410,p:'tcp',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c46,df:1,fl:0x02,seq:0,ack:0,raws:CS,rawa:0,win:64240,pl:0,info:'51544 → 80 [SYN] Seq=0 Win=64240 Len=0'}),
       F({t:1.023102,p:'tcp',sm:G,dm:C,src:'10.20.0.40',dst:'10.20.5.37',l4:'tcp',sp:80,dp:51544,ttl:63,id:0x0000,df:1,fl:0x12,seq:0,ack:1,raws:SS,rawa:CS+1,win:65535,pl:0,info:'80 → 51544 [SYN, ACK] Seq=0 Ack=1 Win=65535 Len=0'}),
       F({t:1.023170,p:'tcp',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c47,df:1,fl:0x10,seq:1,ack:1,raws:CS+1,rawa:SS+1,win:64240,pl:0,info:'51544 → 80 [ACK] Seq=1 Ack=1 Win=64240 Len=0'}),
-      F({t:1.023501,p:'http',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c48,df:1,fl:0x18,seq:1,ack:1,raws:CS+1,rawa:SS+1,win:64240,pl:GL,pay:GETP,req:1,meth:'GET',host:'kutubxona.adu.local',info:'GET /katalog?q=tarmoq HTTP/1.1',app:['HTTP: GET /katalog?q=tarmoq HTTP/1.1','Host: kutubxona.adu.local','User-Agent: Mozilla/5.0 (Windows NT 10.0)','Accept: text or html']}),
+      F({t:1.023501,p:'http',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c48,df:1,fl:0x18,seq:1,ack:1,raws:CS+1,rawa:SS+1,win:64240,pl:GL,pay:GETP,req:1,meth:'GET',host:'kutubxona.adu.local',info:'GET /katalog?q=tarmoq HTTP/1.1',app:['HTTP: GET /katalog?q=tarmoq HTTP/1.1','Host: kutubxona.adu.local','User-Agent: Mozilla/5.0 (Windows NT 10.0)','Accept: text/html']}),
       F({t:1.024890,p:'tcp',sm:G,dm:C,src:'10.20.0.40',dst:'10.20.5.37',l4:'tcp',sp:80,dp:51544,ttl:63,id:0x0001,df:1,fl:0x10,seq:1,ack:1+GL,raws:SS+1,rawa:CS+1+GL,win:65535,pl:0,info:'80 → 51544 [ACK] Seq=1 Ack='+(1+GL)+' Win=65535 Len=0'}),
       F({t:1.031207,p:'http',sm:G,dm:C,src:'10.20.0.40',dst:'10.20.5.37',l4:'tcp',sp:80,dp:51544,ttl:63,id:0x0002,df:1,fl:0x18,seq:1,ack:1+GL,raws:SS+1,rawa:CS+1+GL,win:65535,pl:1460,pay:RESP,rsp:1,code:200,info:'HTTP/1.1 200 OK  (text/html)',app:['HTTP: HTTP/1.1 200 OK','Server: nginx','Content-Type: text/html; charset=utf-8','Content-Length: 18430','[bu kadrda javobning dastlabki 1460 bayti]']}),
       F({t:2.400113,p:'icmp',sm:C,dm:G,src:'10.20.5.37',dst:'8.8.8.8',l4:'icmp',it:8,ttl:128,id:0x3a01,df:0,pl:32,info:'Echo (ping) request  id=0x0001, seq=17/4352, ttl=128'}),
       F({t:2.418702,p:'icmp',sm:G,dm:C,src:'8.8.8.8',dst:'10.20.5.37',l4:'icmp',it:0,ttl:117,id:0x0000,df:0,pl:32,info:'Echo (ping) reply    id=0x0001, seq=17/4352, ttl=117'}),
-      F({t:3.105522,p:'tls',sm:C,dm:G,src:'10.20.5.37',dst:'203.0.113.25',l4:'tcp',sp:51600,dp:443,ttl:128,id:0x1c90,df:1,fl:0x18,seq:1,ack:1,raws:0x2210ab01,rawa:0x9c01e0f2,win:64240,pl:517,sni:'uzum.uz',info:'Client Hello (SNI=uzum.uz)',app:['TLS: Handshake Protocol: Hello from the client','Version: TLS 1.2 (0x0303) — haqiqiy versiya kengaytmada: TLS 1.3','Extension server_name: uzum.uz','Cipher Suites: TLS_AES_128_GCM_SHA256 , ... which is used to encrypt','[qolgan barcha ma’lumot shifrlanadi — mazmun ko‘rinmaydi]']}),
+      F({t:3.105522,p:'tls',sm:C,dm:G,src:'10.20.5.37',dst:'203.0.113.25',l4:'tcp',sp:51600,dp:443,ttl:128,id:0x1c90,df:1,fl:0x18,seq:1,ack:1,raws:0x2210ab01,rawa:0x9c01e0f2,win:64240,pl:517,sni:'uzum.uz',info:'Client Hello (SNI=uzum.uz)',app:['TLS: Handshake Protocol: Client Hello','Version: TLS 1.2 (0x0303) — the real version is in the extension: TLS 1.3','Extension server_name: uzum.uz','Cipher Suites: TLS_AES_128_GCM_SHA256, …','[qolgan barcha ma’lumot shifrlanadi — mazmun ko‘rinmaydi]']}),
       F({t:4.200010,p:'tcp',sm:C,dm:G,src:'10.20.5.37',dst:'10.20.0.40',l4:'tcp',sp:51544,dp:80,ttl:128,id:0x1c4b,df:1,fl:0x11,seq:1+GL,ack:1461,raws:CS+1+GL,rawa:SS+1461,win:64240,pl:0,info:'51544 → 80 [FIN, ACK] Seq='+(1+GL)+' Ack=1461 Win=64240 Len=0'})
     ];
     function macB(m){ return m.split(':').map(function(h){return parseInt(h,16);}); }
@@ -825,12 +825,12 @@ LocalPort RemoteAddress RemotePort OwningProcess
         case 'http': return f.p==='http'?[1]:null; case 'http.request': return f.req?[1]:null; case 'http.response': return f.rsp?[1]:null; case 'http.request.method': return f.meth?[f.meth]:null; case 'http.host': return f.host?[f.host]:null; case 'http.response.code': return f.code?[f.code]:null;
         case 'tls': return f.p==='tls'?[1]:null; case 'tls.handshake.extensions_server_name': return f.sni?[f.sni]:null;
       }
-      throw new Error('Noma’lum maydon: «'+n+'»');
+      throw new Error('Unknown field: «'+n+'»');
     }
     var KNOWN='frame frame.number frame.len eth eth.src eth.dst eth.addr eth.type arp arp.opcode arp.src.proto_ipv4 arp.dst.proto_ipv4 ip ip.src ip.dst ip.addr ip.ttl ip.len ip.id ip.proto icmp icmp.type udp udp.port udp.srcport udp.dstport tcp tcp.port tcp.srcport tcp.dstport tcp.flags.syn tcp.flags.ack tcp.flags.fin tcp.flags.reset tcp.flags.push tcp.seq tcp.ack tcp.len tcp.window_size dns dns.qry.name dns.a dns.flags.response dhcp bootp http http.request http.response http.request.method http.host http.response.code tls tls.handshake.extensions_server_name'.split(' ');
     /* ---- filter parser ---- */
     function lex(s){ var T=[], m, re=/\s*(?:(\(|\)|&&|\|\||==|!=|>=|<=|>|<|!)|([0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5})|("[^"]*")|(0x[0-9A-Fa-f]+|\d[\d.]*)|([A-Za-z_][\w.\-]*))/y, i=0;
-      s=s.trim(); while(i<s.length){ re.lastIndex=i; m=re.exec(s); if(!m||m[0].length===0) throw new Error('Tushunarsiz belgi: «'+s.slice(i,i+8)+'»'); i=re.lastIndex;
+      s=s.trim(); while(i<s.length){ re.lastIndex=i; m=re.exec(s); if(!m||m[0].length===0) throw new Error('Unrecognized character: «'+s.slice(i,i+8)+'»'); i=re.lastIndex;
         if(m[1]) T.push({k:'op',v:m[1]}); else if(m[2]) T.push({k:'val',v:m[2].toLowerCase()}); else if(m[3]) T.push({k:'val',v:m[3].slice(1,-1)}); else if(m[4]) T.push({k:'val',v:m[4]});
         else { var w2=m[5].toLowerCase(); if(w2==='and') T.push({k:'op',v:'&&'}); else if(w2==='or') T.push({k:'op',v:'||'}); else if(w2==='not') T.push({k:'op',v:'!'}); else if({eq:1,ne:1,gt:1,lt:1,ge:1,le:1,contains:1}[w2]) T.push({k:'op',v:{eq:'==',ne:'!=',gt:'>',lt:'<',ge:'>=',le:'<=',contains:'contains'}[w2]}); else T.push({k:'id',v:w2}); } }
       return T; }
@@ -839,12 +839,12 @@ LocalPort RemoteAddress RemotePort OwningProcess
       function OR(){ var a=AND(); while(ex('||')){ var b=AND(); a=(function(x,y){return function(f){return x(f)||y(f);};})(a,b); } return a; }
       function AND(){ var a=NOT(); while(ex('&&')){ var b=NOT(); a=(function(x,y){return function(f){return x(f)&&y(f);};})(a,b); } return a; }
       function NOT(){ if(ex('!')){ var a=NOT(); return function(f){return !a(f);}; } return PRI(); }
-      function PRI(){ if(ex('(')){ var a=OR(); if(!ex(')')) throw new Error('Closing parenthesis ) is missing'); return a; }
-        var t=pk(); if(!t||t.k!=='id') throw new Error('Expected field name'+(t?': «'+t.v+'»':'')); p++;
-        if(KNOWN.indexOf(t.v)<0) throw new Error('Noma’lum maydon: «'+t.v+'»');
-        var o=pk(); if(o&&o.k==='op'&&['==','!=','>','<','>=','<=','contains'].indexOf(o.v)>=0){ p++; var vv=pk(); if(!vv||vv.k==='op') throw new Error('Qiymat kutilgan'); p++; return cmp(t.v,o.v,vv.v); }
+      function PRI(){ if(ex('(')){ var a=OR(); if(!ex(')')) throw new Error('The closing bracket “)” is missing'); return a; }
+        var t=pk(); if(!t||t.k!=='id') throw new Error('A field name was expected'+(t?': «'+t.v+'»':'')); p++;
+        if(KNOWN.indexOf(t.v)<0) throw new Error('Unknown field: «'+t.v+'»');
+        var o=pk(); if(o&&o.k==='op'&&['==','!=','>','<','>=','<=','contains'].indexOf(o.v)>=0){ p++; var vv=pk(); if(!vv||vv.k==='op') throw new Error('A value was expected'); p++; return cmp(t.v,o.v,vv.v); }
         return function(f){ var r=V(f,t.v); return !!(r&&r.length&&r.some(function(x){ return x!==0; })); }; }
-      var fn=OR(); if(p<T.length) throw new Error('Ortiqcha: «'+T[p].v+'»'); return fn; }
+      var fn=OR(); if(p<T.length) throw new Error('Extra: “'+T[p].v+'»'); return fn; }
     function num(x){ if(typeof x==='number') return x; if(/^0x[0-9a-f]+$/i.test(x)) return parseInt(x,16); if(/^\d+$/.test(x)) return +x; return NaN; }
     function cmp(fld,op,val){ return function(f){ var r=V(f,fld); if(!r) return op==='!='?false:false;
       function one(x){ var a=num(x), b=num(val);
@@ -861,48 +861,48 @@ LocalPort RemoteAddress RemotePort OwningProcess
     function flg(x){ var n=[]; if(x&2) n.push('SYN'); if(x&1) n.push('FIN'); if(x&4) n.push('RST'); if(x&8) n.push('PSH'); if(x&16) n.push('ACK'); return n.join(', '); }
     function show(f){ sel=f.no; tb.querySelectorAll('tr').forEach(function(r){ r.className=(+r.dataset.no===f.no)?'sel':''; });
       var L=[], E=function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
-      L.push('<span class="lv">L1</span><b>Frame '+f.no+':</b> '+f.len+' bayt ('+(f.len*8)+' bit) interface Ethernet, time '+f.t.toFixed(6)+' s');
-      L.push('<span class="lv">L2</span><b>Ethernet from II</b>, Src: '+f.sm+(f.sm===C?' (noutbuk)':(f.sm===G?' (shlyuz)':''))+', Dst: '+f.dm+(f.dm===B?' (Broadcast)':(f.dm===G?' (shlyuz)':(f.dm===C?' (noutbuk)':'')))+'\n      Type: '+(f.p==='arp'?'ARP (0x0806)':'IPv4 (0x0800)'));
-      if(f.p==='arp'){ L.push('<span class="lv">L2 / 3</span><b>Address resolution protocol</b> ('+(f.op===1?'request':'reply')+')\n      Opcode: '+f.op+'\n      Sender MAC: '+f.sm+'   Sender IP: '+f.spa+'\n      Target MAC: '+f.tha+'   Target IP: '+f.tpa); }
+      L.push('<span class="lv">L1</span><b>Frame '+f.no+':</b> '+f.len+' bytes ('+(f.len*8)+' bits), interface Ethernet, time '+f.t.toFixed(6)+' s');
+      L.push('<span class="lv">L2</span><b>Ethernet II</b>, Src: '+f.sm+(f.sm===C?' (laptop)':(f.sm===G?' (shlyuz)':''))+', Dst: '+f.dm+(f.dm===B?' (Broadcast)':(f.dm===G?' (shlyuz)':(f.dm===C?' (laptop)':'')))+'\n      Type: '+(f.p==='arp'?'ARP (0x0806)':'IPv4 (0x0800)'));
+      if(f.p==='arp'){ L.push('<span class="lv">L2/3</span><b>Address Resolution Protocol</b> ('+(f.op===1?'request':'reply')+')\n      Opcode: '+f.op+'\n      Sender MAC: '+f.sm+'   Sender IP: '+f.spa+'\n      Target MAC: '+f.tha+'   Target IP: '+f.tpa); }
       else {
-        L.push('<span class="lv">L3</span><b>Internet Protocol version 4 is</b>, Src: '+f.src+', Dst: '+f.dst+'\n      Header Length: 20 bytes, Total Length: '+f.iplen+', Identification: 0x'+('000'+f.id.toString(16)).slice(-4)+'\n      Flags: '+(f.df?'0x2, Don\'t fragment':'0x0')+', Time to Live: '+f.ttl+', Protocol: '+(f.l4==='tcp'?'TCP (6)':(f.l4==='udp'?'UDP (17)':'ICMP (1)'))+'\n      Header Checksum: 0x'+('000'+f.ipck.toString(16)).slice(-4)+' [to‘g‘ri]');
-        if(f.l4==='udp') L.push('<span class="lv">L4</span><b>This is the User Datagram Protocol</b>, Src Port: '+f.sp+', Dst Port: '+f.dp+'\n      Length: '+(8+f.pl));
-        if(f.l4==='tcp') L.push('<span class="lv">L4</span><b>Transmission Control Protocol is</b>, Src Port: '+f.sp+', Dst Port: '+f.dp+', Seq: '+f.seq+', Ack: '+f.ack+', Len: '+f.pl+'\n      Sequence Number (raw): '+(f.raws>>>0)+'\n      Flags: 0x0'+('0'+f.fl.toString(16)).slice(-2)+' ('+flg(f.fl)+')\n      Window: '+f.win);
-        if(f.l4==='icmp') L.push('<span class="lv">L3</span><b>Internet Control Message Protocol</b>\n      Type: '+f.it+' ('+(f.it===8?'Echo (ping) request':'Echo (ping) reply')+'), Code: 0\n      Identifier: 0x0001, Sequence: 17, Data: 32 bayt');
+        L.push('<span class="lv">L3</span><b>Internet Protocol Version 4</b>, Src: '+f.src+', Dst: '+f.dst+'\n      Header Length: 20 bytes, Total Length: '+f.iplen+', Identification: 0x'+('000'+f.id.toString(16)).slice(-4)+'\n      Flags: '+(f.df?'0x2, Don\'t fragment':'0x0')+', Time to Live: '+f.ttl+', Protocol: '+(f.l4==='tcp'?'TCP (6)':(f.l4==='udp'?'UDP (17)':'ICMP (1)'))+'\n      Header Checksum: 0x'+('000'+f.ipck.toString(16)).slice(-4)+' [to‘g‘ri]');
+        if(f.l4==='udp') L.push('<span class="lv">L4</span><b>User Datagram Protocol</b>, Src Port: '+f.sp+', Dst Port: '+f.dp+'\n      Length: '+(8+f.pl));
+        if(f.l4==='tcp') L.push('<span class="lv">L4</span><b>Transmission Control Protocol</b>, Src Port: '+f.sp+', Dst Port: '+f.dp+', Seq: '+f.seq+', Ack: '+f.ack+', Len: '+f.pl+'\n      Sequence Number (raw): '+(f.raws>>>0)+'\n      Flags: 0x0'+('0'+f.fl.toString(16)).slice(-2)+' ('+flg(f.fl)+')\n      Window: '+f.win);
+        if(f.l4==='icmp') L.push('<span class="lv">L3</span><b>Internet Control Message Protocol</b>\n      Type: '+f.it+' ('+(f.it===8?'Echo (ping) request':'Echo (ping) reply')+'), Code: 0\n      Identifier: 0x0001, Sequence: 17, Data: 32 bytes');
         if(f.app) L.push('<span class="lv">L'+(f.p==='tls'?'6/7':'7')+'</span><b>'+E(f.app[0])+'</b>'+f.app.slice(1).map(function(x){return '\n      '+E(x);}).join(''));
       }
       w.querySelector('.a02-d').innerHTML=L.join('\n');
       var h='', b=f.bytes; for(var i=0;i<b.length;i+=16){ var ch=b.slice(i,i+16), hx=ch.map(function(x){return ('0'+x.toString(16)).slice(-2);}).join(' '), as=ch.map(function(x){return x>=32&&x<127?String.fromCharCode(x):'.';}).join('');
         h+=('000'+i.toString(16)).slice(-4)+'  '+pad(hx,48)+'  '+as+'\n'; }
-      var shown=b.length, rest=f.len-shown; if(rest>0) h+='…  (+'+rest+' bayt: '+(f.p==='arp'?'to‘ldiruvchi (padding)':'ilova ma’lumoti')+')';
+      var shown=b.length, rest=f.len-shown; if(rest>0) h+='…  (+'+rest+' bytes: '+(f.p==='arp'?'padding':'application data')+')';
       w.querySelector('.a02-h').textContent=h;
     }
     /* ---- tasks ---- */
-    var Q=[['MAC address of the gateway (from ARP response)',function(v){ return v.replace(/-/g,':').toLowerCase()===G; }],
-           ['IP address of the library server (from DNS response)',function(v){ return v==='10.20.0.40'; }],
-           ['The client source port in an HTTP request',function(v){ return v==='51544'; }],
-           ['8.8.8.8 dan kelgan javobdagi TTL',function(v){ return v==='117'; }],
-           ['DHCP server ID (option 54) is used',function(v){ return v==='10.20.0.10'; }],
-           ['When does the TCP three-way handshake end?',function(v){ return v==='11'; }],
-           ['What transport protocol was the DNS request sent in?',function(v){ return v.toLowerCase()==='udp'; }],
-           ['Kutubxona serveri (10.20.0.40) bilan nechta kadr almashilgan?',function(v){ return v==='7'; }]];
-    var TK=[['ARP staff only',[5,6]],['DNS frames only',[7,8]],['4 frames of the DHCP process (DORA)',[1,2,3,4]],['All traffic with the library server',[9,10,11,12,13,14,18]],['Connection request only (SYN, but not SYN-ACK)',[9]],['Broadcast frames only (at the Ethernet level)',[1,2,3,4,5]]];
+    var Q=[['The gateway\'s MAC address (from the ARP reply)',function(v){ return v.replace(/-/g,':').toLowerCase()===G; }],
+           ['The IP address of the library server (from the DNS reply)',function(v){ return v==='10.20.0.40'; }],
+           ['The client\'s source port in the HTTP request',function(v){ return v==='51544'; }],
+           ['TTL in the reply from 8.8.8.8',function(v){ return v==='117'; }],
+           ['DHCP server identifier (Option 54)',function(v){ return v==='10.20.0.10'; }],
+           ['In which frame does the TCP three-way handshake finish? (number)',function(v){ return v==='11'; }],
+           ['Over which transport protocol was the DNS query sent?',function(v){ return v.toLowerCase()==='udp'; }],
+           ['How many frames were exchanged with the library server (10.20.0.40)?',function(v){ return v==='7'; }]];
+    var TK=[['ARP frames only',[5,6]],['DNS frames only',[7,8]],['The 4 frames of the DHCP process (DORA)',[1,2,3,4]],['All traffic with the library server',[9,10,11,12,13,14,18]],['Only the connection request (SYN, but not SYN-ACK)',[9]],['Only broadcast frames (at the Ethernet level)',[1,2,3,4,5]]];
     var DONE={};
-    function score(k){ if(DONE[k]) return; DONE[k]=1; var n=Object.keys(DONE).length; w.querySelector('.a02-sc').textContent=n+' / 14'; if(window.KG&&window.KG.setScore) window.KG.setScore('a02-ws',n,14,'Kadrlar analizatori'); if(n===14&&window.KG) window.KG.toast(':ik-kubok: Siz trafikni qatlamlar bo‘yicha o‘qiy olasiz!'); }
+    function score(k){ if(DONE[k]) return; DONE[k]=1; var n=Object.keys(DONE).length; w.querySelector('.a02-sc').textContent=n+' / 14'; if(window.KG&&window.KG.setScore) window.KG.setScore('a02-ws',n,14,'Frame analyser'); if(n===14&&window.KG) window.KG.toast(':ik-kubok: You can read traffic layer by layer!'); }
     var qs=w.querySelector('.a02-qs');
     Q.forEach(function(q,i){ var d=document.createElement('div'); d.innerHTML='<label>'+(i+1)+'. '+q[0]+'</label><input aria-label="'+q[0]+'" spellcheck="false">'; var inp=d.querySelector('input');
       inp.addEventListener('change',function(){ var v=inp.value.trim(); if(q[1](v)){ inp.className='ok'; inp.disabled=true; score('q'+i); } else inp.className='no'; }); qs.appendChild(d); });
     var tl=w.querySelector('.a02-tl'); TK.forEach(function(t,i){ var li=document.createElement('li'); li.textContent=t[0]; li.dataset.i=i; tl.appendChild(li); });
     function apply(){ var inp=w.querySelector('.a02-fi'), s=inp.value, st=w.querySelector('.a02-st');
-      try{ var fn=parse(s); cur=FR.filter(fn); inp.className=s.trim()?'a02-fi ok':'a02-fi'; st.textContent='Ko‘rsatildi: '+cur.length+' / '+FR.length+' kadr';
+      try{ var fn=parse(s); cur=FR.filter(fn); inp.className=s.trim()?'a02-fi ok':'a02-fi'; st.textContent='Shown: '+cur.length+' / '+FR.length+' frame';
         var got=cur.map(function(f){return f.no;}).join(',');
         TK.forEach(function(t,i){ if(t[1].join(',')===got&&s.trim()){ tl.children[i].className='ok'; score('t'+i); } });
       }catch(e){ inp.className='a02-fi bad'; st.textContent=':ik-xato: '+e.message; cur=[]; }
-      render(); if(cur.length) show(cur[0]); else { w.querySelector('.a02-d').textContent='There is no frame to filter.'; w.querySelector('.a02-h').textContent=''; } }
+      render(); if(cur.length) show(cur[0]); else { w.querySelector('.a02-d').textContent='No frames match the filter.'; w.querySelector('.a02-h').textContent=''; } }
     w.querySelector('.a02-ap').addEventListener('click',apply);
     w.querySelector('.a02-fi').addEventListener('keydown',function(e){ if(e.key==='Enter') apply(); });
     w.querySelector('.a02-cl').addEventListener('click',function(){ w.querySelector('.a02-fi').value=''; apply(); });
-    render(); show(FR[0]); w.querySelector('.a02-st').textContent='Ko‘rsatildi: 18 / 18 kadr';
+    render(); show(FR[0]); w.querySelector('.a02-st').textContent='Shown: 18 / 18 frames';
   })();
   </script>
 
@@ -910,10 +910,10 @@ LocalPort RemoteAddress RemotePort OwningProcess
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Layers and devices"><script type="application/json">
-  [{"t":"Go through the router","task":"<p>The packet is routed from the departmental network to the server network via a single router.</p>","predict":{"q":"What fields change?","o":["MAC addresses, TTL and IP control summary","IP addresses only","Faqat portlar","Nothing changes"],"a":0},"result":"New Ethernet headers (MACs), TTL − 1, IP checksum is recalculated","why":"Router 2-qatlam sarlavhasini olib tashlab, yangisini yasaydi; 3-qatlamda TTL ni kamaytiradi, shuning uchun sarlavha nazorat yig‘indisi ham o‘zgaradi. IP manzillar va portlar (NAT bo‘lmasa) o‘zgarmaydi."},
-   {"t":"What does the commutator see?","task":"<p>A simple L2 commutator has accepted HTTP GET 12.</p>","predict":{"q":"How far does it extend?","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: sarlavhasi"],"a":0},"result":"Select a port based on the MAC address table","why":"The L2 switch only reads the Ethernet header. IP, port and HTTP are too heavy for it."},
-   {"t":"HTTPS and Wireshark","task":"<p>17-kadr: uzum.uz ga TLS Client Hello. Ma’mur keyingi kadrlarda foydalanuvchi qaysi mahsulotni qidirganini ko‘rmoqchi.</p>","predict":{"q":"Ko‘ra oladimi?","o":["No Only site name (SNI) and size visible, content encrypted","Yes, the HTTP header is open","Yes, in the DNS response","Only through TTL"],"a":0},"result":"Content is encrypted (Application Data)","why":"TLS encrypts at the presentation/application level. The administrator sees the IP, port, SNI and traffic volume but does not see the URL path, search term or page content. In normal HTTP in frame 12 it is all open so HTTP is not secure."},
-   {"t":"Broadcast and Router","task":"<p>5-kadr (ARP so‘rovi, manzil ff:ff:ff:ff:ff:ff) yuborildi. Server tarmog‘idagi kompyuterlar (boshqa VLAN/tarmoq) uni oladimi?</p>","predict":{"q":"Javob?","o":["No router will not forward broadcast to another network","Yes, the broadcast goes to everyone","DNS server only","Yes, but TTL decreases"],"a":0},"result":"Broadcast stays only in its segment (broadcast domain)","why":"Router broadcast domenlarini ajratadi. DHCP da shu sababli relay agent (ip helper-address) kerak bo‘ladi — 2- va 4-kadrlarda aynan relay manzili 10.20.5.1 ko‘rindi."}]
+  [{"t":"Passing through a router","task":"<p>A packet went from the department network to the server network through one router. The frame is compared entering and leaving the router.</p>","predict":{"q":"Which fields change?","o":["MAC addresses, TTL and the IP checksum","Only IP addresses","Only ports","Nothing changes"],"a":0},"result":"A new Ethernet header (MACs), TTL − 1, the IP checksum is recalculated","why":"The router strips the layer 2 header and builds a new one; at layer 3 it decreases TTL, so the header checksum also changes. IP addresses and ports do not change (without NAT)."},
+   {"t":"What does the switch see?","task":"<p>An ordinary L2 switch received frame 12 (HTTP GET).</p>","predict":{"q":"Which field does it use to forward the frame?","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: header"],"a":0},"result":"The port is chosen from the MAC address table","why":"An L2 switch reads only the Ethernet header. IP, port and HTTP are just “payload” to it."},
+   {"t":"HTTPS and Wireshark","task":"<p>Frame 17: TLS Client Hello to uzum.uz. The administrator wants to see in the following frames which product the user searched for.</p>","predict":{"q":"Can they see it?","o":["No, only the site name (SNI) and volume are visible; content is encrypted","Yes, it is written openly in the HTTP headers","Yes, in the DNS reply","Only via TTL"],"a":0},"result":"The content is encrypted (Application Data)","why":"TLS encrypts at the presentation/application level. The administrator sees IP, port, SNI and traffic volume, but not the URL path, search term or page content. In the plain HTTP of frame 12 everything is open, which is why HTTP is not secure."},
+   {"t":"Broadcast and the router","task":"<p>Frame 5 (ARP request, destination ff:ff:ff:ff:ff:ff) was sent. Will computers in the server network (a different VLAN/network) receive it?</p>","predict":{"q":"Answer?","o":["No, the router does not pass broadcast to another network","Yes, broadcast goes to everyone","Only the DNS server receives it","Yes, but TTL decreases"],"a":0},"result":"Broadcast stays only in its own segment (broadcast domain)","why":"A router separates broadcast domains. That is why DHCP needs a relay agent (ip helper-address): frames 2 and 4 showed exactly the relay address 10.20.5.1."}]
   </script></div>
 </section>
 
@@ -922,11 +922,11 @@ LocalPort RemoteAddress RemotePort OwningProcess
   <p class="lead-p">1–2 — matching and ordering; 3–6 — your own analyzer in Python. Bytes are entered with or without spaces: <code>bytes.fromhex()</code> understands both.</p>
 
   <div class="w-match" data-title="1. Wireshark line → OSI layer"><script type="application/json">
-  [["Frame 12: 177 bytes on wire (1416 bits)","1 — Fizik (bitlar)"],["Ethernet II, Src: 3c:52:82:1a:7f:07, Dst: 00:1a:2b:3c:4d:01","2 — Kanal"],["Internet Protocol Version 4, Src: 10.20.5.37, Dst: 10.20.0.40","3 — Tarmoq"],["Transmission Control Protocol, Src Port: 51544, Dst Port: 80 This is the","4 — Transport"],["Transport Layer Security: Client Hello is not supported","6 — Taqdimot (shifrlash)"],["Hypertext Transfer Protocol: GET /katalog HTTP/1.1","7 — Ilova"]]
+  [["Frame 12: 177 bytes on wire (1416 bits)","1 — Physical (bits)"],["Ethernet II, Src: 3c:52:82:1a:7f:07, Dst: 00:1a:2b:3c:4d:01","2 — Data Link"],["Internet Protocol Version 4, Src: 10.20.5.37, Dst: 10.20.0.40","3 — Network"],["Transmission Control Protocol, Src Port: 51544, Dst Port: 80","4 — Transport"],["Transport Layer Security: Client Hello","6 — Presentation (encryption)"],["Hypertext Transfer Protocol: GET /katalog HTTP/1.1","7 — Application"]]
   </script></div>
 
   <div class="w-order" data-title="2. The order of decapsulation on the server side"><script type="application/json">
-  ["The network card converts the signal to bits and checks FCS","Ethernet: address is removed from the MAC server header, EtherType 0x0800 → IPv4","IPv4: address is the IP server, protocol 6 → TCP","TCP: port 80 → web server process, ACK is sent","HTTP: reads query line and headers, prepares response"]
+  ["The network card turns the signal into bits and checks the FCS","Ethernet: destination MAC is the server's, the header is removed, EtherType 0x0800 → IPv4","IPv4: destination IP is the server's, protocol 6 → TCP","TCP: port 80 → the web server process, an ACK is sent","HTTP: the request line and headers are read, a response is prepared"]
   </script></div>
 
   <div class="w-py" id="py-1" data-title="3. Decoding an Ethernet header" data-desc="A 14-byte Ethernet II header is entered in hex. Print: «Manzil MAC: …», «Manba MAC: …» (lower case, with colons), «EtherType: 0x0806 (ARP)». Known types: 0x0800 IPv4, 0x0806 ARP, 0x86dd IPv6, 0x8100 802.1Q; anything else — «Noma’lum»." data-stdin="ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06">
@@ -1078,11 +1078,11 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the display filter for DNS frames only?","o":["dns","port 53","udp 53","filter dns"],"a":0,"e":"<code>port 53</code> The catch filter (BPF) syntax does not work in the view filter."},
-   {"q":"What does EtherType 0x0806 mean?","o":["ARP message within frame","IPv4 paket","IPv6 paket","VLAN tegi"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
-   {"q":"Serverdan kelgan paketda TTL=63. Eng ehtimolli talqin?","o":["The Linux server (64) can be accessed through a single router","Windows server (128) is used by one router","Paket buzilgan","Server is 63 routers away"],"a":0,"e":"The initial TTL is 64 (Linux) − 1 jump."},
-   {"q":"A filter that shows only TCP connection requests (not SYN, SYN-ACK)?","o":["tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp.flags.syn == 1","tcp.flags.ack == 1","tcp && syn"],"a":0,"e":"SYN-ACK da ham SYN=1, shuning uchun ACK=0 sharti qo‘shiladi."},
-   {"q":"In a commuting network, what do you do to see another computer's unicast traffic?","o":["Configures SPAN (port mirroring) on the switch","Enough to clean the filter in Wireshark","Turn off Promiscuous mode","Change the MAC address"],"a":0,"e":"Kommutator unicast kadrni faqat kerakli portga yuboradi; nusxa olish uchun SPAN kerak."}]
+  [{"q":"Which display filter shows only DNS frames?","o":["dns","port 53","udp 53","filter dns"],"a":0,"e":"<code>port 53</code> is capture filter (BPF) syntax; it does not work in a display filter."},
+   {"q":"What does EtherType 0x0806 mean?","o":["An ARP message inside the frame","IPv4 packet","IPv6 packet","VLAN tegi"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
+   {"q":"A packet from the server has TTL=63. The most likely interpretation?","o":["A Linux server (64) through one router","A Windows server (128) through one router","The packet is corrupted","The server is 63 routers away"],"a":0,"e":"Initial TTL 64 (Linux) − 1 hop."},
+   {"q":"Which filter shows only TCP connection requests (SYN, not SYN-ACK)?","o":["tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp.flags.syn == 1","tcp.flags.ack == 1","tcp && syn"],"a":0,"e":"SYN-ACK also has SYN=1, so the condition ACK=0 is added."},
+   {"q":"What is done to see another computer's unicast traffic in a switched network?","o":["SPAN (port mirroring) is configured on the switch","Clearing the filter in Wireshark is enough","Turning off promiscuous mode","Changing the MAC address"],"a":0,"e":"A switch sends a unicast frame only to the required port; SPAN is needed to get a copy."}]
   </script></div>
 </section>
 
@@ -1110,7 +1110,7 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
     <li>Conclusion: what data is encrypted at which layer, what the administrator can see and what they cannot.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: the traffic to be analyzed"><script type="application/json">
-  ["ipconfig / release and / renew (DHCP DORA)","ping 8.8.8.8 va tracert 8.8.8.8 (ICMP, TTL)","nslookup my.gov.uz (DNS so‘rov-javob)","http://neverssl.com sahifasini ochish (ochiq HTTP)","https://uzum.uz ni ochish (TLS Client Hello, SNI)","ping the gate after arp -d * (ARP)","Launching the Telegram Desktop (any IP and ports)","Umumiy papkaga ulanish \\\\server\\share (SMB, port 445)","connecting to a Linux server via ssh (TCP 22, encrypted)","Check that Windows is up to date (HTTPS, CDN)","This is the UDP 443 / QUIC traffic","curl -v https://adu.uz (TCP handshake + TLS)"]
+  ["ipconfig /release and /renew (DHCP DORA)","ping 8.8.8.8 and tracert 8.8.8.8 (ICMP, TTL)","nslookup my.gov.uz (DNS query and reply)","http://neverssl.com sahifasini ochish (ochiq HTTP)","https://uzum.uz ni ochish (TLS Client Hello, SNI)","arp -d * and then ping the gateway (ARP)","Launching Telegram Desktop (which IPs and ports)","Connecting to a shared folder \\\\server\\share (SMB, port 445)","Connecting to a Linux server via ssh (TCP 22, encrypted)","Checking for Windows updates (HTTPS, CDN addresses)","Online video (YouTube): UDP 443 / QUIC traffic","curl -v https://adu.uz (TCP handshake + TLS)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1454,7 +1454,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

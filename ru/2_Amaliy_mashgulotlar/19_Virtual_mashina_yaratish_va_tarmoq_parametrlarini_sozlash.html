@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"VBoxManage","d":"Инструмент командной строки VirtualBox: создание, настройка, запуск и управление сетями VM со скриптами."},
-   {"t":"NAT (VirtualBox)","d":"VM xost orqali Internetga chiqadi (sukut: IP 10.0.2.15, shlyuz 10.0.2.2, DNS 10.0.2.3). Tashqaridan VM ga faqat port forwarding orqali kiriladi; VM lar bir-birini ko‘rmaydi."},
-   {"t":"NAT Network","d":"Общая сеть NAT для нескольких виртуальных машин: виртуальные машины видят друг друга и выходят в Интернет, а с хоста/LAN - только через переадресацию портов."},
-   {"t":"Bridged (ko‘prik)","d":"VM подключается непосредственно к LAN через физический адаптер хоста и получает IP от DHCP в LAN, как обычный компьютер."},
-   {"t":"Host-only","d":"Faqat xost va VM lar o‘rtasidagi xususiy tarmoq (sukut: 192.168.56.0/24, xost 192.168.56.1). Internet yo‘q."},
-   {"t":"Internal network","d":"Faqat bir xil nomdagi ichki tarmoqqa ulangan VM lar o‘zaro; xost ham ko‘rmaydi. DHCP yo‘q — IP qo‘lda beriladi."},
-   {"t":"Port forwarding","d":"Перенаправление соединения, пришедшего на порт хоста, в порт VM за NAT: например, хост 2222 → VM 22."},
-   {"t":"Netplan","d":"Инструмент для записи сетевых настроек в Ubuntu через файлы YAML (/etc/netplan/*.yaml) и применения с помощью netplan apply."}
+   {"t":"VBoxManage","d":"Инструмент командной строки VirtualBox: создание, настройка, запуск ВМ и управление сетями с помощью скриптов."},
+   {"t":"NAT (VirtualBox)","d":"ВМ выходит в Интернет через хост (по умолчанию: IP 10.0.2.15, шлюз 10.0.2.2, DNS 10.0.2.3). Извне в ВМ можно попасть только через port forwarding; ВМ не видят друг друга."},
+   {"t":"NAT Network","d":"Общая NAT-сеть для нескольких ВМ: ВМ видят друг друга и выходят в Интернет, а с хоста и из LAN к ним можно попасть только через port forwarding."},
+   {"t":"Bridged (мост)","d":"ВМ подключается к LAN напрямую через физический адаптер хоста и получает IP от DHCP в LAN, как обычный компьютер."},
+   {"t":"Host-only","d":"Частная сеть только между хостом и ВМ (по умолчанию: 192.168.56.0/24, хост 192.168.56.1). Интернета нет."},
+   {"t":"Internal network","d":"Только ВМ, подключённые к внутренней сети с одним именем, видят друг друга; даже хост их не видит. DHCP нет — IP задаётся вручную."},
+   {"t":"Port forwarding","d":"Перенаправление подключений с порта хоста на порт ВМ за NAT: например, хост 2222 → ВМ 22."},
+   {"t":"Netplan","d":"Инструмент Ubuntu для записи сетевых настроек в YAML-файлах (/etc/netplan/*.yaml) и их применения командой «netplan apply»."}
   ]
   </script></div>
 </section>
@@ -785,19 +785,19 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
   <script>
   (function(){
     var w=document.getElementById('a19-net'); if(!w) return;
-    var MODES={none:'— yo‘q —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
+    var MODES={none:'— нет —',nat:'NAT',natnet:'NAT Network',bridged:'Bridged',hostonly:'Host-only',internal:'Internal'};
     var cfg=[['nat','none'],['nat','none'],['nat','none']];
     var TASKS=[
-      {n:'Не показывать взаимодействие между двумя виртуальными машинами + Интернет, LAN',d:'VM1 и VM2 могут видеть друг друга и подключаться к Интернету, но компьютеры в офисной локальной сети не смогут получить прямой доступ к ним.',
-       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 и VM2 → Интернет'],[lan(0)!=='y'&&lan(1)!=='y','LAN → VM1/VM2 непосредственно отсутствует']];}},
-      {n:'2 . Веб-сервер открыт для LAN',d:'VM1 - это веб-сервер, к которому коллеги из офиса должны иметь прямой доступ через сеть LAN без пересылки портов.',
-       f:function(){return [[lan(0)==='y','LAN → VM1 прямо'],[net(0)==='y','VM1 → Internet']];}},
-      {n:'3 . Лаборатория анализа вредоносных программ',d:'Пусть VM1 (Windows) и VM2 (инструменты анализа) видят только друг друга. Хост, LAN и Интернет не должны их видеть и они также никуда не должны выходить.',
-       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','Хост не может подключиться к ним (также нет пересылки портов)'],[net(0)==='n'&&net(1)==='n','Internet yo‘q'],[lan(0)==='n'&&lan(1)==='n','LAN yo‘q']];}},
-      {n:'4. SSH + Интернет от хоста, закрытый от LAN',d:'Хост может SSH на VM1 без пересылки портов, VM1 может загружать пакеты из Интернета, а компьютеры в локальной сети не могут видеть VM1 напрямую.',
-       f:function(){return [[host(0)==='y','Непосредственно на хост → VM1'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','LAN → VM1 непосредственно отсутствует']];}},
-      {n:'BOSS: офис за pfSense',d:'VM1 pfSense-маршрутизатор: один адаптер внешний (выходит в Интернет), второй внутриофисная сеть. VM2 и VM3 офисные компьютеры: они видны только во внутренней сети (включая только через VM1, не имея прямого выхода к Интернету), друг друга и VM1, хост и LAN их вообще не видят.',
-       f:function(){var r=[[net(0)==='y','VM1 (pfSense) → Интернет'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1 VM2, VM1 VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','В VM2/VM3 нет прямого интернет- адаптера'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','Хост и LAN не видят VM2/VM3']];return r;}}
+      {n:'1. Две ВМ видят друг друга + Интернет, LAN их не видит',d:'VM1 и VM2 должны видеть друг друга и выходить в Интернет, но компьютеры офисной LAN не должны иметь к ним прямого доступа. VM3 не учитывайте.',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[net(0)==='y'&&net(1)==='y','VM1 и VM2 → Интернет'],[lan(0)!=='y'&&lan(1)!=='y','Нет прямого LAN → VM1/VM2']];}},
+      {n:'2. Веб-сервер, открытый для LAN',d:'VM1 — веб-сервер. Коллеги по офису должны заходить на него из LAN напрямую, без port forwarding.',
+       f:function(){return [[lan(0)==='y','LAN → VM1 напрямую'],[net(0)==='y','VM1 → Internet']];}},
+      {n:'3. Лаборатория анализа вредоносных программ',d:'VM1 (Windows) и VM2 (средства анализа) должны видеть только друг друга. Хост, LAN и Интернет не должны их видеть, и сами они никуда не должны выходить.',
+       f:function(){return [[vv(0,1)==='y','VM1 ↔ VM2'],[host(0)==='n'&&host(1)==='n','Хост вообще не может к ним подключиться (port forwarding тоже нет)'],[net(0)==='n'&&net(1)==='n','Нет Интернета'],[lan(0)==='n'&&lan(1)==='n','Нет LAN']];}},
+      {n:'4. SSH с хоста + Интернет, для LAN закрыто',d:'Хост должен подключаться к VM1 по SSH без port forwarding, VM1 — скачивать пакеты из Интернета, а компьютеры в LAN не должны видеть VM1 напрямую.',
+       f:function(){return [[host(0)==='y','Хост → VM1 напрямую'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','Нет прямого LAN → VM1']];}},
+      {n:'БОСС: офис за pfSense',d:'VM1 — маршрутизатор pfSense: один адаптер «внешний» (выходит в Интернет), второй — внутренняя офисная сеть. VM2 и VM3 — офисные компьютеры: они только во внутренней сети (в Интернет лишь через VM1, без собственного прямого выхода), видят друг друга и VM1, а хост и LAN их вообще не видят.',
+       f:function(){var r=[[net(0)==='y','VM1 (pfSense) → Интернет'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1 VM2, VM1 VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','У VM2/VM3 нет прямого адаптера в Интернет'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','Хост и LAN не видят VM2/VM3']];return r;}}
     ];
     function M(i){return cfg[i].filter(function(m){return m!=='none';});}
     function has(i,a){return M(i).some(function(m){return a.indexOf(m)>=0;});}
@@ -806,7 +806,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     function lan(i){return has(i,['bridged'])?'y':(has(i,['nat','natnet'])?'p':'n');}
     function net(i){return has(i,['nat','natnet','bridged'])?'y':'n';}
     function ips(i){var r=[];cfg[i].forEach(function(m,k){if(m==='none')return;var a='Adapter '+(k+1)+': ';
-      if(m==='nat')a+='10.0.2.15 (har bir VM da bir xil!)';else if(m==='natnet')a+='10.0.2.'+(4+i)+' (umumiy NAT tarmog‘i)';else if(m==='bridged')a+='192.168.1.'+(50+i)+' (LAN DHCP dan)';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='Нет IP- адресов статический';r.push(a);});return r.join('<br>')||'adapter yo‘q';}
+      if(m==='nat')a+='10.0.2.15 (на каждой ВМ одинаковый!)';else if(m==='natnet')a+='10.0.2.'+(4+i)+' (общая NAT-сеть)';else if(m==='bridged')a+='192.168.1.'+(50+i)+' (от DHCP в LAN)';else if(m==='hostonly')a+='192.168.56.'+(101+i)+' (Host-only DHCP)';else a+='IP нет — задайте статический';r.push(a);});return r.join('<br>')||'нет адаптера';}
     var box=w.querySelector('.a19n-vms');
     function build(){
       box.innerHTML='';
@@ -829,7 +829,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     w.querySelector('.a19n-chk').addEventListener('click',function(){
       var t=TASKS[+sel.value], r=t.f(), ok=r.filter(function(x){return x[0];}).length;
       var s=r.map(function(x){return (x[0]?'✓ ':'✗ ')+x[1];}).join('\n')+'\n\n';
-      s+= ok===r.length?':ik-ok: Topshiriq bajarildi! '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: Hali emas: '+ok+' / '+r.length+'. Jadvalga qarab qaysi rejim yetishmasligini o‘ylang.';
+      s+= ok===r.length?':ik-ok: Задание выполнено! '+(sel.value==='4'?'+50 XP':'+15 XP'):':ik-yoq: Пока нет: '+ok+' / '+r.length+'. Посмотрите в таблицу и подумайте, какого режима не хватает.';
       w.querySelector('.a19n-out').innerHTML=s;
     });
     build(); draw(); desc();
@@ -838,10 +838,10 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Две NAT VM","task":"<p>VM1 va VM2 ikkalasi ham <b>NAT</b> rejimida, ikkalasining IP si 10.0.2.15. VM1 dan <code>ping 10.0.2.15</code>.</p>","predict":{"q":"Кто ответит?","o":["VM2","Сам VM1","Xost","Никто Ошибка IP-конфликта"],"a":1},"result":"VM1 - автоответчик","why":"Har bir NAT VM o‘zining alohida virtual tarmog‘ida. 10.0.2.15 — VM1 ning o‘z manzili; VM2 umuman boshqa «dunyoda».","more":"Для подключения VM требуется NAT Network, Host-only или Internal."},
-   {"t":"Только хост и Интернет","task":"<p>VM da faqat bitta adapter — <b>Host-only</b>. Ichida <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["Javob keladi","Недоступная цель / Ответ отсутствует","DNS xatosi","Настройка NAT хоста"],"a":1},"result":"Javob yo‘q","why":"В сети только хоста нет доступа в Интернет . Поэтому используются два адаптера: NAT (Интернет) + Host-only (управление).","more":"В Windows вы можете подключить NAT к внутренней сети с помощью ICS или New-NetNat в Hyper-V."},
-   {"t":"Два шлюза по default","task":"<p>Ubuntu VM: enp0s3 (NAT, DHCP) va enp0s8 (Host-only) ga netplan’da <code>routes: - to: default via: 192.168.56.1</code> ham yozildi.</p>","predict":{"q":"Что может произойти?","o":["Internet tezlashadi","Интернет-трафик может перейти на хост-линию и быть отключен","Ничего не изменится","Не удалось запустить VM"],"a":1},"result":"Временное или полное отключение интернета","why":"Ikki default marshrutdan metrikasi kichigi tanlanadi; agar u Host-only bo‘lsa, Internetga yo‘l yo‘q.","more":"Правило: шлюз по умолчанию должен быть только на адаптере, выходящем в Интернет."},
-   {"t":"Port forwarding","task":"<p>NAT VM uchun <code>--natpf1 \"web,tcp,,8080,,80\"</code>. Xost brauzerida <code>http://127.0.0.1:8080</code>.</p>","predict":{"q":"Nima ochiladi?","o":["Веб- сервер в виртуальной машине (порт 80)","Порт 80 в самом хосте","Ничто Не удалось войти в NAT","Порт 8080 в VM"],"a":0},"result":"Страница Nginx/Apache в виртуальной машине","why":"Подключение, приходящее на порт 8080 хоста, будет перенаправлено VirtualBox на порт 80 VM.","more":"LAN dagi boshqa kompyuter ham <code>http://XOST_IP:8080</code> orqali kira oladi, agar xost firewall’i ruxsat bersa."}]
+  [{"t":"Две NAT-ВМ","task":"<p>VM1 и VM2 обе в режиме <b>NAT</b>, у обеих IP 10.0.2.15. С VM1: <code>ping 10.0.2.15</code>.</p>","predict":{"q":"Кто ответит?","o":["VM2","Сама VM1","Xost","Никто — ошибка конфликта IP"],"a":1},"result":"VM1 отвечает сама себе","why":"Каждая NAT-ВМ находится в своей отдельной виртуальной сети. 10.0.2.15 — собственный адрес VM1; VM2 совсем в другом «мире».","more":"Чтобы связать ВМ, нужны NAT Network, Host-only или Internal."},
+   {"t":"Host-only и Интернет","task":"<p>У ВМ только один адаптер — <b>Host-only</b>. Внутри неё: <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["Ответ приходит","Destination unreachable / нет ответа","DNS xatosi","Хост сам выполнит NAT"],"a":1},"result":"Ответа нет","why":"Из сети Host-only выхода в Интернет нет. Поэтому на практике используют два адаптера: NAT (Интернет) + Host-only (управление).","more":"На Windows-хосте NAT для сети Internal можно добавить через ICS или командой New-NetNat в Hyper-V."},
+   {"t":"Два шлюза по умолчанию","task":"<p>ВМ Ubuntu: enp0s3 (NAT, DHCP), а для enp0s8 (Host-only) в netplan тоже прописали <code>routes: - to: default via: 192.168.56.1</code>.</p>","predict":{"q":"Что может произойти?","o":["Интернет станет быстрее","Трафик в Интернет может уйти в сторону Host-only и оборваться","Ничего не изменится","ВМ не запустится"],"a":1},"result":"Интернет работает с перебоями или не работает совсем","why":"Из двух маршрутов по умолчанию выбирается тот, у которого метрика меньше; если это Host-only, пути в Интернет нет.","more":"Правило: шлюз по умолчанию — только на адаптере, который выходит в Интернет."},
+   {"t":"Port forwarding","task":"<p>Для NAT-ВМ задано <code>--natpf1 \"web,tcp,,8080,,80\"</code>. В браузере хоста: <code>http://127.0.0.1:8080</code>.</p>","predict":{"q":"Что откроется?","o":["Веб-сервер в ВМ (порт 80)","Порт 80 самого хоста","Ничего — в NAT не попасть","Порт 8080 в ВМ"],"a":0},"result":"Страница Nginx/Apache из ВМ","why":"Подключение на порт 8080 хоста VirtualBox перенаправляет на порт 80 ВМ.","more":"Другой компьютер в LAN тоже сможет зайти по <code>http://HOST_IP:8080</code>, если это разрешит firewall хоста."}]
   </script></div>
 </section>
 
@@ -865,28 +865,28 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     var w=document.getElementById('a19-cli'); if(!w) return;
     function N(s){return s.trim().replace(/^\.\\|^\.\//,'').replace(/vboxmanage\.exe/i,'vboxmanage').replace(/["']/g,'').replace(/\s+/g,' ').toLowerCase();}
     var T=[
-      {q:'1. Установите оперативную память SRV-WEB01 на 4096 МБ.',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --memory 4096'},
-      {q:'2.Включите адаптер 1 SRV-WEB01 в режим NAT.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'VBoxManage модификация " SRV-WEB01 " --nic1 nat'},
-      {q:'3. Host-only адаптер 2 и подключить его к VirtualBox Host-Only Ethernet Adapter (в одной команде).',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter" (по умолчанию - хост, использующий только сетевой адаптер)'},
-      {q:'4. Правило для 1-го адаптера (NAT) под названием web: порт 8080 TCP хоста → порт 80 VM.',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'VBoxManage modifyvm "SRV-WEB01" --natpf1 "web,tcp,,8080,,80"'},
-      {q:'5. «labnet» nomli NAT Network yarating: 10.10.10.0/24, DHCP yoqilgan, tarmoq faol.',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
-      {q:'6. Запустите SRV-WEB01 без графического окна (в фоновом режиме).',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'VBoxManage startvm "SRV-WEB01" --type без головки'},
-      {q:'7. Hyper-V: подключите сетевой адаптер VM SRV-DC01 к коммутатору LAN-Ext (PowerShell).',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'Connect-VMNetworkAdapter -VMName "SRV-DC01" -SwitchName "LAN-Ext"'},
-      {q:'8. Hyper-V: создайте внутренний виртуальный коммутатор под названием LAB-Int.',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'New-VMSwitch -Name "LAB-Int" -SwitchType Internal'}
+      {q:'1. Задайте SRV-WEB01 оперативную память 4096 MB.',re:[/^vboxmanage modifyvm srv-web01 /,/--memory[ =]4096( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --memory 4096'},
+      {q:'2. Переведите 1-й адаптер SRV-WEB01 в режим NAT.',re:[/^vboxmanage modifyvm srv-web01 /,/--nic1[ =]nat( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic1 nat'},
+      {q:'3. Сделайте 2-й адаптер Host-only и подключите его к «VirtualBox Host-Only Ethernet Adapter» (одной командой).',re:[/^vboxmanage modifyvm srv-web01 /,/--nic2[ =]hostonly( |$)/,/--hostonlyadapter2[ =]virtualbox host-only ethernet adapter( |$)/],a:'VBoxManage modifyvm "SRV-WEB01" --nic2 hostonly --hostonlyadapter2 "VirtualBox Host-Only Ethernet Adapter"'},
+      {q:'4. Для 1-го адаптера (NAT) добавьте правило с именем «web»: TCP-порт 8080 хоста → порт 80 ВМ.',re:[/^vboxmanage modifyvm srv-web01 /,/--natpf1[ =]web,tcp,[0-9.]*,8080,[0-9.]*,80$/],a:'VBoxManage modifyvm "SRV-WEB01" --natpf1 "web,tcp,,8080,,80"'},
+      {q:'5. Создайте NAT Network с именем «labnet»: 10.10.10.0/24, DHCP включён, сеть активна.',re:[/^vboxmanage natnetwork add /,/--netname[ =]labnet( |$)/,/--network[ =]10\.10\.10\.0\/24( |$)/,/--enable( |$)/,/--dhcp[ =]on( |$)/],a:'VBoxManage natnetwork add --netname labnet --network "10.10.10.0/24" --enable --dhcp on'},
+      {q:'6. Запустите SRV-WEB01 без графического окна (в фоновом режиме).',re:[/^vboxmanage startvm srv-web01 --type[ =]headless$/],a:'VBoxManage startvm "SRV-WEB01" --type headless'},
+      {q:'7. Hyper-V: подключите сетевой адаптер ВМ SRV-DC01 к коммутатору «LAN-Ext» (PowerShell).',re:[/^connect-vmnetworkadapter /,/-vmname srv-dc01( |$)/,/-switchname lan-ext( |$)/],a:'Connect-VMNetworkAdapter -VMName "SRV-DC01" -SwitchName "LAN-Ext"'},
+      {q:'8. Hyper-V: создайте внутренний (Internal) виртуальный коммутатор с именем «LAB-Int».',re:[/^new-vmswitch /,/-name lab-int( |$)/,/-switchtype internal( |$)/],a:'New-VMSwitch -Name "LAB-Int" -SwitchType Internal'}
     ];
     var done={}, list=w.querySelector('.a19c-list');
     function sum(){var k=Object.keys(done).length;w.querySelector('.a19c-sum').textContent='('+k+' / '+T.length+')';}
     T.forEach(function(t,i){
       var d=document.createElement('div');d.className='a19c-t';
-      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="buyruqni yozing…"><button class="btn sm primary" type="button">Tekshirish</button><button class="btn sm" type="button">Yechim</button></div><div class="a19c-f"></div>';
+      d.innerHTML='<div class="a19c-q">'+t.q+'</div><div class="a19c-r"><input type="text" spellcheck="false" autocomplete="off" aria-label="Buyruq '+(i+1)+'" placeholder="введите команду…"><button class="btn sm primary" type="button">Проверить</button><button class="btn sm" type="button">Решение</button></div><div class="a19c-f"></div>';
       var inp=d.querySelector('input'), b=d.querySelectorAll('button'), f=d.querySelector('.a19c-f'), tries=0;
-      function chk(){var s=N(inp.value);if(!s){f.textContent='Buyruqni yozing.';return;}tries++;
+      function chk(){var s=N(inp.value);if(!s){f.textContent='Введите команду.';return;}tries++;
         var bad=t.re.filter(function(r){return !r.test(s);});
-        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: To‘g‘ri!';f.style.color='var(--ok)';}
-        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: Hali emas. '+(bad[0]===t.re[0]?'Начало команды (средняя и подкоманда, имя VM) неверно.':'Один из необходимых параметров отсутствует или написан неправильно.')+(tries>=2?' Вы можете использовать кнопку "Решение".':'');}
+        if(!bad.length){done[i]=1;f.innerHTML=':ik-ok: Верно!';f.style.color='var(--ok)';}
+        else{delete done[i];f.style.color='var(--bad)';f.innerHTML=':ik-yoq: Пока нет. '+(bad[0]===t.re[0]?'Неверно начало команды (инструмент и подкоманда, имя ВМ).':'Не хватает одного из нужных параметров, или он написан с ошибкой.')+(tries>=2?' Можно воспользоваться кнопкой «Решение».':'');}
         sum();}
       b[0].addEventListener('click',chk);inp.addEventListener('keydown',function(e){if(e.key==='Enter')chk();});
-      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='Namuna: '+t.a;});
+      b[1].addEventListener('click',function(){f.style.color='var(--text-2)';f.textContent='Образец: '+t.a;});
       list.appendChild(d);
     });
     sum();
@@ -1013,11 +1013,11 @@ $ traceroute -n 8.8.8.8
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"VM должна подключаться к Интернету, а хост должен напрямую SSH на него, не видя LAN.","o":["NAT + Host-only","Faqat Bridged","Faqat Internal","Internal + Host-only"],"a":0,"e":"NAT — Internet, Host-only — xost bilan aloqa; ikkalasi LAN ga ochilmaydi."},
-   {"q":"Каков шлюз VM в режиме VirtualBox NAT по умолчанию?","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
-   {"q":"Режим, в котором только виртуальные машины не видят друг друга и хост?","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal для изолированных лабораторий."},
-   {"q":"«--natpf1 \"rdp,tcp,,13389,,3389\"» nima qiladi?","o":["Перенаправляет порт 13389 хоста на 3389 порта VM","Открывает порт 13389 VM","Отключает RDP","Адаптер 2 делает NAT"],"a":0,"e":"Формат: имя, протокол, IP-адрес хоста, порт хоста, IP-адрес гостя, порт гостя."},
-   {"q":"Какой тип коммутатора ближе всего к VirtualBox Bridged в Hyper-V?","o":["External","Internal","Private","Default Switch"],"a":0,"e":"Подключается к внешнему физическому адаптеру."}]
+  [{"q":"ВМ должна выходить в Интернет, хост — подключаться к ней по SSH напрямую, а LAN не должна её видеть. Какая пара адаптеров?","o":["NAT + Host-only","Только Bridged","Только Internal","Internal + Host-only"],"a":0,"e":"NAT — Интернет, Host-only — связь с хостом; ни один из них не открывает ВМ для LAN."},
+   {"q":"Какой шлюз по умолчанию у ВМ в режиме NAT в VirtualBox?","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
+   {"q":"Режим, где ВМ общаются только между собой и даже хост их не видит?","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal — для изолированных лабораторий."},
+   {"q":"Что делает «--natpf1 \"rdp,tcp,,13389,,3389\"»?","o":["Перенаправляет порт 13389 хоста на порт 3389 ВМ","Открывает порт 13389 на ВМ","Отключает RDP","Переводит 2-й адаптер в NAT"],"a":0,"e":"Формат: имя,протокол,IP_хоста,порт_хоста,IP_гостя,порт_гостя."},
+   {"q":"Какой тип коммутатора Hyper-V ближе всего к режиму Bridged в VirtualBox?","o":["External","Internal","Private","Default Switch"],"a":0,"e":"External привязывается к физическому адаптеру."}]
   </script></div>
 </section>
 
@@ -1046,7 +1046,7 @@ $ traceroute -n 8.8.8.8
     <li>Презентация (10–12 слайдов) и защита.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Windows Server DC + 2 - это клиент Windows, внутренняя сеть и Интернет через NAT (Hyper-V).","Веб-сервер Ubuntu (Nginx) + Базовый сервер Ubuntu, Host-only и переадресация портов 8080→80.","Рутер pfSense + 2 клиента: WAN NAT, LAN Internal.","Kali Linux + слабая метаэксплоируемая: полностью изолированная внутренняя лаборатория.","NAT Network «labnet» 10.10.10.0/24: 3 ta Ubuntu VM, DHCP va statik IP aralash.","Bridged web-server: сайт Apache, к которому участники группы могут получить доступ через LAN.","Hyper-V: внешние и внутренние коммутаторы, 2 виртуальных машины с VLAN тегами.","Лаборатория DNS: В Ubuntu bind9 (Host-only), клиентские виртуальные машины используют этот DNS.","Лаборатория DHCP: VM с ролью isc-dhcp-сервера или Windows DHCP, распределяет IP клиентам в Интернете.","Файловый сервер: Samba (Ubuntu) + Windows клиент, сеть только для хоста.","Две подсети и маршрутизатор Linux VM: ip_forward и статические маршруты.","Сервер мониторинга Zabbix VM + 2 следящие ВМ, сеть NAT."]
+  ["Контроллер домена на Windows Server + 2 клиента Windows, сеть Internal и Интернет через NAT (Hyper-V).","Веб-сервер Ubuntu (Nginx) + сервер базы данных Ubuntu, Host-only и port forwarding 8080→80.","Маршрутизатор pfSense + 2 клиента: WAN NAT, LAN Internal.","Kali Linux + уязвимая Metasploitable: полностью изолированная лаборатория Internal.","NAT Network «labnet» 10.10.10.0/24: 3 ВМ Ubuntu, смесь DHCP и статических IP.","Веб-сервер в режиме Bridged: сайт на Apache, доступный одногруппникам из LAN.","Hyper-V: коммутаторы External и Internal, 2 ВМ с тегами VLAN.","Лаборатория DNS: bind9 в Ubuntu (Host-only), клиентские ВМ пользуются этим DNS.","Лаборатория DHCP: ВМ с isc-dhcp-server или ролью Windows DHCP раздаёт IP клиентам в сети Internal.","Файловый сервер: Samba (Ubuntu) + клиент Windows, сеть Host-only.","Две подсети и ВМ-маршрутизатор на Linux: ip_forward и статические маршруты.","ВМ с сервером мониторинга Zabbix + 2 наблюдаемые ВМ, NAT Network."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1390,7 +1390,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
