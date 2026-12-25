@@ -670,7 +670,7 @@ h2{letter-spacing:.01em}
     <div class="feature"><div class="ic">3</div><h4>Block size</h4><p><b>256 − interesting octet</b>. The network is a multiple of the block; broadcast = next block − 1.</p></div>
   </div>
   <div class="table-wrap"><div class="cap">Table 8.1. The interesting octet by prefix</div>
-  <table><thead><tr><th>Prefix range</th><th>Interesting octet</th><th>Example</th><th>PSU</th></tr></thead><tbody>
+  <table><thead><tr><th>Prefix range</th><th>Interesting octet</th><th>Example</th><th>Block</th></tr></thead><tbody>
     <tr><td>/25 – /30</td><td>4th octet</td><td>/27 = 255.255.255.<b>224</b></td><td>32</td></tr>
     <tr><td>/17 – /23</td><td>3rd octet</td><td>/20 = 255.255.<b>240</b>.0</td><td>16 (in the third octet)</td></tr>
     <tr><td>/9 – /15</td><td>2nd octet</td><td>/12 = 255.<b>240</b>.0.0</td><td>16 (in the second octet)</td></tr>
@@ -783,7 +783,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     }
     function hint(){ var oct=Q.p<=8?1:Q.p<=16?2:Q.p<=24?3:4, mo=(Q.m>>>(8*(4-oct)))&255, blk=256-mo, val=+Q.ip.split('.')[oct-1];
       if(mo===255){ oct++; mo=0; }
-      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · interesting octet: '+oct+'-chi ('+(256-blk)+') · blok '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
+      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · interesting octet: '+oct+'-chi ('+(256-blk)+') · block '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
     function check(){
       if(!Q) return; var good=0, msg=[];
       W.querySelectorAll('.a08-f input').forEach(function(i){ var k=i.getAttribute('data-k'), v=i.value.trim().replace(/\s+/g,''), ok;
@@ -793,7 +793,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
       if(good===5){
         if(!counted){ counted=true; solved++; streak++; times.push(dt); $('.a08-ok').textContent=Math.min(solved,8); $('.a08-sk').textContent=streak;
           $('.a08-tm').textContent=Math.round(times.reduce(function(a,b){return a+b;},0)/times.length)+' s';
-          if(solved<=8&&window.KG&&KG.setScore) KG.setScore('a08-drill',solved,8,'Subnet trenajori');
+          if(solved<=8&&window.KG&&KG.setScore) KG.setScore('a08-drill',solved,8,'Subnet trainer');
           if(solved===8&&window.KG) KG.toast(':ik-kubok: 8 subnet problems solved!'); }
         $('.a08-fb').innerHTML=':ik-ok: <b>Correct!</b> '+dt+' seconds. Enter: the next problem.';
       } else {
@@ -803,7 +803,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     }
     W.querySelectorAll('.a08-f input').forEach(function(i){ i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(counted) gen(); else check(); } }); });
     $('.a08-ck').addEventListener('click',check); $('.a08-nx').addEventListener('click',gen); $('.a08-hn').addEventListener('click',hint);
-    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='Answer (not counted): network '+Q.net+'/'+Q.p+', broadcast '+Q.bc+', hosts '+Q.first+' – '+Q.last+', soni '+Q.hosts; });
+    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='Answer (not counted): network '+Q.net+'/'+Q.p+', broadcast '+Q.bc+', hosts '+Q.first+' – '+Q.last+', number '+Q.hosts; });
     W.querySelectorAll('.a08-lv button').forEach(function(b){ b.addEventListener('click',function(){ lvl=+b.getAttribute('data-l'); W.querySelectorAll('.a08-lv button').forEach(function(x){ x.classList.toggle('on',x===b); }); gen(); }); });
     gen();
   })();
@@ -837,7 +837,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
     function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
     var BASE=ip2n('172.16.40.0'), SIZE=256, shown=false;
-    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['Control',10,false],['R1–R2 kanali',2,true],['R1–ISP kanali',2,true]];
+    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['Control',10,false],['R1–R2 link',2,true],['R1–ISP link',2,true]];
     var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C'];
     function minP(need,link){ if(link) return 30; var h=2; while(Math.pow(2,h)-2<need) h++; return 32-h; }
     $('.a08v-tb').innerHTML=D.map(function(d,i){ return '<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+COL[i]+';margin-right:6px"></span>'+d[0]+'</td><td>'+d[1]+'</td><td><input data-i="'+i+'" placeholder="172.16.40.?/?" spellcheck="false" aria-label="'+d[0]+' subneti"></td><td class="st" data-i="'+i+'"></td></tr>'; }).join('');
@@ -876,7 +876,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"VLSM started from the small ones","task":"<p>On the VLSM board first enter the links: <code>172.16.40.0/30</code>, <code>172.16.40.4/30</code>, then <code>172.16.40.8/25</code> for Developers.</p>","predict":{"q":"What does the board say?","o":["Boundary error: the /25 block starts at 172.16.40.0","Correct","It does not fit","Waste"],"a":0},"result":"<i>✗ Wrong boundary</i>","why":"A /25 subnet starts only at .0 or .128. It cannot start at .8.","more":"Even if you put Developers in .128/25, .64 is left for Guest Wi-Fi (/26), but .8–.63 gets fragmented and Servers (/27) fit at .32, so the puzzle gets harder. Starting with the largest removes this problem."},
    {"t":"A wasted prefix","task":"<p>For Servers (20 hosts) enter <code>172.16.40.192/26</code>.</p>","predict":{"q":"What will the status be?","o":["Works, but wasteful: /27 is enough","Correct","It does not fit","Wrong boundary"],"a":0},"result":"<i>~ Works, but wasteful</i>","why":"/27 → 30 hosts ≥ 20. /26 (62 hosts) works too, but it takes up the last 64 addresses completely, leaving no room for Management and the links.","more":"In real life a “somewhat larger” subnet is deliberately given for growth, but it should be a conscious decision, not an accident."},
-   {"t":".0 in the third octet","task":"<p>Set the trainer to the “Medium” level. Suppose the problem is <code>172.20.13.0/22</code>.</p>","predict":{"q":"What is 172.20.13.0 in this network?","o":["An ordinary host address","Network address","Broadcast","Impossible"],"a":0},"result":"Tarmoq <code>172.20.12.0/22</code>, broadcast <code>172.20.15.255</code>","why":"In /22 the block in the third octet is 4: 12–15. 172.20.13.0 is in the middle of this range: an ordinary host.","more":"Windows allows such an address to be given to a host; some old devices may misread .0, so in practice addresses ending in .0 and .255 are usually not given to hosts."}]
+   {"t":".0 in the third octet","task":"<p>Set the trainer to the “Medium” level. Suppose the problem is <code>172.20.13.0/22</code>.</p>","predict":{"q":"What is 172.20.13.0 in this network?","o":["An ordinary host address","Network address","Broadcast","Impossible"],"a":0},"result":"Network <code>172.20.12.0/22</code>, broadcast <code>172.20.15.255</code>","why":"In /22 the block in the third octet is 4: 12–15. 172.20.13.0 is in the middle of this range: an ordinary host.","more":"Windows allows such an address to be given to a host; some old devices may misread .0, so in practice addresses ending in .0 and .255 are usually not given to hosts."}]
   </script></div>
 </section>
 
@@ -890,7 +890,7 @@ import ipaddress
 net = ipaddress.ip_network(input().strip())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n6","out":"Yangi prefiks: /27\n192.168.10.0/27\n192.168.10.32/27\n192.168.10.64/27\n192.168.10.96/27\n192.168.10.128/27\n192.168.10.160/27\n192.168.10.192/27\n192.168.10.224/27"},{"in":"10.20.0.0/16\n4","out":"Yangi prefiks: /18\n10.20.0.0/18\n10.20.64.0/18\n10.20.128.0/18\n10.20.192.0/18"},{"in":"172.16.0.0/22\n2","out":"Yangi prefiks: /23\n172.16.0.0/23\n172.16.2.0/23"},{"in":"192.168.1.0/28\n8","out":"Imkonsiz","nom":"/31 kerak bo‘lardi"},{"in":"10.0.0.0/24\n1","out":"Yangi prefiks: /24\n10.0.0.0/24","nom":"N = 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n6","out":"Yangi prefiks: /27\n192.168.10.0/27\n192.168.10.32/27\n192.168.10.64/27\n192.168.10.96/27\n192.168.10.128/27\n192.168.10.160/27\n192.168.10.192/27\n192.168.10.224/27"},{"in":"10.20.0.0/16\n4","out":"Yangi prefiks: /18\n10.20.0.0/18\n10.20.64.0/18\n10.20.128.0/18\n10.20.192.0/18"},{"in":"172.16.0.0/22\n2","out":"Yangi prefiks: /23\n172.16.0.0/23\n172.16.2.0/23"},{"in":"192.168.1.0/28\n8","out":"Imkonsiz","nom":"/31 would be needed"},{"in":"10.0.0.0/24\n1","out":"Yangi prefiks: /24\n10.0.0.0/24","nom":"N = 1"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input().strip())
@@ -914,7 +914,7 @@ o = [int(x) for x in ip.split(".")]
 p = int(p)
 # qiziq oktet indeksi: (p - 1) // 8
   </script>
-  <script type="application/json" class="testlar">[{"in":"172.16.45.200/20","out":"Tarmoq: 172.16.32.0\nBroadcast: 172.16.47.255\nDiapazon: 172.16.32.1 - 172.16.47.254\nXostlar: 4094"},{"in":"192.168.10.77/26","out":"Tarmoq: 192.168.10.64\nBroadcast: 192.168.10.127\nDiapazon: 192.168.10.65 - 192.168.10.126\nXostlar: 62"},{"in":"10.130.7.9/9","out":"Tarmoq: 10.128.0.0\nBroadcast: 10.255.255.255\nDiapazon: 10.128.0.1 - 10.255.255.254\nXostlar: 8388606","nom":"/9 — ikkinchi oktet"},{"in":"10.1.2.3/24","out":"Tarmoq: 10.1.2.0\nBroadcast: 10.1.2.255\nDiapazon: 10.1.2.1 - 10.1.2.254\nXostlar: 254","nom":"/24 chegara"},{"in":"172.20.13.0/22","out":"Tarmoq: 172.20.12.0\nBroadcast: 172.20.15.255\nDiapazon: 172.20.12.1 - 172.20.15.254\nXostlar: 1022"}]</script>
+  <script type="application/json" class="testlar">[{"in":"172.16.45.200/20","out":"Tarmoq: 172.16.32.0\nBroadcast: 172.16.47.255\nDiapazon: 172.16.32.1 - 172.16.47.254\nXostlar: 4094"},{"in":"192.168.10.77/26","out":"Tarmoq: 192.168.10.64\nBroadcast: 192.168.10.127\nDiapazon: 192.168.10.65 - 192.168.10.126\nXostlar: 62"},{"in":"10.130.7.9/9","out":"Tarmoq: 10.128.0.0\nBroadcast: 10.255.255.255\nDiapazon: 10.128.0.1 - 10.255.255.254\nXostlar: 8388606","nom":"/9 — second octet"},{"in":"10.1.2.3/24","out":"Tarmoq: 10.1.2.0\nBroadcast: 10.1.2.255\nDiapazon: 10.1.2.1 - 10.1.2.254\nXostlar: 254","nom":"/24 boundary"},{"in":"172.20.13.0/22","out":"Tarmoq: 172.20.12.0\nBroadcast: 172.20.15.255\nDiapazon: 172.20.12.1 - 172.20.15.254\nXostlar: 1022"}]</script>
   <script type="text/plain" class="yechim">
 ip, p = input().split("/")
 o = [int(x) for x in ip.split(".")]
@@ -961,7 +961,7 @@ import ipaddress
 blok = ipaddress.ip_network(input().strip())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"172.16.40.0/24\n6\nDasturchilar 100\nWi-Fi 50\nServerlar 20\nBoshqaruv 10\nKanal-1 2\nKanal-2 2","out":"Dasturchilar: 172.16.40.0/25\nWi-Fi: 172.16.40.128/26\nServerlar: 172.16.40.192/27\nBoshqaruv: 172.16.40.224/28\nKanal-1: 172.16.40.240/30\nKanal-2: 172.16.40.244/30"},{"in":"10.17.24.0/24\n5\nKanal 2\nKassa 25\nOperatorlar 60\nBankomat 5\nKamera 12","out":"Operatorlar: 10.17.24.0/26\nKassa: 10.17.24.64/27\nKamera: 10.17.24.96/28\nBankomat: 10.17.24.112/29\nKanal: 10.17.24.120/30","nom":"aralash tartibda kiritilgan"},{"in":"192.168.1.0/25\n3\nA 100\nB 60\nC 2","out":"A: 192.168.1.0/25\nB: sig‘madi\nC: sig‘madi","nom":"joy yetmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"172.16.40.0/24\n6\nDasturchilar 100\nWi-Fi 50\nServerlar 20\nBoshqaruv 10\nKanal-1 2\nKanal-2 2","out":"Dasturchilar: 172.16.40.0/25\nWi-Fi: 172.16.40.128/26\nServerlar: 172.16.40.192/27\nBoshqaruv: 172.16.40.224/28\nKanal-1: 172.16.40.240/30\nKanal-2: 172.16.40.244/30"},{"in":"10.17.24.0/24\n5\nKanal 2\nKassa 25\nOperatorlar 60\nBankomat 5\nKamera 12","out":"Operatorlar: 10.17.24.0/26\nKassa: 10.17.24.64/27\nKamera: 10.17.24.96/28\nBankomat: 10.17.24.112/29\nKanal: 10.17.24.120/30","nom":"entered in mixed order"},{"in":"192.168.1.0/25\n3\nA 100\nB 60\nC 2","out":"A: 192.168.1.0/25\nB: sig‘madi\nC: sig‘madi","nom":"not enough space"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 blok = ipaddress.ip_network(input().strip())
@@ -1011,7 +1011,7 @@ import ipaddress
 n = int(input())
 nets = [ipaddress.ip_network(input().strip()) for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n10.17.0.0/24\n10.17.1.0/24\n10.17.2.0/24\n10.17.3.0/24","out":"Umumlashtirish: 10.17.0.0/22"},{"in":"2\n192.168.4.0/24\n192.168.7.0/24","out":"Umumlashtirish: 192.168.4.0/22"},{"in":"2\n172.16.8.0/24\n172.16.16.0/24","out":"Umumlashtirish: 172.16.0.0/19","nom":"ortiqcha manzil ham qamraladi"},{"in":"1\n10.0.5.0/24","out":"Umumlashtirish: 10.0.5.0/24"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.17.0.0/24\n10.17.1.0/24\n10.17.2.0/24\n10.17.3.0/24","out":"Umumlashtirish: 10.17.0.0/22"},{"in":"2\n192.168.4.0/24\n192.168.7.0/24","out":"Umumlashtirish: 192.168.4.0/22"},{"in":"2\n172.16.8.0/24\n172.16.16.0/24","out":"Umumlashtirish: 172.16.0.0/19","nom":"extra addresses are covered too"},{"in":"1\n10.0.5.0/24","out":"Umumlashtirish: 10.0.5.0/24"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1087,7 +1087,7 @@ blok = ipaddress.ip_network(input().strip())
 n = int(input())
 # hisobot mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.50.0.0/22\n6\nWi-Fi 400\nSinf-1 30\nSinf-2 30\nKafedra 50\nServerlar 12\nYadro-kanal 2","out":"Wi-Fi | 10.50.0.0/23 | 10.50.0.1 | 10.50.1.255 | 510\nKafedra | 10.50.2.0/26 | 10.50.2.1 | 10.50.2.63 | 62\nSinf-1 | 10.50.2.64/27 | 10.50.2.65 | 10.50.2.95 | 30\nSinf-2 | 10.50.2.96/27 | 10.50.2.97 | 10.50.2.127 | 30\nServerlar | 10.50.2.128/28 | 10.50.2.129 | 10.50.2.143 | 14\nYadro-kanal | 10.50.2.144/30 | 10.50.2.145 | 10.50.2.147 | 2\nBand: 660 / 1024"},{"in":"192.168.0.0/24\n3\nA 100\nB 100\nC 10","out":"A | 192.168.0.0/25 | 192.168.0.1 | 192.168.0.127 | 126\nB | 192.168.0.128/25 | 192.168.0.129 | 192.168.0.255 | 126\nXATO: C sig‘madi","nom":"to‘xtash"},{"in":"172.16.40.0/24\n2\nKanal 2\nOfis 60","out":"Ofis | 172.16.40.0/26 | 172.16.40.1 | 172.16.40.63 | 62\nKanal | 172.16.40.64/30 | 172.16.40.65 | 172.16.40.67 | 2\nBand: 68 / 256"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.50.0.0/22\n6\nWi-Fi 400\nSinf-1 30\nSinf-2 30\nKafedra 50\nServerlar 12\nYadro-kanal 2","out":"Wi-Fi | 10.50.0.0/23 | 10.50.0.1 | 10.50.1.255 | 510\nKafedra | 10.50.2.0/26 | 10.50.2.1 | 10.50.2.63 | 62\nSinf-1 | 10.50.2.64/27 | 10.50.2.65 | 10.50.2.95 | 30\nSinf-2 | 10.50.2.96/27 | 10.50.2.97 | 10.50.2.127 | 30\nServerlar | 10.50.2.128/28 | 10.50.2.129 | 10.50.2.143 | 14\nYadro-kanal | 10.50.2.144/30 | 10.50.2.145 | 10.50.2.147 | 2\nBand: 660 / 1024"},{"in":"192.168.0.0/24\n3\nA 100\nB 100\nC 10","out":"A | 192.168.0.0/25 | 192.168.0.1 | 192.168.0.127 | 126\nB | 192.168.0.128/25 | 192.168.0.129 | 192.168.0.255 | 126\nXATO: C sig‘madi","nom":"stop"},{"in":"172.16.40.0/24\n2\nKanal 2\nOfis 60","out":"Ofis | 172.16.40.0/26 | 172.16.40.1 | 172.16.40.63 | 62\nKanal | 172.16.40.64/30 | 172.16.40.65 | 172.16.40.67 | 2\nBand: 68 / 256"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 blok = ipaddress.ip_network(input().strip())
@@ -1382,7 +1382,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

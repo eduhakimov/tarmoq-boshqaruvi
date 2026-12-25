@@ -650,12 +650,12 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Kalit jufti","d":"私钥（private）和公钥（public）。在 WireGuard 中，<code>wg genkey</code> 生成私钥，<code>wg pubkey</code> 由私钥得出公钥（Curve25519）。"},
-   {"t":"Endpoint","d":"对端的外部地址和端口：<code>203.0.113.5:51820</code>。客户端必填，服务器端可不填。"},
+   {"t":"密钥对","d":"私钥（private）和公钥（public）。在 WireGuard 中，<code>wg genkey</code> 生成私钥，<code>wg pubkey</code> 由私钥得出公钥（Curve25519）。"},
+   {"t":"端点（Endpoint）","d":"对端的外部地址和端口：<code>203.0.113.5:51820</code>。客户端必填，服务器端可不填。"},
    {"t":"AllowedIPs","d":"WireGuard 的“加密密钥路由”表：决定出站数据包发给哪个 peer，以及接受来自哪个地址的入站数据包。"},
-   {"t":"Handshake","d":"双方相互认证并生成会话密钥；WireGuard 中大约每 2 分钟更新一次。"},
+   {"t":"握手（Handshake）","d":"双方相互认证并生成会话密钥；WireGuard 中大约每 2 分钟更新一次。"},
    {"t":"PersistentKeepalive","d":"NAT 后面的客户端每 N 秒发送一个空包，让 NAT 表中的条目保持“存活”（通常为 25）。"},
-   {"t":"IP forwarding","d":"Linux 服务器把数据包从一个接口转发到另一个接口（充当路由器）：<code>net.ipv4.ip_forward=1</code>。"},
+   {"t":"IP 转发（IP forwarding）","d":"Linux 服务器把数据包从一个接口转发到另一个接口（充当路由器）：<code>net.ipv4.ip_forward=1</code>。"},
    {"t":"HMAC","d":"带密钥的哈希：由消息 + 密钥计算出的“印章”。消息在传输中被改动，印章就对不上。"},
    {"t":"RSA","d":"一种公钥密码算法：用公钥加密的消息只有私钥持有者能解开。用于证书和密钥交换。"}
   ]
@@ -759,7 +759,7 @@ PersistentKeepalive = 25</pre></div>
     W.querySelector('.a11-go').addEventListener('click',function(){
       var s=parse(ts.value), c=parse(tc.value), L=[], st={hs:0,tun:0,lan:0};
       function ln(x,k){ L.push(k?'<span class="'+k+'">'+esc(x)+'</span>':esc(x)); }
-      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunneli'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika 已连接到办公室 Git 服务器！'); }
+      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard 隧道'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika 已连接到办公室 Git 服务器！'); }
       ln('vpn01$ sudo wg-quick up wg0');
       if(!s.I.privatekey||!PUB[s.I.privatekey]){ ln('Line unrecognized / Key is not the correct length or format','e'); ln('# 服务器的 PrivateKey 错误或缺失。','w'); fin(); return; }
       if(s.I.privatekey!==SP){ ln('# 服务器上放的是客户端的私钥！各用各的密钥。','w'); fin(); return; }
@@ -774,7 +774,7 @@ PersistentKeepalive = 25</pre></div>
       ln('[#] handshake initiation → '+(ep||'（没有 Endpoint）'));
       if(!m){ ln('# 客户端没有 Endpoint 或格式错误（IP:端口）。','w'); fin(); return; }
       if(m[1]!=='203.0.113.5'){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Endpoint 的 IP 不是服务器的外部地址。','w'); fin(); return; }
-      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' 是数据发往的目标，而服务器监听的端口是 '+(lp||'?')+' da tinglaydi.':'# Server '+lp+' ，但防火墙只放行了 51820/udp。','w'); fin(); return; }
+      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' 是数据发往的目标，而服务器监听的端口是 '+(lp||'?')+' 在此监听。':'# Server '+lp+' ，但防火墙只放行了 51820/udp。','w'); fin(); return; }
       if(cp.publickey!==SU){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# 服务器无法解开请求：客户端的 [Peer] PublicKey 不是 server.pub'+(cp.publickey===CU?' （这是 Malika 自己的公钥！）':'')+'.','w'); fin(); return; }
       if(!sp){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# 服务器不认识这个客户端：服务器上的 [Peer] PublicKey 应为 malika.pub。','w'); fin(); return; }
       ln('[#] handshake complete ✓  (vpn01$ wg show → latest handshake: 1 second ago)','k'); st.hs=1;
@@ -829,8 +829,8 @@ TcpTestSucceeded
   <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"两端都是各自的公钥","task":"<p>在实验中只把 Endpoint 端口改为 51820，不要改动 Malika 文件中的 [Peer] PublicKey。</p>","predict":{"q":"会发生什么？","o":["握手成功，但 ping 不通","握手失败——服务器无法解开请求","一切正常","WireGuard 报错并无法启动"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"客户端必须用服务器的公钥加密握手请求。它用的是自己的密钥，服务器无法解开，只能静默丢弃（WireGuard 不应答，这是有意设计：让扫描器“看不见”它）。"},
-   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>修正密钥和端口，但不要改动服务器上的 AllowedIPs。</p>","predict":{"q":"Natija?","o":["握手也不成功","握手成功，但隧道内 ping 不通","一切正常","只有 LAN 的 ping 能通"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"握手取决于密钥。但如果来自 peer 的数据包<b>源地址</b>不在 AllowedIPs 内，服务器会丢弃它：10.99.0.10 ≠ 10.99.0.0/32。"},
-   {"t":"有 ip_forward，没有 MASQUERADE","task":"<p>修正所有问题，但 PostUp 中只写 <code>sysctl -w net.ipv4.ip_forward=1</code>。</p>","predict":{"q":"ping Git 服务器结果如何？","o":["通过","不通：Git 服务器无法把应答送回","握手会中断","DNS 无法工作"],"a":1},"result":"Timeout","why":"请求到达了 Git 服务器，但它把给 10.99.0.10 的应答发给了自己的默认网关（办公室路由器），而路由器并不知道 10.99.0.0/24。解决办法：使用 NAT（MASQUERADE），或在路由器上添加静态路由 <code>10.99.0.0/24 → 192.168.50.2</code>。","more":"路由方案更可取：Git 服务器日志中能看到客户端的真实地址（10.99.0.10）。"}]
+   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>修正密钥和端口，但不要改动服务器上的 AllowedIPs。</p>","predict":{"q":"结果是什么？","o":["握手也不成功","握手成功，但隧道内 ping 不通","一切正常","只有 LAN 的 ping 能通"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"握手取决于密钥。但如果来自 peer 的数据包<b>源地址</b>不在 AllowedIPs 内，服务器会丢弃它：10.99.0.10 ≠ 10.99.0.0/32。"},
+   {"t":"有 ip_forward，没有 MASQUERADE","task":"<p>修正所有问题，但 PostUp 中只写 <code>sysctl -w net.ipv4.ip_forward=1</code>。</p>","predict":{"q":"ping Git 服务器结果如何？","o":["通过","不通：Git 服务器无法把应答送回","握手会中断","DNS 无法工作"],"a":1},"result":"超时（Timeout）","why":"请求到达了 Git 服务器，但它把给 10.99.0.10 的应答发给了自己的默认网关（办公室路由器），而路由器并不知道 10.99.0.0/24。解决办法：使用 NAT（MASQUERADE），或在路由器上添加静态路由 <code>10.99.0.0/24 → 192.168.50.2</code>。","more":"路由方案更可取：Git 服务器日志中能看到客户端的真实地址（10.99.0.10）。"}]
   </script></div>
 </section>
 
@@ -843,7 +843,7 @@ TcpTestSucceeded
 mtu, tur = input().split()
 mtu = int(mtu)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"PPPoE ustida GRE"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"PPPoE 之上的 GRE"}]</script>
   <script type="text/plain" class="yechim">
 mtu, tur = input().split()
 mtu = int(mtu)
@@ -891,7 +891,7 @@ for _ in range(n):
         jadval.append((ipaddress.ip_network(t), nom))
 m = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"eng uzun prefiks"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"最长前缀"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -920,7 +920,7 @@ print("HMAC:", muhr)
 # 3- va 4-qatorni o‘qib, solishtiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"to‘g‘ri muhr"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"summa o‘zgartirilgan"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"正确的印章"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"金额被篡改"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"格式"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib
 kalit = input().encode()
@@ -1026,7 +1026,7 @@ while True:
     # [Interface] / [Peer] va kalit = qiymat ni ajrating
 
   </script>
-    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"bo‘sh joysiz va izohli"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"full tunnel hammasini qamraydi"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"qisman qamrash yetarli emas"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"无空格且带注释"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"全隧道覆盖全部流量"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"部分覆盖不够"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 server_pub = input().strip()
@@ -1074,11 +1074,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"WireGuard 客户端的 [Peer] 部分应填写哪个密钥？","o":["服务器的公钥","客户端的公钥","服务器的私钥","客户端的私钥"],"a":0,"e":"[Peer] — qarshi tomon; har doim ochiq kalit."},
-   {"q":"Mijozda AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Bu qanday rejim?","o":["Split tunnel","Full tunnel","Site-to-Site","传输模式"],"a":0,"e":"只有列出的网络进入隧道。"},
-   {"q":"握手正常、隧道内能 ping 通，但 ping 不通办公室 LAN 中的服务器。首先应检查什么？","o":["服务器上的 ip_forward 和 NAT/路由","Kalitlarni","Endpoint portini","客户端的私钥"],"a":0,"e":"握手和隧道正常——问题出在转发环节。"},
+  [{"q":"WireGuard 客户端的 [Peer] 部分应填写哪个密钥？","o":["服务器的公钥","客户端的公钥","服务器的私钥","客户端的私钥"],"a":0,"e":"[Peer] 是对端；总是公钥。"},
+   {"q":"客户端上 AllowedIPs = 10.99.0.0/24, 192.168.50.0/24。这是什么模式？","o":["Split tunnel","Full tunnel","Site-to-Site","传输模式"],"a":0,"e":"只有列出的网络进入隧道。"},
+   {"q":"握手正常、隧道内能 ping 通，但 ping 不通办公室 LAN 中的服务器。首先应检查什么？","o":["服务器上的 ip_forward 和 NAT/路由","键","Endpoint 端口","客户端的私钥"],"a":0,"e":"握手和隧道正常——问题出在转发环节。"},
    {"q":"Windows VPN 错误 809 通常表示什么？","o":["UDP 500/4500 在途中被阻止，或存在 NAT 问题","密码错误","找不到 DNS 名称","证书已过期"],"a":0,"e":"服务器完全没有响应。"},
-   {"q":"HMAC 提供什么保证？","o":["消息完整性和来源真实性","Xabar maxfiyligi","Kalit almashinuvi","压缩"],"a":0,"e":"它不加密——而是发现数据是否被改动过。"}]
+   {"q":"HMAC 提供什么保证？","o":["消息完整性和来源真实性","消息机密性","密钥交换","压缩"],"a":0,"e":"它不加密——而是发现数据是否被改动过。"}]
   </script></div>
 </section>
 
@@ -1320,7 +1320,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

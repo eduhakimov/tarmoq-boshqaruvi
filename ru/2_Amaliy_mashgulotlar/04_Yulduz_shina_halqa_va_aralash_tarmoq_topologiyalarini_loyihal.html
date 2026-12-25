@@ -652,7 +652,7 @@ h2{letter-spacing:.01em}
   [
    {"t":"Физическая и логическая топология","d":"Физическая — как реально соединены кабели и устройства; логическая — как идут данные. Например, Wi-Fi физически «звезда», но среда общая (похожа на шину)."},
    {"t":"Звезда (star)","d":"Все устройства подключаются к одному центральному (switch). n устройств — n кабелей. Центр — единая точка отказа."},
-   {"t":"Shina (bus)","d":"Все устройства подключены к одному общему кабелю (магистрали) с терминаторами на концах. Старый коаксиальный Ethernet (10BASE2/10BASE5)."},
+   {"t":"Шина (bus)","d":"Все устройства подключены к одному общему кабелю (магистрали) с терминаторами на концах. Старый коаксиальный Ethernet (10BASE2/10BASE5)."},
    {"t":"Кольцо (ring)","d":"Каждое устройство соединено с двумя соседями, образуется замкнутый круг. n устройств — n кабелей. Двунаправленное кольцо выдерживает один обрыв."},
    {"t":"Полносвязная (full mesh)","d":"Каждое устройство соединено с каждым напрямую: n(n−1)/2 кабелей, на каждом устройстве n−1 портов. Самая надёжная и самая дорогая."},
    {"t":"Смешанная (гибридная) топология","d":"Сочетание нескольких топологий, например «звезда звёзд» (дерево) или mesh в ядре и звезда на уровне доступа. Большинство современных сетей."},
@@ -733,10 +733,10 @@ h2{letter-spacing:.01em}
   </div>
 
   <div class="w-trials" data-title="Проверьте в конструкторе: сначала прогноз"><script type="application/json">
-  [{"t":"Yulduz markazi","task":"<p>Нарисуйте в конструкторе 1 коммутатор и 5 PC, подключённых к нему. Посмотрите список SPOF в анализе.</p>","predict":{"q":"Сколько SPOF будет показано?","o":["0","1 — коммутатор","5 — каждый PC","6"],"a":1},"result":"1: центральный коммутатор","why":"Если убрать коммутатор, PC отрезаются друг от друга. Сам же PC никого не отделяет.","more":"В офисе это приемлемый риск: коммутатор дёшев, запасной лежит на складе."},
+  [{"t":"Центр звезды","task":"<p>Нарисуйте в конструкторе 1 коммутатор и 5 PC, подключённых к нему. Посмотрите список SPOF в анализе.</p>","predict":{"q":"Сколько SPOF будет показано?","o":["0","1 — коммутатор","5 — каждый PC","6"],"a":1},"result":"1: центральный коммутатор","why":"Если убрать коммутатор, PC отрезаются друг от друга. Сам же PC никого не отделяет.","more":"В офисе это приемлемый риск: коммутатор дёшев, запасной лежит на складе."},
    {"t":"Мосты в кольце","task":"<p>Нарисуйте кольцо из 5 коммутаторов и посчитайте жёлтые кабели-«мосты».</p>","predict":{"q":"Сколько будет кабелей-мостов?","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"В кольце между любыми двумя коммутаторами два пути — при обрыве одного кабеля трафик идёт в обход.","more":"Но для кольца 2-го уровня обязателен STP или кольцевой протокол (например, ERPS), иначе будет широковещательный шторм."},
    {"t":"4 маршрутизатора, соединённые полностью","task":"<p>Соедините 4 маршрутизатора полностью.</p>","predict":{"q":"Сколько нужно кабелей и сколько портов занято на каждом маршрутизаторе?","o":["6 кабелей, 3 порта","4 кабеля, 2 порта","8 кабелей, 4 порта","12 кабелей, 3 порта"],"a":0},"result":"6 кабелей, по 3 порта","why":"n(n−1)/2 = 4·3/2 = 6; каждое устройство соединено с остальными n−1 = 3.","more":"Для 10 маршрутизаторов уже 45 кабелей — поэтому в крупных сетях частичная mesh."},
-   {"t":"Шина и её магистраль","task":"<p>Нарисуйте шину и 4 PC, подключённых к ней. Посмотрите на SPOF.</p>","predict":{"q":"Какой элемент — SPOF?","o":["Сама шина (магистраль)","Первый ПК","Hech biri","Каждый PC"],"a":0},"result":"Шина (магистральный кабель)","why":"Все PC связаны только через шину — её обрыв разъединяет всех.","more":"У коаксиальной шины есть ещё проблема: без терминаторов на концах сигнал отражается и весь сегмент не работает."}]
+   {"t":"Шина и её магистраль","task":"<p>Нарисуйте шину и 4 PC, подключённых к ней. Посмотрите на SPOF.</p>","predict":{"q":"Какой элемент — SPOF?","o":["Сама шина (магистраль)","Первый ПК","Ни один из них","Каждый PC"],"a":0},"result":"Шина (магистральный кабель)","why":"Все PC связаны только через шину — её обрыв разъединяет всех.","more":"У коаксиальной шины есть ещё проблема: без терминаторов на концах сигнал отражается и весь сегмент не работает."}]
   </script></div>
 </section>
 
@@ -748,7 +748,7 @@ h2{letter-spacing:.01em}
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4","out":"Kabellar: 6\nHar bir qurilmada port: 3"},{"in":"5","out":"Kabellar: 10\nHar bir qurilmada port: 4"},{"in":"10","out":"Kabellar: 45\nHar bir qurilmada port: 9"},{"in":"1","out":"Kabellar: 0\nHar bir qurilmada port: 0","nom":"bitta router"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4","out":"Kabellar: 6\nHar bir qurilmada port: 3"},{"in":"5","out":"Kabellar: 10\nHar bir qurilmada port: 4"},{"in":"10","out":"Kabellar: 45\nHar bir qurilmada port: 9"},{"in":"1","out":"Kabellar: 0\nHar bir qurilmada port: 0","nom":"один маршрутизатор"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"Kabellar: {n * (n - 1) // 2}")
@@ -760,7 +760,7 @@ print(f"Har bir qurilmada port: {n - 1}")
 sx, sy = map(int, input().split())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 0\n3\nPC-1 10 5\nPC-2 40 30\nPC-3 60 35","out":"PC-1: 18 m\nPC-2: 73 m\nPC-3: 98 m — 90 m dan uzun!\nJami: 189 m\nQutilar (305 m): 1"},{"in":"0 0\n4\nA 77 0\nB 0 77\nC 40 37\nD 70 7","out":"A: 80 m\nB: 80 m\nC: 80 m\nD: 80 m\nJami: 320 m\nQutilar (305 m): 2","nom":"bitta qutiga sig‘maydi"},{"in":"50 50\n2\nX 50 50\nY 20 140","out":"X: 3 m\nY: 123 m — 90 m dan uzun!\nJami: 126 m\nQutilar (305 m): 1","nom":"manfiy farqlar"},{"in":"10 10\n1\nZ 97 10","out":"Z: 90 m\nJami: 90 m\nQutilar (305 m): 1","nom":"aynan 90 m — me’yorda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3\nPC-1 10 5\nPC-2 40 30\nPC-3 60 35","out":"PC-1: 18 m\nPC-2: 73 m\nPC-3: 98 m — 90 m dan uzun!\nJami: 189 m\nQutilar (305 m): 1"},{"in":"0 0\n4\nA 77 0\nB 0 77\nC 40 37\nD 70 7","out":"A: 80 m\nB: 80 m\nC: 80 m\nD: 80 m\nJami: 320 m\nQutilar (305 m): 2","nom":"не помещается в один шкаф"},{"in":"50 50\n2\nX 50 50\nY 20 140","out":"X: 3 m\nY: 123 m — 90 m dan uzun!\nJami: 126 m\nQutilar (305 m): 1","nom":"отрицательные разности"},{"in":"10 10\n1\nZ 97 10","out":"Z: 90 m\nJami: 90 m\nQutilar (305 m): 1","nom":"ровно 90 м — в норме"}]</script>
   <script type="text/plain" class="yechim">
 sx, sy = map(int, input().split())
 n = int(input())
@@ -789,7 +789,7 @@ for _ in range(m):
 # 1) bog‘langanlikni tekshiring (BFS yoki DFS)
 # 2) shartlarni tartib bilan tekshiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5 4\n1 2\n1 3\n1 4\n1 5","out":"Yulduz"},{"in":"5 5\n1 2\n2 3\n3 4\n4 5\n5 1","out":"Halqa"},{"in":"4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4","out":"To‘liq bog‘langan"},{"in":"4 3\n1 2\n2 3\n3 4","out":"Chiziqli"},{"in":"7 6\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7","out":"Daraxt","nom":"yulduzlar yulduzi"},{"in":"5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 3","out":"Aralash"},{"in":"4 2\n1 2\n3 4","out":"Bog‘lanmagan"},{"in":"3 3\n1 2\n2 3\n1 3","out":"To‘liq bog‘langan","nom":"uchburchak: mesh tekshiruvi birinchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5 4\n1 2\n1 3\n1 4\n1 5","out":"Yulduz"},{"in":"5 5\n1 2\n2 3\n3 4\n4 5\n5 1","out":"Halqa"},{"in":"4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4","out":"To‘liq bog‘langan"},{"in":"4 3\n1 2\n2 3\n3 4","out":"Chiziqli"},{"in":"7 6\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7","out":"Daraxt","nom":"звезда звёзд"},{"in":"5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 3","out":"Aralash"},{"in":"4 2\n1 2\n3 4","out":"Bog‘lanmagan"},{"in":"3 3\n1 2\n2 3\n1 3","out":"To‘liq bog‘langan","nom":"треугольник: сначала проверка mesh"}]</script>
   <script type="text/plain" class="yechim">
 n, m = map(int, input().split())
 qo = {i: set() for i in range(1, n + 1)}
@@ -832,7 +832,7 @@ def boglanganmi(tug, qir):
     # tug — tugunlar to‘plami, qir — qirralar ro‘yxati
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nSW1 SW2\nSW1 SW3\nSW2 SW3\nSW3 PC1\nSW3 PC2","out":"SPOF: SW3\nKo‘priklar: 2","nom":"uchburchak yadro + kirish"},{"in":"4\nA B\nB C\nC D\nD A","out":"SPOF: yo‘q\nKo‘priklar: 0","nom":"halqa"},{"in":"3\nR1 SW1\nSW1 SW2\nSW2 PC1","out":"SPOF: SW1, SW2\nKo‘priklar: 3","nom":"zanjir"},{"in":"6\nCORE1 CORE2\nCORE1 ACC1\nCORE2 ACC1\nCORE1 ACC2\nCORE2 ACC2\nACC2 PC7","out":"SPOF: ACC2\nKo‘priklar: 1","nom":"ikki yadroli kampus"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nSW1 SW2\nSW1 SW3\nSW2 SW3\nSW3 PC1\nSW3 PC2","out":"SPOF: SW3\nKo‘priklar: 2","nom":"треугольное ядро + доступ"},{"in":"4\nA B\nB C\nC D\nD A","out":"SPOF: yo‘q\nKo‘priklar: 0","nom":"кольцо"},{"in":"3\nR1 SW1\nSW1 SW2\nSW2 PC1","out":"SPOF: SW1, SW2\nKo‘priklar: 3","nom":"цепочка"},{"in":"6\nCORE1 CORE2\nCORE1 ACC1\nCORE2 ACC1\nCORE1 ACC2\nCORE2 ACC2\nACC2 PC7","out":"SPOF: ACC2\nKo‘priklar: 1","nom":"кампус с двумя ядрами"}]</script>
   <script type="text/plain" class="yechim">
 m = int(input())
 qirralar = [tuple(input().split()) for _ in range(m)]
@@ -876,7 +876,7 @@ n = int(input())
 u, v = map(int, input().split())
 a, b = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n1 2\n1 2","out":"Oldin: 1\nKeyin: 5","nom":"aynan ular orasidagi kabel uzildi"},{"in":"8\n3 4\n2 6","out":"Oldin: 4\nKeyin: 4"},{"in":"10\n2 3\n1 4","out":"Oldin: 3\nKeyin: 7"},{"in":"5\n0 0\n1 3","out":"Oldin: 2\nKeyin: 2","nom":"uzilish yo‘q"},{"in":"7\n7 1\n6 2","out":"Oldin: 3\nKeyin: 4","nom":"halqani yopuvchi kabel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n1 2\n1 2","out":"Oldin: 1\nKeyin: 5","nom":"оборвался кабель именно между ними"},{"in":"8\n3 4\n2 6","out":"Oldin: 4\nKeyin: 4"},{"in":"10\n2 3\n1 4","out":"Oldin: 3\nKeyin: 7"},{"in":"5\n0 0\n1 3","out":"Oldin: 2\nKeyin: 2","nom":"прерывания нет"},{"in":"7\n7 1\n6 2","out":"Oldin: 3\nKeyin: 4","nom":"кабель, замыкающий кольцо"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 u, v = map(int, input().split())
@@ -908,7 +908,7 @@ print(f"Keyin: {yol({u, v})}")
   <script type="text/plain" class="kod">
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n40\n46\n47\n120","out":"1-qavat: 1 ta switch\n2-qavat: 1 ta switch\n3-qavat: 2 ta switch\n4-qavat: 3 ta switch\nJami: 7 ta switch, yadroda 14 port"},{"in":"2\n0\n92","out":"1-qavat: 0 ta switch\n2-qavat: 2 ta switch\nJami: 2 ta switch, yadroda 4 port","nom":"bo‘sh qavat"},{"in":"1\n1","out":"1-qavat: 1 ta switch\nJami: 1 ta switch, yadroda 2 port"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n40\n46\n47\n120","out":"1-qavat: 1 ta switch\n2-qavat: 1 ta switch\n3-qavat: 2 ta switch\n4-qavat: 3 ta switch\nJami: 7 ta switch, yadroda 14 port"},{"in":"2\n0\n92","out":"1-qavat: 0 ta switch\n2-qavat: 2 ta switch\nJami: 2 ta switch, yadroda 4 port","nom":"пустой этаж"},{"in":"1\n1","out":"1-qavat: 1 ta switch\nJami: 1 ta switch, yadroda 2 port"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 jami = 0
@@ -1003,7 +1003,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       svg.innerHTML=h;
       var names=function(arr){ return arr.map(function(i){return byId(i).name;}).join(', '); };
       if(!N.length){ an.textContent='Добавьте устройство.'; }
-      else an.textContent='Topologiya: '+A.type+'\nУстройств: '+A.n+'   Кабелей: '+A.m+(A.maxd?'   Самое загруженное устройство: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
+      else an.textContent='Топология: '+A.type+'\nУстройств: '+A.n+'   Кабелей: '+A.m+(A.maxd?'   Самое загруженное устройство: '+byId(A.center).name+' ('+A.maxd+' port)':'')+
         '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'нет'):'—')+'\nКабелей-мостов: '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' — нажмите на второе устройство для соединения':'')+(del?'\n[РЕЖИМ УДАЛЕНИЯ]':'');
       missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('Задание выполнено: '+ms.l.replace(/<[^>]+>/g,'')); } });
       if(root.querySelector('.tb-why')&&missions[0].why){ root.querySelector('.tb-why').innerHTML=missions[0].why(A,N,E,byId); }
@@ -1059,7 +1059,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   }
   function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
   var M2=[{k:'boss',l:'Сеть склада: ≥ 5 коммутаторов, ≥ 6 устройств, ≥ 1 маршрутизатор, в ядре нет SPOF и кабелей-мостов',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
-  var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Topologiya quruvchi');
+  var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Конструктор топологии');
   var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Босс: сеть склада без SPOF');
 })();
 </script>
@@ -1069,10 +1069,10 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Сколько каналов нужно для полного соединения 8 маршрутизаторов филиалов?","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
-   {"q":"В какой топологии центральное устройство — единая точка отказа?","o":["Yulduz","Полносвязная","Двунаправленное кольцо","Иерархическая с двумя ядрами"],"a":0,"e":"Все соединения проходят через центр."},
+   {"q":"В какой топологии центральное устройство — единая точка отказа?","o":["Звезда","Полносвязная","Двунаправленное кольцо","Иерархическая с двумя ядрами"],"a":0,"e":"Все соединения проходят через центр."},
    {"q":"5 коммутаторов соединены кольцом, STP отключён. Что будет?","o":["Широковещательные кадры крутятся вечно, сеть встаёт","Сеть работает быстрее","Ничего, кольцо безопасно","Работает только один коммутатор"],"a":0,"e":"На 2-м уровне нет TTL — кадры крутятся бесконечно. STP блокирует лишний порт."},
-   {"q":"Как правильно подключить помещение в 120 м от коммутатора?","o":["Оптический кабель или промежуточный коммутатор","Один кабель UTP на 120 м","Два соединённых кабеля UTP","Koaksial shina"],"a":0,"e":"Медный канал — до 100 м (стационарная часть 90 м)."},
-   {"q":"Граф связный, n = 7, m = 6, наибольшая степень 3. Какая это топология?","o":["Дерево","Yulduz","Halqa","Полносвязная"],"a":0,"e":"m = n − 1 — дерево; для звезды степень центра должна была быть 6."}]
+   {"q":"Как правильно подключить помещение в 120 м от коммутатора?","o":["Оптический кабель или промежуточный коммутатор","Один кабель UTP на 120 м","Два соединённых кабеля UTP","Коаксиальная шина"],"a":0,"e":"Медный канал — до 100 м (стационарная часть 90 м)."},
+   {"q":"Граф связный, n = 7, m = 6, наибольшая степень 3. Какая это топология?","o":["Дерево","Звезда","Кольцо","Полносвязная"],"a":0,"e":"m = n − 1 — дерево; для звезды степень центра должна была быть 6."}]
   </script></div>
 </section>
 
@@ -1321,7 +1321,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

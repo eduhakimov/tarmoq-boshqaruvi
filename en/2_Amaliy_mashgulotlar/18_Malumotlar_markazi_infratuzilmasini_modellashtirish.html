@@ -651,7 +651,7 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"Power budget","d":"The maximum electrical power allotted to a rack or a hall (kW). Usually 80% of the breaker rating is taken."},
-   {"t":"BTU/soat","d":"A unit of heat: 1 W ≈ 3.412 BTU/h. 12,000 BTU/h = 1 “ton of cooling”."},
+   {"t":"BTU/h","d":"A unit of heat: 1 W ≈ 3.412 BTU/h. 12,000 BTU/h = 1 “ton of cooling”."},
    {"t":"N+1","d":"One spare is added to the N devices required: if 4 air conditioners are needed, 5 are installed."},
    {"t":"Series availability","d":"A chain of components: A = A1 × A2 × … If one fails, the system stops."},
    {"t":"Parallel availability","d":"Redundant components: A = 1 − (1 − A1)(1 − A2). The system stops only when both fail at the same time."},
@@ -825,7 +825,7 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Two air conditioners, one loss","task":"<p>The hall load is 50 kW. Two cooling units of 30 kW each are installed. One has been stopped for maintenance.</p>","predict":{"q":"What happens?","o":["Nothing — 60 kW is enough","The hall will overheat: the remaining 30 kW < 50 kW","Cooling becomes twice as fast","PUE drops to 1.0"],"a":1},"result":"The hall temperature rises","why":"⌈50/30⌉ = 2 units — that is N. N+1 would have required 3 units.","more":"Maintenance counts just like a “failure” — and that is the main requirement of Tier III: any part must be able to be switched off for repair."},
    {"t":"PDU and 2N","task":"<p>Rack load 7000 W, PDUs — 2 × 32 A (A/B). Each PDU is carrying about half of the load: 3500 W.</p>","predict":{"q":"What if PDU A goes off?","o":["PDU B carries the 7000 W — no problem","PDU B's budget (5888 W) is exceeded — the breaker may trip","The servers run at half power","Nothing changes, because the load is split"],"a":1},"result":"PDU B is overloaded","why":"In 2N each side must be able to carry the <b>whole</b> load. 3500 + 3500 looks “normal”, but that is deceptive.","more":"Rule: the sum of the A and B loads must not exceed the budget of one PDU."},
-   {"t":"The chain and the weak link","task":"<p>System: power feed 99.9% → ATS 99.99% → two parallel UPSs (99.9% each).</p>","predict":{"q":"What limits availability the most?","o":["UPS lar","ATS","Shahar kiritishi","All are equal"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"Parallel UPSs ≈ 99.9999%, ATS 99.99%; the lowest figure is the single power feed. A chain is no stronger than its weakest link.","more":"That is why Tier III/IV centres require two independent power feeds and a generator."},
+   {"t":"The chain and the weak link","task":"<p>System: power feed 99.9% → ATS 99.99% → two parallel UPSs (99.9% each).</p>","predict":{"q":"What limits availability the most?","o":["UPS units","ATS","City uplink","All are equal"],"a":2},"result":"City uplink (99.9%)","why":"Parallel UPSs ≈ 99.9999%, ATS 99.99%; the lowest figure is the single power feed. A chain is no stronger than its weakest link.","more":"That is why Tier III/IV centres require two independent power feeds and a generator."},
    {"t":"Oversubscription","task":"<p>Leaf: 48 × 10G server ports, 2 × 40G uplinks.</p>","predict":{"q":"What is the ratio?","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6. This is very high — with a lot of east-west traffic there will be congestion.","more":"It is usually recommended not to exceed 3:1; with 4 × 40G uplinks it becomes 3:1."}]
   </script></div>
 </section>
@@ -854,7 +854,7 @@ stoyka = int(input())
 zaxira = int(input())
 qurilmalar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"42\n4\n2 2 2 1 1 1 1 4","out":"Sig‘adi, bo‘sh: 24 U"},{"in":"42\n2\n4 4 4 4 4 4 4 4 4 4","out":"Sig‘adi, bo‘sh: 0 U","nom":"aynan to‘ldi: 40+2=42"},{"in":"24\n2\n4 4 4 4 4 4","out":"Sig‘maydi, yetishmaydi: 2 U"},{"in":"42\n0\n1","out":"Sig‘adi, bo‘sh: 41 U"}]</script>
+  <script type="application/json" class="testlar">[{"in":"42\n4\n2 2 2 1 1 1 1 4","out":"Sig‘adi, bo‘sh: 24 U"},{"in":"42\n2\n4 4 4 4 4 4 4 4 4 4","out":"Sig‘adi, bo‘sh: 0 U","nom":"exactly full: 40+2=42"},{"in":"24\n2\n4 4 4 4 4 4","out":"Sig‘maydi, yetishmaydi: 2 U"},{"in":"42\n0\n1","out":"Sig‘adi, bo‘sh: 41 U"}]</script>
   <script type="text/plain" class="yechim">
 stoyka = int(input())
 zaxira = int(input())
@@ -888,7 +888,7 @@ print(f"Yillik xarajat: {round(umumiy * 8760 * tarif / 1000000)} mln so‘m")
 yuk = float(input())
 modul = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"130\n50","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"100\n50","out":"N: 2\nN+1: 3\n2N: 4","nom":"aniq bo‘linadi"},{"in":"72.5\n25","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"10\n40","out":"N: 1\nN+1: 2\n2N: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"130\n50","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"100\n50","out":"N: 2\nN+1: 3\n2N: 4","nom":"divides evenly"},{"in":"72.5\n25","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"10\n40","out":"N: 1\nN+1: 2\n2N: 2"}]</script>
   <script type="text/plain" class="yechim">
 import math
 yuk = float(input())
@@ -946,7 +946,7 @@ for i in range(n):
     nom, soni = input().split()
     segmentlar.append((nom, int(soni), i))
   </script>
-  <script type="application/json" class="testlar">[{"in":"10.250.0.0/22\n4\nidrac 180\npdu 40\nswitch 20\nkonsol 6","out":"idrac: 10.250.0.0/24\npdu: 10.250.1.0/26\nswitch: 10.250.1.64/27\nkonsol: 10.250.1.96/28"},{"in":"192.168.100.0/24\n3\nups 10\nkamera 60\nkvm 2","out":"kamera: 192.168.100.0/26\nups: 192.168.100.64/28\nkvm: 192.168.100.80/29"},{"in":"10.0.0.0/26\n2\na 40\nb 30","out":"Blok yetarli emas"},{"in":"172.16.0.0/23\n2\nsw 30\nbmc 30","out":"sw: 172.16.0.0/26\nbmc: 172.16.0.64/26","nom":"teng sonlar — kiritilish tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10.250.0.0/22\n4\nidrac 180\npdu 40\nswitch 20\nkonsol 6","out":"idrac: 10.250.0.0/24\npdu: 10.250.1.0/26\nswitch: 10.250.1.64/27\nkonsol: 10.250.1.96/28"},{"in":"192.168.100.0/24\n3\nups 10\nkamera 60\nkvm 2","out":"kamera: 192.168.100.0/26\nups: 192.168.100.64/28\nkvm: 192.168.100.80/29"},{"in":"10.0.0.0/26\n2\na 40\nb 30","out":"Blok yetarli emas"},{"in":"172.16.0.0/23\n2\nsw 30\nbmc 30","out":"sw: 172.16.0.0/26\nbmc: 172.16.0.64/26","nom":"equal counts — input order"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 blok = ipaddress.ip_network(input())
@@ -996,7 +996,7 @@ blok = float(input())
 soni = round(yuk / blok)
 print("Bloklar:", soni)
   </script>
-  <script type="application/json" class="testlar">[{"in":"50\n30","out":"Bloklar: 3"},{"in":"60\n30","out":"Bloklar: 3","nom":"aniq bo‘linadi"},{"in":"61\n30","out":"Bloklar: 4"},{"in":"10\n30","out":"Bloklar: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50\n30","out":"Bloklar: 3"},{"in":"60\n30","out":"Bloklar: 3","nom":"divides evenly"},{"in":"61\n30","out":"Bloklar: 4"},{"in":"10\n30","out":"Bloklar: 2"}]</script>
   <script type="text/plain" class="yechim">
 import math
 yuk = float(input())
@@ -1030,7 +1030,7 @@ yuklar = [float(input()) for _ in range(n)]
 ups_m, sov_m = map(float, input().split())
 # hisobotni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"8\n9\n8.5\n8\n8\n8\n8\n7.5\n7.5\n25 30","out":"IT yuk: 64.5 kW\nEng og‘ir stoyka: 9.0 kW (ogohlantirish)\nUPS (N+1): 4 x 25 kW\nSovutish (N+1): 4 x 30 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 813.6 MWh"},{"in":"4\n5\n5\n6\n4\n20 25","out":"IT yuk: 20.0 kW\nEng og‘ir stoyka: 6.0 kW\nUPS (N+1): 2 x 20 kW\nSovutish (N+1): 2 x 25 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 252.3 MWh"},{"in":"3\n8\n8\n8\n12 10","out":"IT yuk: 24.0 kW\nEng og‘ir stoyka: 8.0 kW\nUPS (N+1): 3 x 12 kW\nSovutish (N+1): 4 x 10 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 302.7 MWh","nom":"8.0 — chegara, ogohlantirishsiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8\n9\n8.5\n8\n8\n8\n8\n7.5\n7.5\n25 30","out":"IT yuk: 64.5 kW\nEng og‘ir stoyka: 9.0 kW (ogohlantirish)\nUPS (N+1): 4 x 25 kW\nSovutish (N+1): 4 x 30 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 813.6 MWh"},{"in":"4\n5\n5\n6\n4\n20 25","out":"IT yuk: 20.0 kW\nEng og‘ir stoyka: 6.0 kW\nUPS (N+1): 2 x 20 kW\nSovutish (N+1): 2 x 25 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 252.3 MWh"},{"in":"3\n8\n8\n8\n12 10","out":"IT yuk: 24.0 kW\nEng og‘ir stoyka: 8.0 kW\nUPS (N+1): 3 x 12 kW\nSovutish (N+1): 4 x 10 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 302.7 MWh","nom":"8.0 — threshold, no warning"}]</script>
     <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -1052,10 +1052,10 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The rack load is 4.5 kW. About how much heat does it give off?","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
+  [{"q":"The rack load is 4.5 kW. About how much heat does it give off?","o":["≈ 15 354 BTU/h","≈ 4 500 BTU/h","≈ 1 319 BTU/h","≈ 54 000 BTU/h"],"a":0,"e":"4500 × 3,412 = 15 354."},
    {"q":"Hall load 95 kW, a cooling unit is 30 kW. How many units for N+1?","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
    {"q":"Two parallel components, 98% each. Their combined availability?","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
-   {"q":"The smallest prefix of a management subnet for 150 devices (including the gateway)?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
+   {"q":"The smallest prefix of a management subnet for 150 devices (including the gateway)?","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, so a /24 with 256 addresses."},
    {"q":"When rows face each other with their fronts, what is the aisle between them?","o":["Cold aisle","Hot aisle","Cable aisle","Mixed aisle"],"a":0,"e":"Servers draw in air from the front, so cold air is supplied to the middle."}]
   </script></div>
 </section>
@@ -1306,7 +1306,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

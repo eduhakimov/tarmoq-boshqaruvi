@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Port skanerlash","d":"向大量端口发送请求，以确定哪些端口开放。SYN 扫描中，应答 SYN-ACK 表示开放，RST 表示关闭。"},
+   {"t":"端口扫描","d":"向大量端口发送请求，以确定哪些端口开放。SYN 扫描中，应答 SYN-ACK 表示开放，RST 表示关闭。"},
    {"t":"显示过滤器（Wireshark）","d":"从捕获的数据包中筛出所需内容的表达式：ip.src == 10.0.0.5 && tcp.port == 22。"},
-   {"t":"ARP spoofing","d":"用伪造的 ARP 应答把自己的 MAC 地址绑定到其他设备（多为网关）的 IP 上，使流量经过自己（MITM）。"},
+   {"t":"ARP 欺骗","d":"用伪造的 ARP 应答把自己的 MAC 地址绑定到其他设备（多为网关）的 IP 上，使流量经过自己（MITM）。"},
    {"t":"IDS / IPS","d":"检测（Intrusion Detection）并阻止（Prevention）攻击的系统：Suricata、Snort、Zeek。"},
    {"t":"指标（IoC）","d":"Indicator of Compromise——入侵指标：攻击者 IP、恶意域名、文件哈希。"},
    {"t":"fail2ban","d":"监视日志、用防火墙临时封禁多次尝试失败的 IP 的服务。"},
    {"t":"SIEM","d":"集中收集、关联分析各类来源日志并告警的系统（Wazuh、Splunk、ELK）。"},
-   {"t":"Typosquatting","d":"模仿知名名称、替换字母的假域名（c1ick、payrne）——用于钓鱼。"}
+   {"t":"误植域名（Typosquatting）","d":"模仿知名名称、替换字母的假域名（c1ick、payrne）——用于钓鱼。"}
   ]
   </script></div>
 </section>
@@ -726,7 +726,7 @@ $ ip neigh show 10.0.0.1
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: tun.pcap——35个数据包</h4>
     <div class="a21-bar"><input class="a21-f" type="text" spellcheck="false" autocomplete="off" placeholder="显示过滤器，例如：ip.src == 45.155.205.12" aria-label="显示过滤器"><button class="btn sm primary a21-ap" type="button">应用</button><button class="btn sm a21-cl" type="button">清除</button></div>
-    <div class="a21-tw"><table><thead><tr><th>没有.</th><th>时间</th><th>来源</th><th>地址</th><th>协议</th><th>长度</th><th>数据</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
+    <div class="a21-tw"><table><thead><tr><th>No.</th><th>时间</th><th>来源</th><th>地址</th><th>协议</th><th>长度</th><th>数据</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
     <div class="a21-st"></div>
     <div class="a21-task"><select class="a21-sel" aria-label="任务"></select><button class="btn sm primary a21-chk" type="button">:ik-tekshir: 检查</button></div>
     <div class="a21-out">选择任务并编写过滤器。</div>
@@ -782,7 +782,7 @@ $ ip neigh show 10.0.0.1
       function orE(){var a=andE();while(peek()==='||'){k++;var b=andE();a=(function(a,b){return function(p){return a(p)||b(p);};})(a,b);}return a;}
       function andE(){var a=notE();while(peek()==='&&'){k++;var b=notE();a=(function(a,b){return function(p){return a(p)&&b(p);};})(a,b);}return a;}
       function notE(){if(peek()==='!'){k++;var a=notE();return function(p){return !a(p);};}return prim();}
-      function prim(){var x=peek();if(x===undefined)throw new Error('Ifoda tugallanmagan');
+      function prim(){var x=peek();if(x===undefined)throw new Error('表达式不完整');
         if(x==='('){k++;var e=orE();eat(')');return e;}
         k++;
         if(FIELDS[x]){var f=FIELDS[x],op=peek();
@@ -830,7 +830,7 @@ $ ip neigh show 10.0.0.1
   })();
   </script>
   <div class="w-quiz" data-title="从抓包记录得出的结论"><script type="application/json">
-  [{"q":"扫描器 45.155.205.12 发现了哪些开放端口？","o":["22, 80, 443","21, 3389","全部 11 个端口","Hech biri"],"a":0,"e":"服务器只在 22、80 和 443 上回应了 SYN-ACK（第 8 题的过滤器）。"},
+  [{"q":"扫描器 45.155.205.12 发现了哪些开放端口？","o":["22, 80, 443","21, 3389","全部 11 个端口","以上都不是"],"a":0,"e":"服务器只在 22、80 和 443 上回应了 SYN-ACK（第 8 题的过滤器）。"},
    {"q":"进行 ARP 欺骗的设备的 MAC 地址是什么？","o":["f4:4d:30:6b:9e:21","0c:84:dc:aa:11:01","52:54:00:12:34:56","3c:52:82:0a:bb:50"],"a":0,"e":"以网关 IP 名义应答的地址与真实网关 MAC（0c:84:…）不同。"},
    {"q":"计算机 10.0.0.77 的 DNS 查询可能说明什么？","o":["带长随机子域名的 TXT 查询——疑似恶意软件通信（DNS 隧道/C2）","打开普通网页","DHCP 错误","打印机驱动更新"],"a":0,"e":"随机的长子域名和可疑域名是典型的 IoC；应隔离该计算机进行检查。"}]
   </script></div>
@@ -885,9 +885,9 @@ show ip arp inspection statistics vlan 10</pre>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Filtr: ip.addr != ...","task":"<p>在 Wireshark 中输入了过滤器 <code>ip.addr != 10.0.0.10</code>。假设抓包中每个 IP 数据包的源地址或目的地址都是 10.0.0.10（实验用的 tun.pcap 并非如此：10.0.0.77 → 8.8.8.8 的 DNS 包能通过该过滤器）。</p>","predict":{"q":"会显示多少个数据包？","o":["Hech biri","全部","只有服务器发出的","只有发给服务器的"],"a":0},"result":"一个都没有（逻辑上是：源和目的都不是 10.0.0.10 的数据包）","why":"在新版 Wireshark 中，<code>!=</code> 的含义是“所有值都不相等”（旧版本中容易混淆）。更清晰的写法是：<code>!(ip.addr == 10.0.0.10)</code>。","more":"拿不准时用括号和 <code>!</code>——过滤器的含义就很明确。"},
+  [{"t":"过滤器：ip.addr != ...","task":"<p>在 Wireshark 中输入了过滤器 <code>ip.addr != 10.0.0.10</code>。假设抓包中每个 IP 数据包的源地址或目的地址都是 10.0.0.10（实验用的 tun.pcap 并非如此：10.0.0.77 → 8.8.8.8 的 DNS 包能通过该过滤器）。</p>","predict":{"q":"会显示多少个数据包？","o":["以上都不是","全部","只有服务器发出的","只有发给服务器的"],"a":0},"result":"一个都没有（逻辑上是：源和目的都不是 10.0.0.10 的数据包）","why":"在新版 Wireshark 中，<code>!=</code> 的含义是“所有值都不相等”（旧版本中容易混淆）。更清晰的写法是：<code>!(ip.addr == 10.0.0.10)</code>。","more":"拿不准时用括号和 <code>!</code>——过滤器的含义就很明确。"},
    {"t":"被过滤的端口","task":"<p>防火墙对到达 3389 端口的数据包静默丢弃（DROP）。扫描器发送 SYN。</p>","predict":{"q":"nmap 会如何显示该端口？","o":["open","closed","filtered","unknown"],"a":2},"result":"filtered","why":"没有应答——nmap 无法判断端口是开放还是关闭。若收到 RST，则为 closed。","more":"因此用 DROP 代替 REJECT，攻击者得到的信息更少。"},
-   {"t":"fail2ban 与管理员","task":"<p>管理员 10.0.0.50 输错密码 6 次，他的 IP 在 <code>ignoreip</code> 中。</p>","predict":{"q":"会发生什么？","o":["管理员被封禁 1 小时","Bloklanmaydi","服务器关机","整个子网被封禁"],"a":1},"result":"Bloklanmaydi","why":"ignoreip 列表中的地址永远不会被封禁。","more":"但不要把 ignoreip 设得过宽（例如整个 0.0.0.0/0）——否则防护就毫无意义。"}]
+   {"t":"fail2ban 与管理员","task":"<p>管理员 10.0.0.50 输错密码 6 次，他的 IP 在 <code>ignoreip</code> 中。</p>","predict":{"q":"会发生什么？","o":["管理员被封禁 1 小时","不会被拦截","服务器关机","整个子网被封禁"],"a":1},"result":"不会被拦截","why":"ignoreip 列表中的地址永远不会被封禁。","more":"但不要把 ignoreip 设得过宽（例如整个 0.0.0.0/0）——否则防护就毫无意义。"}]
   </script></div>
 </section>
 
@@ -922,7 +922,7 @@ else:
   <script type="text/plain" class="kod">
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n10.0.0.1 0c:84:dc:aa:11:01\n10.0.0.10 52:54:00:12:34:56\n10.0.0.1 F4:4D:30:6B:9E:21\n10.0.0.1 0c:84:dc:aa:11:01","out":"ARP SPOOF: 10.0.0.1 -> 0c:84:dc:aa:11:01, f4:4d:30:6b:9e:21"},{"in":"2\n10.0.0.1 aa:aa:aa:aa:aa:aa\n10.0.0.1 AA:AA:AA:AA:AA:AA","out":"ARP jadvali toza","nom":"katta-kichik harf — bir xil MAC"},{"in":"4\n10.0.0.9 bb:00:00:00:00:02\n10.0.0.9 bb:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:02","out":"ARP SPOOF: 10.0.0.1 -> cc:00:00:00:00:01, cc:00:00:00:00:02\nARP SPOOF: 10.0.0.9 -> bb:00:00:00:00:01, bb:00:00:00:00:02"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.0.0.1 0c:84:dc:aa:11:01\n10.0.0.10 52:54:00:12:34:56\n10.0.0.1 F4:4D:30:6B:9E:21\n10.0.0.1 0c:84:dc:aa:11:01","out":"ARP SPOOF: 10.0.0.1 -> 0c:84:dc:aa:11:01, f4:4d:30:6b:9e:21"},{"in":"2\n10.0.0.1 aa:aa:aa:aa:aa:aa\n10.0.0.1 AA:AA:AA:AA:AA:AA","out":"ARP jadvali toza","nom":"大小写不同——同一个 MAC"},{"in":"4\n10.0.0.9 bb:00:00:00:00:02\n10.0.0.9 bb:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:02","out":"ARP SPOOF: 10.0.0.1 -> cc:00:00:00:00:01, cc:00:00:00:00:02\nARP SPOOF: 10.0.0.9 -> bb:00:00:00:00:01, bb:00:00:00:00:02"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 jadval = {}
@@ -1013,7 +1013,7 @@ import ipaddress
 port = input()
 iplar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"22\n103.77.42.9 45.155.205.12 103.77.42.9 9.8.7.6","out":"iptables -I INPUT -s 9.8.7.6 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 45.155.205.12 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 103.77.42.9 -p tcp --dport 22 -j DROP\nJami: 3 qoida","nom":"raqamli saralash (9 < 45 < 103)"},{"in":"all\n45.155.205.12","out":"iptables -I INPUT -s 45.155.205.12 -j DROP\nJami: 1 qoida"}]</script>
+  <script type="application/json" class="testlar">[{"in":"22\n103.77.42.9 45.155.205.12 103.77.42.9 9.8.7.6","out":"iptables -I INPUT -s 9.8.7.6 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 45.155.205.12 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 103.77.42.9 -p tcp --dport 22 -j DROP\nJami: 3 qoida","nom":"按数值排序（9 < 45 < 103）"},{"in":"all\n45.155.205.12","out":"iptables -I INPUT -s 45.155.205.12 -j DROP\nJami: 1 qoida"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 port = input()
@@ -1060,7 +1060,7 @@ n = int(input())
 k = int(input())
 # hisobotni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\n9\nFW DROP src=45.155.205.12 dpt=23\nFW DROP src=45.155.205.12 dpt=3389\nAUTH FAIL user=root src=103.77.42.9\nAUTH FAIL user=admin src=103.77.42.9\nWEB 45.155.205.12 GET /p?id=1 union select 1,2\nWEB 198.51.100.7 GET /index.html\nAUTH FAIL user=test src=103.77.42.9\nFW DROP src=91.1.2.3 dpt=445\nAUTH FAIL user=root src=103.77.42.9","out":"FW: 3, AUTH: 4, WEB: 1\nEng faol: 103.77.42.9 (4 hodisa)\nBloklash: 45.155.205.12, 103.77.42.9"},{"in":"2\n2\nWEB 1.1.1.1 GET /\nWEB 2.2.2.2 GET /about","out":"FW: 0, AUTH: 0, WEB: 0\nEng faol: yo‘q\nBloklash: yo‘q","nom":"hujum yo‘q"},{"in":"2\n4\nFW DROP src=20.0.0.1 dpt=22\nWEB 3.0.0.1 GET /../../etc/passwd\nFW DROP src=3.0.0.1 dpt=80\nAUTH FAIL user=x src=20.0.0.1","out":"FW: 2, AUTH: 1, WEB: 1\nEng faol: 3.0.0.1 (2 hodisa)\nBloklash: 3.0.0.1, 20.0.0.1","nom":"teng — raqamli kichik IP"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\n9\nFW DROP src=45.155.205.12 dpt=23\nFW DROP src=45.155.205.12 dpt=3389\nAUTH FAIL user=root src=103.77.42.9\nAUTH FAIL user=admin src=103.77.42.9\nWEB 45.155.205.12 GET /p?id=1 union select 1,2\nWEB 198.51.100.7 GET /index.html\nAUTH FAIL user=test src=103.77.42.9\nFW DROP src=91.1.2.3 dpt=445\nAUTH FAIL user=root src=103.77.42.9","out":"FW: 3, AUTH: 4, WEB: 1\nEng faol: 103.77.42.9 (4 hodisa)\nBloklash: 45.155.205.12, 103.77.42.9"},{"in":"2\n2\nWEB 1.1.1.1 GET /\nWEB 2.2.2.2 GET /about","out":"FW: 0, AUTH: 0, WEB: 0\nEng faol: yo‘q\nBloklash: yo‘q","nom":"没有攻击"},{"in":"2\n4\nFW DROP src=20.0.0.1 dpt=22\nWEB 3.0.0.1 GET /../../etc/passwd\nFW DROP src=3.0.0.1 dpt=80\nAUTH FAIL user=x src=20.0.0.1","out":"FW: 2, AUTH: 1, WEB: 1\nEng faol: 3.0.0.1 (2 hodisa)\nBloklash: 3.0.0.1, 20.0.0.1","nom":"并列——数值较小的 IP"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1099,8 +1099,8 @@ print("Bloklash: " + (", ".join(blok) if blok else "yo‘q"))
   [{"q":"要显示同一来源发往数百个不同端口的 SYN 包，最精确的过滤器是哪个？","o":["ip.src == X && tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp","ip.addr == X","tcp.flags.ack == 1"],"a":0,"e":"来源 + 纯 SYN；然后在 Conversations 中查看端口数量。"},
    {"q":"交换机层面防御 ARP 欺骗的手段是什么？","o":["Dynamic ARP Inspection（配合 DHCP snooping）","STP","VLAN trunk","Port mirroring"],"a":0,"e":"DAI 将 ARP 应答与 DHCP snooping 数据库进行比对。"},
    {"q":"fail2ban 中“findtime = 10m, maxretry = 5”表示什么？","o":["10 分钟内失败 5 次，该 IP 被封禁","封禁 5 分钟","每 10 分钟封禁 5 个 IP","密码必须为 5 个字符"],"a":0,"e":"而 bantime 决定封禁时长。"},
-   {"q":"nmap 结果中的“filtered”表示什么？","o":["没有收到应答——数据包可能被防火墙丢弃","Port ochiq","端口关闭（收到了 RST）","已识别出服务版本"],"a":0,"e":"DROP 规则让扫描器得到的信息更少。"},
-   {"q":"域名“c1ick.uz”是哪种攻击的迹象？","o":["Typosquatting（钓鱼域名）","DDoS","ARP spoofing","SQL injection"],"a":0,"e":"字母“l”被替换成数字“1”——这是假域名。"}]
+   {"q":"nmap 结果中的“filtered”表示什么？","o":["没有收到应答——数据包可能被防火墙丢弃","端口开放","端口关闭（收到了 RST）","已识别出服务版本"],"a":0,"e":"DROP 规则让扫描器得到的信息更少。"},
+   {"q":"域名“c1ick.uz”是哪种攻击的迹象？","o":["Typosquatting（钓鱼域名）","DDoS","ARP 欺骗","SQL 注入（SQL injection）"],"a":0,"e":"字母“l”被替换成数字“1”——这是假域名。"}]
   </script></div>
 </section>
 
@@ -1350,7 +1350,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

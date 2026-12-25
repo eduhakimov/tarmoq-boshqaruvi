@@ -650,7 +650,7 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Soket (socket)","d":"One end of a connection: IP address + port + protocol. A TCP connection is identified by four values: source IP, source port, destination IP, destination port."},
+   {"t":"Socket","d":"One end of a connection: IP address + port + protocol. A TCP connection is identified by four values: source IP, source port, destination IP, destination port."},
    {"t":"Ephemeral (dynamic) port","d":"A port a client takes temporarily for a connection. According to IANA 49152–65535; Windows uses this range too, Linux usually 32768–60999."},
    {"t":"Three-way handshake","d":"Three-way handshake: SYN → SYN-ACK → ACK. Both sides exchange initial sequence numbers (ISN) and establish the connection."},
    {"t":"Seq / Ack","d":"Seq is the sequence number of the first byte in the segment. Ack is the number of the next byte the receiver expects (everything before it has been received)."},
@@ -754,7 +754,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       {d:-1,f:'SYN, ACK',s:9000,a:4001,l:0,q:['a'],m:'The server agrees: it sends its ISN=9000 and acknowledges the client\'s SYN: Ack = 4000 + 1.'},
       {d:1,f:'ACK',s:4001,a:9001,l:0,cs:'ESTABLISHED',ss:'ESTABLISHED',q:['s','a'],m:'The three-way handshake is complete. Both sides are ESTABLISHED.'},
       {d:1,f:'PSH, ACK',s:4001,a:9001,l:300,q:['s'],m:'HTTP request: 300 bytes. The ACK-only segment did not advance Seq, so Seq is still 4001.'},
-      {d:-1,f:'ACK',s:9001,a:4301,l:0,q:['a'],m:'Server 300 baytni oldi: Ack = 4001 + 300 = 4301.'},
+      {d:-1,f:'ACK',s:9001,a:4301,l:0,q:['a'],m:'The server received 300 bytes: Ack = 4001 + 300 = 4301.'},
       {d:-1,f:'ACK',s:9001,a:4301,l:1000,m:'Part 1 of the response: 1000 bytes, Seq=9001.'},
       {d:-1,f:'ACK',s:10001,a:4301,l:1000,q:['s'],m:'Part 2: Seq = 9001 + 1000 = 10001.'},
       {d:-1,f:'PSH, ACK',s:11001,a:4301,l:600,q:['s'],m:'Part 3: 600 bytes, Seq = 10001 + 1000 = 11001.'},
@@ -787,7 +787,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
         var col=g.lost?'#FB7185':(g.re?'#FBBF24':(g.dup?'#F472B6':(g.d>0?'#FDE68A':'#67E8F9')));
         if(g.lost){ var mx=(a+b)/2, my=(y+y2)/2; svg.appendChild(el('line',{x1:a,y1:y,x2:mx,y2:my,stroke:col,'stroke-width':2,'stroke-dasharray':'5 4'})); txt(mx,my+5,'✕','#FB7185','middle',18); }
         else { svg.appendChild(el('line',{x1:a,y1:y,x2:b,y2:y2,stroke:col,'stroke-width':2})); var ang=Math.atan2(y2-y,b-a); svg.appendChild(el('path',{d:'M'+b+','+y2+' l'+(-9*Math.cos(ang-0.4))+','+(-9*Math.sin(ang-0.4))+' l'+(9*Math.cos(ang-0.4)-9*Math.cos(ang+0.4))+','+(9*Math.sin(ang-0.4)-9*Math.sin(ang+0.4))+'z',fill:col})); }
-        txt((a+b)/2,y+(y2-y)/2-5,(i+1)+'. ['+g.f+'] Seq='+g.s+(g.f.indexOf('ACK')>=0?' Ack='+g.a:'')+' Len='+g.l+(g.re?' (qayta)':'')+(g.dup?' (dup)':''),col,'middle',10);
+        txt((a+b)/2,y+(y2-y)/2-5,(i+1)+'. ['+g.f+'] Seq='+g.s+(g.f.indexOf('ACK')>=0?' Ack='+g.a:'')+' Len='+g.l+(g.re?' (resent)':'')+(g.dup?' (dup)':''),col,'middle',10);
         if(g.cs){ cs=g.cs; txt(X1-8,y2+4,cs,'#FBBF24','end',10); } if(g.ss){ ss=g.ss; txt(X2+8,y2+4,ss,'#22D3EE','start',10); }
       }
       if(step===seq.length&&cs==='TIME_WAIT') txt(X1-8,Y0+DY*seq.length+8,'→ CLOSED','#748094','end',10);
@@ -797,7 +797,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       N.forEach(function(g,i){ var tr=document.createElement('tr');
         function cell(k,v){ var td=document.createElement('td'); if(g.q&&g.q.indexOf(k)>=0){ var inp=document.createElement('input'); inp.dataset.v=v; inp.setAttribute('aria-label',(i+1)+'-segment '+k); td.appendChild(inp); } else td.textContent=v; return td; }
         var c0=document.createElement('td'); c0.textContent=i+1; tr.appendChild(c0);
-        var c1=document.createElement('td'); c1.textContent=g.d>0?'mijoz → server':'server → client'; tr.appendChild(c1);
+        var c1=document.createElement('td'); c1.textContent=g.d>0?'client → server':'server → client'; tr.appendChild(c1);
         var c2=document.createElement('td'); c2.textContent=g.f; tr.appendChild(c2);
         tr.appendChild(cell('s',g.s)); tr.appendChild(cell('a',g.f.indexOf('ACK')>=0?g.a:'—')); var c5=document.createElement('td'); c5.textContent=g.l; tr.appendChild(c5);
         tb.appendChild(tr); }); }
@@ -872,7 +872,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
   <p class="lead-p">Easy → hard. In the Python tasks use <code>input()</code> without a prompt and press the <b>Check</b> button.</p>
 
   <div class="w-match" data-title="1. Service → transport and port"><script type="application/json">
-  [["Web page (HTTPS, HTTP/2)","TCP 443"],["Ordinary DNS query","UDP 53"],["DHCP mijoz","UDP 68"],["Remote management of a Linux server","TCP 22"],["Time synchronization (NTP)","UDP 123"],["Windows shared folders (SMB)","TCP 445"]]
+  [["Web page (HTTPS, HTTP/2)","TCP 443"],["Ordinary DNS query","UDP 53"],["DHCP client","UDP 68"],["Remote management of a Linux server","TCP 22"],["Time synchronization (NTP)","UDP 123"],["Windows shared folders (SMB)","TCP 445"]]
   </script></div>
 
   <div class="w-order" data-title="2. The order of closing a TCP connection (the client starts)"><script type="application/json">
@@ -884,7 +884,7 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
 n = int(input())
 portlar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n443 3389 51544 70000","out":"443 — tizim\n3389 — ro‘yxatdan o‘tgan\n51544 — dinamik\n70000 — noto‘g‘ri"},{"in":"5\n0 1023 1024 49151 49152","out":"0 — tizim\n1023 — tizim\n1024 — ro‘yxatdan o‘tgan\n49151 — ro‘yxatdan o‘tgan\n49152 — dinamik","nom":"chegaralar"},{"in":"2\n65535 -1","out":"65535 — dinamik\n-1 — noto‘g‘ri"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n443 3389 51544 70000","out":"443 — tizim\n3389 — ro‘yxatdan o‘tgan\n51544 — dinamik\n70000 — noto‘g‘ri"},{"in":"5\n0 1023 1024 49151 49152","out":"0 — tizim\n1023 — tizim\n1024 — ro‘yxatdan o‘tgan\n49151 — ro‘yxatdan o‘tgan\n49152 — dinamik","nom":"boundaries"},{"in":"2\n65535 -1","out":"65535 — dinamik\n-1 — noto‘g‘ri"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 portlar = list(map(int, input().split()))
@@ -906,7 +906,7 @@ isn = int(input())
 uzunliklar = list(map(int, input().split()))
 seq = isn + 1   # SYN 1 ta raqamni «egallaydi»
   </script>
-  <script type="application/json" class="testlar">[{"in":"4000\n300 200","out":"Segment 1: Seq=4001 Len=300 -> Ack=4301\nSegment 2: Seq=4301 Len=200 -> Ack=4501\nFIN: Seq=4501 -> Ack=4502"},{"in":"0\n1460 1460 80","out":"Segment 1: Seq=1 Len=1460 -> Ack=1461\nSegment 2: Seq=1461 Len=1460 -> Ack=2921\nSegment 3: Seq=2921 Len=80 -> Ack=3001\nFIN: Seq=3001 -> Ack=3002","nom":"nisbiy raqamlar"},{"in":"1799295138\n517","out":"Segment 1: Seq=1799295139 Len=517 -> Ack=1799295656\nFIN: Seq=1799295656 -> Ack=1799295657","nom":"haqiqiy (raw) ISN"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4000\n300 200","out":"Segment 1: Seq=4001 Len=300 -> Ack=4301\nSegment 2: Seq=4301 Len=200 -> Ack=4501\nFIN: Seq=4501 -> Ack=4502"},{"in":"0\n1460 1460 80","out":"Segment 1: Seq=1 Len=1460 -> Ack=1461\nSegment 2: Seq=1461 Len=1460 -> Ack=2921\nSegment 3: Seq=2921 Len=80 -> Ack=3001\nFIN: Seq=3001 -> Ack=3002","nom":"relative numbers"},{"in":"1799295138\n517","out":"Segment 1: Seq=1799295139 Len=517 -> Ack=1799295656\nFIN: Seq=1799295656 -> Ack=1799295657","nom":"real (raw) ISN"}]</script>
   <script type="text/plain" class="yechim">
 isn = int(input())
 uzunliklar = list(map(int, input().split()))
@@ -921,7 +921,7 @@ print(f"FIN: Seq={seq} -> Ack={seq + 1}")
   <script type="text/plain" class="kod">
 b = int(input().strip(), 16)
   </script>
-  <script type="application/json" class="testlar">[{"in":"0x12","out":"SYN, ACK"},{"in":"0x02","out":"SYN"},{"in":"18","out":"PSH, ACK","nom":"0x18"},{"in":"0x11","out":"FIN, ACK"},{"in":"0x14","out":"RST, ACK"},{"in":"0x00","out":"Bayroq yo‘q"},{"in":"0x29","out":"FIN, PSH, URG","nom":"«Xmas»ga o‘xshash skan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0x12","out":"SYN, ACK"},{"in":"0x02","out":"SYN"},{"in":"18","out":"PSH, ACK","nom":"0x18"},{"in":"0x11","out":"FIN, ACK"},{"in":"0x14","out":"RST, ACK"},{"in":"0x00","out":"Bayroq yo‘q"},{"in":"0x29","out":"FIN, PSH, URG","nom":"an “Xmas”-like scan"}]</script>
   <script type="text/plain" class="yechim">
 b = int(input().strip(), 16)
 tartib = [("SYN", 0x02), ("FIN", 0x01), ("RST", 0x04), ("PSH", 0x08), ("ACK", 0x10), ("URG", 0x20)]
@@ -937,7 +937,7 @@ portlar = set()
 for _ in range(n):
     proto, lokal, tashqi, holat, pid = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nTCP 0.0.0.0:443 0.0.0.0:0 LISTENING 2964\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1104\nTCP 10.20.0.25:443 10.20.5.37:51544 ESTABLISHED 2964\nTCP 10.20.0.25:443 10.20.5.52:51002 TIME_WAIT 0\nTCP 10.20.0.25:443 198.51.100.77:40112 SYN_RECEIVED 2964","out":"ESTABLISHED: 1\nLISTENING: 2\nSYN_RECEIVED: 1\nTIME_WAIT: 1\nTinglanayotgan portlar: 443, 3389"},{"in":"4\nTCP 0.0.0.0:80 0.0.0.0:0 LISTENING 812\nTCP [::]:80 [::]:0 LISTENING 812\nTCP 127.0.0.1:5432 0.0.0.0:0 LISTENING 901\nTCP 10.0.0.5:80 10.0.0.9:50000 ESTABLISHED 812","out":"ESTABLISHED: 1\nLISTENING: 3\nTinglanayotgan portlar: 80, 5432","nom":"IPv6 va takroriy port"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nTCP 0.0.0.0:443 0.0.0.0:0 LISTENING 2964\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1104\nTCP 10.20.0.25:443 10.20.5.37:51544 ESTABLISHED 2964\nTCP 10.20.0.25:443 10.20.5.52:51002 TIME_WAIT 0\nTCP 10.20.0.25:443 198.51.100.77:40112 SYN_RECEIVED 2964","out":"ESTABLISHED: 1\nLISTENING: 2\nSYN_RECEIVED: 1\nTIME_WAIT: 1\nTinglanayotgan portlar: 443, 3389"},{"in":"4\nTCP 0.0.0.0:80 0.0.0.0:0 LISTENING 812\nTCP [::]:80 [::]:0 LISTENING 812\nTCP 127.0.0.1:5432 0.0.0.0:0 LISTENING 901\nTCP 10.0.0.5:80 10.0.0.9:50000 ESTABLISHED 812","out":"ESTABLISHED: 1\nLISTENING: 3\nTinglanayotgan portlar: 80, 5432","nom":"IPv6 and a duplicate port"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 holatlar = {}
@@ -957,7 +957,7 @@ print("Tinglanayotgan portlar:", ", ".join(str(p) for p in sorted(portlar)))
 hajm = int(input())
 mss = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000\n1460","out":"Segmentlar: 685\nSarlavhalar: 27400 bayt\nSamaradorlik: 97.3%"},{"in":"1460\n1460","out":"Segmentlar: 1\nSarlavhalar: 40 bayt\nSamaradorlik: 97.3%","nom":"aynan bitta segment"},{"in":"100\n536","out":"Segmentlar: 1\nSarlavhalar: 40 bayt\nSamaradorlik: 71.4%","nom":"kichik so‘rov"},{"in":"5000000\n1360","out":"Segmentlar: 3677\nSarlavhalar: 147080 bayt\nSamaradorlik: 97.1%","nom":"VPN ichida kichikroq MSS"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000\n1460","out":"Segmentlar: 685\nSarlavhalar: 27400 bayt\nSamaradorlik: 97.3%"},{"in":"1460\n1460","out":"Segmentlar: 1\nSarlavhalar: 40 bayt\nSamaradorlik: 97.3%","nom":"exactly one segment"},{"in":"100\n536","out":"Segmentlar: 1\nSarlavhalar: 40 bayt\nSamaradorlik: 71.4%","nom":"small request"},{"in":"5000000\n1360","out":"Segmentlar: 3677\nSarlavhalar: 147080 bayt\nSamaradorlik: 97.1%","nom":"smaller MSS inside a VPN"}]</script>
   <script type="text/plain" class="yechim">
 hajm = int(input())
 mss = int(input())
@@ -1003,7 +1003,7 @@ n = int(input())
 holat = "CLOSED"
 # O‘tishlarni lug‘atda saqlash qulay: {("CLOSED", "send SYN"): "SYN_SENT", ...}
     </script>
-    <script type="application/json" class="testlar">[{"in":"7\nsend SYN\nrecv SYN,ACK\nsend DATA\nsend FIN\nrecv ACK\nrecv FIN\ntimeout","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nsend DATA -> ESTABLISHED\nsend FIN -> FIN_WAIT_1\nrecv ACK -> FIN_WAIT_2\nrecv FIN -> TIME_WAIT\ntimeout -> CLOSED","nom":"faol yopish"},{"in":"5\nsend SYN\nrecv SYN,ACK\nrecv FIN\nsend FIN\nrecv ACK","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nrecv FIN -> CLOSE_WAIT\nsend FIN -> LAST_ACK\nrecv ACK -> CLOSED","nom":"passiv yopish"},{"in":"2\nsend SYN\nrecv RST","out":"send SYN -> SYN_SENT\nrecv RST -> CLOSED","nom":"port yopiq (RST)"},{"in":"3\nsend SYN\nsend DATA\nrecv ACK","out":"send SYN -> SYN_SENT\nXato: SYN_SENT holatida «send DATA» kutilmagan","nom":"handshake’siz ma’lumot"},{"in":"5\nsend SYN\nrecv SYN,ACK\nsend FIN\nrecv FIN\nrecv ACK","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nsend FIN -> FIN_WAIT_1\nrecv FIN -> CLOSING\nrecv ACK -> TIME_WAIT","nom":"bir vaqtda yopish"}]</script>
+    <script type="application/json" class="testlar">[{"in":"7\nsend SYN\nrecv SYN,ACK\nsend DATA\nsend FIN\nrecv ACK\nrecv FIN\ntimeout","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nsend DATA -> ESTABLISHED\nsend FIN -> FIN_WAIT_1\nrecv ACK -> FIN_WAIT_2\nrecv FIN -> TIME_WAIT\ntimeout -> CLOSED","nom":"active close"},{"in":"5\nsend SYN\nrecv SYN,ACK\nrecv FIN\nsend FIN\nrecv ACK","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nrecv FIN -> CLOSE_WAIT\nsend FIN -> LAST_ACK\nrecv ACK -> CLOSED","nom":"passive close"},{"in":"2\nsend SYN\nrecv RST","out":"send SYN -> SYN_SENT\nrecv RST -> CLOSED","nom":"port closed (RST)"},{"in":"3\nsend SYN\nsend DATA\nrecv ACK","out":"send SYN -> SYN_SENT\nXato: SYN_SENT holatida «send DATA» kutilmagan","nom":"data without a handshake"},{"in":"5\nsend SYN\nrecv SYN,ACK\nsend FIN\nrecv FIN\nrecv ACK","out":"send SYN -> SYN_SENT\nrecv SYN,ACK -> ESTABLISHED\nsend FIN -> FIN_WAIT_1\nrecv FIN -> CLOSING\nrecv ACK -> TIME_WAIT","nom":"simultaneous close"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 holat = "CLOSED"
@@ -1040,10 +1040,10 @@ for _ in range(n):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The client sent a segment with Seq=7000, Len=500. What Ack does the server return?","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — keyingi kutilayotgan bayt."},
+  [{"q":"The client sent a segment with Seq=7000, Len=500. What Ack does the server return?","o":["7500","7000","7501","500"],"a":0,"e":"Ack = Seq + Len = 7500 — the next expected byte."},
    {"q":"The server sent an ACK to the client's FIN, but its own application has not yet sent FIN. Which state is the server in?","o":["CLOSE_WAIT","TIME_WAIT","FIN_WAIT_2","LISTEN"],"a":0,"e":"The other side sent FIN; this side is waiting for its application to close."},
    {"q":"Which service usually uses UDP?","o":["DNS queries","SSH","RDP","SMB"],"a":0,"e":"DNS queries are small and fast: UDP 53."},
-   {"q":"Hundreds of SYN_RECEIVED connections to port 443 from one external IP. What is this a sign of?","o":["A SYN flood attack or scanning","Normal closing","The network cable is disconnected","DNS xatosi"],"a":0,"e":"Filling the queue of half-open connections is a classic DoS method."},
+   {"q":"Hundreds of SYN_RECEIVED connections to port 443 from one external IP. What is this a sign of?","o":["A SYN flood attack or scanning","Normal closing","The network cable is disconnected","DNS error"],"a":0,"e":"Filling the queue of half-open connections is a classic DoS method."},
    {"q":"With an Ethernet MTU of 1500, what is the typical TCP MSS?","o":["1460","1500","1480","1518"],"a":0,"e":"1500 − 20 (IP) − 20 (TCP) = 1460."}]
   </script></div>
 </section>
@@ -1292,7 +1292,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

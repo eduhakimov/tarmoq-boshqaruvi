@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "Виртуальная локальная сеть (VLAN)", "lead": "На 2-м этаже университетского здания стоит один коммутатор: к нему подключены бухгалтерия, деканат, студенческий компьютерный класс и IP-камеры. Вирус на ноутбуке одного студента остановил весь этаж «широковещательным штормом», а компьютеры бухгалтерии «видны» студентам. Администратор решил проблему за 15 минут, не покупая новый коммутатор, — с помощью <b>VLAN</b>. В этом уроке вы узнаете, зачем нужна VLAN, как работает тег 802.1Q, и настроите VLAN, порты access и trunk в Cisco IOS в симуляторе консоли.", "duration": "2 академических часа (80 минут)", "goals": ["объяснить понятие VLAN через широковещательный домен и перечислить проблемы «плоской» сети", "знать структуру тега 802.1Q (TPID, PCP, DEI, VID) и уметь читать номер VLAN из кадра", "Вы различаете понятия access, trunk и native VLAN", "применять команды Cisco IOS для создания VLAN, привязки портов к VLAN и настройки trunk", "выбирать между двумя способами маршрутизации между VLAN (router-on-a-stick, SVI на L3-коммутаторе)", "обосновать преимущества VLAN и правила безопасности (против VLAN hopping)"], "plan": ["Понятие и необходимость VLAN", "VLAN konfiguratsiyasi", "Преимущества VLAN"], "file": "08_Virtual_LAN_VLAN.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "Виртуальная локальная сеть (VLAN)", "lead": "На 2-м этаже университетского здания стоит один коммутатор: к нему подключены бухгалтерия, деканат, студенческий компьютерный класс и IP-камеры. Вирус на ноутбуке одного студента остановил весь этаж «широковещательным штормом», а компьютеры бухгалтерии «видны» студентам. Администратор решил проблему за 15 минут, не покупая новый коммутатор, — с помощью <b>VLAN</b>. В этом уроке вы узнаете, зачем нужна VLAN, как работает тег 802.1Q, и настроите VLAN, порты access и trunk в Cisco IOS в симуляторе консоли.", "duration": "2 академических часа (80 минут)", "goals": ["объяснить понятие VLAN через широковещательный домен и перечислить проблемы «плоской» сети", "знать структуру тега 802.1Q (TPID, PCP, DEI, VID) и уметь читать номер VLAN из кадра", "Вы различаете понятия access, trunk и native VLAN", "применять команды Cisco IOS для создания VLAN, привязки портов к VLAN и настройки trunk", "выбирать между двумя способами маршрутизации между VLAN (router-on-a-stick, SVI на L3-коммутаторе)", "обосновать преимущества VLAN и правила безопасности (против VLAN hopping)"], "plan": ["Понятие и необходимость VLAN", "Конфигурация VLAN", "Преимущества VLAN"], "file": "08_Virtual_LAN_VLAN.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -654,13 +654,13 @@ h2{letter-spacing:.01em}
    {"t":"VLAN (Virtual LAN)","d":"Отдельная локальная сеть, логически выделенная внутри одного или нескольких физических коммутаторов. Каждый VLAN — отдельный широковещательный домен."},
    {"t":"Широковещательный домен","d":"Набор устройств, до которых доходит один широковещательный кадр (например, ARP-запрос, адрес <code>FF:FF:FF:FF:FF:FF</code>). Его ограничивает только маршрутизатор или VLAN."},
    {"t":"Access-порт","d":"Порт коммутатора, принадлежащий только одной VLAN. К нему подключают компьютер, принтер, камеру; кадры передаются без тега."},
-   {"t":"Trunk port","d":"Порт, передающий кадры нескольких VLAN по одному кабелю (switch–switch, switch–router, switch–server). Кадры помечаются тегом 802.1Q."},
+   {"t":"Транковый порт (Trunk port)","d":"Порт, передающий кадры нескольких VLAN по одному кабелю (switch–switch, switch–router, switch–server). Кадры помечаются тегом 802.1Q."},
    {"t":"IEEE 802.1Q","d":"Стандарт тегирования VLAN: в Ethernet-кадр после MAC-адреса источника добавляется 4-байтовый тег. В теге есть 12-битный номер VLAN (VID)."},
    {"t":"VID (VLAN ID)","d":"Номер VLAN, 12 бит: 0–4095. 0 и 4095 зарезервированы, используются номера 1–4094."},
    {"t":"Native VLAN","d":"VLAN, который передаётся по trunk-порту <b>без тега</b>. В Cisco по умолчанию это VLAN 1. На обоих концах должен совпадать."},
    {"t":"SVI (Switch Virtual Interface)","d":"Виртуальный интерфейс VLAN на L3-коммутаторе: <code>interface vlan 10</code>. Адрес шлюза для VLAN находится здесь."},
-   {"t":"Router-on-a-stick","d":"Способ маршрутизации между VLAN с помощью одного порта маршрутизатора и подынтерфейсов (<code>G0/0.10</code>, <code>G0/0.20</code>)."},
-   {"t":"VLAN hopping","d":"Тип атаки, при которой злоумышленник пытается из своего VLAN попасть в другой VLAN (switch spoofing, double tagging)."}
+   {"t":"Маршрутизатор на палочке (Router-on-a-stick)","d":"Способ маршрутизации между VLAN с помощью одного порта маршрутизатора и подынтерфейсов (<code>G0/0.10</code>, <code>G0/0.20</code>)."},
+   {"t":"Перескок между VLAN (VLAN hopping)","d":"Тип атаки, при которой злоумышленник пытается из своего VLAN попасть в другой VLAN (switch spoofing, double tagging)."}
   ]
   </script></div>
 </section>
@@ -804,7 +804,7 @@ if tpid == 0x8100:
 else:
     print(f"Teglanmagan kadr (EtherType 0x{tpid:04X})")
   </script>
-  <script type="application/json" class="testlar">[{"in":"81 00 60 1E","out":"TPID: 0x8100\nPCP: 3\nDEI: 0\nVID: 30"},{"in":"81 00 A0 64","out":"TPID: 0x8100\nPCP: 5\nDEI: 0\nVID: 100","nom":"ovoz VLAN’i"},{"in":"81 00 F0 01","out":"TPID: 0x8100\nPCP: 7\nDEI: 1\nVID: 1"},{"in":"08 00 45 00","out":"Teglanmagan kadr (EtherType 0x0800)","nom":"oddiy IPv4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"81 00 60 1E","out":"TPID: 0x8100\nPCP: 3\nDEI: 0\nVID: 30"},{"in":"81 00 A0 64","out":"TPID: 0x8100\nPCP: 5\nDEI: 0\nVID: 100","nom":"голосовой VLAN"},{"in":"81 00 F0 01","out":"TPID: 0x8100\nPCP: 7\nDEI: 1\nVID: 1"},{"in":"08 00 45 00","out":"Teglanmagan kadr (EtherType 0x0800)","nom":"обычный IPv4"}]</script>
   <script type="text/plain" class="yechim">
 b = [int(x, 16) for x in input().split()]
 tpid = (b[0] << 8) | b[1]
@@ -1116,7 +1116,7 @@ for _ in range(n):
     # sanoq lug‘atini to‘ldiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nFa0/1 10\nFa0/2 10\nFa0/3 20\nFa0/4 30\nFa0/5 30\nFa0/6 30","out":"VLAN 10: 2 port\nVLAN 20: 1 port\nVLAN 30: 3 port\nEng katta: VLAN 30 (3 port)"},{"in":"4\nFa0/1 200\nFa0/2 30\nFa0/3 200\nFa0/4 30","out":"VLAN 30: 2 port\nVLAN 200: 2 port\nEng katta: VLAN 30 (2 port)","nom":"tenglik va raqamli tartib"},{"in":"1\nGi0/2 1","out":"VLAN 1: 1 port\nEng katta: VLAN 1 (1 port)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nFa0/1 10\nFa0/2 10\nFa0/3 20\nFa0/4 30\nFa0/5 30\nFa0/6 30","out":"VLAN 10: 2 port\nVLAN 20: 1 port\nVLAN 30: 3 port\nEng katta: VLAN 30 (3 port)"},{"in":"4\nFa0/1 200\nFa0/2 30\nFa0/3 200\nFa0/4 30","out":"VLAN 30: 2 port\nVLAN 200: 2 port\nEng katta: VLAN 30 (2 port)","nom":"равенство и числовой порядок"},{"in":"1\nGi0/2 1","out":"VLAN 1: 1 port\nEng katta: VLAN 1 (1 port)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sanoq = {}
@@ -1133,7 +1133,7 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
-  <div class="table-wrap"><table><thead><tr><th>Признак (симптом)</th><th>Причина</th><th>Исправление</th></tr></thead><tbody>
+  <div class="table-wrap"><table><thead><tr><th>Симптом</th><th>Причина</th><th>Исправление</th></tr></thead><tbody>
     <tr><td>Компьютеры одного VLAN на двух этажах не видят друг друга</td><td>Этого VLAN нет в списке <code>allowed</code> на trunk, либо VLAN не создан на втором коммутаторе</td><td><code>show interfaces trunk</code>; <code>switchport trunk allowed vlan add N</code>; <code>vlan N</code> на обоих коммутаторах</td></tr>
     <tr><td>В консоли <code>%CDP-4-NATIVE_VLAN_MISMATCH</code></td><td>На концах trunk разные native VLAN</td><td>Одинаковый <code>switchport trunk native vlan 99</code> с обеих сторон</td></tr>
     <tr><td>Trunk не поднимается</td><td>Обе стороны <code>dynamic auto</code> — ни одна не проявляет инициативу</td><td><code>switchport mode trunk</code> с обеих сторон</td></tr>
@@ -1430,7 +1430,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

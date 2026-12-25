@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "tmb", "title": "IP addressing and subnetting", "lead": "For an administrator an IP address is not just numbers but a <b>resource</b>: you plan it, allocate it, document it and protect it from conflicts. In this lesson you will learn the structure and classes of IPv4, subnetting with a mask and CIDR, IPv6 addresses, and the practical issues of building an address plan in real organisations. Every topic comes with an analyser, a trainer or a planner simulator.", "duration": "2 academic hours (80 minutes)", "goals": ["read an IPv4 address in binary and determine its class, its type (private, public, special) and its default mask", "calculate the network address, broadcast, the host range and the number of hosts with a mask and a CIDR prefix, by hand and with Python's ipaddress", "solve subnetting problems quickly with the \"magic number\" (block size) method", "shorten and expand an IPv6 address by the RFC 5952 rules and recognize address types from the prefix", "draw up an address plan matching the departments' needs with VLSM and turn it into Cisco, Windows and Linux commands", "foresee practical problems such as an exhausted DHCP pool, an IP conflict and overlapping branch networks"], "plan": ["IPv4 Addressing and Classes", "Subnetting and Masks", "IPv6 manzillash", "Practical Issues in Allocating IP Addresses"], "file": "06_IP_manzillash_va_subnetlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "tmb", "title": "IP addressing and subnetting", "lead": "For an administrator an IP address is not just numbers but a <b>resource</b>: you plan it, allocate it, document it and protect it from conflicts. In this lesson you will learn the structure and classes of IPv4, subnetting with a mask and CIDR, IPv6 addresses, and the practical issues of building an address plan in real organisations. Every topic comes with an analyser, a trainer or a planner simulator.", "duration": "2 academic hours (80 minutes)", "goals": ["read an IPv4 address in binary and determine its class, its type (private, public, special) and its default mask", "calculate the network address, broadcast, the host range and the number of hosts with a mask and a CIDR prefix, by hand and with Python's ipaddress", "solve subnetting problems quickly with the \"magic number\" (block size) method", "shorten and expand an IPv6 address by the RFC 5952 rules and recognize address types from the prefix", "draw up an address plan matching the departments' needs with VLSM and turn it into Cisco, Windows and Linux commands", "foresee practical problems such as an exhausted DHCP pool, an IP conflict and overlapping branch networks"], "plan": ["IPv4 Addressing and Classes", "Subnetting and Masks", "IPv6 addressing", "Practical Issues in Allocating IP Addresses"], "file": "06_IP_manzillash_va_subnetlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -654,9 +654,9 @@ h2{letter-spacing:.01em}
    {"t":"IPv4 address","d":"A 32-bit logical address written as 4 octets (8 bits each) separated by dots: <code>192.168.10.77</code>. Each octet is 0–255."},
    {"t":"Network and host parts","d":"The left part of the address denotes the network, the right part the device (host) in that network. The mask sets the boundary."},
    {"t":"Network mask (subnet mask)","d":"A 32-bit number: consecutive 1s on the left (network bits), 0s on the right (host bits). <code>255.255.255.0</code> = 24 ones."},
-   {"t":"CIDR prefiksi","d":"Classless Inter-Domain Routing: a short way to write the number of 1s in the mask — <code>/24</code>, <code>/26</code>. The basis of classless addressing (1993)."},
+   {"t":"CIDR prefix","d":"Classless Inter-Domain Routing: a short way to write the number of 1s in the mask — <code>/24</code>, <code>/26</code>. The basis of classless addressing (1993)."},
    {"t":"Network address","d":"The address whose host bits are all 0. The \"name\" of the network; it is not given to a device."},
-   {"t":"Broadcast manzil","d":"The address whose host bits are all 1: to all devices in this network. It is not given to a device."},
+   {"t":"Broadcast address","d":"The address whose host bits are all 1: to all devices in this network. It is not given to a device."},
    {"t":"Private address (RFC 1918)","d":"Ranges that are not routed on the internet: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. They reach the outside through NAT."},
    {"t":"VLSM","d":"Variable Length Subnet Mask — dividing a network into subnets of different sizes: /25 for a department with 100 hosts, /30 for the link between two routers."},
    {"t":"IPv6","d":"A 128-bit address, 8 groups of 16 bits in hexadecimal: <code>2001:db8:acad:10::1</code>. There is no broadcast; a LAN is usually /64."},
@@ -697,7 +697,7 @@ h2{letter-spacing:.01em}
   <h3>Private, public and special addresses</h3>
   <p>Because IPv4 addresses are running out (the IANA central pool was exhausted in 2011, and the pool of RIPE NCC, which serves Central Asia, ran out in November 2019), <b>private</b> addresses are used in internal networks. They are not routed on the Internet; at the organization's border the router replaces them via NAT with one or several public addresses. Both the <code>192.168.1.1</code> router in your home and the <code>10.x.x.x</code> network in a bank branch are private.</p>
   <div class="table-wrap"><div class="cap">Table 6.3. Special IPv4 blocks an administrator must know</div>
-  <table><thead><tr><th>PSU</th><th>Purpose</th><th>Meaning for the administrator</th></tr></thead><tbody>
+  <table><thead><tr><th>Block</th><th>Purpose</th><th>Meaning for the administrator</th></tr></thead><tbody>
     <tr><td><code>10.0.0.0/8</code><br><code>172.16.0.0/12</code><br><code>192.168.0.0/16</code></td><td>Private (RFC 1918)</td><td>Internal networks. <code>172.16.0.0/12</code> is 172.16 through 172.31!</td></tr>
     <tr><td><code>127.0.0.0/8</code></td><td>Loopback</td><td>Testing the stack, local services (<code>localhost</code>)</td></tr>
     <tr><td><code>169.254.0.0/16</code></td><td>Link-local (APIPA)</td><td>The computer could not get an address from DHCP — a diagnostic signal</td></tr>
@@ -759,14 +759,14 @@ h2{letter-spacing:.01em}
     function cls(n){ var a=n>>>24; if(a<128) return ['A',8]; if(a<192) return ['B',16]; if(a<224) return ['C',24]; if(a<240) return ['D',32]; return ['E',32]; }
     function kind(n){
       if(n===0xFFFFFFFF) return ['Limited broadcast','bad'];
-      if(inN(n,'0.0.0.0',8)) return ['«Bu tarmoq» (0.0.0.0/8) — xostga berilmaydi','bad'];
+      if(inN(n,'0.0.0.0',8)) return ['“This network” (0.0.0.0/8) is not assigned to a host','bad'];
       if(inN(n,'127.0.0.0',8)) return ['Loopback (127.0.0.0/8)','warn'];
       if(inN(n,'10.0.0.0',8)||inN(n,'172.16.0.0',12)||inN(n,'192.168.0.0',16)) return ['Private (RFC 1918) — to the Internet through NAT','ok'];
       if(inN(n,'100.64.0.0',10)) return ['CGNAT (RFC 6598) — the provider\'s internal address','warn'];
       if(inN(n,'169.254.0.0',16)) return ['APIPA / link-local — DHCP did not answer!','bad'];
       if(inN(n,'192.0.2.0',24)||inN(n,'198.51.100.0',24)||inN(n,'203.0.113.0',24)) return ['For documentation (RFC 5737)','warn'];
-      if(inN(n,'224.0.0.0',4)) return ['Multicast (D sinf)','warn'];
-      if(inN(n,'240.0.0.0',4)) return ['Zaxira (E sinf)','bad'];
+      if(inN(n,'224.0.0.0',4)) return ['Multicast (class D)','warn'];
+      if(inN(n,'240.0.0.0',4)) return ['Reserved (class E)','bad'];
       return ['Public — routed on the Internet','ok'];
     }
     var ipI=$('.m06-ip'), pf=$('.m06-pf');
@@ -777,7 +777,7 @@ h2{letter-spacing:.01em}
       if(n===null){ $('.m06-bits').innerHTML='<span style="color:#FCA5A5">The address is wrong: 4 octets, each 0–255.</span>'; $('.m06-tb').innerHTML=''; $('.m06-note').textContent=''; return; }
       var m=mk(p), net=(n&m)>>>0, bc=(net|(~m>>>0))>>>0, h='';
       for(var o=0;o<4;o++){ for(var b=0;b<8;b++){ var k=o*8+b; h+='<i class="'+(k<p?'n':'h')+'">'+((n>>>(31-k))&1)+'</i>'; } if(o<3) h+='<span class="d">.</span>'; }
-      h+='<span class="lb">'+n2ip(n)+'  →  tarmoq bitlari: '+p+', xost bitlari: '+(32-p)+'</span>';
+      h+='<span class="lb">'+n2ip(n)+'  →  network bits: '+p+', host bits: '+(32-p)+'</span>';
       $('.m06-bits').innerHTML=h;
       var c=cls(n), kd=kind(n), hosts, first, last;
       if(p===32){ hosts='1 (a single-host route)'; first=last=n2ip(n); }
@@ -797,7 +797,7 @@ h2{letter-spacing:.01em}
       var note='';
       if(p<=30&&n===net) note=':ik-ogoh: This is the <b>network address</b>; it cannot be assigned to a computer.';
       else if(p<=30&&n===bc) note=':ik-ogoh: This is the <b>broadcast address</b>; it cannot be assigned to a computer.';
-      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: The prefix differs from the class mask ('+(p>c[1]?'subnetlash: '+(p-c[1])+' bits borrowed from the host part':'supernetlash/umumlashtirish')+').';
+      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: The prefix differs from the class mask ('+(p>c[1]?'subnetting: '+(p-c[1])+' bits borrowed from the host part':'supernetlash/umumlashtirish')+').';
       $('.m06-note').innerHTML=note;
     }
     ipI.addEventListener('input',render); pf.addEventListener('input',render);
@@ -808,11 +808,11 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-match" data-title="Address and its type"><script type="application/json">
-  [["<code>172.20.5.9</code>","private (within 172.16.0.0/12)"],["<code>172.40.5.9</code>","public (class B, not private)"],["<code>169.254.33.2</code>","APIPA — DHCP did not answer"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — the provider's internal address"]]
+  [["<code>172.20.5.9</code>","private (within 172.16.0.0/12)"],["<code>172.40.5.9</code>","public (class B, not private)"],["<code>169.254.33.2</code>","APIPA — DHCP did not answer"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (class D)"],["<code>100.80.0.15</code>","CGNAT — the provider's internal address"]]
   </script></div>
   <div class="w-tf" data-title="Quick check: Topic 6.1"><script type="application/json">
   [{"s":"<code>191.255.0.1</code> is an address of class B.","a":true,"e":"Class B: 128–191. The binary start of 191 is <code>10111111</code> — it begins with \"10\"."},
-   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"The private class B block is <code>172.16.0.0/12</code>, i.e. 172.16–172.31. 172.32 is a public address."},
+   {"s":"<code>172.32.0.0/16</code> is a private network.","a":false,"e":"The private class B block is <code>172.16.0.0/12</code>, i.e. 172.16–172.31. 172.32 is a public address."},
    {"s":"If a computer shows a <code>169.254.x.x</code> address, first check the DHCP service and the cable/VLAN.","a":true,"e":"APIPA — the computer sent a DHCP Discover but got no reply."},
    {"s":"Today's routers look at the address class when choosing a route.","a":false,"e":"Modern routing is classless (CIDR): every route is stored with its own prefix."}]
   </script></div>
@@ -840,7 +840,7 @@ Hosts: 192.168.10.65 – 192.168.10.126  (2^6 − 2 = 62)</pre>
     <li><div class="st-title">Broadcast and range</div><p>Broadcast = the next block − 1 = <code>.127</code>. Hosts: <code>.65 – .126</code>.</p></li>
   </ol>
   <div class="table-wrap"><div class="cap">Table 6.4. The most used prefixes</div>
-  <table><thead><tr><th>Prefix</th><th>Mask</th><th>PSU</th><th>Hosts</th><th>Subnets within a /24</th><th>Typical use</th></tr></thead><tbody>
+  <table><thead><tr><th>Prefix</th><th>Mask</th><th>Block</th><th>Hosts</th><th>Subnets within a /24</th><th>Typical use</th></tr></thead><tbody>
     <tr><td>/20</td><td><code>255.255.240.0</code></td><td>16 (3rd octet)</td><td>4094</td><td>—</td><td>campus Wi-Fi</td></tr>
     <tr><td>/22</td><td><code>255.255.252.0</code></td><td>4 (3rd octet)</td><td>1022</td><td>—</td><td>a dormitory, a large building</td></tr>
     <tr><td>/23</td><td><code>255.255.254.0</code></td><td>2 (3rd octet)</td><td>510</td><td>—</td><td>the floors of an academic building</td></tr>
@@ -889,7 +889,7 @@ import ipaddress
 s = input()
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.5.5.100/27","out":"Tarmoq: 10.5.5.96/27\nBroadcast: 10.5.5.127\nXostlar: 30"},{"in":"172.16.7.200/23","out":"Tarmoq: 172.16.6.0/23\nBroadcast: 172.16.7.255\nXostlar: 510"},{"in":"192.168.1.66/26","out":"Tarmoq: 192.168.1.64/26\nBroadcast: 192.168.1.127\nXostlar: 62"},{"in":"10.0.0.1/31","out":"Tarmoq: 10.0.0.0/31\nBroadcast: 10.0.0.1\nXostlar: 2","nom":"/31 kanal"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.5.5.100/27","out":"Tarmoq: 10.5.5.96/27\nBroadcast: 10.5.5.127\nXostlar: 30"},{"in":"172.16.7.200/23","out":"Tarmoq: 172.16.6.0/23\nBroadcast: 172.16.7.255\nXostlar: 510"},{"in":"192.168.1.66/26","out":"Tarmoq: 192.168.1.64/26\nBroadcast: 192.168.1.127\nXostlar: 62"},{"in":"10.0.0.1/31","out":"Tarmoq: 10.0.0.0/31\nBroadcast: 10.0.0.1\nXostlar: 2","nom":"/31 link"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 s = input()
@@ -1139,7 +1139,7 @@ Router–provider: 2</textarea>
         var h=2; while(Math.pow(2,h)-2<it.need) h++; var sz=Math.pow(2,h), p=32-h;
         if(it.need===2){ sz=4; p=30; }
         if(ptr%sz) ptr+=sz-(ptr%sz);
-        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' needed)'); return; }
+        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' hosts, /'+p+' needed)'); return; }
         var c=COL[i%COL.length];
         rows.push('<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+esc(it.nom)+'</td><td>'+it.need+'</td><td><code>'+n2ip(ptr)+'/'+p+'</code></td><td><code>'+n2ip(ptr+1)+'</code></td><td><code>'+n2ip(ptr+1)+' – '+n2ip(ptr+sz-2)+'</code></td><td>'+(sz-2)+' ('+Math.round(it.need*100/(sz-2))+'%)</td></tr>');
         bar+='<span style="width:'+(sz*100/size)+'%;background:'+c+'" title="'+esc(it.nom)+' '+n2ip(ptr)+'/'+p+'">/'+p+'</span>';
@@ -1148,13 +1148,13 @@ Router–provider: 2</textarea>
       if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">empty</span>';
       $('.m06l-bar').innerHTML=bar; $('.m06l-tb').innerHTML=rows.join('');
       var need=items.reduce(function(a,x){return a+x.need;},0);
-      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), free: '+(size-used)+'. Actual need '+need+' hosts — the rest is growth reserve and "rounding" waste.';
+      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' address. Busy: '+used+' ('+Math.round(used*100/size)+'%), free: '+(size-used)+'. Actual need '+need+' hosts — the rest is growth reserve and "rounding" waste.';
       if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Did not fit: '+bad.map(esc).join(', ')+'.</span> A larger block is needed, or reconsider the requirements.<br>'+t;
       else t=':ik-ok: '+t;
       msg.innerHTML=t;
     }
     $('.m06l-go').addEventListener('click',plan);
-    $('.m06l-big').addEventListener('click',function(){ $('.m06l-base').value='10.15.0.0/23'; $('.m06l-ta').value=$('.m06l-ta').value.replace(/Mehmon Wi-Fi:\s*\d+/,'Mehmon Wi-Fi: 300'); plan(); });
+    $('.m06l-big').addEventListener('click',function(){ $('.m06l-base').value='10.15.0.0/23'; $('.m06l-ta').value=$('.m06l-ta').value.replace(/Mehmon Wi-Fi:\s*\d+/,'Guest Wi-Fi: 300'); plan(); });
     plan();
   })();
   </script>
@@ -1197,7 +1197,7 @@ $ sudo netplan apply</pre></div></div>
 n = int(input())
 # 2**h - 2 >= n bo‘ladigan eng kichik h ni toping
   </script>
-  <script type="application/json" class="testlar">[{"in":"50","out":"/26 (62 xost)"},{"in":"62","out":"/26 (62 xost)","nom":"chegara 62"},{"in":"63","out":"/25 (126 xost)","nom":"chegara 63"},{"in":"2","out":"/30 (2 xost)"},{"in":"600","out":"/22 (1022 xost)","nom":"universitet Wi-Fi"},{"in":"254","out":"/24 (254 xost)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50","out":"/26 (62 xost)"},{"in":"62","out":"/26 (62 xost)","nom":"threshold 62"},{"in":"63","out":"/25 (126 xost)","nom":"threshold 63"},{"in":"2","out":"/30 (2 xost)"},{"in":"600","out":"/22 (1022 xost)","nom":"university Wi-Fi"},{"in":"254","out":"/24 (254 xost)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 h = 2
@@ -1276,14 +1276,14 @@ else:
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
   [{"q":"Which class does <code>130.45.12.9</code> belong to?","o":["B","A","C","D"],"a":0,"e":"The first octet is in the 128–191 range — class B."},
    {"q":"Which address is private (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"The 172.16.0.0/12 block covers 172.16–172.31."},
-   {"q":"What is the network address of <code>192.168.5.130/27</code>?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
+   {"q":"What is the network address of <code>192.168.5.130/27</code>?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Block 32: …96, 128, 160… 130 is in the block at 128."},
    {"q":"How many hosts are there in a <code>/26</code> subnet?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
    {"q":"Which prefix is <code>255.255.255.240</code> equal to?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
    {"q":"A computer shows the address <code>169.254.20.11</code>. What is the most likely cause?","o":["The DHCP server did not answer","The provider uses CGNAT","The computer is in loopback mode","The address was entered correctly by hand"],"a":0,"e":"APIPA — given automatically when a DHCP Discover goes unanswered."},
    {"q":"What is the canonical form of <code>2001:0db8:0000:0000:0000:0000:0001:0000</code>?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"The longest run of zeros (4 groups) becomes <code>::</code>; the last single zero group stays <code>0</code>."},
    {"q":"What type of IPv6 address is <code>fe80::1</code>?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 is link-local; it does not pass through a router."},
-   {"q":"What is the most economical subnet for a department of 120 hosts?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 xost ≥ 120; /26 → 62 yetmaydi."},
-   {"q":"In what order are subnets placed in VLSM?","o":["In descending order of the number of hosts","Alifbo tartibida","From smallest to largest","Tasodifiy"],"a":0,"e":"Starting with the largest keeps the boundaries correct and leaves no empty \"holes\"."}]
+   {"q":"What is the most economical subnet for a department of 120 hosts?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 hosts ≥ 120; /26 → 62 is not enough."},
+   {"q":"In what order are subnets placed in VLSM?","o":["In descending order of the number of hosts","In alphabetical order","From smallest to largest","Random"],"a":0,"e":"Starting with the largest keeps the boundaries correct and leaves no empty \"holes\"."}]
   </script></div>
 </section>
 
@@ -1545,7 +1545,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

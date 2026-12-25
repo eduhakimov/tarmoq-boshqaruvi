@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Virtualizatsiya (virtualization)","d":"A technology that divides one physical resource (server, disk, network) into several logical resources isolated from each other."},
+   {"t":"Virtualization","d":"A technology that divides one physical resource (server, disk, network) into several logical resources isolated from each other."},
    {"t":"Hypervisor (VMM)","d":"A software layer that creates virtual machines and allocates physical CPU, RAM, disk and network to them."},
    {"t":"Virtual machine (VM)","d":"A “software computer” with its own operating system, vCPU, vRAM, virtual disk and virtual network card."},
    {"t":"Host / guest","d":"The host is the physical server with a hypervisor installed; the guest is the operating system of a virtual machine inside it."},
    {"t":"Virtual switch (vSwitch)","d":"A software switch inside the hypervisor: connects VMs with each other and with the physical network, supports VLANs."},
-   {"t":"Konteyner (container)","d":"A lightweight isolated environment that shares the host OS kernel (Docker). Lighter than a VM but with weaker isolation."},
+   {"t":"Container","d":"A lightweight isolated environment that shares the host OS kernel (Docker). Lighter than a VM but with weaker isolation."},
    {"t":"IaaS / PaaS / SaaS","d":"Cloud service models: infrastructure (VMs, network), platform (ready environment, database), ready software (Gmail, Microsoft 365)."},
    {"t":"SDDC","d":"Software-Defined Data Center: a centre where compute, network and storage are fully virtualized and software-managed."},
    {"t":"Live migration","d":"Moving a running VM from one host to another without stopping it (vMotion, Hyper-V Live Migration)."},
@@ -701,7 +701,7 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <p><b>Deployment models:</b> <b>public</b> (AWS, Azure, Google Cloud, Yandex Cloud), <b>private</b> (the organization's own cloud platform, for example based on OpenStack or VMware), <b>community</b> (shared by organizations in one field), <b>hybrid</b> (private and public cloud together, for example personal data in a local DC and the website in a public cloud).</p>
   <div class="w-match" data-title="Identify the service model"><script type="application/json">
-  [["A student uses the university's Microsoft 365 mail","SaaS"],["An administrator creates an Ubuntu VM in the cloud and installs Nginx","IaaS"],["A developer uploads code, and the provider manages the server and OS","PaaS"],["A bank manages a virtualization cluster on servers in its own building","On-premise (xususiy)"],["Part of the system is in a local DC, part in a public cloud","Hybrid cloud"]]
+  [["A student uses the university's Microsoft 365 mail","SaaS"],["An administrator creates an Ubuntu VM in the cloud and installs Nginx","IaaS"],["A developer uploads code, and the provider manages the server and OS","PaaS"],["A bank manages a virtualization cluster on servers in its own building","On-premise (private)"],["Part of the system is in a local DC, part in a public cloud","Hybrid cloud"]]
   </script></div>
 
   <div class="callout info"><span class="ct">The Uzbekistan context</span><p>Because of the requirement to store personal data within the country, many organizations choose the <b>hybrid</b> model: the customer database is in a private cloud in a local data center, while the public website, CDN or test environments are in a public cloud. The administrator must be able to manage both worlds as one network (over VPN or a dedicated link).</p></div>
@@ -846,21 +846,21 @@ az vm list -g rg-andijan -o table</pre>
   (function(){
     var w=document.getElementById('m14-hv'); if(!w) return;
     var CORES=16, RAM=128;
-    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'Database (SQL)',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'Mail',c:4,r:16},hemis:{n:'HEMIS application',c:6,r:24}};
+    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Web (LMS)',c:4,r:16},db:{n:'Database (SQL)',c:8,r:48},file:{n:'File server',c:2,r:8},mail:{n:'Mail',c:4,r:16},hemis:{n:'HEMIS application',c:6,r:24}};
     var hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}], seq=0;
     var pal=w.querySelector('.m14-pal'), box=w.querySelector('.m14-hosts'), log=w.querySelector('.m14-log');
     Object.keys(TPL).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+TPL[k].n+' ('+TPL[k].c+' vCPU, '+TPL[k].r+' GB)';b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
     function load(h){return h.vms.reduce(function(a,v){a.c+=TPL[v.k].c;a.r+=TPL[v.k].r;return a;},{c:0,r:0});}
     function best(need){var bi=-1,bf=-1;hosts.forEach(function(h,i){if(!h.up)return;var l=load(h),free=RAM-l.r;if(free>=need&&free>bf){bf=free;bi=i;}});return bi;}
     function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' for '+TPL[k].r+' GB of free RAM is not available on any running host.';return false;}
-      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' (most free RAM).';draw();return true;}
+      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Host'+(i+1)+' (most free RAM).';draw();return true;}
     function fail(i){
-      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' restarted. The VMs stay where they are (you can move them back manually later to rebalance).';draw();return;}
+      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Host'+(i+1)+' restarted. The VMs stay where they are (you can move them back manually later to rebalance).';draw();return;}
       var up=hosts.filter(function(h){return h.up;}).length;
       if(up<=1){log.innerHTML=':ik-ogoh: The last host cannot be turned off.';return;}
       hosts[i].up=false; var orphan=hosts[i].vms; hosts[i].vms=[]; var lost=[];
       orphan.sort(function(a,b){return TPL[b.k].r-TPL[a.k].r;}).forEach(function(v){var j=best(TPL[v.k].r);if(j<0){lost.push(TPL[v.k].n);}else{v.mig=true;hosts[j].vms.push(v);}});
-      var m=':ik-ogoh: <b>Xost-'+(i+1)+' has failed!</b> HA restarted its VMs on the remaining hosts (shown in blue).';
+      var m=':ik-ogoh: <b>Host'+(i+1)+' has failed!</b> HA restarted its VMs on the remaining hosts (shown in blue).';
       if(lost.length) m+='<br>:ik-yoq: <b>Did not fit:</b> '+lost.join(', ')+' , so these services stopped. The cluster does not meet N+1: RAM usage on each host should not have exceeded about '+Math.round((up-1)/up*100)+'%.';
       else m+='<br>:ik-ok: All VMs fit; the cluster meets N+1.';
       log.innerHTML=m; draw();
@@ -871,9 +871,9 @@ az vm list -g rg-andijan -o table</pre>
         var l=load(h), d=document.createElement('div'); d.className='m14-h'+(h.up?'':' down');
         var rp=l.r/RAM*100, cp=l.c/CORES;
         var rc=rp>90?'var(--bad)':rp>70?'var(--warn)':'var(--ok)';
-        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' (off)')+'</span><button type="button">'+(h.up?'Fail':'Turn back on')+'</button></h5>'+
+        d.innerHTML='<h5><span>Host'+(i+1)+(h.up?'':' (off)')+'</span><button type="button">'+(h.up?'Fail':'Turn back on')+'</button></h5>'+
           '<div class="m14-s">RAM '+l.r+' / '+RAM+' GB</div><div class="m14-bar"><i style="width:'+Math.min(100,rp)+'%;background:'+rc+'"></i></div>'+
-          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' core → ratio '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
+          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' core → ratio '+cp.toFixed(2)+':1'+(cp>4?' (high!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
         var vv=d.querySelector('.m14-v');
         h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='Delete';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
         d.querySelector('h5 button').addEventListener('click',function(){fail(i);});
@@ -994,8 +994,8 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
    {"q":"According to the NIST definition, which is NOT a characteristic of the cloud:","o":["A mandatory physical server dedicated to a single user","Rapid elasticity","Measured service","Self-service"],"a":0,"e":"On the contrary, the cloud is based on resource pooling and multi-tenancy."},
    {"q":"A developer only uploads code; the provider manages the OS and runtime. Which model is this?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"Platform as a Service."},
    {"q":"Which type of Hyper-V switch connects VMs to the physical LAN?","o":["External","Internal","Private","Loopback"],"a":0,"e":"External is bound to a physical network card."},
-   {"q":"What is the extension of a Hyper-V virtual disk file?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
-   {"q":"What is moving a running VM to another host without stopping it called?","o":["Live migration","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"vMotion, Hyper-V Live Migration, virsh migrate --live."},
+   {"q":"What is the extension of a Hyper-V virtual disk file?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk is VMware, .qcow2 is KVM, .iso is an installation image."},
+   {"q":"What is moving a running VM to another host without stopping it called?","o":["Live migration","Snapshot","Cloning","Consolidation"],"a":0,"e":"vMotion, Hyper-V Live Migration, virsh migrate --live."},
    {"q":"In a 4-host cluster, about what RAM usage per host must not be exceeded for N+1?","o":["75%","50%","95%","25%"],"a":0,"e":"If one host goes down, its load is spread over the other 3: (n−1)/n = 3/4."},
    {"q":"What is VM escape?","o":["Unauthorized “breakout” from the guest OS to the hypervisor or host","Moving a VM to another host","Shutting down the VM","Going out to the internet from a VM"],"a":0,"e":"It breaks isolation and is one of the most dangerous threats."},
    {"q":"What is the provider responsible for in the shared responsibility model?","o":["Security of data centres, physical servers and the hypervisor","The customer's passwords","The customer's security group rules","OS updates in the customer's VM"],"a":0,"e":"“The cloud itself” is the provider's, “inside the cloud” is the customer's."}]
@@ -1251,7 +1251,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

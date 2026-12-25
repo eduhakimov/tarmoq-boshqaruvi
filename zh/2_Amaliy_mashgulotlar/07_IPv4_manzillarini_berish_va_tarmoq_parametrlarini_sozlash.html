@@ -653,7 +653,7 @@ h2{letter-spacing:.01em}
    {"t":"静态配置","d":"参数由管理员手动配置且保持不变。用于服务器、路由器、打印机、摄像头。"},
    {"t":"动态配置（DHCP）","d":"DHCP 服务器临时租借（lease）参数。用于普通用户的计算机和手机。"},
    {"t":"默认网关（default gateway）","d":"接收发往本子网以外所有地址数据包的路由器接口。必须与主机处于同一子网。"},
-   {"t":"DNS server","d":"把名称（portal.adu.uz、srv.kafedra.local）转换为 IP 地址的服务器。在域网络中是内部 DNS（通常是域控制器）。"},
+   {"t":"DNS 服务器","d":"把名称（portal.adu.uz、srv.kafedra.local）转换为 IP 地址的服务器。在域网络中是内部 DNS（通常是域控制器）。"},
    {"t":"netsh","d":"Windows 经典的网络配置工具：<code>netsh interface ipv4 set address …</code>。广泛用于脚本和老系统。"},
    {"t":"NetTCPIP 模块","d":"在 PowerShell 中使用 cmdlets： <code>Get-NetIPConfiguration</code>, <code>New-NetIPAddress</code>, <code>Set-DnsClientServerAddress</code>, <code>Remove-NetIPAddress</code>."},
    {"t":"iproute2","d":"Linux 的现代网络命令集：<code>ip addr</code>、<code>ip link</code>、<code>ip route</code>。取代了旧的 <code>ifconfig</code>/<code>route</code>。"},
@@ -988,10 +988,10 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>在使用 NetworkManager 的系�
 
   <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"没有网关的服务器","task":"<p>给 SRV-01 配置地址并启用接口，但不要添加默认路由。PC-21 已配置好。从 PC-21 执行 <code>ping 192.168.10.5</code>。</p>","predict":{"q":"Natija?","o":["收到应答","Request timed out，服务器没有网关","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"两者在同一子网：请求和应答都直接传送，不经网关。","more":"但从服务器执行 <code>ping 8.8.8.8</code> 会显示“Network is unreachable”，只有外部地址才需要网关。"},
+  [{"t":"没有网关的服务器","task":"<p>给 SRV-01 配置地址并启用接口，但不要添加默认路由。PC-21 已配置好。从 PC-21 执行 <code>ping 192.168.10.5</code>。</p>","predict":{"q":"结果是什么？","o":["收到应答","Request timed out，服务器没有网关","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"两者在同一子网：请求和应答都直接传送，不经网关。","more":"但从服务器执行 <code>ping 8.8.8.8</code> 会显示“Network is unreachable”，只有外部地址才需要网关。"},
    {"t":"网关在另一子网","task":"<p>PC-21：<code>netsh interface ipv4 set address name=\"Ethernet\" static 192.168.11.21 255.255.255.0 192.168.10.1</code>。然后执行 <code>ping 192.168.10.5</code>。</p>","predict":{"q":"Windows 会显示什么？","o":["PING: transmit failed. General failure.","Reply from 192.168.10.5","Request timed out.","Destination host unreachable"],"a":0},"result":"<i>PING: transmit failed. General failure.</i>","why":"对该计算机来说，192.168.10.5 是远程地址（不在 11 子网），需要网关。但网关不在本子网内，无法向它发 ARP，因此无法发送。","more":"netsh 会接受这样的配置而不发出警告。因此配置后一定要检查。"},
-   {"t":"服务器接口已关闭","task":"<p>全部配置完成后，在服务器上执行 <code>sudo ip link set eth0 down</code>，再从 PC-21 执行 <code>ping 192.168.10.5</code>。</p>","predict":{"q":"Natija?","o":["Destination host unreachable（由计算机自身回复）","Request timed out","General failure","收到应答"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"地址是本地的，计算机发 ARP 请求却无应答。此时 Windows 会以自己的地址返回“unreachable”。","more":"注意：统计中会显示“Received = 4”，因为这些消息也算作“应答”。不要只看数字，要看内容。"},
-   {"t":"有 DNS，但服务器关闭","task":"<p>服务器接口关闭时，在 PC-21 上执行 <code>nslookup srv.kafedra.local</code>。</p>","predict":{"q":"Natija?","o":["DNS request timed out","Non-existent domain","返回地址 192.168.10.5","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"已指定 DNS 服务器，但它没有响应。“Non-existent domain”则是服务器在运行但不认识该名称时的应答。","more":"区分这两种提示就完成了一半诊断：“timed out” → 网络/服务器问题，“non-existent” → DNS 记录问题。"}]
+   {"t":"服务器接口已关闭","task":"<p>全部配置完成后，在服务器上执行 <code>sudo ip link set eth0 down</code>，再从 PC-21 执行 <code>ping 192.168.10.5</code>。</p>","predict":{"q":"结果是什么？","o":["Destination host unreachable（由计算机自身回复）","Request timed out","General failure","收到应答"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"地址是本地的，计算机发 ARP 请求却无应答。此时 Windows 会以自己的地址返回“unreachable”。","more":"注意：统计中会显示“Received = 4”，因为这些消息也算作“应答”。不要只看数字，要看内容。"},
+   {"t":"有 DNS，但服务器关闭","task":"<p>服务器接口关闭时，在 PC-21 上执行 <code>nslookup srv.kafedra.local</code>。</p>","predict":{"q":"结果是什么？","o":["DNS request timed out","Non-existent domain","返回地址 192.168.10.5","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"已指定 DNS 服务器，但它没有响应。“Non-existent domain”则是服务器在运行但不认识该名称时的应答。","more":"区分这两种提示就完成了一半诊断：“timed out” → 网络/服务器问题，“non-existent” → DNS 记录问题。"}]
   </script></div>
 </section>
 
@@ -1090,7 +1090,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5","out":"192.168.40.5: Kassa, Printer\n192.168.40.11: PC-01, PC-07","nom":"son tartibida"},{"in":"3\nA 10.0.0.1\nB 10.0.0.2\nC 10.0.0.3","out":"To‘qnashuv yo‘q"},{"in":"4\nA 10.0.0.9\nB 10.0.0.9\nC 10.0.0.9\nD 10.0.0.10","out":"10.0.0.9: A, B, C"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5","out":"192.168.40.5: Kassa, Printer\n192.168.40.11: PC-01, PC-07","nom":"按数值顺序"},{"in":"3\nA 10.0.0.1\nB 10.0.0.2\nC 10.0.0.3","out":"To‘qnashuv yo‘q"},{"in":"4\nA 10.0.0.9\nB 10.0.0.9\nC 10.0.0.9\nD 10.0.0.10","out":"10.0.0.9: A, B, C"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1112,7 +1112,7 @@ net = ipaddress.ip_network(input().strip())
 s = int(input())
 p = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n2\n3","out":"Shlyuz: 192.168.10.1\nServer-1: 192.168.10.2\nServer-2: 192.168.10.3\nPrinter-1: 192.168.10.4\nPrinter-2: 192.168.10.5\nPrinter-3: 192.168.10.6\nDHCP: 192.168.10.7 - 192.168.10.254"},{"in":"10.15.1.192/26\n1\n0","out":"Shlyuz: 10.15.1.193\nServer-1: 10.15.1.194\nDHCP: 10.15.1.195 - 10.15.1.254"},{"in":"192.168.1.0/29\n3\n2","out":"Manzil yetmaydi","nom":"/29 — 6 xost"},{"in":"192.168.1.0/29\n2\n2","out":"Shlyuz: 192.168.1.1\nServer-1: 192.168.1.2\nServer-2: 192.168.1.3\nPrinter-1: 192.168.1.4\nPrinter-2: 192.168.1.5\nDHCP: 192.168.1.6 - 192.168.1.6","nom":"bitta DHCP manzil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n2\n3","out":"Shlyuz: 192.168.10.1\nServer-1: 192.168.10.2\nServer-2: 192.168.10.3\nPrinter-1: 192.168.10.4\nPrinter-2: 192.168.10.5\nPrinter-3: 192.168.10.6\nDHCP: 192.168.10.7 - 192.168.10.254"},{"in":"10.15.1.192/26\n1\n0","out":"Shlyuz: 10.15.1.193\nServer-1: 10.15.1.194\nDHCP: 10.15.1.195 - 10.15.1.254"},{"in":"192.168.1.0/29\n3\n2","out":"Manzil yetmaydi","nom":"/29——6 台主机"},{"in":"192.168.1.0/29\n2\n2","out":"Shlyuz: 192.168.1.1\nServer-1: 192.168.1.2\nServer-2: 192.168.1.3\nPrinter-1: 192.168.1.4\nPrinter-2: 192.168.1.5\nDHCP: 192.168.1.6 - 192.168.1.6","nom":"一个 DHCP 地址"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input().strip())
@@ -1140,7 +1140,7 @@ nom = input().strip()
 iface = ipaddress.ip_interface(input().strip())
 gw = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.21/24\n192.168.10.1","out":"netsh interface ipv4 set address name=\"Ethernet\" static 192.168.10.21 255.255.255.0 192.168.10.1\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1"},{"in":"Ethernet 2\n10.15.1.194/26\n10.15.1.193","out":"netsh interface ipv4 set address name=\"Ethernet 2\" static 10.15.1.194 255.255.255.192 10.15.1.193\nNew-NetIPAddress -InterfaceAlias \"Ethernet 2\" -IPAddress 10.15.1.194 -PrefixLength 26 -DefaultGateway 10.15.1.193","nom":"nomda bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.21/24\n192.168.10.1","out":"netsh interface ipv4 set address name=\"Ethernet\" static 192.168.10.21 255.255.255.0 192.168.10.1\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1"},{"in":"Ethernet 2\n10.15.1.194/26\n10.15.1.193","out":"netsh interface ipv4 set address name=\"Ethernet 2\" static 10.15.1.194 255.255.255.192 10.15.1.193\nNew-NetIPAddress -InterfaceAlias \"Ethernet 2\" -IPAddress 10.15.1.194 -PrefixLength 26 -DefaultGateway 10.15.1.193","nom":"名称中有空格"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 nom = input().strip()
@@ -1234,7 +1234,7 @@ gw = ipaddress.ip_address(gw)
 n = int(input())
 # audit mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254","out":"Kassa-1: OK\nKassa-2: maska noto‘g‘ri (/23)\nOperator-1: to‘qnashuv (Kassa-1)\nBankomat: boshqa tarmoq\nPrinter: xizmat manzili\nServer: shlyuz noto‘g‘ri\nXatolar: 5"},{"in":"192.168.40.0/26 192.168.40.62\n3\nPC-1 192.168.40.10/26 192.168.40.62\nPC-2 192.168.40.62/26 192.168.40.62\nPC-3 192.168.40.0/26 192.168.40.62","out":"PC-1: OK\nPC-2: shlyuz manzili band\nPC-3: xizmat manzili\nXatolar: 2","nom":"shlyuz — oxirgi xost"},{"in":"10.0.0.0/24 10.0.0.1\n2\nA 10.0.0.2/24 10.0.0.1\nB 10.0.0.3/24 10.0.0.1","out":"A: OK\nB: OK\nXatolar: 0"},{"in":"10.0.0.0/24 10.0.0.1\n3\nA 10.0.0.7/25 10.0.0.1\nB 10.0.0.7/24 10.0.0.1\nC 10.0.0.8/24 10.0.0.9","out":"A: maska noto‘g‘ri (/25)\nB: to‘qnashuv (A)\nC: shlyuz noto‘g‘ri\nXatolar: 3","nom":"xato qurilma bilan to‘qnashuv"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254","out":"Kassa-1: OK\nKassa-2: maska noto‘g‘ri (/23)\nOperator-1: to‘qnashuv (Kassa-1)\nBankomat: boshqa tarmoq\nPrinter: xizmat manzili\nServer: shlyuz noto‘g‘ri\nXatolar: 5"},{"in":"192.168.40.0/26 192.168.40.62\n3\nPC-1 192.168.40.10/26 192.168.40.62\nPC-2 192.168.40.62/26 192.168.40.62\nPC-3 192.168.40.0/26 192.168.40.62","out":"PC-1: OK\nPC-2: shlyuz manzili band\nPC-3: xizmat manzili\nXatolar: 2","nom":"网关——最后一个主机地址"},{"in":"10.0.0.0/24 10.0.0.1\n2\nA 10.0.0.2/24 10.0.0.1\nB 10.0.0.3/24 10.0.0.1","out":"A: OK\nB: OK\nXatolar: 0"},{"in":"10.0.0.0/24 10.0.0.1\n3\nA 10.0.0.7/25 10.0.0.1\nB 10.0.0.7/24 10.0.0.1\nC 10.0.0.8/24 10.0.0.9","out":"A: maska noto‘g‘ri (/25)\nB: to‘qnashuv (A)\nC: shlyuz noto‘g‘ri\nXatolar: 3","nom":"与故障设备冲突"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 lan, gw = input().split()
@@ -1277,8 +1277,8 @@ print("Xatolar:", xato)
   [{"q":"给 Ubuntu 服务器永久配置地址的正确方法是什么？","o":["写入 /etc/netplan/*.yaml，然后执行 netplan apply","sudo ip addr add …","ifconfig eth0 …","写入 /etc/hosts"],"a":0,"e":"ip 和 ifconfig 仅对当前会话有效；/etc/hosts 用于名称解析，不用于配置地址。"},
    {"q":"在 Windows 中通过 PowerShell 设置 DNS 的 cmdlet 是哪个？","o":["Set-DnsClientServerAddress","New-NetIPAddress -Dns","Set-NetIPInterface -DnsServer","Add-DnsServerForwarder"],"a":0,"e":"Add-DnsServerForwarder 是 DNS <b>服务器</b>的设置，不是给客户端用的。"},
    {"q":"路由器接口处于 <code>administratively down</code>。应该怎么办？","o":["在接口模式下执行 no shutdown","更换网线","重新输入 ip address","reload"],"a":0,"e":"“administratively”表示由管理员关闭或处于默认状态，并非物理故障。"},
-   {"q":"在 Linux 中 <code>Error: Nexthop has invalid gateway</code> 表示什么？","o":["网关不在接口的直连子网内（或接口为 down）","网关已关机","DNS ishlamayapti","缺少 sudo"],"a":0,"e":"内核找不到通往下一跳应使用哪个接口。"},
-   {"q":"<code>ping 192.168.10.5</code> 正常，而 <code>ping srv.kafedra.local</code> 显示“could not find host”。哪个参数有误？","o":["DNS","Shlyuz","Maska","IP"],"a":0,"e":"按地址可以连通，只是名称解析为地址失效。"}]
+   {"q":"在 Linux 中 <code>Error: Nexthop has invalid gateway</code> 表示什么？","o":["网关不在接口的直连子网内（或接口为 down）","网关已关机","DNS 不工作","缺少 sudo"],"a":0,"e":"内核找不到通往下一跳应使用哪个接口。"},
+   {"q":"<code>ping 192.168.10.5</code> 正常，而 <code>ping srv.kafedra.local</code> 显示“could not find host”。哪个参数有误？","o":["DNS","网关","掩码","IP"],"a":0,"e":"按地址可以连通，只是名称解析为地址失效。"}]
   </script></div>
 </section>
 
@@ -1306,18 +1306,18 @@ print("Xatolar:", xato)
     <li>报告内容：命令清单、屏幕截图、一处故意制造的错误（例如网关位于其他子网）及其症状。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Tarmoq 192.168.21.0/24: Ubuntu .10, Windows .101, shlyuz .1, DNS .10.",
-   "Tarmoq 10.10.5.0/26: Ubuntu .2, Windows .40, shlyuz .62, DNS .2.",
-   "Tarmoq 172.16.30.0/24: Ubuntu .5, Windows .50, shlyuz .254, DNS .5.",
-   "Tarmoq 192.168.100.64/27: Ubuntu .66, Windows .80, shlyuz .65, DNS .66.",
-   "Tarmoq 10.17.24.0/24: Ubuntu .5, Windows .21, shlyuz .1, DNS .5 (bank filiali).",
-   "Tarmoq 172.20.8.0/22: Ubuntu 172.20.8.10, Windows 172.20.10.15, shlyuz 172.20.8.1, DNS 172.20.8.10.",
-   "Tarmoq 192.168.40.0/26: Ubuntu .3, Windows .11, shlyuz .1, DNS .3 (internet-kafe).",
-   "Tarmoq 10.60.8.0/23: Ubuntu 10.60.8.5, Windows 10.60.9.100, shlyuz 10.60.8.1, DNS 10.60.8.5.",
-   "Tarmoq 192.168.50.128/25: Ubuntu .130, Windows .200, shlyuz .129, DNS .130.",
-   "Tarmoq 10.44.0.0/24: Ubuntu .20, Windows .120, shlyuz .1, DNS .20 (soliq boshqarmasi).",
-   "Tarmoq 172.18.32.0/24: Ubuntu .8, Windows .88, shlyuz .254, DNS .8 (IT Park ofisi).",
-   "Tarmoq 192.168.64.0/23: Ubuntu 192.168.64.4, Windows 192.168.65.44, shlyuz 192.168.64.1, DNS 192.168.64.4."]
+  ["网络 192.168.21.0/24：Ubuntu .10，Windows .101，网关 .1，DNS .10。",
+   "网络 10.10.5.0/26：Ubuntu .2，Windows .40，网关 .62，DNS .2。",
+   "网络 172.16.30.0/24：Ubuntu .5，Windows .50，网关 .254，DNS .5。",
+   "网络 192.168.100.64/27：Ubuntu .66，Windows .80，网关 .65，DNS .66。",
+   "网络 10.17.24.0/24：Ubuntu .5，Windows .21，网关 .1，DNS .5（银行分行）。",
+   "网络 172.20.8.0/22：Ubuntu 172.20.8.10，Windows 172.20.10.15，网关 172.20.8.1，DNS 172.20.8.10。",
+   "网络 192.168.40.0/26：Ubuntu .3，Windows .11，网关 .1，DNS .3（网吧）。",
+   "网络 10.60.8.0/23：Ubuntu 10.60.8.5，Windows 10.60.9.100，网关 10.60.8.1，DNS 10.60.8.5。",
+   "网络 192.168.50.128/25：Ubuntu .130，Windows .200，网关 .129，DNS .130。",
+   "网络 10.44.0.0/24：Ubuntu .20，Windows .120，网关 .1，DNS .20（税务局）。",
+   "网络 172.18.32.0/24：Ubuntu .8，Windows .88，网关 .254，DNS .8（IT Park 办公室）。",
+   "网络 192.168.64.0/23：Ubuntu 192.168.64.4，Windows 192.168.65.44，网关 192.168.64.1，DNS 192.168.64.4。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1537,7 +1537,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

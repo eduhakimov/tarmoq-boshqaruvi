@@ -654,13 +654,13 @@ h2{letter-spacing:.01em}
    {"t":"Модель OSI (Open Systems Interconnection)","d":"Эталонная 7-уровневая модель, стандартизованная ISO в 1984 году (ISO 7498). «Общий язык» для объяснения функций сети и поиска неисправностей."},
    {"t":"Модель TCP/IP","d":"Стек протоколов, на котором реально работает Интернет. В классическом виде 4 уровня: канальный (link), межсетевой (internet), транспортный, прикладной (RFC 1122)."},
    {"t":"Слой (layer)","d":"Набор определённых функций. Каждый уровень использует услугу нижележащего уровня и обслуживает вышележащий."},
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"Добавление каждым уровнем своего заголовка (header) к данным при их движении сверху вниз."},
+   {"t":"Инкапсуляция (encapsulation)","d":"Добавление каждым уровнем своего заголовка (header) к данным при их движении сверху вниз."},
    {"t":"PDU (Protocol Data Unit)","d":"Название единицы данных на уровне: данные (data) → сегмент/датаграмма → пакет → кадр (frame) → биты."},
    {"t":"Заголовок (header)","d":"Служебная информация, которую добавляет уровень: адреса, порты, порядковые номера, контрольная сумма."},
-   {"t":"MAC manzil","d":"Адрес 2-го уровня (канального), 48 бит: <code>3C-52-82-1A-7F-07</code>. Используется только внутри локального сегмента."},
+   {"t":"MAC-адрес","d":"Адрес 2-го уровня (канального), 48 бит: <code>3C-52-82-1A-7F-07</code>. Используется только внутри локального сегмента."},
    {"t":"IP-адрес","d":"Адрес 3-го (сетевого) уровня: <code>10.20.5.37</code>. Для доставки пакета между сетями."},
-   {"t":"Port","d":"Номер 4-го уровня (транспортного), 0–65535: показывает, к какому приложению или службе относится сегмент (443 — HTTPS, 22 — SSH)."},
-   {"t":"Soket (socket)","d":"Пара «IP-адрес + порт + протокол»: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Она однозначно определяет одно соединение."}
+   {"t":"Порт","d":"Номер 4-го уровня (транспортного), 0–65535: показывает, к какому приложению или службе относится сегмент (443 — HTTPS, 22 — SSH)."},
+   {"t":"Сокет (socket)","d":"Пара «IP-адрес + порт + протокол»: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. Она однозначно определяет одно соединение."}
   ]
   </script></div>
 </section>
@@ -740,12 +740,12 @@ h2{letter-spacing:.01em}
         var vis=recv?(i>=idx):(i<=idx);
         r.className='m02e-row'+(vis?' on':'')+(i===idx?' cur':'');
         var p=r.querySelector('.m02e-pdu'); p.innerHTML='';
-        if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bayt)':''); p.appendChild(s); }); }
+        if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' байт)':''); p.appendChild(s); }); }
       });
       var t=TXT[idx];
       w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Получатель:</b> '+['Веб-приложение сервера получило запрос и готовит ответ.','TLS расшифровывает данные — теперь виден текст HTTP.','Контекст сеанса восстанавливается.','TCP видит порт (443), передаёт сегмент процессу веб-сервера и отправляет ACK.','IP-адрес принадлежит серверу — пакет передаётся наверх.','Сетевая карта сервера проверяет FCS, MAC свой — заголовок снимается.','Сигнал принят и преобразован в биты.'][idx]+'<br><span style="color:var(--muted)">При отправке на этом уровне:</span> ':'')+t[0];
       w.querySelector('.m02e-hex').textContent=t[1];
-      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Отправка: инкапсуляция';
+      w.querySelector('.m02e-side').textContent=recv?'Приём: декапсуляция':'Отправка: инкапсуляция';
       var over=14+4+20+20+5;
       w.querySelector('.m02e-st').textContent=(!recv&&step===6)?'Всего в кадре: 420 байт полезных данных + '+over+' байт заголовков (TLS+TCP+IP+Ethernet+FCS) + 24 байта накладных расходов на шифрование. Эффективность ≈ '+Math.round(420/(420+over+24)*100)+'%':'Шаг '+(step+1)+' / 7';
       if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Симулятор инкапсуляции');
@@ -760,7 +760,7 @@ h2{letter-spacing:.01em}
   <div class="callout warn"><span class="ct">Важный момент</span><p>Кадр на пути <b>создаётся заново</b> на каждом маршрутизаторе: MAC-адреса меняются на каждом «переходе» (hop), а IP-адреса (без NAT) остаются неизменными до конца. Если в Wireshark вы не можете найти MAC-адрес сервера — это не ошибка: в кадре стоит MAC-адрес шлюза.</p></div>
 
   <div class="w-order" data-title="Расположите уровни OSI снизу вверх"><script type="application/json">
-  ["Физический (Physical)","Канальный (Data Link)","Tarmoq (Network)","Транспорт","Seans (Session)","Представления (Presentation)","Прикладной (Application)"]
+  ["Физический (Physical)","Канальный (Data Link)","Сетевой (Network)","Транспорт","Сеансовый (Session)","Представления (Presentation)","Прикладной (Application)"]
   </script></div>
 </section>
 
@@ -811,7 +811,7 @@ h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>В 1980-е годы ряд стран и компаний пытались ввести протоколы OSI (например, почту X.400, CLNP) в качестве официальных стандартов. Но TCP/IP был бесплатным, работающим и уже распространённым — в итоге в «войне моделей» победил TCP/IP, а OSI осталась учебной и диагностической моделью. Однако номера OSI до сих пор живут в терминах «L2-switch», «L3-switch», «L7-firewall».</p></div>
 
   <div class="w-match" data-title="Сопоставьте уровень OSI с уровнем TCP/IP"><script type="application/json">
-  [["OSI 7, 6, 5 (прикладной, представления, сеансовый)","Прикладной уровень TCP/IP"],["OSI 4 (Transport)","Транспортный уровень TCP/IP"],["OSI 3 (Tarmoq)","Межсетевой уровень (Internet) TCP/IP"],["OSI 2 и 1 (канальный, физический)","Канальный уровень (Link) TCP/IP"]]
+  [["OSI 7, 6, 5 (прикладной, представления, сеансовый)","Прикладной уровень TCP/IP"],["OSI 4 (Transport)","Транспортный уровень TCP/IP"],["OSI 3 (сетевой)","Межсетевой уровень (Internet) TCP/IP"],["OSI 2 и 1 (канальный, физический)","Канальный уровень (Link) TCP/IP"]]
   </script></div>
   <div class="w-tf" data-title="Быстрая проверка: тема 2.2"><script type="application/json">
   [{"s":"В модели TCP/IP есть отдельный уровень представления.","a":false,"e":"В TCP/IP задачи представления и сеанса входят в прикладной уровень."},
@@ -861,7 +861,7 @@ dns.exe                       2716 Services                   0     98,412 K</pr
 
   <div class="w-trials" data-title="Предскажите: какой протокол сработал?"><script type="application/json">
   [{"t":"Новый компьютер подключился к сети","task":"<p>Как только подключили сетевой кабель, компьютер без всякой настройки получил адрес <code>10.20.5.41</code>, шлюз и DNS.</p>","predict":{"q":"Какой протокол сработал?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP автоматически выдаёт IP-настройки по UDP 67/68. Если DHCP-сервер не отвечает, Windows получает адрес 169.254.x.x (APIPA)."},
-   {"t":"Первый ping","task":"<p>Администратор очистил ARP-кэш командой <code>arp -d *</code> и отправил <code>ping 10.20.5.1</code>. В Wireshark перед ICMP был виден ещё один запрос.</p>","predict":{"q":"Какой запрос был отправлен перед ICMP?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS-запрос","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"Для отправки кадра нужен MAC-адрес шлюза. Кеш пуст — сначала выполняется запрос ARP."},
+   {"t":"Первый ping","task":"<p>Администратор очистил ARP-кэш командой <code>arp -d *</code> и отправил <code>ping 10.20.5.1</code>. В Wireshark перед ICMP был виден ещё один запрос.</p>","predict":{"q":"Какой запрос был отправлен перед ICMP?","o":["ARP: «У кого 10.20.5.1? Назови свой MAC-адрес»","DNS-запрос","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"Для отправки кадра нужен MAC-адрес шлюза. Кеш пуст — сначала выполняется запрос ARP."},
    {"t":"Имя сайта и IP","task":"<p><code>ping 8.8.8.8</code> получает ответ, а <code>ping google.com</code> — «Ping request could not find host».</p>","predict":{"q":"Какой протокол (служба) не работает?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — имя не превращается в IP","why":"На уровне IP связь есть (ping до 8.8.8.8 проходит). Проблема в разрешении имён: неверный адрес DNS-сервера или DNS-сервер не работает."}]
   </script></div>
 </section>
@@ -921,7 +921,7 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
   <script>
   (function(){
     var w=document.getElementById('m02-tri'); if(!w) return;
-    var N=['L1 Физический','L2 Канальный','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Представл.','L7 Прикладной'];
+    var N=['L1 Физический','L2 Канальный','L3 Сетевой','L4 Transp.','L5 Seans','L6 Представл.','L7 Прикладной'];
     var T=[
       ['#4102 · 214-xona','Компьютер сообщает «Сетевой кабель не подключён». Кабель вставлен в розетку, но индикатор на сетевой карте не горит вообще.',1,'Нет сигнала — кабель, коннектор, розетка или порт коммутатора. Кабельный тестер и <code>show interfaces status</code> (notconnect).'],
       ['#4103 · Kommutator jurnali','%SW_MATM-4-MACFLAP_NOTIF: Host 3c52.821a.7f07 in vlan 10 is flapping between port Gi0/5 and port Gi0/6',2,'Один MAC «прыгает» между двумя портами — признак петли на 2-м уровне. Проверьте состояние STP и подключения кабелей.'],
@@ -940,10 +940,10 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
     N.forEach(function(n,k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=n; b.addEventListener('click',function(){ pick(k+1,b); }); bt.appendChild(b); });
     T.forEach(function(){ pr.appendChild(document.createElement('i')); });
     function show(){
-      var t=T[i]; w.querySelector('.m02t-tk').innerHTML='<span class="h">Tiket '+t[0]+' ('+(i+1)+'/'+T.length+')</span>'+t[1];
+      var t=T[i]; w.querySelector('.m02t-tk').innerHTML='<span class="h">Заявка '+t[0]+' ('+(i+1)+'/'+T.length+')</span>'+t[1];
       bt.querySelectorAll('button').forEach(function(b){ b.disabled=false; b.className='btn sm'; });
       w.querySelector('.m02t-ex').textContent='Выберите уровень.'; w.querySelector('.m02t-nx').disabled=true;
-      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+      w.querySelector('.m02t-sc').textContent='Баллы: '+sc+' / '+T.length;
     }
     function pick(k,b){
       var t=T[i], ok=(k===t[2]); if(ok) sc++; ans[i]=ok;
@@ -951,7 +951,7 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
       if(!ok) b.className='btn sm no';
       pr.children[i].className=ok?'ok':'no';
       w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>Верно.</b> ':':ik-xato: <b>Правильный ответ: '+N[t[2]-1]+'.</b> ')+t[3];
-      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+      w.querySelector('.m02t-sc').textContent='Баллы: '+sc+' / '+T.length;
       var nx=w.querySelector('.m02t-nx'); nx.disabled=false;
       if(i===T.length-1){ nx.textContent='Начать заново'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Тикеты по уровням'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: Вы — готовый дежурный инженер NOC!'); }
     }
@@ -1005,21 +1005,21 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
     <div><span class="e">:ik-qulf:</span><b>Платёж в Payme</b>Данные карты шифруются TLS (L6) — даже если владелец Wi-Fi видит трафик, он не может его прочитать.</div>
   </div>
   <div class="w-match" data-title="Сопоставьте устройство с уровнем OSI"><script type="application/json">
-  [["Hub (konsentrator)","1 — Физический"],["Коммутатор (L2 switch)","2 — Канальный"],["Marshrutizator (router)","3 — Сетевой"],["Firewall, фильтрующий по порту (ACL)","4 — Transport"],["Firewall веб-приложений (WAF)","7 — Прикладной"]]
+  [["Хаб (концентратор)","1 — Физический"],["Коммутатор (L2 switch)","2 — Канальный"],["Маршрутизатор (router)","3 — Сетевой"],["Firewall, фильтрующий по порту (ACL)","4 — Transport"],["Firewall веб-приложений (WAF)","7 — Прикладной"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 2"><script type="application/json">
-  [{"q":"Какой уровень модели OSI отвечает за маршрутизацию и логическую (IP) адресацию?","o":["3 — Сетевой","2 — Канальный","4 — Transport","5 — Seans"],"a":0,"e":"Маршрутизатор работает именно на 3-м уровне."},
-   {"q":"Как называется PDU на 2-м уровне?","o":["Кадр (frame)","Пакет","Segment","Bit"],"a":0,"e":"Канальный уровень упаковывает данные в кадры."},
+  [{"q":"Какой уровень модели OSI отвечает за маршрутизацию и логическую (IP) адресацию?","o":["3 — Сетевой","2 — Канальный","4 — Transport","5 — Сеансовый"],"a":0,"e":"Маршрутизатор работает именно на 3-м уровне."},
+   {"q":"Как называется PDU на 2-м уровне?","o":["Кадр (frame)","Пакет","Сегмент","Bit"],"a":0,"e":"Канальный уровень упаковывает данные в кадры."},
    {"q":"Каким уровням OSI соответствует прикладной уровень модели TCP/IP?","o":["5, 6 и 7","только 7","4 и 7","6 и 7"],"a":0,"e":"Задачи сеансового, представления и прикладного уровней объединены в один уровень."},
-   {"q":"В кадре, идущем на сервер в другой сети, чей MAC-адрес указан в качестве адреса назначения?","o":["Интерфейса шлюза (маршрутизатора)","Serverniki","Broadcast ff:ff:ff:ff:ff:ff","DNS serverniki"],"a":0,"e":"Кадр идёт только до следующего перехода."},
+   {"q":"В кадре, идущем на сервер в другой сети, чей MAC-адрес указан в качестве адреса назначения?","o":["Интерфейса шлюза (маршрутизатора)","Сервера","Broadcast ff:ff:ff:ff:ff:ff","DNS-сервера"],"a":0,"e":"Кадр идёт только до следующего перехода."},
    {"q":"Какой порт и транспорт использует DHCP-сервер?","o":["UDP 67","TCP 67","UDP 53","TCP 443"],"a":0,"e":"Сервер — UDP 67, клиент — UDP 68."},
    {"q":"<code>ping</code> отвечает, но <code>Test-NetConnection -Port 443</code> даёт False. На каком уровне вероятнее всего проблема?","o":["4 — Транспортный (порт закрыт / служба не работает)","1 — Физический","2 — Канальный","3 — Сетевой"],"a":0,"e":"IP-связь есть, порт TCP не отвечает."},
    {"q":"К какому уровню модели OSI обычно относят шифрование TLS?","o":["6 — Представления","3 — Сетевой","2 — Канальный","1 — Физический"],"a":0,"e":"Шифрование, кодирование и сжатие — задачи уровня представления."},
-   {"q":"Что означает «protocol=6» в заголовке IP?","o":["Внутри TCP-сегмент","Внутри UDP-датаграмма","Внутри сообщение ICMP","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
+   {"q":"Что означает «protocol=6» в заголовке IP?","o":["Внутри TCP-сегмент","Внутри UDP-датаграмма","Внутри сообщение ICMP","IPv6-пакет"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
    {"q":"Порт перешёл в err-disabled из-за нарушения port-security. Механизм какого уровня это?","o":["2 — Канальный (по MAC-адресу)","3 — Сетевой","4 — Transport","7 — Прикладной"],"a":0,"e":"Port-security контролирует MAC-адреса."},
    {"q":"С чего обычно начинается диагностика методом «разделяй и властвуй»?","o":["С 3-го уровня — с ping","С замены кабеля","Очистки кеша браузера","Перезагрузки сервера"],"a":0,"e":"В зависимости от результата ping идут вверх или вниз."}]
   </script></div>
@@ -1050,7 +1050,7 @@ TcpTestSucceeded : False       ← 4-й уровень: порт закрыт и
     <li>Предположив, что служба вашего варианта перестала работать, составьте 5-шаговый план диагностики «снизу вверх».</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: проверяемая служба"><script type="application/json">
-  ["my.gov.uz portali (HTTPS)","Университетская система HEMIS","Веб-версия Telegram","Университетская сеть Wi-Fi и DHCP","Корпоративная почта (SMTP 587 / IMAP 993)","Подключение к серверу по удалённому рабочему столу (RDP 3389)","Общая папка (SMB 445) — \\\\srv-files\\kafedra","Сайт Uzum Market","Payme veb-kabineti","Электронный каталог библиотеки (веб)","Сетевой принтер (IPP 631 / RAW 9100)","Подключение к серверу Linux по SSH (TCP 22)"]
+  ["портал my.gov.uz (HTTPS)","Университетская система HEMIS","Веб-версия Telegram","Университетская сеть Wi-Fi и DHCP","Корпоративная почта (SMTP 587 / IMAP 993)","Подключение к серверу по удалённому рабочему столу (RDP 3389)","Общая папка (SMB 445) — \\\\srv-files\\kafedra","Сайт Uzum Market","Веб-кабинет Payme","Электронный каталог библиотеки (веб)","Сетевой принтер (IPP 631 / RAW 9100)","Подключение к серверу Linux по SSH (TCP 22)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценки</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1271,7 +1271,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

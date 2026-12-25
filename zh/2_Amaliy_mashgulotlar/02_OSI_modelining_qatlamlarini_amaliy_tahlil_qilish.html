@@ -862,7 +862,7 @@ LocalPort RemoteAddress RemotePort OwningProcess
     function show(f){ sel=f.no; tb.querySelectorAll('tr').forEach(function(r){ r.className=(+r.dataset.no===f.no)?'sel':''; });
       var L=[], E=function(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
       L.push('<span class="lv">L1</span><b>Frame '+f.no+':</b> '+f.len+' 字节（'+(f.len*8)+' 位），接口 Ethernet，时间 '+f.t.toFixed(6)+' s');
-      L.push('<span class="lv">L2</span><b>Ethernet II</b>, Src: '+f.sm+(f.sm===C?' （笔记本电脑）':(f.sm===G?' (shlyuz)':''))+', Dst: '+f.dm+(f.dm===B?' (Broadcast)':(f.dm===G?' (shlyuz)':(f.dm===C?' （笔记本电脑）':'')))+'\n      Type: '+(f.p==='arp'?'ARP (0x0806)':'IPv4 (0x0800)'));
+      L.push('<span class="lv">L2</span><b>Ethernet II</b>, Src: '+f.sm+(f.sm===C?' （笔记本电脑）':(f.sm===G?' （网关）':''))+', Dst: '+f.dm+(f.dm===B?' (Broadcast)':(f.dm===G?' （网关）':(f.dm===C?' （笔记本电脑）':'')))+'\n      Type: '+(f.p==='arp'?'ARP (0x0806)':'IPv4 (0x0800)'));
       if(f.p==='arp'){ L.push('<span class="lv">L2/3</span><b>Address Resolution Protocol</b> ('+(f.op===1?'request':'reply')+')\n      Opcode: '+f.op+'\n      Sender MAC: '+f.sm+'   Sender IP: '+f.spa+'\n      Target MAC: '+f.tha+'   Target IP: '+f.tpa); }
       else {
         L.push('<span class="lv">L3</span><b>Internet Protocol Version 4</b>, Src: '+f.src+', Dst: '+f.dst+'\n      Header Length: 20 bytes, Total Length: '+f.iplen+', Identification: 0x'+('000'+f.id.toString(16)).slice(-4)+'\n      Flags: '+(f.df?'0x2, Don\'t fragment':'0x0')+', Time to Live: '+f.ttl+', Protocol: '+(f.l4==='tcp'?'TCP (6)':(f.l4==='udp'?'UDP (17)':'ICMP (1)'))+'\n      Header Checksum: 0x'+('000'+f.ipck.toString(16)).slice(-4)+' [to‘g‘ri]');
@@ -911,7 +911,7 @@ LocalPort RemoteAddress RemotePort OwningProcess
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="层次与设备"><script type="application/json">
   [{"t":"经过路由器","task":"<p>数据包经过一台路由器从教研室网络到达服务器网络。比较帧进入和离开路由器时的内容。</p>","predict":{"q":"哪些字段会改变？","o":["MAC 地址、TTL 和 IP 校验和","只有 IP 地址","只有端口","什么都不会改变"],"a":0},"result":"新的以太网头部（MAC）、TTL − 1、重新计算 IP 校验和","why":"路由器去掉第 2 层头部并生成新的头部；在第 3 层减小 TTL，因此头部校验和也会改变。IP 地址和端口不变（无 NAT 时）。"},
-   {"t":"交换机看到什么？","task":"<p>一台普通的 L2 交换机收到了第 12 帧（HTTP GET）。</p>","predict":{"q":"它根据哪个字段转发该帧？","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: 头部"],"a":0},"result":"根据 MAC 地址表选择端口","why":"L2 交换机只读取以太网头部。IP、端口和 HTTP 对它来说只是“载荷”。"},
+   {"t":"交换机看到什么？","task":"<p>一台普通的 L2 交换机收到了第 12 帧（HTTP GET）。</p>","predict":{"q":"它根据哪个字段转发该帧？","o":["目的 MAC（00:1a:2b:3c:4d:01）","IP 地址（10.20.0.40）","目的端口（80）","Host: 头部"],"a":0},"result":"根据 MAC 地址表选择端口","why":"L2 交换机只读取以太网头部。IP、端口和 HTTP 对它来说只是“载荷”。"},
    {"t":"HTTPS 与 Wireshark","task":"<p>第 17 帧：发往 uzum.uz 的 TLS Client Hello。管理员想从后续帧中查看用户搜索了什么商品。</p>","predict":{"q":"能看到吗？","o":["不能，只能看到网站名（SNI）和数据量，内容已加密","能，它明文写在 HTTP 头部中","能，在 DNS 应答中","只能通过 TTL"],"a":0},"result":"内容已加密（Application Data）","why":"TLS 在表示层/应用层加密。管理员能看到 IP、端口、SNI 和流量大小，但看不到 URL 路径、搜索词和页面内容。而第 12 帧的普通 HTTP 中一切都是明文，所以 HTTP 不安全。"},
    {"t":"广播与路由器","task":"<p>第 5 帧（ARP 请求，目的地址 ff:ff:ff:ff:ff:ff）已发出。服务器网络（另一个 VLAN/网络）中的计算机能收到吗？</p>","predict":{"q":"答案是？","o":["不能，路由器不会把广播转发到其他网络","能，广播会发给所有人","只有 DNS 服务器能收到","能，但 TTL 会减小"],"a":0},"result":"广播只停留在本网段（广播域）内","why":"路由器分隔广播域。因此 DHCP 需要中继代理（ip helper-address）：第 2 和第 4 帧中出现的正是中继地址 10.20.5.1。"}]
   </script></div>
@@ -935,7 +935,7 @@ b = bytes.fromhex(input())
 dst = b[0:6]
 # ':'.join(f"{x:02x}" for x in dst) — MAC ni chiroyli yozish
   </script>
-  <script type="application/json" class="testlar">[{"in":"ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06","out":"Manzil MAC: ff:ff:ff:ff:ff:ff\nManba MAC: 3c:52:82:1a:7f:07\nEtherType: 0x0806 (ARP)","nom":"ARP broadcast"},{"in":"001a2b3c4d013c52821a7f070800","out":"Manzil MAC: 00:1a:2b:3c:4d:01\nManba MAC: 3c:52:82:1a:7f:07\nEtherType: 0x0800 (IPv4)","nom":"bo‘sh joysiz"},{"in":"33 33 00 00 00 01 0c c4 7a 9e 10 40 86 dd","out":"Manzil MAC: 33:33:00:00:00:01\nManba MAC: 0c:c4:7a:9e:10:40\nEtherType: 0x86dd (IPv6)"},{"in":"00 1a 2b 3c 4d 01 3c 52 82 1a 7f 07 88 b5","out":"Manzil MAC: 00:1a:2b:3c:4d:01\nManba MAC: 3c:52:82:1a:7f:07\nEtherType: 0x88b5 (Noma’lum)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06","out":"Manzil MAC: ff:ff:ff:ff:ff:ff\nManba MAC: 3c:52:82:1a:7f:07\nEtherType: 0x0806 (ARP)","nom":"ARP broadcast"},{"in":"001a2b3c4d013c52821a7f070800","out":"Manzil MAC: 00:1a:2b:3c:4d:01\nManba MAC: 3c:52:82:1a:7f:07\nEtherType: 0x0800 (IPv4)","nom":"无空格"},{"in":"33 33 00 00 00 01 0c c4 7a 9e 10 40 86 dd","out":"Manzil MAC: 33:33:00:00:00:01\nManba MAC: 0c:c4:7a:9e:10:40\nEtherType: 0x86dd (IPv6)"},{"in":"00 1a 2b 3c 4d 01 3c 52 82 1a 7f 07 88 b5","out":"Manzil MAC: 00:1a:2b:3c:4d:01\nManba MAC: 3c:52:82:1a:7f:07\nEtherType: 0x88b5 (Noma’lum)"}]</script>
   <script type="text/plain" class="yechim">
 b = bytes.fromhex(input())
 def mac(x):
@@ -953,7 +953,7 @@ s = input().strip()
 hexs = "".join(ch for ch in s if ch.isalnum()).lower()
 b = bytes.fromhex(hexs)
   </script>
-  <script type="application/json" class="testlar">[{"in":"3C-52-82-1A-7F-07","out":"Normal: 3c:52:82:1a:7f:07\nTuri: Unicast\nOUI: 3C:52:82\nBoshqaruv: Global (UAA)","nom":"Windows formati"},{"in":"0cc4.7a9e.1040","out":"Normal: 0c:c4:7a:9e:10:40\nTuri: Unicast\nOUI: 0C:C4:7A\nBoshqaruv: Global (UAA)","nom":"Cisco formati"},{"in":"01:00:5e:00:00:fb","out":"Normal: 01:00:5e:00:00:fb\nTuri: Multicast\nOUI: 01:00:5E\nBoshqaruv: Global (UAA)","nom":"IPv4 multicast (mDNS)"},{"in":"DA-A1-19-5C-33-0E","out":"Normal: da:a1:19:5c:33:0e\nTuri: Unicast\nOUI: DA:A1:19\nBoshqaruv: Lokal (LAA)","nom":"telefonning «shaxsiy» tasodifiy MAC i"},{"in":"FF-FF-FF-FF-FF-FF","out":"Normal: ff:ff:ff:ff:ff:ff\nTuri: Broadcast"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3C-52-82-1A-7F-07","out":"Normal: 3c:52:82:1a:7f:07\nTuri: Unicast\nOUI: 3C:52:82\nBoshqaruv: Global (UAA)","nom":"Windows 格式"},{"in":"0cc4.7a9e.1040","out":"Normal: 0c:c4:7a:9e:10:40\nTuri: Unicast\nOUI: 0C:C4:7A\nBoshqaruv: Global (UAA)","nom":"Cisco 格式"},{"in":"01:00:5e:00:00:fb","out":"Normal: 01:00:5e:00:00:fb\nTuri: Multicast\nOUI: 01:00:5E\nBoshqaruv: Global (UAA)","nom":"IPv4 multicast (mDNS)"},{"in":"DA-A1-19-5C-33-0E","out":"Normal: da:a1:19:5c:33:0e\nTuri: Unicast\nOUI: DA:A1:19\nBoshqaruv: Lokal (LAA)","nom":"手机的“私有”随机 MAC"},{"in":"FF-FF-FF-FF-FF-FF","out":"Normal: ff:ff:ff:ff:ff:ff\nTuri: Broadcast"}]</script>
   <script type="text/plain" class="yechim">
 s = input().strip()
 hexs = "".join(ch for ch in s if ch.isalnum()).lower()
@@ -981,7 +981,7 @@ versiya = b[0] >> 4
 # Manba: 10.20.5.37
 # Manzil: 10.20.0.40
   </script>
-  <script type="application/json" class="testlar">[{"in":"45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28","out":"Versiya: 4\nSarlavha uzunligi: 20 bayt\nUmumiy uzunlik: 60\nTTL: 128\nProtokol: 6 (TCP)\nManba: 10.20.5.37\nManzil: 10.20.0.40","nom":"TCP"},{"in":"45 00 00 3c 00 00 40 00 75 01 e6 78 08 08 08 08 0a 14 05 25","out":"Versiya: 4\nSarlavha uzunligi: 20 bayt\nUmumiy uzunlik: 60\nTTL: 117\nProtokol: 1 (ICMP)\nManba: 8.8.8.8\nManzil: 10.20.5.37","nom":"ICMP javob"},{"in":"450000442b1f40008011b6320a1405250a14000b","out":"Versiya: 4\nSarlavha uzunligi: 20 bayt\nUmumiy uzunlik: 68\nTTL: 128\nProtokol: 17 (UDP)\nManba: 10.20.5.37\nManzil: 10.20.0.11","nom":"UDP (DNS)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28","out":"Versiya: 4\nSarlavha uzunligi: 20 bayt\nUmumiy uzunlik: 60\nTTL: 128\nProtokol: 6 (TCP)\nManba: 10.20.5.37\nManzil: 10.20.0.40","nom":"TCP"},{"in":"45 00 00 3c 00 00 40 00 75 01 e6 78 08 08 08 08 0a 14 05 25","out":"Versiya: 4\nSarlavha uzunligi: 20 bayt\nUmumiy uzunlik: 60\nTTL: 117\nProtokol: 1 (ICMP)\nManba: 8.8.8.8\nManzil: 10.20.5.37","nom":"ICMP 应答"},{"in":"450000442b1f40008011b6320a1405250a14000b","out":"Versiya: 4\nSarlavha uzunligi: 20 bayt\nUmumiy uzunlik: 68\nTTL: 128\nProtokol: 17 (UDP)\nManba: 10.20.5.37\nManzil: 10.20.0.11","nom":"UDP (DNS)"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 b = bytes.fromhex(input())
@@ -1003,7 +1003,7 @@ b[10] = b[11] = 0
 s = 0
 # 16 bitli so‘zlar: for i in range(0, 20, 2): ...
   </script>
-  <script type="application/json" class="testlar">[{"in":"45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28","out":"Sarlavhada: 0xc501\nHisoblangan: 0xc501\nNatija: to‘g‘ri"},{"in":"45 00 00 3c 1c 46 40 00 80 06 c5 00 0a 14 05 25 0a 14 00 28","out":"Sarlavhada: 0xc500\nHisoblangan: 0xc501\nNatija: buzilgan","nom":"bitta bit o‘zgargan"},{"in":"45 00 00 34 7a 10 40 00 40 06 23 57 c0 a8 0e 0b c0 a8 0e 01","out":"Sarlavhada: 0x2357\nHisoblangan: 0x2357\nNatija: to‘g‘ri"},{"in":"45 00 00 3c 00 00 40 00 75 01 e6 78 08 08 08 09 0a 14 05 25","out":"Sarlavhada: 0xe678\nHisoblangan: 0xe677\nNatija: buzilgan","nom":"manba manzili buzilgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28","out":"Sarlavhada: 0xc501\nHisoblangan: 0xc501\nNatija: to‘g‘ri"},{"in":"45 00 00 3c 1c 46 40 00 80 06 c5 00 0a 14 05 25 0a 14 00 28","out":"Sarlavhada: 0xc500\nHisoblangan: 0xc501\nNatija: buzilgan","nom":"一个比特被改变"},{"in":"45 00 00 34 7a 10 40 00 40 06 23 57 c0 a8 0e 0b c0 a8 0e 01","out":"Sarlavhada: 0x2357\nHisoblangan: 0x2357\nNatija: to‘g‘ri"},{"in":"45 00 00 3c 00 00 40 00 75 01 e6 78 08 08 08 09 0a 14 05 25","out":"Sarlavhada: 0xe678\nHisoblangan: 0xe677\nNatija: buzilgan","nom":"源地址损坏"}]</script>
   <script type="text/plain" class="yechim">
 b = bytearray(bytes.fromhex(input()))
 sarlavhada = int.from_bytes(b[10:12], "big")
@@ -1048,7 +1048,7 @@ import ipaddress
 b = bytes.fromhex(input().strip())
 # Ethernet: 0..13, IPv4: 14 dan, L4: 14 + ihl*4 dan
     </script>
-    <script type="application/json" class="testlar">[{"in":"001a2b3c4d013c52821a7f070800450000281c4640008006c5150a1405250a140028c95800506b3f10a2000000005002faf01a2b0000","out":"L2: 3c:52:82:1a:7f:07 -> 00:1a:2b:3c:4d:01 IPv4\nL3: 10.20.5.37 -> 10.20.0.40 TTL=128 TCP\nL4: TCP 51544 -> 80 [SYN]\nL7: HTTP","nom":"SYN"},{"in":"3c52821a7f07001a2b3c4d010800450000545d0200007f11c53f0a14000b0a1405250035cf8200400000","out":"L2: 00:1a:2b:3c:4d:01 -> 3c:52:82:1a:7f:07 IPv4\nL3: 10.20.0.11 -> 10.20.5.37 TTL=127 UDP\nL4: UDP 53 -> 53122 uzunlik=64\nL7: DNS","nom":"DNS javobi"},{"in":"3c52821a7f07001a2b3c4d01080045000028000040003f06225c0a1400280a1405250050c9581c46a0106b3f10a35012ffff1a2b0000","out":"L2: 00:1a:2b:3c:4d:01 -> 3c:52:82:1a:7f:07 IPv4\nL3: 10.20.0.40 -> 10.20.5.37 TTL=63 TCP\nL4: TCP 80 -> 51544 [SYN, ACK]\nL7: HTTP","nom":"SYN-ACK"},{"in":"001a2b3c4d013c52821a7f070800450000281c4b40008006c5100a1405250a140028c95800506b3f10f01c46a5c55011faf01a2b0000","out":"L2: 3c:52:82:1a:7f:07 -> 00:1a:2b:3c:4d:01 IPv4\nL3: 10.20.5.37 -> 10.20.0.40 TTL=128 TCP\nL4: TCP 51544 -> 80 [FIN, ACK]\nL7: HTTP","nom":"FIN-ACK"}]</script>
+    <script type="application/json" class="testlar">[{"in":"001a2b3c4d013c52821a7f070800450000281c4640008006c5150a1405250a140028c95800506b3f10a2000000005002faf01a2b0000","out":"L2: 3c:52:82:1a:7f:07 -> 00:1a:2b:3c:4d:01 IPv4\nL3: 10.20.5.37 -> 10.20.0.40 TTL=128 TCP\nL4: TCP 51544 -> 80 [SYN]\nL7: HTTP","nom":"SYN"},{"in":"3c52821a7f07001a2b3c4d010800450000545d0200007f11c53f0a14000b0a1405250035cf8200400000","out":"L2: 00:1a:2b:3c:4d:01 -> 3c:52:82:1a:7f:07 IPv4\nL3: 10.20.0.11 -> 10.20.5.37 TTL=127 UDP\nL4: UDP 53 -> 53122 uzunlik=64\nL7: DNS","nom":"DNS 响应"},{"in":"3c52821a7f07001a2b3c4d01080045000028000040003f06225c0a1400280a1405250050c9581c46a0106b3f10a35012ffff1a2b0000","out":"L2: 00:1a:2b:3c:4d:01 -> 3c:52:82:1a:7f:07 IPv4\nL3: 10.20.0.40 -> 10.20.5.37 TTL=63 TCP\nL4: TCP 80 -> 51544 [SYN, ACK]\nL7: HTTP","nom":"SYN-ACK"},{"in":"001a2b3c4d013c52821a7f070800450000281c4b40008006c5100a1405250a140028c95800506b3f10f01c46a5c55011faf01a2b0000","out":"L2: 3c:52:82:1a:7f:07 -> 00:1a:2b:3c:4d:01 IPv4\nL3: 10.20.5.37 -> 10.20.0.40 TTL=128 TCP\nL4: TCP 51544 -> 80 [FIN, ACK]\nL7: HTTP","nom":"FIN-ACK"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 b = bytes.fromhex(input().strip())
@@ -1079,7 +1079,7 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"哪个显示过滤器只显示 DNS 帧？","o":["dns","port 53","udp 53","filter dns"],"a":0,"e":"<code>port 53</code> 是捕获过滤器（BPF）语法，在显示过滤器中无效。"},
-   {"q":"EtherType 0x0806 表示什么？","o":["帧内是 ARP 报文","IPv4 数据包","IPv6 数据包","VLAN tegi"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
+   {"q":"EtherType 0x0806 表示什么？","o":["帧内是 ARP 报文","IPv4 数据包","IPv6 数据包","VLAN 标记"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
    {"q":"来自服务器的数据包 TTL=63。最可能的解释是什么？","o":["Linux 服务器（64），经过一台路由器","Windows 服务器（128），经过一台路由器","数据包已损坏","服务器相隔 63 台路由器"],"a":0,"e":"初始 TTL 64（Linux）− 1 跳。"},
    {"q":"哪个过滤器只显示 TCP 连接请求（SYN，不含 SYN-ACK）？","o":["tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp.flags.syn == 1","tcp.flags.ack == 1","tcp && syn"],"a":0,"e":"SYN-ACK 中 SYN 也为 1，所以要加上 ACK=0 的条件。"},
    {"q":"在交换式网络中，要看到另一台计算机的单播流量该怎么做？","o":["在交换机上配置 SPAN（端口镜像）","在 Wireshark 中清除过滤器即可","关闭混杂模式","修改 MAC 地址"],"a":0,"e":"交换机只把单播帧发到目标端口；要获得副本需使用 SPAN。"}]
@@ -1331,7 +1331,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

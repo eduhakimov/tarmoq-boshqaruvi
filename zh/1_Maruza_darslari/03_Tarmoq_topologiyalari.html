@@ -650,7 +650,7 @@ h2{letter-spacing:.01em}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Topologiya (topology)","d":"网络设备与通信链路的相对布局和连接方案。"},
+   {"t":"拓扑（topology）","d":"网络设备与通信链路的相对布局和连接方案。"},
    {"t":"物理拓扑","d":"线缆和设备实际是怎样连接的（哪个端口接哪个插座）。"},
    {"t":"逻辑拓扑","d":"数据实际流经的路径：VLAN、路由、被 STP 阻塞的端口。物理上的“星形”在逻辑上可能是“总线”。"},
    {"t":"星型（star）","d":"所有设备都连接到同一个中心节点（交换机）。是当今 LAN 的主要形式。"},
@@ -806,7 +806,7 @@ h2{letter-spacing:.01em}
       w.querySelector('.m03-pb').style.background=pct===100?'var(--ok)':(pct>0?'var(--warn)':'var(--bad)');
       var cab=G.E.filter(function(e){return !e.bb;}).length+(type==='bus'?1:0), len=0;
       G.E.forEach(function(e){ var a=G.N[e.a], b=G.N[e.b]; len+=Math.sqrt(Math.pow(a.x-b.x,2)+Math.pow(a.y-b.y,2))/6; });
-      w.querySelector('.m03-l').textContent=cab+(type==='bus'?' (1 magistral)':'');
+      w.querySelector('.m03-l').textContent=cab+(type==='bus'?' （1 条主干）':'');
       w.querySelector('.m03-m').textContent=Math.round(len)+' m';
       w.querySelector('.m03-d').textContent=c.ok?c.dia:'—';
       var deg=G.N.map(function(){return 0;}); G.E.forEach(function(e){ deg[e.a]++; deg[e.b]++; }); var mx=0; G.N.forEach(function(x,i){ if(x.k!=='tap'&&deg[i]>mx) mx=deg[i]; });
@@ -927,7 +927,7 @@ Interface:    ens18, via: LLDP
   <p class="lead-p">当领导问你“哪个方案更好？”时，“我觉得星形”这样的回答是不够的。选择要依据标准来论证——并且常常用表格来展示。</p>
 
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-pul:</div><h4>价格</h4><p>线缆、交换机端口、光模块、安装施工。在全连接拓扑中，成本随 n² 增长。</p></div>
+    <div class="feature"><div class="ic">:ik-pul:</div><h4>成本</h4><p>线缆、交换机端口、光模块、安装施工。在全连接拓扑中，成本随 n² 增长。</p></div>
     <div class="feature"><div class="ic">:ik-qalqon:</div><h4>可靠性</h4><p>有没有 SPOF？所要求的 SLA（例如 99.99%）需要什么样的冗余？</p></div>
     <div class="feature"><div class="ic">:ik-osish:</div><h4>扩展性</h4><p>如果明天用户翻倍，能否在不中断工作的情况下添加？</p></div>
     <div class="feature"><div class="ic">:ik-asbob:</div><h4>管理与诊断</h4><p>多快能找到故障？管理员的技能够用吗？</p></div>
@@ -960,8 +960,8 @@ Interface:    ens18, via: LLDP
     var P=[['Internet-kafe',[5,2,2,4,2,3],'预算小，20 台计算机，一个房间：星形（一台交换机）就够了。在仓库里存一台备用交换机，是最便宜的“冗余”。'],
            ['银行处理中心',[1,5,3,3,5,1],'停机代价极高：两个核心、两条路径、两家运营商——混合型或全连接的核心。'],
            ['大学校园',[3,4,5,4,4,2],'楼宇多、增长快：核心带冗余的层次化树形（混合型）。'],
-           ['Shahar provayderi',[3,4,3,3,4,5],'距离长、线缆昂贵：光纤环——用线少，又能承受一处断开。'],
-           ['Uzum ombori',[3,4,4,4,3,3],'面积大，全天候 24/7：星形接入层 + 带冗余的核心，Wi-Fi 使用单独的控制器。']];
+           ['城市网络运营商',[3,4,3,3,4,5],'距离长、线缆昂贵：光纤环——用线少，又能承受一处断开。'],
+           ['Uzum 仓库',[3,4,4,4,3,3],'面积大，全天候 24/7：星形接入层 + 带冗余的核心，Wi-Fi 使用单独的控制器。']];
     var W=[3,3,3,3,3,3], sl=w.querySelector('.m03p-sl');
     K.forEach(function(k,i){ var d=document.createElement('div'); d.innerHTML='<label><span>'+k+'</span><b class="v">3</b></label><input type="range" min="0" max="5" value="3" aria-label="'+k+'">'; var inp=d.querySelector('input'); inp.addEventListener('input',function(){ W[i]=+inp.value; ex=''; upd(); }); sl.appendChild(d); });
     var ex='';
@@ -971,7 +971,7 @@ Interface:    ens18, via: LLDP
       var sw=W.reduce(function(a,b){return a+b;},0)||1;
       var R=T.map(function(t){ var s=0; t[1].forEach(function(v,i){ s+=v*W[i]; }); return [t[0],s/sw]; }).sort(function(a,b){return b[1]-a[1];});
       w.querySelector('.m03p-r').innerHTML=R.map(function(r,i){ return '<div><span>'+(i===0?'<b>'+r[0]+'</b>':r[0])+'</span><i style="width:'+(r[1]/5*100)+'%"></i><span style="font-family:var(--f-mono)">'+r[1].toFixed(2)+'</span></div>'; }).join('');
-      w.querySelector('.m03p-ex').innerHTML=ex||'Tavsiya: <b>'+R[0][0]+'</b>。请记住：这只是辅助决策的工具，最终选择还要结合预算、建筑条件和 SLA 加以检验。';
+      w.querySelector('.m03p-ex').innerHTML=ex||'建议：<b>'+R[0][0]+'</b>。请记住：这只是辅助决策的工具，最终选择还要结合预算、建筑条件和 SLA 加以检验。';
     }
     upd();
   })();
@@ -980,9 +980,9 @@ Interface:    ens18, via: LLDP
   <h3>计算示例：线缆与端口</h3>
   <p>某教研室有 3 个房间共 36 台计算机。<b>方案 A</b>——每个房间一台 16 口交换机，再把它们连到服务器机房的中心交换机（扩展星形）。<b>方案 B</b>——每台计算机都直接拉线到服务器机房（普通星形）。方案 B 中线缆长度和配线架端口会急剧增加，而方案 A 中房间交换机会成为额外的故障点。常见的折中是 A，但要把房间交换机接到 UPS 和监控上。</p>
   <div class="w-quiz" data-title="情境题"><script type="application/json">
-  [{"q":"银行总行和 14 家分行仅通过 VPN 连接到中心。这是哪种拓扑，它的薄弱点是什么？","o":["Yulduz (hub-and-spoke); markaz — SPOF","环形；每个分支都是 SPOF","全互联；无 SPOF","Shina; magistral kabel"],"a":0,"e":"所有分行都依赖中心——总行必须有冗余。"},
-   {"q":"某城市运营商想用光缆连接 8 个节点。光缆非常昂贵，但必须能承受一处断开。最合适的选择是什么？","o":["双向环","全连接（28 条链路）","星形","Shina"],"a":0,"e":"用 8 条链路就能承受一处断开的最经济方案。"},
-   {"q":"设计校园网时，最重要的标准是扩展性和管理简便。选哪种拓扑？","o":["层次化树形（核心–汇聚–接入）","全互联","单向环","Shina"],"a":0,"e":"层次结构把大型网络划分成便于管理的部分。"}]
+  [{"q":"银行总行和 14 家分行仅通过 VPN 连接到中心。这是哪种拓扑，它的薄弱点是什么？","o":["星型（hub-and-spoke）；中心是单点故障（SPOF）","环形；每个分支都是 SPOF","全互联；无 SPOF","总线型；主干电缆"],"a":0,"e":"所有分行都依赖中心——总行必须有冗余。"},
+   {"q":"某城市运营商想用光缆连接 8 个节点。光缆非常昂贵，但必须能承受一处断开。最合适的选择是什么？","o":["双向环","全连接（28 条链路）","星形","总线"],"a":0,"e":"用 8 条链路就能承受一处断开的最经济方案。"},
+   {"q":"设计校园网时，最重要的标准是扩展性和管理简便。选哪种拓扑？","o":["层次化树形（核心–汇聚–接入）","全互联","单向环","总线"],"a":0,"e":"层次结构把大型网络划分成便于管理的部分。"}]
   </script></div>
 </section>
 
@@ -1023,16 +1023,16 @@ Interface:    ens18, via: LLDP
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 3 结业测试"><script type="application/json">
-  [{"q":"当今的局域网中，最常见的物理拓扑是哪一种？","o":["星形（扩展星形）","Shina","单向环","全互联"],"a":0,"e":"连接到交换机的设备——星形。"},
+  [{"q":"当今的局域网中，最常见的物理拓扑是哪一种？","o":["星形（扩展星形）","总线","单向环","全互联"],"a":0,"e":"连接到交换机的设备——星形。"},
    {"q":"9 个节点的全连接网络中有多少条通信链路？","o":["36","72","9","81"],"a":0,"e":"9·8/2 = 36."},
    {"q":"星形拓扑的单点故障是什么？","o":["核心交换机","每一台计算机","每一根线缆","否"],"a":0,"e":"如果中心出故障，所有设备都会失去连接。"},
    {"q":"双向环中两根线缆在不同位置被切断。结果是什么？","o":["网络被分成两个独立的部分","什么都不会改变","只有一台设备断开","环自动变成星形"],"a":0,"e":"能承受一处断开，不能承受两处。"},
    {"q":"校园网三层层次化模型包含哪几层？","o":["核心层、汇聚层、接入层","物理层、数据链路层、网络层","Spine、leaf、服务器","环形、星形、总线型"],"a":0,"e":"Core、distribution、access。"},
    {"q":"为了使交换机之间的备用路径不引发广播风暴，使用的是哪个协议？","o":["STP / RSTP","OSPF","DHCP","SNMP"],"a":0,"e":"Spanning Tree 在逻辑上阻塞多余的端口。"},
    {"q":"在现有的 Cisco 网络中，用哪条命令查看相邻设备？","o":["show cdp neighbors","show ip route","show vlan brief","ping"],"a":0,"e":"CDP 会显示相邻设备的名称、端口和平台。"},
-   {"q":"数据中心的典型拓扑是哪一种？","o":["Spine-leaf","Shina","单向环","简单星型"],"a":0,"e":"每个 leaf 都与每个 spine 相连。"},
+   {"q":"数据中心的典型拓扑是哪一种？","o":["叶脊架构（Spine-leaf）","总线","单向环","简单星型"],"a":0,"e":"每个 leaf 都与每个 spine 相连。"},
    {"q":"运营商的两根“备用”光纤走同一条线缆槽道。主要风险是什么？","o":["一次事故可能同时切断两根","信号会减弱","速度降低一半","没有风险"],"a":0,"e":"真正的冗余需要在物理上不同的路由。"},
-   {"q":"物理拓扑是环形，但 STP 阻塞了一个端口。逻辑拓扑是什么？","o":["树","环形","全互联","Shina"],"a":0,"e":"STP 把环断开，形成没有环路的树。"}]
+   {"q":"物理拓扑是环形，但 STP 阻塞了一个端口。逻辑拓扑是什么？","o":["树","环形","全互联","总线"],"a":0,"e":"STP 把环断开，形成没有环路的树。"}]
   </script></div>
 </section>
 
@@ -1283,7 +1283,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

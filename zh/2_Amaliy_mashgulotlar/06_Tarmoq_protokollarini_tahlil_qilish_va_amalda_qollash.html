@@ -652,8 +652,8 @@ h2{letter-spacing:.01em}
   [
    {"t":"抓包分析器（sniffer）","d":"记录经过网络接口的帧并按协议解码的程序：Wireshark（图形界面）、tshark 和 tcpdump（命令行）。"},
    {"t":"pcap / pcapng","d":"抓包文件的格式。可以在服务器上用 tcpdump 抓取，再用 Wireshark 分析。"},
-   {"t":"Capture filtri","d":"在抓包时生效（BPF 语法）：<code>port 53</code>、<code>host 10.10.1.50</code>。不匹配的数据包根本不会保存。"},
-   {"t":"Display filtri","d":"用于从已抓取的数据包中筛选显示：<code>dns</code>、<code>ip.addr == 10.10.1.50</code>、<code>tcp.flags.syn == 1</code>。不删除任何内容，只是隐藏。"},
+   {"t":"捕获过滤器","d":"在抓包时生效（BPF 语法）：<code>port 53</code>、<code>host 10.10.1.50</code>。不匹配的数据包根本不会保存。"},
+   {"t":"显示过滤器","d":"用于从已抓取的数据包中筛选显示：<code>dns</code>、<code>ip.addr == 10.10.1.50</code>、<code>tcp.flags.syn == 1</code>。不删除任何内容，只是隐藏。"},
    {"t":"TCP 三次握手","d":"建立连接：客户端 SYN → 服务器 SYN-ACK → 客户端 ACK。之后开始传输应用数据。"},
    {"t":"Follow TCP Stream","d":"把一个 TCP 连接中的全部数据显示为连续文本：请求和响应依次排列。"},
    {"t":"端口镜像（SPAN）","d":"交换机把一个或多个端口流量的副本发到连接分析器的端口。这是在交换式网络中查看其他计算机流量的正确方法。"},
@@ -741,7 +741,7 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
     </div>
     <div class="ws-msg">已捕获36个报文，当前全部显示。</div>
     <div class="ws-g">
-      <div><div class="ws-list"><table><thead><tr><th>没有.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>时间</th><th>Info</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
+      <div><div class="ws-list"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>时间</th><th>Info</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
         <div class="ws-det">请选择一个报文。</div></div>
       <div class="ws-ms"><b>侦查任务</b> <span class="ws-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
         <li data-k="dns">只显示 DNS 报文</li>
@@ -836,7 +836,7 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
       function OR(){ var a=AND(); while(pk()==='||'||lw()==='or'){ i++; var b=AND(); a=(function(x,y){return function(p){return x(p)||y(p);};})(a,b); } return a; }
       function AND(){ var a=NOT(); while(pk()==='&&'||lw()==='and'){ i++; var b=NOT(); a=(function(x,y){return function(p){return x(p)&&y(p);};})(a,b); } return a; }
       function NOT(){ if(pk()==='!'||lw()==='not'){ i++; var a=NOT(); return function(p){return !a(p);}; } return PRIM(); }
-      function PRIM(){ var t=tk[i++]; if(t===undefined) throw 'Ifoda tugallanmagan'; if(t==='('){ var a=OR(); if(tk[i++]!==')') throw '«)» yetishmayapti'; return a; }
+      function PRIM(){ var t=tk[i++]; if(t===undefined) throw '表达式不完整'; if(t==='('){ var a=OR(); if(tk[i++]!==')') throw '缺少“)”'; return a; }
         if(!/^[A-Za-z]/.test(t)) throw '应为字段名，«'+t+'”已到达'; var fld=t.toLowerCase(); if(!KNOWN[fld]) throw '«'+t+'» 是未知的字段或协议';
         var o=lw(); if(OPS[o]){ i++; var v=tk[i++]; if(v===undefined) throw '应为取值'; var isS=v[0]==='"', val=isS?v.slice(1,-1):v, op=OPS[o]; return function(p){ return cmp(p,fld,op,val,isS); }; }
         return function(p){ return p.f[fld]!==undefined; }; }
@@ -863,7 +863,7 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
       var txt='Follow TCP Stream (tcp.stream eq '+st+')\n'+'—'.repeat(30)+'\n'+ps.map(function(p){ return (p.s===PC?'[mijoz → server] ':'[server → mijoz] ')+p.pl.replace(/\n$/,''); }).join('\n')+(ps.length?'':'（该数据流中没有应用数据）');
       $('.ws-det').textContent=txt; $('.ws-f').value='tcp.stream eq '+st; apply(); });
     $('.ws-st').addEventListener('click',function(){ var c={}, b={}; shown.forEach(function(p){ c[p.pr]=(c[p.pr]||0)+1; b[p.pr]=(b[p.pr]||0)+p.len; }); var tot=shown.reduce(function(a,p){return a+p.len;},0);
-      $('.ws-det').textContent='Statistics → Protocol Hierarchy（已显示的数据包）\n'+Object.keys(c).sort(function(x,y){return b[y]-b[x];}).map(function(k){ return (k+'        ').slice(0,9)+(' '+c[k]).slice(-3)+' 个数据包  '+('     '+b[k]).slice(-6)+' 字节  '+(tot?(b[k]*100/tot).toFixed(1):'0')+'%'; }).join('\n')+'\nJami: '+shown.length+' paket, '+tot+' bayt'; });
+      $('.ws-det').textContent='Statistics → Protocol Hierarchy（已显示的数据包）\n'+Object.keys(c).sort(function(x,y){return b[y]-b[x];}).map(function(k){ return (k+'        ').slice(0,9)+(' '+c[k]).slice(-3)+' 个数据包  '+('     '+b[k]).slice(-6)+' 字节  '+(tot?(b[k]*100/tot).toFixed(1):'0')+'%'; }).join('\n')+'\nJami: '+shown.length+' paket, '+tot+' 字节'; });
     $('.ws-c1').addEventListener('click',function(){ var v=$('.ws-a1').value.trim(); if(v==='Kafedra2026'){ done('ftp'); $('.ws-res').innerHTML=':ik-ok: 正确。FTP 以明文发送用户名和密码，网络中任何人都能看到。解决办法：改用 SFTP 或 FTPS，并立即更换密码。'; } else $('.ws-res').innerHTML=':ik-xato: 错误。提示：使用 <code>ftp.request.command == "PASS"</code>，或在 FTP 数据包上执行 Follow TCP Stream。'; });
     $('.ws-c2').addEventListener('click',function(){ var v=$('.ws-a2').value.trim(); if(v==='public'){ done('snmp'); $('.ws-res').innerHTML=':ik-ok: 正确，而且是双重问题：SNMPv2c 团体名以明文传输，而且还是默认的“public”。解决办法：SNMPv3 authPriv。'; } else $('.ws-res').innerHTML=':ik-xato: 错误。提示：过滤器 <code>snmp</code>，查看数据包详情中的“community”字段。'; });
     render();
@@ -872,9 +872,9 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
 
   <div class="w-trials" data-title="在分析器中验证：先预测"><script type="application/json">
   [{"t":"DNS 查询与应答","task":"<p>Filtr: <code>dns.flags.response == 0</code></p>","predict":{"q":"会显示多少个数据包？","o":["3","6","1","0"],"a":0},"result":"3 个（7、16、26，仅查询）","why":"response = 0 表示查询，1 表示应答。抓包中有 3 个查询和 3 个应答。","more":"要找出没有应答的查询，可在 tshark 中使用 <code>dns.flags.response == 0</code> 并按 ID 配对。"},
-   {"t":"TTL：来自谁？","task":"<p>过滤器：<code>icmp</code>。查看第 36 个数据包 IP 头部中的 TTL。</p>","predict":{"q":"TTL=117 的应答可能经过了多少台路由器（假设初始 TTL 为 128）？","o":["11 ta","117 ta","128 ta","1 ta"],"a":0},"result":"128 − 117 = 11 sakrash","why":"每台路由器将 TTL 减 1。初始 TTL 通常为 64（Linux）、128（Windows）或 255（网络设备）。","more":"因此 ping 应答中的 TTL 可用来推测距离和操作系统（但并非确证）。"},
-   {"t":"CIDR 过滤器","task":"<p>Filtr: <code>ip.dst == 10.10.0.0/24 &amp;&amp; tcp.flags.syn == 1</code></p>","predict":{"q":"Natija?","o":["9 和 18（发往 lms 和 ftp 服务器的 SYN）","所有 SYN","只有 30","空"],"a":0},"result":"9 和 18","why":"第 30 个数据包发往 Google（142.250.x.x），不在 10.10.0.0/24 网络内。而 SYN-ACK 是发给客户端（10.10.1.50）的。","more":"用 CIDR 可以在一个表达式中选中整个服务器网段。"},
-   {"t":"查看 TLS 内部","task":"<p>选中第 33 个数据包，点击 Follow TCP Stream。</p>","predict":{"q":"管理员在这里能看到什么？","o":["只有 SNI（网站名称）和加密数据","用户名和密码","整个 HTML 页面","什么也看不到，没有数据包"],"a":0},"result":"SNI = www.google.com, qolgani shifrlangan","why":"TLS 加密内容；而握手中的服务器名称（SNI）通常是明文，防火墙和代理正是利用它。","more":"新的 Encrypted Client Hello（ECH）技术开始连 SNI 也隐藏起来。"}]
+   {"t":"TTL：来自谁？","task":"<p>过滤器：<code>icmp</code>。查看第 36 个数据包 IP 头部中的 TTL。</p>","predict":{"q":"TTL=117 的应答可能经过了多少台路由器（假设初始 TTL 为 128）？","o":["11 ta","117 ta","128 ta","1 ta"],"a":0},"result":"128 − 117 = 11 跳","why":"每台路由器将 TTL 减 1。初始 TTL 通常为 64（Linux）、128（Windows）或 255（网络设备）。","more":"因此 ping 应答中的 TTL 可用来推测距离和操作系统（但并非确证）。"},
+   {"t":"CIDR 过滤器","task":"<p>Filtr: <code>ip.dst == 10.10.0.0/24 &amp;&amp; tcp.flags.syn == 1</code></p>","predict":{"q":"结果是什么？","o":["9 和 18（发往 lms 和 ftp 服务器的 SYN）","所有 SYN","只有 30","空"],"a":0},"result":"9 和 18","why":"第 30 个数据包发往 Google（142.250.x.x），不在 10.10.0.0/24 网络内。而 SYN-ACK 是发给客户端（10.10.1.50）的。","more":"用 CIDR 可以在一个表达式中选中整个服务器网段。"},
+   {"t":"查看 TLS 内部","task":"<p>选中第 33 个数据包，点击 Follow TCP Stream。</p>","predict":{"q":"管理员在这里能看到什么？","o":["只有 SNI（网站名称）和加密数据","用户名和密码","整个 HTML 页面","什么也看不到，没有数据包"],"a":0},"result":"SNI = www.google.com，其余均已加密","why":"TLS 加密内容；而握手中的服务器名称（SNI）通常是明文，防火墙和代理正是利用它。","more":"新的 Encrypted Client Hello（ECH）技术开始连 SNI 也隐藏起来。"}]
   </script></div>
 </section>
 
@@ -889,7 +889,7 @@ XIZMAT = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
           110: "POP3", 143: "IMAP", 161: "SNMP", 443: "HTTPS", 3389: "RDP"}
 XAVFLI = {21, 23, 80, 110, 143, 161}
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080","out":"21/tcp FTP — XAVFLI: shifrlanmagan\n22/tcp SSH — OK\n161/udp SNMP — XAVFLI: shifrlanmagan\n8080/tcp noma’lum — tekshiring"},{"in":"3\nTCP 10.10.0.30:443\nTCP 0.0.0.0:3389\nUDP 127.0.0.1:53","out":"443/tcp HTTPS — OK\n3389/tcp RDP — OK\n53/udp DNS — OK"},{"in":"1\nTCP [::]:23","out":"23/tcp Telnet — XAVFLI: shifrlanmagan","nom":"IPv6 manzil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080","out":"21/tcp FTP — XAVFLI: shifrlanmagan\n22/tcp SSH — OK\n161/udp SNMP — XAVFLI: shifrlanmagan\n8080/tcp noma’lum — tekshiring"},{"in":"3\nTCP 10.10.0.30:443\nTCP 0.0.0.0:3389\nUDP 127.0.0.1:53","out":"443/tcp HTTPS — OK\n3389/tcp RDP — OK\n53/udp DNS — OK"},{"in":"1\nTCP [::]:23","out":"23/tcp Telnet — XAVFLI: shifrlanmagan","nom":"IPv6 地址"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 XIZMAT = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
@@ -911,7 +911,7 @@ for _ in range(n):
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR","out":"lms.adu.uz: 3\nmy.gov.uz: 2\np0wqe1.net: 1\nShubhali: 10.10.1.77 (3 ta NXDOMAIN)"},{"in":"4\n1.1.1.1 b.uz NOERROR\n1.1.1.1 a.uz NOERROR\n2.2.2.2 c.uz NXDOMAIN\n2.2.2.2 c.uz NXDOMAIN","out":"c.uz: 2\na.uz: 1\nb.uz: 1\nShubhali mijoz yo‘q","nom":"tenglikda alifbo tartibi"},{"in":"7\n10.0.0.9 x1.com NXDOMAIN\n10.0.0.9 x2.com NXDOMAIN\n10.0.0.9 x3.com NXDOMAIN\n10.0.0.10 y1.com NXDOMAIN\n10.0.0.10 y2.com NXDOMAIN\n10.0.0.10 y3.com NXDOMAIN\n10.0.0.10 y4.com NXDOMAIN","out":"x1.com: 1\nx2.com: 1\nx3.com: 1\nShubhali: 10.0.0.10 (4 ta NXDOMAIN)\nShubhali: 10.0.0.9 (3 ta NXDOMAIN)","nom":"ikki shubhali (IP satr sifatida tartiblanadi)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR","out":"lms.adu.uz: 3\nmy.gov.uz: 2\np0wqe1.net: 1\nShubhali: 10.10.1.77 (3 ta NXDOMAIN)"},{"in":"4\n1.1.1.1 b.uz NOERROR\n1.1.1.1 a.uz NOERROR\n2.2.2.2 c.uz NXDOMAIN\n2.2.2.2 c.uz NXDOMAIN","out":"c.uz: 2\na.uz: 1\nb.uz: 1\nShubhali mijoz yo‘q","nom":"并列时按字母顺序"},{"in":"7\n10.0.0.9 x1.com NXDOMAIN\n10.0.0.9 x2.com NXDOMAIN\n10.0.0.9 x3.com NXDOMAIN\n10.0.0.10 y1.com NXDOMAIN\n10.0.0.10 y2.com NXDOMAIN\n10.0.0.10 y3.com NXDOMAIN\n10.0.0.10 y4.com NXDOMAIN","out":"x1.com: 1\nx2.com: 1\nx3.com: 1\nShubhali: 10.0.0.10 (4 ta NXDOMAIN)\nShubhali: 10.0.0.9 (3 ta NXDOMAIN)","nom":"两个可疑对象（IP 按字符串排序）"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 dom = {}
@@ -966,7 +966,7 @@ if rad >= 3:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S","out":"Tugallangan: 2\nYarim ochiq: 1"},{"in":"7\n5.5.5.1:1001 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.1:1001 SA\n5.5.5.2:1002 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.2:1002 SA\n5.5.5.3:1003 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.3:1003 SA\n10.10.1.50:50000 10.10.0.30:80 S","out":"Tugallangan: 0\nYarim ochiq: 4\nOGOH: SYN-flood belgisi","nom":"soxta manbalardan SYN"},{"in":"2\n10.0.0.1:5000 10.0.0.2:22 S\n10.0.0.1:5000 10.0.0.2:22 A","out":"Tugallangan: 0\nYarim ochiq: 1","nom":"SYN-ACK’siz ACK hisobga olinmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S","out":"Tugallangan: 2\nYarim ochiq: 1"},{"in":"7\n5.5.5.1:1001 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.1:1001 SA\n5.5.5.2:1002 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.2:1002 SA\n5.5.5.3:1003 10.10.0.30:80 S\n10.10.0.30:80 5.5.5.3:1003 SA\n10.10.1.50:50000 10.10.0.30:80 S","out":"Tugallangan: 0\nYarim ochiq: 4\nOGOH: SYN-flood belgisi","nom":"来自伪造源的 SYN"},{"in":"2\n10.0.0.1:5000 10.0.0.2:22 S\n10.0.0.1:5000 10.0.0.2:22 A","out":"Tugallangan: 0\nYarim ochiq: 1","nom":"没有 SYN-ACK 的 ACK 不计入"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 holat = {}
@@ -990,7 +990,7 @@ if yarim >= 3 and yarim > tug:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66","out":"TLS: 2 paket, 2005 bayt, 75.9%\nHTTP: 1 paket, 412 bayt, 15.6%\nDNS: 2 paket, 160 bayt, 6.1%\nTCP: 1 paket, 66 bayt, 2.5%\nJami: 6 paket, 2643 bayt"},{"in":"2\nARP 60\nARP 42","out":"ARP: 2 paket, 102 bayt, 100.0%\nJami: 2 paket, 102 bayt"},{"in":"3\nUDP 100\nICMP 100\nARP 100","out":"ARP: 1 paket, 100 bayt, 33.3%\nICMP: 1 paket, 100 bayt, 33.3%\nUDP: 1 paket, 100 bayt, 33.3%\nJami: 3 paket, 300 bayt","nom":"teng baytlar — nom bo‘yicha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66","out":"TLS: 2 paket, 2005 bayt, 75.9%\nHTTP: 1 paket, 412 bayt, 15.6%\nDNS: 2 paket, 160 bayt, 6.1%\nTCP: 1 paket, 66 bayt, 2.5%\nJami: 6 paket, 2643 bayt"},{"in":"2\nARP 60\nARP 42","out":"ARP: 2 paket, 102 bayt, 100.0%\nJami: 2 paket, 102 bayt"},{"in":"3\nUDP 100\nICMP 100\nARP 100","out":"ARP: 1 paket, 100 bayt, 33.3%\nICMP: 1 paket, 100 bayt, 33.3%\nUDP: 1 paket, 100 bayt, 33.3%\nJami: 3 paket, 300 bayt","nom":"字节数相同——按名称"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 son = {}
@@ -1057,7 +1057,7 @@ for _ in range(n):
     manba, manzil, proto, port, bayroq, malumot = q
     # qoidalarni amalga oshiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -","out":"SKAN: 10.10.1.77 -> 10.10.0.21 (5 port)\nOCHIQ PAROL: 10.10.1.50 -> 10.10.0.21 (FTP)\nOCHIQ PAROL: 10.10.1.50 -> 10.10.0.30 (HTTP)","nom":"skan + ikki ochiq parol"},{"in":"9\n1.1.1.1 10.0.0.30 tcp 80 S -\n1.1.1.2 10.0.0.30 tcp 80 S -\n1.1.1.3 10.0.0.30 tcp 80 S -\n1.1.1.4 10.0.0.30 tcp 80 S -\n1.1.1.5 10.0.0.30 tcp 80 S -\n1.1.1.6 10.0.0.30 tcp 80 S -\n1.1.1.7 10.0.0.30 tcp 80 S -\n10.0.0.5 10.0.0.30 tcp 80 S -\n10.0.0.5 10.0.0.30 tcp 80 A -","out":"SYN-FLOOD: 10.0.0.30:80 (7 ta yarim ochiq)","nom":"SYN-flood"},{"in":"3\n10.0.0.5 10.0.0.30 tcp 443 S -\n10.0.0.30 10.0.0.5 tcp 51000 SA -\n10.0.0.5 10.0.0.30 tls 443 PA Client Hello","out":"Hujum belgilari topilmadi","nom":"toza trafik"},{"in":"12\n9.9.9.9 10.0.0.2 tcp 22 S -\n9.9.9.9 10.0.0.2 tcp 22 S -\n9.9.9.9 10.0.0.2 tcp 23 S -\n9.9.9.9 10.0.0.2 tcp 80 S -\n9.9.9.9 10.0.0.2 tcp 3389 S -\n8.8.4.4 10.0.0.1 tcp 1 S -\n8.8.4.4 10.0.0.1 tcp 2 S -\n8.8.4.4 10.0.0.1 tcp 3 S -\n8.8.4.4 10.0.0.1 tcp 4 S -\n8.8.4.4 10.0.0.1 tcp 5 S -\n9.9.9.9 10.0.0.2 tcp 445 S -\n10.0.0.7 10.0.0.9 http 80 PA GET /?password=1","out":"SKAN: 8.8.4.4 -> 10.0.0.1 (5 port)\nSKAN: 9.9.9.9 -> 10.0.0.2 (5 port)\nOCHIQ PAROL: 10.0.0.7 -> 10.0.0.9 (HTTP)","nom":"ikki skaner, takror port bitta sanaladi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -","out":"SKAN: 10.10.1.77 -> 10.10.0.21 (5 port)\nOCHIQ PAROL: 10.10.1.50 -> 10.10.0.21 (FTP)\nOCHIQ PAROL: 10.10.1.50 -> 10.10.0.30 (HTTP)","nom":"扫描 + 两个明文密码"},{"in":"9\n1.1.1.1 10.0.0.30 tcp 80 S -\n1.1.1.2 10.0.0.30 tcp 80 S -\n1.1.1.3 10.0.0.30 tcp 80 S -\n1.1.1.4 10.0.0.30 tcp 80 S -\n1.1.1.5 10.0.0.30 tcp 80 S -\n1.1.1.6 10.0.0.30 tcp 80 S -\n1.1.1.7 10.0.0.30 tcp 80 S -\n10.0.0.5 10.0.0.30 tcp 80 S -\n10.0.0.5 10.0.0.30 tcp 80 A -","out":"SYN-FLOOD: 10.0.0.30:80 (7 ta yarim ochiq)","nom":"SYN-flood"},{"in":"3\n10.0.0.5 10.0.0.30 tcp 443 S -\n10.0.0.30 10.0.0.5 tcp 51000 SA -\n10.0.0.5 10.0.0.30 tls 443 PA Client Hello","out":"Hujum belgilari topilmadi","nom":"干净流量"},{"in":"12\n9.9.9.9 10.0.0.2 tcp 22 S -\n9.9.9.9 10.0.0.2 tcp 22 S -\n9.9.9.9 10.0.0.2 tcp 23 S -\n9.9.9.9 10.0.0.2 tcp 80 S -\n9.9.9.9 10.0.0.2 tcp 3389 S -\n8.8.4.4 10.0.0.1 tcp 1 S -\n8.8.4.4 10.0.0.1 tcp 2 S -\n8.8.4.4 10.0.0.1 tcp 3 S -\n8.8.4.4 10.0.0.1 tcp 4 S -\n8.8.4.4 10.0.0.1 tcp 5 S -\n9.9.9.9 10.0.0.2 tcp 445 S -\n10.0.0.7 10.0.0.9 http 80 PA GET /?password=1","out":"SKAN: 8.8.4.4 -> 10.0.0.1 (5 port)\nSKAN: 9.9.9.9 -> 10.0.0.2 (5 port)\nOCHIQ PAROL: 10.0.0.7 -> 10.0.0.9 (HTTP)","nom":"两个扫描者，重复端口只计一次"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 portlar = {}
@@ -1348,7 +1348,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

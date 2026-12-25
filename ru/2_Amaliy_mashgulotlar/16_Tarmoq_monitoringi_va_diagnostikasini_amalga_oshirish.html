@@ -650,12 +650,12 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Display filter","d":"Фильтр отображения пакетов, перехваченных в Wireshark: <code>ip.addr == 10.10.20.45 &amp;&amp; tcp.port == 443</code>."},
-   {"t":"TCP retransmission","d":"Сегмент, отправленный повторно, потому что не пришло подтверждение (ACK). Если их много — потери, перегрузка или неисправный канал."},
+   {"t":"Фильтр отображения (Display filter)","d":"Фильтр отображения пакетов, перехваченных в Wireshark: <code>ip.addr == 10.10.20.45 &amp;&amp; tcp.port == 443</code>."},
+   {"t":"Повторная передача TCP (TCP retransmission)","d":"Сегмент, отправленный повторно, потому что не пришло подтверждение (ACK). Если их много — потери, перегрузка или неисправный канал."},
    {"t":"RCODE","d":"Код результата в DNS-ответе: 0 — NoError, 2 — ServFail, 3 — NXDomain (такого имени нет)."},
-   {"t":"Jitter","d":"Изменение задержки последовательных пакетов. Простая оценка: среднее модулей разностей соседних RTT."},
+   {"t":"Джиттер (Jitter)","d":"Изменение задержки последовательных пакетов. Простая оценка: среднее модулей разностей соседних RTT."},
    {"t":"ifInOctets","d":"Счётчик SNMP (OID 1.3.6.1.2.1.2.2.1.10): число байтов, принятых интерфейсом. Counter32, достигнув 2³², начинается с нуля."},
-   {"t":"Utilization","d":"Загрузка канала: <code>Δбайты × 8 / (Δt × скорость) × 100%</code>."},
+   {"t":"Загрузка (Utilization)","d":"Загрузка канала: <code>Δбайты × 8 / (Δt × скорость) × 100%</code>."},
    {"t":"Perfdata","d":"Часть вывода плагина Nagios после «|»: числа для графиков, <code>used=42%;80;90</code>."},
    {"t":"UNREACHABLE","d":"Состояние Nagios: не работает не сам хост, а путь к нему (родительское устройство). Помогает найти первопричину."}
   ]
@@ -672,11 +672,11 @@ h2{letter-spacing:.01em}
     <tr><td>Адрес/сеть</td><td>IP или CIDR</td><td><code>ip.addr == 10.10.20.0/24</code></td></tr>
     <tr><td>Текст</td><td>в кавычках, <code>contains</code></td><td><code>dns.qry.name contains "adu"</code></td></tr>
     <tr><td>Флаги</td><td>1/0</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
-    <tr><td>Поля анализа</td><td>mavjudligi</td><td><code>tcp.analysis.retransmission</code></td></tr>
+    <tr><td>Поля анализа</td><td>доступность</td><td><code>tcp.analysis.retransmission</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"<code>ip.addr == 10.10.1.10</code> показывает пакеты, у которых источник или получатель — этот адрес.","a":true,"e":"ip.addr проверяет оба поля; только для источника — ip.src."},
-   {"s":"<code>host 10.10.1.10</code> — правильный фильтр отображения.","a":false,"e":"Bu capture (BPF) sintaksisi. Display filtrda: <code>ip.addr == 10.10.1.10</code>."},
+   {"s":"<code>host 10.10.1.10</code> — правильный фильтр отображения.","a":false,"e":"Это синтаксис capture (BPF). В фильтре отображения: <code>ip.addr == 10.10.1.10</code>."},
    {"s":"При сканировании портов от одного источника на множество портов идут SYN-пакеты.","a":true,"e":"Закрытые порты отвечают RST, открытые — SYN-ACK."},
    {"s":"NXDomain (rcode 3) означает, что DNS-сервер не работает.","a":false,"e":"Сервер работает и ответил «такого имени нет». Неработающий сервер — это отсутствие ответа или ServFail (2)."}]
   </script></div>
@@ -719,7 +719,7 @@ h2{letter-spacing:.01em}
     </style>
     <div class="a16-f"><span style="font:700 13px var(--f-mono)">Фильтр:</span><input class="a16-in" spellcheck="false" placeholder="например: dns" aria-label="Display-фильтр"><button class="btn sm primary a16-ap" type="button">Применение</button><button class="btn sm a16-cl" type="button">Очистка</button></div>
     <div class="a16-msg"></div>
-    <div class="a16-wrap"><table><thead><tr><th>Нет .</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody></tbody></table></div>
+    <div class="a16-wrap"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody></tbody></table></div>
     <div class="a16-cnt"></div>
     <div class="a16-det">Нажмите на строку, чтобы увидеть детали пакета.</div>
     <ul class="a16-tasks"></ul>
@@ -793,7 +793,7 @@ h2{letter-spacing:.01em}
       function AND(){ var a=NOT(); while(pk()&&pk().k==='o'&&pk().v==='&&'){ nx(); var b=NOT(); a=(function(x,y){return function(p){return x(p)&&y(p);};})(a,b);} return a; }
       function NOT(){ if(pk()&&pk().k==='o'&&pk().v==='!'){ nx(); var a=NOT(); return function(p){return !a(p);}; } return PRIM(); }
       function PRIM(){ var t=nx(); if(!t) throw 'Выражение неполное';
-        if(t.k==='p'&&t.v==='('){ var e=OR(); var c=nx(); if(!c||c.v!==')') throw '«)» yetishmayapti'; return e; }
+        if(t.k==='p'&&t.v==='('){ var e=OR(); var c=nx(); if(!c||c.v!==')') throw 'Не хватает «)»'; return e; }
         if(t.k!=='f') throw '«'+t.v+'» здесь не ожидается';
         var F=FIELDS[t.v.toLowerCase()]; if(!F) throw '"'+t.v+'" is neither a field nor a protocol name.';
         var op=pk(); if(!op||op.k!=='o'||op.v==='&&'||op.v==='||'||op.v==='!'){ return function(p){ var v=F(p); return v!==undefined; }; }
@@ -867,7 +867,7 @@ for _ in range(n):
     q = input().strip()
     # timeout yoki son
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n12\n48\ntimeout\n15\n40\n13","out":"Yuborildi: 6, qabul: 5, yo‘qotish: 16.7%\nRTT min/o‘rtacha/max: 12.0/25.6/48.0 ms\nJitter: 30.2 ms","nom":"namuna"},{"in":"4\n1\n1\n2\n1","out":"Yuborildi: 4, qabul: 4, yo‘qotish: 0.0%\nRTT min/o‘rtacha/max: 1.0/1.2/2.0 ms\nJitter: 0.7 ms","nom":"LAN"},{"in":"3\ntimeout\ntimeout\ntimeout","out":"Yuborildi: 3, qabul: 0, yo‘qotish: 100.0%\nJavob yo‘q","nom":"xost o‘chiq"},{"in":"2\n30.5\ntimeout","out":"Yuborildi: 2, qabul: 1, yo‘qotish: 50.0%\nRTT min/o‘rtacha/max: 30.5/30.5/30.5 ms\nJitter: 0.0 ms","nom":"bitta javob"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n12\n48\ntimeout\n15\n40\n13","out":"Yuborildi: 6, qabul: 5, yo‘qotish: 16.7%\nRTT min/o‘rtacha/max: 12.0/25.6/48.0 ms\nJitter: 30.2 ms","nom":"образец"},{"in":"4\n1\n1\n2\n1","out":"Yuborildi: 4, qabul: 4, yo‘qotish: 0.0%\nRTT min/o‘rtacha/max: 1.0/1.2/2.0 ms\nJitter: 0.7 ms","nom":"LAN"},{"in":"3\ntimeout\ntimeout\ntimeout","out":"Yuborildi: 3, qabul: 0, yo‘qotish: 100.0%\nJavob yo‘q","nom":"хост выключен"},{"in":"2\n30.5\ntimeout","out":"Yuborildi: 2, qabul: 1, yo‘qotish: 50.0%\nRTT min/o‘rtacha/max: 30.5/30.5/30.5 ms\nJitter: 0.0 ms","nom":"один ответ"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 rtt = []
@@ -903,7 +903,7 @@ tezlik = float(input())          # Mbit/s
 t1, c1 = map(int, input().split())
 t2, c2 = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n0 3897712345\n300 1102345678","out":"Yuklama: 40.0%\nOK","nom":"to‘lib qaytgan hisoblagich"},{"in":"1000\n0 1000000\n60 751000000","out":"Yuklama: 10.0%\nOK","nom":"1 Gbit/s"},{"in":"10\n100 0\n400 337500000","out":"Yuklama: 90.0%\nCRITICAL","nom":"chegarada 90"},{"in":"50\n0 500\n300 1312500500","out":"Yuklama: 70.0%\nWARNING","nom":"chegarada 70"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n0 3897712345\n300 1102345678","out":"Yuklama: 40.0%\nOK","nom":"переполнившийся счётчик"},{"in":"1000\n0 1000000\n60 751000000","out":"Yuklama: 10.0%\nOK","nom":"1 Gbit/s"},{"in":"10\n100 0\n400 337500000","out":"Yuklama: 90.0%\nCRITICAL","nom":"на пороге 90"},{"in":"50\n0 500\n300 1312500500","out":"Yuklama: 70.0%\nWARNING","nom":"на пороге 70"}]</script>
   <script type="text/plain" class="yechim">
 tezlik = float(input())
 t1, c1 = map(int, input().split())
@@ -932,8 +932,8 @@ else:
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат фильтра"><script type="application/json">
   [{"t":"ip.addr и ARP","task":"<p>В тренажёре примените фильтр <code>ip.addr == 10.10.20.45</code>.</p>","predict":{"q":"Видны ли ARP-пакеты 5 и 6 (Who has 10.10.20.1? Tell 10.10.20.45)?","o":["Ha","Нет"],"a":1},"result":"Нет","why":"ARP — не IP-пакет, поля ip.addr в нём нет. Для адресов ARP есть отдельные поля (в Wireshark <code>arp.src.proto_ipv4</code>).","more":"DHCP Discover тоже не виден: его источник пока 0.0.0.0."},
-   {"t":"Что означает !=","task":"<p>Filtr: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"Сколько пакетов будет видно?","o":["2","3","6","32"],"a":0},"result":"2 (No such name и Server failure)","why":"У запросов rcode = 0, у успешного ответа тоже 0. В пакетах, не относящихся к DNS, этого поля вовсе нет — они не выводятся.","more":"А <code>!(dns.flags.rcode == 0)</code> показал бы и все пакеты, не относящиеся к DNS, — проверьте разницу."},
-   {"t":"Результат сканера","task":"<p>Filtr: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"Определите, какой порт открыт?","o":["22 ochiq (SYN, ACK), 23 yopiq (RST)","Все порты открыты","Все закрыты","Определить невозможно"],"a":0},"result":"22 — открыт, 23 — закрыт, 3389 — нет ответа (firewall молча отбросил)","why":"SYN-ACK — порт слушает; RST — порт закрыт; нет ответа — фильтруется.","more":"Именно по этой логике Nmap помечает порты как open/closed/filtered."}]
+   {"t":"Что означает !=","task":"<p>Фильтр: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"Сколько пакетов будет видно?","o":["2","3","6","32"],"a":0},"result":"2 (No such name и Server failure)","why":"У запросов rcode = 0, у успешного ответа тоже 0. В пакетах, не относящихся к DNS, этого поля вовсе нет — они не выводятся.","more":"А <code>!(dns.flags.rcode == 0)</code> показал бы и все пакеты, не относящиеся к DNS, — проверьте разницу."},
+   {"t":"Результат сканера","task":"<p>Фильтр: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"Определите, какой порт открыт?","o":["22 открыт (SYN, ACK), 23 закрыт (RST)","Все порты открыты","Все закрыты","Определить невозможно"],"a":0},"result":"22 — открыт, 23 — закрыт, 3389 — нет ответа (firewall молча отбросил)","why":"SYN-ACK — порт слушает; RST — порт закрыт; нет ответа — фильтруется.","more":"Именно по этой логике Nmap помечает порты как open/closed/filtered."}]
   </script></div>
 </section>
 
@@ -947,7 +947,7 @@ bolim = input()
 band = int(input())
 w, c = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"/\n87\n80 90","out":"DISK WARNING - / 87% used | used=87%;80;90\nexit 1","nom":"WARNING"},{"in":"/var\n42\n80 90","out":"DISK OK - /var 42% used | used=42%;80;90\nexit 0","nom":"OK"},{"in":"/home\n90\n80 90","out":"DISK CRITICAL - /home 90% used | used=90%;80;90\nexit 2","nom":"chegarada CRITICAL"},{"in":"/\n120\n80 90","out":"DISK UNKNOWN - noto‘g‘ri parametr\nexit 3","nom":"120%"},{"in":"/\n50\n90 80","out":"DISK UNKNOWN - noto‘g‘ri parametr\nexit 3","nom":"W ≥ C"}]</script>
+  <script type="application/json" class="testlar">[{"in":"/\n87\n80 90","out":"DISK WARNING - / 87% used | used=87%;80;90\nexit 1","nom":"WARNING"},{"in":"/var\n42\n80 90","out":"DISK OK - /var 42% used | used=42%;80;90\nexit 0","nom":"OK"},{"in":"/home\n90\n80 90","out":"DISK CRITICAL - /home 90% used | used=90%;80;90\nexit 2","nom":"CRITICAL на пороге"},{"in":"/\n120\n80 90","out":"DISK UNKNOWN - noto‘g‘ri parametr\nexit 3","nom":"120%"},{"in":"/\n50\n90 80","out":"DISK UNKNOWN - noto‘g‘ri parametr\nexit 3","nom":"W ≥ C"}]</script>
   <script type="text/plain" class="yechim">
 bolim = input()
 band = int(input())
@@ -967,7 +967,7 @@ else:
   </script></div>
 
   <div class="w-match" data-title="10. Симптом → первая проверка"><script type="application/json">
-  [["Компьютер получил адрес 169.254.x.x","DHCP: фильтр dhcp в Wireshark — приходит ли Offer?"],["Сайт не открывается по имени, но открывается по IP","dns.flags.rcode != 0 и ответ DNS-сервера"],["Копирование файлов очень медленное, ping в норме","tcp.analysis.retransmission и ошибки интерфейса"],["График канала держится «полкой» на 95%","NetFlow/Conversations: kim yuklayapti"],["В голосовом звонке «проглатываются» слова","Jitter и потеря пакетов (IP SLA, серия ping)"],["В журнале сервера ночью много попыток подключения","tcp.flags.syn == 1 && tcp.flags.ack == 0 — skaner/brute force"]]
+  [["Компьютер получил адрес 169.254.x.x","DHCP: фильтр dhcp в Wireshark — приходит ли Offer?"],["Сайт не открывается по имени, но открывается по IP","dns.flags.rcode != 0 и ответ DNS-сервера"],["Копирование файлов очень медленное, ping в норме","tcp.analysis.retransmission и ошибки интерфейса"],["График канала держится «полкой» на 95%","NetFlow/Conversations: кто создаёт нагрузку"],["В голосовом звонке «проглатываются» слова","Jitter и потеря пакетов (IP SLA, серия ping)"],["В журнале сервера ночью много попыток подключения","tcp.flags.syn == 1 && tcp.flags.ack == 0 — сканер/brute force"]]
   </script></div>
 
   <div class="w-order" data-title="11. Порядок добавления нового хоста в Nagios" data-desc="Расставьте шаги в правильном порядке."><script type="application/json">
@@ -1002,7 +1002,7 @@ for _ in range(n):
 m = int(input())
 ochgan = [input().strip() for _ in range(m)]
     </script>
-    <script type="application/json" class="testlar">[{"in":"6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW","out":"LAB-SW: UNREACHABLE (sabab: BINO1-SW)\nBINO1-SW: DOWN\nWIFI-AP1: UNREACHABLE (sabab: BINO2-SW)\nBINO2-SW: DOWN\nAsosiy nosozliklar: 2","nom":"ikki bino"},{"in":"5\nCORE -\nB1 CORE\nB2 CORE\nL1 B1\nL2 L1\n5\nL2\nL1\nB1\nCORE\nB2","out":"L2: UNREACHABLE (sabab: CORE)\nL1: UNREACHABLE (sabab: CORE)\nB1: UNREACHABLE (sabab: CORE)\nCORE: DOWN\nB2: UNREACHABLE (sabab: CORE)\nAsosiy nosozliklar: 1","nom":"yadro o‘chdi"},{"in":"4\nCORE -\nB1 CORE\nL1 B1\nL2 L1\n2\nL2\nB1","out":"L2: DOWN\nB1: DOWN\nAsosiy nosozliklar: 2","nom":"uzilgan zanjir (L1 ishlayapti)"}]</script>
+    <script type="application/json" class="testlar">[{"in":"6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW","out":"LAB-SW: UNREACHABLE (sabab: BINO1-SW)\nBINO1-SW: DOWN\nWIFI-AP1: UNREACHABLE (sabab: BINO2-SW)\nBINO2-SW: DOWN\nAsosiy nosozliklar: 2","nom":"два здания"},{"in":"5\nCORE -\nB1 CORE\nB2 CORE\nL1 B1\nL2 L1\n5\nL2\nL1\nB1\nCORE\nB2","out":"L2: UNREACHABLE (sabab: CORE)\nL1: UNREACHABLE (sabab: CORE)\nB1: UNREACHABLE (sabab: CORE)\nCORE: DOWN\nB2: UNREACHABLE (sabab: CORE)\nAsosiy nosozliklar: 1","nom":"ядро отключилось"},{"in":"4\nCORE -\nB1 CORE\nL1 B1\nL2 L1\n2\nL2\nB1","out":"L2: DOWN\nB1: DOWN\nAsosiy nosozliklar: 2","nom":"разорванная цепочка (L1 работает)"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 ota = {}
@@ -1063,7 +1063,7 @@ print(f"Asosiy nosozliklar: {asosiy}")
     <li>Отчёт: таблица фильтров (фильтр — результат — вывод), код скрипта и результаты испытаний.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["DNS-трафик: число запросов, доля NXDomain; метрика — время ответа DNS","HTTPS: TLS qo‘l siqishuvi va SNI; metrika — sayt javob vaqti (check_http analogi)","ICMP: серия ping; метрика — потери и jitter","DHCP: процесс получения адреса; метрика — процент свободных адресов в пуле DHCP","ARP: доля broadcast; метрика — частота ARP-запросов","TCP retransmission: fayl yuklab olishda; metrika — retransmission foizi","Видеопоток (UDP/QUIC): метрика — загрузка канала (формула SNMP)","Онлайн-игра: интервалы между UDP-пакетами; метрика — jitter","Elektron pochta (SMTP/IMAP TLS): metrika — port mavjudligi (check_tcp analogi)","NTP: vaqt sinxronizatsiyasi; metrika — soat farqi (offset) chegarasi","SNMP: запросы и ответы; метрика — рост ошибок интерфейса","Трафик Telegram/мессенджера: список внешних адресов; метрика — число подключений"]
+  ["DNS-трафик: число запросов, доля NXDomain; метрика — время ответа DNS","HTTPS: TLS-рукопожатие и SNI; метрика — время отклика сайта (аналог check_http)","ICMP: серия ping; метрика — потери и jitter","DHCP: процесс получения адреса; метрика — процент свободных адресов в пуле DHCP","ARP: доля broadcast; метрика — частота ARP-запросов","TCP retransmission: при скачивании файла; метрика — процент повторных передач","Видеопоток (UDP/QUIC): метрика — загрузка канала (формула SNMP)","Онлайн-игра: интервалы между UDP-пакетами; метрика — jitter","Электронная почта (SMTP/IMAP TLS): метрика — доступность порта (аналог check_tcp)","NTP: синхронизация времени; метрика — порог расхождения часов (offset)","SNMP: запросы и ответы; метрика — рост ошибок интерфейса","Трафик Telegram/мессенджера: список внешних адресов; метрика — число подключений"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1284,7 +1284,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

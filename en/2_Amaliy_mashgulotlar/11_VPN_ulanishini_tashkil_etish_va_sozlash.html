@@ -650,7 +650,7 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Kalit jufti","d":"A private and a public key. In WireGuard <code>wg genkey</code> creates the private one, and <code>wg pubkey</code> derives the public one from it (Curve25519)."},
+   {"t":"Key pair","d":"A private and a public key. In WireGuard <code>wg genkey</code> creates the private one, and <code>wg pubkey</code> derives the public one from it (Curve25519)."},
    {"t":"Endpoint","d":"The external address and port of the other side: <code>203.0.113.5:51820</code>. Required on the client, optional on the server."},
    {"t":"AllowedIPs","d":"WireGuard's “cryptokey routing” table: it decides which peer an outgoing packet goes to and from which address an incoming packet is accepted."},
    {"t":"Handshake","d":"Mutual authentication of the two sides and creation of session keys; in WireGuard it is renewed about every 2 minutes."},
@@ -759,7 +759,7 @@ PersistentKeepalive = 25</pre></div>
     W.querySelector('.a11-go').addEventListener('click',function(){
       var s=parse(ts.value), c=parse(tc.value), L=[], st={hs:0,tun:0,lan:0};
       function ln(x,k){ L.push(k?'<span class="'+k+'">'+esc(x)+'</span>':esc(x)); }
-      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunneli'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika has connected to the office Git server!'); }
+      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunnel'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Malika has connected to the office Git server!'); }
       ln('vpn01$ sudo wg-quick up wg0');
       if(!s.I.privatekey||!PUB[s.I.privatekey]){ ln('Line unrecognized / Key is not the correct length or format','e'); ln('# The server PrivateKey is wrong or missing.','w'); fin(); return; }
       if(s.I.privatekey!==SP){ ln('# The server holds the client\'s private key! Each side uses its own key.','w'); fin(); return; }
@@ -774,7 +774,7 @@ PersistentKeepalive = 25</pre></div>
       ln('[#] handshake initiation → '+(ep||'(no Endpoint)'));
       if(!m){ ln('# The client has no Endpoint or its format is wrong (IP:port).','w'); fin(); return; }
       if(m[1]!=='203.0.113.5'){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# The Endpoint IP is not the server\'s external address.','w'); fin(); return; }
-      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' is where it is sending, while the server listens on port '+(lp||'?')+' da tinglaydi.':'# Server '+lp+' , but the firewall has opened only 51820/udp.','w'); fin(); return; }
+      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' is where it is sending, while the server listens on port '+(lp||'?')+' listens on it.':'# Server '+lp+' , but the firewall has opened only 51820/udp.','w'); fin(); return; }
       if(cp.publickey!==SU){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# The server could not open the request: [Peer] PublicKey on the client is not server.pub'+(cp.publickey===CU?' (it is Malika\'s own public key!)':'')+'.','w'); fin(); return; }
       if(!sp){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# The server does not recognize this client: [Peer] PublicKey on the server must be malika.pub.','w'); fin(); return; }
       ln('[#] handshake complete ✓  (vpn01$ wg show → latest handshake: 1 second ago)','k'); st.hs=1;
@@ -829,7 +829,7 @@ TcpTestSucceeded
   <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Each side holds its own public key","task":"<p>In the lab, only correct the Endpoint port to 51820 and do not change [Peer] PublicKey in Malika's file.</p>","predict":{"q":"What happens?","o":["The handshake succeeds, the ping does not","No handshake — the server cannot open the request","Everything works","WireGuard reports an error and does not start"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"The client must encrypt the handshake request with the server's public key. It encrypted it with its own key, so the server cannot open it and silently drops it (WireGuard does not reply, which is deliberate: to stay “invisible” to scanners)."},
-   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Fix the key and the port, but do not change AllowedIPs on the server.</p>","predict":{"q":"Natija?","o":["No handshake either","The handshake succeeds, but the ping inside the tunnel fails","Everything works","Only the LAN ping succeeds"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"The handshake depends on the keys. But if the <b>source</b> of a packet from a peer is not within AllowedIPs, the server drops it: 10.99.0.10 ≠ 10.99.0.0/32."},
+   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Fix the key and the port, but do not change AllowedIPs on the server.</p>","predict":{"q":"Result?","o":["No handshake either","The handshake succeeds, but the ping inside the tunnel fails","Everything works","Only the LAN ping succeeds"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"The handshake depends on the keys. But if the <b>source</b> of a packet from a peer is not within AllowedIPs, the server drops it: 10.99.0.10 ≠ 10.99.0.0/32."},
    {"t":"ip_forward is on, no MASQUERADE","task":"<p>Fix everything, but in PostUp write only <code>sysctl -w net.ipv4.ip_forward=1</code>.</p>","predict":{"q":"Ping to the Git server?","o":["Passes","It fails: the Git server cannot return the reply","The handshake breaks","DNS does not work"],"a":1},"result":"Timeout","why":"The request reaches the Git server, but it sends the reply for 10.99.0.10 to its default gateway (the office router), which knows nothing about 10.99.0.0/24. Fix: NAT (MASQUERADE) or a static route <code>10.99.0.0/24 → 192.168.50.2</code> on the router.","more":"The routed solution is preferable: the real client address (10.99.0.10) appears in the Git server logs."}]
   </script></div>
 </section>
@@ -843,7 +843,7 @@ TcpTestSucceeded
 mtu, tur = input().split()
 mtu = int(mtu)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"PPPoE ustida GRE"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"GRE over PPPoE"}]</script>
   <script type="text/plain" class="yechim">
 mtu, tur = input().split()
 mtu = int(mtu)
@@ -891,7 +891,7 @@ for _ in range(n):
         jadval.append((ipaddress.ip_network(t), nom))
 m = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"eng uzun prefiks"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"longest prefix"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -920,7 +920,7 @@ print("HMAC:", muhr)
 # 3- va 4-qatorni o‘qib, solishtiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"to‘g‘ri muhr"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"summa o‘zgartirilgan"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"correct seal"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"the amount was altered"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"format"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib
 kalit = input().encode()
@@ -1026,7 +1026,7 @@ while True:
     # [Interface] / [Peer] va kalit = qiymat ni ajrating
 
   </script>
-    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"bo‘sh joysiz va izohli"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"full tunnel hammasini qamraydi"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"qisman qamrash yetarli emas"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"without spaces and with comments"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"full tunnel covers everything"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"partial coverage is not enough"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 server_pub = input().strip()
@@ -1074,11 +1074,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which key goes in the [Peer] section of a WireGuard client?","o":["The server's public key","The client's public key","The server's private key","The client's private key"],"a":0,"e":"[Peer] — qarshi tomon; har doim ochiq kalit."},
-   {"q":"Mijozda AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Bu qanday rejim?","o":["Split tunnel","Full tunnel","Site-to-Site","Transport mode"],"a":0,"e":"Only the listed networks go into the tunnel."},
-   {"q":"There is a handshake and ping inside the tunnel, but no ping to a server on the office LAN. What do you check first?","o":["ip_forward and NAT/routing on the server","Kalitlarni","Endpoint portini","The client's private key"],"a":0,"e":"The handshake and tunnel work — the problem is in forwarding."},
+  [{"q":"Which key goes in the [Peer] section of a WireGuard client?","o":["The server's public key","The client's public key","The server's private key","The client's private key"],"a":0,"e":"[Peer] is the other side; always the public key."},
+   {"q":"On the client AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Which mode is this?","o":["Split tunnel","Full tunnel","Site-to-Site","Transport mode"],"a":0,"e":"Only the listed networks go into the tunnel."},
+   {"q":"There is a handshake and ping inside the tunnel, but no ping to a server on the office LAN. What do you check first?","o":["ip_forward and NAT/routing on the server","Keys","The Endpoint port","The client's private key"],"a":0,"e":"The handshake and tunnel work — the problem is in forwarding."},
    {"q":"What does Windows VPN error 809 usually mean?","o":["UDP 500/4500 is blocked on the way, or there is a NAT problem","Wrong password","The DNS name was not found","The certificate has expired"],"a":0,"e":"The server does not respond at all."},
-   {"q":"What does HMAC provide?","o":["Message integrity and authenticity of the source","Xabar maxfiyligi","Kalit almashinuvi","Compression"],"a":0,"e":"It does not encrypt — it detects that data has been changed."}]
+   {"q":"What does HMAC provide?","o":["Message integrity and authenticity of the source","Message confidentiality","Key exchange","Compression"],"a":0,"e":"It does not encrypt — it detects that data has been changed."}]
   </script></div>
 </section>
 
@@ -1320,7 +1320,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

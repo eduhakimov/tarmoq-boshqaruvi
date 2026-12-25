@@ -651,7 +651,7 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Windows Defender Firewall","d":"Windows 内置的有状态（stateful）主机防火墙。图形控制台为 <code>wf.msc</code>（Advanced Security）。"},
-   {"t":"Profil","d":"按网络类型应用的一组规则：<b>Domain</b>（域网络）、<b>Private</b>（家庭/受信任）、<b>Public</b>（咖啡馆、机场）。"},
+   {"t":"配置文件","d":"按网络类型应用的一组规则：<b>Domain</b>（域网络）、<b>Private</b>（家庭/受信任）、<b>Public</b>（咖啡馆、机场）。"},
    {"t":"入站规则（Inbound）","d":"允许或阻止从外部发起到本机的新连接。默认：阻止。"},
    {"t":"出站规则（Outbound）","d":"针对从本机发出的连接。默认：允许（但可按程序阻止）。"},
    {"t":"有状态过滤","d":"对已允许的出站连接返回的应答包会自动放行——无需单独的入站规则。"},
@@ -665,7 +665,7 @@ h2{letter-spacing:.01em}
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 15.1 配置文件</div>
-  <table><thead><tr><th>画像</th><th>何时生效</th><th>建议</th></tr></thead><tbody>
+  <table><thead><tr><th>配置文件</th><th>何时生效</th><th>建议</th></tr></thead><tbody>
     <tr><td><b>Domain</b></td><td>在能连接到域控制器（AD）的网络中</td><td>企业服务的规则放在这里</td></tr>
     <tr><td><b>Private</b></td><td>用户把网络标记为“专用”时</td><td>家庭/小型办公室；可以共享文件</td></tr>
     <tr><td><b>Public</b></td><td>新的和未知的网络（默认）</td><td>最严格：几乎所有入站都被关闭</td></tr>
@@ -772,7 +772,7 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
       </div>
       <div class="a15-pk">
         <h4 style="margin:0">:ik-qalqon: 数据包测试器</h4>
-        <label>画像</label><select class="a15-p"><option>Domain</option><option>Private</option><option>Public</option></select>
+        <label>配置文件</label><select class="a15-p"><option>Domain</option><option>Private</option><option>Public</option></select>
         <label>方向</label><select class="a15-d"><option value="Inbound">Inbound（进入服务器）</option><option value="Outbound">Outbound（从服务器发出）</option></select>
         <label>协议</label><select class="a15-pr2"><option>TCP</option><option>UDP</option><option>ICMPv4</option></select>
         <label>端口（inbound 为本地端口，outbound 为远程端口）</label><input class="a15-po" value="3389">
@@ -907,9 +907,9 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="数据包的去向"><script type="application/json">
-  [{"t":"Block 压倒一切","task":"<p>在模拟器中：<code>New-NetFirewallRule -DisplayName \"RDP hamma\" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Block</code>，然后再创建第 3 题中的管理员 RDP 规则。数据包：Domain、Inbound、TCP 3389、10.40.99.10。</p>","predict":{"q":"Natija?","o":["Allow——管理员规则更具体","Block——阻止规则胜出","取决于哪条规则先创建","错误"],"a":1},"result":"BLOCK","why":"在 Windows Firewall 中，阻止规则先于允许规则评估；不存在“更具体”规则这一概念。","more":"删除阻止规则：<code>Remove-NetFirewallRule -DisplayName \"RDP hamma\"</code>——默认的 Inbound Block 仍会挡住其他来源。"},
-   {"t":"配置文件已关闭","task":"<p>初始状态下（Public 配置文件关闭），数据包：Public、Inbound、TCP 445、91.200.14.7。</p>","predict":{"q":"Natija?","o":["Block","Allow"],"a":1},"result":"ALLOW","why":"配置文件一旦关闭，防火墙在该网络中就完全不起作用——SMB 仍对 Internet 开放。","more":"因此第 1 题排在最前面。"},
-   {"t":"出站默认策略","task":"<p>不编写任何出站规则：Domain、Outbound、TCP 443、93.184.216.34、chrome.exe。</p>","predict":{"q":"Natija?","o":["Allow","Block"],"a":0},"result":"ALLOW","why":"DefaultOutboundAction = Allow。要限制出站流量，需编写明确的阻止规则，或（在严格环境中）把默认值设为 Block，再用白名单放行。"}]
+  [{"t":"Block 压倒一切","task":"<p>在模拟器中：<code>New-NetFirewallRule -DisplayName \"RDP hamma\" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Block</code>，然后再创建第 3 题中的管理员 RDP 规则。数据包：Domain、Inbound、TCP 3389、10.40.99.10。</p>","predict":{"q":"结果是什么？","o":["Allow——管理员规则更具体","Block——阻止规则胜出","取决于哪条规则先创建","错误"],"a":1},"result":"BLOCK","why":"在 Windows Firewall 中，阻止规则先于允许规则评估；不存在“更具体”规则这一概念。","more":"删除阻止规则：<code>Remove-NetFirewallRule -DisplayName \"RDP hamma\"</code>——默认的 Inbound Block 仍会挡住其他来源。"},
+   {"t":"配置文件已关闭","task":"<p>初始状态下（Public 配置文件关闭），数据包：Public、Inbound、TCP 445、91.200.14.7。</p>","predict":{"q":"结果是什么？","o":["Block","Allow"],"a":1},"result":"ALLOW","why":"配置文件一旦关闭，防火墙在该网络中就完全不起作用——SMB 仍对 Internet 开放。","more":"因此第 1 题排在最前面。"},
+   {"t":"出站默认策略","task":"<p>不编写任何出站规则：Domain、Outbound、TCP 443、93.184.216.34、chrome.exe。</p>","predict":{"q":"结果是什么？","o":["Allow","Block"],"a":0},"result":"ALLOW","why":"DefaultOutboundAction = Allow。要限制出站流量，需编写明确的阻止规则，或（在严格环境中）把默认值设为 Block，再用白名单放行。"}]
   </script></div>
 </section>
 
@@ -922,7 +922,7 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
 n = int(input())
 qatorlar = [input() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"7\n#Version: 1.5\n#Fields: date time action protocol src-ip dst-ip src-port dst-port size\n2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52\n2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52\n2026-11-28 10:15:05 ALLOW TCP 10.40.3.23 10.40.1.10 50110 443 60\n2026-11-28 10:15:07 DROP TCP 45.141.84.12 10.40.1.10 40122 3389 52\n2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78","out":"3389: 2\n161: 1\n445: 1\nNoyob manbalar: 3","nom":"namuna"},{"in":"3\n2026-11-28 01:00:00 DROP TCP 1.1.1.1 10.0.0.5 1000 22 40\n2026-11-28 01:00:01 DROP TCP 1.1.1.1 10.0.0.5 1001 22 40\n2026-11-28 01:00:02 ALLOW TCP 2.2.2.2 10.0.0.5 1002 443 40","out":"22: 2\nNoyob manbalar: 1","nom":"bitta port"},{"in":"6\n2026-11-28 02:00:00 DROP TCP 5.5.5.1 10.0.0.5 1 3389 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.2 10.0.0.5 1 3389 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.3 10.0.0.5 1 445 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.4 10.0.0.5 1 445 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.5 10.0.0.5 1 23 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.5 10.0.0.5 1 1433 40","out":"445: 2\n3389: 2\n23: 1\nNoyob manbalar: 5","nom":"tenglik — port tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"7\n#Version: 1.5\n#Fields: date time action protocol src-ip dst-ip src-port dst-port size\n2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52\n2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52\n2026-11-28 10:15:05 ALLOW TCP 10.40.3.23 10.40.1.10 50110 443 60\n2026-11-28 10:15:07 DROP TCP 45.141.84.12 10.40.1.10 40122 3389 52\n2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78","out":"3389: 2\n161: 1\n445: 1\nNoyob manbalar: 3","nom":"示例"},{"in":"3\n2026-11-28 01:00:00 DROP TCP 1.1.1.1 10.0.0.5 1000 22 40\n2026-11-28 01:00:01 DROP TCP 1.1.1.1 10.0.0.5 1001 22 40\n2026-11-28 01:00:02 ALLOW TCP 2.2.2.2 10.0.0.5 1002 443 40","out":"22: 2\nNoyob manbalar: 1","nom":"一个端口"},{"in":"6\n2026-11-28 02:00:00 DROP TCP 5.5.5.1 10.0.0.5 1 3389 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.2 10.0.0.5 1 3389 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.3 10.0.0.5 1 445 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.4 10.0.0.5 1 445 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.5 10.0.0.5 1 23 40\n2026-11-28 02:00:00 DROP TCP 5.5.5.5 10.0.0.5 1 1433 40","out":"445: 2\n3389: 2\n23: 1\nNoyob manbalar: 5","nom":"并列——按端口顺序"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 qatorlar = [input() for _ in range(n)]
@@ -981,7 +981,7 @@ p = int(input())
 paketlar = [input().split(";") for _ in range(p)]
 # mos(qoida, paket) funksiyasini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nTelnet out;Block;Out;TCP;23;Any\nWeb;Allow;In;TCP;443;Any\n4\nIn;TCP;3389;10.40.99.10\nIn;TCP;3389;10.40.3.23\nOut;TCP;23;8.8.8.8\nOut;UDP;53;10.40.1.53","out":"Allow (RDP admin)\nBlock (standart)\nBlock (Telnet out)\nAllow (standart)","nom":"namuna"},{"in":"2\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nRDP hamma;Block;In;TCP;3389;Any\n1\nIn;TCP;3389;10.40.99.10","out":"Block (RDP hamma)","nom":"block yutadi"},{"in":"2\nHamma TCP;Allow;In;TCP;Any;10.0.0.0/8\nDNS;Allow;In;UDP;53;Any\n3\nIn;TCP;8080;10.1.2.3\nIn;UDP;53;91.1.1.1\nIn;UDP;123;10.1.2.3","out":"Allow (Hamma TCP)\nAllow (DNS)\nBlock (standart)","nom":"Any port va protokol"},{"in":"1\nHech;Block;Out;Any;Any;192.168.0.0/16\n2\nOut;UDP;53;192.168.1.1\nOut;TCP;443;8.8.4.4","out":"Block (Hech)\nAllow (standart)","nom":"Any protokol"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nTelnet out;Block;Out;TCP;23;Any\nWeb;Allow;In;TCP;443;Any\n4\nIn;TCP;3389;10.40.99.10\nIn;TCP;3389;10.40.3.23\nOut;TCP;23;8.8.8.8\nOut;UDP;53;10.40.1.53","out":"Allow (RDP admin)\nBlock (standart)\nBlock (Telnet out)\nAllow (standart)","nom":"示例"},{"in":"2\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nRDP hamma;Block;In;TCP;3389;Any\n1\nIn;TCP;3389;10.40.99.10","out":"Block (RDP hamma)","nom":"block 吸收"},{"in":"2\nHamma TCP;Allow;In;TCP;Any;10.0.0.0/8\nDNS;Allow;In;UDP;53;Any\n3\nIn;TCP;8080;10.1.2.3\nIn;UDP;53;91.1.1.1\nIn;UDP;123;10.1.2.3","out":"Allow (Hamma TCP)\nAllow (DNS)\nBlock (standart)","nom":"任意端口和协议"},{"in":"1\nHech;Block;Out;Any;Any;192.168.0.0/16\n2\nOut;UDP;53;192.168.1.1\nOut;TCP;443;8.8.4.4","out":"Block (Hech)\nAllow (standart)","nom":"任意协议"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 r = int(input())
@@ -1027,7 +1027,7 @@ for pk in paketlar:
    {"q":"如果一个数据包同时匹配 allow 和 block 规则，会怎样？","o":["Block 生效","Allow 生效","最先创建的","以较新创建的为准"],"a":0,"e":"明确的阻止规则优先于 allow。"},
    {"q":"连接到咖啡馆 Wi-Fi 的笔记本，启用的是哪个配置文件？","o":["Public","Domain","Private","都不是"],"a":0,"e":"未知网络——Public。"},
    {"q":"要只允许 10.40.99.0/24 访问 RDP，需要哪个参数？","o":["-RemoteAddress 10.40.99.0/24","-LocalAddress 10.40.99.0/24","-Program mstsc.exe","-Profile Public"],"a":0,"e":"按远程（来源）地址进行限制。"},
-   {"q":"防火墙日志默认保存在哪里？","o":["%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log","C:\\firewall.txt","只在 Event Viewer 中","Registrda"],"a":0,"e":"日志默认关闭——用 LogBlocked True 开启。"}]
+   {"q":"防火墙日志默认保存在哪里？","o":["%SystemRoot%\\System32\\LogFiles\\Firewall\\pfirewall.log","C:\\firewall.txt","只在 Event Viewer 中","在注册表中"],"a":0,"e":"日志默认关闭——用 LogBlocked True 开启。"}]
   </script></div>
 </section>
 
@@ -1277,7 +1277,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

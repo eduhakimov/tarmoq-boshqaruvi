@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Rol (role)","d":"The main function of a server: AD DS, DNS, DHCP, File Server, Hyper-V, IIS, etc. Installed with Server Manager or <code>Install-WindowsFeature</code>."},
+   {"t":"Role","d":"The main function of a server: AD DS, DNS, DHCP, File Server, Hyper-V, IIS, etc. Installed with Server Manager or <code>Install-WindowsFeature</code>."},
    {"t":"Active Directory (AD DS)","d":"Microsoft’s directory service: it stores users, computers, groups and policies centrally and authenticates them."},
    {"t":"Domain","d":"A group of objects with a common AD database and security policy, identified by a DNS name: <code>adu.local</code>."},
    {"t":"Domain controller (DC)","d":"A server that stores the AD database (NTDS.dit) and authenticates users. For reliability there are at least 2."},
    {"t":"OU (Organizational Unit)","d":"A “folder” inside AD: for grouping objects by department and for linking a GPO to them or delegating administration."},
-   {"t":"Guruh (group)","d":"A set of users. Rights are granted to a group, not to a person. Type: Security or Distribution; scope: Domain Local, Global, Universal."},
+   {"t":"Group","d":"A set of users. Rights are granted to a group, not to a person. Type: Security or Distribution; scope: Domain Local, Global, Universal."},
    {"t":"GPO (Group Policy Object)","d":"Group policy: automatically applies settings such as password requirements, drive mapping and USB blocking to thousands of computers."},
    {"t":"Kerberos","d":"The main authentication protocol in AD (TCP/UDP 88): the user does not send the password across the network, they receive a “ticket”."},
    {"t":"Share (shared resource)","d":"A folder or printer shared over the network: <code>\\\\fs01\\Buxgalteriya</code>. It works over the SMB protocol (TCP 445)."},
@@ -980,14 +980,14 @@ C:\&gt; gpresult /r | findstr /i "Applied"
     var GR=['Domain Users','GG_Buxgalteriya','GG_Amaliyotchi'];
     var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny (all)'];
     var st={sh:[3,0,0],nt:[2,3,0]};
-    var US=[['Dilnoza (accountant)',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
+    var US=[['Dilnoza (accountant)',[0,1],2],['Sevara (secretary)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
     var LV=['No access','Read only','Modifying','Full control'];
     W.querySelector('.m10p-b').innerHTML=GR.map(function(g,i){ return '<tr><td><code>'+g+'</code></td><td><select data-t="sh" data-i="'+i+'">'+SH.map(function(x,j){return '<option value="'+j+'"'+(st.sh[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td><td><select data-t="nt" data-i="'+i+'">'+NT.map(function(x,j){return '<option value="'+j+'"'+(st.nt[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td></tr>'; }).join('');
     function calc(){ var okN=0;
       var html=US.map(function(u){ var s=0,n=0,deny=false; u[1].forEach(function(g){ s=Math.max(s,st.sh[g]); if(st.nt[g]===4) deny=true; else n=Math.max(n,st.nt[g]); }); if(deny) n=0; var e=Math.min(s,n), good=e===u[2]; if(good) okN++;
         return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>required: '+LV[u[2]]+'</small></div>'; }).join('');
       var noFull=st.nt.indexOf(3)<0; W.querySelector('.m10p-r').innerHTML=html;
-      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Excellent!</b> The principle of least privilege is met. Note: Deny was the only way, because the intern is also a member of Domain Users.':'Holat: '+sc+' / 4 conditions met.'+(noFull?'':' Full Control is still present in NTFS.'));
+      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Excellent!</b> The principle of least privilege is met. Note: Deny was the only way, because the intern is also a member of Domain Users.':'State: '+sc+' / 4 conditions met.'+(noFull?'':' Full Control is still present in NTFS.'));
       if(window.KG&&window.KG.setScore) window.KG.setScore('m10-perm',sc,4,'Effective permission: share + NTFS'); }
     W.addEventListener('change',function(e){ var s=e.target; if(!s.getAttribute('data-t')) return; st[s.getAttribute('data-t')][+s.getAttribute('data-i')]=+s.value; calc(); });
     calc();
@@ -1026,7 +1026,7 @@ for _ in range(n):
     # login yasang, band bo‘lsa raqam qo‘shing
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"tutuq belgisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"the tutuq sign (apostrophe)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 band = set()
@@ -1044,8 +1044,8 @@ for _ in range(n):
   </script></div>
 
   <div class="w-trials" data-title="Predict, then check in the calculator"><script type="application/json">
-  [{"t":"Share Read, NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"What can Sevara do over the network?","o":["Full control","Read only","No access","Modifying"],"a":1},"result":"Read only","why":"The effective right over the network is the lesser of share and NTFS: min(Read, Full) = Read.","more":"If Sevara goes to the server and signs in locally, the Full Control in NTFS applies (share permissions are only for the network)."},
-   {"t":"The sum of two groups","task":"<p>Dilnoza: Domain Users (NTFS Read) and GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Natija?","o":["Read only","Modifying","No access","Full control"],"a":1},"result":"Modifying","why":"Permissions of groups at the same level add up: NTFS = max(Read, Modify) = Modify; share = Change → min = Change."},
+  [{"t":"Share Read, NTFS Full","task":"<p>In the calculator, Domain Users: share = Read, NTFS = Full Control; the others “—”.</p>","predict":{"q":"What can Sevara do over the network?","o":["Full control","Read only","No access","Modifying"],"a":1},"result":"Read only","why":"The effective right over the network is the lesser of share and NTFS: min(Read, Full) = Read.","more":"If Sevara goes to the server and signs in locally, the Full Control in NTFS applies (share permissions are only for the network)."},
+   {"t":"The sum of two groups","task":"<p>Dilnoza: Domain Users (NTFS Read) and GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Result?","o":["Read only","Modifying","No access","Full control"],"a":1},"result":"Modifying","why":"Permissions of groups at the same level add up: NTFS = max(Read, Modify) = Modify; share = Change → min = Change."},
    {"t":"Deny and membership","task":"<p>For GG_Amaliyotchi NTFS = Deny, Domain Users NTFS = Modify, share Domain Users = Change.</p>","predict":{"q":"What can Timur do?","o":["Modifying","Read only","No access","Write only"],"a":2},"result":"No access","why":"An explicit Deny overrides any Allow. Use Deny carefully: when a person is in several groups, it can lead to unexpected blocks."}]
   </script></div>
 </section>
@@ -1091,12 +1091,12 @@ for _ in range(n):
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
   [{"q":"Which edition suits a data center that runs many virtual machines?","o":["Datacenter","Essentials","Standard","Home"],"a":0,"e":"Datacenter grants unlimited VM rights."},
    {"q":"Which command installs roles and features in PowerShell?","o":["Install-WindowsFeature","New-ADUser","Add-Role","Enable-Server"],"a":0,"e":"For example: <code>Install-WindowsFeature DHCP -IncludeManagementTools</code>."},
-   {"q":"What is used in Active Directory to group objects by department and link a GPO to them?","o":["OU","Global guruh","Website","Share"],"a":0,"e":"OU — an organizational unit."},
-   {"q":"Which server stores the AD database and performs authentication?","o":["Domain controller","Fayl server","DHCP server","Print server"],"a":0,"e":"The DC, with the NTDS.dit database."},
+   {"q":"What is used in Active Directory to group objects by department and link a GPO to them?","o":["OU","Global group","Website","Share"],"a":0,"e":"OU — an organizational unit."},
+   {"q":"Which server stores the AD database and performs authentication?","o":["Domain controller","File server","DHCP server","Print server"],"a":0,"e":"The DC, with the NTDS.dit database."},
    {"q":"What is the main authentication protocol in AD?","o":["Kerberos","FTP","SNMP","SMTP"],"a":0,"e":"Kerberos, port 88."},
    {"q":"In AGDLP, to which group is the permission (Permission) given?","o":["Domain Local","Global","Universal","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions."},
    {"q":"Which command unlocks a locked account?","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable turns on a disabled account; a lockout is a different state."},
-   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","No access"],"a":0,"e":"The strictest is taken."},
+   {"q":"Share = Full Control, NTFS = Read. What is the effective permission over the network?","o":["Read","Full Control","Change","No access"],"a":0,"e":"The strictest is taken."},
    {"q":"Which port does the SMB protocol use?","o":["TCP 445","TCP 80","UDP 53","TCP 3389"],"a":0,"e":"3389 — RDP, 53 — DNS."},
    {"q":"In what order are GPOs applied?","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","There is no order"],"a":0,"e":"LSDOU; the one applied last (the nearest OU) wins."}]
   </script></div>
@@ -1348,7 +1348,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

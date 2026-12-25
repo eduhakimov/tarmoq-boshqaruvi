@@ -753,7 +753,7 @@ h2{letter-spacing:.01em}
     function m2p(m){ var n=ip2n(m); if(n===null) return null; var c=0; for(var i=31;i>=0;i--){ if((n>>>i)&1) c++; else break; } return mk(c)===n?c:null; }
     function same(a,b){ var m=mk(S.pfx); return ((ip2n(a)&m)>>>0)===((ip2n(b)&m)>>>0); }
     function apipa(){ return /^169\.254\./.test(S.ip||''); }
-    function panel(){ sb.innerHTML='<b>'+S.alias+'</b> · '+(S.up?'<span class="ok">Up</span>':'<span class="bad">Disabled</span>')+'<br>DHCP: '+(S.dhcp?'Yoqilgan':'Off')+'<br>IPv4: '+(S.ip?(apipa()?'<span class="bad">'+S.ip+' (APIPA)</span>':S.ip):'—')+'/'+S.pfx+'<br>Shlyuz: '+(S.gw||'<span class="bad">no</span>')+'<br>DNS: '+(S.dns.length?S.dns.join(', '):'<span class="bad">no</span>')+'<br>Profil: '+(S.prof==='Public'?'<span class="bad">Public</span>':S.prof)+'<br>MAC: '+S.mac; }
+    function panel(){ sb.innerHTML='<b>'+S.alias+'</b> · '+(S.up?'<span class="ok">Up</span>':'<span class="bad">Disabled</span>')+'<br>DHCP: '+(S.dhcp?'Yoqilgan':'Off')+'<br>IPv4: '+(S.ip?(apipa()?'<span class="bad">'+S.ip+' (APIPA)</span>':S.ip):'—')+'/'+S.pfx+'<br>Gateway: '+(S.gw||'<span class="bad">no</span>')+'<br>DNS: '+(S.dns.length?S.dns.join(', '):'<span class="bad">no</span>')+'<br>Profile: '+(S.prof==='Public'?'<span class="bad">Public</span>':S.prof)+'<br>MAC: '+S.mac; }
     function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a12-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a12-ps',n,6,'PC-07: network settings'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: PC-07 is ready for the tournament!'); }
     function check(){ if(!S.dhcp&&S.ip==='192.168.10.57'&&S.pfx===24&&S.gw==='192.168.10.1') done('ip'); if(S.dns[0]==='192.168.10.1'&&S.dns[1]==='8.8.8.8') done('dns'); if(PING['192.168.10.1']&&PING['8.8.8.8']) done('gw'); if(S.prof==='Private') done('prof'); }
     /* tarmoq mantiqi */
@@ -859,9 +859,9 @@ $ resolvectl status enp3s0 | grep 'DNS Servers'
   <h3>Practice tasks: predict first, then check in the terminal</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Pinging the Internet with APIPA","task":"<p>Without changing anything, type <code>ping 8.8.8.8</code>.</p>","predict":{"q":"What does Windows say?","o":["Request timed out","PING: transmit failed. General failure.","Destination host unreachable","Reply from 8.8.8.8"],"a":1},"result":"<code>PING: transmit failed. General failure.</code>","why":"No gateway and the address is outside the subnet — Windows does not even try to send the packet."},
-   {"t":"New-NetIPAddress with DHCP enabled","task":"<p>Right away, type <code>New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1</code>.</p>","predict":{"q":"Natija?","o":["The address is set","Error: Inconsistent parameters … Dhcp Enabled","The adapter is disabled","DHCP turns off automatically and everything works"],"a":1},"result":"<code>Inconsistent parameters PolicyStore PersistentStore and Dhcp Enabled</code>","why":"The interface is in DHCP mode. First run <code>Set-NetIPInterface -Dhcp Disabled</code>. (netsh does this by itself.)"},
+   {"t":"New-NetIPAddress with DHCP enabled","task":"<p>Right away, type <code>New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1</code>.</p>","predict":{"q":"Result?","o":["The address is set","Error: Inconsistent parameters … Dhcp Enabled","The adapter is disabled","DHCP turns off automatically and everything works"],"a":1},"result":"<code>Inconsistent parameters PolicyStore PersistentStore and Dhcp Enabled</code>","why":"The interface is in DHCP mode. First run <code>Set-NetIPInterface -Dhcp Disabled</code>. (netsh does this by itself.)"},
    {"t":"DNS in reverse order","task":"<p>Enter the DNS servers in the order <code>8.8.8.8,192.168.10.1</code> and run <code>nslookup server.gamezone.lan</code>.</p>","predict":{"q":"What happens?","o":["The name resolves — the second server answers","Non-existent domain — the first server said “no” and Windows did not ask the second","DNS request timed out","The computer restarts"],"a":1},"result":"<code>*** dns.google can't find server.gamezone.lan: Non-existent domain</code>","why":"The second DNS is used only when the first <b>does not respond</b>. “No such name” is also a response.","more":"In networks with internal names, the best solution is for all DNS servers to be internal ones (which forward external queries themselves)."},
-   {"t":"Gateway — the cash register computer","task":"<p>Using netsh, set the gateway to <code>192.168.10.10</code> (the cash register) and run <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Natija?","o":["Reply","General failure","Request timed out","Destination host unreachable"],"a":2},"result":"<code>Request timed out.</code>","why":"The cash register replies to ARP and takes the frame, but it is not a router — it forwards the packet nowhere."}]
+   {"t":"Gateway — the cash register computer","task":"<p>Using netsh, set the gateway to <code>192.168.10.10</code> (the cash register) and run <code>ping 8.8.8.8</code>.</p>","predict":{"q":"Result?","o":["Reply","General failure","Request timed out","Destination host unreachable"],"a":2},"result":"<code>Request timed out.</code>","why":"The cash register replies to ARP and takes the frame, but it is not a router — it forwards the packet nowhere."}]
   </script></div>
 </section>
 
@@ -877,7 +877,7 @@ for p in input().split():
     # net.netmask va net.num_addresses dan foydalaning
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"24 26 30","out":"/24 → 255.255.255.0 (254 host)\n/26 → 255.255.255.192 (62 host)\n/30 → 255.255.255.252 (2 host)"},{"in":"16 31 32","out":"/16 → 255.255.0.0 (65534 host)\n/31 → 255.255.255.254 (2 host)\n/32 → 255.255.255.255 (1 host)","nom":"maxsus holatlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"24 26 30","out":"/24 → 255.255.255.0 (254 host)\n/26 → 255.255.255.192 (62 host)\n/30 → 255.255.255.252 (2 host)"},{"in":"16 31 32","out":"/16 → 255.255.0.0 (65534 host)\n/31 → 255.255.255.254 (2 host)\n/32 → 255.255.255.255 (1 host)","nom":"special cases"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 for p in input().split():
@@ -974,7 +974,7 @@ print(f'Set-NetIPInterface -InterfaceAlias "{nom}" -Dhcp Disabled')
 # Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.10.1,8.8.8.8
 # netsh interface ip set address name="Ethernet" static 192.168.10.57 255.255.255.0 192.168.10.1
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.57/24\n192.168.10.1\n192.168.10.1,8.8.8.8","out":"Set-NetIPInterface -InterfaceAlias \"Ethernet\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1\nSet-DnsClientServerAddress -InterfaceAlias \"Ethernet\" -ServerAddresses 192.168.10.1,8.8.8.8\nnetsh interface ip set address name=\"Ethernet\" static 192.168.10.57 255.255.255.0 192.168.10.1"},{"in":"LAN 2\n10.20.30.40/26\n10.20.30.1\n10.20.0.10","out":"Set-NetIPInterface -InterfaceAlias \"LAN 2\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"LAN 2\" -IPAddress 10.20.30.40 -PrefixLength 26 -DefaultGateway 10.20.30.1\nSet-DnsClientServerAddress -InterfaceAlias \"LAN 2\" -ServerAddresses 10.20.0.10\nnetsh interface ip set address name=\"LAN 2\" static 10.20.30.40 255.255.255.192 10.20.30.1","nom":"bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.57/24\n192.168.10.1\n192.168.10.1,8.8.8.8","out":"Set-NetIPInterface -InterfaceAlias \"Ethernet\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1\nSet-DnsClientServerAddress -InterfaceAlias \"Ethernet\" -ServerAddresses 192.168.10.1,8.8.8.8\nnetsh interface ip set address name=\"Ethernet\" static 192.168.10.57 255.255.255.0 192.168.10.1"},{"in":"LAN 2\n10.20.30.40/26\n10.20.30.1\n10.20.0.10","out":"Set-NetIPInterface -InterfaceAlias \"LAN 2\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"LAN 2\" -IPAddress 10.20.30.40 -PrefixLength 26 -DefaultGateway 10.20.30.1\nSet-DnsClientServerAddress -InterfaceAlias \"LAN 2\" -ServerAddresses 10.20.0.10\nnetsh interface ip set address name=\"LAN 2\" static 10.20.30.40 255.255.255.192 10.20.30.1","nom":"name with a space"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 nom = input().strip()
@@ -994,7 +994,7 @@ net = ipaddress.ip_network(input())
 band = {int(x) for x in input().split()}
 bosh, n = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n1 5 10 53\n51 4","out":"PC-01 192.168.10.51\nPC-02 192.168.10.52\nPC-03 192.168.10.54\nPC-04 192.168.10.55"},{"in":"10.0.0.0/29\n1\n4 4","out":"PC-01 10.0.0.4\nPC-02 10.0.0.5\nPC-03 10.0.0.6\nManzil yetmadi","nom":"kichik subnet"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n1 5 10 53\n51 4","out":"PC-01 192.168.10.51\nPC-02 192.168.10.52\nPC-03 192.168.10.54\nPC-04 192.168.10.55"},{"in":"10.0.0.0/29\n1\n4 4","out":"PC-01 10.0.0.4\nPC-02 10.0.0.5\nPC-03 10.0.0.6\nManzil yetmadi","nom":"small subnet"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input())
@@ -1022,7 +1022,7 @@ while True:
     if q == "END":
         break
   </script>
-  <script type="application/json" class="testlar">[{"in":"Reply from 8.8.8.8: bytes=32 time=24ms TTL=117\nRequest timed out.\nReply from 8.8.8.8: bytes=32 time=31ms TTL=117\nReply from 8.8.8.8: bytes=32 time=26ms TTL=117\nEND","out":"Yuborildi: 4, olindi: 3, yo‘qotish: 25%\nO‘rtacha: 27 ms"},{"in":"Reply from 192.168.10.57: Destination host unreachable.\nReply from 192.168.10.57: Destination host unreachable.\nEND","out":"Yuborildi: 2, olindi: 0, yo‘qotish: 100%","nom":"unreachable — javob emas"},{"in":"Reply from 192.168.10.1: bytes=32 time<1ms TTL=64\nReply from 192.168.10.1: bytes=32 time=1ms TTL=64\nEND","out":"Yuborildi: 2, olindi: 2, yo‘qotish: 0%\nO‘rtacha: 0 ms"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Reply from 8.8.8.8: bytes=32 time=24ms TTL=117\nRequest timed out.\nReply from 8.8.8.8: bytes=32 time=31ms TTL=117\nReply from 8.8.8.8: bytes=32 time=26ms TTL=117\nEND","out":"Yuborildi: 4, olindi: 3, yo‘qotish: 25%\nO‘rtacha: 27 ms"},{"in":"Reply from 192.168.10.57: Destination host unreachable.\nReply from 192.168.10.57: Destination host unreachable.\nEND","out":"Yuborildi: 2, olindi: 0, yo‘qotish: 100%","nom":"unreachable is not a reply"},{"in":"Reply from 192.168.10.1: bytes=32 time<1ms TTL=64\nReply from 192.168.10.1: bytes=32 time=1ms TTL=64\nEND","out":"Yuborildi: 2, olindi: 2, yo‘qotish: 0%\nO‘rtacha: 0 ms"}]</script>
   <script type="text/plain" class="yechim">
 vaqtlar = []
 jami = 0
@@ -1119,8 +1119,8 @@ print(f"Sog‘lom: {soglom} / {n}")
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"A computer has the address 169.254.10.20. What does this mean?","o":["No reply came from the DHCP server (APIPA)","The static address has been set correctly","The computer is connected to the Internet","IPv6 is enabled"],"a":0,"e":"APIPA — an automatically self-assigned address."},
    {"q":"The PowerShell command that sets DNS servers?","o":["Set-DnsClientServerAddress","New-NetIPAddress","Set-NetIPInterface","Resolve-DnsName"],"a":0,"e":"<code>-ServerAddresses A,B</code> in order."},
-   {"q":"What does <code>ipconfig /renew</code> give on a statically configured adapter?","o":["An error: the adapter is not in a suitable state for this operation","A new DHCP address","APIPA manzil","Nothing, it completes successfully"],"a":0,"e":"/release and /renew work only in DHCP mode."},
-   {"q":"The gateway pings, 8.8.8.8 pings, but sites do not open by name. Where is the problem?","o":["DNS","Cable","IP address","Tarmoq kartasi"],"a":0,"e":"The lower layers work — name resolution is broken."},
+   {"q":"What does <code>ipconfig /renew</code> give on a statically configured adapter?","o":["An error: the adapter is not in a suitable state for this operation","A new DHCP address","APIPA address","Nothing, it completes successfully"],"a":0,"e":"/release and /renew work only in DHCP mode."},
+   {"q":"The gateway pings, 8.8.8.8 pings, but sites do not open by name. Where is the problem?","o":["DNS","Cable","IP address","Network card"],"a":0,"e":"The lower layers work — name resolution is broken."},
    {"q":"Which network profile suits a café's internal network (a shared printer must work)?","o":["Private","Public","DomainAuthenticated (set manually)","The profile does not matter"],"a":0,"e":"In Public, network discovery and file/printer sharing are blocked."}]
   </script></div>
 </section>
@@ -1363,7 +1363,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

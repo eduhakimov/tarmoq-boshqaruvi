@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"末梢（stub）网络","d":"只通过一条路径与外部连接的网络（例如分支机构）。一条默认路由就足够了。"},
-   {"t":"Next-hop marshrut","d":"<code>ip route 网络 掩码 10.0.12.2</code>——数据包交给相邻路由器的地址。在 Ethernet 上推荐使用。"},
+   {"t":"下一跳路由","d":"<code>ip route 网络 掩码 10.0.12.2</code>——数据包交给相邻路由器的地址。在 Ethernet 上推荐使用。"},
    {"t":"出接口路由","d":"<code>ip route 网络 掩码 Serial0/0/1</code>——数据包直接“丢”到接口上。只在点对点链路上方便。"},
    {"t":"递归查找","d":"路由器会在路由表中再次查找通过哪个接口到达下一跳地址。如果下一跳不可达，静态路由会从表中移除。"},
-   {"t":"Floating static","d":"AD 值较大（例如 200）的备份路由。只有主路径丢失时才进入路由表。"},
+   {"t":"浮动静态路由（Floating static）","d":"AD 值较大（例如 200）的备份路由。只有主路径丢失时才进入路由表。"},
    {"t":"返回路径（return path）","d":"应答包走的路径。它可以与请求路径不同，但必须存在。"},
-   {"t":"Extended ping","d":"指定源接口的 ping：<code>ping 192.168.3.10 source g0/0</code>。直接在路由器上检测 LAN 到 LAN 的连通性。"},
+   {"t":"扩展 ping（Extended ping）","d":"指定源接口的 ping：<code>ping 192.168.3.10 source g0/0</code>。直接在路由器上检测 LAN 到 LAN 的连通性。"},
    {"t":"traceroute","d":"依次以 TTL 1、2、3……发送数据包，找出路径上的每一台路由器。Windows 上用 <code>tracert</code>，Cisco 和 Linux 上用 <code>traceroute</code>。"}
   ]
   </script></div>
@@ -863,7 +863,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
     var HN={'192.168.1.10':'PC1','192.168.2.10':'SRV','192.168.3.10':'DB','8.8.8.8':'NET'};
     function hostPing(hk,ds){ var d=ip2n(ds), h=HOST[hk], f=fromHost(hk,d), L=['C:\\> ping '+ds,'','Pinging '+ds+' with 32 bytes of data:'], line, rec=4, ok=false, note='';
       if(f.ok){ var b=back(f.end,h.ip); if(b.ok){ ok=true; var it=f.end.kind==='host'?HOST[f.end.host].ttl:255; line='Reply from '+ds+': bytes=32 time='+(2+f.hops.length*3)+'ms TTL='+(it-b.hops.length); }
-        else { line='Request timed out.'; rec=0; note='请求到 '+ds+' 已到达，但应答没有返回： '+(b.at==='ISP'?'应答在 R2 上按默认路由发给了运营商——R2 上到 '+n2ip(h.ip)+' 没有明确的路由。':(b.at?b.at+' da '+n2ip(h.ip)+' 没有路可走.':'返回路径已中断。')); } }
+        else { line='Request timed out.'; rec=0; note='请求到 '+ds+' 已到达，但应答没有返回： '+(b.at==='ISP'?'应答在 R2 上按默认路由发给了运营商——R2 上到 '+n2ip(h.ip)+' 没有明确的路由。':(b.at?b.at+' da '+n2ip(h.ip)+' 没有路由。':'返回路径已中断。')); } }
       else if(f.why==='unr'){ var lastIp=f.hops.length?f.hops[f.hops.length-1].ip:h.gw, bb=ret(f.at,h.ip); if(bb.ok){ line='Reply from '+n2ip(lastIp)+': Destination host unreachable.'; note=f.at+' da '+ds+' 没有路由——路由器返回了 ICMP “unreachable”。'; } else { line='Request timed out.'; rec=0; note=f.at+' da '+ds+' 没有路由，它甚至无法回送消息。'; } }
       else if(f.why==='ttl'){ var tip=f.hops[Math.min(f.hops.length-1,5)].ip; line='Reply from '+n2ip(tip)+': TTL expired in transit.'; note='路由环路：数据包在路由器之间打转，TTL 耗尽。请用 tracert 查看。'; }
       else if(f.why==='arp0'){ line='Reply from '+n2ip(h.ip)+': Destination host unreachable.'; note='网关没有响应（LAN 接口是否关闭？）。'; }
@@ -916,7 +916,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       if(ok) res=f.end.kind==='host'&&f.hops.length===0?'.!!!!':'!!!!!'; else if(!f.ok&&f.why==='unr'&&f.at!==cur&&ret(f.at,src||0).ok) res='U.U.U'; else res='.....';
       var okN=(res.match(/!/g)||[]).length;
       say('Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to '+d+', timeout is 2 seconds:'+(srcIf?'\nPacket sent with a source address of '+n2ip(src):'')+'\n'+res+'\nSuccess rate is '+(okN*20)+' percent ('+okN+'/5)'+(okN?', round-trip min/avg/max = 1/2/4 ms':''));
-      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' 没有路由（show ip route）。','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' 上没有路由——“U” = unreachable 就是该路由器返回的。','c'); else if(f.ok) say('# 请求已到达，应答未返回：对端 '+n2ip(src)+' 没有路可走.','c'); else if(f.why==='ttl') say('# Marshrut halqasi!','c'); } }
+      if(!ok){ if(!f.ok&&f.why==='unr'&&f.at===cur) say('# '+cur+' da '+d+' 没有路由（show ip route）。','c'); else if(!f.ok&&f.why==='unr') say('# '+f.at+' 上没有路由——“U” = unreachable 就是该路由器返回的。','c'); else if(f.ok) say('# 请求已到达，应答未返回：对端 '+n2ip(src)+' 没有路由。','c'); else if(f.why==='ttl') say('# 路由环路！','c'); } }
     function rTrace(d){ var D=ip2n(d); if(D===null){ say('% Unrecognized host or address','e'); return; } var x=lookup(cur,D), src=owns(cur,D)?D:(x?x.ifc.ip:null), f=walk(cur,D), L=['Type escape sequence to abort.','Tracing the route to '+d,'VRF info: (vrf in name/id, vrf out name/id)'], k=0;
       f.hops.slice(0,8).forEach(function(h){ k++; L.push(('  '+k).slice(-3)+' '+(src!==null&&ret(h.r,src).ok?n2ip(h.ip)+' 2 msec 1 msec 2 msec':'*  *  *')); });
       if(f.ok&&f.end.kind==='host'){ k++; L.push(('  '+k).slice(-3)+' '+(back(f.end,src).ok?d+' 2 msec 2 msec 3 msec':'*  *  *')); }
@@ -976,10 +976,10 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
 
   <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"只有去程路径","task":"<p>在初始状态下，只在 R1 上写 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code>，在 R2 上写 <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code>。执行 ping PC1 → DB。</p>","predict":{"q":"Natija?","o":["Request timed out——应答在 R3 上丢失","Destination host unreachable","收到应答","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"请求到达了 DB。DB 把应答交给 R3，但 R3 上既没有 192.168.1.0/24 的条目，也没有默认路由——数据包被丢弃。R3 甚至无法回送消息（它同样没有到发送方的路径）。","more":"在 tracert 中也能看到第 1–2 跳（检查 R1、R2 是否应答——它们有没有到 PC1 的路径），其余显示“*”。"},
-   {"t":"Marshrut halqasi","task":"<p>删除 R2 上的默认路由，改写为 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code>（R1 的默认路由也指向 R2）。执行 ping PC1 → 8.8.8.8。</p>","predict":{"q":"Windows 会显示什么？","o":["TTL expired in transit","Request timed out","Destination host unreachable","收到应答"],"a":0},"result":"<i>Reply from …: TTL expired in transit.</i>","why":"R1 把数据包发给 R2，R2 又发回给 R1——每经过一跳 TTL 减 1，减到 0 时路由器就发送“超时”消息。","more":"tracert 中两个地址交替重复：192.168.1.1、10.0.12.2、10.0.12.1、10.0.12.2……——这是环路的典型特征。"},
-   {"t":"没有浮动路由时的中断","task":"<p>已写好 5 条主路由，没有备份路由。点击“切断光纤”，然后执行 ping PC1 → DB。</p>","predict":{"q":"Natija?","o":["Reply from 192.168.1.1: Destination host unreachable","会收到应答——不是还有 4G 嘛","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"串行接口 down 了——依赖它的默认路由（next-hop 10.0.12.2）已从表中移除。R1 上没有任何到 DB 的条目，于是 R1 向 PC1 回应“没有路由”。","more":"备份链路在物理上是正常的，但路由器并不“知道”要使用它——浮动静态路由正是为此而设。"},
-   {"t":"部分备份","task":"<p>只在 R1 上写浮动默认路由（<code>… 10.0.21.2 200</code>），不要在 R2 上写备份回程路由。切断光纤后执行 ping PC1 → DB。</p>","predict":{"q":"Natija?","o":["Request timed out","收到应答","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"请求经 4G 到达 R2，再到 R3，最后到达 DB。应答回到 R2，但 R2 上 192.168.1.0/24 路由的下一跳（10.0.12.1）已不可达——该路由消失了，而默认路由指向 Internet。","more":"备份总是要<b>双向</b>配置。"}]
+  [{"t":"只有去程路径","task":"<p>在初始状态下，只在 R1 上写 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code>，在 R2 上写 <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code>。执行 ping PC1 → DB。</p>","predict":{"q":"结果是什么？","o":["Request timed out——应答在 R3 上丢失","Destination host unreachable","收到应答","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"请求到达了 DB。DB 把应答交给 R3，但 R3 上既没有 192.168.1.0/24 的条目，也没有默认路由——数据包被丢弃。R3 甚至无法回送消息（它同样没有到发送方的路径）。","more":"在 tracert 中也能看到第 1–2 跳（检查 R1、R2 是否应答——它们有没有到 PC1 的路径），其余显示“*”。"},
+   {"t":"路由环路","task":"<p>删除 R2 上的默认路由，改写为 <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code>（R1 的默认路由也指向 R2）。执行 ping PC1 → 8.8.8.8。</p>","predict":{"q":"Windows 会显示什么？","o":["TTL expired in transit","Request timed out","Destination host unreachable","收到应答"],"a":0},"result":"<i>Reply from …: TTL expired in transit.</i>","why":"R1 把数据包发给 R2，R2 又发回给 R1——每经过一跳 TTL 减 1，减到 0 时路由器就发送“超时”消息。","more":"tracert 中两个地址交替重复：192.168.1.1、10.0.12.2、10.0.12.1、10.0.12.2……——这是环路的典型特征。"},
+   {"t":"没有浮动路由时的中断","task":"<p>已写好 5 条主路由，没有备份路由。点击“切断光纤”，然后执行 ping PC1 → DB。</p>","predict":{"q":"结果是什么？","o":["Reply from 192.168.1.1: Destination host unreachable","会收到应答——不是还有 4G 嘛","Request timed out","TTL expired"],"a":0},"result":"<i>Reply from 192.168.1.1: Destination host unreachable.</i>","why":"串行接口 down 了——依赖它的默认路由（next-hop 10.0.12.2）已从表中移除。R1 上没有任何到 DB 的条目，于是 R1 向 PC1 回应“没有路由”。","more":"备份链路在物理上是正常的，但路由器并不“知道”要使用它——浮动静态路由正是为此而设。"},
+   {"t":"部分备份","task":"<p>只在 R1 上写浮动默认路由（<code>… 10.0.21.2 200</code>），不要在 R2 上写备份回程路由。切断光纤后执行 ping PC1 → DB。</p>","predict":{"q":"结果是什么？","o":["Request timed out","收到应答","Destination host unreachable","TTL expired"],"a":0},"result":"<i>Request timed out.</i>","why":"请求经 4G 到达 R2，再到 R3，最后到达 DB。应答回到 R2，但 R2 上 192.168.1.0/24 路由的下一跳（10.0.12.1）已不可达——该路由消失了，而默认路由指向 Internet。","more":"备份总是要<b>双向</b>配置。"}]
   </script></div>
 </section>
 
@@ -1030,7 +1030,7 @@ AD = {"connected": 0, "static": 1, "ebgp": 20, "eigrp": 90,
       "ospf": 110, "rip": 120, "ibgp": 200}
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nrip 10.5.0.0/16 10.0.0.9\nospf 10.5.0.0/16 10.0.0.5\nstatic 192.168.3.0/24 10.0.23.2\nstatic 10.5.0.0/16 10.9.9.2","out":"10.5.0.0/16 -> 10.9.9.2 (static, AD 1)\n192.168.3.0/24 -> 10.0.23.2 (static, AD 1)"},{"in":"3\nibgp 8.0.0.0/8 172.16.0.1\nebgp 8.0.0.0/8 203.0.113.1\nospf 8.0.0.0/8 10.0.0.1","out":"8.0.0.0/8 -> 203.0.113.1 (ebgp, AD 20)"},{"in":"2\nospf 10.1.0.0/16 10.0.0.2\nospf 10.1.0.0/16 10.0.0.6","out":"10.1.0.0/16 -> 10.0.0.2 (ospf, AD 110)","nom":"teng AD"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nrip 10.5.0.0/16 10.0.0.9\nospf 10.5.0.0/16 10.0.0.5\nstatic 192.168.3.0/24 10.0.23.2\nstatic 10.5.0.0/16 10.9.9.2","out":"10.5.0.0/16 -> 10.9.9.2 (static, AD 1)\n192.168.3.0/24 -> 10.0.23.2 (static, AD 1)"},{"in":"3\nibgp 8.0.0.0/8 172.16.0.1\nebgp 8.0.0.0/8 203.0.113.1\nospf 8.0.0.0/8 10.0.0.1","out":"8.0.0.0/8 -> 203.0.113.1 (ebgp, AD 20)"},{"in":"2\nospf 10.1.0.0/16 10.0.0.2\nospf 10.1.0.0/16 10.0.0.6","out":"10.1.0.0/16 -> 10.0.0.2 (ospf, AD 110)","nom":"AD 相同"}]</script>
   <script type="text/plain" class="yechim">
 AD = {"connected": 0, "static": 1, "ebgp": 20, "eigrp": 90,
       "ospf": 110, "rip": 120, "ibgp": 200}
@@ -1053,7 +1053,7 @@ for net in tartib:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nGateway of last resort is 10.0.12.2 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 10.0.12.2\nC        10.0.12.0/30 is directly connected, Serial0/0/0\nL        10.0.12.1/32 is directly connected, Serial0/0/0\nS        192.168.3.0/24 [1/0] via 10.0.12.2\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0","out":"Statik: 2\n0.0.0.0/0 via 10.0.12.2\n192.168.3.0/24 via 10.0.12.2\nDefault: 10.0.12.2"},{"in":"3\nGateway of last resort is not set\nC        192.168.2.0/24 is directly connected, GigabitEthernet0/0\nS        192.168.1.0/24 [1/0] via 10.0.12.1","out":"Statik: 1\n192.168.1.0/24 via 10.0.12.1\nDefault: yo‘q"},{"in":"2\nS*    0.0.0.0/0 [200/0] via 10.0.21.2\nO        10.1.0.0/16 [110/65] via 10.0.0.2, 00:12:41, Serial0/0/0","out":"Statik: 1\n0.0.0.0/0 via 10.0.21.2\nDefault: 10.0.21.2","nom":"floating, OSPF hisoblanmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nGateway of last resort is 10.0.12.2 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 10.0.12.2\nC        10.0.12.0/30 is directly connected, Serial0/0/0\nL        10.0.12.1/32 is directly connected, Serial0/0/0\nS        192.168.3.0/24 [1/0] via 10.0.12.2\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0","out":"Statik: 2\n0.0.0.0/0 via 10.0.12.2\n192.168.3.0/24 via 10.0.12.2\nDefault: 10.0.12.2"},{"in":"3\nGateway of last resort is not set\nC        192.168.2.0/24 is directly connected, GigabitEthernet0/0\nS        192.168.1.0/24 [1/0] via 10.0.12.1","out":"Statik: 1\n192.168.1.0/24 via 10.0.12.1\nDefault: yo‘q"},{"in":"2\nS*    0.0.0.0/0 [200/0] via 10.0.21.2\nO        10.1.0.0/16 [110/65] via 10.0.0.2, 00:12:41, Serial0/0/0","out":"Statik: 1\n0.0.0.0/0 via 10.0.21.2\nDefault: 10.0.21.2","nom":"floating，OSPF 不计"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 statik = []
@@ -1104,7 +1104,7 @@ while True:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n3\nR1 0.0.0.0/0\nR2 192.168.3.0/24\nR3 0.0.0.0/0","out":"R1: OK\nR2: yo‘q — 192.168.1.0/24\nR3: OK"},{"in":"2\nA 10.1.0.0/24\nB 10.2.0.0/24\n0","out":"A: yo‘q — 10.2.0.0/24\nB: yo‘q — 10.1.0.0/24","nom":"marshrut umuman yo‘q"},{"in":"3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n4\nR1 192.168.2.0/24\nR2 192.168.1.0/24\nR2 192.168.3.0/24\nR3 0.0.0.0/0","out":"R1: yo‘q — 192.168.3.0/24\nR2: OK\nR3: OK"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n3\nR1 0.0.0.0/0\nR2 192.168.3.0/24\nR3 0.0.0.0/0","out":"R1: OK\nR2: yo‘q — 192.168.1.0/24\nR3: OK"},{"in":"2\nA 10.1.0.0/24\nB 10.2.0.0/24\n0","out":"A: yo‘q — 10.2.0.0/24\nB: yo‘q — 10.1.0.0/24","nom":"完全没有路由"},{"in":"3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n4\nR1 192.168.2.0/24\nR2 192.168.1.0/24\nR2 192.168.3.0/24\nR3 0.0.0.0/0","out":"R1: yo‘q — 192.168.3.0/24\nR2: OK\nR3: OK"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 lan = []
@@ -1179,7 +1179,7 @@ import ipaddress
 n = int(input())
 # generator mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nR1 192.168.1.1/24 10.0.12.1/30\nR2 192.168.2.1/24 10.0.12.2/30 10.0.23.1/30\nR3 192.168.3.1/24 10.0.23.2/30","out":"R1:\n ip route 0.0.0.0 0.0.0.0 10.0.12.2\nR2:\n ip route 192.168.1.0 255.255.255.0 10.0.12.1\n ip route 192.168.3.0 255.255.255.0 10.0.23.2\nR3:\n ip route 0.0.0.0 0.0.0.0 10.0.23.1"},{"in":"4\nA 10.1.0.1/24 10.0.0.1/30\nB 10.2.0.1/24 10.0.0.2/30 10.0.0.5/30\nC 10.3.0.1/24 10.0.0.6/30 10.0.0.9/30\nD 10.4.0.1/24 10.0.0.10/30","out":"A:\n ip route 0.0.0.0 0.0.0.0 10.0.0.2\nB:\n ip route 10.1.0.0 255.255.255.0 10.0.0.1\n ip route 10.3.0.0 255.255.255.0 10.0.0.6\n ip route 10.4.0.0 255.255.255.0 10.0.0.6\nC:\n ip route 10.1.0.0 255.255.255.0 10.0.0.5\n ip route 10.2.0.0 255.255.255.0 10.0.0.5\n ip route 10.4.0.0 255.255.255.0 10.0.0.10\nD:\n ip route 0.0.0.0 0.0.0.0 10.0.0.9","nom":"zanjir A-B-C-D"},{"in":"4\nHUB 172.16.0.1/24 10.9.1.1/30 10.9.2.1/30 10.9.3.1/30\nS1 172.16.1.1/24 10.9.1.2/30\nS2 172.16.2.1/24 10.9.2.2/30\nS3 172.16.3.1/24 10.9.3.2/30","out":"HUB:\n ip route 172.16.1.0 255.255.255.0 10.9.1.2\n ip route 172.16.2.0 255.255.255.0 10.9.2.2\n ip route 172.16.3.0 255.255.255.0 10.9.3.2\nS1:\n ip route 0.0.0.0 0.0.0.0 10.9.1.1\nS2:\n ip route 0.0.0.0 0.0.0.0 10.9.2.1\nS3:\n ip route 0.0.0.0 0.0.0.0 10.9.3.1","nom":"yulduz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nR1 192.168.1.1/24 10.0.12.1/30\nR2 192.168.2.1/24 10.0.12.2/30 10.0.23.1/30\nR3 192.168.3.1/24 10.0.23.2/30","out":"R1:\n ip route 0.0.0.0 0.0.0.0 10.0.12.2\nR2:\n ip route 192.168.1.0 255.255.255.0 10.0.12.1\n ip route 192.168.3.0 255.255.255.0 10.0.23.2\nR3:\n ip route 0.0.0.0 0.0.0.0 10.0.23.1"},{"in":"4\nA 10.1.0.1/24 10.0.0.1/30\nB 10.2.0.1/24 10.0.0.2/30 10.0.0.5/30\nC 10.3.0.1/24 10.0.0.6/30 10.0.0.9/30\nD 10.4.0.1/24 10.0.0.10/30","out":"A:\n ip route 0.0.0.0 0.0.0.0 10.0.0.2\nB:\n ip route 10.1.0.0 255.255.255.0 10.0.0.1\n ip route 10.3.0.0 255.255.255.0 10.0.0.6\n ip route 10.4.0.0 255.255.255.0 10.0.0.6\nC:\n ip route 10.1.0.0 255.255.255.0 10.0.0.5\n ip route 10.2.0.0 255.255.255.0 10.0.0.5\n ip route 10.4.0.0 255.255.255.0 10.0.0.10\nD:\n ip route 0.0.0.0 0.0.0.0 10.0.0.9","nom":"链路 A-B-C-D"},{"in":"4\nHUB 172.16.0.1/24 10.9.1.1/30 10.9.2.1/30 10.9.3.1/30\nS1 172.16.1.1/24 10.9.1.2/30\nS2 172.16.2.1/24 10.9.2.2/30\nS3 172.16.3.1/24 10.9.3.2/30","out":"HUB:\n ip route 172.16.1.0 255.255.255.0 10.9.1.2\n ip route 172.16.2.0 255.255.255.0 10.9.2.2\n ip route 172.16.3.0 255.255.255.0 10.9.3.2\nS1:\n ip route 0.0.0.0 0.0.0.0 10.9.1.1\nS2:\n ip route 0.0.0.0 0.0.0.0 10.9.2.1\nS3:\n ip route 0.0.0.0 0.0.0.0 10.9.3.1","nom":"星形图"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 from collections import deque
@@ -1236,9 +1236,9 @@ for r in nomlar:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"分支路由器只能经由总部访问外部。最合适的配置是什么？","o":["一条指向总部的默认路由","为总部的每个网络单独配置路由","什么都不用——直连路由就够了","Floating static"],"a":0,"e":"对末梢网络来说，一条默认路由就足够，而且易于管理。"},
-   {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["%Inconsistent address and mask","添加路由","next-hop 错误","接口关闭"],"a":0,"e":"网络地址与掩码不匹配（包含主机位）。"},
-   {"q":"tracert 结果中 <code>10.0.12.1</code> 和 <code>10.0.12.2</code> 交替重复出现。这是什么情况？","o":["Marshrut halqasi","没有回程路径","链路拥塞","DNS xatosi"],"a":0,"e":"两台路由器互相转发——数据包一直打转，直到 TTL 耗尽。"},
+  [{"q":"分支路由器只能经由总部访问外部。最合适的配置是什么？","o":["一条指向总部的默认路由","为总部的每个网络单独配置路由","什么都不用——直连路由就够了","浮动静态路由（Floating static）"],"a":0,"e":"对末梢网络来说，一条默认路由就足够，而且易于管理。"},
+   {"q":"如果输入 <code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> 会怎样？","o":["%Inconsistent address and mask","添加路由","next-hop 错误","接口关闭"],"a":0,"e":"网络地址与掩码不匹配（包含主机位）。"},
+   {"q":"tracert 结果中 <code>10.0.12.1</code> 和 <code>10.0.12.2</code> 交替重复出现。这是什么情况？","o":["路由环路","没有回程路径","链路拥塞","DNS 错误"],"a":0,"e":"两台路由器互相转发——数据包一直打转，直到 TTL 耗尽。"},
    {"q":"已在 R1 上为备份链路写了浮动默认路由。还必须做什么？","o":["在对端路由器上配置备份回程路由","在 R1 上再加一条 AD 为 1 的默认路由","什么都没有","启用 OSPF"],"a":0,"e":"应答包也必须能经由备份链路返回。"},
    {"q":"在路由器上检测 LAN 到 LAN 的连通性，用哪条命令？","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"以 LAN 接口作为源地址——应答必须返回到 LAN1 的地址，因此返回路径也一并得到检验。"}]
   </script></div>
@@ -1499,7 +1499,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -651,10 +651,10 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Protokol","d":"The rules by which devices \"talk\" to each other: the format and order of messages and the reaction to errors. For example, HTTP, DNS, SMTP."},
+   {"t":"Protocol","d":"The rules by which devices \"talk\" to each other: the format and order of messages and the reaction to errors. For example, HTTP, DNS, SMTP."},
    {"t":"Port","d":"A 16-bit number at the transport layer that identifies a service: DNS — 53, HTTP — 80, HTTPS — 443, SMTP — 25. 0–1023 are \"well-known\" ports."},
    {"t":"DNS (Domain Name System)","d":"A distributed hierarchical system that converts domain names to IP addresses (and vice versa). Mostly UDP/53; large responses and zone transfers — TCP/53."},
-   {"t":"Rezolver (resolver)","d":"A DNS server that performs a recursive query on behalf of a client: it asks the root, TLD and authoritative servers step by step and writes the answer to its cache."},
+   {"t":"Resolver","d":"A DNS server that performs a recursive query on behalf of a client: it asks the root, TLD and authoritative servers step by step and writes the answer to its cache."},
    {"t":"TTL (DNS)","d":"How many seconds a record may be kept in the cache. A small TTL — changes spread quickly; a large TTL — less load on the server."},
    {"t":"DHCP","d":"A protocol that automatically gives a client an IP address, mask, gateway and DNS. Four messages: Discover, Offer, Request, Ack (DORA). UDP 67/68."},
    {"t":"HTTP status code","d":"The 3-digit code of a server's response: 2xx — success, 3xx — redirection, 4xx — client error, 5xx — server error."},
@@ -737,11 +737,11 @@ h2{letter-spacing:.01em}
     </div>
     <svg viewBox="0 0 700 190" aria-label="Client, resolver and DNS servers">
       <defs><marker id="m05ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F59E0B"/></marker></defs>
-      <g class="nd"><rect x="10" y="70" width="100" height="50" rx="9" stroke="#64748B"/><text x="60" y="92" text-anchor="middle">PC</text><text class="s" x="60" y="108" text-anchor="middle">stub-rezolver</text></g>
+      <g class="nd"><rect x="10" y="70" width="100" height="50" rx="9" stroke="#64748B"/><text x="60" y="92" text-anchor="middle">PC</text><text class="s" x="60" y="108" text-anchor="middle">stub resolver</text></g>
       <g class="nd"><rect x="190" y="70" width="120" height="50" rx="9" stroke="#F59E0B"/><text x="250" y="92" text-anchor="middle">Resolver</text><text class="s" x="250" y="108" text-anchor="middle">10.0.0.10 (cache)</text></g>
       <g class="nd"><rect x="420" y="6" width="130" height="42" rx="9" stroke="#38BDF8"/><text x="485" y="25" text-anchor="middle">Root "."</text><text class="s" x="485" y="39" text-anchor="middle">a.root-servers.net</text></g>
       <g class="nd"><rect x="420" y="74" width="130" height="42" rx="9" stroke="#38BDF8"/><text x="485" y="93" text-anchor="middle">.uz TLD</text><text class="s" x="485" y="107" text-anchor="middle">TLD server</text></g>
-      <g class="nd"><rect x="420" y="142" width="130" height="42" rx="9" stroke="#34D399"/><text x="485" y="161" text-anchor="middle" class="m05d-an">gov.uz NS</text><text class="s" x="485" y="175" text-anchor="middle">avtoritar</text></g>
+      <g class="nd"><rect x="420" y="142" width="130" height="42" rx="9" stroke="#34D399"/><text x="485" y="161" text-anchor="middle" class="m05d-an">gov.uz NS</text><text class="s" x="485" y="175" text-anchor="middle">authoritative</text></g>
       <line class="ar" data-a="pc" x1="110" y1="95" x2="188" y2="95" marker-end="url(#m05ah)"/>
       <line class="ar" data-a="root" x1="310" y1="88" x2="418" y2="30" marker-end="url(#m05ah)"/>
       <line class="ar" data-a="tld" x1="310" y1="95" x2="418" y2="95" marker-end="url(#m05ah)"/>
@@ -773,13 +773,13 @@ h2{letter-spacing:.01em}
       if(!cq) reset();
       var k=key(cq), hit=cache[k]&&cache[k].ttl>0;
       if(step===0){ $('.m05d-log').textContent='1) PC → resolver (recursive query, UDP/53): «'+cq.n+' '+cq.t+' ?»'; arr('pc'); $('.m05d-st').textContent='Step 1';
-        if(hit){ log('2) Rezolver keshida bor! TTL='+cache[k].ttl+' s left → immediate reply, no requests to external servers.'); log('   Response time: ~1 ms. '+cq.fin); log('   The reply carries the "non-authoritative answer" flag — this is the cache.'); step=9; if(window.KG&&window.KG.setScore) window.KG.setScore('m05-dns',1,1,'DNS: watching the cache work'); return; }
+        if(hit){ log('2) It is in the resolver cache! TTL='+cache[k].ttl+' s left → immediate reply, no requests to external servers.'); log('   Response time: ~1 ms. '+cq.fin); log('   The reply carries the "non-authoritative answer" flag — this is the cache.'); step=9; if(window.KG&&window.KG.setScore) window.KG.setScore('m05-dns',1,1,'DNS: watching the cache work'); return; }
         log('   Not in the cache → the resolver starts searching itself.'); step=1; return; }
       if(step===1){ arr('root'); $('.m05d-st').textContent='Step 2'; log('2) Resolver → root server (iterative): «'+cq.n+'?»'); log('   Reply (referral): «I don\'t know, '+cq.ref1+'»'); step=2; return; }
       if(step===2){ arr('tld'); $('.m05d-st').textContent='Step 3'; log('3) Resolver → .uz TLD: «'+cq.n+'?»');
         if(!cq.ref2){ log('   Reply: NXDOMAIN — no such name is registered in the .uz zone.'); finish(); return; }
         log('   Response (referral): “'+cq.ref2+'»'); step=3; return; }
-      if(step===3){ arr('auth'); $('.m05d-st').textContent='Step 4'; log('4) Rezolver → '+cq.auth+' (avtoritar): «'+cq.n+' '+cq.t+'?»'); log('   Reply (authoritative, AA flag): '+cq.ans.map(function(a){return a[0]+' = '+a[1];}).join('; ')); finish(); return; }
+      if(step===3){ arr('auth'); $('.m05d-st').textContent='Step 4'; log('4) Resolver → '+cq.auth+' (authoritative): “'+cq.n+' '+cq.t+'?»'); log('   Reply (authoritative, AA flag): '+cq.ans.map(function(a){return a[0]+' = '+a[1];}).join('; ')); finish(); return; }
       if(step>=9){ reset(); next(); }
     }
     function finish(){ cq.ans.forEach(function(a){ cache[a[0]]={v:a[1],ttl:a[2]}; }); ctab(); log('5) The resolver cached the answer for the TTL period and returned it to the PC:\n   '+cq.fin); log('   Now send the same query again!'); arr('pc'); step=9; }
@@ -823,9 +823,9 @@ $ dig @8.8.8.8 my.gov.uz        # ask a specific server: is the problem in our r
   <div class="table-wrap"><div class="cap">Table 5.2. DORA — four messages</div>
   <table><thead><tr><th>Message</th><th>From → to</th><th>Source → destination (UDP)</th><th>Meaning</th></tr></thead><tbody>
     <tr><td><b>D</b>iscover</td><td>client → everyone</td><td><code>0.0.0.0:68 → 255.255.255.255:67</code></td><td>"Is there a DHCP server here?"</td></tr>
-    <tr><td><b>O</b>ffer</td><td>server → client</td><td><code>server:67 → mijoz:68</code></td><td>"Here you are: 10.20.1.57, mask, gateway, DNS, lease time"</td></tr>
+    <tr><td><b>O</b>ffer</td><td>server → client</td><td><code>server:67 → client:68</code></td><td>"Here you are: 10.20.1.57, mask, gateway, DNS, lease time"</td></tr>
     <tr><td><b>R</b>equest</td><td>client → everyone</td><td><code>0.0.0.0:68 → 255.255.255.255:67</code></td><td>"I accept this offer" (so that other servers know too)</td></tr>
-    <tr><td><b>A</b>ck</td><td>server → client</td><td><code>server:67 → mijoz:68</code></td><td>"Confirmed, the lease has started". If rejected — NAK</td></tr>
+    <tr><td><b>A</b>ck</td><td>server → client</td><td><code>server:67 → client:68</code></td><td>"Confirmed, the lease has started". If rejected — NAK</td></tr>
   </tbody></table></div>
   <div class="grid c3">
     <div class="feature"><div class="ic">50%</div><h4>T1 — renewal</h4><p>At half of the lease time the client asks its own server by unicast to extend the lease.</p></div>
@@ -881,7 +881,7 @@ Set-Cookie: csrftoken=…
   </div>
   <div class="table-wrap"><div class="cap">Table 5.4. The status codes an administrator meets most often</div>
   <table><thead><tr><th>Code</th><th>Meaning</th><th>Usual cause — what to do</th></tr></thead><tbody>
-    <tr><td>200 OK</td><td>muvaffaqiyat</td><td>—</td></tr>
+    <tr><td>200 OK</td><td>success</td><td>—</td></tr>
     <tr><td>301 / 302</td><td>permanent / temporary redirect</td><td>HTTP → HTTPS redirect, the site has moved; check the <code>Location</code> header</td></tr>
     <tr><td>401 / 403</td><td>authentication required / no permission</td><td>no login, or file/folder permissions, an IP restriction</td></tr>
     <tr><td>404</td><td>not found</td><td>a wrong link or the file was deleted</td></tr>
@@ -981,7 +981,7 @@ notAfter=Nov 30 23:59:59 2026 GMT       # expires in 2 days! — add it to monit
       var resp;
       if(req.length!==3||!/^HTTP\/1\.[01]$/.test(req[2])){ resp=['HTTP/1.1 400 Bad Request','Content-Length: 0','','(Request line format: METHOD /path HTTP/1.1)']; }
       else if(req[2]==='HTTP/1.1'&&!host){ resp=['HTTP/1.1 400 Bad Request','Server: nginx','','(In HTTP/1.1 the Host header is mandatory: one IP may host many sites)']; }
-      else if(host&&host!=='www.adu.uz'&&host!=='adu.uz'){ resp=['HTTP/1.1 404 Not Found','Server: nginx','','(Bu serverda «'+host+'» — virtual hosts are chosen by the Host header)']; }
+      else if(host&&host!=='www.adu.uz'&&host!=='adu.uz'){ resp=['HTTP/1.1 404 Not Found','Server: nginx','','(On this server “'+host+'» — virtual hosts are chosen by the Host header)']; }
       else {
         var m=req[0].toUpperCase(), p=req[1];
         if(['GET','HEAD','POST','PUT','DELETE','OPTIONS'].indexOf(m)<0) resp=['HTTP/1.1 405 Method Not Allowed','Allow: GET, HEAD, POST'];
@@ -1171,7 +1171,7 @@ c1 = int(input())
 c2 = int(input())
 # Δ ni hisoblang (wrap bo‘lishi mumkin!)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000000\n60\n950331770\n1325331770","out":"Tezlik: 50.00 Mbit/s\nYuklama: 5.00%","nom":"oddiy holat"},{"in":"100000000\n300\n4294000000\n2782705704","out":"Tezlik: 74.23 Mbit/s\nYuklama: 74.23%","nom":"hisoblagich to‘lib qayta boshlangan (wrap)"},{"in":"1000000000\n10\n500\n500","out":"Tezlik: 0.00 Mbit/s\nYuklama: 0.00%","nom":"trafik yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000000\n60\n950331770\n1325331770","out":"Tezlik: 50.00 Mbit/s\nYuklama: 5.00%","nom":"normal case"},{"in":"100000000\n300\n4294000000\n2782705704","out":"Tezlik: 74.23 Mbit/s\nYuklama: 74.23%","nom":"counter overflowed and restarted (wrap)"},{"in":"1000000000\n10\n500\n500","out":"Tezlik: 0.00 Mbit/s\nYuklama: 0.00%","nom":"no traffic"}]</script>
   <script type="text/plain" class="yechim">
 speed = int(input())
 dt = int(input())
@@ -1221,7 +1221,7 @@ for k in son:
 if son["5xx"] / n * 100 >= 10:
     print("OGOH: server xatolari ko‘p")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n10.20.1.5 GET / 200\n10.20.1.7 GET /eski 301\n10.20.1.9 GET /yoq 404\n10.20.1.5 POST /login 502\n10.20.1.8 GET /kurs 200","out":"2xx: 2\n3xx: 1\n4xx: 1\n5xx: 1\nOGOH: server xatolari ko‘p","nom":"20% 5xx"},{"in":"10\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 304\n1.1.1.1 GET / 503","out":"2xx: 8\n3xx: 1\n4xx: 0\n5xx: 1","nom":"aynan 10% — ogohlantirish yo‘q"},{"in":"2\n1.1.1.1 GET /a 404\n1.1.1.1 GET /b 403","out":"2xx: 0\n3xx: 0\n4xx: 2\n5xx: 0","nom":"faqat 4xx"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n10.20.1.5 GET / 200\n10.20.1.7 GET /eski 301\n10.20.1.9 GET /yoq 404\n10.20.1.5 POST /login 502\n10.20.1.8 GET /kurs 200","out":"2xx: 2\n3xx: 1\n4xx: 1\n5xx: 1\nOGOH: server xatolari ko‘p","nom":"20% 5xx"},{"in":"10\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 304\n1.1.1.1 GET / 503","out":"2xx: 8\n3xx: 1\n4xx: 0\n5xx: 1","nom":"exactly 10% — no warning"},{"in":"2\n1.1.1.1 GET /a 404\n1.1.1.1 GET /b 403","out":"2xx: 0\n3xx: 0\n4xx: 2\n5xx: 0","nom":"only 4xx"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 son = {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0}
@@ -1263,8 +1263,8 @@ if son["5xx"] / n * 100 > 10:
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
   [{"q":"Which DNS record points to the server that receives a domain's mail?","o":["MX","A","PTR","SOA"],"a":0,"e":"MX — mail exchanger, with a priority number."},
-   {"q":"When the resolver asks a root server “my.gov.uz?”, what answer does it usually get?","o":[".uz TLD serverlariga yo‘llanma (referral)","The IP address of my.gov.uz","NXDOMAIN","SOA record"],"a":0,"e":"The root knows only the TLD servers — this is an iterative query."},
-   {"q":"A computer got the address 169.254.12.7. What is the most likely cause?","o":["There was no answer from the DHCP server","DNS ishlamayapti","Wrong gateway","IPv6 is enabled"],"a":0,"e":"APIPA is the address Windows gives itself when DHCP fails."},
+   {"q":"When the resolver asks a root server “my.gov.uz?”, what answer does it usually get?","o":["Referral to the .uz TLD servers","The IP address of my.gov.uz","NXDOMAIN","SOA record"],"a":0,"e":"The root knows only the TLD servers — this is an iterative query."},
+   {"q":"A computer got the address 169.254.12.7. What is the most likely cause?","o":["There was no answer from the DHCP server","DNS is not working","Wrong gateway","IPv6 is enabled"],"a":0,"e":"APIPA is the address Windows gives itself when DHCP fails."},
    {"q":"What is configured on a Cisco router so that a central DHCP server can give addresses to clients in other VLANs?","o":["ip helper-address","ip dhcp snooping","ip nat inside","ip domain-name"],"a":0,"e":"The relay turns the broadcast into a unicast to the server."},
    {"q":"The application server behind Nginx has gone down. Which code does the user see?","o":["502 Bad Gateway","404 Not Found","301 Moved Permanently","401 Unauthorized"],"a":0,"e":"The proxy could not get a proper reply from the server behind it."},
    {"q":"Which header is mandatory in an HTTP/1.1 request?","o":["Host","User-Agent","Cookie","Accept"],"a":0,"e":"Because many sites share one IP, the server learns which site is needed from Host."},
@@ -1522,7 +1522,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

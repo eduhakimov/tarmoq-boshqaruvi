@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"功率预算","d":"分配给机柜或机房的最大电功率（kW）。通常取断路器额定值的 80%。"},
-   {"t":"BTU/soat","d":"热量单位：1 W ≈ 3.412 BTU/h。12 000 BTU/h = 1 “冷吨”。"},
+   {"t":"BTU/小时","d":"热量单位：1 W ≈ 3.412 BTU/h。12 000 BTU/h = 1 “冷吨”。"},
    {"t":"N+1","d":"在所需的 N 台设备上再加一台备用：需要 4 台空调时安装 5 台。"},
    {"t":"串联可用性","d":"组件链：A = A1 × A2 × … 任意一个故障，系统即停止。"},
    {"t":"并联可用性","d":"冗余组件：A = 1 − (1 − A1)(1 − A2)。只有两者同时故障时才会停止。"},
    {"t":"Leaf / Spine","d":"leaf——机柜交换机（连接服务器），spine——连接所有 leaf 的骨干交换机。"},
-   {"t":"Oversubscription","d":"leaf 面向服务器的总速率 / 面向 spine 的总速率。3:1 是常见取值。"},
+   {"t":"收敛比（Oversubscription）","d":"leaf 面向服务器的总速率 / 面向 spine 的总速率。3:1 是常见取值。"},
    {"t":"OOB 网络","d":"Out-of-band（带外）——供 iDRAC/iLO、PDU、控制台端口使用的独立管理网络。"}
   ]
   </script></div>
@@ -825,8 +825,8 @@ for nom, v in (("(a) bitta yo‘l", a), ("(b) 2N UPS+PDU", b)):
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"两台空调，损失一台","task":"<p>机房负载 50 kW。装有 2 台各 30 kW 的制冷机组，其中一台停机检修。</p>","predict":{"q":"会发生什么？","o":["没有影响——60 kW 足够","机房会过热：剩余的 30 kW < 50 kW","制冷速度快一倍","PUE 降到 1.0"],"a":1},"result":"机房温度上升","why":"⌈50/30⌉ = 2 台——这是 N。要做到 N+1 需要 3 台。","more":"检修同样按“故障”计算——这正是 Tier III 的核心要求：任何部件都能停机维修。"},
    {"t":"PDU 与 2N","task":"<p>机柜负载 7000 W，PDU 为 2 × 32 A（A/B）。每路 PDU 大约承担一半负载：3500 W。</p>","predict":{"q":"如果 A 路 PDU 断电呢？","o":["B 路 PDU 承担 7000 W——没有问题","超出 B 路 PDU 预算（5888 W）——断路器可能跳闸","服务器以一半功率运行","什么都不会变，因为负载是分开的"],"a":1},"result":"B 路 PDU 过载","why":"在 2N 中，每一侧都必须能承担<b>全部</b>负载。3500 + 3500 看似“正常”，其实是假象。","more":"规则：A、B 两路负载之和不得超过单个 PDU 的预算。"},
-   {"t":"链条与薄弱环节","task":"<p>系统：市电引入 99.9% → ATS 99.99% → 两台并联 UPS（各 99.9%）。</p>","predict":{"q":"什么对可用性的限制最大？","o":["UPS lar","ATS","Shahar kiritishi","全部相同"],"a":2},"result":"Shahar kiritishi (99,9%)","why":"并联 UPS ≈ 99.9999%，ATS 99.99%；最低的是唯一的那路市电引入。链条的强度不会超过它最薄弱的环节。","more":"因此 Tier III/IV 数据中心要求两路独立市电和发电机。"},
-   {"t":"Oversubscription","task":"<p>leaf：48 × 10G 服务器端口，2 × 40G 上行链路。</p>","predict":{"q":"比值是多少？","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6。这个值很高——东西向流量大时会出现拥塞。","more":"通常建议不超过 3:1；用 4 × 40G 上行链路即可达到 3:1。"}]
+   {"t":"链条与薄弱环节","task":"<p>系统：市电引入 99.9% → ATS 99.99% → 两台并联 UPS（各 99.9%）。</p>","predict":{"q":"什么对可用性的限制最大？","o":["UPS 设备","ATS","城市接入线路","全部相同"],"a":2},"result":"城市接入线路（99.9%）","why":"并联 UPS ≈ 99.9999%，ATS 99.99%；最低的是唯一的那路市电引入。链条的强度不会超过它最薄弱的环节。","more":"因此 Tier III/IV 数据中心要求两路独立市电和发电机。"},
+   {"t":"收敛比（Oversubscription）","task":"<p>leaf：48 × 10G 服务器端口，2 × 40G 上行链路。</p>","predict":{"q":"比值是多少？","o":["1:1","2:1","6:1","12:1"],"a":2},"result":"6:1","why":"480G / 80G = 6。这个值很高——东西向流量大时会出现拥塞。","more":"通常建议不超过 3:1；用 4 × 40G 上行链路即可达到 3:1。"}]
   </script></div>
 </section>
 
@@ -854,7 +854,7 @@ stoyka = int(input())
 zaxira = int(input())
 qurilmalar = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"42\n4\n2 2 2 1 1 1 1 4","out":"Sig‘adi, bo‘sh: 24 U"},{"in":"42\n2\n4 4 4 4 4 4 4 4 4 4","out":"Sig‘adi, bo‘sh: 0 U","nom":"aynan to‘ldi: 40+2=42"},{"in":"24\n2\n4 4 4 4 4 4","out":"Sig‘maydi, yetishmaydi: 2 U"},{"in":"42\n0\n1","out":"Sig‘adi, bo‘sh: 41 U"}]</script>
+  <script type="application/json" class="testlar">[{"in":"42\n4\n2 2 2 1 1 1 1 4","out":"Sig‘adi, bo‘sh: 24 U"},{"in":"42\n2\n4 4 4 4 4 4 4 4 4 4","out":"Sig‘adi, bo‘sh: 0 U","nom":"正好占满：40+2=42"},{"in":"24\n2\n4 4 4 4 4 4","out":"Sig‘maydi, yetishmaydi: 2 U"},{"in":"42\n0\n1","out":"Sig‘adi, bo‘sh: 41 U"}]</script>
   <script type="text/plain" class="yechim">
 stoyka = int(input())
 zaxira = int(input())
@@ -888,7 +888,7 @@ print(f"Yillik xarajat: {round(umumiy * 8760 * tarif / 1000000)} mln so‘m")
 yuk = float(input())
 modul = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"130\n50","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"100\n50","out":"N: 2\nN+1: 3\n2N: 4","nom":"aniq bo‘linadi"},{"in":"72.5\n25","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"10\n40","out":"N: 1\nN+1: 2\n2N: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"130\n50","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"100\n50","out":"N: 2\nN+1: 3\n2N: 4","nom":"可以整除"},{"in":"72.5\n25","out":"N: 3\nN+1: 4\n2N: 6"},{"in":"10\n40","out":"N: 1\nN+1: 2\n2N: 2"}]</script>
   <script type="text/plain" class="yechim">
 import math
 yuk = float(input())
@@ -946,7 +946,7 @@ for i in range(n):
     nom, soni = input().split()
     segmentlar.append((nom, int(soni), i))
   </script>
-  <script type="application/json" class="testlar">[{"in":"10.250.0.0/22\n4\nidrac 180\npdu 40\nswitch 20\nkonsol 6","out":"idrac: 10.250.0.0/24\npdu: 10.250.1.0/26\nswitch: 10.250.1.64/27\nkonsol: 10.250.1.96/28"},{"in":"192.168.100.0/24\n3\nups 10\nkamera 60\nkvm 2","out":"kamera: 192.168.100.0/26\nups: 192.168.100.64/28\nkvm: 192.168.100.80/29"},{"in":"10.0.0.0/26\n2\na 40\nb 30","out":"Blok yetarli emas"},{"in":"172.16.0.0/23\n2\nsw 30\nbmc 30","out":"sw: 172.16.0.0/26\nbmc: 172.16.0.64/26","nom":"teng sonlar — kiritilish tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10.250.0.0/22\n4\nidrac 180\npdu 40\nswitch 20\nkonsol 6","out":"idrac: 10.250.0.0/24\npdu: 10.250.1.0/26\nswitch: 10.250.1.64/27\nkonsol: 10.250.1.96/28"},{"in":"192.168.100.0/24\n3\nups 10\nkamera 60\nkvm 2","out":"kamera: 192.168.100.0/26\nups: 192.168.100.64/28\nkvm: 192.168.100.80/29"},{"in":"10.0.0.0/26\n2\na 40\nb 30","out":"Blok yetarli emas"},{"in":"172.16.0.0/23\n2\nsw 30\nbmc 30","out":"sw: 172.16.0.0/26\nbmc: 172.16.0.64/26","nom":"数量相同——按输入顺序"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 blok = ipaddress.ip_network(input())
@@ -996,7 +996,7 @@ blok = float(input())
 soni = round(yuk / blok)
 print("Bloklar:", soni)
   </script>
-  <script type="application/json" class="testlar">[{"in":"50\n30","out":"Bloklar: 3"},{"in":"60\n30","out":"Bloklar: 3","nom":"aniq bo‘linadi"},{"in":"61\n30","out":"Bloklar: 4"},{"in":"10\n30","out":"Bloklar: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50\n30","out":"Bloklar: 3"},{"in":"60\n30","out":"Bloklar: 3","nom":"可以整除"},{"in":"61\n30","out":"Bloklar: 4"},{"in":"10\n30","out":"Bloklar: 2"}]</script>
   <script type="text/plain" class="yechim">
 import math
 yuk = float(input())
@@ -1030,7 +1030,7 @@ yuklar = [float(input()) for _ in range(n)]
 ups_m, sov_m = map(float, input().split())
 # hisobotni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"8\n9\n8.5\n8\n8\n8\n8\n7.5\n7.5\n25 30","out":"IT yuk: 64.5 kW\nEng og‘ir stoyka: 9.0 kW (ogohlantirish)\nUPS (N+1): 4 x 25 kW\nSovutish (N+1): 4 x 30 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 813.6 MWh"},{"in":"4\n5\n5\n6\n4\n20 25","out":"IT yuk: 20.0 kW\nEng og‘ir stoyka: 6.0 kW\nUPS (N+1): 2 x 20 kW\nSovutish (N+1): 2 x 25 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 252.3 MWh"},{"in":"3\n8\n8\n8\n12 10","out":"IT yuk: 24.0 kW\nEng og‘ir stoyka: 8.0 kW\nUPS (N+1): 3 x 12 kW\nSovutish (N+1): 4 x 10 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 302.7 MWh","nom":"8.0 — chegara, ogohlantirishsiz"}]</script>
+    <script type="application/json" class="testlar">[{"in":"8\n9\n8.5\n8\n8\n8\n8\n7.5\n7.5\n25 30","out":"IT yuk: 64.5 kW\nEng og‘ir stoyka: 9.0 kW (ogohlantirish)\nUPS (N+1): 4 x 25 kW\nSovutish (N+1): 4 x 30 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 813.6 MWh"},{"in":"4\n5\n5\n6\n4\n20 25","out":"IT yuk: 20.0 kW\nEng og‘ir stoyka: 6.0 kW\nUPS (N+1): 2 x 20 kW\nSovutish (N+1): 2 x 25 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 252.3 MWh"},{"in":"3\n8\n8\n8\n12 10","out":"IT yuk: 24.0 kW\nEng og‘ir stoyka: 8.0 kW\nUPS (N+1): 3 x 12 kW\nSovutish (N+1): 4 x 10 kW\nTaxminiy PUE: 1.44\nYillik iste’mol: 302.7 MWh","nom":"8.0——阈值，不发警告"}]</script>
     <script type="text/plain" class="yechim">
 import math
 n = int(input())
@@ -1052,10 +1052,10 @@ print(f"Yillik iste’mol: {it * pue * 8760 / 1000:.1f} MWh")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"机柜负载 4.5 kW。大约产生多少热量？","o":["≈ 15 354 BTU/soat","≈ 4 500 BTU/soat","≈ 1 319 BTU/soat","≈ 54 000 BTU/soat"],"a":0,"e":"4500 × 3,412 = 15 354."},
+  [{"q":"机柜负载 4.5 kW。大约产生多少热量？","o":["≈ 15 354 BTU/小时","≈ 4 500 BTU/小时","≈ 1 319 BTU/小时","≈ 54 000 BTU/小时"],"a":0,"e":"4500 × 3,412 = 15 354."},
    {"q":"机房负载 95 kW，制冷机组 30 kW。按 N+1 需要几台？","o":["5","4","3","8"],"a":0,"e":"⌈95/30⌉ = 4, +1 = 5."},
    {"q":"两个并联组件，各 98%。组合可用性是多少？","o":["99,96%","96,04%","98%","99%"],"a":0,"e":"1 − 0,02² = 0,9996."},
-   {"q":"供 150 台设备（含网关）使用的管理子网，最小前缀是什么？","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128, demak 256 manzilli /24."},
+   {"q":"供 150 台设备（含网关）使用的管理子网，最小前缀是什么？","o":["/24","/25","/23","/26"],"a":0,"e":"150 + 1 + 2 = 153 > 128，因此用含 256 个地址的 /24。"},
    {"q":"两排机柜正面相对时，中间的通道是什么通道？","o":["冷通道","热通道","线缆通道","混合通道"],"a":0,"e":"服务器从正面吸风——因此向中间通道送冷风。"}]
   </script></div>
 </section>
@@ -1306,7 +1306,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

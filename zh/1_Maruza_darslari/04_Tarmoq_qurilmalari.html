@@ -651,9 +651,9 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先自己回忆这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Hub (konsentrator)","d":"第1层（物理层）设备：把一个端口收到的信号重复发送到<b>所有</b>其他端口。所有端口属于同一个冲突域，只能半双工。"},
+   {"t":"集线器（Hub）","d":"第1层（物理层）设备：把一个端口收到的信号重复发送到<b>所有</b>其他端口。所有端口属于同一个冲突域，只能半双工。"},
    {"t":"Switch（交换器）","d":"第2层（数据链路层）设备：根据<b>MAC</b>地址只把帧转发到需要的端口。每个端口是一个独立的冲突域。"},
-   {"t":"Router (marshrutizator)","d":"第3层（网络层）设备：根据<b>IP</b>地址和路由表把数据包转发到另一个网络。它的每个接口都是一个独立的广播域。"},
+   {"t":"路由器（router）","d":"第3层（网络层）设备：根据<b>IP</b>地址和路由表把数据包转发到另一个网络。它的每个接口都是一个独立的广播域。"},
    {"t":"MAC表（CAM table）","d":"交换机内存中的“MAC → 端口”条目。它从帧的<b>源</b> MAC 中学习；在 Cisco 设备上，条目 300 秒未使用就会删除（老化，aging）。"},
    {"t":"冲突域","d":"两台设备同时发送时信号会发生冲突的网段。集线器是一个大冲突域；交换机的每个端口各自独立。"},
    {"t":"广播域","d":"一个广播帧（<code>FF:FF:FF:FF:FF:FF</code>）能够到达的设备集合。路由器（和 VLAN）可以分割它。"},
@@ -769,7 +769,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
       </div>
       <div>
         <b class="m04s-tt">MAC表（CAM）</b>
-        <table><thead><tr><th>MAC地址</th><th>端口</th></tr></thead><tbody class="m04s-tb"><tr><td colspan="2">空</td></tr></tbody></table>
+        <table><thead><tr><th>MAC 地址</th><th>端口</th></tr></thead><tbody class="m04s-tb"><tr><td colspan="2">空</td></tr></tbody></table>
         <div class="m04s-ms" style="margin-top:10px"><b>小任务</b> <span class="m04s-sc" style="float:right;font-family:var(--f-mono)">0 / 3</span><ul>
           <li data-k="hub">在hub模式下发送单播帧，看看有多少台PC收到了它</li>
           <li data-k="full">把交换机表填满到4个表项，然后发送一个不会flood的帧</li>
@@ -818,7 +818,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
         if(d==='hub'){
           log.push('Hub: signal '+sp+'：信号到达 → 重复发送到1、2、3、4中除该端口外的所有端口。');
           for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
-            if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','收到并丢弃','#F59E0B'); } }
+            if(t==='BC'||n===t){ mark(p,'ok','已接收','#34D399'); recv++; } else { mark(p,'rx','收到并丢弃','#F59E0B'); } }
           log.push('结果：3台PC收到了该帧，其中 '+(t==='BC'?'hammasi':'只有其中 1 个')+'是它的目标。此时其他任何设备都无法发送（同一个冲突域）。');
           if(t!=='BC') done('hub');
         } else if(d==='sw'){
@@ -828,11 +828,11 @@ Total Mac Addresses for this criterion: 4</pre></div>
           if(flood){
             log.push('2) '+(t==='BC'?'Broadcast':'未知单播（表中没有 '+dm+' 缺失）')+' → FLOOD: '+sp+'号端口外的所有端口。');
             for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
-              if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','收到并丢弃','#F59E0B'); } }
+              if(t==='BC'||nn===t){ mark(q,'ok','已接收','#34D399'); } else { mark(q,'rx','收到并丢弃','#F59E0B'); } }
           } else {
             var op=CAM[dm];
             if(op===sp){ log.push('2）目的就在同一个端口上 → FILTER（已丢弃）。'); }
-            else { log.push('2) 表中已有： '+dm+' → Fa0/'+op+' → FORWARD，仅发往该端口。'); mark(op,'ok','qabul qildi','#34D399');
+            else { log.push('2) 表中已有： '+dm+' → Fa0/'+op+' → FORWARD，仅发往该端口。'); mark(op,'ok','已接收','#34D399');
               if(Object.keys(CAM).length===4) done('full'); }
           }
           table();
@@ -843,9 +843,9 @@ Total Mac Addresses for this criterion: 4</pre></div>
             done('rbc');
           } else {
             var dp=PC[t].p;
-            log.push('Router G0/'+sp+' 收到数据包：dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
+            log.push('Router G0/'+sp+' 收到数据包：dst IP '+PC[t].ip+' → 表：192.168.'+dp+'.0/24 → G0/'+dp+'.');
             log.push('帧头被重写：src MAC = 路由器 G0/'+dp+' 的 MAC，dst MAC = '+PC[t].mac+' （通过 ARP 获得）。IP 地址不变，TTL 64 → 63。');
-            mark(dp,'ok','qabul qildi','#34D399');
+            mark(dp,'ok','已接收','#34D399');
           }
         }
         $('.m04s-log').textContent=log.join('\n');
@@ -854,7 +854,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
     }
     $('.m04s-go').addEventListener('click',send);
     $('.m04s-clr').addEventListener('click',function(){ CAM={}; clear(); table(); $('.m04s-log').textContent='MAC表已清空（就像交换机重启了一样）。'; });
-    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='Rejim: '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
+    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='模式： '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
     devLabel();
   })();
   </script>
@@ -880,7 +880,7 @@ for i in range(1, n + 1):
     # 2) qaror: FLOOD / FILTER / -> port P
 print(f"Jadval: {len(cam)} ta yozuv")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"asosiy holat"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"katta harf, FILTER va qurilma ko‘chishi"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"faqat broadcast"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"基本情况"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"大写字母、FILTER 与设备迁移"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"仅广播"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 cam = {}
@@ -1029,7 +1029,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     function show(){
       var k=P[i]; answered=false;
       w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
-      $('.m04f-pk').textContent='数据包 '+(i+1)+'/9 — '+k.n+'\n  区域： '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED（应答）':'NEW（新连接）');
+      $('.m04f-pk').textContent='数据包 '+(i+1)+'/9 — '+k.n+'\n  区域： '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   状态： '+(k.st==='est'?'ESTABLISHED（应答）':'NEW（新连接）');
       $('.m04f-r').textContent='请选择你的预测。'; $('.m04f-nx').disabled=true;
     }
     function ans(g){
@@ -1125,7 +1125,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   </script>
 
   <div class="w-match" data-title="设备与用途"><script type="application/json">
-  [["GPON ONT","把光纤信号转换为以太网"],["Access point","把Wi-Fi客户端接入有线局域网"],["PoE switch","通过网线为AP和IP摄像头供电"],["WLC kontroller","从中心统一管理数百个AP"],["LTE 调制解调器","主链路中断时提供备用互联网"]]
+  [["GPON ONT","把光纤信号转换为以太网"],["Access point","把Wi-Fi客户端接入有线局域网"],["PoE switch","通过网线为AP和IP摄像头供电"],["WLC 控制器","从中心统一管理数百个AP"],["LTE 调制解调器","主链路中断时提供备用互联网"]]
   </script></div>
 </section>
 
@@ -1148,7 +1148,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     <svg viewBox="0 0 720 170" role="img" aria-label="Cisco IOS模式层级">
       <g font-family="IBM Plex Mono, monospace" font-size="12.5">
         <rect x="10" y="60" width="150" height="50" rx="10" fill="none" stroke="#9AA4B8"/><text x="85" y="82" fill="#E5E7EB" text-anchor="middle">Router&gt;</text><text x="85" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">用户</text>
-        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">imtiyozli</text>
+        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">特权</text>
         <rect x="390" y="60" width="150" height="50" rx="10" fill="none" stroke="#38BDF8"/><text x="465" y="82" fill="#7DD3FC" text-anchor="middle">(config)#</text><text x="465" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">global</text>
         <rect x="580" y="14" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="41" fill="#6EE7B7" text-anchor="middle">(config-if)#</text>
         <rect x="580" y="112" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="139" fill="#6EE7B7" text-anchor="middle">(config-line)#</text>
@@ -1397,8 +1397,8 @@ FILIAL-R1# copy running-config startup-config</pre>
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
   [{"t":"被遗忘的no shutdown","task":"<p>在路由器上输入了 <code>interface g0/0</code> 和 <code>ip address 192.168.1.1 255.255.255.0</code>，然后执行 <code>show ip interface brief</code>。</p>","predict":{"q":"G0/0 的状态如何？","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco路由器的接口默认处于关闭（shutdown）状态。在输入<code>no shutdown</code>之前，IP地址不会生效。","more":"而交换机端口通常默认是开启的——所以这个错误在路由器上尤其常见。"},
    {"t":"无主机名时生成 RSA","task":"<p>在新路由器上直接输入了<code>crypto key generate rsa</code>。</p>","predict":{"q":"会发生什么？","o":["生成密钥","报错：需要先设置hostname和域名","路由器重启","SSH自动关闭"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"RSA 密钥名称由 <code>hostname.domain</code> 组成。因此要先设置主机名和 <code>ip domain-name</code>。","more":"顺序：hostname → ip domain-name → crypto key → username → line vty。"},
-   {"t":"未保存的配置","task":"<p>管理员工作了一个小时，却没有执行<code>copy run start</code>。夜里停电了。</p>","predict":{"q":"早上路由器会以什么配置启动？","o":["带着昨天的全部更改","使用最后一次保存的startup-config","总是使用出厂设置","Yuklanmaydi"],"a":1},"result":"使用 NVRAM 中的 <b>startup-config</b>","why":"running-config在RAM中，随着断电消失了。如果根本没有startup-config，就是出厂状态。","more":"实用习惯：每次重要改动后执行 <code>wr</code>；重大改动前用 <code>copy run tftp</code> 做备份。"},
-   {"t":"type 7 parol","task":"<p><code>service password-encryption</code>已启用。<code>show run</code>中显示<code>password 7 0822455D0A16</code>。</p>","predict":{"q":"这个密码的保护程度如何？","o":["非常强，无法破解","很弱：type 7可瞬间还原，只能防止“偷看”","这是哈希，无法还原","密码根本没有被保存"],"a":1},"result":"很弱——在线工具几秒钟就能解开","why":"Type 7是一种简单的可逆编码。真正的哈希是<code>secret</code>（type 5/8/9）。","more":"所以enable要用<b>secret</b>，用户要用<b>username … secret</b>。"}]
+   {"t":"未保存的配置","task":"<p>管理员工作了一个小时，却没有执行<code>copy run start</code>。夜里停电了。</p>","predict":{"q":"早上路由器会以什么配置启动？","o":["带着昨天的全部更改","使用最后一次保存的startup-config","总是使用出厂设置","无法上传"],"a":1},"result":"使用 NVRAM 中的 <b>startup-config</b>","why":"running-config在RAM中，随着断电消失了。如果根本没有startup-config，就是出厂状态。","more":"实用习惯：每次重要改动后执行 <code>wr</code>；重大改动前用 <code>copy run tftp</code> 做备份。"},
+   {"t":"type 7 密码","task":"<p><code>service password-encryption</code>已启用。<code>show run</code>中显示<code>password 7 0822455D0A16</code>。</p>","predict":{"q":"这个密码的保护程度如何？","o":["非常强，无法破解","很弱：type 7可瞬间还原，只能防止“偷看”","这是哈希，无法还原","密码根本没有被保存"],"a":1},"result":"很弱——在线工具几秒钟就能解开","why":"Type 7是一种简单的可逆编码。真正的哈希是<code>secret</code>（type 5/8/9）。","more":"所以enable要用<b>secret</b>，用户要用<b>username … secret</b>。"}]
   </script></div>
 </section>
 
@@ -1443,11 +1443,11 @@ FILIAL-R1# copy running-config startup-config</pre>
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
-  [{"q":"16端口交换机上连接了16台电脑，没有VLAN。有多少个冲突域和多少个广播域？","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"交换机的每个端口是一个独立的冲突域；没有 VLAN 时，所有端口处于同一个广播域。"},
+  [{"q":"16端口交换机上连接了16台电脑，没有VLAN。有多少个冲突域和多少个广播域？","o":["16 个冲突域，1 个广播域","1 个冲突域，1 个广播域","16 个冲突域，16 个广播域","1 个冲突域，16 个广播域"],"a":0,"e":"交换机的每个端口是一个独立的冲突域；没有 VLAN 时，所有端口处于同一个广播域。"},
    {"q":"如果在交换机的MAC表中找不到目的MAC，交换机会如何处理该帧？","o":["发往除到达端口外的所有端口（flood）","丢弃它","发给路由器","退回源端口"],"a":0,"e":"未知单播帧会被泛洪（flood）；收到应答后，交换机就学到该地址。"},
    {"q":"数据包经过路由器时（没有NAT）会改变什么？","o":["源/目的MAC和TTL","源和目的IP","仅目的端口","什么都没有"],"a":0,"e":"每一跳都写入新的链路层头部，TTL 减 1；IP 地址不变。"},
    {"q":"哪种类型的防火墙会自动放行对由内部发起的连接的回复？","o":["状态检测（Stateful）","无状态包过滤器（Stateless）","Hub","只有 WAF"],"a":0,"e":"状态表能识别ESTABLISHED连接。"},
-   {"q":"防火墙规则：1) deny any any；2) permit tcp any host 172.16.1.10 eq 443。从互联网访问该网站会怎样？","o":["被拦截——第一条规则匹配","通过——规则2更具体","Tasodifiy","记录日志后通过"],"a":0,"e":"首次匹配者生效。由于通用拒绝规则在上面，规则2永远不会生效。"},
+   {"q":"防火墙规则：1) deny any any；2) permit tcp any host 172.16.1.10 eq 443。从互联网访问该网站会怎样？","o":["被拦截——第一条规则匹配","通过——规则2更具体","随机","记录日志后通过"],"a":0,"e":"首次匹配者生效。由于通用拒绝规则在上面，规则2永远不会生效。"},
    {"q":"为什么需要DMZ？","o":["把对外服务器与内部网络隔开，在其被攻破时限制损失","为了提高Wi-Fi速度","为了节省IP地址","为了缩小交换机的表"],"a":0,"e":"即使DMZ中的服务器被攻破，也禁止新建DMZ → inside的连接。"},
    {"q":"2.4 GHz下三个相邻AP的最佳信道组合是什么？","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"只有1、6、11之间互不重叠。"},
    {"q":"PoE+（802.3at）向单个端口大约提供多大功率？","o":["最高 30 W","最高 5 W","最高 15.4 W","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
@@ -1704,7 +1704,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

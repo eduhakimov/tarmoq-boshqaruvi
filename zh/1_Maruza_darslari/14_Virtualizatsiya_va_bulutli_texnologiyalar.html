@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Virtualizatsiya (virtualization)","d":"把一个物理资源（服务器、磁盘、网络）划分为多个彼此隔离的逻辑资源的技术。"},
+   {"t":"虚拟化（virtualization）","d":"把一个物理资源（服务器、磁盘、网络）划分为多个彼此隔离的逻辑资源的技术。"},
    {"t":"虚拟机监控器（hypervisor, VMM）","d":"创建虚拟机并向其分配物理 CPU、RAM、磁盘和网络的软件层。"},
    {"t":"虚拟机（VM）","d":"一台“软件计算机”，拥有自己的操作系统、vCPU、vRAM、虚拟磁盘和虚拟网卡。"},
    {"t":"宿主机 / 客户机（host / guest）","d":"宿主机是安装了虚拟机监控程序的物理服务器；客户机是其中虚拟机的操作系统。"},
    {"t":"虚拟交换机（vSwitch）","d":"虚拟机监控程序内部的软件交换机：连接虚拟机彼此及物理网络，支持 VLAN。"},
-   {"t":"Konteyner (container)","d":"共享宿主机操作系统内核的轻量级隔离环境（Docker）。比虚拟机轻，但隔离性较弱。"},
+   {"t":"容器（container）","d":"共享宿主机操作系统内核的轻量级隔离环境（Docker）。比虚拟机轻，但隔离性较弱。"},
    {"t":"IaaS / PaaS / SaaS","d":"云服务模型：基础设施（虚拟机、网络）、平台（现成环境、数据库）、现成软件（Gmail、Microsoft 365）。"},
    {"t":"SDDC","d":"Software-Defined Data Center（软件定义数据中心）：计算、网络和存储全部虚拟化并由软件管理的数据中心。"},
    {"t":"热迁移（live migration）","d":"在不停机的情况下把运行中的虚拟机从一台主机迁移到另一台（vMotion、Hyper-V Live Migration）。"},
@@ -701,7 +701,7 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <p><b>部署模型：</b><b>公有云</b>（public——AWS、Azure、Google Cloud、Yandex Cloud）、<b>私有云</b>（private——组织自有的云平台，例如基于 OpenStack 或 VMware）、<b>社区云</b>（community——同一行业的组织共用）、<b>混合云</b>（hybrid——私有云与公有云结合使用，例如个人数据放在本地数据中心，网站放在公有云）。</p>
   <div class="w-match" data-title="判断服务模型"><script type="application/json">
-  [["学生使用大学的 Microsoft 365 邮箱","SaaS"],["管理员在云中创建 Ubuntu 虚拟机并安装 Nginx","IaaS"],["开发者上传代码，服务器和操作系统由服务商管理","PaaS"],["银行管理自己大楼内服务器上的虚拟化集群","On-premise (xususiy)"],["系统一部分在本地数据中心，一部分在公有云","混合云"]]
+  [["学生使用大学的 Microsoft 365 邮箱","SaaS"],["管理员在云中创建 Ubuntu 虚拟机并安装 Nginx","IaaS"],["开发者上传代码，服务器和操作系统由服务商管理","PaaS"],["银行管理自己大楼内服务器上的虚拟化集群","本地部署（私有）"],["系统一部分在本地数据中心，一部分在公有云","混合云"]]
   </script></div>
 
   <div class="callout info"><span class="ct">乌兹别克斯坦背景</span><p>由于要求个人数据必须存储在境内，许多组织选择<b>混合</b>模式：客户数据库放在本地数据中心的私有云中，而对外网站、CDN 或测试环境放在公有云中。管理员必须能够把两个世界当作一个网络来管理（通过 VPN 或专线）。</p></div>
@@ -846,21 +846,21 @@ az vm list -g rg-andijan -o table</pre>
   (function(){
     var w=document.getElementById('m14-hv'); if(!w) return;
     var CORES=16, RAM=128;
-    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'数据库（SQL）',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'邮件',c:4,r:16},hemis:{n:'HEMIS 应用',c:6,r:24}};
+    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'网站（LMS）',c:4,r:16},db:{n:'数据库（SQL）',c:8,r:48},file:{n:'文件服务器',c:2,r:8},mail:{n:'邮件',c:4,r:16},hemis:{n:'HEMIS 应用',c:6,r:24}};
     var hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}], seq=0;
     var pal=w.querySelector('.m14-pal'), box=w.querySelector('.m14-hosts'), log=w.querySelector('.m14-log');
     Object.keys(TPL).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+TPL[k].n+' ('+TPL[k].c+' vCPU, '+TPL[k].r+' GB)';b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
     function load(h){return h.vms.reduce(function(a,v){a.c+=TPL[v.k].c;a.r+=TPL[v.k].r;return a;},{c:0,r:0});}
     function best(need){var bi=-1,bf=-1;hosts.forEach(function(h,i){if(!h.up)return;var l=load(h),free=RAM-l.r;if(free>=need&&free>bf){bf=free;bi=i;}});return bi;}
     function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' 对应 '+TPL[k].r+' GB 空闲 RAM 的运行中主机不存在。';return false;}
-      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' （空闲 RAM 最多）。';draw();return true;}
+      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → 主机'+(i+1)+' （空闲 RAM 最多）。';draw();return true;}
     function fail(i){
-      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' 已重新启动。虚拟机留在原处（之后可手动迁回以实现均衡）。';draw();return;}
+      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: 主机'+(i+1)+' 已重新启动。虚拟机留在原处（之后可手动迁回以实现均衡）。';draw();return;}
       var up=hosts.filter(function(h){return h.up;}).length;
       if(up<=1){log.innerHTML=':ik-ogoh: 不能关闭最后一台主机。';return;}
       hosts[i].up=false; var orphan=hosts[i].vms; hosts[i].vms=[]; var lost=[];
       orphan.sort(function(a,b){return TPL[b.k].r-TPL[a.k].r;}).forEach(function(v){var j=best(TPL[v.k].r);if(j<0){lost.push(TPL[v.k].n);}else{v.mig=true;hosts[j].vms.push(v);}});
-      var m=':ik-ogoh: <b>Xost-'+(i+1)+' 发生故障！</b> HA 已在其余主机上重启它的虚拟机（蓝色显示）。';
+      var m=':ik-ogoh: <b>主机'+(i+1)+' 发生故障！</b> HA 已在其余主机上重启它的虚拟机（蓝色显示）。';
       if(lost.length) m+='<br>:ik-yoq: <b>放不下：</b> '+lost.join(', ')+' ，这些服务已停止。集群不满足 N+1 要求：每台主机的 RAM 占用率本应不超过约 '+Math.round((up-1)/up*100)+'%。';
       else m+='<br>:ik-ok: 所有虚拟机都放得下，集群符合 N+1。';
       log.innerHTML=m; draw();
@@ -871,9 +871,9 @@ az vm list -g rg-andijan -o table</pre>
         var l=load(h), d=document.createElement('div'); d.className='m14-h'+(h.up?'':' down');
         var rp=l.r/RAM*100, cp=l.c/CORES;
         var rc=rp>90?'var(--bad)':rp>70?'var(--warn)':'var(--ok)';
-        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' （已关闭）')+'</span><button type="button">'+(h.up?'故障':'重新开启')+'</button></h5>'+
+        d.innerHTML='<h5><span>主机'+(i+1)+(h.up?'':' （已关闭）')+'</span><button type="button">'+(h.up?'故障':'重新开启')+'</button></h5>'+
           '<div class="m14-s">RAM '+l.r+' / '+RAM+' GB</div><div class="m14-bar"><i style="width:'+Math.min(100,rp)+'%;background:'+rc+'"></i></div>'+
-          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' 核心 → 比值 '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
+          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' 核心 → 比值 '+cp.toFixed(2)+':1'+(cp>4?' （偏高！）':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
         var vv=d.querySelector('.m14-v');
         h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='删除';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
         d.querySelector('h5 button').addEventListener('click',function(){fail(i);});
@@ -992,10 +992,10 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
   [{"q":"虚拟化的基本思想是什么？","o":["把一个物理资源划分为多个隔离的逻辑资源","用网线把服务器相互连接起来","压缩数据","在同一个操作系统中运行所有程序"],"a":0,"e":"虚拟机监控程序把 CPU、RAM、磁盘和网络分配给各虚拟机。"},
    {"q":"下列哪个是 2 型（托管型）虚拟机监控程序？","o":["Oracle VirtualBox","VMware ESXi","Microsoft Hyper-V Server","KVM"],"a":0,"e":"VirtualBox 作为程序运行在普通操作系统之上。"},
    {"q":"按照 NIST 的定义，下列哪项不是云的特征：","o":["必须为单个用户分配专用物理服务器","快速弹性伸缩","可计量服务","自助服务"],"a":0,"e":"恰恰相反，云建立在资源池和多租户之上。"},
-   {"q":"开发者只上传代码，操作系统和运行时由服务商管理。这是哪种模型？","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"平台即服务。"},
-   {"q":"Hyper-V 中哪种交换机类型把虚拟机接入物理局域网？","o":["External","Internal","Private","Loopback"],"a":0,"e":"External 绑定到物理网卡。"},
-   {"q":"Hyper-V 虚拟磁盘文件的扩展名是什么？","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
-   {"q":"在不停机的情况下把运行中的虚拟机迁到另一台主机叫什么？","o":["热迁移（live migration）","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"vMotion、Hyper-V Live Migration、virsh migrate --live。"},
+   {"q":"开发者只上传代码，操作系统和运行时由服务商管理。这是哪种模型？","o":["PaaS","IaaS","SaaS","本地部署（On-premise）"],"a":0,"e":"平台即服务。"},
+   {"q":"Hyper-V 中哪种交换机类型把虚拟机接入物理局域网？","o":["External","Internal","Private","环回（Loopback）"],"a":0,"e":"External 绑定到物理网卡。"},
+   {"q":"Hyper-V 虚拟磁盘文件的扩展名是什么？","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk 属于 VMware，.qcow2 属于 KVM，.iso 是安装镜像。"},
+   {"q":"在不停机的情况下把运行中的虚拟机迁到另一台主机叫什么？","o":["热迁移（live migration）","快照（Snapshot）","克隆","整合"],"a":0,"e":"vMotion、Hyper-V Live Migration、virsh migrate --live。"},
    {"q":"在 4 台主机的集群中，要满足 N+1，每台主机的 RAM 占用率大约不应超过多少？","o":["75%","50%","95%","25%"],"a":0,"e":"一台主机宕机后，它的负载分摊到其余 3 台上：(n−1)/n = 3/4。"},
    {"q":"什么是虚拟机逃逸（VM escape）？","o":["从客户机操作系统未授权地“逃逸”到虚拟机监控程序或宿主机","把虚拟机迁移到另一台主机","关闭虚拟机","从虚拟机访问互联网"],"a":0,"e":"这破坏了隔离性，是最危险的威胁之一。"},
    {"q":"在责任共担模型中，服务商负责什么？","o":["数据中心、物理服务器和虚拟机监控程序的安全","客户的密码","客户的安全组规则","客户虚拟机中的操作系统更新"],"a":0,"e":"“云本身”归服务商，“云内部”归客户。"}]
@@ -1251,7 +1251,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

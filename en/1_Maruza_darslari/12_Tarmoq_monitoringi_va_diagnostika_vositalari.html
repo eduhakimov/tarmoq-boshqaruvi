@@ -745,7 +745,7 @@ SNMPv2-MIB::sysName.0 = STRING: ADU-CORE-SW</pre></div>
   (function(){
     var w=document.getElementById('m12-sla'); if(!w) return;
     var inp=w.querySelector('.m12s-in'), g=w.querySelector('.m12s-g');
-    function f(min){ if(min<1) return (min*60).toFixed(1)+' s'; if(min<120) return min.toFixed(1)+' daqiqa'; var h=min/60; if(h<48) return h.toFixed(2)+' soat'; return (h/24).toFixed(2)+' kun'; }
+    function f(min){ if(min<1) return (min*60).toFixed(1)+' s'; if(min<120) return min.toFixed(1)+' daqiqa'; var h=min/60; if(h<48) return h.toFixed(2)+' h'; return (h/24).toFixed(2)+' kun'; }
     function up(){ var a=parseFloat(inp.value); if(isNaN(a)||a<0||a>100){ g.innerHTML='<div>Enter a value from 0 to 100</div>'; return; }
       var d=(100-a)/100, P=[['Yiliga',365*24*60],['Per month (30 days)',30*24*60],['Per week',7*24*60],['Per day',24*60]];
       g.innerHTML=P.map(function(p){ return '<div>'+p[0]+'<b>'+f(p[1]*d)+'</b></div>'; }).join(''); }
@@ -763,7 +763,7 @@ n = int(input())
 uzilishlar = [float(input()) for _ in range(n)]
 jami = kunlar * 24 * 60   # oydagi jami daqiqalar
   </script>
-  <script type="application/json" class="testlar">[{"in":"30\n99.5\n3\n25\n12\n23","out":"Mavjudlik: 99.861%\nSLA bajarildi","nom":"60 daqiqa uzilish"},{"in":"30\n99.9\n2\n40\n15","out":"Mavjudlik: 99.873%\nSLA buzildi: 11.8 daqiqa ortiqcha","nom":"99.9% buzildi"},{"in":"31\n99.99\n0","out":"Mavjudlik: 100.000%\nSLA bajarildi","nom":"uzilishsiz"},{"in":"28\n99.0\n1\n403.2","out":"Mavjudlik: 99.000%\nSLA bajarildi","nom":"aynan chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"30\n99.5\n3\n25\n12\n23","out":"Mavjudlik: 99.861%\nSLA bajarildi","nom":"60-minute outage"},{"in":"30\n99.9\n2\n40\n15","out":"Mavjudlik: 99.873%\nSLA buzildi: 11.8 daqiqa ortiqcha","nom":"99.9% breached"},{"in":"31\n99.99\n0","out":"Mavjudlik: 100.000%\nSLA bajarildi","nom":"no downtime"},{"in":"28\n99.0\n1\n403.2","out":"Mavjudlik: 99.000%\nSLA bajarildi","nom":"exactly at the threshold"}]</script>
   <script type="text/plain" class="yechim">
 kunlar = int(input())
 sla = float(input())
@@ -1026,7 +1026,7 @@ $ echo $?
           ip:'Request timed out.\nRequest timed out.\nPackets: Sent = 4, Received = 0, Lost = 4 (100% loss)',
           dns:'Server:  router.lan\nAddress:  192.168.10.1\n\nDNS request timed out.',
           tr:'  1   <1 ms  192.168.10.1\n  2    *        *        *     Request timed out.\n  3    *        *        *     Request timed out.\n  4    *        *        *     Request timed out.'},
-       a:['The problem is outside the router: the provider link or the router\'s WAN port/configuration','DNS is wrong on every computer','The network cards in the computers are broken','Switch ishlamayapti'],c:0,
+       a:['The problem is outside the router: the provider link or the router\'s WAN port/configuration','DNS is wrong on every computer','The network cards in the computers are broken','The switch is not working'],c:0,
        e:'Everything works up to the gateway (hop 1 replies), and after it nothing. So the problem is on the router\'s WAN side or at the provider. Check the router\'s WAN state and the PPPoE/IP settings, and contact the provider.'}];
     var k=0, used=0, done=false, term=w.querySelector('.m12d-term');
     var CMD={ipconfig:'ipconfig /all',lo:'ping 127.0.0.1',gw:'ping shlyuz',ip:'ping 8.8.8.8',dns:'nslookup kun.uz',tr:'tracert -d 8.8.8.8'};
@@ -1046,9 +1046,9 @@ $ echo $?
   </script>
 
   <div class="w-trials" data-title="Predict: diagnostic results"><script type="application/json">
-  [{"t":"if ping 127.0.0.1 fails","task":"<p>On the computer <code>ping 127.0.0.1</code> ended with “General failure”.</p>","predict":{"q":"Where is the problem?","o":["On the computer itself: the TCP/IP stack or the driver","On the switch","Provayderda","DNS serverda"],"a":0},"result":"Local TCP/IP stack","why":"127.0.0.1 is the loopback; the packet does not even leave the computer. If it fails, the cable or the network is not to blame.","more":"Fix: <code>netsh int ip reset</code>, <code>netsh winsock reset</code>, reinstall the driver."},
+  [{"t":"if ping 127.0.0.1 fails","task":"<p>On the computer <code>ping 127.0.0.1</code> ended with “General failure”.</p>","predict":{"q":"Where is the problem?","o":["On the computer itself: the TCP/IP stack or the driver","On the switch","At the provider","In the DNS server"],"a":0},"result":"Local TCP/IP stack","why":"127.0.0.1 is the loopback; the packet does not even leave the computer. If it fails, the cable or the network is not to blame.","more":"Fix: <code>netsh int ip reset</code>, <code>netsh winsock reset</code>, reinstall the driver."},
    {"t":"Ping works, the site does not open","task":"<p><code>ping 10.10.1.10</code> succeeds, but <code>https://10.10.1.10</code> does not open in the browser.</p>","predict":{"q":"What is the most sensible next step?","o":["Test-NetConnection 10.10.1.10 -Port 443","ipconfig /release","Replacing the cable","tracert 10.10.1.10"],"a":0},"result":"Checking layer 4","why":"Layer 3 works. Now: is port 443 open (the firewall, is the service running) — <code>Test-NetConnection</code> shows the TcpTestSucceeded value.","more":"On Linux: <code>nc -zv 10.10.1.10 443</code> or <code>curl -vk https://10.10.1.10</code>."},
-   {"t":"CRC errors","task":"<p><code>show interfaces gi0/5</code>: \"4123 input errors, 4098 CRC\" and this number grows every minute.</p>","predict":{"q":"Most likely cause?","o":["A faulty cable, connector or port (layer 1)","DNS xatosi","A wrong IP address","ACL bloklayapti"],"a":0},"result":"Physical layer","why":"CRC means a frame arrived corrupted. Usually a damaged cable, a poorly crimped RJ-45, electromagnetic noise or a duplex mismatch.","more":"The swap method: replace the cable with a known-good one and zero the counter with <code>clear counters</code> and watch."}]
+   {"t":"CRC errors","task":"<p><code>show interfaces gi0/5</code>: \"4123 input errors, 4098 CRC\" and this number grows every minute.</p>","predict":{"q":"Most likely cause?","o":["A faulty cable, connector or port (layer 1)","DNS error","A wrong IP address","An ACL is blocking"],"a":0},"result":"Physical layer","why":"CRC means a frame arrived corrupted. Usually a damaged cable, a poorly crimped RJ-45, electromagnetic noise or a duplex mismatch.","more":"The swap method: replace the cable with a known-good one and zero the counter with <code>clear counters</code> and watch."}]
   </script></div>
 </section>
 
@@ -1079,7 +1079,7 @@ $ echo $?
     <div><span class="e">:ik-pul:</span><b>Bank</b>If a branch link goes down, monitoring also shows that it switched to the backup 4G link — the cashier does not even notice.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"99.9% availability allows about 8.8 hours of downtime per year.","a":true,"e":"8760 soat × 0,001 ≈ 8,76 soat."},
+  [{"s":"99.9% availability allows about 8.8 hours of downtime per year.","a":true,"e":"8760 hours × 0.001 ≈ 8.76 hours."},
    {"s":"An SNMP trap is a request the manager sends to a device.","a":false,"e":"A trap is a message the device (the agent) sends to the manager itself (UDP 162)."},
    {"s":"A Wireshark display filter does not change the captured file.","a":true,"e":"It only filters the view; a capture filter does not record the packet at all."},
    {"s":"If a Nagios plugin ends with code 3, it is the CRITICAL state.","a":false,"e":"3 — UNKNOWN, 2 — CRITICAL."},
@@ -1091,12 +1091,12 @@ $ echo $?
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
   [{"q":"What is the main goal of monitoring?","o":["To detect a problem before the users do and find its cause quickly","To increase the number of users","To increase internet speed automatically","Password storage"],"a":0,"e":"Proactive detection, fast diagnosis and planning."},
-   {"q":"How much downtime does a 99.9% SLA allow in a 30-day month?","o":["≈ 43,2 daqiqa","≈ 4.3 minutes","≈ 7.2 hours","≈ 1 second"],"a":0,"e":"43 200 daqiqa × 0,001 = 43,2 daqiqa."},
+   {"q":"How much downtime does a 99.9% SLA allow in a 30-day month?","o":["≈ 43.2 minutes","≈ 4.3 minutes","≈ 7.2 hours","≈ 1 second"],"a":0,"e":"43 200 minutes × 0.001 = 43.2 minutes."},
    {"q":"Through which port is an SNMP trap sent?","o":["UDP 162","UDP 161","TCP 22","UDP 514"],"a":0,"e":"161 — requests (agent), 162 — trap (manager)."},
    {"q":"Which SNMP version is recommended so as not to expose the configuration?","o":["SNMPv3 (authPriv)","SNMPv1","SNMPv2c with public","SNMP is not needed"],"a":0,"e":"v3 provides authentication and encryption."},
    {"q":"Which Wireshark display filter shows only DNS packets with the address 10.10.1.5?","o":["ip.addr == 10.10.1.5 && dns","host 10.10.1.5 and port 53","ip = 10.10.1.5 + dns","filter dns 10.10.1.5"],"a":0,"e":"The second option is capture (BPF) filter syntax."},
    {"q":"What does exit code 1 of a Nagios plugin mean?","o":["WARNING","OK","CRITICAL","UNKNOWN"],"a":0,"e":"0 OK, 1 WARNING, 2 CRITICAL, 3 UNKNOWN."},
-   {"q":"What is the unit of measurement called in PRTG?","o":["Sensor","Plagin","Trigger","Agent"],"a":0,"e":"Every measured value is a sensor; the licence is also based on the number of sensors."},
+   {"q":"What is the unit of measurement called in PRTG?","o":["Sensor","Plugin","Trigger","Agent"],"a":0,"e":"Every measured value is a sensor; the licence is also based on the number of sensors."},
    {"q":"A computer got a 169.254.x.x address. What is the most likely cause?","o":["No reply from the DHCP server","The DNS server is not working","The provider link is down","The browser is outdated"],"a":0,"e":"APIPA is the address Windows assigns itself when DHCP fails."},
    {"q":"ping 8.8.8.8 works, nslookup kun.uz says “timed out”. Which layer is the problem in?","o":["Application layer (DNS)","Physical layer","Data Link layer","No gateway"],"a":0,"e":"IP connectivity exists, name resolution does not work."},
    {"q":"CRC errors keep growing on an interface. Which method makes sense for checking?","o":["Bottom-up: try replacing the cable and the port","Top-down: update the browser","Clear the DNS cache","Removing the ACL"],"a":0,"e":"CRC is a layer 1 sign."}]
@@ -1351,7 +1351,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

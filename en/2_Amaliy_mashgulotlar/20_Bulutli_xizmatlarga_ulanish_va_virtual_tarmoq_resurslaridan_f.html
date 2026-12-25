@@ -828,7 +828,7 @@ Host app
         L.push('1. Route table (private): only 10.20.0.0/16 local — no route to the Internet ✗');return {ok:false,L:L};
       }
       if(S.ext){
-        if(!D.pub){L.push('1. Marshrut: '+D.n+' is in a private subnet with no public IP — there is no way in from the Internet ✗');return {ok:false,L:L};}
+        if(!D.pub){L.push('1. Route: '+D.n+' is in a private subnet with no public IP — there is no way in from the Internet ✗');return {ok:false,L:L};}
         L.push('1. IGW → public subnet ('+D.ip+') ✓');
       } else L.push('1. Route table: 10.20.0.0/16 → local ✓');
       var R=rules(D.sg),hit=null;
@@ -938,7 +938,7 @@ for _ in range(q):
 import ipaddress
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ntcp 443 0.0.0.0/0\ntcp 22 203.0.113.0/24\nudp all 10.20.0.0/16\n4\ntcp 443 8.8.8.8\ntcp 22 8.8.8.8\ntcp 22 203.0.113.25\nudp 53 10.20.1.10","out":"ALLOW\nDENY\nALLOW\nALLOW"},{"in":"1\ntcp 5432 10.20.11.0/24\n3\ntcp 5432 10.20.11.15\ntcp 5432 10.20.12.15\nudp 5432 10.20.11.15","out":"ALLOW\nDENY\nDENY"},{"in":"0\n1\ntcp 80 1.1.1.1","out":"DENY","nom":"qoidasiz SG"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ntcp 443 0.0.0.0/0\ntcp 22 203.0.113.0/24\nudp all 10.20.0.0/16\n4\ntcp 443 8.8.8.8\ntcp 22 8.8.8.8\ntcp 22 203.0.113.25\nudp 53 10.20.1.10","out":"ALLOW\nDENY\nALLOW\nALLOW"},{"in":"1\ntcp 5432 10.20.11.0/24\n3\ntcp 5432 10.20.11.15\ntcp 5432 10.20.12.15\nudp 5432 10.20.11.15","out":"ALLOW\nDENY\nDENY"},{"in":"0\n1\ntcp 80 1.1.1.1","out":"DENY","nom":"SG with no rules"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -991,7 +991,7 @@ disk_narx = float(input())
 trafik = float(input())
 trafik_narx = float(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0.0416\n3\n24\n30\n150\n0.08\n400\n0.09","out":"VM: $89.86\nDisk: $12.00\nTrafik: $27.00\nJami: $128.86"},{"in":"0.1\n2\n10\n22\n50\n0.1\n80\n0.09","out":"VM: $44.00\nDisk: $5.00\nTrafik: $0.00\nJami: $49.00","nom":"trafik bepul chegarada"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0.0416\n3\n24\n30\n150\n0.08\n400\n0.09","out":"VM: $89.86\nDisk: $12.00\nTrafik: $27.00\nJami: $128.86"},{"in":"0.1\n2\n10\n22\n50\n0.1\n80\n0.09","out":"VM: $44.00\nDisk: $5.00\nTrafik: $0.00\nJami: $49.00","nom":"traffic within the free limit"}]</script>
   <script type="text/plain" class="yechim">
 narx_soat = float(input())
 soni = int(input())
@@ -1335,7 +1335,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/08_Virtual_LAN_VLAN.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/08_Virtual_LAN_VLAN.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "虚拟局域网（VLAN）", "lead": "大学楼的2层有一台交换机：财务处、院长办公室、学生机房和IP摄像头都连在上面。某个学生笔记本上的病毒用“广播风暴”让整层楼瘫痪，而且学生能“看到”财务处的电脑。管理员没有购买新交换机，15分钟就解决了问题——靠的是<b>VLAN</b>。本课你将了解为什么需要VLAN、802.1Q标签如何工作，并在控制台模拟器中练习在Cisco IOS上配置VLAN、access端口和trunk端口。", "duration": "2课时（80分钟）", "goals": ["通过广播域来解释VLAN的概念，并列举“扁平”网络的问题", "掌握802.1Q标签的结构（TPID、PCP、DEI、VID），并能从帧中读出VLAN号", "区分access、trunk和native VLAN", "运用Cisco IOS命令创建VLAN、把端口划入VLAN并配置trunk", "在两种VLAN间路由方式（router-on-a-stick、L3交换机SVI）之间做出选择", "论证VLAN的优点和安全规则（防范VLAN hopping）"], "plan": ["VLAN的概念与必要性", "VLAN konfiguratsiyasi", "VLAN的优点"], "file": "08_Virtual_LAN_VLAN.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "tmb", "title": "虚拟局域网（VLAN）", "lead": "大学楼的2层有一台交换机：财务处、院长办公室、学生机房和IP摄像头都连在上面。某个学生笔记本上的病毒用“广播风暴”让整层楼瘫痪，而且学生能“看到”财务处的电脑。管理员没有购买新交换机，15分钟就解决了问题——靠的是<b>VLAN</b>。本课你将了解为什么需要VLAN、802.1Q标签如何工作，并在控制台模拟器中练习在Cisco IOS上配置VLAN、access端口和trunk端口。", "duration": "2课时（80分钟）", "goals": ["通过广播域来解释VLAN的概念，并列举“扁平”网络的问题", "掌握802.1Q标签的结构（TPID、PCP、DEI、VID），并能从帧中读出VLAN号", "区分access、trunk和native VLAN", "运用Cisco IOS命令创建VLAN、把端口划入VLAN并配置trunk", "在两种VLAN间路由方式（router-on-a-stick、L3交换机SVI）之间做出选择", "论证VLAN的优点和安全规则（防范VLAN hopping）"], "plan": ["VLAN的概念与必要性", "VLAN 配置", "VLAN的优点"], "file": "08_Virtual_LAN_VLAN.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -654,13 +654,13 @@ h2{letter-spacing:.01em}
    {"t":"VLAN（Virtual LAN）","d":"在一台或多台物理交换机内部，从逻辑上隔离出来的独立局域网。每个VLAN都是一个独立的广播域。"},
    {"t":"广播域","d":"一个广播帧（例如 ARP 请求，地址 <code>FF:FF:FF:FF:FF:FF</code>）能到达的设备集合。只有路由器或 VLAN 能限定它的范围。"},
    {"t":"接入端口","d":"只属于一个 VLAN 的交换机端口。连接计算机、打印机、摄像头；帧不带标记发送。"},
-   {"t":"Trunk port","d":"通过一根线缆承载多个 VLAN 帧的端口（交换机–交换机、交换机–路由器、交换机–服务器）。帧用 802.1Q 标记区分。"},
+   {"t":"中继端口（Trunk port）","d":"通过一根线缆承载多个 VLAN 帧的端口（交换机–交换机、交换机–路由器、交换机–服务器）。帧用 802.1Q 标记区分。"},
    {"t":"IEEE 802.1Q","d":"VLAN标记标准：在以太网帧的源MAC之后加入4字节的标签。标签中有12位的VLAN编号（VID）。"},
    {"t":"VID（VLAN ID）","d":"VLAN编号，12位：0–4095。0和4095保留，可用的是1–4094。"},
-   {"t":"Native VLAN","d":"在trunk端口上<b>不带标签</b>发送的VLAN。在Cisco上默认是VLAN 1。两端必须一致。"},
+   {"t":"本征 VLAN（Native VLAN）","d":"在trunk端口上<b>不带标签</b>发送的VLAN。在Cisco上默认是VLAN 1。两端必须一致。"},
    {"t":"SVI（Switch Virtual Interface，交换机虚拟接口）","d":"L3交换机上VLAN的虚拟接口：<code>interface vlan 10</code>。该VLAN的网关地址就配置在这里。"},
-   {"t":"Router-on-a-stick","d":"利用一个路由器端口和子接口（<code>G0/0.10</code>、<code>G0/0.20</code>）实现 VLAN 间路由的方法。"},
-   {"t":"VLAN hopping","d":"攻击者试图从自己的VLAN进入其他VLAN的攻击类型（switch spoofing、double tagging）。"}
+   {"t":"单臂路由（Router-on-a-stick）","d":"利用一个路由器端口和子接口（<code>G0/0.10</code>、<code>G0/0.20</code>）实现 VLAN 间路由的方法。"},
+   {"t":"VLAN 跳跃攻击（VLAN hopping）","d":"攻击者试图从自己的VLAN进入其他VLAN的攻击类型（switch spoofing、double tagging）。"}
   ]
   </script></div>
 </section>
@@ -804,7 +804,7 @@ if tpid == 0x8100:
 else:
     print(f"Teglanmagan kadr (EtherType 0x{tpid:04X})")
   </script>
-  <script type="application/json" class="testlar">[{"in":"81 00 60 1E","out":"TPID: 0x8100\nPCP: 3\nDEI: 0\nVID: 30"},{"in":"81 00 A0 64","out":"TPID: 0x8100\nPCP: 5\nDEI: 0\nVID: 100","nom":"ovoz VLAN’i"},{"in":"81 00 F0 01","out":"TPID: 0x8100\nPCP: 7\nDEI: 1\nVID: 1"},{"in":"08 00 45 00","out":"Teglanmagan kadr (EtherType 0x0800)","nom":"oddiy IPv4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"81 00 60 1E","out":"TPID: 0x8100\nPCP: 3\nDEI: 0\nVID: 30"},{"in":"81 00 A0 64","out":"TPID: 0x8100\nPCP: 5\nDEI: 0\nVID: 100","nom":"语音 VLAN"},{"in":"81 00 F0 01","out":"TPID: 0x8100\nPCP: 7\nDEI: 1\nVID: 1"},{"in":"08 00 45 00","out":"Teglanmagan kadr (EtherType 0x0800)","nom":"普通 IPv4"}]</script>
   <script type="text/plain" class="yechim">
 b = [int(x, 16) for x in input().split()]
 tpid = (b[0] << 8) | b[1]
@@ -1116,7 +1116,7 @@ for _ in range(n):
     # sanoq lug‘atini to‘ldiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nFa0/1 10\nFa0/2 10\nFa0/3 20\nFa0/4 30\nFa0/5 30\nFa0/6 30","out":"VLAN 10: 2 port\nVLAN 20: 1 port\nVLAN 30: 3 port\nEng katta: VLAN 30 (3 port)"},{"in":"4\nFa0/1 200\nFa0/2 30\nFa0/3 200\nFa0/4 30","out":"VLAN 30: 2 port\nVLAN 200: 2 port\nEng katta: VLAN 30 (2 port)","nom":"tenglik va raqamli tartib"},{"in":"1\nGi0/2 1","out":"VLAN 1: 1 port\nEng katta: VLAN 1 (1 port)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nFa0/1 10\nFa0/2 10\nFa0/3 20\nFa0/4 30\nFa0/5 30\nFa0/6 30","out":"VLAN 10: 2 port\nVLAN 20: 1 port\nVLAN 30: 3 port\nEng katta: VLAN 30 (3 port)"},{"in":"4\nFa0/1 200\nFa0/2 30\nFa0/3 200\nFa0/4 30","out":"VLAN 30: 2 port\nVLAN 200: 2 port\nEng katta: VLAN 30 (2 port)","nom":"并列与数值顺序"},{"in":"1\nGi0/2 1","out":"VLAN 1: 1 port\nEng katta: VLAN 1 (1 port)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 sanoq = {}
@@ -1174,7 +1174,7 @@ print(f"Eng katta: VLAN {eng} ({sanoq[eng]} port)")
   [{"q":"VLAN的主要作用是什么？","o":["在逻辑上把交换机划分为多个广播域","提高网速","自动分配IP地址","增加线缆长度"],"a":0,"e":"每个VLAN都是一个独立的广播域。"},
    {"q":"802.1Q 标记有多大？","o":["4 字节","2 字节","12 位","8 字节"],"a":0,"e":"TPID（2字节）+ TCI（2字节：PCP、DEI、VID）。"},
    {"q":"802.1Q 标签中的 VID 字段是多少位？","o":["12","8","16","3"],"a":0,"e":"12位 → 4096个值，可用的是1–4094。"},
-   {"q":"通过一根线缆传送多个VLAN帧的端口叫什么？","o":["Trunk","Access","Console","Native"],"a":0,"e":"trunk 端口用 802.1Q 标记来标识帧。"},
+   {"q":"通过一根线缆传送多个VLAN帧的端口叫什么？","o":["中继链路","Access","Console","Native"],"a":0,"e":"trunk 端口用 802.1Q 标记来标识帧。"},
    {"q":"哪条命令把Fa0/5端口划入VLAN 20？","o":["switchport access vlan 20","vlan 20 access","switchport trunk vlan 20","ip vlan 20"],"a":0,"e":"在接口模式下：<code>switchport mode access</code>和<code>switchport access vlan 20</code>。"},
    {"q":"用哪条命令查看trunk端口？","o":["show interfaces trunk","show vlan brief","show ip route","show mac address-table"],"a":0,"e":"<code>show vlan brief</code>不显示trunk。"},
    {"q":"native VLAN不一致会怎样？","o":["无标签流量进入错误的VLAN，CDP会发出警告","交换机重启","所有VLAN都会断开","什么都没有"],"a":0,"e":"一侧native VLAN的帧会在另一侧“跳”进别的VLAN。"},
@@ -1430,7 +1430,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

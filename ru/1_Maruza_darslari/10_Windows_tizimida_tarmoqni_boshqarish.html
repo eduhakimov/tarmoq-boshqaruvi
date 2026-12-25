@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <p class="lead-p">Сначала попробуйте вспомнить значение термина сами, затем нажмите на карточку и проверьте.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Rol (role)","d":"Основная задача сервера: AD DS, DNS, DHCP, File Server, Hyper-V, IIS и т. д. Устанавливается через Server Manager или <code>Install-WindowsFeature</code>."},
+   {"t":"Роль (role)","d":"Основная задача сервера: AD DS, DNS, DHCP, File Server, Hyper-V, IIS и т. д. Устанавливается через Server Manager или <code>Install-WindowsFeature</code>."},
    {"t":"Active Directory (AD DS)","d":"Служба каталогов Microsoft: централизованно хранит пользователей, компьютеры, группы и политики и выполняет аутентификацию."},
    {"t":"Домен (domain)","d":"Группа объектов с общей базой AD и политикой безопасности, называется DNS-именем: <code>adu.local</code>."},
    {"t":"Контроллер домена (DC)","d":"Сервер, хранящий базу AD (NTDS.dit) и аутентифицирующий пользователей. Для надёжности их минимум 2."},
    {"t":"OU (Organizational Unit)","d":"«Папка» внутри AD: для группировки объектов по отделам и привязки к ним GPO или делегирования управления."},
-   {"t":"Guruh (group)","d":"Набор пользователей. Права дают не человеку, а группе. Тип: Security или Distribution; область: Domain Local, Global, Universal."},
+   {"t":"Группа (group)","d":"Набор пользователей. Права дают не человеку, а группе. Тип: Security или Distribution; область: Domain Local, Global, Universal."},
    {"t":"GPO (Group Policy Object)","d":"Групповая политика: автоматически применяет к тысячам компьютеров такие настройки, как требования к паролям, подключение дисков, запрет USB."},
    {"t":"Kerberos","d":"Основной протокол аутентификации в AD (TCP/UDP 88): пользователь не отправляет пароль по сети, а получает «билет» (ticket)."},
    {"t":"Share (общий ресурс)","d":"Папка или принтер, открытые по сети: <code>\\\\fs01\\Buxgalteriya</code>. Работает по протоколу SMB (TCP 445)."},
@@ -980,14 +980,14 @@ C:\&gt; gpresult /r | findstr /i "Applied"
     var GR=['Domain Users','GG_Buxgalteriya','GG_Amaliyotchi'];
     var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny (всё)'];
     var st={sh:[3,0,0],nt:[2,3,0]};
-    var US=[['Дильноза (бухгалтер)',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
+    var US=[['Дильноза (бухгалтер)',[0,1],2],['Севара (секретарь)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
     var LV=['Нет доступа','Только чтение','Изменение','Полный доступ'];
     W.querySelector('.m10p-b').innerHTML=GR.map(function(g,i){ return '<tr><td><code>'+g+'</code></td><td><select data-t="sh" data-i="'+i+'">'+SH.map(function(x,j){return '<option value="'+j+'"'+(st.sh[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td><td><select data-t="nt" data-i="'+i+'">'+NT.map(function(x,j){return '<option value="'+j+'"'+(st.nt[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td></tr>'; }).join('');
     function calc(){ var okN=0;
       var html=US.map(function(u){ var s=0,n=0,deny=false; u[1].forEach(function(g){ s=Math.max(s,st.sh[g]); if(st.nt[g]===4) deny=true; else n=Math.max(n,st.nt[g]); }); if(deny) n=0; var e=Math.min(s,n), good=e===u[2]; if(good) okN++;
         return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>нужно: '+LV[u[2]]+'</small></div>'; }).join('');
       var noFull=st.nt.indexOf(3)<0; W.querySelector('.m10p-r').innerHTML=html;
-      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Превосходно!</b> Принцип наименьших привилегий соблюдён. Обратите внимание: Deny был единственным путём, потому что практикант тоже входит в Domain Users.':'Holat: '+sc+' / 4 условий выполнено.'+(noFull?'':' В NTFS всё ещё есть Full Control.'));
+      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>Превосходно!</b> Принцип наименьших привилегий соблюдён. Обратите внимание: Deny был единственным путём, потому что практикант тоже входит в Domain Users.':'Состояние: '+sc+' / 4 условий выполнено.'+(noFull?'':' В NTFS всё ещё есть Full Control.'));
       if(window.KG&&window.KG.setScore) window.KG.setScore('m10-perm',sc,4,'Эффективное право: share + NTFS'); }
     W.addEventListener('change',function(e){ var s=e.target; if(!s.getAttribute('data-t')) return; st[s.getAttribute('data-t')][+s.getAttribute('data-i')]=+s.value; calc(); });
     calc();
@@ -1026,7 +1026,7 @@ for _ in range(n):
     # login yasang, band bo‘lsa raqam qo‘shing
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"tutuq belgisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"знак tutuq (апостроф)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 band = set()
@@ -1044,8 +1044,8 @@ for _ in range(n):
   </script></div>
 
   <div class="w-trials" data-title="Предскажите, затем проверьте в калькуляторе"><script type="application/json">
-  [{"t":"Share Read, NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Что Sevara сможет делать по сети?","o":["Полный доступ","Только чтение","Нет доступа","Изменение"],"a":1},"result":"Только чтение","why":"Эффективное право по сети — меньшее из share и NTFS: min(Read, Full) = Read.","more":"Если Sevara придёт к серверу и войдёт локально, будет действовать Full Control в NTFS (разрешения share — только для сети)."},
-   {"t":"Сумма двух групп","task":"<p>Дильноза: Domain Users (NTFS Read) и GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Natija?","o":["Только чтение","Изменение","Нет доступа","Полный доступ"],"a":1},"result":"Изменение","why":"Разрешения групп одного уровня складываются: NTFS = max(Read, Modify) = Modify; share = Change → min = Изменение."},
+  [{"t":"Share Read, NTFS Full","task":"<p>В калькуляторе Domain Users: share = Read, NTFS = Full Control; остальные «—».</p>","predict":{"q":"Что Sevara сможет делать по сети?","o":["Полный доступ","Только чтение","Нет доступа","Изменение"],"a":1},"result":"Только чтение","why":"Эффективное право по сети — меньшее из share и NTFS: min(Read, Full) = Read.","more":"Если Sevara придёт к серверу и войдёт локально, будет действовать Full Control в NTFS (разрешения share — только для сети)."},
+   {"t":"Сумма двух групп","task":"<p>Дильноза: Domain Users (NTFS Read) и GG_Buxgalteriya (NTFS Modify); share Domain Users = Change.</p>","predict":{"q":"Результат?","o":["Только чтение","Изменение","Нет доступа","Полный доступ"],"a":1},"result":"Изменение","why":"Разрешения групп одного уровня складываются: NTFS = max(Read, Modify) = Modify; share = Change → min = Изменение."},
    {"t":"Deny и членство","task":"<p>Для GG_Amaliyotchi NTFS = Deny, Domain Users NTFS = Modify, share Domain Users = Change.</p>","predict":{"q":"Что может делать Timur?","o":["Изменение","Только чтение","Нет доступа","Только запись"],"a":2},"result":"Нет доступа","why":"Явный Deny сильнее любого Allow. Используйте Deny осторожно: когда человек состоит в нескольких группах, он может привести к неожиданным блокировкам."}]
   </script></div>
 </section>
@@ -1091,12 +1091,12 @@ for _ in range(n):
   <div class="w-quiz" data-title="Итоговый тест по лекции 10"><script type="application/json">
   [{"q":"Какая редакция подходит для центра обработки данных, где работает много виртуальных машин?","o":["Datacenter","Essentials","Standard","Home"],"a":0,"e":"Datacenter даёт право на неограниченное число ВМ."},
    {"q":"Какая команда устанавливает роли и компоненты в PowerShell?","o":["Install-WindowsFeature","New-ADUser","Add-Role","Enable-Server"],"a":0,"e":"Например: <code>Install-WindowsFeature DHCP -IncludeManagementTools</code>."},
-   {"q":"Что используется в Active Directory, чтобы группировать объекты по отделам и привязывать к ним GPO?","o":["OU","Global guruh","Сайт","Share"],"a":0,"e":"OU — организационная единица."},
-   {"q":"Какой сервер хранит базу AD и выполняет аутентификацию?","o":["Контроллер домена","Fayl server","DHCP server","Print server"],"a":0,"e":"DC — с базой NTDS.dit."},
+   {"q":"Что используется в Active Directory, чтобы группировать объекты по отделам и привязывать к ним GPO?","o":["OU","Глобальная группа","Сайт","Share"],"a":0,"e":"OU — организационная единица."},
+   {"q":"Какой сервер хранит базу AD и выполняет аутентификацию?","o":["Контроллер домена","Файловый сервер","DHCP server","Print server"],"a":0,"e":"DC — с базой NTDS.dit."},
    {"q":"Какой основной протокол аутентификации в AD?","o":["Kerberos","FTP","SNMP","SMTP"],"a":0,"e":"Kerberos, port 88."},
-   {"q":"В AGDLP какой группе выдаётся право (Permission)?","o":["Domain Local","Global","Universal","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions."},
+   {"q":"В AGDLP какой группе выдаётся право (Permission)?","o":["Domain Local","Глобальный","Universal","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions."},
    {"q":"Какая команда разблокирует заблокированную учётную запись?","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable включает отключённую учётную запись; блокировка — это другое состояние."},
-   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","Нет доступа"],"a":0,"e":"Берётся самое строгое."},
+   {"q":"Share = Full Control, NTFS = Read. Каково действующее право по сети?","o":["Read","Full Control","Change","Нет доступа"],"a":0,"e":"Берётся самое строгое."},
    {"q":"На каком порту работает протокол SMB?","o":["TCP 445","TCP 80","UDP 53","TCP 3389"],"a":0,"e":"3389 — RDP, 53 — DNS."},
    {"q":"В каком порядке применяются GPO?","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","Порядка нет"],"a":0,"e":"LSDOU; побеждает применённая последней (ближайшая OU)."}]
   </script></div>
@@ -1348,7 +1348,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

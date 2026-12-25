@@ -652,7 +652,7 @@ h2{letter-spacing:.01em}
   [
    {"t":"物理拓扑与逻辑拓扑","d":"物理拓扑指线缆和设备实际如何连接；逻辑拓扑指数据如何流动。例如 Wi-Fi 在物理上是“星形”，但介质是共享的（类似总线）。"},
    {"t":"星型（star）","d":"所有设备连接到一个中心设备（交换机）。n 台设备需要 n 根线缆。中心是单点故障。"},
-   {"t":"Shina (bus)","d":"所有设备连接到一根公共线缆（总线）上，两端装终结器。老式同轴电缆以太网（10BASE2/10BASE5）。"},
+   {"t":"总线（bus）","d":"所有设备连接到一根公共线缆（总线）上，两端装终结器。老式同轴电缆以太网（10BASE2/10BASE5）。"},
    {"t":"环型（ring）","d":"每台设备连接两个邻居，形成闭合环。n 台设备需要 n 根线缆。双向环能承受一处断线。"},
    {"t":"全互联（full mesh）","d":"每台设备都与其他设备直接相连：n(n−1)/2 根线缆，每台设备 n−1 个端口。最可靠，也最昂贵。"},
    {"t":"混合拓扑","d":"多种拓扑的组合，例如“星中之星”（树形），或核心层网状、接入层星形。现代网络大多如此。"},
@@ -733,10 +733,10 @@ h2{letter-spacing:.01em}
   </div>
 
   <div class="w-trials" data-title="在构建器中验证：先预测"><script type="application/json">
-  [{"t":"Yulduz markazi","task":"<p>在构建器中画 1 台交换机和连接到它的 5 台 PC。查看分析结果中的 SPOF 列表。</p>","predict":{"q":"会显示多少个 SPOF？","o":["0","1 个：交换机","5 个：每台 PC","6"],"a":1},"result":"1 个：中心交换机","why":"移除交换机后，各 PC 相互断开。而单台 PC 本身不会隔断任何设备。","more":"在办公室这是可以接受的风险：交换机很便宜，仓库里放一台备用。"},
+  [{"t":"星型中心","task":"<p>在构建器中画 1 台交换机和连接到它的 5 台 PC。查看分析结果中的 SPOF 列表。</p>","predict":{"q":"会显示多少个 SPOF？","o":["0","1 个：交换机","5 个：每台 PC","6"],"a":1},"result":"1 个：中心交换机","why":"移除交换机后，各 PC 相互断开。而单台 PC 本身不会隔断任何设备。","more":"在办公室这是可以接受的风险：交换机很便宜，仓库里放一台备用。"},
    {"t":"环中的桥链路","task":"<p>用 5 台交换机画一个环，数一数黄色的“桥”线缆。</p>","predict":{"q":"会有多少根桥线缆？","o":["5","1","0","2"],"a":2},"result":"0 ta","why":"环中任意两台交换机之间有两条路径，一根线缆断开时流量会绕行。","more":"但第 2 层环网必须使用 STP 或环网协议（如 ERPS），否则会出现广播风暴。"},
    {"t":"全互联的 4 台路由器","task":"<p>将 4 台路由器全互联。</p>","predict":{"q":"需要多少根线缆？每台路由器占用多少个端口？","o":["6 根线缆，3 个端口","4 根线缆，2 个端口","8 根线缆，4 个端口","12 根线缆，3 个端口"],"a":0},"result":"6 根线缆，每台 3 个端口","why":"n(n−1)/2 = 4·3/2 = 6；每台设备与其余 n−1 = 3 台相连。","more":"10 台路由器就已需要 45 根线缆，因此大型网络采用部分网状。"},
-   {"t":"总线及其主干","task":"<p>画一条总线和连接在上面的 4 台 PC，查看 SPOF。</p>","predict":{"q":"哪个元素是 SPOF？","o":["总线本身（主干）","第一台 PC","Hech biri","每台 PC"],"a":0},"result":"总线（主干线缆）","why":"所有 PC 只通过总线相连，总线一断，全部隔离。","more":"同轴总线还有一个问题：两端没有终结器时，信号会反射回波，整个网段无法工作。"}]
+   {"t":"总线及其主干","task":"<p>画一条总线和连接在上面的 4 台 PC，查看 SPOF。</p>","predict":{"q":"哪个元素是 SPOF？","o":["总线本身（主干）","第一台 PC","以上都不是","每台 PC"],"a":0},"result":"总线（主干线缆）","why":"所有 PC 只通过总线相连，总线一断，全部隔离。","more":"同轴总线还有一个问题：两端没有终结器时，信号会反射回波，整个网段无法工作。"}]
   </script></div>
 </section>
 
@@ -748,7 +748,7 @@ h2{letter-spacing:.01em}
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4","out":"Kabellar: 6\nHar bir qurilmada port: 3"},{"in":"5","out":"Kabellar: 10\nHar bir qurilmada port: 4"},{"in":"10","out":"Kabellar: 45\nHar bir qurilmada port: 9"},{"in":"1","out":"Kabellar: 0\nHar bir qurilmada port: 0","nom":"bitta router"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4","out":"Kabellar: 6\nHar bir qurilmada port: 3"},{"in":"5","out":"Kabellar: 10\nHar bir qurilmada port: 4"},{"in":"10","out":"Kabellar: 45\nHar bir qurilmada port: 9"},{"in":"1","out":"Kabellar: 0\nHar bir qurilmada port: 0","nom":"一台路由器"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print(f"Kabellar: {n * (n - 1) // 2}")
@@ -760,7 +760,7 @@ print(f"Har bir qurilmada port: {n - 1}")
 sx, sy = map(int, input().split())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"0 0\n3\nPC-1 10 5\nPC-2 40 30\nPC-3 60 35","out":"PC-1: 18 m\nPC-2: 73 m\nPC-3: 98 m — 90 m dan uzun!\nJami: 189 m\nQutilar (305 m): 1"},{"in":"0 0\n4\nA 77 0\nB 0 77\nC 40 37\nD 70 7","out":"A: 80 m\nB: 80 m\nC: 80 m\nD: 80 m\nJami: 320 m\nQutilar (305 m): 2","nom":"bitta qutiga sig‘maydi"},{"in":"50 50\n2\nX 50 50\nY 20 140","out":"X: 3 m\nY: 123 m — 90 m dan uzun!\nJami: 126 m\nQutilar (305 m): 1","nom":"manfiy farqlar"},{"in":"10 10\n1\nZ 97 10","out":"Z: 90 m\nJami: 90 m\nQutilar (305 m): 1","nom":"aynan 90 m — me’yorda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"0 0\n3\nPC-1 10 5\nPC-2 40 30\nPC-3 60 35","out":"PC-1: 18 m\nPC-2: 73 m\nPC-3: 98 m — 90 m dan uzun!\nJami: 189 m\nQutilar (305 m): 1"},{"in":"0 0\n4\nA 77 0\nB 0 77\nC 40 37\nD 70 7","out":"A: 80 m\nB: 80 m\nC: 80 m\nD: 80 m\nJami: 320 m\nQutilar (305 m): 2","nom":"一个机箱装不下"},{"in":"50 50\n2\nX 50 50\nY 20 140","out":"X: 3 m\nY: 123 m — 90 m dan uzun!\nJami: 126 m\nQutilar (305 m): 1","nom":"负差值"},{"in":"10 10\n1\nZ 97 10","out":"Z: 90 m\nJami: 90 m\nQutilar (305 m): 1","nom":"正好 90 米——符合标准"}]</script>
   <script type="text/plain" class="yechim">
 sx, sy = map(int, input().split())
 n = int(input())
@@ -789,7 +789,7 @@ for _ in range(m):
 # 1) bog‘langanlikni tekshiring (BFS yoki DFS)
 # 2) shartlarni tartib bilan tekshiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5 4\n1 2\n1 3\n1 4\n1 5","out":"Yulduz"},{"in":"5 5\n1 2\n2 3\n3 4\n4 5\n5 1","out":"Halqa"},{"in":"4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4","out":"To‘liq bog‘langan"},{"in":"4 3\n1 2\n2 3\n3 4","out":"Chiziqli"},{"in":"7 6\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7","out":"Daraxt","nom":"yulduzlar yulduzi"},{"in":"5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 3","out":"Aralash"},{"in":"4 2\n1 2\n3 4","out":"Bog‘lanmagan"},{"in":"3 3\n1 2\n2 3\n1 3","out":"To‘liq bog‘langan","nom":"uchburchak: mesh tekshiruvi birinchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5 4\n1 2\n1 3\n1 4\n1 5","out":"Yulduz"},{"in":"5 5\n1 2\n2 3\n3 4\n4 5\n5 1","out":"Halqa"},{"in":"4 6\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4","out":"To‘liq bog‘langan"},{"in":"4 3\n1 2\n2 3\n3 4","out":"Chiziqli"},{"in":"7 6\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7","out":"Daraxt","nom":"星形的星形"},{"in":"5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 3","out":"Aralash"},{"in":"4 2\n1 2\n3 4","out":"Bog‘lanmagan"},{"in":"3 3\n1 2\n2 3\n1 3","out":"To‘liq bog‘langan","nom":"三角形：先做 mesh 检查"}]</script>
   <script type="text/plain" class="yechim">
 n, m = map(int, input().split())
 qo = {i: set() for i in range(1, n + 1)}
@@ -832,7 +832,7 @@ def boglanganmi(tug, qir):
     # tug — tugunlar to‘plami, qir — qirralar ro‘yxati
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nSW1 SW2\nSW1 SW3\nSW2 SW3\nSW3 PC1\nSW3 PC2","out":"SPOF: SW3\nKo‘priklar: 2","nom":"uchburchak yadro + kirish"},{"in":"4\nA B\nB C\nC D\nD A","out":"SPOF: yo‘q\nKo‘priklar: 0","nom":"halqa"},{"in":"3\nR1 SW1\nSW1 SW2\nSW2 PC1","out":"SPOF: SW1, SW2\nKo‘priklar: 3","nom":"zanjir"},{"in":"6\nCORE1 CORE2\nCORE1 ACC1\nCORE2 ACC1\nCORE1 ACC2\nCORE2 ACC2\nACC2 PC7","out":"SPOF: ACC2\nKo‘priklar: 1","nom":"ikki yadroli kampus"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nSW1 SW2\nSW1 SW3\nSW2 SW3\nSW3 PC1\nSW3 PC2","out":"SPOF: SW3\nKo‘priklar: 2","nom":"三角形核心层 + 接入层"},{"in":"4\nA B\nB C\nC D\nD A","out":"SPOF: yo‘q\nKo‘priklar: 0","nom":"环形"},{"in":"3\nR1 SW1\nSW1 SW2\nSW2 PC1","out":"SPOF: SW1, SW2\nKo‘priklar: 3","nom":"链状"},{"in":"6\nCORE1 CORE2\nCORE1 ACC1\nCORE2 ACC1\nCORE1 ACC2\nCORE2 ACC2\nACC2 PC7","out":"SPOF: ACC2\nKo‘priklar: 1","nom":"双核心园区网"}]</script>
   <script type="text/plain" class="yechim">
 m = int(input())
 qirralar = [tuple(input().split()) for _ in range(m)]
@@ -876,7 +876,7 @@ n = int(input())
 u, v = map(int, input().split())
 a, b = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n1 2\n1 2","out":"Oldin: 1\nKeyin: 5","nom":"aynan ular orasidagi kabel uzildi"},{"in":"8\n3 4\n2 6","out":"Oldin: 4\nKeyin: 4"},{"in":"10\n2 3\n1 4","out":"Oldin: 3\nKeyin: 7"},{"in":"5\n0 0\n1 3","out":"Oldin: 2\nKeyin: 2","nom":"uzilish yo‘q"},{"in":"7\n7 1\n6 2","out":"Oldin: 3\nKeyin: 4","nom":"halqani yopuvchi kabel"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n1 2\n1 2","out":"Oldin: 1\nKeyin: 5","nom":"恰好是它们之间的线缆断了"},{"in":"8\n3 4\n2 6","out":"Oldin: 4\nKeyin: 4"},{"in":"10\n2 3\n1 4","out":"Oldin: 3\nKeyin: 7"},{"in":"5\n0 0\n1 3","out":"Oldin: 2\nKeyin: 2","nom":"没有使用中断"},{"in":"7\n7 1\n6 2","out":"Oldin: 3\nKeyin: 4","nom":"闭合环网的线缆"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 u, v = map(int, input().split())
@@ -908,7 +908,7 @@ print(f"Keyin: {yol({u, v})}")
   <script type="text/plain" class="kod">
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n40\n46\n47\n120","out":"1-qavat: 1 ta switch\n2-qavat: 1 ta switch\n3-qavat: 2 ta switch\n4-qavat: 3 ta switch\nJami: 7 ta switch, yadroda 14 port"},{"in":"2\n0\n92","out":"1-qavat: 0 ta switch\n2-qavat: 2 ta switch\nJami: 2 ta switch, yadroda 4 port","nom":"bo‘sh qavat"},{"in":"1\n1","out":"1-qavat: 1 ta switch\nJami: 1 ta switch, yadroda 2 port"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n40\n46\n47\n120","out":"1-qavat: 1 ta switch\n2-qavat: 1 ta switch\n3-qavat: 2 ta switch\n4-qavat: 3 ta switch\nJami: 7 ta switch, yadroda 14 port"},{"in":"2\n0\n92","out":"1-qavat: 0 ta switch\n2-qavat: 2 ta switch\nJami: 2 ta switch, yadroda 4 port","nom":"空楼层"},{"in":"1\n1","out":"1-qavat: 1 ta switch\nJami: 1 ta switch, yadroda 2 port"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 jami = 0
@@ -1003,7 +1003,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
       svg.innerHTML=h;
       var names=function(arr){ return arr.map(function(i){return byId(i).name;}).join(', '); };
       if(!N.length){ an.textContent='请添加设备。'; }
-      else an.textContent='Topologiya: '+A.type+'\n设备数： '+A.n+'   线缆数： '+A.m+(A.maxd?'   最繁忙的设备： '+byId(A.center).name+' ('+A.maxd+' port)':'')+
+      else an.textContent='拓扑： '+A.type+'\n设备数： '+A.n+'   线缆数： '+A.m+(A.maxd?'   最繁忙的设备： '+byId(A.center).name+' ('+A.maxd+' port)':'')+
         '\nSPOF: '+(A.conn&&A.n>2?(A.spof.length?names(A.spof):'否'):'—')+'\n桥线缆数： '+(A.conn&&A.n>2?A.br.length:'—')+(sel?'\nTanlangan: '+byId(sel).name+' ：点击第二台设备以连接':'')+(del?'\n[删除模式]':'');
       missions.forEach(function(ms){ if(!DONE[ms.k]&&ms.t(A,N,E,byId)){ DONE[ms.k]=1; var li=ol.querySelector('li[data-k="'+ms.k+'"]'); if(li) li.className='ok'; var c=Object.keys(DONE).length; root.querySelector('.tb-sc').textContent=c+' / '+missions.length; if(window.KG&&window.KG.setScore) window.KG.setScore(scoreId,c,missions.length,scoreName); if(window.KG&&window.KG.toast) window.KG.toast('任务已完成： '+ms.l.replace(/<[^>]+>/g,'')); } });
       if(root.querySelector('.tb-why')&&missions[0].why){ root.querySelector('.tb-why').innerHTML=missions[0].why(A,N,E,byId); }
@@ -1059,7 +1059,7 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   }
   function connected(ids,edges){ if(ids.length<=1) return true; var adj={}; ids.forEach(function(i){adj[i]=[];}); edges.forEach(function(e){ if(adj[e[0]]&&adj[e[1]]){ adj[e[0]].push(e[1]); adj[e[1]].push(e[0]); } }); var s=[ids[0]], seen={}; seen[ids[0]]=1; while(s.length){ var v=s.pop(); adj[v].forEach(function(u){ if(!seen[u]){ seen[u]=1; s.push(u);} }); } return Object.keys(seen).length===ids.length; }
   var M2=[{k:'boss',l:'仓库网络：≥ 5 台交换机、≥ 6 台设备、≥ 1 台路由器，核心无 SPOF 且无桥线缆',t:function(A,N,E,by){ return bossWhy(A,N,E,by).ok; },why:function(A,N,E,by){ return bossWhy(A,N,E,by).html; }}];
-  var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','Topologiya quruvchi');
+  var r1=document.getElementById('a04-tb'); if(r1) TB(r1,M1,'a04-tb','拓扑构建器');
   var r2=document.getElementById('a04-boss'); if(r2) TB(r2,M2,'a04-boss','Boss 关：无 SPOF 的仓库网络');
 })();
 </script>
@@ -1069,10 +1069,10 @@ print(f"Jami: {jami} ta switch, yadroda {jami * 2} port")
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"将 8 个分部路由器全互联需要多少条链路？","o":["28","8","16","56"],"a":0,"e":"8 × 7 / 2 = 28."},
-   {"q":"在哪种拓扑中，中心设备是单点故障？","o":["Yulduz","全互联","双向环","双核心分层"],"a":0,"e":"所有连接都经过中心。"},
+   {"q":"在哪种拓扑中，中心设备是单点故障？","o":["星形","全互联","双向环","双核心分层"],"a":0,"e":"所有连接都经过中心。"},
    {"q":"5 台交换机连成环，STP 已关闭。会发生什么？","o":["广播帧永远循环，网络瘫痪","网络运行得更快","什么也不会发生，环是安全的","只有一台交换机工作"],"a":0,"e":"第 2 层没有 TTL，帧会无限循环。STP 会阻塞多余的端口。"},
-   {"q":"距交换机 120 米的房间，应如何正确连接？","o":["光纤或加一台中间交换机","一根 120 米的 UTP 线缆","把两根 UTP 线缆接起来","Koaksial shina"],"a":0,"e":"铜缆链路最长 100 米（固定部分 90 米）。"},
-   {"q":"图是连通的，n = 7，m = 6，最大度为 3。这是什么拓扑？","o":["树","Yulduz","Halqa","全互联"],"a":0,"e":"m = n − 1 是树；要成为星形，中心的度应为 6。"}]
+   {"q":"距交换机 120 米的房间，应如何正确连接？","o":["光纤或加一台中间交换机","一根 120 米的 UTP 线缆","把两根 UTP 线缆接起来","同轴电缆总线"],"a":0,"e":"铜缆链路最长 100 米（固定部分 90 米）。"},
+   {"q":"图是连通的，n = 7，m = 6，最大度为 3。这是什么拓扑？","o":["树","星形","环形","全互联"],"a":0,"e":"m = n − 1 是树；要成为星形，中心的度应为 6。"}]
   </script></div>
 </section>
 
@@ -1321,7 +1321,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

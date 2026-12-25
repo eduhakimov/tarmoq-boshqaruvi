@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/09_VPN_texnologiyasi.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "tmb", "title": "VPN 技术", "lead": "银行总部在塔什干，分行在安集延。连接两地的专线（leased line）价格昂贵，而互联网便宜却是开放的。总会计师还需要在家访问1C服务器。管理员用一种技术解决这两个问题——<b>VPN</b>：在开放的互联网中建立一条加密的“隧道”。本课你将学习隧道如何建立、Site-to-Site与Remote Access VPN的区别、IPsec、SSL/TLS和WireGuard如何提供保护，以及为什么当“隧道起不来”时应该先比对提议（proposal）参数。", "duration": "2课时（80分钟）", "goals": ["通过隧道技术、封装和加密来解释VPN的概念", "从任务、设备和用户的角度区分Site-to-Site和Remote Access VPN", "你了解IPsec（IKE、ESP、AH）、SSL/TLS VPN和WireGuard协议的端口及特点", "计算隧道的额外头部如何影响MTU和MSS", "分析当IKE提议参数不匹配时隧道为什么起不来", "论证VPN的安全机制（加密、完整性、认证、PFS、MFA），并找出薄弱的配置"], "plan": ["VPN tushunchasi", "VPN的类型（Site-to-Site、Remote Access）", "VPN安全机制"], "file": "09_VPN_texnologiyasi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "tmb", "title": "VPN 技术", "lead": "银行总部在塔什干，分行在安集延。连接两地的专线（leased line）价格昂贵，而互联网便宜却是开放的。总会计师还需要在家访问1C服务器。管理员用一种技术解决这两个问题——<b>VPN</b>：在开放的互联网中建立一条加密的“隧道”。本课你将学习隧道如何建立、Site-to-Site与Remote Access VPN的区别、IPsec、SSL/TLS和WireGuard如何提供保护，以及为什么当“隧道起不来”时应该先比对提议（proposal）参数。", "duration": "2课时（80分钟）", "goals": ["通过隧道技术、封装和加密来解释VPN的概念", "从任务、设备和用户的角度区分Site-to-Site和Remote Access VPN", "你了解IPsec（IKE、ESP、AH）、SSL/TLS VPN和WireGuard协议的端口及特点", "计算隧道的额外头部如何影响MTU和MSS", "分析当IKE提议参数不匹配时隧道为什么起不来", "论证VPN的安全机制（加密、完整性、认证、PFS、MFA），并找出薄弱的配置"], "plan": ["VPN 概念", "VPN的类型（Site-to-Site、Remote Access）", "VPN安全机制"], "file": "09_VPN_texnologiyasi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -652,14 +652,14 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"VPN","d":"建立在公共网络（Internet）之上、由加密和认证保护的逻辑专用网络。"},
-   {"t":"Tunnellash (tunneling)","d":"把一种协议的数据包放进另一种协议的数据包中传输（封装）。沿途的路由器只能看到外层头部。"},
+   {"t":"隧道技术（tunneling）","d":"把一种协议的数据包放进另一种协议的数据包中传输（封装）。沿途的路由器只能看到外层头部。"},
    {"t":"VPN网关（gateway）","d":"隧道端点上的设备：路由器、防火墙或服务器。负责加密和解密流量。"},
    {"t":"IPsec","d":"在IP层提供保护的一组协议：IKE（密钥交换）、ESP（加密 + 完整性）、AH（仅完整性）。"},
    {"t":"IKE（Internet Key Exchange）","d":"对双方进行认证并协商共享密钥的协议。UDP 500，经过NAT时为UDP 4500。"},
    {"t":"SA（Security Association）","d":"双方商定的一组安全参数：算法、密钥、有效期。是单向的。"},
    {"t":"SSL/TLS VPN","d":"基于TLS（与HTTPS相同）的VPN。通常使用TCP/UDP 443端口，通过客户端程序或浏览器工作。"},
    {"t":"WireGuard","d":"现代、精简的VPN协议：UDP、Curve25519密钥交换、ChaCha20-Poly1305加密。已集成进Linux内核。"},
-   {"t":"Split tunneling","d":"只有内部网络的流量通过VPN，其余Internet流量直接发出的模式。相反的是full tunnel。"},
+   {"t":"分离隧道（Split tunneling）","d":"只有内部网络的流量通过VPN，其余Internet流量直接发出的模式。相反的是full tunnel。"},
    {"t":"PFS（Perfect Forward Secrecy）","d":"每个新会话的密钥都由独立的Diffie-Hellman交换生成：即使某个密钥泄露，之前的流量也无法被解密。"}
   ]
   </script></div>
@@ -813,7 +813,7 @@ h2{letter-spacing:.01em}
       <p>总部一侧（GW-T）写入相同的参数，只是<b>peer地址</b>和<b>ACL要写成镜像形式</b>（10.1 → 10.2）。验证：<code>show crypto ikev2 sa</code>（状态为<code>READY</code>）和<code>show crypto ipsec sa</code>（<code>#pkts encaps/decaps</code>应不断增长）。</p>
     </div>
     <div class="tab" data-label="Remote Access: Windows">
-      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — xodim noutbuki</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Bank-VPN" -ServerAddress "vpn.bank.example.uz" `
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — 员工笔记本</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Bank-VPN" -ServerAddress "vpn.bank.example.uz" `
           -TunnelType Ikev2 -EncryptionLevel Maximum -AuthenticationMethod Eap `
           -SplitTunneling -RememberCredential
 PS C:\&gt; Add-VpnConnectionRoute -ConnectionName "Bank-VPN" -DestinationPrefix 10.1.0.0/16
@@ -853,7 +853,7 @@ peer: Hx3...q0=
   <h3>其他类型和过时的协议</h3>
   <div class="table-wrap"><div class="cap">表9.2. VPN协议、端口及当前状态</div>
   <table><thead><tr><th>协议</th><th>传输 / 端口</th><th>状态</th></tr></thead><tbody>
-    <tr><td>IPsec IKEv2 (ESP)</td><td>UDP 500, UDP 4500 (NAT-T), IP protokol 50 (ESP)</td><td>标准，Site-to-Site的首选</td></tr>
+    <tr><td>IPsec IKEv2 (ESP)</td><td>UDP 500、UDP 4500（NAT-T）、IP 协议号 50（ESP）</td><td>标准，Site-to-Site的首选</td></tr>
     <tr><td>IPsec AH</td><td>IP协议51</td><td>仅提供完整性，不加密，不能与NAT配合——很少使用</td></tr>
     <tr><td>SSL/TLS VPN (AnyConnect, FortiClient, SSTP)</td><td>TCP 443（+ 常有UDP/DTLS 443）</td><td>Remote Access中最流行：容易穿过防火墙</td></tr>
     <tr><td>OpenVPN</td><td>UDP 1194（默认），也可以是TCP 443</td><td>开源，应用广泛</td></tr>
@@ -873,7 +873,7 @@ for _ in range(n):
     # mos keladigan tarmoqlarni toping va eng uzun prefiksni tanlang
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"10.1.0.0/16 10.1.5.0/24 172.16.0.0/12\n3\n10.1.5.20\n8.8.8.8\n172.20.1.1","out":"10.1.5.20 → VPN (10.1.5.0/24)\n8.8.8.8 → Internet\n172.20.1.1 → VPN (172.16.0.0/12)"},{"in":"10.0.0.0/8\n2\n10.250.1.1\n11.0.0.1","out":"10.250.1.1 → VPN (10.0.0.0/8)\n11.0.0.1 → Internet"},{"in":"192.168.10.0/24 192.168.0.0/16\n2\n192.168.10.255\n192.169.0.1","out":"192.168.10.255 → VPN (192.168.10.0/24)\n192.169.0.1 → Internet","nom":"chegaraviy manzillar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10.1.0.0/16 10.1.5.0/24 172.16.0.0/12\n3\n10.1.5.20\n8.8.8.8\n172.20.1.1","out":"10.1.5.20 → VPN (10.1.5.0/24)\n8.8.8.8 → Internet\n172.20.1.1 → VPN (172.16.0.0/12)"},{"in":"10.0.0.0/8\n2\n10.250.1.1\n11.0.0.1","out":"10.250.1.1 → VPN (10.0.0.0/8)\n11.0.0.1 → Internet"},{"in":"192.168.10.0/24 192.168.0.0/16\n2\n192.168.10.255\n192.169.0.1","out":"192.168.10.255 → VPN (192.168.10.0/24)\n192.169.0.1 → Internet","nom":"边界地址"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 tarmoqlar = [ipaddress.ip_network(x) for x in input().split()]
@@ -937,7 +937,7 @@ for _ in range(n):
   <script>
   (function(){
     var W=document.getElementById('m09-ike'); if(!W) return;
-    var F=[['enc','加密',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','DH 组',['14','19','20','5','2']],['psk','PSK','text'],['peer','对端地址','text'],['loc','局域网','text'],['rem','Masofaviy tarmoq','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','否']]];
+    var F=[['enc','加密',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','DH 组',['14','19','20','5','2']],['psk','PSK','text'],['peer','对端地址','text'],['loc','局域网','text'],['rem','远程网络','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','否']]];
     var T0={enc:'aes-cbc-256',int:'sha256',dh:'14',psk:'Uz-Bank!Filial#2026',peer:'203.0.113.20',loc:'10.1.0.0/16',rem:'10.2.0.0/16',ts:'esp-aes 256 esp-sha256-hmac',pfs:'group14'};
     var A0={enc:'aes-cbc-256',int:'sha1',dh:'5',psk:'Uz-Bank!Filial#2026 ',peer:'198.51.100.1',loc:'10.2.0.0/16',rem:'10.1.0.0/24',ts:'esp-3des esp-md5-hmac',pfs:'否'};
     function build(side,vals,ro){ var box=W.querySelector('[data-s="'+side+'"]'); var h=box.querySelector('h5').outerHTML;
@@ -958,7 +958,7 @@ for _ in range(n):
       ln('IKE_SA_INIT  → proposal: '+a.enc+'/'+a.int+'/group '+a.dh);
       if(a.enc!==t.enc||a.int!==t.int||a.dh!==t.dh){ var d=[]; if(a.enc!==t.enc) d.push('shifrlash'); if(a.int!==t.int) d.push('yaxlitlik'); if(a.dh!==t.dh) d.push('DH 组');
         ln('IKE_SA_INIT  ← NOTIFY: NO_PROPOSAL_CHOSEN','e'); ln('# 第 1 阶段：提议不匹配（'+d.join(', ')+'）。两端必须至少有一个相同的提议（proposal）。','w'); fin(); return; }
-      ln('IKE_SA_INIT  ← OK, DH group '+a.dh+' kelishildi','k');
+      ln('IKE_SA_INIT  ← OK, DH group '+a.dh+' 已协商完成','k');
       if(a.psk!==t.psk){ ln('IKE_AUTH     → AUTH (pre-share)'); ln('IKE_AUTH     ← NOTIFY: AUTHENTICATION_FAILED','e'); ln('# PSK 不匹配。请检查字符、大小写和末尾空格！','w'); fin(); return; }
       ln('IKE_AUTH     ← OK: IKE SA READY（第1阶段就绪）','k');
       function norm(s){ return s.trim(); }
@@ -996,7 +996,7 @@ for _ in range(n):
     # davom ettiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:02 OK kassir1 10.2.5.17\n2026-11-20 09:02 FAIL bosh_bux 91.4.4.4\n2026-11-20 09:03 FAIL kassir1 10.2.5.17\n2026-11-20 09:05 OK bosh_bux 10.2.0.44","out":"bosh_bux: 3 ta xato, IP: 85.10.1.7,91.4.4.4"},{"in":"2\n2026-11-21 10:00 OK a 1.1.1.1\n2026-11-21 10:01 FAIL a 1.1.1.1","out":"Shubhali urinish yo‘q"},{"in":"7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6\nd t FAIL admin 6.6.6.6\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 7.7.7.7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6","out":"admin: 4 ta xato, IP: 6.6.6.6,7.7.7.7\nzuhra: 3 ta xato, IP: 5.5.5.5","nom":"ikki hujum, alifbo tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:02 OK kassir1 10.2.5.17\n2026-11-20 09:02 FAIL bosh_bux 91.4.4.4\n2026-11-20 09:03 FAIL kassir1 10.2.5.17\n2026-11-20 09:05 OK bosh_bux 10.2.0.44","out":"bosh_bux: 3 ta xato, IP: 85.10.1.7,91.4.4.4"},{"in":"2\n2026-11-21 10:00 OK a 1.1.1.1\n2026-11-21 10:01 FAIL a 1.1.1.1","out":"Shubhali urinish yo‘q"},{"in":"7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6\nd t FAIL admin 6.6.6.6\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 7.7.7.7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6","out":"admin: 4 ta xato, IP: 6.6.6.6,7.7.7.7\nzuhra: 3 ta xato, IP: 5.5.5.5","nom":"两种攻击，按字母顺序"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xato = {}
@@ -1017,7 +1017,7 @@ for l in shubhali:
 
   <div class="w-trials" data-title="先预测，再在模拟器中验证"><script type="application/json">
   [{"t":"只有PSK末尾多了一个空格","task":"<p>在IKE模拟器中修正GW-A上的peer和提议，但保留PSK末尾的空格。</p>","predict":{"q":"会在哪个阶段停下？","o":["IKE_SA_INIT — NO_PROPOSAL_CHOSEN","IKE_AUTH — AUTHENTICATION_FAILED","CREATE_CHILD — TS_UNACCEPTABLE","隧道能建立"],"a":1},"result":"<code>AUTHENTICATION_FAILED</code>","why":"提议一致，DH已协商，但在认证时双方计算出的值不同：PSK中哪怕多一个空格，也意味着是另一个密钥。","more":"在真实路由器上，这种错误常常出现在从文本编辑器复制配置时。"},
-   {"t":"Masofaviy tarmoq /24","task":"<p>第 1 阶段参数全部正确，只有“远端网络” = <code>10.1.0.0/24</code>。</p>","predict":{"q":"Natija?","o":["Tunnel UP","第1阶段成功，第2阶段TS_UNACCEPTABLE","1-faza NO_PROPOSAL_CHOSEN","Peer不响应"],"a":1},"result":"IKE SA READY，随后<code>TS_UNACCEPTABLE</code>","why":"流量选择器（ACL）必须互为精确镜像：塔什干期望的是 10.1.0.0/16 ↔ 10.2.0.0/16。"},
+   {"t":"远程网络 /24","task":"<p>第 1 阶段参数全部正确，只有“远端网络” = <code>10.1.0.0/24</code>。</p>","predict":{"q":"结果是什么？","o":["Tunnel UP","第1阶段成功，第2阶段TS_UNACCEPTABLE","第 1 阶段 NO_PROPOSAL_CHOSEN","Peer不响应"],"a":1},"result":"IKE SA READY，随后<code>TS_UNACCEPTABLE</code>","why":"流量选择器（ACL）必须互为精确镜像：塔什干期望的是 10.1.0.0/16 ↔ 10.2.0.0/16。"},
    {"t":"用3DES“能用”","task":"<p>修正GW-A上的peer、第1阶段参数、PSK和网络，但把transform-set保持为<code>esp-3des esp-md5-hmac</code>（塔什干一侧不变）。</p>","predict":{"q":"隧道能否建立？","o":["会，但审计提示薄弱","不会：第2阶段NO_PROPOSAL_CHOSEN","不会：AUTHENTICATION_FAILED","会，审计为绿色"],"a":1},"result":"<code>NO_PROPOSAL_CHOSEN (transform-set)</code>","why":"塔什干只接受AES-256/SHA-256。如果两端都是3DES，隧道就会建立——而这正是最危险的情况：“能用”，但很脆弱。"}]
   </script></div>
 </section>
@@ -1062,7 +1062,7 @@ for l in shubhali:
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"VPN的核心理念是什么？","o":["通过受保护的隧道在公共网络上进行私密通信","提高网速","节省IP地址","增强Wi-Fi信号"],"a":0,"e":"Tunnellash + kriptografiya."},
+  [{"q":"VPN的核心理念是什么？","o":["通过受保护的隧道在公共网络上进行私密通信","提高网速","节省IP地址","增强Wi-Fi信号"],"a":0,"e":"隧道 + 密码技术。"},
    {"q":"哪种VPN类型适合把银行分行与总部永久连接？","o":["Site-to-Site","远程访问","Client-to-Client","PPTP"],"a":0,"e":"两个网络网关之间的永久隧道。"},
    {"q":"IKE使用哪个端口（没有NAT时）？","o":["UDP 500","TCP 443","UDP 1194","TCP 1723"],"a":0,"e":"经过NAT时——UDP 4500。"},
    {"q":"哪个IPsec协议负责加密流量？","o":["ESP","AH","IKE","GRE"],"a":0,"e":"ESP（IP协议50）——加密和完整性。"},
@@ -1100,7 +1100,7 @@ for l in shubhali:
     <li>在Packet Tracer中（或用两台Linux虚拟机配合WireGuard）建立隧道，并附上<code>show crypto ipsec sa</code> / <code>wg show</code>的结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["银行：塔什干总部 + 安集延和纳曼干分行（hub-and-spoke IPsec），15名远程员工。","大学：校园 + 2栋教学楼，教师在家访问HEMIS管理面板（SSL VPN + MFA）。","区政府：区政府 + 5个社区（mahalla）办公室，只能访问公文流转系统。","IT Park初创公司：办公室 + 云中的虚拟网络（Site-to-Site IPsec）+ 20名开发人员（WireGuard）。","医院网络：中心医院 + 3家诊所，访问PACS服务器，医生在家办公。","零售连锁：10家商店的收银台连接中心服务器（Site-to-Site），审计人员使用Remote Access。","Logistika (Uzum ombori modeli): ombor, saralash markazi, ofis; skaner qurilmalari ofis serverlariga.","学校：区教育局 + 8所学校，访问电子成绩册服务器。","连锁酒店：撒马尔罕、布哈拉、希瓦的酒店接入预订系统。","工厂：生产车间（SCADA）和办公室；为承包商工程师提供临时的受限 VPN。","公证处：4家公证处连接统一的登记服务器，仅用证书认证。","面向Internet运营商的客户：向企业客户提供Site-to-Site服务的方案。"]
+  ["银行：塔什干总部 + 安集延和纳曼干分行（hub-and-spoke IPsec），15名远程员工。","大学：校园 + 2栋教学楼，教师在家访问HEMIS管理面板（SSL VPN + MFA）。","区政府：区政府 + 5个社区（mahalla）办公室，只能访问公文流转系统。","IT Park初创公司：办公室 + 云中的虚拟网络（Site-to-Site IPsec）+ 20名开发人员（WireGuard）。","医院网络：中心医院 + 3家诊所，访问PACS服务器，医生在家办公。","零售连锁：10家商店的收银台连接中心服务器（Site-to-Site），审计人员使用Remote Access。","物流（Uzum 仓库模型）：仓库、分拣中心、办公室；扫描设备访问办公室服务器。","学校：区教育局 + 8所学校，访问电子成绩册服务器。","连锁酒店：撒马尔罕、布哈拉、希瓦的酒店接入预订系统。","工厂：生产车间（SCADA）和办公室；为承包商工程师提供临时的受限 VPN。","公证处：4家公证处连接统一的登记服务器，仅用证书认证。","面向Internet运营商的客户：向企业客户提供Site-to-Site服务的方案。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1321,7 +1321,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

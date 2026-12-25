@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/09_VPN_texnologiyasi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/09_VPN_texnologiyasi.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "tmb", "title": "Технология VPN", "lead": "Головной офис банка находится в Ташкенте, филиал — в Андижане. Выделенный канал (leased line) между ними дорогой, а Интернет дешёвый, но открытый. А главному бухгалтеру нужно из дома заходить на сервер 1С. Администратор решает обе проблемы одной технологией — <b>VPN</b>: это зашифрованный «туннель» внутри открытого Интернета. На этом уроке вы узнаете, как строится туннель, чем отличаются Site-to-Site и Remote Access VPN, как защищают IPsec, SSL/TLS и WireGuard и почему, когда «туннель не поднимается», сначала нужно сравнить параметры предложения (proposal).", "duration": "2 академических часа (80 минут)", "goals": ["объяснить понятие VPN через туннелирование, инкапсуляцию и шифрование", "Вы различаете Site-to-Site и Remote Access VPN с точки зрения задачи, устройства и пользователя", "Вы знаете порты и особенности протоколов IPsec (IKE, ESP, AH), SSL/TLS VPN и WireGuard", "рассчитать, как дополнительные заголовки туннеля влияют на MTU и MSS", "проанализировать, почему туннель не поднимается при несовпадении параметров предложения IKE", "обосновать механизмы безопасности VPN (шифрование, целостность, аутентификация, PFS, MFA) и находить слабые настройки"], "plan": ["VPN tushunchasi", "Виды VPN (Site-to-Site, Remote Access)", "Механизмы безопасности VPN"], "file": "09_VPN_texnologiyasi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "tmb", "title": "Технология VPN", "lead": "Головной офис банка находится в Ташкенте, филиал — в Андижане. Выделенный канал (leased line) между ними дорогой, а Интернет дешёвый, но открытый. А главному бухгалтеру нужно из дома заходить на сервер 1С. Администратор решает обе проблемы одной технологией — <b>VPN</b>: это зашифрованный «туннель» внутри открытого Интернета. На этом уроке вы узнаете, как строится туннель, чем отличаются Site-to-Site и Remote Access VPN, как защищают IPsec, SSL/TLS и WireGuard и почему, когда «туннель не поднимается», сначала нужно сравнить параметры предложения (proposal).", "duration": "2 академических часа (80 минут)", "goals": ["объяснить понятие VPN через туннелирование, инкапсуляцию и шифрование", "Вы различаете Site-to-Site и Remote Access VPN с точки зрения задачи, устройства и пользователя", "Вы знаете порты и особенности протоколов IPsec (IKE, ESP, AH), SSL/TLS VPN и WireGuard", "рассчитать, как дополнительные заголовки туннеля влияют на MTU и MSS", "проанализировать, почему туннель не поднимается при несовпадении параметров предложения IKE", "обосновать механизмы безопасности VPN (шифрование, целостность, аутентификация, PFS, MFA) и находить слабые настройки"], "plan": ["Понятие VPN", "Виды VPN (Site-to-Site, Remote Access)", "Механизмы безопасности VPN"], "file": "09_VPN_texnologiyasi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -652,14 +652,14 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"VPN","d":"Логическая частная сеть, построенная поверх общедоступной сети (Интернета) и защищённая шифрованием и аутентификацией."},
-   {"t":"Tunnellash (tunneling)","d":"Передача пакета одного протокола внутри пакета другого протокола (инкапсуляция). Маршрутизаторы на пути видят только внешний заголовок."},
+   {"t":"Туннелирование (tunneling)","d":"Передача пакета одного протокола внутри пакета другого протокола (инкапсуляция). Маршрутизаторы на пути видят только внешний заголовок."},
    {"t":"Шлюз VPN (gateway)","d":"Устройство на конце туннеля: маршрутизатор, межсетевой экран или сервер. Шифрует и расшифровывает трафик."},
    {"t":"IPsec","d":"Набор протоколов, защищающих трафик на уровне IP: IKE (обмен ключами), ESP (шифрование + целостность), AH (только целостность)."},
    {"t":"IKE (Internet Key Exchange)","d":"Протокол, который аутентифицирует стороны и согласует общие ключи. UDP 500, через NAT — UDP 4500."},
-   {"t":"SA (Security Association)","d":"Набор параметров безопасности, о которых договорились две стороны: алгоритмы, ключи, срок действия. Однонаправленный."},
+   {"t":"Ассоциация безопасности (SA, Security Association)","d":"Набор параметров безопасности, о которых договорились две стороны: алгоритмы, ключи, срок действия. Однонаправленный."},
    {"t":"SSL/TLS VPN","d":"VPN на основе TLS (как и HTTPS). Обычно порт TCP/UDP 443, работает через клиентское приложение или браузер."},
    {"t":"WireGuard","d":"Современный компактный протокол VPN: UDP, обмен ключами Curve25519, шифрование ChaCha20-Poly1305. Встроен в ядро Linux."},
-   {"t":"Split tunneling","d":"Режим, при котором через VPN идёт только трафик внутренней сети, а остальной трафик Интернета идёт напрямую. Противоположность — full tunnel."},
+   {"t":"Раздельное туннелирование (Split tunneling)","d":"Режим, при котором через VPN идёт только трафик внутренней сети, а остальной трафик Интернета идёт напрямую. Противоположность — full tunnel."},
    {"t":"PFS (Perfect Forward Secrecy)","d":"Ключ каждой новой сессии создаётся независимым обменом Diffie-Hellman: даже если один ключ раскрыт, прежний трафик расшифровать нельзя."}
   ]
   </script></div>
@@ -813,7 +813,7 @@ h2{letter-spacing:.01em}
       <p>На стороне головного офиса (GW-T) записываются те же параметры, только <b>адрес peer</b> и <b>ACL — в зеркальном виде</b> (10.1 → 10.2). Проверка: <code>show crypto ikev2 sa</code> (статус <code>READY</code>) и <code>show crypto ipsec sa</code> (<code>#pkts encaps/decaps</code> должны расти).</p>
     </div>
     <div class="tab" data-label="Remote Access: Windows">
-      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — xodim noutbuki</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Bank-VPN" -ServerAddress "vpn.bank.example.uz" `
+      <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — ноутбук сотрудника</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Bank-VPN" -ServerAddress "vpn.bank.example.uz" `
           -TunnelType Ikev2 -EncryptionLevel Maximum -AuthenticationMethod Eap `
           -SplitTunneling -RememberCredential
 PS C:\&gt; Add-VpnConnectionRoute -ConnectionName "Bank-VPN" -DestinationPrefix 10.1.0.0/16
@@ -853,7 +853,7 @@ peer: Hx3...q0=
   <h3>Другие виды и устаревшие протоколы</h3>
   <div class="table-wrap"><div class="cap">Таблица 9.2. Протоколы VPN, их порты и сегодняшний статус</div>
   <table><thead><tr><th>Протокол</th><th>Транспорт / порт</th><th>Статус</th></tr></thead><tbody>
-    <tr><td>IPsec IKEv2 (ESP)</td><td>UDP 500, UDP 4500 (NAT-T), IP protokol 50 (ESP)</td><td>Стандарт, основной выбор для Site-to-Site</td></tr>
+    <tr><td>IPsec IKEv2 (ESP)</td><td>UDP 500, UDP 4500 (NAT-T), IP-протокол 50 (ESP)</td><td>Стандарт, основной выбор для Site-to-Site</td></tr>
     <tr><td>IPsec AH</td><td>IP-протокол 51</td><td>Только целостность, не шифрует, не работает с NAT — применяется редко</td></tr>
     <tr><td>SSL/TLS VPN (AnyConnect, FortiClient, SSTP)</td><td>TCP 443 (+ часто UDP/DTLS 443)</td><td>Самый популярный для Remote Access: легко проходит через межсетевые экраны</td></tr>
     <tr><td>OpenVPN</td><td>UDP 1194, может быть и TCP 443</td><td>Открытый код, широко распространён</td></tr>
@@ -873,7 +873,7 @@ for _ in range(n):
     # mos keladigan tarmoqlarni toping va eng uzun prefiksni tanlang
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"10.1.0.0/16 10.1.5.0/24 172.16.0.0/12\n3\n10.1.5.20\n8.8.8.8\n172.20.1.1","out":"10.1.5.20 → VPN (10.1.5.0/24)\n8.8.8.8 → Internet\n172.20.1.1 → VPN (172.16.0.0/12)"},{"in":"10.0.0.0/8\n2\n10.250.1.1\n11.0.0.1","out":"10.250.1.1 → VPN (10.0.0.0/8)\n11.0.0.1 → Internet"},{"in":"192.168.10.0/24 192.168.0.0/16\n2\n192.168.10.255\n192.169.0.1","out":"192.168.10.255 → VPN (192.168.10.0/24)\n192.169.0.1 → Internet","nom":"chegaraviy manzillar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"10.1.0.0/16 10.1.5.0/24 172.16.0.0/12\n3\n10.1.5.20\n8.8.8.8\n172.20.1.1","out":"10.1.5.20 → VPN (10.1.5.0/24)\n8.8.8.8 → Internet\n172.20.1.1 → VPN (172.16.0.0/12)"},{"in":"10.0.0.0/8\n2\n10.250.1.1\n11.0.0.1","out":"10.250.1.1 → VPN (10.0.0.0/8)\n11.0.0.1 → Internet"},{"in":"192.168.10.0/24 192.168.0.0/16\n2\n192.168.10.255\n192.169.0.1","out":"192.168.10.255 → VPN (192.168.10.0/24)\n192.169.0.1 → Internet","nom":"граничные адреса"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 tarmoqlar = [ipaddress.ip_network(x) for x in input().split()]
@@ -937,7 +937,7 @@ for _ in range(n):
   <script>
   (function(){
     var W=document.getElementById('m09-ike'); if(!W) return;
-    var F=[['enc','Шифрование',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','Группа DH',['14','19','20','5','2']],['psk','PSK','text'],['peer','Адрес пира','text'],['loc','Локальная сеть','text'],['rem','Masofaviy tarmoq','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','нет']]];
+    var F=[['enc','Шифрование',['aes-cbc-256','aes-cbc-128','aes-gcm-256','3des']],['int','Yaxlitlik',['sha256','sha384','sha1','md5']],['dh','Группа DH',['14','19','20','5','2']],['psk','PSK','text'],['peer','Адрес пира','text'],['loc','Локальная сеть','text'],['rem','Удалённая сеть','text'],['ts','Transform-set',['esp-aes 256 esp-sha256-hmac','esp-aes 128 esp-sha256-hmac','esp-3des esp-md5-hmac']],['pfs','PFS',['group14','нет']]];
     var T0={enc:'aes-cbc-256',int:'sha256',dh:'14',psk:'Uz-Bank!Filial#2026',peer:'203.0.113.20',loc:'10.1.0.0/16',rem:'10.2.0.0/16',ts:'esp-aes 256 esp-sha256-hmac',pfs:'group14'};
     var A0={enc:'aes-cbc-256',int:'sha1',dh:'5',psk:'Uz-Bank!Filial#2026 ',peer:'198.51.100.1',loc:'10.2.0.0/16',rem:'10.1.0.0/24',ts:'esp-3des esp-md5-hmac',pfs:'нет'};
     function build(side,vals,ro){ var box=W.querySelector('[data-s="'+side+'"]'); var h=box.querySelector('h5').outerHTML;
@@ -958,7 +958,7 @@ for _ in range(n):
       ln('IKE_SA_INIT  → proposal: '+a.enc+'/'+a.int+'/group '+a.dh);
       if(a.enc!==t.enc||a.int!==t.int||a.dh!==t.dh){ var d=[]; if(a.enc!==t.enc) d.push('shifrlash'); if(a.int!==t.int) d.push('yaxlitlik'); if(a.dh!==t.dh) d.push('Группа DH');
         ln('IKE_SA_INIT  ← NOTIFY: NO_PROPOSAL_CHOSEN','e'); ln('# Фаза 1: предложения не совпадают ('+d.join(', ')+'). Хотя бы одно одинаковое предложение (proposal) должно быть у обеих сторон.','w'); fin(); return; }
-      ln('IKE_SA_INIT  ← OK, DH group '+a.dh+' kelishildi','k');
+      ln('IKE_SA_INIT  ← OK, DH group '+a.dh+' согласовано','k');
       if(a.psk!==t.psk){ ln('IKE_AUTH     → AUTH (pre-share)'); ln('IKE_AUTH     ← NOTIFY: AUTHENTICATION_FAILED','e'); ln('# PSK не совпадает. Проверьте символы, регистр букв и пробел в конце!','w'); fin(); return; }
       ln('IKE_AUTH     ← OK: IKE SA READY (фаза 1 готова)','k');
       function norm(s){ return s.trim(); }
@@ -996,7 +996,7 @@ for _ in range(n):
     # davom ettiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:02 OK kassir1 10.2.5.17\n2026-11-20 09:02 FAIL bosh_bux 91.4.4.4\n2026-11-20 09:03 FAIL kassir1 10.2.5.17\n2026-11-20 09:05 OK bosh_bux 10.2.0.44","out":"bosh_bux: 3 ta xato, IP: 85.10.1.7,91.4.4.4"},{"in":"2\n2026-11-21 10:00 OK a 1.1.1.1\n2026-11-21 10:01 FAIL a 1.1.1.1","out":"Shubhali urinish yo‘q"},{"in":"7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6\nd t FAIL admin 6.6.6.6\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 7.7.7.7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6","out":"admin: 4 ta xato, IP: 6.6.6.6,7.7.7.7\nzuhra: 3 ta xato, IP: 5.5.5.5","nom":"ikki hujum, alifbo tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:01 FAIL bosh_bux 85.10.1.7\n2026-11-20 09:02 OK kassir1 10.2.5.17\n2026-11-20 09:02 FAIL bosh_bux 91.4.4.4\n2026-11-20 09:03 FAIL kassir1 10.2.5.17\n2026-11-20 09:05 OK bosh_bux 10.2.0.44","out":"bosh_bux: 3 ta xato, IP: 85.10.1.7,91.4.4.4"},{"in":"2\n2026-11-21 10:00 OK a 1.1.1.1\n2026-11-21 10:01 FAIL a 1.1.1.1","out":"Shubhali urinish yo‘q"},{"in":"7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6\nd t FAIL admin 6.6.6.6\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 7.7.7.7\nd t FAIL zuhra 5.5.5.5\nd t FAIL admin 6.6.6.6","out":"admin: 4 ta xato, IP: 6.6.6.6,7.7.7.7\nzuhra: 3 ta xato, IP: 5.5.5.5","nom":"две атаки, алфавитный порядок"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xato = {}
@@ -1017,7 +1017,7 @@ for l in shubhali:
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте в симуляторе"><script type="application/json">
   [{"t":"Только пробел в конце PSK","task":"<p>В симуляторе IKE исправьте peer и предложения на GW-A, но оставьте пробел в конце PSK.</p>","predict":{"q":"На каком этапе остановится?","o":["IKE_SA_INIT — NO_PROPOSAL_CHOSEN","IKE_AUTH — AUTHENTICATION_FAILED","CREATE_CHILD — TS_UNACCEPTABLE","Туннель поднимется"],"a":1},"result":"<code>AUTHENTICATION_FAILED</code>","why":"Предложения совпадают, DH согласован, но при аутентификации значения, вычисленные двумя сторонами, различаются: даже один пробел в PSK означает другой ключ.","more":"На настоящих маршрутизаторах эта ошибка часто появляется при копировании конфигурации из текстового редактора."},
-   {"t":"Masofaviy tarmoq /24","task":"<p>Все параметры фазы 1 верны, только «Удалённая сеть» = <code>10.1.0.0/24</code>.</p>","predict":{"q":"Natija?","o":["Tunnel UP","Фаза 1 успешна, фаза 2 TS_UNACCEPTABLE","1-faza NO_PROPOSAL_CHOSEN","Peer не отвечает"],"a":1},"result":"IKE SA READY, затем <code>TS_UNACCEPTABLE</code>","why":"Traffic selector (ACL) должны быть точным зеркалом друг друга: Ташкент ожидает 10.1.0.0/16 ↔ 10.2.0.0/16."},
+   {"t":"Удалённая сеть /24","task":"<p>Все параметры фазы 1 верны, только «Удалённая сеть» = <code>10.1.0.0/24</code>.</p>","predict":{"q":"Результат?","o":["Tunnel UP","Фаза 1 успешна, фаза 2 TS_UNACCEPTABLE","Фаза 1 NO_PROPOSAL_CHOSEN","Peer не отвечает"],"a":1},"result":"IKE SA READY, затем <code>TS_UNACCEPTABLE</code>","why":"Traffic selector (ACL) должны быть точным зеркалом друг друга: Ташкент ожидает 10.1.0.0/16 ↔ 10.2.0.0/16."},
    {"t":"«Работает» с 3DES","task":"<p>Исправьте на GW-A peer, параметры фазы 1, PSK и сети, но оставьте transform-set в виде <code>esp-3des esp-md5-hmac</code> (сторона Ташкента не меняется).</p>","predict":{"q":"Поднимется ли туннель?","o":["Да, но аудит говорит о слабости","Нет: в фазе 2 NO_PROPOSAL_CHOSEN","Нет: AUTHENTICATION_FAILED","Да, аудит зелёный"],"a":1},"result":"<code>NO_PROPOSAL_CHOSEN (transform-set)</code>","why":"Ташкент принимает только AES-256/SHA-256. Если бы 3DES было с обеих сторон, туннель бы поднялся — и это самый опасный случай: «работает», но слабо."}]
   </script></div>
 </section>
@@ -1062,7 +1062,7 @@ for l in shubhali:
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 9"><script type="application/json">
-  [{"q":"В чём основная идея VPN?","o":["Частная связь поверх общедоступной сети через защищённый туннель","Увеличение скорости интернета","Экономия IP-адресов","Усиление сигнала Wi-Fi"],"a":0,"e":"Tunnellash + kriptografiya."},
+  [{"q":"В чём основная идея VPN?","o":["Частная связь поверх общедоступной сети через защищённый туннель","Увеличение скорости интернета","Экономия IP-адресов","Усиление сигнала Wi-Fi"],"a":0,"e":"Туннелирование + криптография."},
    {"q":"Какой вид VPN подходит для постоянного соединения филиала банка с головным офисом?","o":["Site-to-Site","Remote Access","Client-to-Client","PPTP"],"a":0,"e":"Постоянный туннель между шлюзами двух сетей."},
    {"q":"Какой порт использует IKE (без NAT)?","o":["UDP 500","TCP 443","UDP 1194","TCP 1723"],"a":0,"e":"Через NAT — UDP 4500."},
    {"q":"Какой протокол IPsec шифрует трафик?","o":["ESP","AH","IKE","GRE"],"a":0,"e":"ESP (IP-протокол 50) — шифрование и целостность."},
@@ -1100,7 +1100,7 @@ for l in shubhali:
     <li>Постройте туннель в Packet Tracer (или с WireGuard на двух виртуальных машинах Linux) и приложите результат <code>show crypto ipsec sa</code> / <code>wg show</code>.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Банк: головной офис в Ташкенте + филиалы в Андижане и Намангане (hub-and-spoke IPsec), 15 удалённых сотрудников.","Университет: кампус + 2 учебных корпуса, преподаватели заходят в админ-панель HEMIS из дома (SSL VPN + MFA).","Районный хокимият: хокимият + 5 офисов махалли, доступ только к системе документооборота.","Стартап IT Park: офис + виртуальная сеть в облаке (Site-to-Site IPsec) + 20 разработчиков (WireGuard).","Сеть больницы: центральная больница + 3 поликлиники, доступ к серверу PACS, врачи из дома.","Торговая сеть: кассы 10 магазинов к центральному серверу (Site-to-Site), Remote Access для аудиторов.","Logistika (Uzum ombori modeli): ombor, saralash markazi, ofis; skaner qurilmalari ofis serverlariga.","Школы: районный отдел народного образования + 8 школ, доступ к серверу электронного журнала.","Сеть гостиниц: гостиницы Самарканда, Бухары и Хивы подключаются к системе бронирования.","Завод: производственный цех (SCADA) и офис; временный ограниченный VPN для инженера подрядчика.","Нотариальные конторы: 4 конторы к единому серверу реестра, аутентификация только по сертификату.","Для клиентов интернет-провайдера: схема предложения корпоративному клиенту услуги Site-to-Site."]
+  ["Банк: головной офис в Ташкенте + филиалы в Андижане и Намангане (hub-and-spoke IPsec), 15 удалённых сотрудников.","Университет: кампус + 2 учебных корпуса, преподаватели заходят в админ-панель HEMIS из дома (SSL VPN + MFA).","Районный хокимият: хокимият + 5 офисов махалли, доступ только к системе документооборота.","Стартап IT Park: офис + виртуальная сеть в облаке (Site-to-Site IPsec) + 20 разработчиков (WireGuard).","Сеть больницы: центральная больница + 3 поликлиники, доступ к серверу PACS, врачи из дома.","Торговая сеть: кассы 10 магазинов к центральному серверу (Site-to-Site), Remote Access для аудиторов.","Логистика (модель склада Uzum): склад, сортировочный центр, офис; сканеры — к офисным серверам.","Школы: районный отдел народного образования + 8 школ, доступ к серверу электронного журнала.","Сеть гостиниц: гостиницы Самарканда, Бухары и Хивы подключаются к системе бронирования.","Завод: производственный цех (SCADA) и офис; временный ограниченный VPN для инженера подрядчика.","Нотариальные конторы: 4 конторы к единому серверу реестра, аутентификация только по сертификату.","Для клиентов интернет-провайдера: схема предложения корпоративному клиенту услуги Site-to-Site."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1321,7 +1321,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

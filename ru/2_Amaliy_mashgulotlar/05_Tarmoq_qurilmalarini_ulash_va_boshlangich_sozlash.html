@@ -668,8 +668,8 @@ h2{letter-spacing:.01em}
   <table><thead><tr><th>Подключение</th><th>Кабель</th><th>Причина</th></tr></thead><tbody>
     <tr><td>PC — коммутатор</td><td>верно</td><td>разные группы: PC передаёт по паре 1,2, коммутатор принимает по 1,2</td></tr>
     <tr><td>Маршрутизатор — коммутатор</td><td>верно</td><td>порт маршрутизатора «как у PC» (MDI)</td></tr>
-    <tr><td>Коммутатор — коммутатор</td><td>kesishgan</td><td>оба MDI-X — нужно поменять пары местами</td></tr>
-    <tr><td>PC — PC, PC — маршрутизатор, маршрутизатор — маршрутизатор</td><td>kesishgan</td><td>оба MDI</td></tr>
+    <tr><td>Коммутатор — коммутатор</td><td>перекрёстный</td><td>оба MDI-X — нужно поменять пары местами</td></tr>
+    <tr><td>PC — PC, PC — маршрутизатор, маршрутизатор — маршрутизатор</td><td>перекрёстный</td><td>оба MDI</td></tr>
     <tr><td>PC (USB/COM) — порт CONSOLE</td><td>консольный (rollover)</td><td>это не сеть, а последовательный порт</td></tr>
   </tbody></table></div>
   <div class="grid c3">
@@ -834,8 +834,8 @@ h2{letter-spacing:.01em}
       else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Подсказка: '+why+')','c'); } }
     function diag(from,ip){
       if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'На Vlan1 нет IP'; if(v.shut) return 'interface vlan 1 выключен — no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 выключен'; if(!same(ip,v.ip,v.mask)) return 'адрес в другой сети — нужны шлюз и маршруты на маршрутизаторе'; }
-      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'Интерфейс G0/0 на R1 выключен (administratively down)'; if(!g.ip) return 'Нет IP- адресов в R1 G0/0'; } }
-      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 выключен — no shutdown'; if(!g2.ip) return 'Нет IP- адресов в G0/0'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'выключен Gi0/1 со стороны коммутатора'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'выключен интерфейс Vlan1 коммутатора'; }
+      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'Интерфейс G0/0 на R1 выключен (administratively down)'; if(!g.ip) return 'На R1 G0/0 нет IP'; } }
+      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 выключен — no shutdown'; if(!g2.ip) return 'На G0/0 нет IP'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'выключен Gi0/1 со стороны коммутатора'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'выключен интерфейс Vlan1 коммутатора'; }
       return ''; }
     function gen(d,b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } d.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 2 seconds)','g'); check(); }
     var HELP={exec:'enable  ping  show  exit',priv:'configure  copy  disable  ping  show  write  exit',conf:'banner  crypto  enable  hostname  interface  ip  line  no  service  username  do  end  exit',ifc:'description  ip  no  shutdown  switchport  do  end  exit',ifr:'description  no  shutdown  switchport  do  end  exit',line:'login  password  transport  exec-timeout  logging  do  end  exit'};
@@ -955,7 +955,7 @@ h2{letter-spacing:.01em}
   [{"t":"IP на порту коммутатора","task":"<p>На SW1 введите <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code>.</p>","predict":{"q":"Что произойдёт?","o":["IP принимается","Ошибка: порту 2-го уровня IP не назначают","Коммутатор перезагрузится","Порт выключится"],"a":1},"result":"<code>% Invalid input</code> (в симуляторе — с пояснением)","why":"Порты коммутатора 2-го уровня передают кадры, IP-адрес им не свойственен. Адрес управления — <code>interface vlan 1</code> (SVI).","more":"На L3-коммутаторах порт можно сделать маршрутизируемым командой <code>no switchport</code> — это другая тема."},
    {"t":"Коммутатор без шлюза","task":"<p>На SW1 задан только IP на Vlan1, <code>ip default-gateway</code> нет. Администратор из другого здания (10.0.5.20) хочет подключиться по SSH.</p>","predict":{"q":"Будет ли соединение?","o":["Да, ведь IP есть","Нет: коммутатор не знает, куда слать ответ в другую сеть","Только по telnet","Проходит только ping"],"a":1},"result":"Не подключается (запрос приходит, ответ не возвращается)","why":"Чтобы ответить 10.0.5.20, коммутатор должен знать шлюз.","more":"Поэтому многие проблемы «SSH на коммутатор не работает» решаются одной строкой."},
    {"t":"Vlan1 up/down","task":"<p>На SW1 для <code>interface vlan 1</code> заданы IP и <code>no shutdown</code>, но все физические порты выключены.</p>","predict":{"q":"Каково состояние Vlan1 в show ip int brief?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"Чтобы протокол SVI был «up», в этой VLAN должен быть хотя бы один активный порт.","more":"Поэтому, выключая порты, оставляйте uplink (Gi0/1) включённым!"},
-   {"t":"Закрыть Telnet","task":"<p>На SW1 <code>line vty 0 15</code> → <code>transport input ssh</code>. С PC1 — <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet откроется","Соединение отклоняется","SSH откроется автоматически","Коммутатор выключится"],"a":1},"result":"<code>Connect failed</code> (порт 23 закрыт)","why":"vty теперь принимает только SSH.","more":"Это один из первых пунктов проверки в аудите безопасности."}]
+   {"t":"Закрыть Telnet","task":"<p>На SW1 <code>line vty 0 15</code> → <code>transport input ssh</code>. С PC1 — <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Результат?","o":["Telnet откроется","Соединение отклоняется","SSH откроется автоматически","Коммутатор выключится"],"a":1},"result":"<code>Connect failed</code> (порт 23 закрыт)","why":"vty теперь принимает только SSH.","more":"Это один из первых пунктов проверки в аудите безопасности."}]
   </script></div>
 </section>
 
@@ -1009,7 +1009,7 @@ for _ in range(n):
     nom = q[0]
     # Status va Protocol ni ajrating (administratively down — ikki so‘z!)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"hammasi ishlaydi"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"всё работает"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ok = 0
@@ -1034,7 +1034,7 @@ print(f"Ishlayapti: {ok} / {n}")
 n = int(input())
 cfg = [input() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"zavod holatiga yaqin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"близко к заводскому состоянию"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 cfg = [input().strip() for _ in range(n)]
@@ -1065,7 +1065,7 @@ ip = input().strip()
 mask = input().strip()
 gw = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"название с пробелом"}]</script>
   <script type="text/plain" class="yechim">
 host = input().strip()
 ip = input().strip()
@@ -1116,7 +1116,7 @@ band = set(map(int, input().split()))
 # 1) bo‘sh portlarning uzluksiz oraliqlarini toping
 # 2) ularni 5 tadan guruhlab buyruq yasang
     </script>
-    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 ta oraliq"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 ta yakka port — ikki buyruq"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"hamma port bo‘sh"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48 portli switch"}]</script>
+    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 диапазона"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 отдельных портов — две команды"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"все порты свободны"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48-портовый коммутатор"}]</script>
     <script type="text/plain" class="yechim">
 P = int(input())
 band = set(map(int, input().split()))
@@ -1145,9 +1145,9 @@ for i in range(0, len(oraliq), 5):
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Куда назначают IP-адрес управления коммутатору 2-го уровня?","o":["interface vlan 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Физические порты на 2-м уровне; IP — на виртуальном интерфейсе."},
    {"q":"Что нужно, чтобы коммутатор мог ответить компьютеру администратора из другой сети?","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"Коммутатор 2-го уровня не маршрутизирует — ему нужен адрес шлюза."},
-   {"q":"Каковы стандартные параметры консольной сессии?","o":["9600 бод, 8N1, без управления потоком","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Консоль Cisco по умолчанию — 9600 8N1."},
+   {"q":"Каковы стандартные параметры консольной сессии?","o":["9600 бод, 8N1, без управления потоком","115200 бод, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Консоль Cisco по умолчанию — 9600 8N1."},
    {"q":"show ip interface brief: «up / down». Что это означает?","o":["Физически связь есть, но 2-й уровень (протокол) не работает","Интерфейс выключен вручную","Кабель не подключён","Всё в порядке"],"a":0,"e":"Например, не совпадает инкапсуляция или у SVI нет активного порта."},
-   {"q":"Сколько диапазонов можно указать в одной команде interface range?","o":["до 5","1 ta","до 10","cheklanmagan"],"a":0,"e":"Если больше — несколько команд или macro."}]
+   {"q":"Сколько диапазонов можно указать в одной команде interface range?","o":["до 5","1 ta","до 10","не ограничено"],"a":0,"e":"Если больше — несколько команд или macro."}]
   </script></div>
 </section>
 
@@ -1175,7 +1175,7 @@ for i in range(0, len(oraliq), 5):
     <li>Проверьте конфигурацию каждого устройства скриптом аудита из задания 4 и приложите результат.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: топология"><script type="application/json">
-  ["Кафедра университета: 1 маршрутизатор, 1 коммутатор (24 порта), 12 PC, сеть управления 10.10.1.0/24.","Филиал банка: 1 маршрутизатор, 2 коммутатора (касса и операторы), 16 PC, 172.16.20.0/24.","Отдел хокимията: 1 маршрутизатор, 1 коммутатор, 1 сервер, 10 PC, 192.168.50.0/24, только SSH.","Интернет-кафе: 1 маршрутизатор, 2 коммутатора (залы), 20 PC, 192.168.1.0/24, свободные порты закрыты.","Склад Uzum: 1 маршрутизатор, 3 коммутатора (не цепочка — звезда), 2 AP, 10.30.0.0/24.","Офис IT Park: 1 маршрутизатор, 2 коммутатора, соединённых кросс-кабелем, 14 PC, 10.50.5.0/24.","Школьный кабинет информатики: 1 маршрутизатор, 1 коммутатор, 15 ПК, принтер, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Автосалон: 1 маршрутизатор, 1 коммутатор, 8 ПК, 2 принтера, 10.88.0.0/24, баннер обязателен.","Лаборатория колледжа: 1 маршрутизатор, 2 коммутатора, 24 ПК, 10.15.0.0/24, два кабеля между коммутаторами (наблюдайте за STP)."]
+  ["Кафедра университета: 1 маршрутизатор, 1 коммутатор (24 порта), 12 PC, сеть управления 10.10.1.0/24.","Филиал банка: 1 маршрутизатор, 2 коммутатора (касса и операторы), 16 PC, 172.16.20.0/24.","Отдел хокимията: 1 маршрутизатор, 1 коммутатор, 1 сервер, 10 PC, 192.168.50.0/24, только SSH.","Интернет-кафе: 1 маршрутизатор, 2 коммутатора (залы), 20 PC, 192.168.1.0/24, свободные порты закрыты.","Склад Uzum: 1 маршрутизатор, 3 коммутатора (не цепочка — звезда), 2 AP, 10.30.0.0/24.","Офис IT Park: 1 маршрутизатор, 2 коммутатора, соединённых кросс-кабелем, 14 PC, 10.50.5.0/24.","Школьный кабинет информатики: 1 маршрутизатор, 1 коммутатор, 15 ПК, принтер, 192.168.15.0/24.","Регистратура клиники: 1 маршрутизатор, 1 коммутатор, 6 ПК, 2 IP-телефона, 10.70.1.0/24.","Супермаркет: 1 маршрутизатор, 1 коммутатор, 8 касс, 1 сервер, 172.20.0.0/24.","Ресепшен гостиницы: 1 маршрутизатор, 1 коммутатор, 5 ПК, 1 AP, 192.168.88.0/24.","Автосалон: 1 маршрутизатор, 1 коммутатор, 8 ПК, 2 принтера, 10.88.0.0/24, баннер обязателен.","Лаборатория колледжа: 1 маршрутизатор, 2 коммутатора, 24 ПК, 10.15.0.0/24, два кабеля между коммутаторами (наблюдайте за STP)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1396,7 +1396,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

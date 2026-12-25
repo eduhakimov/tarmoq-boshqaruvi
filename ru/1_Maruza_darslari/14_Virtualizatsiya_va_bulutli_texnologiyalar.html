@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Virtualizatsiya (virtualization)","d":"Технология разделения одного физического ресурса (сервера, диска, сети) на несколько логических, изолированных друг от друга."},
+   {"t":"Виртуализация (virtualization)","d":"Технология разделения одного физического ресурса (сервера, диска, сети) на несколько логических, изолированных друг от друга."},
    {"t":"Гипервизор (hypervisor, VMM)","d":"Программный слой, создающий виртуальные машины и распределяющий между ними физические CPU, RAM, диски и сеть."},
    {"t":"Виртуальная машина (VM)","d":"«Программный компьютер» с собственной операционной системой, vCPU, vRAM, виртуальным диском и виртуальной сетевой картой."},
    {"t":"Хост / гость (host / guest)","d":"Хост — физический сервер с установленным гипервизором; гость — операционная система виртуальной машины внутри него."},
    {"t":"Виртуальный коммутатор (vSwitch)","d":"Программный коммутатор внутри гипервизора: связывает VM между собой и с физической сетью, поддерживает VLAN."},
-   {"t":"Konteyner (container)","d":"Лёгкая изолированная среда, разделяющая ядро ОС хоста (Docker). Легче VM, но изоляция слабее."},
+   {"t":"Контейнер (container)","d":"Лёгкая изолированная среда, разделяющая ядро ОС хоста (Docker). Легче VM, но изоляция слабее."},
    {"t":"IaaS / PaaS / SaaS","d":"Модели облачных услуг: инфраструктура (VM, сеть), платформа (готовая среда, база), готовая программа (Gmail, Microsoft 365)."},
    {"t":"SDDC","d":"Software-Defined Data Center — центр, где вычисления, сеть и хранение полностью виртуализированы и управляются программно."},
    {"t":"Живая миграция (live migration)","d":"Перенос работающей VM с одного хоста на другой без остановки (vMotion, Hyper-V Live Migration)."},
@@ -701,7 +701,7 @@ h2{letter-spacing:.01em}
   </tbody></table></div>
   <p><b>Модели развёртывания:</b> <b>публичное</b> (public — AWS, Azure, Google Cloud, Yandex Cloud), <b>частное</b> (private — собственная облачная платформа организации, например на базе OpenStack или VMware), <b>общественное</b> (community — общее для организаций одной отрасли), <b>гибридное</b> (hybrid — частное и публичное облако вместе, например персональные данные в местном ЦОД, а веб-сайт в публичном облаке).</p>
   <div class="w-match" data-title="Определите модель услуг"><script type="application/json">
-  [["Студент пользуется университетской почтой Microsoft 365","SaaS"],["Администратор создаёт в облаке VM с Ubuntu и ставит Nginx","IaaS"],["Разработчик загружает код, а сервером и ОС управляет провайдер","PaaS"],["Банк управляет кластером виртуализации на серверах в собственном здании","On-premise (xususiy)"],["Часть системы в локальном ЦОДе, часть в публичном облаке","Гибридное облако"]]
+  [["Студент пользуется университетской почтой Microsoft 365","SaaS"],["Администратор создаёт в облаке VM с Ubuntu и ставит Nginx","IaaS"],["Разработчик загружает код, а сервером и ОС управляет провайдер","PaaS"],["Банк управляет кластером виртуализации на серверах в собственном здании","On-premise (частное)"],["Часть системы в локальном ЦОДе, часть в публичном облаке","Гибридное облако"]]
   </script></div>
 
   <div class="callout info"><span class="ct">Контекст Узбекистана</span><p>Из-за требования хранить персональные данные на территории страны многие организации выбирают <b>гибридную</b> модель: база клиентов — в частном облаке в местном центре обработки данных, а публичный веб-сайт, CDN или тестовые среды — в публичном облаке. Администратор должен уметь управлять обоими мирами как одной сетью (через VPN или выделенный канал).</p></div>
@@ -846,21 +846,21 @@ az vm list -g rg-andijan -o table</pre>
   (function(){
     var w=document.getElementById('m14-hv'); if(!w) return;
     var CORES=16, RAM=128;
-    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Veb (LMS)',c:4,r:16},db:{n:'База (SQL)',c:8,r:48},file:{n:'Fayl server',c:2,r:8},mail:{n:'Почта',c:4,r:16},hemis:{n:'Приложение HEMIS',c:6,r:24}};
+    var TPL={dc:{n:'AD DC',c:2,r:8},web:{n:'Веб (LMS)',c:4,r:16},db:{n:'База (SQL)',c:8,r:48},file:{n:'Файловый сервер',c:2,r:8},mail:{n:'Почта',c:4,r:16},hemis:{n:'Приложение HEMIS',c:6,r:24}};
     var hosts=[{up:true,vms:[]},{up:true,vms:[]},{up:true,vms:[]}], seq=0;
     var pal=w.querySelector('.m14-pal'), box=w.querySelector('.m14-hosts'), log=w.querySelector('.m14-log');
     Object.keys(TPL).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent='+ '+TPL[k].n+' ('+TPL[k].c+' vCPU, '+TPL[k].r+' GB)';b.addEventListener('click',function(){add(k);});pal.appendChild(b);});
     function load(h){return h.vms.reduce(function(a,v){a.c+=TPL[v.k].c;a.r+=TPL[v.k].r;return a;},{c:0,r:0});}
     function best(need){var bi=-1,bf=-1;hosts.forEach(function(h,i){if(!h.up)return;var l=load(h),free=RAM-l.r;if(free>=need&&free>bf){bf=free;bi=i;}});return bi;}
     function add(k,silent){var i=best(TPL[k].r);if(i<0){if(!silent)log.innerHTML=':ik-yoq: '+TPL[k].n+' для '+TPL[k].r+' ГБ свободной RAM нет ни на одном работающем хосте.';return false;}
-      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Xost-'+(i+1)+' (больше всего свободной RAM).';draw();return true;}
+      hosts[i].vms.push({k:k,id:++seq,mig:false});if(!silent)log.innerHTML=':ik-ok: '+TPL[k].n+' → Хост-'+(i+1)+' (больше всего свободной RAM).';draw();return true;}
     function fail(i){
-      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Xost-'+(i+1)+' перезапущен. VM остаются на месте (позже их можно вернуть вручную для балансировки).';draw();return;}
+      if(!hosts[i].up){hosts[i].up=true;log.innerHTML=':ik-ok: Хост-'+(i+1)+' перезапущен. VM остаются на месте (позже их можно вернуть вручную для балансировки).';draw();return;}
       var up=hosts.filter(function(h){return h.up;}).length;
       if(up<=1){log.innerHTML=':ik-ogoh: Нельзя отключить последний хост.';return;}
       hosts[i].up=false; var orphan=hosts[i].vms; hosts[i].vms=[]; var lost=[];
       orphan.sort(function(a,b){return TPL[b.k].r-TPL[a.k].r;}).forEach(function(v){var j=best(TPL[v.k].r);if(j<0){lost.push(TPL[v.k].n);}else{v.mig=true;hosts[j].vms.push(v);}});
-      var m=':ik-ogoh: <b>Xost-'+(i+1)+' вышел из строя!</b> HA перезапустила его VM на оставшихся хостах (выделены синим).';
+      var m=':ik-ogoh: <b>Хост-'+(i+1)+' вышел из строя!</b> HA перезапустила его VM на оставшихся хостах (выделены синим).';
       if(lost.length) m+='<br>:ik-yoq: <b>Не поместились:</b> '+lost.join(', ')+' — эти службы остановились. Кластер не отвечает требованию N+1: загрузка RAM на каждом хосте не должна была превышать примерно '+Math.round((up-1)/up*100)+'%.';
       else m+='<br>:ik-ok: Все VM поместились — кластер соответствует N+1.';
       log.innerHTML=m; draw();
@@ -871,9 +871,9 @@ az vm list -g rg-andijan -o table</pre>
         var l=load(h), d=document.createElement('div'); d.className='m14-h'+(h.up?'':' down');
         var rp=l.r/RAM*100, cp=l.c/CORES;
         var rc=rp>90?'var(--bad)':rp>70?'var(--warn)':'var(--ok)';
-        d.innerHTML='<h5><span>Xost-'+(i+1)+(h.up?'':' (выкл.)')+'</span><button type="button">'+(h.up?'Отказ':'Включить снова')+'</button></h5>'+
+        d.innerHTML='<h5><span>Хост-'+(i+1)+(h.up?'':' (выкл.)')+'</span><button type="button">'+(h.up?'Отказ':'Включить снова')+'</button></h5>'+
           '<div class="m14-s">RAM '+l.r+' / '+RAM+' GB</div><div class="m14-bar"><i style="width:'+Math.min(100,rp)+'%;background:'+rc+'"></i></div>'+
-          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' ядро → соотношение '+cp.toFixed(2)+':1'+(cp>4?' (yuqori!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
+          '<div class="m14-s">vCPU '+l.c+' / '+CORES+' ядро → соотношение '+cp.toFixed(2)+':1'+(cp>4?' (высокая!)':'')+'</div><div class="m14-bar"><i style="width:'+Math.min(100,cp/4*100)+'%;background:'+(cp>4?'var(--bad)':cp>3?'var(--warn)':'var(--ok)')+'"></i></div><div class="m14-v"></div>';
         var vv=d.querySelector('.m14-v');
         h.vms.forEach(function(v,j){var s=document.createElement('span');s.className='m14-vm'+(v.mig?' mig':'');s.textContent=TPL[v.k].n;s.title='Удаление';s.addEventListener('click',function(){h.vms.splice(j,1);draw();});vv.appendChild(s);});
         d.querySelector('h5 button').addEventListener('click',function(){fail(i);});
@@ -993,9 +993,9 @@ print(f"Yillik tejam (sovutish bilan): {tejam:.1f} MWh")
    {"q":"Что из перечисленного — гипервизор 2-го типа (hosted)?","o":["Oracle VirtualBox","VMware ESXi","Microsoft Hyper-V Server","KVM"],"a":0,"e":"VirtualBox работает как программа поверх обычной ОС."},
    {"q":"Что по определению NIST НЕ является свойством облака:","o":["Обязательный физический сервер, выделенный одному пользователю","Быстрая эластичность","Измеряемая услуга","Самообслуживание"],"a":0,"e":"Напротив, облако основано на пуле ресурсов и multi-tenancy."},
    {"q":"Разработчик только загружает код, а ОС и runtime управляет провайдер. Какая это модель?","o":["PaaS","IaaS","SaaS","On-premise"],"a":0,"e":"Платформа как услуга."},
-   {"q":"Какой тип коммутатора Hyper-V выводит VM в физическую LAN?","o":["External","Internal","Private","Loopback"],"a":0,"e":"External привязывается к физической сетевой карте."},
-   {"q":"Какое расширение у файла виртуального диска Hyper-V?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — o‘rnatish obrazi."},
-   {"q":"Как называется перенос работающей VM на другой хост без остановки?","o":["Живая миграция (live migration)","Snapshot","Klonlash","Konsolidatsiya"],"a":0,"e":"vMotion, Hyper-V Live Migration, virsh migrate --live."},
+   {"q":"Какой тип коммутатора Hyper-V выводит VM в физическую LAN?","o":["External","Internal","Private","Петлевой интерфейс (Loopback)"],"a":0,"e":"External привязывается к физической сетевой карте."},
+   {"q":"Какое расширение у файла виртуального диска Hyper-V?","o":[".vhdx",".vmdk",".qcow2",".iso"],"a":0,"e":".vmdk — VMware, .qcow2 — KVM, .iso — установочный образ."},
+   {"q":"Как называется перенос работающей VM на другой хост без остановки?","o":["Живая миграция (live migration)","Снимок (Snapshot)","Клонирование","Консолидация"],"a":0,"e":"vMotion, Hyper-V Live Migration, virsh migrate --live."},
    {"q":"Выше какого примерно уровня не должна подниматься загрузка RAM каждого хоста в кластере из 4 хостов для N+1?","o":["75%","50%","95%","25%"],"a":0,"e":"Если один хост отключится, его нагрузка распределится на оставшиеся 3: (n−1)/n = 3/4."},
    {"q":"Что такое VM escape?","o":["Несанкционированный «побег» из гостевой ОС в гипервизор или хост","Перенос VM на другой хост","Удаление VM","Выход из VM в интернет"],"a":0,"e":"Это нарушение изоляции — одна из самых опасных угроз."},
    {"q":"За что отвечает провайдер в модели разделённой ответственности?","o":["Безопасность дата-центров, физических серверов и гипервизора","Пароли клиента","Правила security group клиента","Обновления ОС в VM клиента"],"a":0,"e":"«Само облако» — на провайдере, «внутри облака» — на клиенте."}]
@@ -1251,7 +1251,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

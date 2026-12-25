@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/06_IP_manzillash_va_subnetlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "tmb", "title": "IP-адресация и разбиение на подсети", "lead": "Для администратора IP-адрес — это не просто цифры, а <b>ресурс</b>: его планируют, распределяют, документируют и защищают от конфликтов. На этом уроке вы изучите структуру и классы IPv4, разбиение на подсети с помощью маски и CIDR, адреса IPv6 и практические задачи составления адресного плана в реальных организациях. В каждой теме — анализатор, тренажёр или симулятор-планировщик.", "duration": "2 академических часа (80 минут)", "goals": ["прочитать IPv4-адрес в двоичном виде и определить его класс, тип (частный, публичный, специальный) и стандартную маску", "вычислять адрес сети, broadcast, диапазон и число хостов с помощью маски и префикса CIDR — вручную и с помощью Python ipaddress", "быстро решать задачи по разбиению на подсети методом «магического числа» (размера блока)", "сокращать и расширять IPv6-адрес по правилам RFC 5952 и узнавать типы адресов по префиксу", "составить с помощью VLSM план адресации, соответствующий потребностям подразделений, и превратить его в команды Cisco, Windows и Linux", "предвидеть практические проблемы: исчерпание пула DHCP, конфликт IP, пересечение сетей филиалов"], "plan": ["IPv4-адресация и классы", "Разбиение на подсети и маски", "IPv6 manzillash", "Практические вопросы распределения IP-адресов"], "file": "06_IP_manzillash_va_subnetlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "tmb", "title": "IP-адресация и разбиение на подсети", "lead": "Для администратора IP-адрес — это не просто цифры, а <b>ресурс</b>: его планируют, распределяют, документируют и защищают от конфликтов. На этом уроке вы изучите структуру и классы IPv4, разбиение на подсети с помощью маски и CIDR, адреса IPv6 и практические задачи составления адресного плана в реальных организациях. В каждой теме — анализатор, тренажёр или симулятор-планировщик.", "duration": "2 академических часа (80 минут)", "goals": ["прочитать IPv4-адрес в двоичном виде и определить его класс, тип (частный, публичный, специальный) и стандартную маску", "вычислять адрес сети, broadcast, диапазон и число хостов с помощью маски и префикса CIDR — вручную и с помощью Python ipaddress", "быстро решать задачи по разбиению на подсети методом «магического числа» (размера блока)", "сокращать и расширять IPv6-адрес по правилам RFC 5952 и узнавать типы адресов по префиксу", "составить с помощью VLSM план адресации, соответствующий потребностям подразделений, и превратить его в команды Cisco, Windows и Linux", "предвидеть практические проблемы: исчерпание пула DHCP, конфликт IP, пересечение сетей филиалов"], "plan": ["IPv4-адресация и классы", "Разбиение на подсети и маски", "Адресация IPv6", "Практические вопросы распределения IP-адресов"], "file": "06_IP_manzillash_va_subnetlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -654,9 +654,9 @@ h2{letter-spacing:.01em}
    {"t":"Адрес IPv4","d":"32-битный логический адрес, записывается 4 октетами (по 8 бит) через точку: <code>192.168.10.77</code>. Каждый октет — 0–255."},
    {"t":"Сетевая и хостовая части","d":"Левая часть адреса обозначает сеть, правая — устройство (хост) в этой сети. Границу задаёт маска."},
    {"t":"Маска сети (subnet mask)","d":"32-битное число: слева подряд 1 (биты сети), справа 0 (биты хоста). <code>255.255.255.0</code> = 24 единицы."},
-   {"t":"CIDR prefiksi","d":"Classless Inter-Domain Routing: краткая запись числа единиц в маске — <code>/24</code>, <code>/26</code>. Основа бесклассовой адресации (1993)."},
+   {"t":"Префикс CIDR","d":"Classless Inter-Domain Routing: краткая запись числа единиц в маске — <code>/24</code>, <code>/26</code>. Основа бесклассовой адресации (1993)."},
    {"t":"Адрес сети","d":"Адрес, у которого все биты хоста равны 0. «Имя» сети; устройству не присваивается."},
-   {"t":"Broadcast manzil","d":"Адрес, у которого все биты хоста равны 1: всем устройствам этой сети. Устройству не присваивается."},
+   {"t":"Широковещательный адрес","d":"Адрес, у которого все биты хоста равны 1: всем устройствам этой сети. Устройству не присваивается."},
    {"t":"Частный адрес (RFC 1918)","d":"Диапазоны, не маршрутизируемые в интернете: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code>, <code>192.168.0.0/16</code>. Выход наружу — через NAT."},
    {"t":"VLSM","d":"Variable Length Subnet Mask — деление сети на подсети разного размера: /25 для отдела со 100 хостами, /30 для канала между двумя маршрутизаторами."},
    {"t":"IPv6","d":"128-битный адрес, 8 групп по 16 бит в шестнадцатеричном виде: <code>2001:db8:acad:10::1</code>. Broadcast нет, в LAN обычно /64."},
@@ -759,14 +759,14 @@ h2{letter-spacing:.01em}
     function cls(n){ var a=n>>>24; if(a<128) return ['A',8]; if(a<192) return ['B',16]; if(a<224) return ['C',24]; if(a<240) return ['D',32]; return ['E',32]; }
     function kind(n){
       if(n===0xFFFFFFFF) return ['Ограниченный broadcast','bad'];
-      if(inN(n,'0.0.0.0',8)) return ['«Bu tarmoq» (0.0.0.0/8) — xostga berilmaydi','bad'];
+      if(inN(n,'0.0.0.0',8)) return ['«Эта сеть» (0.0.0.0/8) — хосту не назначается','bad'];
       if(inN(n,'127.0.0.0',8)) return ['Loopback (127.0.0.0/8)','warn'];
       if(inN(n,'10.0.0.0',8)||inN(n,'172.16.0.0',12)||inN(n,'192.168.0.0',16)) return ['Частный (RFC 1918) — в Интернет через NAT','ok'];
       if(inN(n,'100.64.0.0',10)) return ['CGNAT (RFC 6598) — внутренний адрес провайдера','warn'];
       if(inN(n,'169.254.0.0',16)) return ['APIPA / link-local — DHCP не ответил!','bad'];
       if(inN(n,'192.0.2.0',24)||inN(n,'198.51.100.0',24)||inN(n,'203.0.113.0',24)) return ['Для документации (RFC 5737)','warn'];
-      if(inN(n,'224.0.0.0',4)) return ['Multicast (D sinf)','warn'];
-      if(inN(n,'240.0.0.0',4)) return ['Zaxira (E sinf)','bad'];
+      if(inN(n,'224.0.0.0',4)) return ['Multicast (класс D)','warn'];
+      if(inN(n,'240.0.0.0',4)) return ['Резерв (класс E)','bad'];
       return ['Публичный — маршрутизируется в Интернете','ok'];
     }
     var ipI=$('.m06-ip'), pf=$('.m06-pf');
@@ -777,7 +777,7 @@ h2{letter-spacing:.01em}
       if(n===null){ $('.m06-bits').innerHTML='<span style="color:#FCA5A5">Адрес неверен: 4 октета, каждый 0–255.</span>'; $('.m06-tb').innerHTML=''; $('.m06-note').textContent=''; return; }
       var m=mk(p), net=(n&m)>>>0, bc=(net|(~m>>>0))>>>0, h='';
       for(var o=0;o<4;o++){ for(var b=0;b<8;b++){ var k=o*8+b; h+='<i class="'+(k<p?'n':'h')+'">'+((n>>>(31-k))&1)+'</i>'; } if(o<3) h+='<span class="d">.</span>'; }
-      h+='<span class="lb">'+n2ip(n)+'  →  tarmoq bitlari: '+p+', xost bitlari: '+(32-p)+'</span>';
+      h+='<span class="lb">'+n2ip(n)+'  →  биты сети: '+p+', биты узла: '+(32-p)+'</span>';
       $('.m06-bits').innerHTML=h;
       var c=cls(n), kd=kind(n), hosts, first, last;
       if(p===32){ hosts='1 (маршрут к одному хосту)'; first=last=n2ip(n); }
@@ -797,7 +797,7 @@ h2{letter-spacing:.01em}
       var note='';
       if(p<=30&&n===net) note=':ik-ogoh: Это <b>адрес сети</b> — его нельзя назначить компьютеру.';
       else if(p<=30&&n===bc) note=':ik-ogoh: Это <b>широковещательный адрес</b> — его нельзя назначить компьютеру.';
-      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Префикс отличается от маски класса ('+(p>c[1]?'subnetlash: '+(p-c[1])+' бит(ов) «позаимствовано» у хоста':'supernetlash/umumlashtirish')+').';
+      else if(c[0]<'D'&&p!==c[1]) note=':ik-info: Префикс отличается от маски класса ('+(p>c[1]?'разбиение на подсети: '+(p-c[1])+' бит(ов) «позаимствовано» у хоста':'supernetlash/umumlashtirish')+').';
       $('.m06-note').innerHTML=note;
     }
     ipI.addEventListener('input',render); pf.addEventListener('input',render);
@@ -808,11 +808,11 @@ h2{letter-spacing:.01em}
   </script>
 
   <div class="w-match" data-title="Адрес и его тип"><script type="application/json">
-  [["<code>172.20.5.9</code>","частный (внутри 172.16.0.0/12)"],["<code>172.40.5.9</code>","публичный (класс B, не частный)"],["<code>169.254.33.2</code>","APIPA — DHCP не ответил"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (D sinf)"],["<code>100.80.0.15</code>","CGNAT — внутренний адрес провайдера"]]
+  [["<code>172.20.5.9</code>","частный (внутри 172.16.0.0/12)"],["<code>172.40.5.9</code>","публичный (класс B, не частный)"],["<code>169.254.33.2</code>","APIPA — DHCP не ответил"],["<code>127.0.0.1</code>","loopback"],["<code>239.1.1.1</code>","multicast (класс D)"],["<code>100.80.0.15</code>","CGNAT — внутренний адрес провайдера"]]
   </script></div>
   <div class="w-tf" data-title="Быстрая проверка: тема 6.1"><script type="application/json">
   [{"s":"<code>191.255.0.1</code> — адрес класса B.","a":true,"e":"Класс B: 128–191. Двоичное начало 191 — <code>10111111</code> — начинается с «10»."},
-   {"s":"<code>172.32.0.0/16</code> xususiy tarmoq.","a":false,"e":"Частный блок B — <code>172.16.0.0/12</code>, то есть 172.16–172.31. 172.32 — публичный адрес."},
+   {"s":"<code>172.32.0.0/16</code> — частная сеть.","a":false,"e":"Частный блок B — <code>172.16.0.0/12</code>, то есть 172.16–172.31. 172.32 — публичный адрес."},
    {"s":"Если на компьютере виден адрес <code>169.254.x.x</code>, в первую очередь проверьте службу DHCP и кабель/VLAN.","a":true,"e":"APIPA — компьютер отправил DHCP Discover, но ответа не получил."},
    {"s":"Сегодняшние маршрутизаторы при выборе маршрута смотрят на класс адреса.","a":false,"e":"Современная маршрутизация бесклассовая (CIDR): каждый маршрут хранится со своим префиксом."}]
   </script></div>
@@ -889,7 +889,7 @@ import ipaddress
 s = input()
 # shu yerdan davom ettiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.5.5.100/27","out":"Tarmoq: 10.5.5.96/27\nBroadcast: 10.5.5.127\nXostlar: 30"},{"in":"172.16.7.200/23","out":"Tarmoq: 172.16.6.0/23\nBroadcast: 172.16.7.255\nXostlar: 510"},{"in":"192.168.1.66/26","out":"Tarmoq: 192.168.1.64/26\nBroadcast: 192.168.1.127\nXostlar: 62"},{"in":"10.0.0.1/31","out":"Tarmoq: 10.0.0.0/31\nBroadcast: 10.0.0.1\nXostlar: 2","nom":"/31 kanal"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.5.5.100/27","out":"Tarmoq: 10.5.5.96/27\nBroadcast: 10.5.5.127\nXostlar: 30"},{"in":"172.16.7.200/23","out":"Tarmoq: 172.16.6.0/23\nBroadcast: 172.16.7.255\nXostlar: 510"},{"in":"192.168.1.66/26","out":"Tarmoq: 192.168.1.64/26\nBroadcast: 192.168.1.127\nXostlar: 62"},{"in":"10.0.0.1/31","out":"Tarmoq: 10.0.0.0/31\nBroadcast: 10.0.0.1\nXostlar: 2","nom":"канал /31"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 s = input()
@@ -1139,7 +1139,7 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
         var h=2; while(Math.pow(2,h)-2<it.need) h++; var sz=Math.pow(2,h), p=32-h;
         if(it.need===2){ sz=4; p=30; }
         if(ptr%sz) ptr+=sz-(ptr%sz);
-        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' xost, /'+p+' требуется)'); return; }
+        if(ptr+sz>end){ bad.push(it.nom+' ('+it.need+' хостов, /'+p+' требуется)'); return; }
         var c=COL[i%COL.length];
         rows.push('<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+c+';margin-right:6px"></span>'+esc(it.nom)+'</td><td>'+it.need+'</td><td><code>'+n2ip(ptr)+'/'+p+'</code></td><td><code>'+n2ip(ptr+1)+'</code></td><td><code>'+n2ip(ptr+1)+' – '+n2ip(ptr+sz-2)+'</code></td><td>'+(sz-2)+' ('+Math.round(it.need*100/(sz-2))+'%)</td></tr>');
         bar+='<span style="width:'+(sz*100/size)+'%;background:'+c+'" title="'+esc(it.nom)+' '+n2ip(ptr)+'/'+p+'">/'+p+'</span>';
@@ -1148,13 +1148,13 @@ print("Birinchi uchtasi:", [str(s) for s in list(net.subnets(new_prefix=64))[:3]
       if(ptr<end) bar+='<span style="flex:1;background:transparent;color:var(--muted)">пусто</span>';
       $('.m06l-bar').innerHTML=bar; $('.m06l-tb').innerHTML=rows.join('');
       var need=items.reduce(function(a,x){return a+x.need;},0);
-      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' manzil. Band: '+used+' ('+Math.round(used*100/size)+'%), свободно: '+(size-used)+'. Реальная потребность '+need+' хостов, остальное — резерв на рост и потери на «округление».';
+      var t='<b>'+n2ip(base)+'/'+bp+'</b>: '+size+' адрес. Занято: '+used+' ('+Math.round(used*100/size)+'%), свободно: '+(size-used)+'. Реальная потребность '+need+' хостов, остальное — резерв на рост и потери на «округление».';
       if(bad.length) t='<span style="color:var(--bad)">:ik-xato: Не поместилось: '+bad.map(esc).join(', ')+'.</span> Нужен блок побольше или пересмотрите потребности.<br>'+t;
       else t=':ik-ok: '+t;
       msg.innerHTML=t;
     }
     $('.m06l-go').addEventListener('click',plan);
-    $('.m06l-big').addEventListener('click',function(){ $('.m06l-base').value='10.15.0.0/23'; $('.m06l-ta').value=$('.m06l-ta').value.replace(/Mehmon Wi-Fi:\s*\d+/,'Mehmon Wi-Fi: 300'); plan(); });
+    $('.m06l-big').addEventListener('click',function(){ $('.m06l-base').value='10.15.0.0/23'; $('.m06l-ta').value=$('.m06l-ta').value.replace(/Mehmon Wi-Fi:\s*\d+/,'Гостевой Wi-Fi: 300'); plan(); });
     plan();
   })();
   </script>
@@ -1197,7 +1197,7 @@ $ sudo netplan apply</pre></div></div>
 n = int(input())
 # 2**h - 2 >= n bo‘ladigan eng kichik h ni toping
   </script>
-  <script type="application/json" class="testlar">[{"in":"50","out":"/26 (62 xost)"},{"in":"62","out":"/26 (62 xost)","nom":"chegara 62"},{"in":"63","out":"/25 (126 xost)","nom":"chegara 63"},{"in":"2","out":"/30 (2 xost)"},{"in":"600","out":"/22 (1022 xost)","nom":"universitet Wi-Fi"},{"in":"254","out":"/24 (254 xost)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"50","out":"/26 (62 xost)"},{"in":"62","out":"/26 (62 xost)","nom":"граница 62"},{"in":"63","out":"/25 (126 xost)","nom":"граница 63"},{"in":"2","out":"/30 (2 xost)"},{"in":"600","out":"/22 (1022 xost)","nom":"университетский Wi-Fi"},{"in":"254","out":"/24 (254 xost)"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 h = 2
@@ -1276,14 +1276,14 @@ else:
   <div class="w-quiz" data-title="Итоговый тест по лекции 6"><script type="application/json">
   [{"q":"К какому классу относится <code>130.45.12.9</code>?","o":["B","A","C","D"],"a":0,"e":"Первый октет в диапазоне 128–191 — класс B."},
    {"q":"Какой адрес является частным (RFC 1918)?","o":["172.29.4.1","172.33.4.1","192.169.1.1","11.0.0.1"],"a":0,"e":"Блок 172.16.0.0/12 охватывает 172.16–172.31."},
-   {"q":"Какой адрес сети у <code>192.168.5.130/27</code>?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Blok 32: …96, 128, 160… 130 — 128 blokida."},
+   {"q":"Какой адрес сети у <code>192.168.5.130/27</code>?","o":["192.168.5.128","192.168.5.96","192.168.5.130","192.168.5.0"],"a":0,"e":"Блок 32: …96, 128, 160… 130 — в блоке 128."},
    {"q":"Сколько хостов в подсети <code>/26</code>?","o":["62","64","30","126"],"a":0,"e":"2<sup>6</sup> − 2 = 62."},
    {"q":"Какому префиксу соответствует <code>255.255.255.240</code>?","o":["/28","/27","/29","/26"],"a":0,"e":"240 = 11110000 → 24 + 4 = 28."},
    {"q":"На компьютере виден адрес <code>169.254.20.11</code>. Самая вероятная причина?","o":["DHCP-сервер не ответил","Провайдер использует CGNAT","Компьютер в режиме loopback","Адрес правильно введён вручную"],"a":0,"e":"APIPA — выдаётся автоматически, когда DHCP Discover остаётся без ответа."},
    {"q":"Какова каноническая запись <code>2001:0db8:0000:0000:0000:0000:0001:0000</code>?","o":["2001:db8::1:0","2001:db8::1::","2001:db8:0:0:0:0:1:0","2001:db8::0001:0000"],"a":0,"e":"Самая длинная цепочка нулей (4 группы) — <code>::</code>; последняя одиночная нулевая группа остаётся <code>0</code>."},
    {"q":"Какого типа IPv6-адрес <code>fe80::1</code>?","o":["Link-local","Global unicast","Multicast","Unique local"],"a":0,"e":"fe80::/10 — link-local, через маршрутизатор не проходит."},
-   {"q":"Какая подсеть самая экономичная для отдела со 120 хостами?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 xost ≥ 120; /26 → 62 yetmaydi."},
-   {"q":"В каком порядке размещаются подсети в VLSM?","o":["В порядке убывания числа хостов","Alifbo tartibida","От меньшей к большей","Tasodifiy"],"a":0,"e":"Начало с самых больших сохраняет правильные границы и не оставляет пустых «дыр»."}]
+   {"q":"Какая подсеть самая экономичная для отдела со 120 хостами?","o":["/25","/24","/26","/23"],"a":0,"e":"/25 → 126 хостов ≥ 120; /26 → 62 не хватает."},
+   {"q":"В каком порядке размещаются подсети в VLSM?","o":["В порядке убывания числа хостов","В алфавитном порядке","От меньшей к большей","Случайный"],"a":0,"e":"Начало с самых больших сохраняет правильные границы и не оставляет пустых «дыр»."}]
   </script></div>
 </section>
 
@@ -1545,7 +1545,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

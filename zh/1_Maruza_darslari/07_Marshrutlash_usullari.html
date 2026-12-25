@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/1_Maruza_darslari/07_Marshrutlash_usullari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/1_Maruza_darslari/07_Marshrutlash_usullari.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "tmb", "title": "路由方法", "lead": "一个从安集延的银行分行发往塔什干中心服务器的数据包要经过几十台路由器，每台路由器都在瞬间回答“下一跳是哪里？”这个问题。答案就写在<b>路由表</b>中。路由表可以由管理员手工填写（静态路由），也可以由路由器相互协商填写（动态路由）。本课你将学习这两种方法、RIP、OSPF和BGP协议，以及在真实网络中何时选用它们。", "duration": "2课时（80分钟）", "goals": ["读懂路由表条目（代码、前缀、[AD/度量]、下一跳、接口）并应用最长前缀规则", "在Cisco IOS、Linux和Windows中配置静态路由、默认路由和备份（floating）路由", "解释距离矢量、链路状态和路径矢量协议的原理以及收敛（convergence）问题", "按度量、AD、传输层和规模比较RIP、OSPF和BGP，并写出它们的基本配置", "根据管理距离（AD）判断哪条路由会进入路由表", "根据组织的情况选择合适的路由方法，并用show命令诊断故障"], "plan": ["静态路由", "Dinamik marshrutlash", "RIP、OSPF、BGP协议", "路由的实际应用"], "file": "07_Marshrutlash_usullari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "tmb", "title": "路由方法", "lead": "一个从安集延的银行分行发往塔什干中心服务器的数据包要经过几十台路由器，每台路由器都在瞬间回答“下一跳是哪里？”这个问题。答案就写在<b>路由表</b>中。路由表可以由管理员手工填写（静态路由），也可以由路由器相互协商填写（动态路由）。本课你将学习这两种方法、RIP、OSPF和BGP协议，以及在真实网络中何时选用它们。", "duration": "2课时（80分钟）", "goals": ["读懂路由表条目（代码、前缀、[AD/度量]、下一跳、接口）并应用最长前缀规则", "在Cisco IOS、Linux和Windows中配置静态路由、默认路由和备份（floating）路由", "解释距离矢量、链路状态和路径矢量协议的原理以及收敛（convergence）问题", "按度量、AD、传输层和规模比较RIP、OSPF和BGP，并写出它们的基本配置", "根据管理距离（AD）判断哪条路由会进入路由表", "根据组织的情况选择合适的路由方法，并用show命令诊断故障"], "plan": ["静态路由", "动态路由", "RIP、OSPF、BGP协议", "路由的实际应用"], "file": "07_Marshrutlash_usullari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -643,7 +643,7 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>读懂路由表条目（代码、前缀、[AD/度量]、下一跳、接口）并应用最长前缀规则</li><li>在Cisco IOS、Linux和Windows中配置静态路由、默认路由和备份（floating）路由</li><li>解释距离矢量、链路状态和路径矢量协议的原理以及收敛（convergence）问题</li><li>按度量、AD、传输层和规模比较RIP、OSPF和BGP，并写出它们的基本配置</li><li>根据管理距离（AD）判断哪条路由会进入路由表</li><li>根据组织的情况选择合适的路由方法，并用show命令诊断故障</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>静态路由</li><li>Dinamik marshrutlash</li><li>RIP、OSPF、BGP协议</li><li>路由的实际应用</li></ol></div></div><div class="pyto"><p>几乎所有路由问题都可以用两条规则回答：<b>1）</b>从路由表中选择最长的匹配前缀；<b>2）</b>如果同一个前缀有多个来源——AD小的获胜，AD相同则度量小的获胜。请在模拟器中观察这两条规则。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>读懂路由表条目（代码、前缀、[AD/度量]、下一跳、接口）并应用最长前缀规则</li><li>在Cisco IOS、Linux和Windows中配置静态路由、默认路由和备份（floating）路由</li><li>解释距离矢量、链路状态和路径矢量协议的原理以及收敛（convergence）问题</li><li>按度量、AD、传输层和规模比较RIP、OSPF和BGP，并写出它们的基本配置</li><li>根据管理距离（AD）判断哪条路由会进入路由表</li><li>根据组织的情况选择合适的路由方法，并用show命令诊断故障</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>静态路由</li><li>动态路由</li><li>RIP、OSPF、BGP协议</li><li>路由的实际应用</li></ol></div></div><div class="pyto"><p>几乎所有路由问题都可以用两条规则回答：<b>1）</b>从路由表中选择最长的匹配前缀；<b>2）</b>如果同一个前缀有多个来源——AD小的获胜，AD相同则度量小的获胜。请在模拟器中观察这两条规则。</p></div></section>
 <div class="hook"><b class="q">链路是通的，分支机构却“不见了”。为什么？</b><p>晚上，银行分支机构的运营商链路中断后又恢复了。早上，操作员却连不上中心数据库，尽管路由器都是“绿色”的，<code>ping</code>也能到达运营商网关。原因是：一个月前有人临时添加的静态路由在链路恢复后再次“获胜”，把流量送向了一条已不存在的路径。路由是网络的“导航仪”；导航仪错了，再快的路也没用。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先自己回忆这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Marshrutlash (routing)","d":"为数据包选择通往目的网络的路径并把它交给下一台路由器的过程（OSI第3层）。"},
+   {"t":"路由（routing）","d":"为数据包选择通往目的网络的路径并把它交给下一台路由器的过程（OSI第3层）。"},
    {"t":"路由表（routing table）","d":"路由器上“网络 → 下一跳/接口”条目的列表。在Cisco上：<code>show ip route</code>。"},
    {"t":"Next-hop","d":"数据包要交给的相邻路由器的IP地址。它必须位于与本路由器直接相连的网络中。"},
    {"t":"最长前缀规则","d":"Longest prefix match：如果一个地址匹配多条条目，则选择前缀最长（最精确）的那条：/28 &gt; /24 &gt; /0。"},
    {"t":"管理距离（AD）","d":"对路由来源的信任程度（0–255，越小越好）：connected 0，static 1，eBGP 20，OSPF 110，RIP 120，iBGP 200。"},
-   {"t":"Metrika (metric)","d":"在同一协议内比较路径的尺度：RIP——跳数，OSPF——cost（取决于带宽）。"},
+   {"t":"度量值（metric）","d":"在同一协议内比较路径的尺度：RIP——跳数，OSPF——cost（取决于带宽）。"},
    {"t":"收敛（convergence）","d":"拓扑发生变化后，直到所有路由器的路由表重新一致且正确所经过的时间。"},
    {"t":"默认路由（default route）","d":"<code>0.0.0.0/0</code> 是在没有其他条目匹配时使用的“最后手段”路由。Cisco：Gateway of last resort。"},
    {"t":"自治系统（AS）","d":"具有统一路由策略的网络集合（运营商、大型组织）。内部用IGP（OSPF），之间用EGP（BGP）。"},
-   {"t":"Floating static","d":"故意把AD设得很大的备份静态路由：只有当主路径（动态或静态）丢失时才会进入路由表。"}
+   {"t":"浮动静态路由（Floating static）","d":"故意把AD设得很大的备份静态路由：只有当主路径（动态或静态）丢失时才会进入路由表。"}
   ]
   </script></div>
 </section>
@@ -751,7 +751,7 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     function lookup(d){ var best=-1, m=[]; RT.forEach(function(r,i){ if(((d&mk(r.p))>>>0)===ip2n(r.net)){ m.push(i); if(best<0||r.p>RT[best].p) best=i; } }); return {m:m,best:best}; }
     function paint(res){ W.querySelectorAll('.m07-rows tr').forEach(function(tr){ var i=+tr.getAttribute('data-i'); tr.className=(i===res.best?'win':(res.m.indexOf(i)>=0?'mt':'')); }); }
     var Q=['10.1.20.200','10.1.20.77','10.1.99.5','10.0.0.2','192.168.10.44','8.8.8.8','10.2.0.1'];
-    var opts='<option value="">— tanlang —</option>'+RT.map(function(r,i){return '<option value="'+i+'">'+r.lab+'</option>';}).join('');
+    var opts='<option value="">— 请选择 —</option>'+RT.map(function(r,i){return '<option value="'+i+'">'+r.lab+'</option>';}).join('');
     $('.m07-q').innerHTML=Q.map(function(q,k){ return '<code>'+q+'</code><select data-k="'+k+'" aria-label="'+q+' 的条目">'+opts+'</select><span class="m07-mk" data-k="'+k+'"></span>'; }).join('');
     $('.m07-chk').addEventListener('click',function(){
       var ok=0, done=0;
@@ -763,7 +763,7 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
     function go(){ var s=$('.m07-in').value.trim(), d=ip2n(s), log=$('.m07-log');
       if(d===null){ log.textContent='IP地址不正确。'; return; }
       var r=lookup(d); paint(r);
-      var L=['Manzil '+s+' ——匹配的条目（蓝色）：'];
+      var L=['地址 '+s+' ——匹配的条目（蓝色）：'];
       r.m.forEach(function(i){ L.push('  '+RT[i].c+' '+RT[i].net+'/'+RT[i].p+'   （前缀长度 '+RT[i].p+')'); });
       var b=RT[r.best]; L.push('胜出者（黄色）： '+b.net+'/'+b.p+' → '+b.via+'  ——最长前缀 /'+b.p+'.');
       if(b.p===0) L.push('这个地址没有具体的条目：数据包按“最后手段”——默认路由——发往互联网。');
@@ -786,8 +786,8 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-toc="Dinamik marshrutlash" data-sub="主题 7.2">
-  <h2>Dinamik marshrutlash</h2>
+<section class="sec" data-toc="动态路由" data-sub="主题 7.2">
+  <h2>动态路由</h2>
   <p class="lead-p">Yandex Navigator得知堵车后会自己改变路线。动态路由协议也是这样工作的：路由器交换信息、学习拓扑、计算最佳路径，并在链路中断时无需管理员介入就切换到备用路径。</p>
   <div class="callout def"><span class="ct">定义</span><p><strong>动态路由</strong>是指路由器通过路由协议与邻居交换网络信息，自动生成路由表，并使其适应拓扑变化的方式。</p></div>
 
@@ -833,7 +833,7 @@ C     192.168.10.0/24 is directly connected, GigabitEthernet0/0</pre></div>
 
   <div class="w-trials" data-title="请预测"><script type="application/json">
   [{"t":"三个来源——一个前缀","task":"<p>R1 分别从 RIP（2 跳）、OSPF（cost 300）和静态路由获得 <code>10.5.0.0/16</code>。</p>","predict":{"q":"哪一个会进入路由表？","o":["静态（AD 1）","OSPF (AD 110)","RIP——它的度量小","三者全部"],"a":0},"result":"<code>S 10.5.0.0/16 [1/0]</code>","why":"前缀相同——先比较AD：1 &lt; 110 &lt; 120。度量（2和300）完全不比较。","more":"如果删除静态路由——就用OSPF；如果它也没了——RIP会进入路由表。RIP和OSPF的路由仍保存在各自协议的内部数据库中。"},
-   {"t":"Floating static","task":"<p>在 R1 上：已通过 OSPF 学到 <code>10.5.0.0/16</code>，并配置了 <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code>。</p>","predict":{"q":"正常情况下路由表中是哪条条目？","o":["OSPF (110)","静态（130）","两条都有——负载分担","Hech biri"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110——备份路由在等待。如果OSPF邻居丢失，静态路由[130/0]会自动进入路由表。","more":"如果把AD写成100，静态路由就会一直获胜，OSPF就没用了——开头那个银行的情形正是如此。"},
+   {"t":"浮动静态路由（Floating static）","task":"<p>在 R1 上：已通过 OSPF 学到 <code>10.5.0.0/16</code>，并配置了 <code>ip route 10.5.0.0 255.255.0.0 10.9.9.2 130</code>。</p>","predict":{"q":"正常情况下路由表中是哪条条目？","o":["OSPF (110)","静态（130）","两条都有——负载分担","以上都不是"],"a":0},"result":"<code>O 10.5.0.0/16 [110/…]</code>","why":"130 &gt; 110——备份路由在等待。如果OSPF邻居丢失，静态路由[130/0]会自动进入路由表。","more":"如果把AD写成100，静态路由就会一直获胜，OSPF就没用了——开头那个银行的情形正是如此。"},
    {"t":"不同的前缀","task":"<p>在 R1 上：<code>S 10.0.0.0/8 [1/0]</code> 和 <code>R 10.1.1.0/24 [120/3]</code>。目的地址为 <code>10.1.1.9</code>。</p>","predict":{"q":"数据包会走哪条条目？","o":["RIP /24","静态/8——AD更小","Default","被丢弃"],"a":0},"result":"RIP条目，因为是/24","why":"两条条目都在路由表中（前缀不同）。转发时最长前缀获胜——AD在这一阶段不起作用。","more":"别混淆这两条规则：AD是决定是否<b>录入</b>路由表，最长前缀是决定如何<b>转发</b>。"}]
   </script></div>
 </section>
@@ -958,7 +958,7 @@ for tugun in sorted(masofa, key=masofa.get):
     var W=document.getElementById('m07-path'); if(!W) return;
     var $=function(s){return W.querySelector(s);};
     var NS='http://www.w3.org/2000/svg';
-    var N={T:{n:'Toshkent',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'Andijon',x:610,y:150},F:{n:'费尔干纳',x:430,y:250},Q:{n:'浩罕',x:230,y:250}};
+    var N={T:{n:'塔什干',x:90,y:150},Na:{n:'Namangan',x:330,y:55},A:{n:'安集延',x:610,y:150},F:{n:'费尔干纳',x:430,y:250},Q:{n:'浩罕',x:230,y:250}};
     var E=[{a:'A',b:'Na',bw:1000},{a:'Na',b:'T',bw:1000},{a:'A',b:'F',bw:100},{a:'F',b:'Q',bw:100},{a:'Q',b:'T',bw:1000},{a:'A',b:'T',bw:2}];
     E.forEach(function(e){ e.up=true; });
     var keys=Object.keys(N);
@@ -1001,7 +1001,7 @@ for tugun in sorted(masofa, key=masofa.get):
   })();
   </script>
   <div class="w-trials" data-title="在模拟器中试一试"><script type="application/json">
-  [{"t":"缓慢的直连链路","task":"<p>安集延 → 塔什干，所有链路正常，reference为10 Gbit/s。</p>","predict":{"q":"RIP会选择哪条路径？","o":["安集延 → 塔什干（2 Mbit/s）","安集延 → 纳曼干 → 塔什干","安集延 → 费尔干纳 → 浩罕 → 塔什干","Yuklamani taqsimlaydi"],"a":0},"result":"RIP: 1 sakrash, 2 Mbit/s kanal orqali; OSPF: Namangan orqali, cost 20","why":"对RIP来说1跳永远比2跳好——不考虑速率。用户会抱怨“网络卡住了”。","more":"所以在存在不同速率链路的网络中不使用RIP。"},
+  [{"t":"缓慢的直连链路","task":"<p>安集延 → 塔什干，所有链路正常，reference为10 Gbit/s。</p>","predict":{"q":"RIP会选择哪条路径？","o":["安集延 → 塔什干（2 Mbit/s）","安集延 → 纳曼干 → 塔什干","安集延 → 费尔干纳 → 浩罕 → 塔什干","分担负载"],"a":0},"result":"RIP：1 跳，经 2 Mbit/s 链路；OSPF：经纳曼干，cost 20","why":"对RIP来说1跳永远比2跳好——不考虑速率。用户会抱怨“网络卡住了”。","more":"所以在存在不同速率链路的网络中不使用RIP。"},
    {"t":"纳曼干链路中断","task":"<p>点击安集延–纳曼干链路将其断开。</p>","predict":{"q":"OSPF现在会选择哪条路径？","o":["经费尔干纳 → 浩罕（cost 210）","直连，2 Mbit/s（cost 5000）","没有路径","仍然经过纳曼干"],"a":0},"result":"安集延 → 费尔干纳 → 浩罕 → 塔什干，cost 100+100+10 = 210","why":"210 &lt; 5000：三跳但很快的路径比缓慢的直连链路更好。","more":"在OSPF中这种切换在几秒内完成：关于故障链路的LSA被扩散出去，每台路由器重新计算SPF。"},
    {"t":"旧的reference bandwidth","task":"<p>恢复所有链路，把reference设为100 Mbit/s，然后断开安集延–纳曼干链路。</p>","predict":{"q":"OSPF路径的cost是多少？","o":["3","210","50","2"],"a":0},"result":"经费尔干纳 → 浩罕 cost 1+1+1 = 3；直连链路 cost 50","why":"100/1000和100/100——都得到cost 1（至少为1）。OSPF无法再区分1 Gbit/s和100 Mbit/s。","more":"管理员的习惯：在所有路由器上把<code>auto-cost reference-bandwidth</code>设成相同的值。"}]
   </script></div>
@@ -1044,7 +1044,7 @@ R-Markaz(config)# ip route 10.17.0.0 255.255.252.0 10.0.17.2</pre>
   ["<code>show ip interface brief</code>——链路接口是否处于up/up状态","<code>ping</code>相邻路由器的链路地址——L3是否连通","<code>show ip route &lt;manzil&gt;</code>——路由表中有没有这条路由，来源是什么","<code>show ip ospf neighbor</code> / <code>show ip bgp summary</code>——动态协议的邻居关系","<code>traceroute</code>——数据包在哪一跳丢失","检查回程路径：对端是否也有路由"]
   </script></div>
   <div class="w-match" data-title="情形与解决办法"><script type="application/json">
-  [["只有一个运营商的网吧","静态默认路由"],["主链路中断时切换到备份","Floating static (AD 200)"],["有15栋楼的校园，环形光纤","OSPF"],["两个运营商，自有IP地址块","eBGP"],["教学实验室中的3台路由器网络","RIP v2也够用"],["用一条条目把4个分支机构的网络送到中心","Summar marshrut /22"]]
+  [["只有一个运营商的网吧","静态默认路由"],["主链路中断时切换到备份","Floating static (AD 200)"],["有15栋楼的校园，环形光纤","OSPF"],["两个运营商，自有IP地址块","eBGP"],["教学实验室中的3台路由器网络","RIP v2也够用"],["用一条条目把4个分支机构的网络送到中心","汇总路由 /22"]]
   </script></div>
 
   <div class="boss">
@@ -1056,7 +1056,7 @@ import ipaddress
 qism = input().split()
 # qism[0] — tarmoq/prefiks, qism[1] — next-hop, qism[2] (bo‘lsa) — AD
     </script>
-    <script type="application/json" class="testlar">[{"in":"192.168.30.0/24 10.0.0.2","out":"ip route 192.168.30.0 255.255.255.0 10.0.0.2"},{"in":"10.17.0.0/22 10.0.17.2","out":"ip route 10.17.0.0 255.255.252.0 10.0.17.2"},{"in":"0.0.0.0/0 203.0.113.1","out":"ip route 0.0.0.0 0.0.0.0 203.0.113.1","nom":"default"},{"in":"192.168.30.0/24 10.9.9.2 200","out":"ip route 192.168.30.0 255.255.255.0 10.9.9.2 200","nom":"floating"},{"in":"10.17.2.5/26 10.0.17.2","out":"ip route 10.17.2.0 255.255.255.192 10.0.17.2","nom":"xost bitlari bor"}]</script>
+    <script type="application/json" class="testlar">[{"in":"192.168.30.0/24 10.0.0.2","out":"ip route 192.168.30.0 255.255.255.0 10.0.0.2"},{"in":"10.17.0.0/22 10.0.17.2","out":"ip route 10.17.0.0 255.255.252.0 10.0.17.2"},{"in":"0.0.0.0/0 203.0.113.1","out":"ip route 0.0.0.0 0.0.0.0 203.0.113.1","nom":"default"},{"in":"192.168.30.0/24 10.9.9.2 200","out":"ip route 192.168.30.0 255.255.255.0 10.9.9.2 200","nom":"floating"},{"in":"10.17.2.5/26 10.0.17.2","out":"ip route 10.17.2.0 255.255.255.192 10.0.17.2","nom":"含有主机位"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 qism = input().split()
@@ -1141,8 +1141,8 @@ print("Jami:", jami)
    {"q":"哪条命令能在Windows中添加永久静态路由？","o":["route -p add 10.5.0.0 mask 255.255.0.0 10.0.0.2","ip route 10.5.0.0 255.255.0.0 10.0.0.2","route add -net 10.5.0.0/16 gw 10.0.0.2 -persistent","netsh route add 10.5.0.0"],"a":0,"e":"<code>-p</code>——persistent（永久）。第二个是Cisco语法。"},
    {"q":"OSPF用哪种算法计算最短路径？","o":["Dijkstra (SPF)","Bellman–Ford","Path-vector","Kruskal"],"a":0,"e":"链路状态协议在共同的地图上运行Dijkstra算法。"},
    {"q":"RIP的度量是什么？","o":["跳数","链路速率","延迟与速率的组合","AS_PATH的长度"],"a":0,"e":"跳数（hop count），最大15。"},
-   {"q":"BGP运行在哪种传输协议和端口上？","o":["TCP 179","UDP 520","IP protokol 89","UDP 179"],"a":0,"e":"UDP 520是RIP，IP 89是OSPF。"},
-   {"q":"如果reference bandwidth是100 Mbit/s，1 Gbit/s接口的OSPF cost是多少？","o":["1","10","0","1000"],"a":0,"e":"100/1000 = 0,1 → kamida 1."},
+   {"q":"BGP运行在哪种传输协议和端口上？","o":["TCP 179","UDP 520","IP 协议号 89","UDP 179"],"a":0,"e":"UDP 520是RIP，IP 89是OSPF。"},
+   {"q":"如果reference bandwidth是100 Mbit/s，1 Gbit/s接口的OSPF cost是多少？","o":["1","10","0","1000"],"a":0,"e":"100/1000 = 0.1 → 至少为 1。"},
    {"q":"如果主路径是OSPF，floating static路由应该用哪个AD？","o":["200","1","90","110"],"a":0,"e":"备份路由的AD必须大于主协议的AD（110）。"},
    {"q":"下列哪一项不是距离矢量协议中防止路由环路的机制：","o":["DR/BDR选举","水平分割","路由中毒（route poisoning）","抑制计时器"],"a":0,"e":"DR/BDR是OSPF在多路访问网段上的机制。"},
    {"q":"<code>10.17.0.0/24 … 10.17.3.0/24</code> 的汇总路由是什么？","o":["10.17.0.0/22","10.17.0.0/23","10.17.0.0/16","10.17.0.0/21"],"a":0,"e":"4 个 /24 = 2 位 → /22。"}]
@@ -1407,7 +1407,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -651,12 +651,12 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先试着自己回想术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Rol (role)","d":"服务器的主要职能：AD DS、DNS、DHCP、File Server、Hyper-V、IIS 等。通过 Server Manager 或 <code>Install-WindowsFeature</code> 安装。"},
+   {"t":"角色（role）","d":"服务器的主要职能：AD DS、DNS、DHCP、File Server、Hyper-V、IIS 等。通过 Server Manager 或 <code>Install-WindowsFeature</code> 安装。"},
    {"t":"Active Directory（AD DS）","d":"Microsoft的目录服务：集中存储用户、计算机、组和策略，并对其进行认证。"},
    {"t":"域（domain）","d":"拥有共同 AD 数据库和安全策略的一组对象，用 DNS 名称标识：<code>adu.local</code>。"},
    {"t":"域控制器（DC）","d":"存储 AD 数据库（NTDS.dit）并对用户进行身份验证的服务器。为保证可靠性，至少部署 2 台。"},
    {"t":"OU（Organizational Unit）","d":"AD内部的“文件夹”：用于按部门对对象分组，并为其链接GPO或委派管理。"},
-   {"t":"Guruh (group)","d":"用户的集合。权限授予组而不是个人。类型：Security 或 Distribution；作用域：Domain Local、Global、Universal。"},
+   {"t":"分组（group）","d":"用户的集合。权限授予组而不是个人。类型：Security 或 Distribution；作用域：Domain Local、Global、Universal。"},
    {"t":"GPO（Group Policy Object）","d":"组策略：把密码要求、映射磁盘、禁用USB等设置自动应用到成千上万台电脑。"},
    {"t":"Kerberos","d":"AD中的主要认证协议（TCP/UDP 88）：用户不在网络上发送密码，而是获得一张“票据”（ticket）。"},
    {"t":"Share（共享资源）","d":"通过网络共享的文件夹或打印机：<code>\\\\fs01\\Buxgalteriya</code>。通过 SMB 协议（TCP 445）工作。"},
@@ -980,14 +980,14 @@ C:\&gt; gpresult /r | findstr /i "Applied"
     var GR=['Domain Users','GG_Buxgalteriya','GG_Amaliyotchi'];
     var SH=['—','Read','Change','Full Control'], NT=['—','Read','Modify','Full Control','Deny（全部）'];
     var st={sh:[3,0,0],nt:[2,3,0]};
-    var US=[['Dilnoza（会计）',[0,1],2],['Sevara (kotiba)',[0],1],['Timur (amaliyotchi)',[0,2],0]];
+    var US=[['Dilnoza（会计）',[0,1],2],['Sevara（秘书）',[0],1],['Timur (amaliyotchi)',[0,2],0]];
     var LV=['无访问权限','只读','修改','完全控制'];
     W.querySelector('.m10p-b').innerHTML=GR.map(function(g,i){ return '<tr><td><code>'+g+'</code></td><td><select data-t="sh" data-i="'+i+'">'+SH.map(function(x,j){return '<option value="'+j+'"'+(st.sh[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td><td><select data-t="nt" data-i="'+i+'">'+NT.map(function(x,j){return '<option value="'+j+'"'+(st.nt[i]===j?' selected':'')+'>'+x+'</option>';}).join('')+'</select></td></tr>'; }).join('');
     function calc(){ var okN=0;
       var html=US.map(function(u){ var s=0,n=0,deny=false; u[1].forEach(function(g){ s=Math.max(s,st.sh[g]); if(st.nt[g]===4) deny=true; else n=Math.max(n,st.nt[g]); }); if(deny) n=0; var e=Math.min(s,n), good=e===u[2]; if(good) okN++;
         return '<div class="'+(good?'ok':'no')+'"><small>'+u[0]+'</small><b>'+LV[e]+'</b><small>share: '+LV[s]+' · NTFS: '+(deny?'Deny':LV[n])+'<br>要求： '+LV[u[2]]+'</small></div>'; }).join('');
       var noFull=st.nt.indexOf(3)<0; W.querySelector('.m10p-r').innerHTML=html;
-      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>完美！</b>符合最小权限原则。请注意：只能使用 Deny，因为实习生同时也是 Domain Users 的成员。':'Holat: '+sc+' / 4 个条件已满足。'+(noFull?'':' NTFS中仍有Full Control。'));
+      var sc=okN+(noFull?1:0); W.querySelector('.m10p-s').innerHTML=(sc===4?':ik-ok: <b>完美！</b>符合最小权限原则。请注意：只能使用 Deny，因为实习生同时也是 Domain Users 的成员。':'状态： '+sc+' / 4 个条件已满足。'+(noFull?'':' NTFS中仍有Full Control。'));
       if(window.KG&&window.KG.setScore) window.KG.setScore('m10-perm',sc,4,'有效权限：share + NTFS'); }
     W.addEventListener('change',function(e){ var s=e.target; if(!s.getAttribute('data-t')) return; st[s.getAttribute('data-t')][+s.getAttribute('data-i')]=+s.value; calc(); });
     calc();
@@ -1026,7 +1026,7 @@ for _ in range(n):
     # login yasang, band bo‘lsa raqam qo‘shing
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"tutuq belgisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nDilnoza Rahimova\nDoston Rahimov\nDilshod Rahimova\nG‘ayrat O‘ktamov","out":"Dilnoza Rahimova → d.rahimova\nDoston Rahimov → d.rahimov\nDilshod Rahimova → d.rahimova2\nG‘ayrat O‘ktamov → g.oktamov"},{"in":"3\nAli Valiyev\nAziz Valiyev\nAnvar Valiyev","out":"Ali Valiyev → a.valiyev\nAziz Valiyev → a.valiyev2\nAnvar Valiyev → a.valiyev3"},{"in":"1\nMa’mura Sa’dullayeva","out":"Ma’mura Sa’dullayeva → m.sadullayeva","nom":"tutuq 符号（撇号）"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 band = set()
@@ -1044,8 +1044,8 @@ for _ in range(n):
   </script></div>
 
   <div class="w-trials" data-title="先预测，再在计算器中验证"><script type="application/json">
-  [{"t":"Share Read，NTFS Full","task":"<p>Kalkulyatorda Domain Users: share = Read, NTFS = Full Control; boshqalari «—».</p>","predict":{"q":"Sevara通过网络能做什么？","o":["完全控制","只读","无访问权限","修改"],"a":1},"result":"只读","why":"通过网络访问的有效权限是共享与 NTFS 中较小者：min(Read, Full) = Read。","more":"如果Sevara走到服务器前本地登录，则NTFS中的Full Control生效（share权限只对网络有效）。"},
-   {"t":"两个组的叠加","task":"<p>Dilnoza：Domain Users（NTFS Read）和 GG_Buxgalteriya（NTFS Modify）；share Domain Users = Change。</p>","predict":{"q":"Natija?","o":["只读","修改","无访问权限","完全控制"],"a":1},"result":"修改","why":"同一级别的组权限叠加：NTFS = max(Read, Modify) = Modify；share = Change → min = 更改。"},
+  [{"t":"Share Read，NTFS Full","task":"<p>在计算器中设置 Domain Users：share = Read，NTFS = Full Control；其他为“—”。</p>","predict":{"q":"Sevara通过网络能做什么？","o":["完全控制","只读","无访问权限","修改"],"a":1},"result":"只读","why":"通过网络访问的有效权限是共享与 NTFS 中较小者：min(Read, Full) = Read。","more":"如果Sevara走到服务器前本地登录，则NTFS中的Full Control生效（share权限只对网络有效）。"},
+   {"t":"两个组的叠加","task":"<p>Dilnoza：Domain Users（NTFS Read）和 GG_Buxgalteriya（NTFS Modify）；share Domain Users = Change。</p>","predict":{"q":"结果是什么？","o":["只读","修改","无访问权限","完全控制"],"a":1},"result":"修改","why":"同一级别的组权限叠加：NTFS = max(Read, Modify) = Modify；share = Change → min = 更改。"},
    {"t":"Deny与成员关系","task":"<p>GG_Amaliyotchi 的 NTFS = Deny，Domain Users 的 NTFS = Modify，share Domain Users = Change。</p>","predict":{"q":"Timur能做什么？","o":["修改","只读","无访问权限","仅写入"],"a":2},"result":"无访问权限","why":"明确的Deny优先于任何Allow。请谨慎使用Deny：当一个人属于多个组时，它可能导致意想不到的封锁。"}]
   </script></div>
 </section>
@@ -1091,12 +1091,12 @@ for _ in range(n):
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
   [{"q":"运行大量虚拟机的数据中心适合哪种版本？","o":["Datacenter","Essentials","Standard","Home"],"a":0,"e":"Datacenter授权无限数量的虚拟机。"},
    {"q":"在PowerShell中安装角色和功能的命令是什么？","o":["Install-WindowsFeature","New-ADUser","Add-Role","Enable-Server"],"a":0,"e":"例如：<code>Install-WindowsFeature DHCP -IncludeManagementTools</code>。"},
-   {"q":"在Active Directory中，用什么来按部门对对象分组并为其链接GPO？","o":["OU","Global guruh","网站","共享"],"a":0,"e":"OU——组织单位。"},
-   {"q":"哪台服务器存储AD数据库并进行认证？","o":["域控制器","Fayl server","DHCP server","Print server"],"a":0,"e":"DC，它带有 NTDS.dit 数据库。"},
+   {"q":"在Active Directory中，用什么来按部门对对象分组并为其链接GPO？","o":["OU","全局组","网站","共享"],"a":0,"e":"OU——组织单位。"},
+   {"q":"哪台服务器存储AD数据库并进行认证？","o":["域控制器","文件服务器","DHCP server","Print server"],"a":0,"e":"DC，它带有 NTDS.dit 数据库。"},
    {"q":"AD中的主要认证协议是什么？","o":["Kerberos","FTP","SNMP","SMTP"],"a":0,"e":"Kerberos, port 88."},
-   {"q":"在AGDLP中，权限（Permission）授予哪种组？","o":["Domain Local","Global","通用","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions。"},
+   {"q":"在AGDLP中，权限（Permission）授予哪种组？","o":["Domain Local","全局","通用","Distribution"],"a":0,"e":"Accounts → Global → Domain Local → Permissions。"},
    {"q":"哪条命令用于解锁被锁定的账户？","o":["Unlock-ADAccount","Enable-ADAccount","Set-ADUser -Locked $false","Reset-ADUser"],"a":0,"e":"Enable 用于启用被禁用的账户；锁定是另一种状态。"},
-   {"q":"Share = Full Control, NTFS = Read. Tarmoq orqali samarali huquq?","o":["Read","Full Control","Change","无访问权限"],"a":0,"e":"取最严格的。"},
+   {"q":"Share = Full Control，NTFS = Read。通过网络访问的有效权限是什么？","o":["Read","Full Control","Change","无访问权限"],"a":0,"e":"取最严格的。"},
    {"q":"SMB协议运行在哪个端口？","o":["TCP 445","TCP 80","UDP 53","TCP 3389"],"a":0,"e":"3389 — RDP, 53 — DNS."},
    {"q":"GPO的应用顺序是什么？","o":["Local → Site → Domain → OU","OU → Domain → Site → Local","Domain → OU → Local → Site","没有顺序"],"a":0,"e":"按 LSDOU 顺序；最后应用的（最近的 OU）优先。"}]
   </script></div>
@@ -1348,7 +1348,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

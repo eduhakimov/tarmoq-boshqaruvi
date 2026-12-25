@@ -653,13 +653,13 @@ h2{letter-spacing:.01em}
   [
    {"t":"数据中心（Data Center，DC）","d":"为服务器、存储系统和网络设备提供不间断供电、制冷和保护的专用建筑或机房。"},
    {"t":"机架（rack）","d":"用于安装设备的标准 19 英寸机柜。最常见的高度为 42U。"},
-   {"t":"U (unit, юнит)","d":"机架中的高度单位：1U = 1.75 英寸 = 44.45 mm。“1U 服务器”就是占用一个单元格位的服务器。"},
+   {"t":"U（机架单位 unit）","d":"机架中的高度单位：1U = 1.75 英寸 = 44.45 mm。“1U 服务器”就是占用一个单元格位的服务器。"},
    {"t":"UPS (ИБП)","d":"不间断电源：市电中断时，在发电机启动之前用电池为设备供电。"},
    {"t":"PDU","d":"Power Distribution Unit——机架内将电力分配给各服务器的“智能插排”。通常有两个：A 和 B。"},
    {"t":"PUE","d":"Power Usage Effectiveness（电能使用效率）：数据中心总能耗 / IT 设备能耗。1.0 为理想值；越小效率越高。"},
    {"t":"热通道 / 冷通道（hot/cold aisle）","d":"将机架正面相对摆放：冷空气从前面进入，热空气从后面排出，二者不会混合。"},
    {"t":"Tier（Uptime Institute）","d":"数据中心的可靠性等级：从 Tier I（基础级）到 Tier IV（容错级）。"},
-   {"t":"Spine-leaf","d":"现代数据中心网络架构：每个 leaf（机架交换机）都与每个 spine（骨干交换机）相连。"},
+   {"t":"叶脊架构（Spine-leaf）","d":"现代数据中心网络架构：每个 leaf（机架交换机）都与每个 spine（骨干交换机）相连。"},
    {"t":"N+1 / 2N","d":"冗余方案：N+1 表示所需的 N 台设备 + 1 台备用；2N 表示整套系统完整复制两份。"}
   ]
   </script></div>
@@ -733,7 +733,7 @@ Chassis Power Control: Cycle</pre></div>
   <div class="w-tf" data-title="快速检测：主题 13.1"><script type="application/json">
   [{"s":"Colocation 是客户租用建筑和电力并放置自己服务器的模式。","a":true,"e":"服务商提供基础设施，设备属于客户。"},
    {"s":"Tier IV 级数据中心每年可能中断约 28.8 小时。","a":false,"e":"28.8 小时是 Tier I。Tier IV 广泛引用的数字约为 26 分钟。"},
-   {"s":"1U 的高度等于 44.45 mm。","a":true,"e":"1U = 1,75 dyuym = 44,45 mm; 42U stoyka ichki balandligi ≈ 1,87 m."},
+   {"s":"1U 的高度等于 44.45 mm。","a":true,"e":"1U = 1.75 英寸 = 44.45 mm；42U 机柜内部高度约 1.87 m。"},
    {"s":"直接从互联网访问 iDRAC/iLO 接口既方便又安全。","a":false,"e":"BMC 可以完全控制服务器。它只能位于隔离的 OOB 网络中。"}]
   </script></div>
 </section>
@@ -763,7 +763,7 @@ Chassis Power Control: Cycle</pre></div>
   <h3>1. 供电链路</h3>
   <p>服务器哪怕一秒钟也不能断电。因此电力要经过多重“保险”：市电中断时，UPS 电池可支撑几分钟，在这段时间内，<b>ATS</b>（Automatic Transfer Switch——自动转换开关）接入柴油发电机。每台服务器有两个电源模块（PSU）：一个接到 PDU <b>A</b>，另一个接到 PDU <b>B</b>。</p>
   <div class="w-order" data-title="将供电路径排好顺序" data-desc="电能从市电到服务器处理器要经过怎样的路径？"><script type="application/json">
-  ["市电电网（两路独立引入）","Transformator podstansiyasi","ATS——市电与柴油发电机之间的自动转换开关","UPS——基于电池的不间断电源","机架 PDU（A 和 B）","服务器的两个电源模块（PSU1、PSU2）"]
+  ["市电电网（两路独立引入）","变电站","ATS——市电与柴油发电机之间的自动转换开关","UPS——基于电池的不间断电源","机架 PDU（A 和 B）","服务器的两个电源模块（PSU1、PSU2）"]
   </script></div>
 
   <h3>2. 制冷</h3>
@@ -868,7 +868,7 @@ leaf1# show ip route 10.20.4.0/24
       s2:{n:'2U server',u:2,w:750,kg:28,c:'#FBBF24'},
       st:{n:'存储系统',u:2,w:600,kg:32,c:'#A78BFA'},
       gpu:{n:'GPU server',u:4,w:2400,kg:45,c:'#F472B6'},
-      kvm:{n:'KVM/konsol',u:1,w:30,kg:8,c:'#64748B'},
+      kvm:{n:'KVM/控制台',u:1,w:30,kg:8,c:'#64748B'},
       fw:{n:'Firewall',u:1,w:200,kg:7,c:'#F87171'}
     };
     var items=[], cab=w.querySelector('.m13-cab'), log=w.querySelector('.m13-log'), pdu=w.querySelector('.m13-pdu');
@@ -900,11 +900,11 @@ leaf1# show ip route 10.20.4.0/24
       w.querySelector('.m13-ub').style.width=(U/42*100)+'%';
       w.querySelector('.m13-w').textContent=W+' W';
       var wb=w.querySelector('.m13-wb'); wb.style.width=Math.min(100,W/B*100)+'%'; wb.style.background=W>B?'var(--bad)':(W>B*0.85?'var(--warn)':'var(--ok)');
-      w.querySelector('.m13-btu').textContent=Math.round(W*3.412).toLocaleString('ru-RU')+' BTU/soat';
+      w.querySelector('.m13-btu').textContent=Math.round(W*3.412).toLocaleString('ru-RU')+' BTU/小时';
       w.querySelector('.m13-kg').textContent=kg+' kg';
       var m=[];
       if(!items.length){log.innerHTML='机架为空。请添加设备。';return;}
-      m.push('PDU 预算（即使一个 PDU 故障时）：<b>'+B+' W</b>. Joriy yuk: <b>'+W+' W</b> ('+Math.round(W/B*100)+'%).');
+      m.push('PDU 预算（即使一个 PDU 故障时）：<b>'+B+' W</b>。当前负载：<b>'+W+' W</b> ('+Math.round(W/B*100)+'%).');
       if(W>B) m.push(':ik-yoq: <b>超载！</b>如果 A 或 B 路 PDU 断电，剩下的 PDU 断路器会跳闸，整个机架就会“瘫痪”。请把负载分到其他机架，或选用功率更大的 PDU。');
       else if(W>B*0.85) m.push(':ik-ogoh: 接近预算上限，添加新服务器前请慎重考虑。');
       else m.push(':ik-ok: 功率预算在正常范围内。');
@@ -975,7 +975,7 @@ leaf1# show ip route 10.20.4.0/24
       var tot=it+co+ups+ot, pue=tot/it, yil=tot*8760/1000, over=(tot-it)*8760*tar;
       q('.m13p-pue').textContent=pue.toFixed(2);
       q('.m13p-dcie').textContent=(100/pue).toFixed(1)+'%';
-      q('.m13p-mwh').textContent=fmt(yil)+' MVt·soat';
+      q('.m13p-mwh').textContent=fmt(yil)+' 兆瓦时';
       q('.m13p-loss').textContent=fmt(over/1e6)+' 百万苏姆';
       var m;
       if(pue>=2) m=':ik-pasayish: 效率低：每 1 kW IT 负载 '+(pue-1).toFixed(2)+' kW 的“辅助”能耗。请检查制冷：热/冷通道、盲板、温度设定值。';
@@ -1046,7 +1046,7 @@ if daqiqa < 10:
   <div class="w-quiz" data-title="情境题"><script type="application/json">
   [{"q":"某数据中心 IT 负载为 1000 kW，总能耗为 1300 kW。PUE 是多少？","o":["1,3","0,77","1,0","300"],"a":0,"e":"PUE = 1300 / 1000 = 1,3."},
    {"q":"需要 5 台空调，安装了 6 台。这是哪种方案？","o":["N+1","2N","N","2N+1"],"a":0,"e":"需要 N=5，额外再加一个，即 N+1。"},
-   {"q":"机房大厅灭火首选什么？","o":["气体系统（例如 Novec 1230）","普通水喷淋","Qum chelaklari","仅使用手提灭火器"],"a":0,"e":"气体在不损坏设备的情况下终止燃烧。"},
+   {"q":"机房大厅灭火首选什么？","o":["气体系统（例如 Novec 1230）","普通水喷淋","沙桶","仅使用手提灭火器"],"a":0,"e":"气体在不损坏设备的情况下终止燃烧。"},
    {"q":"监控中“upsSecondsOnBattery”增长到了 120。这意味着什么？","o":["数据中心已经由电池供电 2 分钟——需要检查市电或发电机","电池已充满","UPS 关闭","温度 120 °C"],"a":0,"e":"这表明市电已中断，UPS 正在使用电池供电。"}]
   </script></div>
 </section>
@@ -1110,14 +1110,14 @@ print(f"DCiE: {dcie:.1f}%")
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
   [{"q":"数据中心的主要任务是什么？","o":["保证计算、存储和网络资源不间断且安全地运行","仅归档文件","为用户提供 Wi-Fi","仅开发网站"],"a":0,"e":"数据中心是具备不间断供电、制冷、防护和监控的基础设施。"},
-   {"q":"客户利用服务商的建筑、电力和链路放置自己服务器的模式叫什么？","o":["Colocation","Hyperscale","Edge","Korporativ"],"a":0,"e":"Colocation——租用空间、电力和制冷。"},
+   {"q":"客户利用服务商的建筑、电力和链路放置自己服务器的模式叫什么？","o":["Colocation","Hyperscale","Edge","公司型"],"a":0,"e":"Colocation——租用空间、电力和制冷。"},
    {"q":"99.982% 的可用性对应哪个 Tier 等级（广泛引用的数字）？","o":["Tier III","Tier I","Tier II","Tier IV"],"a":0,"e":"Tier III ≈ 99.982%——每年约 1.6 小时。"},
-   {"q":"1U 的高度是多少？","o":["44.45 mm（1.75 英寸）","19 英寸","10 sm","1 英寸"],"a":0,"e":"19 dyuym — stoyka kengligi, 1U = 1,75 dyuym."},
-   {"q":"ATS 的作用是什么？","o":["在市电与发电机之间自动切换","冷却空气","远程开启服务器","Paketlarni marshrutlash"],"a":0,"e":"Automatic Transfer Switch."},
+   {"q":"1U 的高度是多少？","o":["44.45 mm（1.75 英寸）","19 英寸","10 sm","1 英寸"],"a":0,"e":"19 英寸是机柜宽度，1U = 1.75 英寸。"},
+   {"q":"ATS 的作用是什么？","o":["在市电与发电机之间自动切换","冷却空气","远程开启服务器","路由数据包"],"a":0,"e":"Automatic Transfer Switch."},
    {"q":"spine-leaf 架构的主要优势是什么？","o":["任意两台服务器之间路径一致且很短，适合东西向流量","线缆数量最少","只需要一台交换机","大量 STP 阻塞"],"a":0,"e":"leaf → spine → leaf，使用 ECMP 时所有路径都处于活动状态。"},
    {"q":"一台 leaf 有 48 × 25G 服务器端口和 4 × 100G 上行链路。oversubscription 比值是多少？","o":["3:1","2:1","1:1","12:1"],"a":0,"e":"1200 / 400 = 3:1."},
    {"q":"IT 负载为 400 kW，总能耗为 720 kW。PUE 是多少？","o":["1,8","0,56","1,6","2,8"],"a":0,"e":"720 / 400 = 1,8."},
-   {"q":"如果机架消耗 6 kW，大约会散发多少热量？","o":["≈ 20 470 BTU/soat","≈ 6 000 BTU/soat","≈ 1 760 BTU/soat","≈ 72 000 BTU/soat"],"a":0,"e":"6000 × 3,412 ≈ 20 472."},
+   {"q":"如果机架消耗 6 kW，大约会散发多少热量？","o":["≈ 20 470 BTU/小时","≈ 6 000 BTU/小时","≈ 1 760 BTU/小时","≈ 72 000 BTU/小时"],"a":0,"e":"6000 × 3,412 ≈ 20 472."},
    {"q":"把服务器的两个电源模块都接到同一个 PDU 的管理员错在哪里？","o":["PDU 一旦故障，服务器也会断电——第二个 PSU 就没有用了","没有错误","功率翻倍","服务器运行得更快"],"a":0,"e":"应当是 PSU1 → A，PSU2 → B。"}]
   </script></div>
 </section>
@@ -1371,7 +1371,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

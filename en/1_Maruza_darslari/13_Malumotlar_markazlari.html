@@ -653,7 +653,7 @@ h2{letter-spacing:.01em}
   [
    {"t":"Data Center (DC)","d":"A special building or hall that provides servers, storage systems and network equipment with continuous power, cooling and protection."},
    {"t":"Rack","d":"A standard 19-inch cabinet in which equipment is mounted. The most common height is 42U."},
-   {"t":"U (unit, юнит)","d":"A unit of height in a rack: 1U = 1.75 inches = 44.45 mm. A “1U server” is a server occupying one slot."},
+   {"t":"U (unit)","d":"A unit of height in a rack: 1U = 1.75 inches = 44.45 mm. A “1U server” is a server occupying one slot."},
    {"t":"UPS (ИБП)","d":"An uninterruptible power supply: when the mains fails, it powers the equipment from batteries until the generator starts."},
    {"t":"PDU","d":"Power Distribution Unit — a \"smart power strip\" that distributes power to the servers inside the rack. There are usually two: A and B."},
    {"t":"PUE","d":"Power Usage Effectiveness: total consumption of the centre / consumption of IT equipment. 1.0 is ideal; the lower, the more efficient."},
@@ -733,7 +733,7 @@ Chassis Power Control: Cycle</pre></div>
   <div class="w-tf" data-title="Quick check: Topic 13.1"><script type="application/json">
   [{"s":"Colocation is a model where the customer rents the building and electricity and places its own servers.","a":true,"e":"The provider supplies the infrastructure, the equipment belongs to the customer."},
    {"s":"A Tier IV center can be down for about 28.8 hours a year.","a":false,"e":"28.8 hours is Tier I. The widely cited figure for Tier IV is about 26 minutes."},
-   {"s":"A height of 1U equals 44.45 mm.","a":true,"e":"1U = 1,75 dyuym = 44,45 mm; 42U stoyka ichki balandligi ≈ 1,87 m."},
+   {"s":"A height of 1U equals 44.45 mm.","a":true,"e":"1U = 1.75 inches = 44.45 mm; the inner height of a 42U rack is ≈ 1.87 m."},
    {"s":"Accessing an iDRAC/iLO interface directly from the Internet is convenient and safe.","a":false,"e":"A BMC gives full control over the server. It must be only on an isolated OOB network."}]
   </script></div>
 </section>
@@ -763,7 +763,7 @@ Chassis Power Control: Cycle</pre></div>
   <h3>1. The power supply chain</h3>
   <p>A server must not be without electricity for even a second. That is why power arrives through several "insurance" layers: if the city grid fails, the UPS batteries hold on for a few minutes, and within that time the <b>ATS</b> (Automatic Transfer Switch) connects the diesel generator. Every server has two power supply units (PSU): one connects to PDU <b>A</b>, the other to PDU <b>B</b>.</p>
   <div class="w-order" data-title="Put the power path in order" data-desc="What path does electricity take from the city grid to the server's processor?"><script type="application/json">
-  ["City power grid (two independent feeds)","Transformator podstansiyasi","ATS — an automatic switch between the grid and the diesel generator","UPS — a battery-based uninterruptible power supply","Rack PDU (A and B)","The server's two power supply units (PSU1, PSU2)"]
+  ["City power grid (two independent feeds)","Transformer substation","ATS — an automatic switch between the grid and the diesel generator","UPS — a battery-based uninterruptible power supply","Rack PDU (A and B)","The server's two power supply units (PSU1, PSU2)"]
   </script></div>
 
   <h3>2. Cooling</h3>
@@ -868,7 +868,7 @@ leaf1# show ip route 10.20.4.0/24
       s2:{n:'2U server',u:2,w:750,kg:28,c:'#FBBF24'},
       st:{n:'Storage system',u:2,w:600,kg:32,c:'#A78BFA'},
       gpu:{n:'GPU server',u:4,w:2400,kg:45,c:'#F472B6'},
-      kvm:{n:'KVM/konsol',u:1,w:30,kg:8,c:'#64748B'},
+      kvm:{n:'KVM/console',u:1,w:30,kg:8,c:'#64748B'},
       fw:{n:'Firewall',u:1,w:200,kg:7,c:'#F87171'}
     };
     var items=[], cab=w.querySelector('.m13-cab'), log=w.querySelector('.m13-log'), pdu=w.querySelector('.m13-pdu');
@@ -900,11 +900,11 @@ leaf1# show ip route 10.20.4.0/24
       w.querySelector('.m13-ub').style.width=(U/42*100)+'%';
       w.querySelector('.m13-w').textContent=W+' W';
       var wb=w.querySelector('.m13-wb'); wb.style.width=Math.min(100,W/B*100)+'%'; wb.style.background=W>B?'var(--bad)':(W>B*0.85?'var(--warn)':'var(--ok)');
-      w.querySelector('.m13-btu').textContent=Math.round(W*3.412).toLocaleString('ru-RU')+' BTU/soat';
+      w.querySelector('.m13-btu').textContent=Math.round(W*3.412).toLocaleString('ru-RU')+' BTU/h';
       w.querySelector('.m13-kg').textContent=kg+' kg';
       var m=[];
       if(!items.length){log.innerHTML='The rack is empty. Add equipment.';return;}
-      m.push('PDU budget (even when one PDU goes down): <b>'+B+' W</b>. Joriy yuk: <b>'+W+' W</b> ('+Math.round(W/B*100)+'%).');
+      m.push('PDU budget (even when one PDU goes down): <b>'+B+' W</b>. Current load: <b>'+W+' W</b> ('+Math.round(W/B*100)+'%).');
       if(W>B) m.push(':ik-yoq: <b>Overload!</b> If PDU A or B fails, the breaker of the remaining PDU trips and the whole rack “goes down”. Spread the load to another rack or choose a more powerful PDU.');
       else if(W>B*0.85) m.push(':ik-ogoh: Close to the budget limit; think before adding another server.');
       else m.push(':ik-ok: The power budget is within limits.');
@@ -975,7 +975,7 @@ leaf1# show ip route 10.20.4.0/24
       var tot=it+co+ups+ot, pue=tot/it, yil=tot*8760/1000, over=(tot-it)*8760*tar;
       q('.m13p-pue').textContent=pue.toFixed(2);
       q('.m13p-dcie').textContent=(100/pue).toFixed(1)+'%';
-      q('.m13p-mwh').textContent=fmt(yil)+' MVt·soat';
+      q('.m13p-mwh').textContent=fmt(yil)+' MWh';
       q('.m13p-loss').textContent=fmt(over/1e6)+' million soum';
       var m;
       if(pue>=2) m=':ik-pasayish: Low efficiency: for each 1 kW of IT load '+(pue-1).toFixed(2)+' kW of "overhead" consumption. Check the cooling: hot/cold aisles, blanking panels, temperature setpoint.';
@@ -1046,7 +1046,7 @@ if daqiqa < 10:
   <div class="w-quiz" data-title="Situational questions"><script type="application/json">
   [{"q":"A center has an IT load of 1000 kW and a total consumption of 1300 kW. What is the PUE?","o":["1,3","0,77","1,0","300"],"a":0,"e":"PUE = 1300 / 1000 = 1,3."},
    {"q":"5 air conditioners are needed, 6 are installed. Which scheme is this?","o":["N+1","2N","N","2N+1"],"a":0,"e":"Required N=5, one extra: N+1."},
-   {"q":"What is preferable for fire suppression in the machine hall?","o":["A gas system (for example, Novec 1230)","Ordinary water sprinklers","Qum chelaklari","Only hand-held fire extinguishers"],"a":0,"e":"Gas stops combustion without damaging the equipment."},
+   {"q":"What is preferable for fire suppression in the machine hall?","o":["A gas system (for example, Novec 1230)","Ordinary water sprinklers","Sand buckets","Only hand-held fire extinguishers"],"a":0,"e":"Gas stops combustion without damaging the equipment."},
    {"q":"In monitoring, \"upsSecondsOnBattery\" has grown to 120. What does this mean?","o":["The center has been running on battery for 2 minutes — the electricity or the generator must be checked","The battery is fully charged","UPS off","Temperature 120 °C"],"a":0,"e":"It shows that the city grid has failed and the UPS is running from its battery."}]
   </script></div>
 </section>
@@ -1110,14 +1110,14 @@ print(f"DCiE: {dcie:.1f}%")
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
   [{"q":"What is the main task of a data center?","o":["To ensure the continuous and secure operation of computing, storage and network resources","Only archiving files","Distributing Wi-Fi to users","Only developing websites"],"a":0,"e":"A DC is an infrastructure with continuous power, cooling, protection and monitoring."},
-   {"q":"What is the model called in which a customer places its own servers using the provider's building, electricity and links?","o":["Colocation","Hyperscale","Edge","Korporativ"],"a":0,"e":"Colocation — renting space, power and cooling."},
+   {"q":"What is the model called in which a customer places its own servers using the provider's building, electricity and links?","o":["Colocation","Hyperscale","Edge","Corporate"],"a":0,"e":"Colocation — renting space, power and cooling."},
    {"q":"Which Tier level does 99.982% availability correspond to (a widely cited figure)?","o":["Tier III","Tier I","Tier II","Tier IV"],"a":0,"e":"Tier III ≈ 99.982% — about 1.6 hours a year."},
-   {"q":"What is the height of 1U?","o":["44.45 mm (1.75 inches)","19 inches","10 sm","1 inch"],"a":0,"e":"19 dyuym — stoyka kengligi, 1U = 1,75 dyuym."},
-   {"q":"What is the purpose of an ATS?","o":["Automatic switchover between the city grid and the generator","Cooling the air","Powering servers on remotely","Paketlarni marshrutlash"],"a":0,"e":"Automatic Transfer Switch."},
+   {"q":"What is the height of 1U?","o":["44.45 mm (1.75 inches)","19 inches","10 sm","1 inch"],"a":0,"e":"19 inches is the rack width; 1U = 1.75 inches."},
+   {"q":"What is the purpose of an ATS?","o":["Automatic switchover between the city grid and the generator","Cooling the air","Powering servers on remotely","Routing packets"],"a":0,"e":"Automatic Transfer Switch."},
    {"q":"What is the main advantage of the spine-leaf architecture?","o":["The same short path between any two servers, convenient for east–west traffic","The minimum number of cables","Only one switch is needed","A lot of STP blocking"],"a":0,"e":"leaf → spine → leaf, all paths are active with ECMP."},
    {"q":"A leaf has 48 × 25G server ports and 4 × 100G uplinks. What is the oversubscription ratio?","o":["3:1","2:1","1:1","12:1"],"a":0,"e":"1200 / 400 = 3:1."},
    {"q":"The IT load is 400 kW, the total consumption 720 kW. What is the PUE?","o":["1,8","0,56","1,6","2,8"],"a":0,"e":"720 / 400 = 1,8."},
-   {"q":"If a rack consumes 6 kW, about how much heat does it give off?","o":["≈ 20 470 BTU/soat","≈ 6 000 BTU/soat","≈ 1 760 BTU/soat","≈ 72 000 BTU/soat"],"a":0,"e":"6000 × 3,412 ≈ 20 472."},
+   {"q":"If a rack consumes 6 kW, about how much heat does it give off?","o":["≈ 20 470 BTU/h","≈ 6 000 BTU/h","≈ 1 760 BTU/h","≈ 72 000 BTU/h"],"a":0,"e":"6000 × 3,412 ≈ 20 472."},
    {"q":"What is the mistake of an administrator who connected both of a server's power supply units to one PDU?","o":["If the PDU fails, the server goes down too — the second PSU is useless","There is no mistake","The power doubles","The server runs faster"],"a":0,"e":"It should be PSU1 → A, PSU2 → B."}]
   </script></div>
 </section>
@@ -1371,7 +1371,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

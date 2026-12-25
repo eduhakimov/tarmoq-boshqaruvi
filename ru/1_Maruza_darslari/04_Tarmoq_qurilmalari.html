@@ -651,9 +651,9 @@ h2{letter-spacing:.01em}
   <p class="lead-p">Сначала вспомните значение термина сами, затем нажмите на карточку, чтобы проверить.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Hub (konsentrator)","d":"Устройство 1-го (физического) уровня: повторяет сигнал, пришедший на один порт, на <b>все</b> остальные порты. Все порты — один домен коллизий, только полудуплекс."},
+   {"t":"Хаб (концентратор)","d":"Устройство 1-го (физического) уровня: повторяет сигнал, пришедший на один порт, на <b>все</b> остальные порты. Все порты — один домен коллизий, только полудуплекс."},
    {"t":"Switch (коммутатор)","d":"Устройство 2-го (канального) уровня: отправляет кадр только на нужный порт по адресу <b>MAC</b>. Каждый порт — отдельный домен коллизий."},
-   {"t":"Router (marshrutizator)","d":"Устройство 3-го (сетевого) уровня: передаёт пакет в другую сеть по адресу <b>IP</b> и таблице маршрутизации. Каждый его интерфейс — отдельный широковещательный домен."},
+   {"t":"Маршрутизатор (router)","d":"Устройство 3-го (сетевого) уровня: передаёт пакет в другую сеть по адресу <b>IP</b> и таблице маршрутизации. Каждый его интерфейс — отдельный широковещательный домен."},
    {"t":"Таблица MAC (CAM table)","d":"Записи «MAC → порт» в памяти коммутатора. Изучаются по MAC <b>источника</b> кадра; в Cisco запись удаляется, если 300 секунд не используется (aging)."},
    {"t":"Домен коллизий","d":"Сегмент, где сигналы сталкиваются, если два устройства передают одновременно. Хаб — один большой домен; у коммутатора каждый порт отдельный."},
    {"t":"Широковещательный домен","d":"Набор устройств, до которых доходит один широковещательный кадр (<code>FF:FF:FF:FF:FF:FF</code>). Его делит маршрутизатор (и VLAN)."},
@@ -818,7 +818,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
         if(d==='hub'){
           log.push('Hub: signal '+sp+': сигнал пришёл → повторён на все порты из 1, 2, 3, 4, кроме этого.');
           for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
-            if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','получил и отбросил','#F59E0B'); } }
+            if(t==='BC'||n===t){ mark(p,'ok','принял','#34D399'); recv++; } else { mark(p,'rx','получил и отбросил','#F59E0B'); } }
           log.push('Результат: кадр получили 3 ПК, он предназначался для '+(t==='BC'?'hammasi':'только 1 из них')+'. В это время никто другой не может передавать (один домен коллизий).');
           if(t!=='BC') done('hub');
         } else if(d==='sw'){
@@ -828,11 +828,11 @@ Total Mac Addresses for this criterion: 4</pre></div>
           if(flood){
             log.push('2) '+(t==='BC'?'Broadcast':'Неизвестный unicast (в таблице нет '+dm+' нет)')+' → FLOOD: '+sp+'.');
             for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
-              if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','получил и отбросил','#F59E0B'); } }
+              if(t==='BC'||nn===t){ mark(q,'ok','принял','#34D399'); } else { mark(q,'rx','получил и отбросил','#F59E0B'); } }
           } else {
             var op=CAM[dm];
             if(op===sp){ log.push('2) Адресат на том же самом порту → FILTER (отброшен).'); }
-            else { log.push('2) В таблице есть: '+dm+' → Fa0/'+op+' → FORWARD только на этот порт.'); mark(op,'ok','qabul qildi','#34D399');
+            else { log.push('2) В таблице есть: '+dm+' → Fa0/'+op+' → FORWARD только на этот порт.'); mark(op,'ok','принял','#34D399');
               if(Object.keys(CAM).length===4) done('full'); }
           }
           table();
@@ -843,9 +843,9 @@ Total Mac Addresses for this criterion: 4</pre></div>
             done('rbc');
           } else {
             var dp=PC[t].p;
-            log.push('Router G0/'+sp+' получил пакет: dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
+            log.push('Router G0/'+sp+' получил пакет: dst IP '+PC[t].ip+' → таблица: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
             log.push('Заголовок кадра переписывается: src MAC = MAC-адрес интерфейса G0/'+dp+' маршрутизатора, dst MAC = '+PC[t].mac+' (через ARP). IP-адреса не меняются, TTL 64 → 63.');
-            mark(dp,'ok','qabul qildi','#34D399');
+            mark(dp,'ok','принял','#34D399');
           }
         }
         $('.m04s-log').textContent=log.join('\n');
@@ -854,7 +854,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
     }
     $('.m04s-go').addEventListener('click',send);
     $('.m04s-clr').addEventListener('click',function(){ CAM={}; clear(); table(); $('.m04s-log').textContent='Таблица MAC очищена (как будто коммутатор перезагрузили).'; });
-    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='Rejim: '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
+    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='Режим: '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
     devLabel();
   })();
   </script>
@@ -880,7 +880,7 @@ for i in range(1, n + 1):
     # 2) qaror: FLOOD / FILTER / -> port P
 print(f"Jadval: {len(cam)} ta yozuv")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"asosiy holat"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"katta harf, FILTER va qurilma ko‘chishi"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"faqat broadcast"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"основной случай"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"заглавные буквы, FILTER и перемещение устройства"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"только broadcast"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 cam = {}
@@ -1029,7 +1029,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     function show(){
       var k=P[i]; answered=false;
       w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
-      $('.m04f-pk').textContent='Пакет '+(i+1)+'/9 — '+k.n+'\n  зона: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (ответ)':'NEW (новое соединение)');
+      $('.m04f-pk').textContent='Пакет '+(i+1)+'/9 — '+k.n+'\n  зона: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   состояние: '+(k.st==='est'?'ESTABLISHED (ответ)':'NEW (новое соединение)');
       $('.m04f-r').textContent='Выберите свой прогноз.'; $('.m04f-nx').disabled=true;
     }
     function ans(g){
@@ -1125,7 +1125,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   </script>
 
   <div class="w-match" data-title="Устройство и назначение"><script type="application/json">
-  [["GPON ONT","преобразует сигнал оптического волокна в Ethernet"],["Access point","подключает Wi-Fi-клиентов к проводной ЛВС"],["PoE switch","питает AP и IP-камеру по кабелю"],["WLC kontroller","управляет сотнями AP из одного центра"],["LTE-модем","даёт резервный Интернет, когда основной канал недоступен"]]
+  [["GPON ONT","преобразует сигнал оптического волокна в Ethernet"],["Access point","подключает Wi-Fi-клиентов к проводной ЛВС"],["PoE switch","питает AP и IP-камеру по кабелю"],["контроллер WLC","управляет сотнями AP из одного центра"],["LTE-модем","даёт резервный Интернет, когда основной канал недоступен"]]
   </script></div>
 </section>
 
@@ -1148,7 +1148,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     <svg viewBox="0 0 720 170" role="img" aria-label="Иерархия режимов Cisco IOS">
       <g font-family="IBM Plex Mono, monospace" font-size="12.5">
         <rect x="10" y="60" width="150" height="50" rx="10" fill="none" stroke="#9AA4B8"/><text x="85" y="82" fill="#E5E7EB" text-anchor="middle">Router&gt;</text><text x="85" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">пользователь</text>
-        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">imtiyozli</text>
+        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">привилегированный</text>
         <rect x="390" y="60" width="150" height="50" rx="10" fill="none" stroke="#38BDF8"/><text x="465" y="82" fill="#7DD3FC" text-anchor="middle">(config)#</text><text x="465" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">global</text>
         <rect x="580" y="14" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="41" fill="#6EE7B7" text-anchor="middle">(config-if)#</text>
         <rect x="580" y="112" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="139" fill="#6EE7B7" text-anchor="middle">(config-line)#</text>
@@ -1397,8 +1397,8 @@ FILIAL-R1# copy running-config startup-config</pre>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
   [{"t":"Забытая no shutdown","task":"<p>На маршрутизаторе ввели <code>interface g0/0</code> и <code>ip address 192.168.1.1 255.255.255.0</code>, затем <code>show ip interface brief</code>.</p>","predict":{"q":"Каково состояние G0/0?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Интерфейсы маршрутизатора Cisco по умолчанию выключены (shutdown). Пока не введено <code>no shutdown</code>, IP-адрес не работает.","more":"А порты коммутаторов обычно по умолчанию включены — поэтому эта ошибка особенно часто встречается именно на маршрутизаторах."},
    {"t":"RSA без hostname","task":"<p>На новом маршрутизаторе сразу введена команда <code>crypto key generate rsa</code>.</p>","predict":{"q":"Что произойдёт?","o":["Ключ создаётся","Ошибка: сначала нужны hostname и доменное имя","Маршрутизатор перезагрузится","SSH отключится автоматически"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"Имя RSA-ключа составляется из <code>hostname.domain</code>. Поэтому сначала имя и <code>ip domain-name</code>.","more":"Порядок: hostname → ip domain-name → crypto key → username → line vty."},
-   {"t":"Несохранённая конфигурация","task":"<p>Администратор проработал час, но не выполнил <code>copy run start</code>. Ночью отключили электричество.</p>","predict":{"q":"С какой конфигурацией загрузится маршрутизатор утром?","o":["Со всеми вчерашними изменениями","С последней сохранённой startup-config","С заводскими настройками, всегда","Yuklanmaydi"],"a":1},"result":"С <b>startup-config</b> из NVRAM","why":"running-config находилась в RAM и пропала вместе с электричеством. Если startup-config нет вообще — заводское состояние.","more":"Практическая привычка: после каждого важного изменения — <code>wr</code>; а перед крупным изменением — резервная копия через <code>copy run tftp</code>."},
-   {"t":"type 7 parol","task":"<p><code>service password-encryption</code> включён. В <code>show run</code> видно <code>password 7 0822455D0A16</code>.</p>","predict":{"q":"Насколько защищён этот пароль?","o":["Очень надёжно, взломать нельзя","Слабо: type 7 мгновенно расшифровывается, защищает только от «подглядывания через плечо»","Это хеш, обратить его нельзя","Пароль вообще не хранится"],"a":1},"result":"Слабо — онлайн-инструменты расшифровывают его за секунды","why":"Type 7 — простое обратимое кодирование. Настоящий хеш — <code>secret</code> (type 5/8/9).","more":"Поэтому для enable используйте <b>secret</b>, для пользователей — <b>username … secret</b>."}]
+   {"t":"Несохранённая конфигурация","task":"<p>Администратор проработал час, но не выполнил <code>copy run start</code>. Ночью отключили электричество.</p>","predict":{"q":"С какой конфигурацией загрузится маршрутизатор утром?","o":["Со всеми вчерашними изменениями","С последней сохранённой startup-config","С заводскими настройками, всегда","Не загружается"],"a":1},"result":"С <b>startup-config</b> из NVRAM","why":"running-config находилась в RAM и пропала вместе с электричеством. Если startup-config нет вообще — заводское состояние.","more":"Практическая привычка: после каждого важного изменения — <code>wr</code>; а перед крупным изменением — резервная копия через <code>copy run tftp</code>."},
+   {"t":"пароль type 7","task":"<p><code>service password-encryption</code> включён. В <code>show run</code> видно <code>password 7 0822455D0A16</code>.</p>","predict":{"q":"Насколько защищён этот пароль?","o":["Очень надёжно, взломать нельзя","Слабо: type 7 мгновенно расшифровывается, защищает только от «подглядывания через плечо»","Это хеш, обратить его нельзя","Пароль вообще не хранится"],"a":1},"result":"Слабо — онлайн-инструменты расшифровывают его за секунды","why":"Type 7 — простое обратимое кодирование. Настоящий хеш — <code>secret</code> (type 5/8/9).","more":"Поэтому для enable используйте <b>secret</b>, для пользователей — <b>username … secret</b>."}]
   </script></div>
 </section>
 
@@ -1443,11 +1443,11 @@ FILIAL-R1# copy running-config startup-config</pre>
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 4"><script type="application/json">
-  [{"q":"К 16-портовому коммутатору подключено 16 компьютеров, VLAN нет. Сколько доменов коллизий и сколько широковещательных доменов?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"У коммутатора каждый порт — отдельный домен коллизий; без VLAN все они в одном широковещательном домене."},
+  [{"q":"К 16-портовому коммутатору подключено 16 компьютеров, VLAN нет. Сколько доменов коллизий и сколько широковещательных доменов?","o":["16 доменов коллизий, 1 широковещательный","1 домен коллизий, 1 широковещательный","16 доменов коллизий, 16 широковещательных","1 домен коллизий, 16 широковещательных"],"a":0,"e":"У коммутатора каждый порт — отдельный домен коллизий; без VLAN все они в одном широковещательном домене."},
    {"q":"Если MAC-адрес назначения не найден в таблице MAC коммутатора, что коммутатор делает с кадром?","o":["Отправляет на все порты, кроме порта прихода (flood)","Отбрасывает","Отправляет маршрутизатору","Возвращает на порт источника"],"a":0,"e":"Неизвестный unicast рассылается flood; когда приходит ответ, коммутатор запоминает адрес."},
    {"q":"Что меняется, когда пакет проходит через маршрутизатор (без NAT)?","o":["MAC источника/назначения и TTL","IP источника и назначения","Только порт назначения","Ничего"],"a":0,"e":"На каждом прыжке записывается новый канальный заголовок и TTL уменьшается на 1; IP-адреса не меняются."},
    {"q":"Какой тип межсетевого экрана автоматически пропускает ответы на соединения, начатые изнутри?","o":["Stateful (с контролем состояния)","Stateless-пакетный фильтр","Hub","Только WAF"],"a":0,"e":"Таблица состояний распознаёт ESTABLISHED-соединения."},
-   {"q":"Правила межсетевого экрана: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Что будет с обращением к сайту из интернета?","o":["Будет заблокировано — подошло первое правило","Пройдёт — правило 2 точнее","Tasodifiy","Будет записано в журнал и пройдёт"],"a":0,"e":"Побеждает первое совпадение. Поскольку общий запрет стоит выше, правило 2 никогда не срабатывает."},
+   {"q":"Правила межсетевого экрана: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. Что будет с обращением к сайту из интернета?","o":["Будет заблокировано — подошло первое правило","Пройдёт — правило 2 точнее","Случайный","Будет записано в журнал и пройдёт"],"a":0,"e":"Побеждает первое совпадение. Поскольку общий запрет стоит выше, правило 2 никогда не срабатывает."},
    {"q":"Зачем нужна DMZ?","o":["Чтобы отделить публичные серверы от внутренней сети и ограничить ущерб при взломе","Чтобы повысить скорость Wi-Fi","Чтобы экономить IP-адреса","Чтобы уменьшить таблицу коммутатора"],"a":0,"e":"Даже если сервер в DMZ взломан, новые соединения DMZ → inside запрещены."},
    {"q":"Какой набор каналов лучше всего подходит для трёх соседних AP на 2,4 ГГц?","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"Только 1, 6, 11 не перекрываются между собой."},
    {"q":"Какую примерно мощность PoE+ (802.3at) даёт на один порт?","o":["До 30 Вт","До 5 Вт","До 15,4 Вт","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
@@ -1704,7 +1704,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

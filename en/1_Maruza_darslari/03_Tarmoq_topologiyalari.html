@@ -650,7 +650,7 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Topologiya (topology)","d":"The layout and connection scheme of network devices and communication channels."},
+   {"t":"Topology","d":"The layout and connection scheme of network devices and communication channels."},
    {"t":"Physical topology","d":"How cables and devices are actually connected (which port to which socket)."},
    {"t":"Logical topology","d":"The path along which data actually flows: VLANs, routes, ports blocked by STP. A physical \"star\" can be logically a \"bus\"."},
    {"t":"Star","d":"All devices connect to one central node (a switch). The main form of today's LANs."},
@@ -806,7 +806,7 @@ h2{letter-spacing:.01em}
       w.querySelector('.m03-pb').style.background=pct===100?'var(--ok)':(pct>0?'var(--warn)':'var(--bad)');
       var cab=G.E.filter(function(e){return !e.bb;}).length+(type==='bus'?1:0), len=0;
       G.E.forEach(function(e){ var a=G.N[e.a], b=G.N[e.b]; len+=Math.sqrt(Math.pow(a.x-b.x,2)+Math.pow(a.y-b.y,2))/6; });
-      w.querySelector('.m03-l').textContent=cab+(type==='bus'?' (1 magistral)':'');
+      w.querySelector('.m03-l').textContent=cab+(type==='bus'?' (1 backbone)':'');
       w.querySelector('.m03-m').textContent=Math.round(len)+' m';
       w.querySelector('.m03-d').textContent=c.ok?c.dia:'—';
       var deg=G.N.map(function(){return 0;}); G.E.forEach(function(e){ deg[e.a]++; deg[e.b]++; }); var mx=0; G.N.forEach(function(x,i){ if(x.k!=='tap'&&deg[i]>mx) mx=deg[i]; });
@@ -927,7 +927,7 @@ Interface:    ens18, via: LLDP
   <p class="lead-p">When a manager asks you "which option is better?", the answer "I think a star" is not enough. The choice is justified by criteria — and often shown in a table.</p>
 
   <div class="grid c3">
-    <div class="feature"><div class="ic">:ik-pul:</div><h4>Price</h4><p>Cable, switch ports, optical modules, installation work. In a full mesh the cost grows with n².</p></div>
+    <div class="feature"><div class="ic">:ik-pul:</div><h4>Cost</h4><p>Cable, switch ports, optical modules, installation work. In a full mesh the cost grows with n².</p></div>
     <div class="feature"><div class="ic">:ik-qalqon:</div><h4>Reliability</h4><p>Is there a SPOF? What redundancy does the required SLA (for example 99.99%) demand?</p></div>
     <div class="feature"><div class="ic">:ik-osish:</div><h4>Scalability</h4><p>If there are twice as many users tomorrow, can they be added without stopping work?</p></div>
     <div class="feature"><div class="ic">:ik-asbob:</div><h4>Management and diagnostics</h4><p>How fast can a fault be found? Are the administrators' skills sufficient?</p></div>
@@ -960,8 +960,8 @@ Interface:    ens18, via: LLDP
     var P=[['Internet-kafe',[5,2,2,4,2,3],'A small budget, 20 computers, one room: a star (one switch) is enough. Keeping a spare switch in the storeroom is the cheapest "redundancy".'],
            ['A bank processing center',[1,5,3,3,5,1],'Downtime is very expensive: two cores, two paths, two providers — a hybrid or full-mesh core.'],
            ['University campus',[3,4,5,4,4,2],'Many buildings, fast growth: a hierarchical tree with redundancy in the core (hybrid).'],
-           ['Shahar provayderi',[3,4,3,3,4,5],'Long distances, expensive cable: an optical ring — withstands a single break with little cable.'],
-           ['Uzum ombori',[3,4,4,4,3,3],'A large area, 24/7: a star access layer + a core with redundancy, a separate controller for Wi-Fi.']];
+           ['City provider',[3,4,3,3,4,5],'Long distances, expensive cable: an optical ring — withstands a single break with little cable.'],
+           ['Uzum warehouse',[3,4,4,4,3,3],'A large area, 24/7: a star access layer + a core with redundancy, a separate controller for Wi-Fi.']];
     var W=[3,3,3,3,3,3], sl=w.querySelector('.m03p-sl');
     K.forEach(function(k,i){ var d=document.createElement('div'); d.innerHTML='<label><span>'+k+'</span><b class="v">3</b></label><input type="range" min="0" max="5" value="3" aria-label="'+k+'">'; var inp=d.querySelector('input'); inp.addEventListener('input',function(){ W[i]=+inp.value; ex=''; upd(); }); sl.appendChild(d); });
     var ex='';
@@ -971,7 +971,7 @@ Interface:    ens18, via: LLDP
       var sw=W.reduce(function(a,b){return a+b;},0)||1;
       var R=T.map(function(t){ var s=0; t[1].forEach(function(v,i){ s+=v*W[i]; }); return [t[0],s/sw]; }).sort(function(a,b){return b[1]-a[1];});
       w.querySelector('.m03p-r').innerHTML=R.map(function(r,i){ return '<div><span>'+(i===0?'<b>'+r[0]+'</b>':r[0])+'</span><i style="width:'+(r[1]/5*100)+'%"></i><span style="font-family:var(--f-mono)">'+r[1].toFixed(2)+'</span></div>'; }).join('');
-      w.querySelector('.m03p-ex').innerHTML=ex||'Tavsiya: <b>'+R[0][0]+'</b>. Remember: this is a decision support tool; the final choice is checked against the budget, building conditions and SLA.';
+      w.querySelector('.m03p-ex').innerHTML=ex||'Recommendation: <b>'+R[0][0]+'</b>. Remember: this is a decision support tool; the final choice is checked against the budget, building conditions and SLA.';
     }
     upd();
   })();
@@ -980,9 +980,9 @@ Interface:    ens18, via: LLDP
   <h3>A worked example: cable and ports</h3>
   <p>A department has 36 computers in 3 rooms. <b>Option A</b> — a 16-port switch in each room and connecting them to the central switch in the server room (an extended star). <b>Option B</b> — a cable from every computer directly to the server room (a plain star). In option B the cable length and patch-panel ports rise sharply, while in option A a room switch becomes an additional point of failure. The usual compromise is A, but with the room switches connected to a UPS and to monitoring.</p>
   <div class="w-quiz" data-title="Situational questions"><script type="application/json">
-  [{"q":"A bank's head office and 14 branches are connected only to the center over VPN. Which topology is this and what is its weak point?","o":["Yulduz (hub-and-spoke); markaz — SPOF","Ring; every branch is a SPOF","Full mesh; no SPOF","Shina; magistral kabel"],"a":0,"e":"All branches depend on the center — redundancy is needed at the head office."},
-   {"q":"A city provider wants to link 8 nodes with optical cable. The cable is very expensive, but it has to withstand a single break. The best choice?","o":["A bidirectional ring","Full mesh (28 links)","Star","Shina"],"a":0,"e":"The most economical solution that withstands a single break with 8 links."},
-   {"q":"When designing a campus, the most important criteria are scalability and ease of management. Which topology?","o":["A hierarchical tree (core–distribution–access)","Full mesh","A unidirectional ring","Shina"],"a":0,"e":"A hierarchy divides a large network into manageable parts."}]
+  [{"q":"A bank's head office and 14 branches are connected only to the center over VPN. Which topology is this and what is its weak point?","o":["Star (hub-and-spoke); the centre is a SPOF","Ring; every branch is a SPOF","Full mesh; no SPOF","Bus; backbone cable"],"a":0,"e":"All branches depend on the center — redundancy is needed at the head office."},
+   {"q":"A city provider wants to link 8 nodes with optical cable. The cable is very expensive, but it has to withstand a single break. The best choice?","o":["A bidirectional ring","Full mesh (28 links)","Star","Bus"],"a":0,"e":"The most economical solution that withstands a single break with 8 links."},
+   {"q":"When designing a campus, the most important criteria are scalability and ease of management. Which topology?","o":["A hierarchical tree (core–distribution–access)","Full mesh","A unidirectional ring","Bus"],"a":0,"e":"A hierarchy divides a large network into manageable parts."}]
   </script></div>
 </section>
 
@@ -1023,16 +1023,16 @@ Interface:    ens18, via: LLDP
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 3"><script type="application/json">
-  [{"q":"Which physical topology is the most widespread in today's local networks?","o":["Star (extended star)","Shina","A unidirectional ring","Full mesh"],"a":0,"e":"Devices connected to a switch — a star."},
+  [{"q":"Which physical topology is the most widespread in today's local networks?","o":["Star (extended star)","Bus","A unidirectional ring","Full mesh"],"a":0,"e":"Devices connected to a switch — a star."},
    {"q":"How many communication links are there in a full-mesh network of 9 nodes?","o":["36","72","9","81"],"a":0,"e":"9·8/2 = 36."},
    {"q":"What is the single point of failure of a star topology?","o":["Core switch","Every computer","Every cable","No"],"a":0,"e":"If the center fails, all devices are left without connectivity."},
    {"q":"In a bidirectional ring two cables were cut in different places. The result?","o":["The network splits into two separate parts","Nothing changes","Only one device is cut off","The ring automatically becomes a star"],"a":0,"e":"It withstands one break, but not two."},
    {"q":"Which layers make up the 3-layer hierarchical model of a campus network?","o":["Core, distribution, access","Physical, data link, network","Spine, leaf, server","Ring, star, bus"],"a":0,"e":"Core, distribution, access."},
    {"q":"Which protocol is used so that a backup path between switches does not cause a broadcast storm?","o":["STP / RSTP","OSPF","DHCP","SNMP"],"a":0,"e":"Spanning Tree logically blocks the redundant ports."},
    {"q":"Which command shows the neighboring devices in an existing Cisco network?","o":["show cdp neighbors","show ip route","show vlan brief","ping"],"a":0,"e":"CDP shows the name, port and platform of neighboring devices."},
-   {"q":"Which topology is typical of data centers?","o":["Spine-leaf","Shina","A unidirectional ring","Simple star"],"a":0,"e":"Every leaf is connected to every spine."},
+   {"q":"Which topology is typical of data centers?","o":["Spine-leaf","Bus","A unidirectional ring","Simple star"],"a":0,"e":"Every leaf is connected to every spine."},
    {"q":"A provider's two \"backup\" fibers run through one cable duct. What is the main risk?","o":["One incident can cut both at the same time","The signal weakens","The speed drops by half","No risk"],"a":0,"e":"Genuine redundancy needs physically different routes."},
-   {"q":"The physical topology is a ring, but STP has blocked one port. What is the logical topology?","o":["Tree","Ring","Full mesh","Shina"],"a":0,"e":"STP breaks the ring and forms a tree with no cycles."}]
+   {"q":"The physical topology is a ring, but STP has blocked one port. What is the logical topology?","o":["Tree","Ring","Full mesh","Bus"],"a":0,"e":"STP breaks the ring and forms a tree with no cycles."}]
   </script></div>
 </section>
 
@@ -1283,7 +1283,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

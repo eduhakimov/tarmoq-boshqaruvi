@@ -654,7 +654,7 @@ h2{letter-spacing:.01em}
    {"t":"APIPA","d":"DHCP 没有应答时 Windows 给自己分配的 169.254.x.x/16 地址。标志是“Autoconfiguration IPv4 Address”。"},
    {"t":"前缀长度","d":"子网掩码的简写：/24 = 255.255.255.0。在 PowerShell 中写作 <code>-PrefixLength 24</code>。"},
    {"t":"默认网关","d":"发往本子网之外地址的数据包所交给的路由器地址。必须与计算机在同一子网。"},
-   {"t":"DNS server","d":"把名称转换为 IP 地址的服务器。只要 Windows 收到第一台服务器的应答（哪怕是“没有这个名称”），就不会再询问第二台。"},
+   {"t":"DNS 服务器","d":"把名称转换为 IP 地址的服务器。只要 Windows 收到第一台服务器的应答（哪怕是“没有这个名称”），就不会再询问第二台。"},
    {"t":"netsh","d":"经典命令行工具：<code>netsh interface ip set address …</code>。虽然老旧，但所有 Windows 都有。"},
    {"t":"网络配置文件","d":"Public（公用，防火墙最严格）、Private（家庭/受信任）、DomainAuthenticated（域）。防火墙规则取决于配置文件。"},
    {"t":"Test-NetConnection","d":"PowerShell 中的 ping + 端口检查：<code>Test-NetConnection 192.168.10.5 -Port 443</code>。"}
@@ -753,7 +753,7 @@ h2{letter-spacing:.01em}
     function m2p(m){ var n=ip2n(m); if(n===null) return null; var c=0; for(var i=31;i>=0;i--){ if((n>>>i)&1) c++; else break; } return mk(c)===n?c:null; }
     function same(a,b){ var m=mk(S.pfx); return ((ip2n(a)&m)>>>0)===((ip2n(b)&m)>>>0); }
     function apipa(){ return /^169\.254\./.test(S.ip||''); }
-    function panel(){ sb.innerHTML='<b>'+S.alias+'</b> · '+(S.up?'<span class="ok">Up</span>':'<span class="bad">Disabled</span>')+'<br>DHCP: '+(S.dhcp?'Yoqilgan':'关闭')+'<br>IPv4: '+(S.ip?(apipa()?'<span class="bad">'+S.ip+' (APIPA)</span>':S.ip):'—')+'/'+S.pfx+'<br>Shlyuz: '+(S.gw||'<span class="bad">否</span>')+'<br>DNS: '+(S.dns.length?S.dns.join(', '):'<span class="bad">否</span>')+'<br>Profil: '+(S.prof==='Public'?'<span class="bad">Public</span>':S.prof)+'<br>MAC: '+S.mac; }
+    function panel(){ sb.innerHTML='<b>'+S.alias+'</b> · '+(S.up?'<span class="ok">Up</span>':'<span class="bad">Disabled</span>')+'<br>DHCP: '+(S.dhcp?'Yoqilgan':'关闭')+'<br>IPv4: '+(S.ip?(apipa()?'<span class="bad">'+S.ip+' (APIPA)</span>':S.ip):'—')+'/'+S.pfx+'<br>网关： '+(S.gw||'<span class="bad">否</span>')+'<br>DNS: '+(S.dns.length?S.dns.join(', '):'<span class="bad">否</span>')+'<br>配置文件： '+(S.prof==='Public'?'<span class="bad">Public</span>':S.prof)+'<br>MAC: '+S.mac; }
     function done(k){ if(DONE[k]) return; DONE[k]=1; var li=W.querySelector('li[data-k="'+k+'"]'); if(li) li.className='ok'; var n=Object.keys(DONE).length; W.querySelector('.a12-sc').textContent=n+' / 6'; if(window.KG&&window.KG.setScore) window.KG.setScore('a12-ps',n,6,'PC-07：网络设置'); if(n===6&&window.KG) window.KG.toast(':ik-kubok: PC-07 已为比赛做好准备！'); }
     function check(){ if(!S.dhcp&&S.ip==='192.168.10.57'&&S.pfx===24&&S.gw==='192.168.10.1') done('ip'); if(S.dns[0]==='192.168.10.1'&&S.dns[1]==='8.8.8.8') done('dns'); if(PING['192.168.10.1']&&PING['8.8.8.8']) done('gw'); if(S.prof==='Private') done('prof'); }
     /* tarmoq mantiqi */
@@ -859,9 +859,9 @@ $ resolvectl status enp3s0 | grep 'DNS Servers'
   <h3>试验练习：先预测，再到终端里验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"APIPA 状态下 ping Internet","task":"<p>什么都不改，直接输入 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"Windows 会显示什么？","o":["Request timed out","PING: transmit failed. General failure.","Destination host unreachable","Reply from 8.8.8.8"],"a":1},"result":"<code>PING: transmit failed. General failure.</code>","why":"没有网关且目标地址在子网之外——Windows 甚至不会尝试发送数据包。"},
-   {"t":"在启用 DHCP 时执行 New-NetIPAddress","task":"<p>请立即输入 <code>New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1</code>。</p>","predict":{"q":"Natija?","o":["地址设置成功","报错：Inconsistent parameters … Dhcp Enabled","网卡被禁用","DHCP 自动关闭，一切正常"],"a":1},"result":"<code>Inconsistent parameters PolicyStore PersistentStore and Dhcp Enabled</code>","why":"接口处于 DHCP 模式。应先执行 <code>Set-NetIPInterface -Dhcp Disabled</code>。（netsh 会自动完成这一步。）"},
+   {"t":"在启用 DHCP 时执行 New-NetIPAddress","task":"<p>请立即输入 <code>New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1</code>。</p>","predict":{"q":"结果是什么？","o":["地址设置成功","报错：Inconsistent parameters … Dhcp Enabled","网卡被禁用","DHCP 自动关闭，一切正常"],"a":1},"result":"<code>Inconsistent parameters PolicyStore PersistentStore and Dhcp Enabled</code>","why":"接口处于 DHCP 模式。应先执行 <code>Set-NetIPInterface -Dhcp Disabled</code>。（netsh 会自动完成这一步。）"},
    {"t":"DNS 顺序颠倒","task":"<p>按 <code>8.8.8.8,192.168.10.1</code> 的顺序填写 DNS，然后执行 <code>nslookup server.gamezone.lan</code>。</p>","predict":{"q":"会发生什么？","o":["能解析——由第二台服务器应答","Non-existent domain——第一台服务器回答“没有”，Windows 就不再询问第二台","DNS request timed out","计算机会重启"],"a":1},"result":"<code>*** dns.google can't find server.gamezone.lan: Non-existent domain</code>","why":"只有当第一台 DNS <b>没有响应</b>时才使用第二台。“没有这个名称”也是一种应答。","more":"在有内部名称的网络中，最好的做法是所有 DNS 服务器都用内部服务器（由它们自己转发外部查询）。"},
-   {"t":"网关设为收银电脑","task":"<p>用 netsh 把网关设为 <code>192.168.10.10</code>（收银电脑），然后执行 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"Natija?","o":["Reply","General failure","Request timed out","Destination host unreachable"],"a":2},"result":"<code>Request timed out.</code>","why":"收银电脑会回应 ARP 并接收帧，但它不是路由器——数据包不会被转发到任何地方。"}]
+   {"t":"网关设为收银电脑","task":"<p>用 netsh 把网关设为 <code>192.168.10.10</code>（收银电脑），然后执行 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"结果是什么？","o":["Reply","General failure","Request timed out","Destination host unreachable"],"a":2},"result":"<code>Request timed out.</code>","why":"收银电脑会回应 ARP 并接收帧，但它不是路由器——数据包不会被转发到任何地方。"}]
   </script></div>
 </section>
 
@@ -877,7 +877,7 @@ for p in input().split():
     # net.netmask va net.num_addresses dan foydalaning
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"24 26 30","out":"/24 → 255.255.255.0 (254 host)\n/26 → 255.255.255.192 (62 host)\n/30 → 255.255.255.252 (2 host)"},{"in":"16 31 32","out":"/16 → 255.255.0.0 (65534 host)\n/31 → 255.255.255.254 (2 host)\n/32 → 255.255.255.255 (1 host)","nom":"maxsus holatlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"24 26 30","out":"/24 → 255.255.255.0 (254 host)\n/26 → 255.255.255.192 (62 host)\n/30 → 255.255.255.252 (2 host)"},{"in":"16 31 32","out":"/16 → 255.255.0.0 (65534 host)\n/31 → 255.255.255.254 (2 host)\n/32 → 255.255.255.255 (1 host)","nom":"特殊情况"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 for p in input().split():
@@ -974,7 +974,7 @@ print(f'Set-NetIPInterface -InterfaceAlias "{nom}" -Dhcp Disabled')
 # Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.10.1,8.8.8.8
 # netsh interface ip set address name="Ethernet" static 192.168.10.57 255.255.255.0 192.168.10.1
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.57/24\n192.168.10.1\n192.168.10.1,8.8.8.8","out":"Set-NetIPInterface -InterfaceAlias \"Ethernet\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1\nSet-DnsClientServerAddress -InterfaceAlias \"Ethernet\" -ServerAddresses 192.168.10.1,8.8.8.8\nnetsh interface ip set address name=\"Ethernet\" static 192.168.10.57 255.255.255.0 192.168.10.1"},{"in":"LAN 2\n10.20.30.40/26\n10.20.30.1\n10.20.0.10","out":"Set-NetIPInterface -InterfaceAlias \"LAN 2\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"LAN 2\" -IPAddress 10.20.30.40 -PrefixLength 26 -DefaultGateway 10.20.30.1\nSet-DnsClientServerAddress -InterfaceAlias \"LAN 2\" -ServerAddresses 10.20.0.10\nnetsh interface ip set address name=\"LAN 2\" static 10.20.30.40 255.255.255.192 10.20.30.1","nom":"bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.57/24\n192.168.10.1\n192.168.10.1,8.8.8.8","out":"Set-NetIPInterface -InterfaceAlias \"Ethernet\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.57 -PrefixLength 24 -DefaultGateway 192.168.10.1\nSet-DnsClientServerAddress -InterfaceAlias \"Ethernet\" -ServerAddresses 192.168.10.1,8.8.8.8\nnetsh interface ip set address name=\"Ethernet\" static 192.168.10.57 255.255.255.0 192.168.10.1"},{"in":"LAN 2\n10.20.30.40/26\n10.20.30.1\n10.20.0.10","out":"Set-NetIPInterface -InterfaceAlias \"LAN 2\" -Dhcp Disabled\nNew-NetIPAddress -InterfaceAlias \"LAN 2\" -IPAddress 10.20.30.40 -PrefixLength 26 -DefaultGateway 10.20.30.1\nSet-DnsClientServerAddress -InterfaceAlias \"LAN 2\" -ServerAddresses 10.20.0.10\nnetsh interface ip set address name=\"LAN 2\" static 10.20.30.40 255.255.255.192 10.20.30.1","nom":"含空格的名称"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 nom = input().strip()
@@ -994,7 +994,7 @@ net = ipaddress.ip_network(input())
 band = {int(x) for x in input().split()}
 bosh, n = map(int, input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n1 5 10 53\n51 4","out":"PC-01 192.168.10.51\nPC-02 192.168.10.52\nPC-03 192.168.10.54\nPC-04 192.168.10.55"},{"in":"10.0.0.0/29\n1\n4 4","out":"PC-01 10.0.0.4\nPC-02 10.0.0.5\nPC-03 10.0.0.6\nManzil yetmadi","nom":"kichik subnet"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n1 5 10 53\n51 4","out":"PC-01 192.168.10.51\nPC-02 192.168.10.52\nPC-03 192.168.10.54\nPC-04 192.168.10.55"},{"in":"10.0.0.0/29\n1\n4 4","out":"PC-01 10.0.0.4\nPC-02 10.0.0.5\nPC-03 10.0.0.6\nManzil yetmadi","nom":"小子网"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input())
@@ -1022,7 +1022,7 @@ while True:
     if q == "END":
         break
   </script>
-  <script type="application/json" class="testlar">[{"in":"Reply from 8.8.8.8: bytes=32 time=24ms TTL=117\nRequest timed out.\nReply from 8.8.8.8: bytes=32 time=31ms TTL=117\nReply from 8.8.8.8: bytes=32 time=26ms TTL=117\nEND","out":"Yuborildi: 4, olindi: 3, yo‘qotish: 25%\nO‘rtacha: 27 ms"},{"in":"Reply from 192.168.10.57: Destination host unreachable.\nReply from 192.168.10.57: Destination host unreachable.\nEND","out":"Yuborildi: 2, olindi: 0, yo‘qotish: 100%","nom":"unreachable — javob emas"},{"in":"Reply from 192.168.10.1: bytes=32 time<1ms TTL=64\nReply from 192.168.10.1: bytes=32 time=1ms TTL=64\nEND","out":"Yuborildi: 2, olindi: 2, yo‘qotish: 0%\nO‘rtacha: 0 ms"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Reply from 8.8.8.8: bytes=32 time=24ms TTL=117\nRequest timed out.\nReply from 8.8.8.8: bytes=32 time=31ms TTL=117\nReply from 8.8.8.8: bytes=32 time=26ms TTL=117\nEND","out":"Yuborildi: 4, olindi: 3, yo‘qotish: 25%\nO‘rtacha: 27 ms"},{"in":"Reply from 192.168.10.57: Destination host unreachable.\nReply from 192.168.10.57: Destination host unreachable.\nEND","out":"Yuborildi: 2, olindi: 0, yo‘qotish: 100%","nom":"unreachable 不算应答"},{"in":"Reply from 192.168.10.1: bytes=32 time<1ms TTL=64\nReply from 192.168.10.1: bytes=32 time=1ms TTL=64\nEND","out":"Yuborildi: 2, olindi: 2, yo‘qotish: 0%\nO‘rtacha: 0 ms"}]</script>
   <script type="text/plain" class="yechim">
 vaqtlar = []
 jami = 0
@@ -1119,8 +1119,8 @@ print(f"Sog‘lom: {soglom} / {n}")
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"某台计算机的地址是 169.254.10.20。这说明什么？","o":["没有收到 DHCP 服务器的应答（APIPA）","静态地址设置正确","计算机已连接到 Internet","启用了 IPv6"],"a":0,"e":"APIPA——计算机自动给自己分配的地址。"},
    {"q":"PowerShell 中设置 DNS 服务器的命令是什么？","o":["Set-DnsClientServerAddress","New-NetIPAddress","Set-NetIPInterface","Resolve-DnsName"],"a":0,"e":"<code>-ServerAddresses A,B</code>，按顺序填写。"},
-   {"q":"在静态配置的网卡上执行 <code>ipconfig /renew</code> 会怎样？","o":["报错：网卡当前状态不支持该操作","获得新的 DHCP 地址","APIPA manzil","什么都不变，执行成功"],"a":0,"e":"/release 和 /renew 只在 DHCP 模式下有效。"},
-   {"q":"能 ping 通网关和 8.8.8.8，但用域名打不开网站。问题出在哪里？","o":["DNS","线缆","IP 地址","Tarmoq kartasi"],"a":0,"e":"下层工作正常——名称解析出了故障。"},
+   {"q":"在静态配置的网卡上执行 <code>ipconfig /renew</code> 会怎样？","o":["报错：网卡当前状态不支持该操作","获得新的 DHCP 地址","APIPA 地址","什么都不变，执行成功"],"a":0,"e":"/release 和 /renew 只在 DHCP 模式下有效。"},
+   {"q":"能 ping 通网关和 8.8.8.8，但用域名打不开网站。问题出在哪里？","o":["DNS","线缆","IP 地址","网卡"],"a":0,"e":"下层工作正常——名称解析出了故障。"},
    {"q":"咖啡馆内部网络适合用哪种网络配置文件（需要共享打印机可用）？","o":["Private","Public","DomainAuthenticated（手动设置）","配置文件无关紧要"],"a":0,"e":"在 Public 配置文件下，网络发现和文件/打印机共享会被阻止。"}]
   </script></div>
 </section>
@@ -1363,7 +1363,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -668,13 +668,13 @@ h2{letter-spacing:.01em}
   <table><thead><tr><th>连接</th><th>线缆</th><th>原因</th></tr></thead><tbody>
     <tr><td>PC — 交换机</td><td>正确</td><td>不同组别：PC 用1、2线对发送，交换机用1、2接收</td></tr>
     <tr><td>路由器 — 交换机</td><td>正确</td><td>路由器端口“同 PC”（MDI）</td></tr>
-    <tr><td>交换机 — 交换机</td><td>kesishgan</td><td>两端都是 MDI-X，必须交换线对</td></tr>
-    <tr><td>PC — PC、PC — 路由器、路由器 — 路由器</td><td>kesishgan</td><td>两端都是 MDI</td></tr>
+    <tr><td>交换机 — 交换机</td><td>交叉线</td><td>两端都是 MDI-X，必须交换线对</td></tr>
+    <tr><td>PC — PC、PC — 路由器、路由器 — 路由器</td><td>交叉线</td><td>两端都是 MDI</td></tr>
     <tr><td>PC（USB/COM）— CONSOLE 端口</td><td>控制台线（反转线）</td><td>不是网络连接，而是串行端口</td></tr>
   </tbody></table></div>
   <div class="grid c3">
     <div class="feature"><div class="ic">SW</div><h4>交换机默认状态</h4><p>所有端口都处于<b>开启</b>状态并属于 VLAN 1。<code>interface vlan 1</code> 处于关闭状态，没有 IP。因此开箱即可转发帧。</p></div>
-    <div class="feature"><div class="ic">时间：</div><h4>路由器默认状态</h4><p>所有接口都处于 <b>shutdown</b> 状态，没有 IP。每个接口都必须执行 <code>no shutdown</code>。</p></div>
+    <div class="feature"><div class="ic">R</div><h4>路由器默认状态</h4><p>所有接口都处于 <b>shutdown</b> 状态，没有 IP。每个接口都必须执行 <code>no shutdown</code>。</p></div>
     <div class="feature"><div class="ic">:ik-kalit:</div><h4>控制台设置</h4><p>Windows：在设备管理器中查看 COM 号 → PuTTY → Serial → COM3, 9600。Linux：<code>screen /dev/ttyUSB0 9600</code>。</p></div>
   </div>
   <div class="w-match" data-title="选择线缆（无 Auto-MDIX）"><script type="application/json">
@@ -834,8 +834,8 @@ h2{letter-spacing:.01em}
       else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('（提示： '+why+')','c'); } }
     function diag(from,ip){
       if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'Vlan1 上没有 IP'; if(v.shut) return 'interface vlan 1 未开启：no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 已关闭'; if(!same(ip,v.ip,v.mask)) return '地址在另一网络，需要网关和路由器上的路由'; }
-      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'R1 的 G0/0 接口已关闭（administratively down）'; if(!g.ip) return '在R1 G0/0没有IP'; } }
-      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 未开启：no shutdown'; if(!g2.ip) return 'G0/0 没有 IP'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return '交换机侧的 Gi0/1 已关闭'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return '交换机的 Vlan1 接口未开启'; }
+      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'R1 的 G0/0 接口已关闭（administratively down）'; if(!g.ip) return 'R1 G0/0 上没有 IP'; } }
+      if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 未开启：no shutdown'; if(!g2.ip) return 'G0/0 上没有 IP'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return '交换机侧的 Gi0/1 已关闭'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return '交换机的 Vlan1 接口未开启'; }
       return ''; }
     function gen(d,b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } d.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 2 seconds)','g'); check(); }
     var HELP={exec:'enable  ping  show  exit',priv:'configure  copy  disable  ping  show  write  exit',conf:'banner  crypto  enable  hostname  interface  ip  line  no  service  username  do  end  exit',ifc:'description  ip  no  shutdown  switchport  do  end  exit',ifr:'description  no  shutdown  switchport  do  end  exit',line:'login  password  transport  exec-timeout  logging  do  end  exit'};
@@ -955,7 +955,7 @@ h2{letter-spacing:.01em}
   [{"t":"在交换机端口上配 IP","task":"<p>在 SW1 上输入 <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code>。</p>","predict":{"q":"会发生什么？","o":["接受该 IP","报错：二层端口不能配置 IP","交换机重启","端口关闭"],"a":1},"result":"<code>% Invalid input</code>（模拟器中附带说明）","why":"二层交换机端口只转发帧，不配置 IP 地址。管理地址配在 <code>interface vlan 1</code>（SVI）上。","more":"在 L3 交换机上可以用 <code>no switchport</code> 把端口变为路由端口，那是另一个话题。"},
    {"t":"没有网关的交换机","task":"<p>SW1 上只配置了 Vlan1 的 IP，没有 <code>ip default-gateway</code>。另一栋楼的管理员（10.0.5.20）想用 SSH 登录。</p>","predict":{"q":"能连接上吗？","o":["能，毕竟有 IP","不能：交换机不知道把应答发往其他网络的哪里","只能用 telnet","只有 ping 能通"],"a":1},"result":"连接失败（请求能到达，应答回不来）","why":"交换机要向 10.0.5.20 回复，必须知道网关。","more":"因此很多“交换机 SSH 不通”的问题只需一行命令就能解决。"},
    {"t":"Vlan1 up/down","task":"<p>SW1 上给 <code>interface vlan 1</code> 配了 IP 并执行了 <code>no shutdown</code>，但所有物理端口都已关闭。</p>","predict":{"q":"show ip int brief 中 Vlan1 是什么状态？","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"要使 SVI 的协议状态为“up”，该 VLAN 中必须至少有一个活动端口。","more":"因此关闭端口时，请保持上行链路（Gi0/1）开启！"},
-   {"t":"关闭 Telnet","task":"<p>在 SW1 上 <code>line vty 0 15</code> → <code>transport input ssh</code>。从 PC1 执行 <code>telnet 192.168.10.2</code>。</p>","predict":{"q":"Natija?","o":["Telnet 能打开","连接被拒绝","自动打开 SSH","交换机关机"],"a":1},"result":"<code>Connect failed</code>（23 端口关闭）","why":"vty 现在只接受 SSH。","more":"这是安全审计中首先检查的项目之一。"}]
+   {"t":"关闭 Telnet","task":"<p>在 SW1 上 <code>line vty 0 15</code> → <code>transport input ssh</code>。从 PC1 执行 <code>telnet 192.168.10.2</code>。</p>","predict":{"q":"结果是什么？","o":["Telnet 能打开","连接被拒绝","自动打开 SSH","交换机关机"],"a":1},"result":"<code>Connect failed</code>（23 端口关闭）","why":"vty 现在只接受 SSH。","more":"这是安全审计中首先检查的项目之一。"}]
   </script></div>
 </section>
 
@@ -1009,7 +1009,7 @@ for _ in range(n):
     nom = q[0]
     # Status va Protocol ni ajrating (administratively down — ikki so‘z!)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"hammasi ishlaydi"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"全部正常"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ok = 0
@@ -1034,7 +1034,7 @@ print(f"Ishlayapti: {ok} / {n}")
 n = int(input())
 cfg = [input() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"zavod holatiga yaqin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"接近出厂状态"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 cfg = [input().strip() for _ in range(n)]
@@ -1065,7 +1065,7 @@ ip = input().strip()
 mask = input().strip()
 gw = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"含空格的名称"}]</script>
   <script type="text/plain" class="yechim">
 host = input().strip()
 ip = input().strip()
@@ -1116,7 +1116,7 @@ band = set(map(int, input().split()))
 # 1) bo‘sh portlarning uzluksiz oraliqlarini toping
 # 2) ularni 5 tadan guruhlab buyruq yasang
     </script>
-    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 ta oraliq"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 ta yakka port — ikki buyruq"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"hamma port bo‘sh"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48 portli switch"}]</script>
+    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 个区间"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 个单独端口——两条命令"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"所有端口空闲"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48 端口交换机"}]</script>
     <script type="text/plain" class="yechim">
 P = int(input())
 band = set(map(int, input().split()))
@@ -1145,9 +1145,9 @@ for i in range(0, len(oraliq), 5):
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"二层交换机的管理 IP 地址配置在哪里？","o":["interface vlan 1（SVI）","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"物理端口处于第 2 层；IP 配在虚拟接口上。"},
    {"q":"交换机要向另一网络中的管理员计算机回复，需要什么？","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"二层交换机不做路由，需要网关地址。"},
-   {"q":"控制台会话的标准参数是什么？","o":["9600 波特、8N1、无流控","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Cisco 控制台默认参数为 9600 8N1。"},
+   {"q":"控制台会话的标准参数是什么？","o":["9600 波特、8N1、无流控","115200 波特，7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"Cisco 控制台默认参数为 9600 8N1。"},
    {"q":"show ip interface brief 显示“up / down”。这表示什么？","o":["物理连接正常，但第 2 层（协议）未工作","接口被手动关闭","网线未连接","一切正常"],"a":0,"e":"例如封装不匹配，或 SVI 没有活动端口。"},
-   {"q":"一条 interface range 命令中可以写几个范围？","o":["最多 5 个","1 ta","最多 10 个","cheklanmagan"],"a":0,"e":"超过的话用多条命令或 macro。"}]
+   {"q":"一条 interface range 命令中可以写几个范围？","o":["最多 5 个","1 ta","最多 10 个","不受限制"],"a":0,"e":"超过的话用多条命令或 macro。"}]
   </script></div>
 </section>
 
@@ -1175,7 +1175,7 @@ for i in range(0, len(oraliq), 5):
     <li>用任务4的审计脚本检查每台设备的配置，并附上结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务：拓扑"><script type="application/json">
-  ["大学教研室：1 台路由器、1 台交换机（24 口）、12 台 PC，管理网络 10.10.1.0/24。","银行分行：1 台路由器、2 台交换机（出纳和柜员）、16 台 PC，172.16.20.0/24。","区政府部门：1 台路由器、1 台交换机、1 台服务器、10 台 PC，192.168.50.0/24，仅限 SSH。","网吧：1 台路由器、2 台交换机（各厅）、20 台 PC，192.168.1.0/24，空闲端口关闭。","Uzum 仓库：1 台路由器、3 台交换机（非链式，星形）、2 个 AP，10.30.0.0/24。","IT Park 办公室：1 台路由器、2 台用交叉线互连的交换机、14 台 PC，10.50.5.0/24。","学校机房：1 台路由器、1 台交换机、15 台 PC、打印机，192.168.15.0/24。","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","汽车销售店：1 台路由器、1 台交换机、8 台 PC、2 台打印机，10.88.0.0/24，必须设置 banner。","学院实验室：1 台路由器、2 台交换机、24 台 PC，10.15.0.0/24，两台交换机之间接两根线缆（观察 STP）。"]
+  ["大学教研室：1 台路由器、1 台交换机（24 口）、12 台 PC，管理网络 10.10.1.0/24。","银行分行：1 台路由器、2 台交换机（出纳和柜员）、16 台 PC，172.16.20.0/24。","区政府部门：1 台路由器、1 台交换机、1 台服务器、10 台 PC，192.168.50.0/24，仅限 SSH。","网吧：1 台路由器、2 台交换机（各厅）、20 台 PC，192.168.1.0/24，空闲端口关闭。","Uzum 仓库：1 台路由器、3 台交换机（非链式，星形）、2 个 AP，10.30.0.0/24。","IT Park 办公室：1 台路由器、2 台用交叉线互连的交换机、14 台 PC，10.50.5.0/24。","学校机房：1 台路由器、1 台交换机、15 台 PC、打印机，192.168.15.0/24。","诊所前台：1 台路由器、1 台交换机、6 台 PC、2 部 IP 电话，10.70.1.0/24。","超市：1 台路由器、1 台交换机、8 台收银机、1 台服务器，172.20.0.0/24。","酒店前台：1 台路由器、1 台交换机、5 台 PC、1 个 AP，192.168.88.0/24。","汽车销售店：1 台路由器、1 台交换机、8 台 PC、2 台打印机，10.88.0.0/24，必须设置 banner。","学院实验室：1 台路由器、2 台交换机、24 台 PC，10.15.0.0/24，两台交换机之间接两根线缆（观察 STP）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1396,7 +1396,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

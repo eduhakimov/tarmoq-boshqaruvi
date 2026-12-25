@@ -668,13 +668,13 @@ h2{letter-spacing:.01em}
   <table><thead><tr><th>Connection</th><th>Cable</th><th>Cause</th></tr></thead><tbody>
     <tr><td>PC to switch</td><td>correct</td><td>different groups: the PC transmits on pair 1,2 and the switch receives on 1,2</td></tr>
     <tr><td>Router to switch</td><td>correct</td><td>a router port is “like a PC” (MDI)</td></tr>
-    <tr><td>Switch to switch</td><td>kesishgan</td><td>both are MDI-X, so the pairs must be crossed</td></tr>
-    <tr><td>PC to PC, PC to router, router to router</td><td>kesishgan</td><td>both are MDI</td></tr>
+    <tr><td>Switch to switch</td><td>crossover</td><td>both are MDI-X, so the pairs must be crossed</td></tr>
+    <tr><td>PC to PC, PC to router, router to router</td><td>crossover</td><td>both are MDI</td></tr>
     <tr><td>PC (USB/COM) to CONSOLE port</td><td>console (rollover)</td><td>not a network, a serial port</td></tr>
   </tbody></table></div>
   <div class="grid c3">
     <div class="feature"><div class="ic">SW</div><h4>Switch defaults</h4><p>All ports are <b>enabled</b> and in VLAN 1. <code>interface vlan 1</code> is down with no IP. So it forwards frames straight “out of the box”.</p></div>
-    <div class="feature"><div class="ic">R is</div><h4>Router defaults</h4><p>All interfaces are in the <b>shutdown</b> state with no IP. <code>no shutdown</code> is required on each one.</p></div>
+    <div class="feature"><div class="ic">R</div><h4>Router defaults</h4><p>All interfaces are in the <b>shutdown</b> state with no IP. <code>no shutdown</code> is required on each one.</p></div>
     <div class="feature"><div class="ic">:ik-kalit:</div><h4>Console settings</h4><p>Windows: find the COM number in Device Manager → PuTTY → Serial → COM3, 9600. Linux: <code>screen /dev/ttyUSB0 9600</code>.</p></div>
   </div>
   <div class="w-match" data-title="Choose the cable (no Auto-MDIX)"><script type="application/json">
@@ -834,7 +834,7 @@ h2{letter-spacing:.01em}
       else { say('.....\nSuccess rate is 0 percent (0/5)','e'); var why=diag(from,ip); if(why) say('(Tip: '+why+')','c'); } }
     function diag(from,ip){
       if(from==='sw'){ var v=DV.sw.ifs.Vlan1; if(!v.ip) return 'No IP on Vlan1'; if(v.shut) return 'interface vlan 1 is down: no shutdown'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 is shut down'; if(!same(ip,v.ip,v.mask)) return 'the address is in another network: a gateway and routes on the router are needed'; }
-      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'R1\'s G0/0 interface is down (administratively down)'; if(!g.ip) return 'There is no IP in R1 G0/0'; } }
+      if(from!=='r'){ var g=DV.r.ifs['GigabitEthernet0/0']; if(ip==='192.168.10.1'||ip===g.ip){ if(g.shut) return 'R1\'s G0/0 interface is down (administratively down)'; if(!g.ip) return 'No IP on R1 G0/0'; } }
       if(from==='r'){ var g2=DV.r.ifs['GigabitEthernet0/0']; if(g2.shut) return 'G0/0 is down: no shutdown'; if(!g2.ip) return 'No IP on G0/0'; if(DV.sw.ifs['GigabitEthernet0/1'].shut) return 'Gi0/1 on the switch side is shut down'; var v2=DV.sw.ifs.Vlan1; if(ip===v2.ip&&v2.shut) return 'the switch\'s Vlan1 interface is down'; }
       return ''; }
     function gen(d,b){ if(!(b>=360&&b<=4096)){ say('% Invalid modulus','e'); return; } d.rsa=b; say('% Generating '+b+' bit RSA keys, keys will be non-exportable...\n[OK] (elapsed time was 2 seconds)','g'); check(); }
@@ -955,7 +955,7 @@ h2{letter-spacing:.01em}
   [{"t":"An IP on a switch port","task":"<p>On SW1, type <code>interface fa0/1</code> → <code>ip address 192.168.10.2 255.255.255.0</code>.</p>","predict":{"q":"What happens?","o":["The IP is accepted","Error: a layer 2 port is not given an IP","The switch reboots","The port shuts down"],"a":1},"result":"<code>% Invalid input</code> (in the simulator, with a comment)","why":"Layer 2 switch ports forward frames; an IP address does not apply to them. The management address is on <code>interface vlan 1</code> (SVI).","more":"On L3 switches a port can be made routed with <code>no switchport</code>; that is another topic."},
    {"t":"A switch without a gateway","task":"<p>On SW1 only a Vlan1 IP is set, without <code>ip default-gateway</code>. An administrator in another building (10.0.5.20) wants to SSH.</p>","predict":{"q":"Will the connection work?","o":["Yes, it has an IP after all","No: the switch does not know where to send the reply to another network","Only with telnet","Only ping works"],"a":1},"result":"It does not connect (the request arrives, the reply does not return)","why":"To reply to 10.0.5.20 the switch must know a gateway.","more":"That is why many “SSH to the switch does not work” problems are solved by one line."},
    {"t":"Vlan1 up/down","task":"<p>On SW1 <code>interface vlan 1</code> got an IP and <code>no shutdown</code>, but all physical ports are shut down.</p>","predict":{"q":"What is the state of Vlan1 in show ip int brief?","o":["up / up","up / down","administratively down / down","down / up"],"a":1},"result":"<code>up   down</code>","why":"For the SVI protocol state to be “up”, the VLAN must have at least one active port.","more":"So when shutting ports down, leave the uplink (Gi0/1) enabled!"},
-   {"t":"Closing Telnet","task":"<p>On SW1 <code>line vty 0 15</code> → <code>transport input ssh</code>. From PC1 run <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Natija?","o":["Telnet opens","The connection is refused","SSH opens automatically","The switch turns off"],"a":1},"result":"<code>Connect failed</code> (port 23 is closed)","why":"vty now accepts only SSH.","more":"This is one of the first items checked in a security audit."}]
+   {"t":"Closing Telnet","task":"<p>On SW1 <code>line vty 0 15</code> → <code>transport input ssh</code>. From PC1 run <code>telnet 192.168.10.2</code>.</p>","predict":{"q":"Result?","o":["Telnet opens","The connection is refused","SSH opens automatically","The switch turns off"],"a":1},"result":"<code>Connect failed</code> (port 23 is closed)","why":"vty now accepts only SSH.","more":"This is one of the first items checked in a security audit."}]
   </script></div>
 </section>
 
@@ -1009,7 +1009,7 @@ for _ in range(n):
     nom = q[0]
     # Status va Protocol ni ajrating (administratively down — ikki so‘z!)
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"hammasi ishlaydi"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nGigabitEthernet0/0 192.168.10.1 YES manual up up\nGigabitEthernet0/1 unassigned YES unset administratively down down\nSerial0/0/0 10.0.0.1 YES manual down down\nGigabitEthernet0/2 10.1.1.1 YES manual up down","out":"GigabitEthernet0/1: o‘chirilgan (no shutdown kerak)\nSerial0/0/0: kabel yoki qarshi tomon\nGigabitEthernet0/2: 2-qatlam muammosi\nIshlayapti: 1 / 4"},{"in":"2\nVlan1 192.168.10.2 YES manual up up\nFastEthernet0/1 unassigned YES unset up up","out":"Ishlayapti: 2 / 2","nom":"everything works"},{"in":"1\nVlan1 unassigned YES unset administratively down down","out":"Vlan1: o‘chirilgan (no shutdown kerak)\nIshlayapti: 0 / 1"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 ok = 0
@@ -1034,7 +1034,7 @@ print(f"Ishlayapti: {ok} / {n}")
 n = int(input())
 cfg = [input() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"zavod holatiga yaqin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nhostname SW1-IT\nenable password 123\nip ssh version 2\nline vty 0 15\n transport input ssh telnet\nbanner motd ^CFaqat xodimlar^C","out":"OK: hostname\nXATO: enable secret\nXATO: password-encryption\nOK: ssh v2\nXATO: telnet yopiq\nOK: banner\nBall: 3/6"},{"in":"7\nservice password-encryption\nhostname R1-IT\nenable secret 9 $9$abc\nip ssh version 2\nbanner motd #Ruxsatsiz kirish taqiqlanadi#\nline vty 0 4\n transport input ssh","out":"OK: hostname\nOK: enable secret\nOK: password-encryption\nOK: ssh v2\nOK: telnet yopiq\nOK: banner\nBall: 6/6"},{"in":"3\nhostname Switch\nline vty 0 4\n transport input all","out":"XATO: hostname\nXATO: enable secret\nXATO: password-encryption\nXATO: ssh v2\nXATO: telnet yopiq\nXATO: banner\nBall: 0/6","nom":"close to factory state"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 cfg = [input().strip() for _ in range(n)]
@@ -1065,7 +1065,7 @@ ip = input().strip()
 mask = input().strip()
 gw = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"SW-3QAVAT\n10.20.30.5\n255.255.255.0\n10.20.30.1","out":"hostname SW-3QAVAT\ninterface vlan 1\n ip address 10.20.30.5 255.255.255.0\n no shutdown\nexit\nip default-gateway 10.20.30.1\nip domain-name sw-3qavat.lan\nend"},{"in":"Ombor-SW2\n172.16.8.12\n255.255.252.0\n172.16.8.1","out":"hostname Ombor-SW2\ninterface vlan 1\n ip address 172.16.8.12 255.255.252.0\n no shutdown\nexit\nip default-gateway 172.16.8.1\nip domain-name ombor-sw2.lan\nend"},{"in":"SW 1\n10.0.0.2\n255.0.0.0\n10.0.0.1","out":"Noto‘g‘ri hostname","nom":"name with a space"}]</script>
   <script type="text/plain" class="yechim">
 host = input().strip()
 ip = input().strip()
@@ -1116,7 +1116,7 @@ band = set(map(int, input().split()))
 # 1) bo‘sh portlarning uzluksiz oraliqlarini toping
 # 2) ularni 5 tadan guruhlab buyruq yasang
     </script>
-    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 ta oraliq"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 ta yakka port — ikki buyruq"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"hamma port bo‘sh"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48 portli switch"}]</script>
+    <script type="application/json" class="testlar">[{"in":"24\n1 2 3 7 8 15 24","out":"interface range fa0/4 - 6 , fa0/9 - 14 , fa0/16 - 23\n shutdown","nom":"3 ranges"},{"in":"12\n2 4 6 8 10 12","out":"interface range fa0/1 , fa0/3 , fa0/5 , fa0/7 , fa0/9\n shutdown\ninterface range fa0/11\n shutdown","nom":"6 single ports — two commands"},{"in":"8\n1 2 3 4 5 6 7 8","out":"Bo‘sh port yo‘q"},{"in":"5\n","out":"interface range fa0/1 - 5\n shutdown","nom":"all ports free"},{"in":"48\n1 5 6 10 11 12 20 21 30 40 47","out":"interface range fa0/2 - 4 , fa0/7 - 9 , fa0/13 - 19 , fa0/22 - 29 , fa0/31 - 39\n shutdown\ninterface range fa0/41 - 46 , fa0/48\n shutdown","nom":"48-port switch"}]</script>
     <script type="text/plain" class="yechim">
 P = int(input())
 band = set(map(int, input().split()))
@@ -1145,9 +1145,9 @@ for i in range(0, len(oraliq), 5):
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"Where is the management IP address of a layer 2 switch configured?","o":["interface vlan 1 (SVI)","interface fa0/1","line vty 0 15","ip default-gateway"],"a":0,"e":"Physical ports are at layer 2; the IP is on a virtual interface."},
    {"q":"What does a switch need in order to reply to an administrator's computer in another network?","o":["ip default-gateway","ip routing","no shutdown fa0/1","service password-encryption"],"a":0,"e":"A layer 2 switch does not route; it needs a gateway address."},
-   {"q":"What are the standard parameters of a console session?","o":["9600 baud, 8N1, no flow control","115200 bod, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"A Cisco console is 9600 8N1 by default."},
+   {"q":"What are the standard parameters of a console session?","o":["9600 baud, 8N1, no flow control","115200 baud, 7E1","SSH 22-port","Telnet 23-port"],"a":0,"e":"A Cisco console is 9600 8N1 by default."},
    {"q":"show ip interface brief shows “up / down”. What does it mean?","o":["There is a physical link, but layer 2 (protocol) is not working","The interface was shut down manually","Cable not connected","Everything is fine"],"a":0,"e":"For example, encapsulation mismatch or no active port for the SVI."},
-   {"q":"How many ranges can be written in one interface range command?","o":["up to 5","1 ta","up to 10","cheklanmagan"],"a":0,"e":"If more are needed, use several commands or a macro."}]
+   {"q":"How many ranges can be written in one interface range command?","o":["up to 5","1 ta","up to 10","unlimited"],"a":0,"e":"If more are needed, use several commands or a macro."}]
   </script></div>
 </section>
 
@@ -1175,7 +1175,7 @@ for i in range(0, len(oraliq), 5):
     <li>Check each device's configuration with the audit script from task 4 and attach the result.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: topology"><script type="application/json">
-  ["University department: 1 router, 1 switch (24 ports), 12 PCs, management network 10.10.1.0/24.","Bank branch: 1 router, 2 switches (cash desk and operators), 16 PCs, 172.16.20.0/24.","Administration office: 1 router, 1 switch, 1 server, 10 PCs, 192.168.50.0/24, SSH only.","Internet café: 1 router, 2 switches (halls), 20 PCs, 192.168.1.0/24, unused ports closed.","Uzum warehouse: 1 router, 3 switches (not a chain, a star), 2 APs, 10.30.0.0/24.","IT Park office: 1 router, 2 switches linked with a crossover cable, 14 PCs, 10.50.5.0/24.","School computer lab: 1 router, 1 switch, 15 PCs, a printer, 192.168.15.0/24.","Klinika qabulxonasi: 1 router, 1 switch, 6 PC, 2 IP-telefon, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 kassa, 1 server, 172.20.0.0/24.","Mehmonxona qabulxonasi: 1 router, 1 switch, 5 PC, 1 AP, 192.168.88.0/24.","Car dealership: 1 router, 1 switch, 8 PCs, 2 printers, 10.88.0.0/24, a banner is mandatory.","College lab: 1 router, 2 switches, 24 PCs, 10.15.0.0/24, two cables between the two switches (watch STP)."]
+  ["University department: 1 router, 1 switch (24 ports), 12 PCs, management network 10.10.1.0/24.","Bank branch: 1 router, 2 switches (cash desk and operators), 16 PCs, 172.16.20.0/24.","Administration office: 1 router, 1 switch, 1 server, 10 PCs, 192.168.50.0/24, SSH only.","Internet café: 1 router, 2 switches (halls), 20 PCs, 192.168.1.0/24, unused ports closed.","Uzum warehouse: 1 router, 3 switches (not a chain, a star), 2 APs, 10.30.0.0/24.","IT Park office: 1 router, 2 switches linked with a crossover cable, 14 PCs, 10.50.5.0/24.","School computer lab: 1 router, 1 switch, 15 PCs, a printer, 192.168.15.0/24.","Clinic reception: 1 router, 1 switch, 6 PCs, 2 IP phones, 10.70.1.0/24.","Supermarket: 1 router, 1 switch, 8 cash registers, 1 server, 172.20.0.0/24.","Hotel reception: 1 router, 1 switch, 5 PCs, 1 AP, 192.168.88.0/24.","Car dealership: 1 router, 1 switch, 8 PCs, 2 printers, 10.88.0.0/24, a banner is mandatory.","College lab: 1 router, 2 switches, 24 PCs, 10.15.0.0/24, two cables between the two switches (watch STP)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1396,7 +1396,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

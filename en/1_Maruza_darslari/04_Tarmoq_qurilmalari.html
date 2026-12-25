@@ -651,9 +651,9 @@ h2{letter-spacing:.01em}
   <p class="lead-p">First recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Hub (konsentrator)","d":"A layer 1 (physical) device: it repeats a signal arriving on one port to <b>all</b> other ports. All ports are one collision domain, half duplex only."},
+   {"t":"Hub","d":"A layer 1 (physical) device: it repeats a signal arriving on one port to <b>all</b> other ports. All ports are one collision domain, half duplex only."},
    {"t":"Switch","d":"A layer 2 (data link) device: it forwards a frame only to the needed port, based on the <b>MAC</b> address. Each port is a separate collision domain."},
-   {"t":"Router (marshrutizator)","d":"A layer 3 (network) device: it forwards a packet to another network based on the <b>IP</b> address and the routing table. Each of its interfaces is a separate broadcast domain."},
+   {"t":"Router","d":"A layer 3 (network) device: it forwards a packet to another network based on the <b>IP</b> address and the routing table. Each of its interfaces is a separate broadcast domain."},
    {"t":"MAC table (CAM table)","d":"The “MAC → port” entries in switch memory. They are learned from the frame's <b>source</b> MAC; on Cisco an entry is removed after 300 seconds without use (aging)."},
    {"t":"Collision domain","d":"A segment where signals collide if two devices transmit at once. A hub is one big domain; on a switch every port is separate."},
    {"t":"Broadcast domain","d":"The set of devices reached by a single broadcast frame (<code>FF:FF:FF:FF:FF:FF</code>). A router (and a VLAN) divides it."},
@@ -818,7 +818,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
         if(d==='hub'){
           log.push('Hub: signal '+sp+': signal arrived → repeated to all ports among 1, 2, 3, 4 except this one.');
           for(var p=1;p<=4;p++){ if(p===sp) continue; var n=pcOf(p);
-            if(t==='BC'||n===t){ mark(p,'ok','qabul qildi','#34D399'); recv++; } else { mark(p,'rx','received and dropped','#F59E0B'); } }
+            if(t==='BC'||n===t){ mark(p,'ok','accepted','#34D399'); recv++; } else { mark(p,'rx','received and dropped','#F59E0B'); } }
           log.push('Result: 3 PCs received the frame; it was meant for '+(t==='BC'?'hammasi':'only 1 of them')+'. Meanwhile nobody else can transmit (a single collision domain).');
           if(t!=='BC') done('hub');
         } else if(d==='sw'){
@@ -828,11 +828,11 @@ Total Mac Addresses for this criterion: 4</pre></div>
           if(flood){
             log.push('2) '+(t==='BC'?'Broadcast':'Unknown unicast (the table has no entry for '+dm+' missing)')+' → FLOOD: '+sp+'.');
             for(var q=1;q<=4;q++){ if(q===sp) continue; var nn=pcOf(q);
-              if(t==='BC'||nn===t){ mark(q,'ok','qabul qildi','#34D399'); } else { mark(q,'rx','received and dropped','#F59E0B'); } }
+              if(t==='BC'||nn===t){ mark(q,'ok','accepted','#34D399'); } else { mark(q,'rx','received and dropped','#F59E0B'); } }
           } else {
             var op=CAM[dm];
             if(op===sp){ log.push('2) The destination is on the very same port → FILTER (dropped).'); }
-            else { log.push('2) Found in the table: '+dm+' → Fa0/'+op+' → FORWARD to this port only.'); mark(op,'ok','qabul qildi','#34D399');
+            else { log.push('2) Found in the table: '+dm+' → Fa0/'+op+' → FORWARD to this port only.'); mark(op,'ok','accepted','#34D399');
               if(Object.keys(CAM).length===4) done('full'); }
           }
           table();
@@ -843,9 +843,9 @@ Total Mac Addresses for this criterion: 4</pre></div>
             done('rbc');
           } else {
             var dp=PC[t].p;
-            log.push('Router G0/'+sp+' received a packet: dst IP '+PC[t].ip+' → jadval: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
+            log.push('Router G0/'+sp+' received a packet: dst IP '+PC[t].ip+' → table: 192.168.'+dp+'.0/24 → G0/'+dp+'.');
             log.push('The frame header is rewritten: src MAC = the router\'s G0/'+dp+' MAC, dst MAC = '+PC[t].mac+' (via ARP). IP addresses do not change, TTL 64 → 63.');
-            mark(dp,'ok','qabul qildi','#34D399');
+            mark(dp,'ok','accepted','#34D399');
           }
         }
         $('.m04s-log').textContent=log.join('\n');
@@ -854,7 +854,7 @@ Total Mac Addresses for this criterion: 4</pre></div>
     }
     $('.m04s-go').addEventListener('click',send);
     $('.m04s-clr').addEventListener('click',function(){ CAM={}; clear(); table(); $('.m04s-log').textContent='The MAC table was cleared (as if the switch had been restarted).'; });
-    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='Rejim: '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
+    $('.m04s-dev').addEventListener('change',function(){ clear(); devLabel(); $('.m04s-log').textContent='Mode: '+$('.m04s-dev').selectedOptions[0].textContent+'.'; });
     devLabel();
   })();
   </script>
@@ -880,7 +880,7 @@ for i in range(1, n + 1):
     # 2) qaror: FLOOD / FILTER / -> port P
 print(f"Jadval: {len(cam)} ta yozuv")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"asosiy holat"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"katta harf, FILTER va qurilma ko‘chishi"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"faqat broadcast"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n1 aa:01 ff:ff:ff:ff:ff:ff\n2 bb:02 aa:01\n1 aa:01 bb:02\n3 cc:03 dd:04\n1 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: -> port 2\n4: FLOOD\n5: -> port 3\nJadval: 3 ta yozuv","nom":"basic case"},{"in":"4\n1 AA:01 bb:02\n2 bb:02 aa:01\n2 cc:03 bb:02\n4 aa:01 cc:03","out":"1: FLOOD\n2: -> port 1\n3: FILTER\n4: -> port 2\nJadval: 3 ta yozuv","nom":"uppercase, FILTER and device moving"},{"in":"2\n1 aa:01 FF:FF:FF:FF:FF:FF\n1 aa:01 ff:ff:ff:ff:ff:ff","out":"1: FLOOD\n2: FLOOD\nJadval: 1 ta yozuv","nom":"broadcast only"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 cam = {}
@@ -1029,7 +1029,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     function show(){
       var k=P[i]; answered=false;
       w.querySelectorAll('tr.hit').forEach(function(t){t.className='';});
-      $('.m04f-pk').textContent='Packet '+(i+1)+'/9 — '+k.n+'\n  zone: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   holat: '+(k.st==='est'?'ESTABLISHED (reply)':'NEW (new connection)');
+      $('.m04f-pk').textContent='Packet '+(i+1)+'/9 — '+k.n+'\n  zone: '+k.z+'   '+k.s+' → '+k.d+'\n  '+k.pr.toUpperCase()+' port '+k.p+'   state: '+(k.st==='est'?'ESTABLISHED (reply)':'NEW (new connection)');
       $('.m04f-r').textContent='Choose your prediction.'; $('.m04f-nx').disabled=true;
     }
     function ans(g){
@@ -1125,7 +1125,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
   </script>
 
   <div class="w-match" data-title="Device and purpose"><script type="application/json">
-  [["GPON ONT","converts the optical fiber signal into Ethernet"],["Access point","connects Wi-Fi clients to the wired LAN"],["PoE switch","powers the AP and an IP camera over the cable"],["WLC kontroller","manages hundreds of APs from a central point"],["LTE modem","provides backup Internet when the main channel goes down"]]
+  [["GPON ONT","converts the optical fiber signal into Ethernet"],["Access point","connects Wi-Fi clients to the wired LAN"],["PoE switch","powers the AP and an IP camera over the cable"],["WLC controller","manages hundreds of APs from a central point"],["LTE modem","provides backup Internet when the main channel goes down"]]
   </script></div>
 </section>
 
@@ -1148,7 +1148,7 @@ iptables -L FORWARD -n -v --line-numbers                         <span class="tc
     <svg viewBox="0 0 720 170" role="img" aria-label="Hierarchy of Cisco IOS modes">
       <g font-family="IBM Plex Mono, monospace" font-size="12.5">
         <rect x="10" y="60" width="150" height="50" rx="10" fill="none" stroke="#9AA4B8"/><text x="85" y="82" fill="#E5E7EB" text-anchor="middle">Router&gt;</text><text x="85" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">user</text>
-        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">imtiyozli</text>
+        <rect x="200" y="60" width="150" height="50" rx="10" fill="none" stroke="#F59E0B"/><text x="275" y="82" fill="#FCD34D" text-anchor="middle">Router#</text><text x="275" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">privileged</text>
         <rect x="390" y="60" width="150" height="50" rx="10" fill="none" stroke="#38BDF8"/><text x="465" y="82" fill="#7DD3FC" text-anchor="middle">(config)#</text><text x="465" y="100" fill="#9AA4B8" text-anchor="middle" font-size="11">global</text>
         <rect x="580" y="14" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="41" fill="#6EE7B7" text-anchor="middle">(config-if)#</text>
         <rect x="580" y="112" width="130" height="44" rx="10" fill="none" stroke="#34D399"/><text x="645" y="139" fill="#6EE7B7" text-anchor="middle">(config-line)#</text>
@@ -1397,8 +1397,8 @@ FILIAL-R1# copy running-config startup-config</pre>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
   [{"t":"The forgotten no shutdown","task":"<p>On the router <code>interface g0/0</code> and <code>ip address 192.168.1.1 255.255.255.0</code> were entered, then <code>show ip interface brief</code>.</p>","predict":{"q":"What is the status of G0/0?","o":["up / up","administratively down / down","down / down","up / down"],"a":1},"result":"<code>administratively down   down</code>","why":"Cisco router interfaces are shut down by default. The IP address does not work until you give <code>no shutdown</code>.","more":"Switch ports, on the other hand, are usually enabled by default — which is why this mistake is common specifically on routers."},
    {"t":"RSA without a hostname","task":"<p>On a new router <code>crypto key generate rsa</code> was entered right away.</p>","predict":{"q":"What happens?","o":["The key is created","Error: a hostname and a domain name are needed first","The router reboots","SSH turns off automatically"],"a":1},"result":"<code>% Please define a hostname other than Router.</code>","why":"The RSA key name is built from <code>hostname.domain</code>. So set the name and <code>ip domain-name</code> first.","more":"Order: hostname → ip domain-name → crypto key → username → line vty."},
-   {"t":"Unsaved configuration","task":"<p>The administrator worked for an hour but did not run <code>copy run start</code>. At night the power went out.</p>","predict":{"q":"With what configuration does the router boot in the morning?","o":["With all of yesterday's changes","With the last saved startup-config","With the factory settings, always","Yuklanmaydi"],"a":1},"result":"With <b>startup-config</b> in NVRAM","why":"running-config was in RAM and disappeared along with the power. If there is no startup-config at all — the factory state.","more":"Practical habit: <code>wr</code> after every important change; before a major change, make a backup with <code>copy run tftp</code>."},
-   {"t":"type 7 parol","task":"<p><code>service password-encryption</code> is enabled. <code>show run</code> shows <code>password 7 0822455D0A16</code>.</p>","predict":{"q":"How well is this password protected?","o":["Very strong, cannot be broken","Weak: type 7 is reversed instantly, it only protects against \"shoulder surfing\"","It is a hash, it cannot be reversed","The password is not stored at all"],"a":1},"result":"Weak — online tools decode it in seconds","why":"Type 7 is a simple reversible encoding. A real hash is <code>secret</code> (type 5/8/9).","more":"That is why use <b>secret</b> for enable and <b>username … secret</b> for users."}]
+   {"t":"Unsaved configuration","task":"<p>The administrator worked for an hour but did not run <code>copy run start</code>. At night the power went out.</p>","predict":{"q":"With what configuration does the router boot in the morning?","o":["With all of yesterday's changes","With the last saved startup-config","With the factory settings, always","It is not uploaded"],"a":1},"result":"With <b>startup-config</b> in NVRAM","why":"running-config was in RAM and disappeared along with the power. If there is no startup-config at all — the factory state.","more":"Practical habit: <code>wr</code> after every important change; before a major change, make a backup with <code>copy run tftp</code>."},
+   {"t":"type 7 password","task":"<p><code>service password-encryption</code> is enabled. <code>show run</code> shows <code>password 7 0822455D0A16</code>.</p>","predict":{"q":"How well is this password protected?","o":["Very strong, cannot be broken","Weak: type 7 is reversed instantly, it only protects against \"shoulder surfing\"","It is a hash, it cannot be reversed","The password is not stored at all"],"a":1},"result":"Weak — online tools decode it in seconds","why":"Type 7 is a simple reversible encoding. A real hash is <code>secret</code> (type 5/8/9).","more":"That is why use <b>secret</b> for enable and <b>username … secret</b> for users."}]
   </script></div>
 </section>
 
@@ -1443,11 +1443,11 @@ FILIAL-R1# copy running-config startup-config</pre>
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 4"><script type="application/json">
-  [{"q":"16 computers are connected to a 16-port switch, no VLANs. How many collision domains and how many broadcast domains are there?","o":["16 kolliziya, 1 broadcast","1 kolliziya, 1 broadcast","16 kolliziya, 16 broadcast","1 kolliziya, 16 broadcast"],"a":0,"e":"On a switch every port is a separate collision domain; without VLANs they are all in one broadcast domain."},
+  [{"q":"16 computers are connected to a 16-port switch, no VLANs. How many collision domains and how many broadcast domains are there?","o":["16 collision domains, 1 broadcast domain","1 collision domain, 1 broadcast domain","16 collision domains, 16 broadcast domains","1 collision domain, 16 broadcast domains"],"a":0,"e":"On a switch every port is a separate collision domain; without VLANs they are all in one broadcast domain."},
    {"q":"If the destination MAC is not found in the switch's MAC table, what does the switch do with the frame?","o":["Sends it to all ports except the one it arrived on (flood)","Drops it","Sends it to the router","Returns it to the source port"],"a":0,"e":"An unknown unicast is flooded; when the reply arrives, the switch learns the address."},
    {"q":"What changes when a packet passes through a router (no NAT)?","o":["Source/destination MAC and TTL","Source and destination IP","Only the destination port","Nothing"],"a":0,"e":"At every hop a new link header is written and TTL decreases by 1; IP addresses do not change."},
    {"q":"Which type of firewall automatically passes replies to connections started from inside?","o":["Stateful","Stateless packet filter","Hub","WAF only"],"a":0,"e":"The state table recognizes ESTABLISHED connections."},
-   {"q":"Firewall rules: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. What happens to a request to the site from the internet?","o":["It is blocked — the first rule matched","It passes — rule 2 is more specific","Tasodifiy","It is logged and passes"],"a":0,"e":"The first match wins. Because the general deny is on top, rule 2 never fires."},
+   {"q":"Firewall rules: 1) deny any any; 2) permit tcp any host 172.16.1.10 eq 443. What happens to a request to the site from the internet?","o":["It is blocked — the first rule matched","It passes — rule 2 is more specific","Random","It is logged and passes"],"a":0,"e":"The first match wins. Because the general deny is on top, rule 2 never fires."},
    {"q":"Why is a DMZ needed?","o":["To separate public servers from the internal network and limit the damage if one is compromised","To increase Wi-Fi speed","To save IP addresses","To shrink the switch's table"],"a":0,"e":"Even if a server in the DMZ is compromised, new DMZ → inside connections are forbidden."},
    {"q":"What is the best set of channels for three neighboring APs at 2.4 GHz?","o":["1, 6, 11","1, 2, 3","6, 6, 6","3, 7, 9"],"a":0,"e":"Only 1, 6, 11 do not overlap with each other."},
    {"q":"About how much power does PoE+ (802.3at) deliver to one port?","o":["Up to 30 W","Up to 5 W","Up to 15.4 W","220 W"],"a":0,"e":"802.3af — 15,4 W, 802.3at — 30 W, 802.3bt — 60–90 W."},
@@ -1704,7 +1704,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

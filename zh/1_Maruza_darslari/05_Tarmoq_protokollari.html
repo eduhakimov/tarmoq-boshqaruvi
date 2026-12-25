@@ -651,16 +651,16 @@ h2{letter-spacing:.01em}
   <p class="lead-p">先自己回忆这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Protokol","d":"设备之间“交流”的规则：消息的格式、顺序以及对错误的处理。例如HTTP、DNS、SMTP。"},
-   {"t":"Port","d":"传输层上标识服务的16位数字：DNS——53，HTTP——80，HTTPS——443，SMTP——25。0–1023为“知名”端口。"},
-   {"t":"DNS (Domain Name System)","d":"把域名转换为IP地址（以及反向转换）的分布式层次化系统。主要使用UDP/53；大型响应和区域传送使用TCP/53。"},
-   {"t":"Rezolver (resolver)","d":"代表客户端执行递归查询的DNS服务器：它依次向根服务器、TLD服务器和权威服务器查询，并把答案写入缓存。"},
+   {"t":"协议","d":"设备之间“交流”的规则：消息的格式、顺序以及对错误的处理。例如HTTP、DNS、SMTP。"},
+   {"t":"端口","d":"传输层上标识服务的16位数字：DNS——53，HTTP——80，HTTPS——443，SMTP——25。0–1023为“知名”端口。"},
+   {"t":"域名系统（DNS，Domain Name System）","d":"把域名转换为IP地址（以及反向转换）的分布式层次化系统。主要使用UDP/53；大型响应和区域传送使用TCP/53。"},
+   {"t":"解析器（resolver）","d":"代表客户端执行递归查询的DNS服务器：它依次向根服务器、TLD服务器和权威服务器查询，并把答案写入缓存。"},
    {"t":"TTL (DNS)","d":"记录可在缓存中保存多少秒。TTL小——变更传播得快；TTL大——服务器负载小。"},
    {"t":"DHCP","d":"自动为客户端分配IP地址、掩码、网关和DNS的协议。四条消息：Discover、Offer、Request、Ack（DORA）。UDP 67/68。"},
    {"t":"HTTP 状态码","d":"服务器响应的3位代码：2xx——成功，3xx——重定向，4xx——客户端错误，5xx——服务器错误。"},
    {"t":"TLS","d":"Transport Layer Security（传输层安全）：加密 HTTPS、SMTPS、FTPS 等协议，并通过证书验证服务器身份。当前版本是 TLS 1.3。"},
    {"t":"SMTP","d":"在服务器之间传输电子邮件的协议：25（服务器之间）、587（客户端提交，STARTTLS）、465（SMTPS）。"},
-   {"t":"SNMP, MIB, OID","d":"Simple Network Management Protocol：管理者向代理请求数据（UDP 161），代理发送trap（UDP 162）。MIB是对象的参考库，OID是每个对象的数字地址。"}
+   {"t":"SNMP、MIB、OID","d":"Simple Network Management Protocol：管理者向代理请求数据（UDP 161），代理发送trap（UDP 162）。MIB是对象的参考库，OID是每个对象的数字地址。"}
   ]
   </script></div>
 </section>
@@ -737,11 +737,11 @@ h2{letter-spacing:.01em}
     </div>
     <svg viewBox="0 0 700 190" aria-label="客户端、解析器和DNS服务器">
       <defs><marker id="m05ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F59E0B"/></marker></defs>
-      <g class="nd"><rect x="10" y="70" width="100" height="50" rx="9" stroke="#64748B"/><text x="60" y="92" text-anchor="middle">PC</text><text class="s" x="60" y="108" text-anchor="middle">stub-rezolver</text></g>
+      <g class="nd"><rect x="10" y="70" width="100" height="50" rx="9" stroke="#64748B"/><text x="60" y="92" text-anchor="middle">PC</text><text class="s" x="60" y="108" text-anchor="middle">存根解析器</text></g>
       <g class="nd"><rect x="190" y="70" width="120" height="50" rx="9" stroke="#F59E0B"/><text x="250" y="92" text-anchor="middle">解析器</text><text class="s" x="250" y="108" text-anchor="middle">10.0.0.10（缓存）</text></g>
       <g class="nd"><rect x="420" y="6" width="130" height="42" rx="9" stroke="#38BDF8"/><text x="485" y="25" text-anchor="middle">根“.”</text><text class="s" x="485" y="39" text-anchor="middle">a.root-servers.net</text></g>
       <g class="nd"><rect x="420" y="74" width="130" height="42" rx="9" stroke="#38BDF8"/><text x="485" y="93" text-anchor="middle">.uz TLD</text><text class="s" x="485" y="107" text-anchor="middle">TLD服务器</text></g>
-      <g class="nd"><rect x="420" y="142" width="130" height="42" rx="9" stroke="#34D399"/><text x="485" y="161" text-anchor="middle" class="m05d-an">gov.uz NS</text><text class="s" x="485" y="175" text-anchor="middle">avtoritar</text></g>
+      <g class="nd"><rect x="420" y="142" width="130" height="42" rx="9" stroke="#34D399"/><text x="485" y="161" text-anchor="middle" class="m05d-an">gov.uz NS</text><text class="s" x="485" y="175" text-anchor="middle">权威</text></g>
       <line class="ar" data-a="pc" x1="110" y1="95" x2="188" y2="95" marker-end="url(#m05ah)"/>
       <line class="ar" data-a="root" x1="310" y1="88" x2="418" y2="30" marker-end="url(#m05ah)"/>
       <line class="ar" data-a="tld" x1="310" y1="95" x2="418" y2="95" marker-end="url(#m05ah)"/>
@@ -773,13 +773,13 @@ h2{letter-spacing:.01em}
       if(!cq) reset();
       var k=key(cq), hit=cache[k]&&cache[k].ttl>0;
       if(step===0){ $('.m05d-log').textContent='1）PC → 解析器（递归查询，UDP/53）：«'+cq.n+' '+cq.t+' ?»'; arr('pc'); $('.m05d-st').textContent='第1步';
-        if(hit){ log('2) Rezolver keshida bor! TTL='+cache[k].ttl+' 秒 → 立即应答，不再访问外部服务器。'); log('   响应时间：约1毫秒。 '+cq.fin); log('   应答中带有“non-authoritative answer”标记——说明它来自缓存。'); step=9; if(window.KG&&window.KG.setScore) window.KG.setScore('m05-dns',1,1,'DNS：观察缓存如何工作'); return; }
+        if(hit){ log('2) 解析器缓存中有！TTL='+cache[k].ttl+' 秒 → 立即应答，不再访问外部服务器。'); log('   响应时间：约1毫秒。 '+cq.fin); log('   应答中带有“non-authoritative answer”标记——说明它来自缓存。'); step=9; if(window.KG&&window.KG.setScore) window.KG.setScore('m05-dns',1,1,'DNS：观察缓存如何工作'); return; }
         log('   缓存中没有 → 解析器自己开始查找。'); step=1; return; }
       if(step===1){ arr('root'); $('.m05d-st').textContent='第2步'; log('2）解析器 → 根服务器（迭代）：«'+cq.n+'?»'); log('   应答（referral）：«我不知道， '+cq.ref1+'»'); step=2; return; }
       if(step===2){ arr('tld'); $('.m05d-st').textContent='第3步'; log('3）解析器 → .uz TLD：«'+cq.n+'?»');
         if(!cq.ref2){ log('   应答：NXDOMAIN——.uz区域中没有注册这个名称。'); finish(); return; }
         log('   响应（referral）：“'+cq.ref2+'»'); step=3; return; }
-      if(step===3){ arr('auth'); $('.m05d-st').textContent='第4步'; log('4) Rezolver → '+cq.auth+' (avtoritar): «'+cq.n+' '+cq.t+'?»'); log('   应答（authoritative，AA标志）： '+cq.ans.map(function(a){return a[0]+' = '+a[1];}).join('; ')); finish(); return; }
+      if(step===3){ arr('auth'); $('.m05d-st').textContent='第4步'; log('4) 解析器 → '+cq.auth+' （权威）：“'+cq.n+' '+cq.t+'?»'); log('   应答（authoritative，AA标志）： '+cq.ans.map(function(a){return a[0]+' = '+a[1];}).join('; ')); finish(); return; }
       if(step>=9){ reset(); next(); }
     }
     function finish(){ cq.ans.forEach(function(a){ cache[a[0]]={v:a[1],ttl:a[2]}; }); ctab(); log('5）解析器按 TTL 时长缓存应答，并将其返回给 PC：\n   '+cq.fin); log('   现在再次发送同一个查询！'); arr('pc'); step=9; }
@@ -823,9 +823,9 @@ $ dig @8.8.8.8 my.gov.uz        # 向指定服务器查询：问题是否出在�
   <div class="table-wrap"><div class="cap">表5.2。DORA——四条消息</div>
   <table><thead><tr><th>消息</th><th>从谁 → 到谁</th><th>源 → 目的（UDP）</th><th>含义</th></tr></thead><tbody>
     <tr><td><b>D</b>iscover</td><td>客户端 → 所有设备</td><td><code>0.0.0.0:68 → 255.255.255.255:67</code></td><td>“这里有DHCP服务器吗？”</td></tr>
-    <tr><td><b>O</b>ffer</td><td>服务器 → 客户端</td><td><code>server:67 → mijoz:68</code></td><td>“给你：10.20.1.57、掩码、网关、DNS、租期”</td></tr>
+    <tr><td><b>O</b>ffer</td><td>服务器 → 客户端</td><td><code>服务器:67 → 客户端:68</code></td><td>“给你：10.20.1.57、掩码、网关、DNS、租期”</td></tr>
     <tr><td><b>R</b>equest</td><td>客户端 → 所有设备</td><td><code>0.0.0.0:68 → 255.255.255.255:67</code></td><td>“我接受这个提议”（让其他服务器也知道）</td></tr>
-    <tr><td><b>A</b>ck</td><td>服务器 → 客户端</td><td><code>server:67 → mijoz:68</code></td><td>“已确认，租约开始”。如被拒绝——NAK</td></tr>
+    <tr><td><b>A</b>ck</td><td>服务器 → 客户端</td><td><code>服务器:67 → 客户端:68</code></td><td>“已确认，租约开始”。如被拒绝——NAK</td></tr>
   </tbody></table></div>
   <div class="grid c3">
     <div class="feature"><div class="ic">50%</div><h4>T1——续约</h4><p>租期过半时，客户端通过单播向自己的服务器请求延长租约。</p></div>
@@ -881,7 +881,7 @@ Set-Cookie: csrftoken=…
   </div>
   <div class="table-wrap"><div class="cap">表5.4。管理员最常遇到的状态码</div>
   <table><thead><tr><th>代码</th><th>含义</th><th>常见原因——该怎么办</th></tr></thead><tbody>
-    <tr><td>200 OK</td><td>muvaffaqiyat</td><td>—</td></tr>
+    <tr><td>200 OK</td><td>成功</td><td>—</td></tr>
     <tr><td>301 / 302</td><td>永久/临时重定向</td><td>HTTP → HTTPS重定向，网站已迁移；检查<code>Location</code>头部</td></tr>
     <tr><td>401 / 403</td><td>需要身份验证 / 没有权限</td><td>未登录，或文件/文件夹权限、IP限制</td></tr>
     <tr><td>404</td><td>未找到</td><td>链接错误或文件已被删除</td></tr>
@@ -981,7 +981,7 @@ notAfter=Nov 30 23:59:59 2026 GMT       # 2天后到期！——加入监控</pr
       var resp;
       if(req.length!==3||!/^HTTP\/1\.[01]$/.test(req[2])){ resp=['HTTP/1.1 400 Bad Request','Content-Length: 0','','（请求行格式：方法 /路径 HTTP/1.1）']; }
       else if(req[2]==='HTTP/1.1'&&!host){ resp=['HTTP/1.1 400 Bad Request','Server: nginx','','（HTTP/1.1 中 Host 头部是必需的：一个 IP 上可能有多个网站）']; }
-      else if(host&&host!=='www.adu.uz'&&host!=='adu.uz'){ resp=['HTTP/1.1 404 Not Found','Server: nginx','','(Bu serverda «'+host+'»的网站——虚拟主机是按Host头部选择的）']; }
+      else if(host&&host!=='www.adu.uz'&&host!=='adu.uz'){ resp=['HTTP/1.1 404 Not Found','Server: nginx','','（在这台服务器上“'+host+'»的网站——虚拟主机是按Host头部选择的）']; }
       else {
         var m=req[0].toUpperCase(), p=req[1];
         if(['GET','HEAD','POST','PUT','DELETE','OPTIONS'].indexOf(m)<0) resp=['HTTP/1.1 405 Method Not Allowed','Allow: GET, HEAD, POST'];
@@ -1171,7 +1171,7 @@ c1 = int(input())
 c2 = int(input())
 # Δ ni hisoblang (wrap bo‘lishi mumkin!)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1000000000\n60\n950331770\n1325331770","out":"Tezlik: 50.00 Mbit/s\nYuklama: 5.00%","nom":"oddiy holat"},{"in":"100000000\n300\n4294000000\n2782705704","out":"Tezlik: 74.23 Mbit/s\nYuklama: 74.23%","nom":"hisoblagich to‘lib qayta boshlangan (wrap)"},{"in":"1000000000\n10\n500\n500","out":"Tezlik: 0.00 Mbit/s\nYuklama: 0.00%","nom":"trafik yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1000000000\n60\n950331770\n1325331770","out":"Tezlik: 50.00 Mbit/s\nYuklama: 5.00%","nom":"普通情况"},{"in":"100000000\n300\n4294000000\n2782705704","out":"Tezlik: 74.23 Mbit/s\nYuklama: 74.23%","nom":"计数器溢出后重新计数（wrap）"},{"in":"1000000000\n10\n500\n500","out":"Tezlik: 0.00 Mbit/s\nYuklama: 0.00%","nom":"无流量"}]</script>
   <script type="text/plain" class="yechim">
 speed = int(input())
 dt = int(input())
@@ -1221,7 +1221,7 @@ for k in son:
 if son["5xx"] / n * 100 >= 10:
     print("OGOH: server xatolari ko‘p")
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\n10.20.1.5 GET / 200\n10.20.1.7 GET /eski 301\n10.20.1.9 GET /yoq 404\n10.20.1.5 POST /login 502\n10.20.1.8 GET /kurs 200","out":"2xx: 2\n3xx: 1\n4xx: 1\n5xx: 1\nOGOH: server xatolari ko‘p","nom":"20% 5xx"},{"in":"10\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 304\n1.1.1.1 GET / 503","out":"2xx: 8\n3xx: 1\n4xx: 0\n5xx: 1","nom":"aynan 10% — ogohlantirish yo‘q"},{"in":"2\n1.1.1.1 GET /a 404\n1.1.1.1 GET /b 403","out":"2xx: 0\n3xx: 0\n4xx: 2\n5xx: 0","nom":"faqat 4xx"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\n10.20.1.5 GET / 200\n10.20.1.7 GET /eski 301\n10.20.1.9 GET /yoq 404\n10.20.1.5 POST /login 502\n10.20.1.8 GET /kurs 200","out":"2xx: 2\n3xx: 1\n4xx: 1\n5xx: 1\nOGOH: server xatolari ko‘p","nom":"20% 5xx"},{"in":"10\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 200\n1.1.1.1 GET / 304\n1.1.1.1 GET / 503","out":"2xx: 8\n3xx: 1\n4xx: 0\n5xx: 1","nom":"正好 10%——不发警告"},{"in":"2\n1.1.1.1 GET /a 404\n1.1.1.1 GET /b 403","out":"2xx: 0\n3xx: 0\n4xx: 2\n5xx: 0","nom":"只有 4xx"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 son = {"2xx": 0, "3xx": 0, "4xx": 0, "5xx": 0}
@@ -1263,8 +1263,8 @@ if son["5xx"] / n * 100 > 10:
   <h2>总测验</h2>
   <div class="w-quiz" data-title="第5讲总测验"><script type="application/json">
   [{"q":"哪种DNS记录指向接收域名邮件的服务器？","o":["MX","A","PTR","SOA"],"a":0,"e":"MX——mail exchanger，带优先级数值。"},
-   {"q":"解析器向根服务器询问“my.gov.uz?”时，通常会得到什么应答？","o":[".uz TLD serverlariga yo‘llanma (referral)","my.gov.uz 的 IP 地址","NXDOMAIN","SOA 记录"],"a":0,"e":"根服务器只知道TLD服务器——这就是迭代查询。"},
-   {"q":"计算机获得了地址 169.254.12.7。最可能的原因是什么？","o":["DHCP服务器没有应答","DNS ishlamayapti","网关错误","启用了 IPv6"],"a":0,"e":"APIPA是DHCP失败时Windows给自己分配的地址。"},
+   {"q":"解析器向根服务器询问“my.gov.uz?”时，通常会得到什么应答？","o":["转介（referral）到 .uz 顶级域服务器","my.gov.uz 的 IP 地址","NXDOMAIN","SOA 记录"],"a":0,"e":"根服务器只知道TLD服务器——这就是迭代查询。"},
+   {"q":"计算机获得了地址 169.254.12.7。最可能的原因是什么？","o":["DHCP服务器没有应答","DNS 不工作","网关错误","启用了 IPv6"],"a":0,"e":"APIPA是DHCP失败时Windows给自己分配的地址。"},
    {"q":"要让中心DHCP服务器为其他VLAN中的客户端分配地址，需要在Cisco路由器上配置什么？","o":["ip helper-address","ip dhcp snooping","ip nat inside","ip domain-name"],"a":0,"e":"中继把广播转为发往服务器的单播。"},
    {"q":"Nginx后面的应用服务器宕机了。用户会看到哪个状态码？","o":["502 Bad Gateway","404 Not Found","301 Moved Permanently","401 Unauthorized"],"a":0,"e":"代理没能从其后面的服务器得到正确的响应。"},
    {"q":"HTTP/1.1 请求中哪个头部是必需的？","o":["Host","User-Agent","Cookie","Accept"],"a":0,"e":"由于一个IP上有很多网站，服务器通过Host得知需要哪个网站。"},
@@ -1522,7 +1522,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

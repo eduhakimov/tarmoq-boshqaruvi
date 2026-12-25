@@ -650,7 +650,7 @@ h2{letter-spacing:.01em}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Port skanerlash","d":"Sending requests to many ports to find out which are open. In a SYN scan a SYN-ACK reply means open, RST means closed."},
+   {"t":"Port scanning","d":"Sending requests to many ports to find out which are open. In a SYN scan a SYN-ACK reply means open, RST means closed."},
    {"t":"Display filter (Wireshark)","d":"An expression that shows the needed packets among those captured: ip.src == 10.0.0.5 && tcp.port == 22."},
    {"t":"ARP spoofing","d":"Using fake ARP replies to bind one's own MAC address to another device's IP (often the gateway's) and route the traffic through oneself (MITM)."},
    {"t":"IDS / IPS","d":"Systems that detect (Intrusion Detection) and stop (Prevention) attacks: Suricata, Snort, Zeek."},
@@ -726,7 +726,7 @@ $ ip neigh show 10.0.0.1
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: tun.pcap — 35 packets</h4>
     <div class="a21-bar"><input class="a21-f" type="text" spellcheck="false" autocomplete="off" placeholder="Display filter, for example: ip.src == 45.155.205.12" aria-label="Display filter"><button class="btn sm primary a21-ap" type="button">Application</button><button class="btn sm a21-cl" type="button">Cleaning</button></div>
-    <div class="a21-tw"><table><thead><tr><th>No, it is not.</th><th>Time</th><th>Source</th><th>Address</th><th>Protocol</th><th>Length</th><th>Data</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
+    <div class="a21-tw"><table><thead><tr><th>No.</th><th>Time</th><th>Source</th><th>Address</th><th>Protocol</th><th>Length</th><th>Data</th></tr></thead><tbody class="a21-tb"></tbody></table></div>
     <div class="a21-st"></div>
     <div class="a21-task"><select class="a21-sel" aria-label="Assignment"></select><button class="btn sm primary a21-chk" type="button">:ik-tekshir: Check</button></div>
     <div class="a21-out">Choose a task and write a filter.</div>
@@ -782,7 +782,7 @@ $ ip neigh show 10.0.0.1
       function orE(){var a=andE();while(peek()==='||'){k++;var b=andE();a=(function(a,b){return function(p){return a(p)||b(p);};})(a,b);}return a;}
       function andE(){var a=notE();while(peek()==='&&'){k++;var b=notE();a=(function(a,b){return function(p){return a(p)&&b(p);};})(a,b);}return a;}
       function notE(){if(peek()==='!'){k++;var a=notE();return function(p){return !a(p);};}return prim();}
-      function prim(){var x=peek();if(x===undefined)throw new Error('Ifoda tugallanmagan');
+      function prim(){var x=peek();if(x===undefined)throw new Error('The expression is incomplete');
         if(x==='('){k++;var e=orE();eat(')');return e;}
         k++;
         if(FIELDS[x]){var f=FIELDS[x],op=peek();
@@ -830,7 +830,7 @@ $ ip neigh show 10.0.0.1
   })();
   </script>
   <div class="w-quiz" data-title="Conclusions from the capture"><script type="application/json">
-  [{"q":"Which open ports did the scanner 45.155.205.12 find?","o":["22, 80, 443","21, 3389","All 11 ports","Hech biri"],"a":0,"e":"The server replied with SYN-ACK only on 22, 80 and 443 (the filter of task 8)."},
+  [{"q":"Which open ports did the scanner 45.155.205.12 find?","o":["22, 80, 443","21, 3389","All 11 ports","None of them"],"a":0,"e":"The server replied with SYN-ACK only on 22, 80 and 443 (the filter of task 8)."},
    {"q":"What is the MAC address of the device doing ARP spoofing?","o":["f4:4d:30:6b:9e:21","0c:84:dc:aa:11:01","52:54:00:12:34:56","3c:52:82:0a:bb:50"],"a":0,"e":"In the name of the gateway IP, an address other than the real gateway's MAC (0c:84:…) replied."},
    {"q":"What might the DNS queries of the computer 10.0.0.77 indicate?","o":["TXT queries with long random subdomains — suspected malware communication (DNS tunnel/C2)","Opening an ordinary web page","DHCP error","A printer driver update"],"a":0,"e":"Random long subdomains and a strange domain are a classic IoC; the computer must be isolated and examined."}]
   </script></div>
@@ -885,9 +885,9 @@ show ip arp inspection statistics vlan 10</pre>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Filtr: ip.addr != ...","task":"<p>The filter <code>ip.addr != 10.0.0.10</code> was entered in Wireshark. Suppose every IP packet in the capture has 10.0.0.10 as its source or destination (the lab's tun.pcap is not like that: the 10.0.0.77 → 8.8.8.8 DNS packets pass the filter).</p>","predict":{"q":"How many packets will be shown?","o":["Hech biri","All of them","Only those sent by the server","Only those sent to the server"],"a":0},"result":"None (logically: packets where neither the source nor the destination is 10.0.0.10)","why":"In modern Wireshark <code>!=</code> works as “all values are not equal” (in old versions it was confusing). A clearer way to write it: <code>!(ip.addr == 10.0.0.10)</code>.","more":"When in doubt, use parentheses and <code>!</code> — then the meaning of the filter is clear."},
+  [{"t":"Filter: ip.addr != ...","task":"<p>The filter <code>ip.addr != 10.0.0.10</code> was entered in Wireshark. Suppose every IP packet in the capture has 10.0.0.10 as its source or destination (the lab's tun.pcap is not like that: the 10.0.0.77 → 8.8.8.8 DNS packets pass the filter).</p>","predict":{"q":"How many packets will be shown?","o":["None of them","All of them","Only those sent by the server","Only those sent to the server"],"a":0},"result":"None (logically: packets where neither the source nor the destination is 10.0.0.10)","why":"In modern Wireshark <code>!=</code> works as “all values are not equal” (in old versions it was confusing). A clearer way to write it: <code>!(ip.addr == 10.0.0.10)</code>.","more":"When in doubt, use parentheses and <code>!</code> — then the meaning of the filter is clear."},
    {"t":"Filtered port","task":"<p>A firewall silently drops (DROP) packets arriving at port 3389. A scanner sends a SYN.</p>","predict":{"q":"How will nmap show this port?","o":["open","closed","filtered","unknown"],"a":2},"result":"filtered","why":"There is no reply — nmap cannot tell whether the port is open or closed. When an RST arrives, it is closed.","more":"That is why DROP instead of REJECT gives an attacker less information."},
-   {"t":"fail2ban and the administrator","task":"<p>Administrator 10.0.0.50 got the password wrong 6 times; his IP is in <code>ignoreip</code>.</p>","predict":{"q":"What happens?","o":["The administrator is blocked for 1 hour","Bloklanmaydi","The server shuts down","The whole subnet is blocked"],"a":1},"result":"Bloklanmaydi","why":"Addresses on the ignoreip list are never banned.","more":"But do not make ignoreip too broad (for example, all of 0.0.0.0/0) — otherwise the protection is pointless."}]
+   {"t":"fail2ban and the administrator","task":"<p>Administrator 10.0.0.50 got the password wrong 6 times; his IP is in <code>ignoreip</code>.</p>","predict":{"q":"What happens?","o":["The administrator is blocked for 1 hour","It is not blocked","The server shuts down","The whole subnet is blocked"],"a":1},"result":"It is not blocked","why":"Addresses on the ignoreip list are never banned.","more":"But do not make ignoreip too broad (for example, all of 0.0.0.0/0) — otherwise the protection is pointless."}]
   </script></div>
 </section>
 
@@ -922,7 +922,7 @@ else:
   <script type="text/plain" class="kod">
 k = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n10.0.0.1 0c:84:dc:aa:11:01\n10.0.0.10 52:54:00:12:34:56\n10.0.0.1 F4:4D:30:6B:9E:21\n10.0.0.1 0c:84:dc:aa:11:01","out":"ARP SPOOF: 10.0.0.1 -> 0c:84:dc:aa:11:01, f4:4d:30:6b:9e:21"},{"in":"2\n10.0.0.1 aa:aa:aa:aa:aa:aa\n10.0.0.1 AA:AA:AA:AA:AA:AA","out":"ARP jadvali toza","nom":"katta-kichik harf — bir xil MAC"},{"in":"4\n10.0.0.9 bb:00:00:00:00:02\n10.0.0.9 bb:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:02","out":"ARP SPOOF: 10.0.0.1 -> cc:00:00:00:00:01, cc:00:00:00:00:02\nARP SPOOF: 10.0.0.9 -> bb:00:00:00:00:01, bb:00:00:00:00:02"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.0.0.1 0c:84:dc:aa:11:01\n10.0.0.10 52:54:00:12:34:56\n10.0.0.1 F4:4D:30:6B:9E:21\n10.0.0.1 0c:84:dc:aa:11:01","out":"ARP SPOOF: 10.0.0.1 -> 0c:84:dc:aa:11:01, f4:4d:30:6b:9e:21"},{"in":"2\n10.0.0.1 aa:aa:aa:aa:aa:aa\n10.0.0.1 AA:AA:AA:AA:AA:AA","out":"ARP jadvali toza","nom":"letter case — same MAC"},{"in":"4\n10.0.0.9 bb:00:00:00:00:02\n10.0.0.9 bb:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:01\n10.0.0.1 cc:00:00:00:00:02","out":"ARP SPOOF: 10.0.0.1 -> cc:00:00:00:00:01, cc:00:00:00:00:02\nARP SPOOF: 10.0.0.9 -> bb:00:00:00:00:01, bb:00:00:00:00:02"}]</script>
   <script type="text/plain" class="yechim">
 k = int(input())
 jadval = {}
@@ -1013,7 +1013,7 @@ import ipaddress
 port = input()
 iplar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"22\n103.77.42.9 45.155.205.12 103.77.42.9 9.8.7.6","out":"iptables -I INPUT -s 9.8.7.6 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 45.155.205.12 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 103.77.42.9 -p tcp --dport 22 -j DROP\nJami: 3 qoida","nom":"raqamli saralash (9 < 45 < 103)"},{"in":"all\n45.155.205.12","out":"iptables -I INPUT -s 45.155.205.12 -j DROP\nJami: 1 qoida"}]</script>
+  <script type="application/json" class="testlar">[{"in":"22\n103.77.42.9 45.155.205.12 103.77.42.9 9.8.7.6","out":"iptables -I INPUT -s 9.8.7.6 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 45.155.205.12 -p tcp --dport 22 -j DROP\niptables -I INPUT -s 103.77.42.9 -p tcp --dport 22 -j DROP\nJami: 3 qoida","nom":"numeric sorting (9 < 45 < 103)"},{"in":"all\n45.155.205.12","out":"iptables -I INPUT -s 45.155.205.12 -j DROP\nJami: 1 qoida"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 port = input()
@@ -1060,7 +1060,7 @@ n = int(input())
 k = int(input())
 # hisobotni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\n9\nFW DROP src=45.155.205.12 dpt=23\nFW DROP src=45.155.205.12 dpt=3389\nAUTH FAIL user=root src=103.77.42.9\nAUTH FAIL user=admin src=103.77.42.9\nWEB 45.155.205.12 GET /p?id=1 union select 1,2\nWEB 198.51.100.7 GET /index.html\nAUTH FAIL user=test src=103.77.42.9\nFW DROP src=91.1.2.3 dpt=445\nAUTH FAIL user=root src=103.77.42.9","out":"FW: 3, AUTH: 4, WEB: 1\nEng faol: 103.77.42.9 (4 hodisa)\nBloklash: 45.155.205.12, 103.77.42.9"},{"in":"2\n2\nWEB 1.1.1.1 GET /\nWEB 2.2.2.2 GET /about","out":"FW: 0, AUTH: 0, WEB: 0\nEng faol: yo‘q\nBloklash: yo‘q","nom":"hujum yo‘q"},{"in":"2\n4\nFW DROP src=20.0.0.1 dpt=22\nWEB 3.0.0.1 GET /../../etc/passwd\nFW DROP src=3.0.0.1 dpt=80\nAUTH FAIL user=x src=20.0.0.1","out":"FW: 2, AUTH: 1, WEB: 1\nEng faol: 3.0.0.1 (2 hodisa)\nBloklash: 3.0.0.1, 20.0.0.1","nom":"teng — raqamli kichik IP"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\n9\nFW DROP src=45.155.205.12 dpt=23\nFW DROP src=45.155.205.12 dpt=3389\nAUTH FAIL user=root src=103.77.42.9\nAUTH FAIL user=admin src=103.77.42.9\nWEB 45.155.205.12 GET /p?id=1 union select 1,2\nWEB 198.51.100.7 GET /index.html\nAUTH FAIL user=test src=103.77.42.9\nFW DROP src=91.1.2.3 dpt=445\nAUTH FAIL user=root src=103.77.42.9","out":"FW: 3, AUTH: 4, WEB: 1\nEng faol: 103.77.42.9 (4 hodisa)\nBloklash: 45.155.205.12, 103.77.42.9"},{"in":"2\n2\nWEB 1.1.1.1 GET /\nWEB 2.2.2.2 GET /about","out":"FW: 0, AUTH: 0, WEB: 0\nEng faol: yo‘q\nBloklash: yo‘q","nom":"no attack"},{"in":"2\n4\nFW DROP src=20.0.0.1 dpt=22\nWEB 3.0.0.1 GET /../../etc/passwd\nFW DROP src=3.0.0.1 dpt=80\nAUTH FAIL user=x src=20.0.0.1","out":"FW: 2, AUTH: 1, WEB: 1\nEng faol: 3.0.0.1 (2 hodisa)\nBloklash: 3.0.0.1, 20.0.0.1","nom":"tie — numerically lowest IP"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1099,7 +1099,7 @@ print("Bloklash: " + (", ".join(blok) if blok else "yo‘q"))
   [{"q":"The most precise filter showing SYN packets from one source to hundreds of different ports?","o":["ip.src == X && tcp.flags.syn == 1 && tcp.flags.ack == 0","tcp","ip.addr == X","tcp.flags.ack == 1"],"a":0,"e":"Source + pure SYN; then check the number of ports in Conversations."},
    {"q":"A switch-level protection against ARP spoofing?","o":["Dynamic ARP Inspection (with DHCP snooping)","STP","VLAN trunk","Port mirroring"],"a":0,"e":"DAI compares ARP replies with the DHCP snooping database."},
    {"q":"What does “findtime = 10m, maxretry = 5” mean in fail2ban?","o":["If there are 5 failed attempts within 10 minutes, the IP is blocked","It is blocked for 5 minutes","5 IPs are blocked every 10 minutes","The password must be 5 characters long"],"a":0,"e":"And bantime sets how long the block lasts."},
-   {"q":"What does “filtered” mean in nmap results?","o":["No reply arrived — a firewall may have dropped the packet","Port ochiq","The port is closed (an RST arrived)","The service version has been identified"],"a":0,"e":"A DROP rule gives the scanner less information."},
+   {"q":"What does “filtered” mean in nmap results?","o":["No reply arrived — a firewall may have dropped the packet","The port is open","The port is closed (an RST arrived)","The service version has been identified"],"a":0,"e":"A DROP rule gives the scanner less information."},
    {"q":"The domain “c1ick.uz” is a sign of which attack?","o":["Typosquatting (a phishing domain)","DDoS","ARP spoofing","SQL injection"],"a":0,"e":"The letter “l” has been replaced with the digit “1” — a fake domain."}]
   </script></div>
 </section>
@@ -1350,7 +1350,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

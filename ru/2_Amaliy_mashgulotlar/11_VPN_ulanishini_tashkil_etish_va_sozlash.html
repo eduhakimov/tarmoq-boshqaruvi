@@ -650,12 +650,12 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Kalit jufti","d":"Закрытый (private) и открытый (public) ключи. В WireGuard <code>wg genkey</code> создаёт закрытый, а <code>wg pubkey</code> получает из него открытый (Curve25519)."},
-   {"t":"Endpoint","d":"Внешний адрес и порт другой стороны: <code>203.0.113.5:51820</code>. На клиенте обязателен, на сервере — нет."},
+   {"t":"Пара ключей","d":"Закрытый (private) и открытый (public) ключи. В WireGuard <code>wg genkey</code> создаёт закрытый, а <code>wg pubkey</code> получает из него открытый (Curve25519)."},
+   {"t":"Конечная точка (Endpoint)","d":"Внешний адрес и порт другой стороны: <code>203.0.113.5:51820</code>. На клиенте обязателен, на сервере — нет."},
    {"t":"AllowedIPs","d":"Таблица «криптоключевой маршрутизации» WireGuard: определяет, какому peer уйдёт исходящий пакет и с какого адреса будет принят входящий."},
-   {"t":"Handshake","d":"Взаимная аутентификация сторон и создание сеансовых ключей; в WireGuard обновляется примерно каждые 2 минуты."},
+   {"t":"Рукопожатие (Handshake)","d":"Взаимная аутентификация сторон и создание сеансовых ключей; в WireGuard обновляется примерно каждые 2 минуты."},
    {"t":"PersistentKeepalive","d":"Клиент за NAT каждые N секунд отправляет пустой пакет, чтобы запись в таблице NAT оставалась «живой» (обычно 25)."},
-   {"t":"IP forwarding","d":"Передача пакетов Linux-сервером с одного интерфейса на другой (работа в роли маршрутизатора): <code>net.ipv4.ip_forward=1</code>."},
+   {"t":"Пересылка IP-пакетов (IP forwarding)","d":"Передача пакетов Linux-сервером с одного интерфейса на другой (работа в роли маршрутизатора): <code>net.ipv4.ip_forward=1</code>."},
    {"t":"HMAC","d":"Хеш с ключом: «печать», вычисляемая из сообщения и секретного ключа. Если сообщение изменится в пути, печать не совпадёт."},
    {"t":"RSA","d":"Алгоритм криптографии с открытым ключом: сообщение, зашифрованное открытым ключом, откроет только владелец закрытого. Применяется в сертификатах и при обмене ключами."}
   ]
@@ -759,7 +759,7 @@ PersistentKeepalive = 25</pre></div>
     W.querySelector('.a11-go').addEventListener('click',function(){
       var s=parse(ts.value), c=parse(tc.value), L=[], st={hs:0,tun:0,lan:0};
       function ln(x,k){ L.push(k?'<span class="'+k+'">'+esc(x)+'</span>':esc(x)); }
-      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'WireGuard tunneli'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Малика подключилась к офисному Git-серверу!'); }
+      function fin(){ W.querySelector('.a11-log').innerHTML=L.join('\n'); W.querySelectorAll('.a11-st span').forEach(function(e){ e.classList.toggle('on',!!st[e.getAttribute('data-k')]); }); var n=st.hs+st.tun+st.lan; if(n>(best.n||0)) best.n=n; if(window.KG&&window.KG.setScore) window.KG.setScore('a11-wg',best.n,3,'Туннель WireGuard'); if(n===3&&window.KG) window.KG.toast(':ik-kubok: Малика подключилась к офисному Git-серверу!'); }
       ln('vpn01$ sudo wg-quick up wg0');
       if(!s.I.privatekey||!PUB[s.I.privatekey]){ ln('Line unrecognized / Key is not the correct length or format','e'); ln('# PrivateKey сервера неверен или отсутствует.','w'); fin(); return; }
       if(s.I.privatekey!==SP){ ln('# На сервере лежит закрытый ключ клиента! У каждого свой ключ.','w'); fin(); return; }
@@ -774,7 +774,7 @@ PersistentKeepalive = 25</pre></div>
       ln('[#] handshake initiation → '+(ep||'(нет Endpoint)'));
       if(!m){ ln('# У клиента нет Endpoint или неверный формат (IP:порт).','w'); fin(); return; }
       if(m[1]!=='203.0.113.5'){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# IP в Endpoint — не внешний адрес сервера.','w'); fin(); return; }
-      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' — туда идёт отправка, а сервер слушает порт '+(lp||'?')+' da tinglaydi.':'# Server '+lp+' , но firewall открыл только 51820/udp.','w'); fin(); return; }
+      if(+m[2]!==51820||lp!==51820){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln(+m[2]!==lp?'# Port mos emas: mijoz '+m[2]+' — туда идёт отправка, а сервер слушает порт '+(lp||'?')+' слушает на нём.':'# Server '+lp+' , но firewall открыл только 51820/udp.','w'); fin(); return; }
       if(cp.publickey!==SU){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Сервер не смог открыть запрос: [Peer] PublicKey у клиента — не server.pub'+(cp.publickey===CU?' (это собственный открытый ключ Малики!)':'')+'.','w'); fin(); return; }
       if(!sp){ ln('Handshake did not complete after 5 seconds, retrying (try 2)','e'); ln('# Сервер не знает этого клиента: [Peer] PublicKey на сервере должен быть malika.pub.','w'); fin(); return; }
       ln('[#] handshake complete ✓  (vpn01$ wg show → latest handshake: 1 second ago)','k'); st.hs=1;
@@ -829,8 +829,8 @@ TcpTestSucceeded
   <h3>Пробы: сначала прогноз, потом проверка в лаборатории</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"У обеих сторон свой открытый ключ","task":"<p>В лаборатории исправьте только порт Endpoint на 51820, а [Peer] PublicKey в файле Малики не меняйте.</p>","predict":{"q":"Что произойдёт?","o":["Handshake будет, ping не пройдёт","Handshake не будет — сервер не может открыть запрос","Всё работает","WireGuard выдаст ошибку и не запустится"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"Клиент должен шифровать запрос handshake открытым ключом сервера. Он зашифровал своим — сервер не может открыть запрос и молча отбрасывает его (WireGuard не отвечает, это сделано намеренно: чтобы быть «невидимым» для сканеров)."},
-   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Исправьте ключ и порт, а AllowedIPs на сервере не меняйте.</p>","predict":{"q":"Natija?","o":["Handshake тоже не будет","Handshake будет, но ping внутри туннеля не пройдёт","Всё работает","Пройдёт только ping в LAN"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"Handshake зависит от ключей. Но если <b>источник</b> пакета от peer не входит в AllowedIPs, сервер его отбрасывает: 10.99.0.10 ≠ 10.99.0.0/32."},
-   {"t":"ip_forward есть, MASQUERADE нет","task":"<p>Исправьте всё, но в PostUp пропишите только <code>sysctl -w net.ipv4.ip_forward=1</code>.</p>","predict":{"q":"Ping до Git-сервера?","o":["Сдаст","Не пройдёт: Git-сервер не может вернуть ответ","Handshake сломается","DNS не работает"],"a":1},"result":"Timeout","why":"Запрос доходит до Git-сервера, но ответ для 10.99.0.10 он отправляет на свой шлюз по умолчанию (офисный маршрутизатор), а тот не знает о 10.99.0.0/24. Решение: NAT (MASQUERADE) или статический маршрут на маршрутизаторе <code>10.99.0.0/24 → 192.168.50.2</code>.","more":"Решение с маршрутом предпочтительнее: в журналах Git-сервера виден настоящий адрес клиента (10.99.0.10)."}]
+   {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Исправьте ключ и порт, а AllowedIPs на сервере не меняйте.</p>","predict":{"q":"Результат?","o":["Handshake тоже не будет","Handshake будет, но ping внутри туннеля не пройдёт","Всё работает","Пройдёт только ping в LAN"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"Handshake зависит от ключей. Но если <b>источник</b> пакета от peer не входит в AllowedIPs, сервер его отбрасывает: 10.99.0.10 ≠ 10.99.0.0/32."},
+   {"t":"ip_forward есть, MASQUERADE нет","task":"<p>Исправьте всё, но в PostUp пропишите только <code>sysctl -w net.ipv4.ip_forward=1</code>.</p>","predict":{"q":"Ping до Git-сервера?","o":["Сдаст","Не пройдёт: Git-сервер не может вернуть ответ","Handshake сломается","DNS не работает"],"a":1},"result":"Тайм-аут (Timeout)","why":"Запрос доходит до Git-сервера, но ответ для 10.99.0.10 он отправляет на свой шлюз по умолчанию (офисный маршрутизатор), а тот не знает о 10.99.0.0/24. Решение: NAT (MASQUERADE) или статический маршрут на маршрутизаторе <code>10.99.0.0/24 → 192.168.50.2</code>.","more":"Решение с маршрутом предпочтительнее: в журналах Git-сервера виден настоящий адрес клиента (10.99.0.10)."}]
   </script></div>
 </section>
 
@@ -843,7 +843,7 @@ TcpTestSucceeded
 mtu, tur = input().split()
 mtu = int(mtu)
   </script>
-  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"PPPoE ustida GRE"}]</script>
+  <script type="application/json" class="testlar">[{"in":"1500 wg6","out":"Tunnel MTU: 1420\nTCP MSS: 1380"},{"in":"1500 wg4","out":"Tunnel MTU: 1440\nTCP MSS: 1400"},{"in":"1492 gre","out":"Tunnel MTU: 1468\nTCP MSS: 1428","nom":"GRE поверх PPPoE"}]</script>
   <script type="text/plain" class="yechim">
 mtu, tur = input().split()
 mtu = int(mtu)
@@ -891,7 +891,7 @@ for _ in range(n):
         jadval.append((ipaddress.ip_network(t), nom))
 m = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"eng uzun prefiks"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8","out":"10.99.0.10 → malika\n192.168.60.7 → filial\n8.8.8.8 → tashlanadi (Required key not available)"},{"in":"2\nmarkaz 0.0.0.0/0\nfilial 192.168.60.0/24\n2\n192.168.60.1\n1.1.1.1","out":"192.168.60.1 → filial\n1.1.1.1 → markaz","nom":"самый длинный префикс"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -920,7 +920,7 @@ print("HMAC:", muhr)
 # 3- va 4-qatorni o‘qib, solishtiring
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"to‘g‘ri muhr"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"summa o‘zgartirilgan"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"format"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nYaxlit","nom":"правильная печать"},{"in":"Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 9500000 so‘m, hisob 2020\n558aa22502a186c0","out":"HMAC: 558aa22502a186c0\nO‘zgartirilgan!","nom":"сумма изменена"},{"in":"kalit\nsalom\nsalom\n3f2d1c0f8d7d7b1a","bor":["HMAC: "],"nom":"формат"}]</script>
   <script type="text/plain" class="yechim">
 import hmac, hashlib
 kalit = input().encode()
@@ -1026,7 +1026,7 @@ while True:
     # [Interface] / [Peer] va kalit = qiymat ni ajrating
 
   </script>
-    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"bo‘sh joysiz va izohli"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"full tunnel hammasini qamraydi"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"qisman qamrash yetarli emas"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND","out":"PublicKey server kalitiga mos emas\nEndpoint noto‘g‘ri (kutilgan 203.0.113.5:51820)\nAllowedIPs 10.99.0.0/24 ni qamramaydi\nAllowedIPs 192.168.50.0/24 ni qamramaydi"},{"in":"SRV=\n1.2.3.4:51820\n10.99.0.0/24\n[Interface]\n# Jasur\nAddress=10.99.0.11/32\nPrivateKey=abc=\n\n[Peer]\nPublicKey=SRV=\nEndpoint=1.2.3.4:51820\nAllowedIPs=10.99.0.0/24, 192.168.50.0/24\nEND","out":"Konfiguratsiya to‘g‘ri","nom":"без пробелов и с комментариями"},{"in":"SRV=\n1.2.3.4:51820\n192.168.50.0/24 10.99.0.0/24\n[Interface]\nPrivateKey = abc=\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 0.0.0.0/0\nEND","out":"Address yo‘q\nEslatma: full tunnel","nom":"full tunnel охватывает всё"},{"in":"SRV=\n1.2.3.4:51820\n10.0.0.0/16\n[Interface]\nAddress = 10.99.0.12/32\n[Peer]\nPublicKey = SRV=\nEndpoint = 1.2.3.4:51820\nAllowedIPs = 10.0.0.0/24, 10.0.1.0/24\nEND","out":"PrivateKey yo‘q\nAllowedIPs 10.0.0.0/16 ni qamramaydi","nom":"частичного охвата недостаточно"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 server_pub = input().strip()
@@ -1074,11 +1074,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой ключ прописывают в разделе [Peer] клиента WireGuard?","o":["Открытый ключ сервера","Открытый ключ клиента","Закрытый ключ сервера","Закрытый ключ клиента"],"a":0,"e":"[Peer] — qarshi tomon; har doim ochiq kalit."},
-   {"q":"Mijozda AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Bu qanday rejim?","o":["Split tunnel","Full tunnel","Site-to-Site","Транспортный режим"],"a":0,"e":"В туннель попадают только указанные сети."},
-   {"q":"Handshake есть, ping внутри туннеля есть, но до сервера в офисной LAN ping нет. Что проверить в первую очередь?","o":["ip_forward и NAT/маршрут на сервере","Kalitlarni","Endpoint portini","Закрытый ключ клиента"],"a":0,"e":"Handshake и туннель работают — проблема в передаче дальше."},
+  [{"q":"Какой ключ прописывают в разделе [Peer] клиента WireGuard?","o":["Открытый ключ сервера","Открытый ключ клиента","Закрытый ключ сервера","Закрытый ключ клиента"],"a":0,"e":"[Peer] — противоположная сторона; всегда открытый ключ."},
+   {"q":"У клиента AllowedIPs = 10.99.0.0/24, 192.168.50.0/24. Что это за режим?","o":["Split tunnel","Full tunnel","Site-to-Site","Транспортный режим"],"a":0,"e":"В туннель попадают только указанные сети."},
+   {"q":"Handshake есть, ping внутри туннеля есть, но до сервера в офисной LAN ping нет. Что проверить в первую очередь?","o":["ip_forward и NAT/маршрут на сервере","Ключи","Порт Endpoint","Закрытый ключ клиента"],"a":0,"e":"Handshake и туннель работают — проблема в передаче дальше."},
    {"q":"Что чаще всего означает ошибка VPN 809 в Windows?","o":["UDP 500/4500 заблокированы по пути или проблема с NAT","Неверный пароль","DNS-имя не найдено","Истёк срок действия сертификата"],"a":0,"e":"Сервер вообще не отвечает."},
-   {"q":"Что обеспечивает HMAC?","o":["Целостность сообщения и подлинность источника","Xabar maxfiyligi","Kalit almashinuvi","Сжатие"],"a":0,"e":"Не шифрует, а обнаруживает изменения."}]
+   {"q":"Что обеспечивает HMAC?","o":["Целостность сообщения и подлинность источника","Конфиденциальность сообщения","Обмен ключами","Сжатие"],"a":0,"e":"Не шифрует, а обнаруживает изменения."}]
   </script></div>
 </section>
 
@@ -1320,7 +1320,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

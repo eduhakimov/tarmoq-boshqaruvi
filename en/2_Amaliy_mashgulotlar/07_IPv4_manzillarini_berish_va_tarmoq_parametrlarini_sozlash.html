@@ -988,10 +988,10 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>On systems that use NetworkManage
 
   <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"A server without a gateway","task":"<p>Give SRV-01 an address and bring it up, but do not add a default route. PC-21 is configured. From PC-21 run <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["A reply arrives","Request timed out: the server has no gateway","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"Both are in one subnet: request and reply travel directly, without a gateway.","more":"But <code>ping 8.8.8.8</code> from the server gives “Network is unreachable”: the gateway is needed only for external addresses."},
+  [{"t":"A server without a gateway","task":"<p>Give SRV-01 an address and bring it up, but do not add a default route. PC-21 is configured. From PC-21 run <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Result?","o":["A reply arrives","Request timed out: the server has no gateway","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"Both are in one subnet: request and reply travel directly, without a gateway.","more":"But <code>ping 8.8.8.8</code> from the server gives “Network is unreachable”: the gateway is needed only for external addresses."},
    {"t":"The gateway is in another subnet","task":"<p>PC-21: <code>netsh interface ipv4 set address name=\"Ethernet\" static 192.168.11.21 255.255.255.0 192.168.10.1</code>. Then <code>ping 192.168.10.5</code>.</p>","predict":{"q":"What does Windows say?","o":["PING: transmit failed. General failure.","Reply from 192.168.10.5","Request timed out.","Destination host unreachable"],"a":0},"result":"<i>PING: transmit failed. General failure.</i>","why":"For the computer, 192.168.10.5 is remote (not subnet 11), so a gateway is needed. But the gateway is not in its subnet, so it cannot be ARPed. Sending is impossible.","more":"netsh accepts such a configuration without warning. So always check after configuring."},
-   {"t":"The server interface is down","task":"<p>After everything is configured, run <code>sudo ip link set eth0 down</code> on the server, then <code>ping 192.168.10.5</code> from PC-21.</p>","predict":{"q":"Natija?","o":["Destination host unreachable (the computer itself replies)","Request timed out","General failure","A reply arrives"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"The address is local: the computer sends an ARP request and gets no reply. In this case Windows returns “unreachable” from its own address.","more":"Note: the statistics will show “Received = 4”, since these messages also count as “replies”. Look at the text, not only the count."},
-   {"t":"DNS is configured, the server is off","task":"<p>With the server interface down, on PC-21 run <code>nslookup srv.kafedra.local</code>.</p>","predict":{"q":"Natija?","o":["DNS request timed out","Non-existent domain","The address 192.168.10.5 is returned","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"A DNS server is specified but does not respond. “Non-existent domain” is the reply when the server works but does not know the name.","more":"Telling the two messages apart is half the diagnosis: “timed out” → network/server problem, “non-existent” → DNS record problem."}]
+   {"t":"The server interface is down","task":"<p>After everything is configured, run <code>sudo ip link set eth0 down</code> on the server, then <code>ping 192.168.10.5</code> from PC-21.</p>","predict":{"q":"Result?","o":["Destination host unreachable (the computer itself replies)","Request timed out","General failure","A reply arrives"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"The address is local: the computer sends an ARP request and gets no reply. In this case Windows returns “unreachable” from its own address.","more":"Note: the statistics will show “Received = 4”, since these messages also count as “replies”. Look at the text, not only the count."},
+   {"t":"DNS is configured, the server is off","task":"<p>With the server interface down, on PC-21 run <code>nslookup srv.kafedra.local</code>.</p>","predict":{"q":"Result?","o":["DNS request timed out","Non-existent domain","The address 192.168.10.5 is returned","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"A DNS server is specified but does not respond. “Non-existent domain” is the reply when the server works but does not know the name.","more":"Telling the two messages apart is half the diagnosis: “timed out” → network/server problem, “non-existent” → DNS record problem."}]
   </script></div>
 </section>
 
@@ -1090,7 +1090,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5","out":"192.168.40.5: Kassa, Printer\n192.168.40.11: PC-01, PC-07","nom":"son tartibida"},{"in":"3\nA 10.0.0.1\nB 10.0.0.2\nC 10.0.0.3","out":"To‘qnashuv yo‘q"},{"in":"4\nA 10.0.0.9\nB 10.0.0.9\nC 10.0.0.9\nD 10.0.0.10","out":"10.0.0.9: A, B, C"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5","out":"192.168.40.5: Kassa, Printer\n192.168.40.11: PC-01, PC-07","nom":"in numeric order"},{"in":"3\nA 10.0.0.1\nB 10.0.0.2\nC 10.0.0.3","out":"To‘qnashuv yo‘q"},{"in":"4\nA 10.0.0.9\nB 10.0.0.9\nC 10.0.0.9\nD 10.0.0.10","out":"10.0.0.9: A, B, C"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1112,7 +1112,7 @@ net = ipaddress.ip_network(input().strip())
 s = int(input())
 p = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n2\n3","out":"Shlyuz: 192.168.10.1\nServer-1: 192.168.10.2\nServer-2: 192.168.10.3\nPrinter-1: 192.168.10.4\nPrinter-2: 192.168.10.5\nPrinter-3: 192.168.10.6\nDHCP: 192.168.10.7 - 192.168.10.254"},{"in":"10.15.1.192/26\n1\n0","out":"Shlyuz: 10.15.1.193\nServer-1: 10.15.1.194\nDHCP: 10.15.1.195 - 10.15.1.254"},{"in":"192.168.1.0/29\n3\n2","out":"Manzil yetmaydi","nom":"/29 — 6 xost"},{"in":"192.168.1.0/29\n2\n2","out":"Shlyuz: 192.168.1.1\nServer-1: 192.168.1.2\nServer-2: 192.168.1.3\nPrinter-1: 192.168.1.4\nPrinter-2: 192.168.1.5\nDHCP: 192.168.1.6 - 192.168.1.6","nom":"bitta DHCP manzil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n2\n3","out":"Shlyuz: 192.168.10.1\nServer-1: 192.168.10.2\nServer-2: 192.168.10.3\nPrinter-1: 192.168.10.4\nPrinter-2: 192.168.10.5\nPrinter-3: 192.168.10.6\nDHCP: 192.168.10.7 - 192.168.10.254"},{"in":"10.15.1.192/26\n1\n0","out":"Shlyuz: 10.15.1.193\nServer-1: 10.15.1.194\nDHCP: 10.15.1.195 - 10.15.1.254"},{"in":"192.168.1.0/29\n3\n2","out":"Manzil yetmaydi","nom":"/29 — 6 hosts"},{"in":"192.168.1.0/29\n2\n2","out":"Shlyuz: 192.168.1.1\nServer-1: 192.168.1.2\nServer-2: 192.168.1.3\nPrinter-1: 192.168.1.4\nPrinter-2: 192.168.1.5\nDHCP: 192.168.1.6 - 192.168.1.6","nom":"one DHCP address"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input().strip())
@@ -1140,7 +1140,7 @@ nom = input().strip()
 iface = ipaddress.ip_interface(input().strip())
 gw = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.21/24\n192.168.10.1","out":"netsh interface ipv4 set address name=\"Ethernet\" static 192.168.10.21 255.255.255.0 192.168.10.1\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1"},{"in":"Ethernet 2\n10.15.1.194/26\n10.15.1.193","out":"netsh interface ipv4 set address name=\"Ethernet 2\" static 10.15.1.194 255.255.255.192 10.15.1.193\nNew-NetIPAddress -InterfaceAlias \"Ethernet 2\" -IPAddress 10.15.1.194 -PrefixLength 26 -DefaultGateway 10.15.1.193","nom":"nomda bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.21/24\n192.168.10.1","out":"netsh interface ipv4 set address name=\"Ethernet\" static 192.168.10.21 255.255.255.0 192.168.10.1\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1"},{"in":"Ethernet 2\n10.15.1.194/26\n10.15.1.193","out":"netsh interface ipv4 set address name=\"Ethernet 2\" static 10.15.1.194 255.255.255.192 10.15.1.193\nNew-NetIPAddress -InterfaceAlias \"Ethernet 2\" -IPAddress 10.15.1.194 -PrefixLength 26 -DefaultGateway 10.15.1.193","nom":"space in the name"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 nom = input().strip()
@@ -1234,7 +1234,7 @@ gw = ipaddress.ip_address(gw)
 n = int(input())
 # audit mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254","out":"Kassa-1: OK\nKassa-2: maska noto‘g‘ri (/23)\nOperator-1: to‘qnashuv (Kassa-1)\nBankomat: boshqa tarmoq\nPrinter: xizmat manzili\nServer: shlyuz noto‘g‘ri\nXatolar: 5"},{"in":"192.168.40.0/26 192.168.40.62\n3\nPC-1 192.168.40.10/26 192.168.40.62\nPC-2 192.168.40.62/26 192.168.40.62\nPC-3 192.168.40.0/26 192.168.40.62","out":"PC-1: OK\nPC-2: shlyuz manzili band\nPC-3: xizmat manzili\nXatolar: 2","nom":"shlyuz — oxirgi xost"},{"in":"10.0.0.0/24 10.0.0.1\n2\nA 10.0.0.2/24 10.0.0.1\nB 10.0.0.3/24 10.0.0.1","out":"A: OK\nB: OK\nXatolar: 0"},{"in":"10.0.0.0/24 10.0.0.1\n3\nA 10.0.0.7/25 10.0.0.1\nB 10.0.0.7/24 10.0.0.1\nC 10.0.0.8/24 10.0.0.9","out":"A: maska noto‘g‘ri (/25)\nB: to‘qnashuv (A)\nC: shlyuz noto‘g‘ri\nXatolar: 3","nom":"xato qurilma bilan to‘qnashuv"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254","out":"Kassa-1: OK\nKassa-2: maska noto‘g‘ri (/23)\nOperator-1: to‘qnashuv (Kassa-1)\nBankomat: boshqa tarmoq\nPrinter: xizmat manzili\nServer: shlyuz noto‘g‘ri\nXatolar: 5"},{"in":"192.168.40.0/26 192.168.40.62\n3\nPC-1 192.168.40.10/26 192.168.40.62\nPC-2 192.168.40.62/26 192.168.40.62\nPC-3 192.168.40.0/26 192.168.40.62","out":"PC-1: OK\nPC-2: shlyuz manzili band\nPC-3: xizmat manzili\nXatolar: 2","nom":"gateway — the last host"},{"in":"10.0.0.0/24 10.0.0.1\n2\nA 10.0.0.2/24 10.0.0.1\nB 10.0.0.3/24 10.0.0.1","out":"A: OK\nB: OK\nXatolar: 0"},{"in":"10.0.0.0/24 10.0.0.1\n3\nA 10.0.0.7/25 10.0.0.1\nB 10.0.0.7/24 10.0.0.1\nC 10.0.0.8/24 10.0.0.9","out":"A: maska noto‘g‘ri (/25)\nB: to‘qnashuv (A)\nC: shlyuz noto‘g‘ri\nXatolar: 3","nom":"conflict with a faulty device"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 lan, gw = input().split()
@@ -1277,8 +1277,8 @@ print("Xatolar:", xato)
   [{"q":"The right way to set a permanent address on an Ubuntu server?","o":["write it into /etc/netplan/*.yaml, then netplan apply","sudo ip addr add …","ifconfig eth0 …","Writing it into /etc/hosts"],"a":0,"e":"ip and ifconfig apply only to the current session; /etc/hosts is for names, not for assigning addresses."},
    {"q":"Which cmdlet sets DNS in Windows via PowerShell?","o":["Set-DnsClientServerAddress","New-NetIPAddress -Dns","Set-NetIPInterface -DnsServer","Add-DnsServerForwarder"],"a":0,"e":"Add-DnsServerForwarder is a DNS <b>server</b> setting, not for a client."},
    {"q":"A router interface is <code>administratively down</code>. What is done?","o":["no shutdown in interface mode","Replacing the cable","Entering ip address again","reload"],"a":0,"e":"“administratively” means shut down by the administrator or the default state; it is not a physical problem."},
-   {"q":"What does <code>Error: Nexthop has invalid gateway</code> mean in Linux?","o":["The gateway is not in the interface's connected subnet (or the interface is down)","The gateway is off","DNS ishlamayapti","sudo is missing"],"a":0,"e":"The kernel could not find which interface leads to the next hop."},
-   {"q":"<code>ping 192.168.10.5</code> works, but <code>ping srv.kafedra.local</code> says “could not find host”. Which parameter is wrong?","o":["DNS","Shlyuz","Maska","IP"],"a":0,"e":"There is connectivity by address; only name-to-address resolution fails."}]
+   {"q":"What does <code>Error: Nexthop has invalid gateway</code> mean in Linux?","o":["The gateway is not in the interface's connected subnet (or the interface is down)","The gateway is off","DNS is not working","sudo is missing"],"a":0,"e":"The kernel could not find which interface leads to the next hop."},
+   {"q":"<code>ping 192.168.10.5</code> works, but <code>ping srv.kafedra.local</code> says “could not find host”. Which parameter is wrong?","o":["DNS","Gateway","Mask","IP"],"a":0,"e":"There is connectivity by address; only name-to-address resolution fails."}]
   </script></div>
 </section>
 
@@ -1306,18 +1306,18 @@ print("Xatolar:", xato)
     <li>Report: a list of commands, screenshots, one deliberate mistake (for example, a gateway in another subnet) and its symptom.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Tarmoq 192.168.21.0/24: Ubuntu .10, Windows .101, shlyuz .1, DNS .10.",
-   "Tarmoq 10.10.5.0/26: Ubuntu .2, Windows .40, shlyuz .62, DNS .2.",
-   "Tarmoq 172.16.30.0/24: Ubuntu .5, Windows .50, shlyuz .254, DNS .5.",
-   "Tarmoq 192.168.100.64/27: Ubuntu .66, Windows .80, shlyuz .65, DNS .66.",
-   "Tarmoq 10.17.24.0/24: Ubuntu .5, Windows .21, shlyuz .1, DNS .5 (bank filiali).",
-   "Tarmoq 172.20.8.0/22: Ubuntu 172.20.8.10, Windows 172.20.10.15, shlyuz 172.20.8.1, DNS 172.20.8.10.",
-   "Tarmoq 192.168.40.0/26: Ubuntu .3, Windows .11, shlyuz .1, DNS .3 (internet-kafe).",
-   "Tarmoq 10.60.8.0/23: Ubuntu 10.60.8.5, Windows 10.60.9.100, shlyuz 10.60.8.1, DNS 10.60.8.5.",
-   "Tarmoq 192.168.50.128/25: Ubuntu .130, Windows .200, shlyuz .129, DNS .130.",
-   "Tarmoq 10.44.0.0/24: Ubuntu .20, Windows .120, shlyuz .1, DNS .20 (soliq boshqarmasi).",
-   "Tarmoq 172.18.32.0/24: Ubuntu .8, Windows .88, shlyuz .254, DNS .8 (IT Park ofisi).",
-   "Tarmoq 192.168.64.0/23: Ubuntu 192.168.64.4, Windows 192.168.65.44, shlyuz 192.168.64.1, DNS 192.168.64.4."]
+  ["Network 192.168.21.0/24: Ubuntu .10, Windows .101, gateway .1, DNS .10.",
+   "Network 10.10.5.0/26: Ubuntu .2, Windows .40, gateway .62, DNS .2.",
+   "Network 172.16.30.0/24: Ubuntu .5, Windows .50, gateway .254, DNS .5.",
+   "Network 192.168.100.64/27: Ubuntu .66, Windows .80, gateway .65, DNS .66.",
+   "Network 10.17.24.0/24: Ubuntu .5, Windows .21, gateway .1, DNS .5 (bank branch).",
+   "Network 172.20.8.0/22: Ubuntu 172.20.8.10, Windows 172.20.10.15, gateway 172.20.8.1, DNS 172.20.8.10.",
+   "Network 192.168.40.0/26: Ubuntu .3, Windows .11, gateway .1, DNS .3 (internet café).",
+   "Network 10.60.8.0/23: Ubuntu 10.60.8.5, Windows 10.60.9.100, gateway 10.60.8.1, DNS 10.60.8.5.",
+   "Network 192.168.50.128/25: Ubuntu .130, Windows .200, gateway .129, DNS .130.",
+   "Network 10.44.0.0/24: Ubuntu .20, Windows .120, gateway .1, DNS .20 (tax office).",
+   "Network 172.18.32.0/24: Ubuntu .8, Windows .88, gateway .254, DNS .8 (IT Park office).",
+   "Network 192.168.64.0/23: Ubuntu 192.168.64.4, Windows 192.168.65.44, gateway 192.168.64.1, DNS 192.168.64.4."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1537,7 +1537,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

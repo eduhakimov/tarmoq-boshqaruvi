@@ -653,7 +653,7 @@ h2{letter-spacing:.01em}
    {"t":"Статическая настройка","d":"Параметры задаются администратором вручную и не меняются. Для серверов, маршрутизаторов, принтеров, камер."},
    {"t":"Динамическая настройка (DHCP)","d":"DHCP-сервер выдаёт параметры во временную аренду (lease). Для обычных пользовательских компьютеров и телефонов."},
    {"t":"Шлюз по умолчанию (default gateway)","d":"Интерфейс маршрутизатора, которому передают пакеты для всех адресов вне своей подсети. Обязательно в одной подсети с хостом."},
-   {"t":"DNS server","d":"Сервер, преобразующий имена (portal.adu.uz, srv.kafedra.local) в IP-адреса. В доменной сети — внутренний DNS (обычно контроллер домена)."},
+   {"t":"DNS-сервер","d":"Сервер, преобразующий имена (portal.adu.uz, srv.kafedra.local) в IP-адреса. В доменной сети — внутренний DNS (обычно контроллер домена)."},
    {"t":"netsh","d":"Классическая утилита настройки сети Windows: <code>netsh interface ipv4 set address …</code>. Широко используется в скриптах и старых системах."},
    {"t":"Модуль NetTCPIP","d":"Смлетки PowerShell: <code>Get-NetIPConfiguration</code>, <code>New-NetIPAddress</code>, <code>Set-DnsClientServerAddress</code>, <code>Remove-NetIPAddress</code>."},
    {"t":"iproute2","d":"Современный набор сетевых команд Linux: <code>ip addr</code>, <code>ip link</code>, <code>ip route</code>. Вместо старых <code>ifconfig</code>/<code>route</code>."},
@@ -988,10 +988,10 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>В системах с NetworkMan
 
   <h3>Пробы: сначала прогноз, потом проверка в лаборатории</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Сервер без шлюза","task":"<p>Назначьте SRV-01 адрес и включите, но default-маршрут не добавляйте. PC-21 настроен. С PC-21 выполните <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Ответ приходит","Request timed out — у сервера нет шлюза","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"Оба в одной подсети: и запрос, и ответ идут напрямую, без шлюза.","more":"А <code>ping 8.8.8.8</code> с сервера выдаст «Network is unreachable» — шлюз нужен только для внешних адресов."},
+  [{"t":"Сервер без шлюза","task":"<p>Назначьте SRV-01 адрес и включите, но default-маршрут не добавляйте. PC-21 настроен. С PC-21 выполните <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Результат?","o":["Ответ приходит","Request timed out — у сервера нет шлюза","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"Оба в одной подсети: и запрос, и ответ идут напрямую, без шлюза.","more":"А <code>ping 8.8.8.8</code> с сервера выдаст «Network is unreachable» — шлюз нужен только для внешних адресов."},
    {"t":"Шлюз в другой подсети","task":"<p>PC-21: <code>netsh interface ipv4 set address name=\"Ethernet\" static 192.168.11.21 255.255.255.0 192.168.10.1</code>. Затем <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Что скажет Windows?","o":["PING: transmit failed. General failure.","Reply from 192.168.10.5","Request timed out.","Destination host unreachable"],"a":0},"result":"<i>PING: transmit failed. General failure.</i>","why":"Для компьютера 192.168.10.5 — удалённый (не 11-я подсеть), нужен шлюз. А шлюз не в его подсети, ARP ему не отправить. Отправка невозможна.","more":"netsh принимает такую настройку без предупреждения. Поэтому после настройки всегда проверяйте."},
-   {"t":"Интерфейс сервера выключен","task":"<p>Когда всё настроено, на сервере выполните <code>sudo ip link set eth0 down</code>, затем с PC-21 — <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Destination host unreachable (отвечает сам компьютер)","Request timed out","General failure","Ответ приходит"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"Адрес локальный — компьютер шлёт ARP, ответа нет. В этом случае Windows возвращает «unreachable» со своего адреса.","more":"Внимание: в статистике будет «Received = 4» — эти сообщения тоже считаются «ответами». Смотрите не только на счётчик, но и на текст."},
-   {"t":"DNS есть, сервер выключен","task":"<p>При выключенном интерфейсе сервера на PC-21 выполните <code>nslookup srv.kafedra.local</code>.</p>","predict":{"q":"Natija?","o":["DNS request timed out","Non-existent domain","Вернётся адрес 192.168.10.5","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"DNS-сервер указан, но не отвечает. «Non-existent domain» — ответ, когда сервер работает, но имени не знает.","more":"Различить два сообщения — половина диагноза: «timed out» → проблема сети/сервера, «non-existent» → проблема DNS-записи."}]
+   {"t":"Интерфейс сервера выключен","task":"<p>Когда всё настроено, на сервере выполните <code>sudo ip link set eth0 down</code>, затем с PC-21 — <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Результат?","o":["Destination host unreachable (отвечает сам компьютер)","Request timed out","General failure","Ответ приходит"],"a":0},"result":"<i>Reply from 192.168.10.21: Destination host unreachable.</i>","why":"Адрес локальный — компьютер шлёт ARP, ответа нет. В этом случае Windows возвращает «unreachable» со своего адреса.","more":"Внимание: в статистике будет «Received = 4» — эти сообщения тоже считаются «ответами». Смотрите не только на счётчик, но и на текст."},
+   {"t":"DNS есть, сервер выключен","task":"<p>При выключенном интерфейсе сервера на PC-21 выполните <code>nslookup srv.kafedra.local</code>.</p>","predict":{"q":"Результат?","o":["DNS request timed out","Non-existent domain","Вернётся адрес 192.168.10.5","Default servers are not available"],"a":0},"result":"<i>DNS request timed out. … *** Request to UnKnown timed-out</i>","why":"DNS-сервер указан, но не отвечает. «Non-existent domain» — ответ, когда сервер работает, но имени не знает.","more":"Различить два сообщения — половина диагноза: «timed out» → проблема сети/сервера, «non-existent» → проблема DNS-записи."}]
   </script></div>
 </section>
 
@@ -1090,7 +1090,7 @@ else:
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5","out":"192.168.40.5: Kassa, Printer\n192.168.40.11: PC-01, PC-07","nom":"son tartibida"},{"in":"3\nA 10.0.0.1\nB 10.0.0.2\nC 10.0.0.3","out":"To‘qnashuv yo‘q"},{"in":"4\nA 10.0.0.9\nB 10.0.0.9\nC 10.0.0.9\nD 10.0.0.10","out":"10.0.0.9: A, B, C"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5","out":"192.168.40.5: Kassa, Printer\n192.168.40.11: PC-01, PC-07","nom":"в числовом порядке"},{"in":"3\nA 10.0.0.1\nB 10.0.0.2\nC 10.0.0.3","out":"To‘qnashuv yo‘q"},{"in":"4\nA 10.0.0.9\nB 10.0.0.9\nC 10.0.0.9\nD 10.0.0.10","out":"10.0.0.9: A, B, C"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1112,7 +1112,7 @@ net = ipaddress.ip_network(input().strip())
 s = int(input())
 p = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n2\n3","out":"Shlyuz: 192.168.10.1\nServer-1: 192.168.10.2\nServer-2: 192.168.10.3\nPrinter-1: 192.168.10.4\nPrinter-2: 192.168.10.5\nPrinter-3: 192.168.10.6\nDHCP: 192.168.10.7 - 192.168.10.254"},{"in":"10.15.1.192/26\n1\n0","out":"Shlyuz: 10.15.1.193\nServer-1: 10.15.1.194\nDHCP: 10.15.1.195 - 10.15.1.254"},{"in":"192.168.1.0/29\n3\n2","out":"Manzil yetmaydi","nom":"/29 — 6 xost"},{"in":"192.168.1.0/29\n2\n2","out":"Shlyuz: 192.168.1.1\nServer-1: 192.168.1.2\nServer-2: 192.168.1.3\nPrinter-1: 192.168.1.4\nPrinter-2: 192.168.1.5\nDHCP: 192.168.1.6 - 192.168.1.6","nom":"bitta DHCP manzil"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n2\n3","out":"Shlyuz: 192.168.10.1\nServer-1: 192.168.10.2\nServer-2: 192.168.10.3\nPrinter-1: 192.168.10.4\nPrinter-2: 192.168.10.5\nPrinter-3: 192.168.10.6\nDHCP: 192.168.10.7 - 192.168.10.254"},{"in":"10.15.1.192/26\n1\n0","out":"Shlyuz: 10.15.1.193\nServer-1: 10.15.1.194\nDHCP: 10.15.1.195 - 10.15.1.254"},{"in":"192.168.1.0/29\n3\n2","out":"Manzil yetmaydi","nom":"/29 — 6 хостов"},{"in":"192.168.1.0/29\n2\n2","out":"Shlyuz: 192.168.1.1\nServer-1: 192.168.1.2\nServer-2: 192.168.1.3\nPrinter-1: 192.168.1.4\nPrinter-2: 192.168.1.5\nDHCP: 192.168.1.6 - 192.168.1.6","nom":"один DHCP-адрес"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input().strip())
@@ -1140,7 +1140,7 @@ nom = input().strip()
 iface = ipaddress.ip_interface(input().strip())
 gw = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.21/24\n192.168.10.1","out":"netsh interface ipv4 set address name=\"Ethernet\" static 192.168.10.21 255.255.255.0 192.168.10.1\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1"},{"in":"Ethernet 2\n10.15.1.194/26\n10.15.1.193","out":"netsh interface ipv4 set address name=\"Ethernet 2\" static 10.15.1.194 255.255.255.192 10.15.1.193\nNew-NetIPAddress -InterfaceAlias \"Ethernet 2\" -IPAddress 10.15.1.194 -PrefixLength 26 -DefaultGateway 10.15.1.193","nom":"nomda bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ethernet\n192.168.10.21/24\n192.168.10.1","out":"netsh interface ipv4 set address name=\"Ethernet\" static 192.168.10.21 255.255.255.0 192.168.10.1\nNew-NetIPAddress -InterfaceAlias \"Ethernet\" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1"},{"in":"Ethernet 2\n10.15.1.194/26\n10.15.1.193","out":"netsh interface ipv4 set address name=\"Ethernet 2\" static 10.15.1.194 255.255.255.192 10.15.1.193\nNew-NetIPAddress -InterfaceAlias \"Ethernet 2\" -IPAddress 10.15.1.194 -PrefixLength 26 -DefaultGateway 10.15.1.193","nom":"пробел в имени"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 nom = input().strip()
@@ -1234,7 +1234,7 @@ gw = ipaddress.ip_address(gw)
 n = int(input())
 # audit mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254","out":"Kassa-1: OK\nKassa-2: maska noto‘g‘ri (/23)\nOperator-1: to‘qnashuv (Kassa-1)\nBankomat: boshqa tarmoq\nPrinter: xizmat manzili\nServer: shlyuz noto‘g‘ri\nXatolar: 5"},{"in":"192.168.40.0/26 192.168.40.62\n3\nPC-1 192.168.40.10/26 192.168.40.62\nPC-2 192.168.40.62/26 192.168.40.62\nPC-3 192.168.40.0/26 192.168.40.62","out":"PC-1: OK\nPC-2: shlyuz manzili band\nPC-3: xizmat manzili\nXatolar: 2","nom":"shlyuz — oxirgi xost"},{"in":"10.0.0.0/24 10.0.0.1\n2\nA 10.0.0.2/24 10.0.0.1\nB 10.0.0.3/24 10.0.0.1","out":"A: OK\nB: OK\nXatolar: 0"},{"in":"10.0.0.0/24 10.0.0.1\n3\nA 10.0.0.7/25 10.0.0.1\nB 10.0.0.7/24 10.0.0.1\nC 10.0.0.8/24 10.0.0.9","out":"A: maska noto‘g‘ri (/25)\nB: to‘qnashuv (A)\nC: shlyuz noto‘g‘ri\nXatolar: 3","nom":"xato qurilma bilan to‘qnashuv"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254","out":"Kassa-1: OK\nKassa-2: maska noto‘g‘ri (/23)\nOperator-1: to‘qnashuv (Kassa-1)\nBankomat: boshqa tarmoq\nPrinter: xizmat manzili\nServer: shlyuz noto‘g‘ri\nXatolar: 5"},{"in":"192.168.40.0/26 192.168.40.62\n3\nPC-1 192.168.40.10/26 192.168.40.62\nPC-2 192.168.40.62/26 192.168.40.62\nPC-3 192.168.40.0/26 192.168.40.62","out":"PC-1: OK\nPC-2: shlyuz manzili band\nPC-3: xizmat manzili\nXatolar: 2","nom":"шлюз — последний хост"},{"in":"10.0.0.0/24 10.0.0.1\n2\nA 10.0.0.2/24 10.0.0.1\nB 10.0.0.3/24 10.0.0.1","out":"A: OK\nB: OK\nXatolar: 0"},{"in":"10.0.0.0/24 10.0.0.1\n3\nA 10.0.0.7/25 10.0.0.1\nB 10.0.0.7/24 10.0.0.1\nC 10.0.0.8/24 10.0.0.9","out":"A: maska noto‘g‘ri (/25)\nB: to‘qnashuv (A)\nC: shlyuz noto‘g‘ri\nXatolar: 3","nom":"конфликт с неисправным устройством"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 lan, gw = input().split()
@@ -1277,8 +1277,8 @@ print("Xatolar:", xato)
   [{"q":"Как правильно задать постоянный адрес серверу Ubuntu?","o":["записать в /etc/netplan/*.yaml, затем netplan apply","sudo ip addr add …","ifconfig eth0 …","Записать в /etc/hosts"],"a":0,"e":"ip и ifconfig действуют только в текущем сеансе; /etc/hosts — для имён, а не для назначения адреса."},
    {"q":"Какой cmdlet задаёт DNS в Windows через PowerShell?","o":["Set-DnsClientServerAddress","New-NetIPAddress -Dns","Set-NetIPInterface -DnsServer","Add-DnsServerForwarder"],"a":0,"e":"Add-DnsServerForwarder — настройка DNS-<b>сервера</b>, не для клиента."},
    {"q":"Интерфейс маршрутизатора <code>administratively down</code>. Что делать?","o":["no shutdown в режиме интерфейса","Заменить кабель","Заново ввести ip address","reload"],"a":0,"e":"«administratively» — выключено администратором или по умолчанию; это не физическая неисправность."},
-   {"q":"Что означает в Linux <code>Error: Nexthop has invalid gateway</code>?","o":["Шлюз не в подключённой подсети интерфейса (или интерфейс down)","Шлюз выключен","DNS ishlamayapti","Нет sudo"],"a":0,"e":"Ядро не нашло, через какой интерфейс идти к next-hop."},
-   {"q":"<code>ping 192.168.10.5</code> работает, а <code>ping srv.kafedra.local</code> — «could not find host». Какой параметр неверен?","o":["DNS","Shlyuz","Maska","IP"],"a":0,"e":"По адресу связь есть — не работает только преобразование имени в адрес."}]
+   {"q":"Что означает в Linux <code>Error: Nexthop has invalid gateway</code>?","o":["Шлюз не в подключённой подсети интерфейса (или интерфейс down)","Шлюз выключен","Не работает DNS","Нет sudo"],"a":0,"e":"Ядро не нашло, через какой интерфейс идти к next-hop."},
+   {"q":"<code>ping 192.168.10.5</code> работает, а <code>ping srv.kafedra.local</code> — «could not find host». Какой параметр неверен?","o":["DNS","Шлюз","Маска","IP"],"a":0,"e":"По адресу связь есть — не работает только преобразование имени в адрес."}]
   </script></div>
 </section>
 
@@ -1306,18 +1306,18 @@ print("Xatolar:", xato)
     <li>Отчёт: список команд, снимки экрана, одна нарочно допущенная ошибка (например, шлюз в другой подсети) и её признак.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Tarmoq 192.168.21.0/24: Ubuntu .10, Windows .101, shlyuz .1, DNS .10.",
-   "Tarmoq 10.10.5.0/26: Ubuntu .2, Windows .40, shlyuz .62, DNS .2.",
-   "Tarmoq 172.16.30.0/24: Ubuntu .5, Windows .50, shlyuz .254, DNS .5.",
-   "Tarmoq 192.168.100.64/27: Ubuntu .66, Windows .80, shlyuz .65, DNS .66.",
-   "Tarmoq 10.17.24.0/24: Ubuntu .5, Windows .21, shlyuz .1, DNS .5 (bank filiali).",
-   "Tarmoq 172.20.8.0/22: Ubuntu 172.20.8.10, Windows 172.20.10.15, shlyuz 172.20.8.1, DNS 172.20.8.10.",
-   "Tarmoq 192.168.40.0/26: Ubuntu .3, Windows .11, shlyuz .1, DNS .3 (internet-kafe).",
-   "Tarmoq 10.60.8.0/23: Ubuntu 10.60.8.5, Windows 10.60.9.100, shlyuz 10.60.8.1, DNS 10.60.8.5.",
-   "Tarmoq 192.168.50.128/25: Ubuntu .130, Windows .200, shlyuz .129, DNS .130.",
-   "Tarmoq 10.44.0.0/24: Ubuntu .20, Windows .120, shlyuz .1, DNS .20 (soliq boshqarmasi).",
-   "Tarmoq 172.18.32.0/24: Ubuntu .8, Windows .88, shlyuz .254, DNS .8 (IT Park ofisi).",
-   "Tarmoq 192.168.64.0/23: Ubuntu 192.168.64.4, Windows 192.168.65.44, shlyuz 192.168.64.1, DNS 192.168.64.4."]
+  ["Сеть 192.168.21.0/24: Ubuntu .10, Windows .101, шлюз .1, DNS .10.",
+   "Сеть 10.10.5.0/26: Ubuntu .2, Windows .40, шлюз .62, DNS .2.",
+   "Сеть 172.16.30.0/24: Ubuntu .5, Windows .50, шлюз .254, DNS .5.",
+   "Сеть 192.168.100.64/27: Ubuntu .66, Windows .80, шлюз .65, DNS .66.",
+   "Сеть 10.17.24.0/24: Ubuntu .5, Windows .21, шлюз .1, DNS .5 (филиал банка).",
+   "Сеть 172.20.8.0/22: Ubuntu 172.20.8.10, Windows 172.20.10.15, шлюз 172.20.8.1, DNS 172.20.8.10.",
+   "Сеть 192.168.40.0/26: Ubuntu .3, Windows .11, шлюз .1, DNS .3 (интернет-кафе).",
+   "Сеть 10.60.8.0/23: Ubuntu 10.60.8.5, Windows 10.60.9.100, шлюз 10.60.8.1, DNS 10.60.8.5.",
+   "Сеть 192.168.50.128/25: Ubuntu .130, Windows .200, шлюз .129, DNS .130.",
+   "Сеть 10.44.0.0/24: Ubuntu .20, Windows .120, шлюз .1, DNS .20 (налоговое управление).",
+   "Сеть 172.18.32.0/24: Ubuntu .8, Windows .88, шлюз .254, DNS .8 (офис IT Park).",
+   "Сеть 192.168.64.0/23: Ubuntu 192.168.64.4, Windows 192.168.65.44, шлюз 192.168.64.1, DNS 192.168.64.4."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1537,7 +1537,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

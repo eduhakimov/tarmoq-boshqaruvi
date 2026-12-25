@@ -655,8 +655,8 @@ h2{letter-spacing:.01em}
    {"t":"NAT Network","d":"多台虚拟机共用的 NAT 网络：虚拟机之间可互访并能上网，而主机/LAN 只能通过端口转发访问它们。"},
    {"t":"Bridged（桥接）","d":"虚拟机通过主机的物理网卡直接接入 LAN，像普通计算机一样从 LAN 的 DHCP 获取 IP。"},
    {"t":"Host-only","d":"仅主机与虚拟机之间的私有网络（默认：192.168.56.0/24，主机 192.168.56.1）。无 Internet。"},
-   {"t":"Internal network","d":"只有接入同名内部网络的虚拟机能互访，连主机也看不到。没有 DHCP——IP 需手动配置。"},
-   {"t":"Port forwarding","d":"把到达主机端口的连接转发到 NAT 后面的虚拟机端口：例如主机 2222 → 虚拟机 22。"},
+   {"t":"内部网络（Internal network）","d":"只有接入同名内部网络的虚拟机能互访，连主机也看不到。没有 DHCP——IP 需手动配置。"},
+   {"t":"端口转发（port forwarding）","d":"把到达主机端口的连接转发到 NAT 后面的虚拟机端口：例如主机 2222 → 虚拟机 22。"},
    {"t":"Netplan","d":"Ubuntu 中通过 YAML 文件（/etc/netplan/*.yaml）编写网络配置并用“netplan apply”应用的工具。"}
   ]
   </script></div>
@@ -797,7 +797,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
       {n:'4. 主机可 SSH 并能上网，对 LAN 关闭',d:'主机要能不经端口转发 SSH 到 VM1，VM1 要能从 Internet 下载软件包，而 LAN 中的计算机不能直接看到 VM1。',
        f:function(){return [[host(0)==='y','主机 → VM1 直连'],[net(0)==='y','VM1 → Internet'],[lan(0)!=='y','LAN 不能直连 VM1']];}},
       {n:'BOSS：pfSense 后面的办公室',d:'VM1 是 pfSense 路由器：一块网卡接“外部”（访问 Internet），另一块接办公室内网。VM2 和 VM3 是办公电脑：只在内网中（只能经 VM1 上网，没有自己的直接出口），能看到彼此和 VM1，主机和 LAN 完全看不到它们。',
-       f:function(){var r=[[net(0)==='y','VM1（pfSense）→ Internet'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1  VM2,VM1  VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 没有直接连 Internet 的网卡'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','主机和 LAN 看不到 VM2/VM3']];return r;}}
+       f:function(){var r=[[net(0)==='y','VM1（pfSense）→ Internet'],[vv(0,1)==='y'&&vv(0,2)==='y','VM1 ↔ VM2, VM1 ↔ VM3'],[vv(1,2)==='y','VM2 ↔ VM3'],[net(1)==='n'&&net(2)==='n','VM2/VM3 没有直接连 Internet 的网卡'],[host(1)==='n'&&host(2)==='n'&&lan(1)==='n'&&lan(2)==='n','主机和 LAN 看不到 VM2/VM3']];return r;}}
     ];
     function M(i){return cfg[i].filter(function(m){return m!=='none';});}
     function has(i,a){return M(i).some(function(m){return a.indexOf(m)>=0;});}
@@ -838,10 +838,10 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"两台 NAT 虚拟机","task":"<p>VM1 和 VM2 都处于 <b>NAT</b> 模式，IP 都是 10.0.2.15。在 VM1 上执行 <code>ping 10.0.2.15</code>。</p>","predict":{"q":"谁会应答？","o":["VM2","VM1 自己","Xost","没有应答——报 IP 冲突错误"],"a":1},"result":"VM1 自己应答","why":"每台 NAT 虚拟机都在各自独立的虚拟网络中。10.0.2.15 是 VM1 自己的地址；VM2 处在完全不同的“世界”里。","more":"要让虚拟机互通，需要 NAT Network、Host-only 或 Internal。"},
-   {"t":"Host-only 与 Internet","task":"<p>虚拟机只有一块网卡——<b>Host-only</b>。在虚拟机里执行 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"Natija?","o":["收到应答","Destination unreachable / 无应答","DNS xatosi","主机会自动做 NAT"],"a":1},"result":"没有应答","why":"Host-only 网络无法访问 Internet。因此实践中使用两块网卡：NAT（上网）+ Host-only（管理）。","more":"在 Windows 主机上，可用 ICS 或 Hyper-V 中的 New-NetNat 为 Internal 网络添加 NAT。"},
+  [{"t":"两台 NAT 虚拟机","task":"<p>VM1 和 VM2 都处于 <b>NAT</b> 模式，IP 都是 10.0.2.15。在 VM1 上执行 <code>ping 10.0.2.15</code>。</p>","predict":{"q":"谁会应答？","o":["VM2","VM1 自己","主机","没有应答——报 IP 冲突错误"],"a":1},"result":"VM1 自己应答","why":"每台 NAT 虚拟机都在各自独立的虚拟网络中。10.0.2.15 是 VM1 自己的地址；VM2 处在完全不同的“世界”里。","more":"要让虚拟机互通，需要 NAT Network、Host-only 或 Internal。"},
+   {"t":"Host-only 与 Internet","task":"<p>虚拟机只有一块网卡——<b>Host-only</b>。在虚拟机里执行 <code>ping 8.8.8.8</code>。</p>","predict":{"q":"结果是什么？","o":["收到应答","Destination unreachable / 无应答","DNS 错误","主机会自动做 NAT"],"a":1},"result":"没有应答","why":"Host-only 网络无法访问 Internet。因此实践中使用两块网卡：NAT（上网）+ Host-only（管理）。","more":"在 Windows 主机上，可用 ICS 或 Hyper-V 中的 New-NetNat 为 Internal 网络添加 NAT。"},
    {"t":"两个默认网关","task":"<p>Ubuntu 虚拟机：enp0s3（NAT、DHCP），同时在 netplan 中给 enp0s8（Host-only）也写了 <code>routes: - to: default via: 192.168.56.1</code>。</p>","predict":{"q":"可能会发生什么？","o":["上网变快","上网流量可能走向 Host-only 一侧而中断","什么都不会改变","虚拟机无法启动"],"a":1},"result":"上网时断时续或完全不通","why":"两条默认路由中选用度量值较小的一条；如果它走 Host-only，就无法上网。","more":"规则：默认网关只配在通向 Internet 的网卡上。"},
-   {"t":"Port forwarding","task":"<p>NAT 虚拟机设置了 <code>--natpf1 \"web,tcp,,8080,,80\"</code>。在主机浏览器中打开 <code>http://127.0.0.1:8080</code>。</p>","predict":{"q":"会打开什么？","o":["虚拟机中的 Web 服务器（80 端口）","主机自身的 80 端口","什么都打不开——无法进入 NAT","虚拟机中的 8080 端口"],"a":0},"result":"虚拟机中的 Nginx/Apache 页面","why":"到达主机 8080 端口的连接会被 VirtualBox 转发到虚拟机的 80 端口。","more":"如果主机防火墙允许，LAN 中的其他计算机也可以通过 <code>http://HOST_IP:8080</code> 访问。"}]
+   {"t":"端口转发（port forwarding）","task":"<p>NAT 虚拟机设置了 <code>--natpf1 \"web,tcp,,8080,,80\"</code>。在主机浏览器中打开 <code>http://127.0.0.1:8080</code>。</p>","predict":{"q":"会打开什么？","o":["虚拟机中的 Web 服务器（80 端口）","主机自身的 80 端口","什么都打不开——无法进入 NAT","虚拟机中的 8080 端口"],"a":0},"result":"虚拟机中的 Nginx/Apache 页面","why":"到达主机 8080 端口的连接会被 VirtualBox 转发到虚拟机的 80 端口。","more":"如果主机防火墙允许，LAN 中的其他计算机也可以通过 <code>http://HOST_IP:8080</code> 访问。"}]
   </script></div>
 </section>
 
@@ -898,7 +898,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
 xram, yadro = map(int, input().split())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"16 8\n3\nSRV-DC01 4 2\nSRV-WEB01 2 2\nKALI 4 2","out":"RAM: 10/12 GB\nvCPU nisbati: 0.75:1\nYetadi"},{"in":"8 4\n2\nWIN 4 2\nUBU 2 2","out":"RAM: 6/4 GB\nvCPU nisbati: 1.00:1\nRAM yetmaydi: 2 GB"},{"in":"32 12\n4\nA 8 4\nB 8 4\nC 8 4\nD 4 6","out":"RAM: 28/28 GB\nvCPU nisbati: 1.50:1\nYetadi","nom":"aynan sig‘di"}]</script>
+  <script type="application/json" class="testlar">[{"in":"16 8\n3\nSRV-DC01 4 2\nSRV-WEB01 2 2\nKALI 4 2","out":"RAM: 10/12 GB\nvCPU nisbati: 0.75:1\nYetadi"},{"in":"8 4\n2\nWIN 4 2\nUBU 2 2","out":"RAM: 6/4 GB\nvCPU nisbati: 1.00:1\nRAM yetmaydi: 2 GB"},{"in":"32 12\n4\nA 8 4\nB 8 4\nC 8 4\nD 4 6","out":"RAM: 28/28 GB\nvCPU nisbati: 1.50:1\nYetadi","nom":"正好装下"}]</script>
   <script type="text/plain" class="yechim">
 xram, yadro = map(int, input().split())
 n = int(input())
@@ -928,7 +928,7 @@ print("  version: 2")
 print("  ethernets:")
 # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"enp0s8\n192.168.56.10/24\n-\n-","out":"network:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: false\n      addresses: [192.168.56.10/24]","nom":"Host-only, shlyuzsiz"},{"in":"enp0s3\n10.10.10.20/24\n10.10.10.1\n10.10.10.5,8.8.8.8","out":"network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses: [10.10.10.20/24]\n      routes:\n        - to: default\n          via: 10.10.10.1\n      nameservers:\n        addresses: [10.10.10.5, 8.8.8.8]","nom":"to‘liq"},{"in":"eth0\n172.16.5.9/16\n172.16.0.1\n-","out":"network:\n  version: 2\n  ethernets:\n    eth0:\n      dhcp4: false\n      addresses: [172.16.5.9/16]\n      routes:\n        - to: default\n          via: 172.16.0.1","nom":"DNS siz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"enp0s8\n192.168.56.10/24\n-\n-","out":"network:\n  version: 2\n  ethernets:\n    enp0s8:\n      dhcp4: false\n      addresses: [192.168.56.10/24]","nom":"Host-only，无网关"},{"in":"enp0s3\n10.10.10.20/24\n10.10.10.1\n10.10.10.5,8.8.8.8","out":"network:\n  version: 2\n  ethernets:\n    enp0s3:\n      dhcp4: false\n      addresses: [10.10.10.20/24]\n      routes:\n        - to: default\n          via: 10.10.10.1\n      nameservers:\n        addresses: [10.10.10.5, 8.8.8.8]","nom":"完全控制"},{"in":"eth0\n172.16.5.9/16\n172.16.0.1\n-","out":"network:\n  version: 2\n  ethernets:\n    eth0:\n      dhcp4: false\n      addresses: [172.16.5.9/16]\n      routes:\n        - to: default\n          via: 172.16.0.1","nom":"没有 DNS"}]</script>
   <script type="text/plain" class="yechim">
 iface = input()
 ip = input()
@@ -1014,8 +1014,8 @@ $ traceroute -n 8.8.8.8
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"虚拟机要能上网，主机要能直接 SSH 到它，而 LAN 看不到它。应选哪一组网卡？","o":["NAT + Host-only","仅 Bridged","仅 Internal","Internal + Host-only"],"a":0,"e":"NAT 负责上网，Host-only 负责与主机通信；两者都不会向 LAN 开放。"},
-   {"q":"在 VirtualBox 的 NAT 模式下，虚拟机的默认网关是什么？","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 — VM, 10.0.2.2 — shlyuz, 10.0.2.3 — DNS."},
-   {"q":"哪种模式只允许虚拟机之间通信，连主机也看不到？","o":["Internal network","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal——用于隔离的实验环境。"},
+   {"q":"在 VirtualBox 的 NAT 模式下，虚拟机的默认网关是什么？","o":["10.0.2.2","10.0.2.15","192.168.56.1","10.0.2.3"],"a":0,"e":"10.0.2.15 是虚拟机，10.0.2.2 是网关，10.0.2.3 是 DNS。"},
+   {"q":"哪种模式只允许虚拟机之间通信，连主机也看不到？","o":["内部网络（Internal network）","Host-only","NAT Network","Bridged"],"a":0,"e":"Internal——用于隔离的实验环境。"},
    {"q":"“--natpf1 \"rdp,tcp,,13389,,3389\"”的作用是什么？","o":["把主机的 13389 端口转发到虚拟机的 3389 端口","在虚拟机上开放 13389 端口","关闭 RDP","把第 2 块网卡设为 NAT"],"a":0,"e":"格式：名称,协议,主机IP,主机端口,客户机IP,客户机端口。"},
    {"q":"Hyper-V 中哪种交换机类型最接近 VirtualBox 的 Bridged 模式？","o":["External","Internal","Private","Default Switch"],"a":0,"e":"External 绑定到物理网卡。"}]
   </script></div>
@@ -1267,7 +1267,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

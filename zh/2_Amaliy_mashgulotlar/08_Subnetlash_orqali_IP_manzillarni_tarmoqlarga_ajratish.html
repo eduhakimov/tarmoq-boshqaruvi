@@ -670,7 +670,7 @@ h2{letter-spacing:.01em}
     <div class="feature"><div class="ic">3</div><h4>块大小</h4><p><b>256 − 关键八位组</b>。网络地址是块大小的倍数；广播地址 = 下一个块 − 1。</p></div>
   </div>
   <div class="table-wrap"><div class="cap">表8.1 不同前缀对应的关键八位组</div>
-  <table><thead><tr><th>前缀范围</th><th>关键八位组</th><th>示例</th><th>电源</th></tr></thead><tbody>
+  <table><thead><tr><th>前缀范围</th><th>关键八位组</th><th>示例</th><th>语句块</th></tr></thead><tbody>
     <tr><td>/25 – /30</td><td>第4个八位组</td><td>/27 = 255.255.255.<b>224</b></td><td>32</td></tr>
     <tr><td>/17 – /23</td><td>第3个八位组</td><td>/20 = 255.255.<b>240</b>.0</td><td>16（在第三个八位组）</td></tr>
     <tr><td>/9 – /15</td><td>第2个八位组</td><td>/12 = 255.<b>240</b>.0.0</td><td>16（在第二个八位组）</td></tr>
@@ -783,7 +783,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     }
     function hint(){ var oct=Q.p<=8?1:Q.p<=16?2:Q.p<=24?3:4, mo=(Q.m>>>(8*(4-oct)))&255, blk=256-mo, val=+Q.ip.split('.')[oct-1];
       if(mo===255){ oct++; mo=0; }
-      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · 关键八位组： '+oct+'-chi ('+(256-blk)+') · blok '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
+      $('.a08-qh').textContent='maska '+n2ip(Q.m)+' · 关键八位组： '+oct+'-chi ('+(256-blk)+') · 块 '+blk+' · '+val+' → '+(Math.floor(val/blk)*blk)+'…'+(Math.floor(val/blk)*blk+blk-1); }
     function check(){
       if(!Q) return; var good=0, msg=[];
       W.querySelectorAll('.a08-f input').forEach(function(i){ var k=i.getAttribute('data-k'), v=i.value.trim().replace(/\s+/g,''), ok;
@@ -793,7 +793,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
       if(good===5){
         if(!counted){ counted=true; solved++; streak++; times.push(dt); $('.a08-ok').textContent=Math.min(solved,8); $('.a08-sk').textContent=streak;
           $('.a08-tm').textContent=Math.round(times.reduce(function(a,b){return a+b;},0)/times.length)+' s';
-          if(solved<=8&&window.KG&&KG.setScore) KG.setScore('a08-drill',solved,8,'Subnet trenajori');
+          if(solved<=8&&window.KG&&KG.setScore) KG.setScore('a08-drill',solved,8,'子网划分训练器');
           if(solved===8&&window.KG) KG.toast(':ik-kubok: 已解出 8 道子网题！'); }
         $('.a08-fb').innerHTML=':ik-ok: <b>正确！</b> '+dt+' 秒。按 Enter 进入下一题。';
       } else {
@@ -803,14 +803,14 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     }
     W.querySelectorAll('.a08-f input').forEach(function(i){ i.addEventListener('keydown',function(e){ if(e.key==='Enter'){ if(counted) gen(); else check(); } }); });
     $('.a08-ck').addEventListener('click',check); $('.a08-nx').addEventListener('click',gen); $('.a08-hn').addEventListener('click',hint);
-    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='答案（不计分）：网络 '+Q.net+'/'+Q.p+', broadcast '+Q.bc+'，主机 '+Q.first+' – '+Q.last+', soni '+Q.hosts; });
+    $('.a08-sh').addEventListener('click',function(){ counted=true; streak=0; $('.a08-sk').textContent=0; $('.a08-fb').textContent='答案（不计分）：网络 '+Q.net+'/'+Q.p+', broadcast '+Q.bc+'，主机 '+Q.first+' – '+Q.last+'，数量 '+Q.hosts; });
     W.querySelectorAll('.a08-lv button').forEach(function(b){ b.addEventListener('click',function(){ lvl=+b.getAttribute('data-l'); W.querySelectorAll('.a08-lv button').forEach(function(x){ x.classList.toggle('on',x===b); }); gen(); }); });
     gen();
   })();
   </script>
 
   <h3>实验室2：VLSM 画板</h3>
-  <p>安集延的 IT Park 分支分到了 <code>172.16.40.0/24</code>。请自己为每个部门写出子网（<code>tarmoq/prefiks</code>），然后按 <b>检查</b>。画板会逐行检查：地址是否在正确边界上、是否在地址块内、是否满足需求、是否为最节省的前缀、是否与其他行重叠。图中可以看到地址空间是如何被填满的。要让全部内容装进一个 /24，顺序很重要！</p>
+  <p>安集延的 IT Park 分支分到了 <code>172.16.40.0/24</code>。请自己为每个部门写出子网（<code>网络/前缀</code>），然后按 <b>检查</b>。画板会逐行检查：地址是否在正确边界上、是否在地址块内、是否满足需求、是否为最节省的前缀、是否与其他行重叠。图中可以看到地址空间是如何被填满的。要让全部内容装进一个 /24，顺序很重要！</p>
   <div class="card" id="a08-vlsm">
     <style>
       #a08-vlsm table{font-size:.88rem}
@@ -837,7 +837,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
     function n2ip(n){ n=n>>>0; return [n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join('.'); }
     function mk(p){ return p===0?0:((0xFFFFFFFF<<(32-p))>>>0); }
     var BASE=ip2n('172.16.40.0'), SIZE=256, shown=false;
-    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['控制',10,false],['R1–R2 kanali',2,true],['R1–ISP kanali',2,true]];
+    var D=[['Dasturchilar',100,false],['Mehmon Wi-Fi',50,false],['Serverlar',20,false],['控制',10,false],['R1–R2 链路',2,true],['R1–ISP 链路',2,true]];
     var COL=['#FBBF24','#38BDF8','#34D399','#F472B6','#A78BFA','#FB923C'];
     function minP(need,link){ if(link) return 30; var h=2; while(Math.pow(2,h)-2<need) h++; return 32-h; }
     $('.a08v-tb').innerHTML=D.map(function(d,i){ return '<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+COL[i]+';margin-right:6px"></span>'+d[0]+'</td><td>'+d[1]+'</td><td><input data-i="'+i+'" placeholder="172.16.40.?/?" spellcheck="false" aria-label="'+d[0]+' subneti"></td><td class="st" data-i="'+i+'"></td></tr>'; }).join('');
@@ -876,7 +876,7 @@ for i, s in enumerate(net.subnets(new_prefix=27), 1):
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"从小子网开始的 VLSM","task":"<p>在 VLSM 画板上先填链路：<code>172.16.40.0/30</code>、<code>172.16.40.4/30</code>，再给开发人员填 <code>172.16.40.8/25</code>。</p>","predict":{"q":"画板会提示什么？","o":["边界错误：/25 块从 172.16.40.0 开始","正确","放不下","浪费"],"a":0},"result":"<i>✗ 边界错误</i>","why":"/25 子网只能从 .0 或 .128 开始，不能从 .8 开始。","more":"即使把开发人员放在 .128/25，访客 Wi-Fi（/26）还有 .64 可用，但 .8–.63 会被切碎，服务器（/27）只能放在 .32，难题变复杂。从大子网开始就没有这个问题。"},
    {"t":"浪费的前缀","task":"<p>给服务器（20 台主机）填写 <code>172.16.40.192/26</code>。</p>","predict":{"q":"状态会是什么？","o":["可用，但浪费：/27 就够了","正确","放不下","边界错误"],"a":0},"result":"<i>~ 可用，但浪费</i>","why":"/27 → 30 台主机 ≥ 20。/26（62 台主机）也可用，但会占满最后 64 个地址，使管理网和链路无处可放。","more":"实际工作中会特意分配“稍大一些”的子网以备扩展，但这应是有意识的决定，而非偶然。"},
-   {"t":"第三个八位组中的 .0","task":"<p>把训练器设为“中等”难度。假设出现题目 <code>172.20.13.0/22</code>。</p>","predict":{"q":"172.20.13.0 在该网络中是什么？","o":["普通主机地址","网络地址","Broadcast","不可能"],"a":0},"result":"Tarmoq <code>172.20.12.0/22</code>, broadcast <code>172.20.15.255</code>","why":"/22 中第三个八位组的块大小为 4：12–15。172.20.13.0 位于该范围中间，是普通主机。","more":"Windows 允许把这样的地址分配给主机；但某些老设备可能误解 .0，因此实践中以 .0 和 .255 结尾的地址通常不分配给主机。"}]
+   {"t":"第三个八位组中的 .0","task":"<p>把训练器设为“中等”难度。假设出现题目 <code>172.20.13.0/22</code>。</p>","predict":{"q":"172.20.13.0 在该网络中是什么？","o":["普通主机地址","网络地址","广播地址","不可能"],"a":0},"result":"网络 <code>172.20.12.0/22</code>，广播地址 <code>172.20.15.255</code>","why":"/22 中第三个八位组的块大小为 4：12–15。172.20.13.0 位于该范围中间，是普通主机。","more":"Windows 允许把这样的地址分配给主机；但某些老设备可能误解 .0，因此实践中以 .0 和 .255 结尾的地址通常不分配给主机。"}]
   </script></div>
 </section>
 
@@ -890,7 +890,7 @@ import ipaddress
 net = ipaddress.ip_network(input().strip())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n6","out":"Yangi prefiks: /27\n192.168.10.0/27\n192.168.10.32/27\n192.168.10.64/27\n192.168.10.96/27\n192.168.10.128/27\n192.168.10.160/27\n192.168.10.192/27\n192.168.10.224/27"},{"in":"10.20.0.0/16\n4","out":"Yangi prefiks: /18\n10.20.0.0/18\n10.20.64.0/18\n10.20.128.0/18\n10.20.192.0/18"},{"in":"172.16.0.0/22\n2","out":"Yangi prefiks: /23\n172.16.0.0/23\n172.16.2.0/23"},{"in":"192.168.1.0/28\n8","out":"Imkonsiz","nom":"/31 kerak bo‘lardi"},{"in":"10.0.0.0/24\n1","out":"Yangi prefiks: /24\n10.0.0.0/24","nom":"N = 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"192.168.10.0/24\n6","out":"Yangi prefiks: /27\n192.168.10.0/27\n192.168.10.32/27\n192.168.10.64/27\n192.168.10.96/27\n192.168.10.128/27\n192.168.10.160/27\n192.168.10.192/27\n192.168.10.224/27"},{"in":"10.20.0.0/16\n4","out":"Yangi prefiks: /18\n10.20.0.0/18\n10.20.64.0/18\n10.20.128.0/18\n10.20.192.0/18"},{"in":"172.16.0.0/22\n2","out":"Yangi prefiks: /23\n172.16.0.0/23\n172.16.2.0/23"},{"in":"192.168.1.0/28\n8","out":"Imkonsiz","nom":"本应需要 /31"},{"in":"10.0.0.0/24\n1","out":"Yangi prefiks: /24\n10.0.0.0/24","nom":"N = 1"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 net = ipaddress.ip_network(input().strip())
@@ -914,7 +914,7 @@ o = [int(x) for x in ip.split(".")]
 p = int(p)
 # qiziq oktet indeksi: (p - 1) // 8
   </script>
-  <script type="application/json" class="testlar">[{"in":"172.16.45.200/20","out":"Tarmoq: 172.16.32.0\nBroadcast: 172.16.47.255\nDiapazon: 172.16.32.1 - 172.16.47.254\nXostlar: 4094"},{"in":"192.168.10.77/26","out":"Tarmoq: 192.168.10.64\nBroadcast: 192.168.10.127\nDiapazon: 192.168.10.65 - 192.168.10.126\nXostlar: 62"},{"in":"10.130.7.9/9","out":"Tarmoq: 10.128.0.0\nBroadcast: 10.255.255.255\nDiapazon: 10.128.0.1 - 10.255.255.254\nXostlar: 8388606","nom":"/9 — ikkinchi oktet"},{"in":"10.1.2.3/24","out":"Tarmoq: 10.1.2.0\nBroadcast: 10.1.2.255\nDiapazon: 10.1.2.1 - 10.1.2.254\nXostlar: 254","nom":"/24 chegara"},{"in":"172.20.13.0/22","out":"Tarmoq: 172.20.12.0\nBroadcast: 172.20.15.255\nDiapazon: 172.20.12.1 - 172.20.15.254\nXostlar: 1022"}]</script>
+  <script type="application/json" class="testlar">[{"in":"172.16.45.200/20","out":"Tarmoq: 172.16.32.0\nBroadcast: 172.16.47.255\nDiapazon: 172.16.32.1 - 172.16.47.254\nXostlar: 4094"},{"in":"192.168.10.77/26","out":"Tarmoq: 192.168.10.64\nBroadcast: 192.168.10.127\nDiapazon: 192.168.10.65 - 192.168.10.126\nXostlar: 62"},{"in":"10.130.7.9/9","out":"Tarmoq: 10.128.0.0\nBroadcast: 10.255.255.255\nDiapazon: 10.128.0.1 - 10.255.255.254\nXostlar: 8388606","nom":"/9——第二个字节段"},{"in":"10.1.2.3/24","out":"Tarmoq: 10.1.2.0\nBroadcast: 10.1.2.255\nDiapazon: 10.1.2.1 - 10.1.2.254\nXostlar: 254","nom":"/24 边界"},{"in":"172.20.13.0/22","out":"Tarmoq: 172.20.12.0\nBroadcast: 172.20.15.255\nDiapazon: 172.20.12.1 - 172.20.15.254\nXostlar: 1022"}]</script>
   <script type="text/plain" class="yechim">
 ip, p = input().split("/")
 o = [int(x) for x in ip.split(".")]
@@ -961,7 +961,7 @@ import ipaddress
 blok = ipaddress.ip_network(input().strip())
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"172.16.40.0/24\n6\nDasturchilar 100\nWi-Fi 50\nServerlar 20\nBoshqaruv 10\nKanal-1 2\nKanal-2 2","out":"Dasturchilar: 172.16.40.0/25\nWi-Fi: 172.16.40.128/26\nServerlar: 172.16.40.192/27\nBoshqaruv: 172.16.40.224/28\nKanal-1: 172.16.40.240/30\nKanal-2: 172.16.40.244/30"},{"in":"10.17.24.0/24\n5\nKanal 2\nKassa 25\nOperatorlar 60\nBankomat 5\nKamera 12","out":"Operatorlar: 10.17.24.0/26\nKassa: 10.17.24.64/27\nKamera: 10.17.24.96/28\nBankomat: 10.17.24.112/29\nKanal: 10.17.24.120/30","nom":"aralash tartibda kiritilgan"},{"in":"192.168.1.0/25\n3\nA 100\nB 60\nC 2","out":"A: 192.168.1.0/25\nB: sig‘madi\nC: sig‘madi","nom":"joy yetmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"172.16.40.0/24\n6\nDasturchilar 100\nWi-Fi 50\nServerlar 20\nBoshqaruv 10\nKanal-1 2\nKanal-2 2","out":"Dasturchilar: 172.16.40.0/25\nWi-Fi: 172.16.40.128/26\nServerlar: 172.16.40.192/27\nBoshqaruv: 172.16.40.224/28\nKanal-1: 172.16.40.240/30\nKanal-2: 172.16.40.244/30"},{"in":"10.17.24.0/24\n5\nKanal 2\nKassa 25\nOperatorlar 60\nBankomat 5\nKamera 12","out":"Operatorlar: 10.17.24.0/26\nKassa: 10.17.24.64/27\nKamera: 10.17.24.96/28\nBankomat: 10.17.24.112/29\nKanal: 10.17.24.120/30","nom":"乱序输入"},{"in":"192.168.1.0/25\n3\nA 100\nB 60\nC 2","out":"A: 192.168.1.0/25\nB: sig‘madi\nC: sig‘madi","nom":"空间不足"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 blok = ipaddress.ip_network(input().strip())
@@ -1011,7 +1011,7 @@ import ipaddress
 n = int(input())
 nets = [ipaddress.ip_network(input().strip()) for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\n10.17.0.0/24\n10.17.1.0/24\n10.17.2.0/24\n10.17.3.0/24","out":"Umumlashtirish: 10.17.0.0/22"},{"in":"2\n192.168.4.0/24\n192.168.7.0/24","out":"Umumlashtirish: 192.168.4.0/22"},{"in":"2\n172.16.8.0/24\n172.16.16.0/24","out":"Umumlashtirish: 172.16.0.0/19","nom":"ortiqcha manzil ham qamraladi"},{"in":"1\n10.0.5.0/24","out":"Umumlashtirish: 10.0.5.0/24"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\n10.17.0.0/24\n10.17.1.0/24\n10.17.2.0/24\n10.17.3.0/24","out":"Umumlashtirish: 10.17.0.0/22"},{"in":"2\n192.168.4.0/24\n192.168.7.0/24","out":"Umumlashtirish: 192.168.4.0/22"},{"in":"2\n172.16.8.0/24\n172.16.16.0/24","out":"Umumlashtirish: 172.16.0.0/19","nom":"多余地址也被覆盖"},{"in":"1\n10.0.5.0/24","out":"Umumlashtirish: 10.0.5.0/24"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1087,7 +1087,7 @@ blok = ipaddress.ip_network(input().strip())
 n = int(input())
 # hisobot mantiqini yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"10.50.0.0/22\n6\nWi-Fi 400\nSinf-1 30\nSinf-2 30\nKafedra 50\nServerlar 12\nYadro-kanal 2","out":"Wi-Fi | 10.50.0.0/23 | 10.50.0.1 | 10.50.1.255 | 510\nKafedra | 10.50.2.0/26 | 10.50.2.1 | 10.50.2.63 | 62\nSinf-1 | 10.50.2.64/27 | 10.50.2.65 | 10.50.2.95 | 30\nSinf-2 | 10.50.2.96/27 | 10.50.2.97 | 10.50.2.127 | 30\nServerlar | 10.50.2.128/28 | 10.50.2.129 | 10.50.2.143 | 14\nYadro-kanal | 10.50.2.144/30 | 10.50.2.145 | 10.50.2.147 | 2\nBand: 660 / 1024"},{"in":"192.168.0.0/24\n3\nA 100\nB 100\nC 10","out":"A | 192.168.0.0/25 | 192.168.0.1 | 192.168.0.127 | 126\nB | 192.168.0.128/25 | 192.168.0.129 | 192.168.0.255 | 126\nXATO: C sig‘madi","nom":"to‘xtash"},{"in":"172.16.40.0/24\n2\nKanal 2\nOfis 60","out":"Ofis | 172.16.40.0/26 | 172.16.40.1 | 172.16.40.63 | 62\nKanal | 172.16.40.64/30 | 172.16.40.65 | 172.16.40.67 | 2\nBand: 68 / 256"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10.50.0.0/22\n6\nWi-Fi 400\nSinf-1 30\nSinf-2 30\nKafedra 50\nServerlar 12\nYadro-kanal 2","out":"Wi-Fi | 10.50.0.0/23 | 10.50.0.1 | 10.50.1.255 | 510\nKafedra | 10.50.2.0/26 | 10.50.2.1 | 10.50.2.63 | 62\nSinf-1 | 10.50.2.64/27 | 10.50.2.65 | 10.50.2.95 | 30\nSinf-2 | 10.50.2.96/27 | 10.50.2.97 | 10.50.2.127 | 30\nServerlar | 10.50.2.128/28 | 10.50.2.129 | 10.50.2.143 | 14\nYadro-kanal | 10.50.2.144/30 | 10.50.2.145 | 10.50.2.147 | 2\nBand: 660 / 1024"},{"in":"192.168.0.0/24\n3\nA 100\nB 100\nC 10","out":"A | 192.168.0.0/25 | 192.168.0.1 | 192.168.0.127 | 126\nB | 192.168.0.128/25 | 192.168.0.129 | 192.168.0.255 | 126\nXATO: C sig‘madi","nom":"停止"},{"in":"172.16.40.0/24\n2\nKanal 2\nOfis 60","out":"Ofis | 172.16.40.0/26 | 172.16.40.1 | 172.16.40.63 | 62\nKanal | 172.16.40.64/30 | 172.16.40.65 | 172.16.40.67 | 2\nBand: 68 / 256"}]</script>
     <script type="text/plain" class="yechim">
 import ipaddress
 blok = ipaddress.ip_network(input().strip())
@@ -1382,7 +1382,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

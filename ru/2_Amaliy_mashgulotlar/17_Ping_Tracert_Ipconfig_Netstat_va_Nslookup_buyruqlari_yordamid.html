@@ -657,7 +657,7 @@ h2{letter-spacing:.01em}
    {"t":"nslookup","d":"Отправляет запрос DNS-серверу: имя → IP (A), почтовый сервер (MX) и т. п. Можно указать и другой сервер."},
    {"t":"APIPA","d":"Automatic Private IP Addressing: если DHCP не отвечает, Windows сама назначает себе адрес 169.254.x.x/16. Это признак того, что «DHCP не сработал»."},
    {"t":"PID","d":"Process ID — номер процесса. PID из netstat -ano связываем с именем программы командой <code>tasklist /fi \"pid eq N\"</code>."},
-   {"t":"Loopback (127.0.0.1)","d":"Обращение компьютера «к самому себе». Если ping до него не проходит, повреждён стек TCP/IP — ещё до выхода в сеть."}
+   {"t":"Петлевой интерфейс (Loopback, 127.0.0.1)","d":"Обращение компьютера «к самому себе». Если ping до него не проходит, повреждён стек TCP/IP — ещё до выхода в сеть."}
   ]
   </script></div>
 </section>
@@ -914,7 +914,7 @@ import ipaddress
 ip = input().split(":")[1].strip()
 # maska va shlyuzni ham o‘qing
   </script>
-  <script type="application/json" class="testlar">[{"in":"   IPv4 Address. . . . . . . . . . . : 10.10.20.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.10.20.1","out":"Tarmoq: 10.10.20.0/24\nShlyuz to‘g‘ri","nom":"normal"},{"in":"   IPv4 Address. . . . . . . . . . . : 169.254.37.112\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :","out":"Tarmoq: 169.254.0.0/16\nAPIPA: DHCP ishlamagan","nom":"APIPA"},{"in":"   IPv4 Address. . . . . . . . . . . : 192.168.5.130\n   Subnet Mask . . . . . . . . . . . : 255.255.255.128\n   Default Gateway . . . . . . . . . : 192.168.5.1","out":"Tarmoq: 192.168.5.128/25\nShlyuz boshqa tarmoqda!","nom":"/25 — shlyuz tashqarida"},{"in":"   IPv4 Address. . . . . . . . . . . : 10.40.3.23\n   Subnet Mask . . . . . . . . . . . : 255.255.252.0\n   Default Gateway . . . . . . . . . :","out":"Tarmoq: 10.40.0.0/22\nShlyuz yo‘q","nom":"shlyuz bo‘sh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"   IPv4 Address. . . . . . . . . . . : 10.10.20.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.10.20.1","out":"Tarmoq: 10.10.20.0/24\nShlyuz to‘g‘ri","nom":"normal"},{"in":"   IPv4 Address. . . . . . . . . . . : 169.254.37.112\n   Subnet Mask . . . . . . . . . . . : 255.255.0.0\n   Default Gateway . . . . . . . . . :","out":"Tarmoq: 169.254.0.0/16\nAPIPA: DHCP ishlamagan","nom":"APIPA"},{"in":"   IPv4 Address. . . . . . . . . . . : 192.168.5.130\n   Subnet Mask . . . . . . . . . . . : 255.255.255.128\n   Default Gateway . . . . . . . . . : 192.168.5.1","out":"Tarmoq: 192.168.5.128/25\nShlyuz boshqa tarmoqda!","nom":"/25 — шлюз снаружи"},{"in":"   IPv4 Address. . . . . . . . . . . : 10.40.3.23\n   Subnet Mask . . . . . . . . . . . : 255.255.252.0\n   Default Gateway . . . . . . . . . :","out":"Tarmoq: 10.40.0.0/22\nShlyuz yo‘q","nom":"шлюз пустой"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 ip = input().split(":")[1].strip()
@@ -940,7 +940,7 @@ for _ in range(n):
     q = input().split()
     # q[0] — hop raqami, q[1:4] — vaqtlar
   </script>
-  <script type="application/json" class="testlar">[{"in":"7\n1 <1 <1 <1 10.10.20.1\n2 1 1 1 10.10.0.254\n3 4 3 4 100.64.12.1\n4 * * * Request\n5 11 12 11 100.64.0.5\n6 27 27 28 72.14.214.10\n7 28 27 28 8.8.8.8","out":"Javobsiz hoplar: 1\nEng katta sakrash: 5 -> 6 hop (+16.0 ms)","nom":"namuna"},{"in":"4\n1 1 1 1 192.168.1.1\n2 5 * 7 10.0.0.1\n3 150 160 170 1.2.3.4\n4 155 160 165 5.6.7.8","out":"Javobsiz hoplar: 0\nEng katta sakrash: 2 -> 3 hop (+154.0 ms)","nom":"xalqaro kanal"},{"in":"3\n1 <1 <1 <1 10.10.20.1\n2 * * * Request\n3 * * * Request","out":"Javobsiz hoplar: 2\nTahlil uchun ma’lumot yetarli emas","nom":"provayder javob bermaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"7\n1 <1 <1 <1 10.10.20.1\n2 1 1 1 10.10.0.254\n3 4 3 4 100.64.12.1\n4 * * * Request\n5 11 12 11 100.64.0.5\n6 27 27 28 72.14.214.10\n7 28 27 28 8.8.8.8","out":"Javobsiz hoplar: 1\nEng katta sakrash: 5 -> 6 hop (+16.0 ms)","nom":"образец"},{"in":"4\n1 1 1 1 192.168.1.1\n2 5 * 7 10.0.0.1\n3 150 160 170 1.2.3.4\n4 155 160 165 5.6.7.8","out":"Javobsiz hoplar: 0\nEng katta sakrash: 2 -> 3 hop (+154.0 ms)","nom":"международный канал"},{"in":"3\n1 <1 <1 <1 10.10.20.1\n2 * * * Request\n3 * * * Request","out":"Javobsiz hoplar: 2\nTahlil uchun ma’lumot yetarli emas","nom":"провайдер не отвечает"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hoplar = []
@@ -974,7 +974,7 @@ import ipaddress
 n = int(input())
 qatorlar = [input().split() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nTCP 0.0.0.0:445 0.0.0.0:0 LISTENING 4\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1288\nTCP 10.10.20.45:139 0.0.0.0:0 LISTENING 4\nTCP 10.10.20.45:50110 10.10.1.10:443 ESTABLISHED 7720\nTCP 10.10.20.45:50144 45.141.84.12:4444 ESTABLISHED 6620\nUDP 0.0.0.0:5353 *:* 2210","out":"Tinglayotgan TCP portlar: 139, 445, 3389\nTashqi: 45.141.84.12:4444 (PID 6620)","nom":"namuna"},{"in":"3\nTCP 0.0.0.0:80 0.0.0.0:0 LISTENING 900\nTCP [::]:80 [::]:0 LISTENING 900\nTCP 192.168.1.5:50000 192.168.1.20:445 ESTABLISHED 4","out":"Tinglayotgan TCP portlar: 80\nTashqi ulanish yo‘q","nom":"IPv6 qator va takror port"},{"in":"3\nTCP 10.0.0.5:51000 149.154.167.51:443 ESTABLISHED 8812\nTCP 10.0.0.5:51001 8.8.8.8:53 TIME_WAIT 0\nTCP 10.0.0.5:51002 172.16.0.9:22 ESTABLISHED 300","out":"Tinglayotgan TCP portlar: yo‘q\nTashqi: 149.154.167.51:443 (PID 8812)","nom":"listening yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nTCP 0.0.0.0:445 0.0.0.0:0 LISTENING 4\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1288\nTCP 10.10.20.45:139 0.0.0.0:0 LISTENING 4\nTCP 10.10.20.45:50110 10.10.1.10:443 ESTABLISHED 7720\nTCP 10.10.20.45:50144 45.141.84.12:4444 ESTABLISHED 6620\nUDP 0.0.0.0:5353 *:* 2210","out":"Tinglayotgan TCP portlar: 139, 445, 3389\nTashqi: 45.141.84.12:4444 (PID 6620)","nom":"образец"},{"in":"3\nTCP 0.0.0.0:80 0.0.0.0:0 LISTENING 900\nTCP [::]:80 [::]:0 LISTENING 900\nTCP 192.168.1.5:50000 192.168.1.20:445 ESTABLISHED 4","out":"Tinglayotgan TCP portlar: 80\nTashqi ulanish yo‘q","nom":"строка IPv6 и повторный порт"},{"in":"3\nTCP 10.0.0.5:51000 149.154.167.51:443 ESTABLISHED 8812\nTCP 10.0.0.5:51001 8.8.8.8:53 TIME_WAIT 0\nTCP 10.0.0.5:51002 172.16.0.9:22 ESTABLISHED 300","out":"Tinglayotgan TCP portlar: yo‘q\nTashqi: 149.154.167.51:443 (PID 8812)","nom":"нет listening"}]</script>
   <script type="text/plain" class="yechim">
 import ipaddress
 n = int(input())
@@ -1027,7 +1027,7 @@ for i in range(1, k + 1):
         t[kalit] = qiymat
     # qoidalarni tartib bilan tekshiring
     </script>
-    <script type="application/json" class="testlar">[{"in":"2\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=fail\nloopback=ok\nip=apipa\ngateway=fail\ninternet=fail\ndns=fail","out":"PC-1: DNS muammosi\nPC-2: DHCP ishlamagan","nom":"namuna"},{"in":"3\nloopback=fail\nip=none\ngateway=fail\ninternet=fail\ndns=fail\nloopback=ok\nip=normal\ngateway=fail\ninternet=fail\ndns=fail\nloopback=ok\nip=normal\ngateway=ok\ninternet=fail\ndns=ok","out":"PC-1: TCP/IP steki buzilgan\nPC-2: Lokal tarmoq yoki shlyuz muammosi\nPC-3: Provayder yoki chegaraviy router muammosi","nom":"ustuvorlik tartibi"},{"in":"2\nloopback=ok\nip=none\ngateway=ok\ninternet=ok\ndns=ok\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=ok","out":"PC-1: Adapter o‘chiq yoki kabel ulanmagan\nPC-2: Tarmoq ishlayapti: ilova yoki brauzerni tekshiring","nom":"hammasi ok"}]</script>
+    <script type="application/json" class="testlar">[{"in":"2\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=fail\nloopback=ok\nip=apipa\ngateway=fail\ninternet=fail\ndns=fail","out":"PC-1: DNS muammosi\nPC-2: DHCP ishlamagan","nom":"образец"},{"in":"3\nloopback=fail\nip=none\ngateway=fail\ninternet=fail\ndns=fail\nloopback=ok\nip=normal\ngateway=fail\ninternet=fail\ndns=fail\nloopback=ok\nip=normal\ngateway=ok\ninternet=fail\ndns=ok","out":"PC-1: TCP/IP steki buzilgan\nPC-2: Lokal tarmoq yoki shlyuz muammosi\nPC-3: Provayder yoki chegaraviy router muammosi","nom":"порядок приоритета"},{"in":"2\nloopback=ok\nip=none\ngateway=ok\ninternet=ok\ndns=ok\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=ok","out":"PC-1: Adapter o‘chiq yoki kabel ulanmagan\nPC-2: Tarmoq ishlayapti: ilova yoki brauzerni tekshiring","nom":"всё ok"}]</script>
     <script type="text/plain" class="yechim">
 k = int(input())
 for i in range(1, k + 1):
@@ -1058,7 +1058,7 @@ for i in range(1, k + 1):
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"У компьютера адрес 169.254.10.5. Какую команду вы попробуете первой?","o":["ipconfig /renew (и проверка DHCP/порта)","nslookup","tracert 8.8.8.8","netstat -ano"],"a":0,"e":"APIPA — адрес от DHCP не получен."},
-   {"q":"ping 8.8.8.8 проходит, nslookup adu.uz — timeout. В чём проблема?","o":["DNS","Кабель","Shlyuz","TCP/IP steki"],"a":0,"e":"IP-связь есть, разрешения имён нет."},
+   {"q":"ping 8.8.8.8 проходит, nslookup adu.uz — timeout. В чём проблема?","o":["DNS","Кабель","Шлюз","TCP/IP steki"],"a":0,"e":"IP-связь есть, разрешения имён нет."},
    {"q":"Какая пара показывает, какой программе принадлежит порт?","o":["netstat -ano + tasklist /fi \"pid eq N\"","ping + tracert","ipconfig + arp -a","nslookup + hostname"],"a":0,"e":"-o даёт PID, а tasklist превращает его в имя (или netstat -b)."},
    {"q":"В выводе tracert задержка на 3-м hop подскочила с 4 мс до 150 мс и осталась такой до конца. Что это значит?","o":["Дальний (например, международный) канал или перегрузка на этом участке","Неисправен кабель компьютера","Медленный DNS-сервер","Ничего"],"a":0,"e":"Задержка, которая сохраняется и на следующих hop, — это реальная задержка пути."},
    {"q":"Как узнать почтовый сервер adu.uz?","o":["nslookup -type=mx adu.uz","ping -mx adu.uz","ipconfig /mx","netstat -mx"],"a":0,"e":"Запись MX — Mail Exchanger."}]
@@ -1311,7 +1311,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

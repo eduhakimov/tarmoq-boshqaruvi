@@ -654,13 +654,13 @@ h2{letter-spacing:.01em}
    {"t":"The OSI model (Open Systems Interconnection)","d":"A reference 7-layer model standardized by ISO in 1984 (ISO 7498). A \"common language\" for explaining network functions and for troubleshooting."},
    {"t":"The TCP/IP model","d":"The protocol stack the Internet actually runs on. In its classic form it has 4 layers: link, internet, transport, application (RFC 1122)."},
    {"t":"Layer","d":"A set of specific functions. Each layer uses the service of the layer below and serves the layer above."},
-   {"t":"Inkapsulyatsiya (encapsulation)","d":"Each layer adding its own header to the data as it goes from top to bottom."},
+   {"t":"Encapsulation","d":"Each layer adding its own header to the data as it goes from top to bottom."},
    {"t":"PDU (Protocol Data Unit)","d":"The name of the unit of data at a layer: data → segment/datagram → packet → frame → bits."},
    {"t":"Header","d":"Service information a layer adds: addresses, ports, sequence numbers, checksum."},
-   {"t":"MAC manzil","d":"Layer 2 (data link) address, 48 bits: <code>3C-52-82-1A-7F-07</code>. Used only inside the local segment."},
+   {"t":"MAC address","d":"Layer 2 (data link) address, 48 bits: <code>3C-52-82-1A-7F-07</code>. Used only inside the local segment."},
    {"t":"IP address","d":"Layer 3 (network) address: <code>10.20.5.37</code>. Used to deliver a packet across networks."},
    {"t":"Port","d":"A layer 4 (transport) number, 0–65535: it shows which application or service a segment belongs to (443 — HTTPS, 22 — SSH)."},
-   {"t":"Soket (socket)","d":"IP address + port + protocol pair: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. It uniquely identifies one connection."}
+   {"t":"Socket","d":"IP address + port + protocol pair: <code>10.20.5.37:51544 → 10.20.0.25:443/TCP</code>. It uniquely identifies one connection."}
   ]
   </script></div>
 </section>
@@ -740,12 +740,12 @@ h2{letter-spacing:.01em}
         var vis=recv?(i>=idx):(i<=idx);
         r.className='m02e-row'+(vis?' on':'')+(i===idx?' cur':'');
         var p=r.querySelector('.m02e-pdu'); p.innerHTML='';
-        if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bayt)':''); p.appendChild(s); }); }
+        if(vis){ var tot=0; PDU[i].forEach(function(x){ tot+=Math.max(x[2],30); }); PDU[i].forEach(function(x){ var s=document.createElement('span'); s.style.background=C[x[0]]; s.style.flex=Math.max(x[2],30)/tot*10; s.textContent=x[1]; s.title=x[1]+(x[2]?' ('+x[2]+' bytes)':''); p.appendChild(s); }); }
       });
       var t=TXT[idx];
       w.querySelector('.m02e-msg').innerHTML=(recv?'<b>Receiver:</b> '+['The server\'s web application received the request and is preparing a response.','TLS decrypts the data — now the HTTP text is visible.','The session context is restored.','TCP sees the port (443), hands the segment to the web server process and sends an ACK.','The IP address belongs to the server — the packet is passed upward.','The server\'s network card checks the FCS, the MAC is its own — the header is removed.','The signal was received and converted to bits.'][idx]+'<br><span style="color:var(--muted)">When sending, at this layer:</span> ':'')+t[0];
       w.querySelector('.m02e-hex').textContent=t[1];
-      w.querySelector('.m02e-side').textContent=recv?'Qabul: dekapsulyatsiya':'Sending: encapsulation';
+      w.querySelector('.m02e-side').textContent=recv?'Receiving: decapsulation':'Sending: encapsulation';
       var over=14+4+20+20+5;
       w.querySelector('.m02e-st').textContent=(!recv&&step===6)?'Total frame: 420 bytes of payload + '+over+' bytes of headers (TLS+TCP+IP+Ethernet+FCS) + 24 bytes of encryption overhead. Efficiency ≈ '+Math.round(420/(420+over+24)*100)+'%':'Step '+(step+1)+' / 7';
       if(recv&&step===6&&window.KG&&window.KG.setScore) window.KG.setScore('m02-enc',1,1,'Encapsulation simulator');
@@ -760,7 +760,7 @@ h2{letter-spacing:.01em}
   <div class="callout warn"><span class="ct">Key point</span><p>The frame is <b>re-created</b> at every router along the way: MAC addresses change at each "hop", while IP addresses (without NAT) stay unchanged to the end. If you cannot find the server's MAC address in Wireshark, that is not a mistake — the frame carries the gateway's MAC address.</p></div>
 
   <div class="w-order" data-title="Arrange the OSI layers from bottom to top"><script type="application/json">
-  ["Physical","Data Link","Tarmoq (Network)","Transport","Seans (Session)","Presentation","Application"]
+  ["Physical","Data Link","Network","Transport","Session","Presentation","Application"]
   </script></div>
 </section>
 
@@ -811,7 +811,7 @@ h2{letter-spacing:.01em}
   <div class="callout info"><span class="ct">Did you know?</span><p>In the 1980s several countries and companies tried to introduce OSI protocols (for example X.400 mail, CLNP) as official standards. But TCP/IP was free, working and already widespread — as a result, TCP/IP won the "war of the models", while OSI remained as a teaching and diagnostic model. Yet the OSI numbers still live on in terms like "L2 switch", "L3 switch" and "L7 firewall".</p></div>
 
   <div class="w-match" data-title="Match the OSI layer to the TCP/IP layer"><script type="application/json">
-  [["OSI 7, 6, 5 (Application, Presentation, Session)","TCP/IP Application layer"],["OSI 4 (Transport)","TCP/IP Transport layer"],["OSI 3 (Tarmoq)","TCP/IP Internet layer"],["OSI 2 and 1 (Data Link, Physical)","TCP/IP Link layer"]]
+  [["OSI 7, 6, 5 (Application, Presentation, Session)","TCP/IP Application layer"],["OSI 4 (Transport)","TCP/IP Transport layer"],["OSI 3 (Network)","TCP/IP Internet layer"],["OSI 2 and 1 (Data Link, Physical)","TCP/IP Link layer"]]
   </script></div>
   <div class="w-tf" data-title="Quick check: Topic 2.2"><script type="application/json">
   [{"s":"The TCP/IP model has a separate presentation layer.","a":false,"e":"In TCP/IP the tasks of presentation and session belong to the application layer."},
@@ -861,7 +861,7 @@ dns.exe                       2716 Services                   0     98,412 K</pr
 
   <div class="w-trials" data-title="Predict: which protocol worked?"><script type="application/json">
   [{"t":"A new computer connected to the network","task":"<p>As soon as the network cable was plugged in, without any configuration the computer received the address <code>10.20.5.41</code>, a gateway and DNS.</p>","predict":{"q":"Which protocol worked?","o":["DHCP","DNS","ARP","SNMP"],"a":0},"result":"DHCP: Discover → Offer → Request → Acknowledge (DORA)","why":"DHCP hands out IP settings automatically over UDP 67/68. If the DHCP server does not respond, Windows takes a 169.254.x.x (APIPA) address."},
-   {"t":"First ping","task":"<p>The administrator cleared the ARP cache with <code>arp -d *</code> and sent <code>ping 10.20.5.1</code>. In Wireshark one more request appeared before the ICMP.</p>","predict":{"q":"Which request was sent before ICMP?","o":["ARP: «10.20.5.1 kimda? MAC manzilingni ayt»","DNS query","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"To send a frame, the gateway's MAC address is needed. The cache is empty — ARP is asked first."},
+   {"t":"First ping","task":"<p>The administrator cleared the ARP cache with <code>arp -d *</code> and sent <code>ping 10.20.5.1</code>. In Wireshark one more request appeared before the ICMP.</p>","predict":{"q":"Which request was sent before ICMP?","o":["ARP: “Who has 10.20.5.1? Tell me your MAC address”","DNS query","DHCP Discover","TCP SYN"],"a":0},"result":"ARP Request (broadcast ff:ff:ff:ff:ff:ff) → ARP Reply","why":"To send a frame, the gateway's MAC address is needed. The cache is empty — ARP is asked first."},
    {"t":"Site name and IP","task":"<p><code>ping 8.8.8.8</code> gets a reply, but <code>ping google.com</code> says “Ping request could not find host”.</p>","predict":{"q":"Which protocol (service) is not working?","o":["DNS","IP","Ethernet","TCP"],"a":0},"result":"DNS — the name does not turn into an IP","why":"There is connectivity at the IP level (ping to 8.8.8.8 works). The problem is name resolution: the DNS server address is wrong or the DNS server is not working."}]
   </script></div>
 </section>
@@ -921,7 +921,7 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
   <script>
   (function(){
     var w=document.getElementById('m02-tri'); if(!w) return;
-    var N=['L1 Physical','L2 Data Link','L3 Tarmoq','L4 Transp.','L5 Seans','L6 Present.','L7 Application'];
+    var N=['L1 Physical','L2 Data Link','L3 Network','L4 Transp.','L5 Seans','L6 Present.','L7 Application'];
     var T=[
       ['#4102 · 214-xona','The computer says "Network cable unplugged". The cable is plugged into the socket, but the LED on the network card does not light up at all.',1,'No signal — the cable, connector, wall socket or switch port. A cable tester and <code>show interfaces status</code> (notconnect).'],
       ['#4103 · Kommutator jurnali','%SW_MATM-4-MACFLAP_NOTIF: Host 3c52.821a.7f07 in vlan 10 is flapping between port Gi0/5 and port Gi0/6',2,'One MAC "jumps" between two ports — a sign of a loop at layer 2. Check the STP state and the cable connections.'],
@@ -940,10 +940,10 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
     N.forEach(function(n,k){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=n; b.addEventListener('click',function(){ pick(k+1,b); }); bt.appendChild(b); });
     T.forEach(function(){ pr.appendChild(document.createElement('i')); });
     function show(){
-      var t=T[i]; w.querySelector('.m02t-tk').innerHTML='<span class="h">Tiket '+t[0]+' ('+(i+1)+'/'+T.length+')</span>'+t[1];
+      var t=T[i]; w.querySelector('.m02t-tk').innerHTML='<span class="h">Ticket '+t[0]+' ('+(i+1)+'/'+T.length+')</span>'+t[1];
       bt.querySelectorAll('button').forEach(function(b){ b.disabled=false; b.className='btn sm'; });
       w.querySelector('.m02t-ex').textContent='Choose a layer.'; w.querySelector('.m02t-nx').disabled=true;
-      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+      w.querySelector('.m02t-sc').textContent='Score: '+sc+' / '+T.length;
     }
     function pick(k,b){
       var t=T[i], ok=(k===t[2]); if(ok) sc++; ans[i]=ok;
@@ -951,7 +951,7 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
       if(!ok) b.className='btn sm no';
       pr.children[i].className=ok?'ok':'no';
       w.querySelector('.m02t-ex').innerHTML=(ok?':ik-ok: <b>Correct.</b> ':':ik-xato: <b>Correct answer: '+N[t[2]-1]+'.</b> ')+t[3];
-      w.querySelector('.m02t-sc').textContent='Ball: '+sc+' / '+T.length;
+      w.querySelector('.m02t-sc').textContent='Score: '+sc+' / '+T.length;
       var nx=w.querySelector('.m02t-nx'); nx.disabled=false;
       if(i===T.length-1){ nx.textContent='Start again'; if(window.KG&&window.KG.setScore) window.KG.setScore('m02-tri',sc,T.length,'Tickets by layer'); if(sc>=10&&window.KG) window.KG.toast(':ik-kubok: You are a ready NOC duty engineer!'); }
     }
@@ -1005,21 +1005,21 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
     <div><span class="e">:ik-qulf:</span><b>Payment in Payme</b>Card details are encrypted with TLS (L6) — even if the Wi-Fi owner sees the traffic, they cannot read it.</div>
   </div>
   <div class="w-match" data-title="Match the device to the OSI layer"><script type="application/json">
-  [["Hub (konsentrator)","1 — Physical"],["Switch (L2 switch)","2 — Data Link"],["Marshrutizator (router)","3 — Network"],["A firewall that filters by port (ACL)","4 — Transport"],["A web application firewall (WAF)","7 — Application"]]
+  [["Hub","1 — Physical"],["Switch (L2 switch)","2 — Data Link"],["Router","3 — Network"],["A firewall that filters by port (ACL)","4 — Transport"],["A web application firewall (WAF)","7 — Application"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 2"><script type="application/json">
-  [{"q":"Which layer of the OSI model is responsible for routing and logical (IP) addressing?","o":["3 — Network","2 — Data Link","4 — Transport","5 — Seans"],"a":0,"e":"A router works at exactly layer 3."},
+  [{"q":"Which layer of the OSI model is responsible for routing and logical (IP) addressing?","o":["3 — Network","2 — Data Link","4 — Transport","5 — Session"],"a":0,"e":"A router works at exactly layer 3."},
    {"q":"What is the PDU at layer 2 called?","o":["Frame","Packet","Segment","Bit"],"a":0,"e":"The data link layer packs data into frames."},
    {"q":"Which layers of OSI does the Application layer of the TCP/IP model correspond to?","o":["5, 6 and 7","only 7","4 and 7","6 and 7"],"a":0,"e":"The tasks of session, presentation and application are merged into one layer."},
-   {"q":"In a frame going to a server on another network, whose MAC address is the destination?","o":["That of the gateway (router) interface","Serverniki","Broadcast ff:ff:ff:ff:ff:ff","DNS serverniki"],"a":0,"e":"The frame goes only as far as the next hop."},
+   {"q":"In a frame going to a server on another network, whose MAC address is the destination?","o":["That of the gateway (router) interface","The server's","Broadcast ff:ff:ff:ff:ff:ff","The DNS server's"],"a":0,"e":"The frame goes only as far as the next hop."},
    {"q":"Which port and transport does a DHCP server use?","o":["UDP 67","TCP 67","UDP 53","TCP 443"],"a":0,"e":"The server uses UDP 67, the client UDP 68."},
    {"q":"<code>ping</code> answers, but <code>Test-NetConnection -Port 443</code> gives False. At which layer is the problem most likely?","o":["4 — Transport (the port is closed / the service is not working)","1 — Physical","2 — Data Link","3 — Network"],"a":0,"e":"IP connectivity exists, the TCP port is not responding."},
    {"q":"At which layer is TLS encryption usually placed in the OSI model?","o":["6 — Presentation","3 — Network","2 — Data Link","1 — Physical"],"a":0,"e":"Encryption, encoding and compression are tasks of the presentation layer."},
-   {"q":"What does “protocol=6” in the IP header mean?","o":["It contains a TCP segment","It contains a UDP datagram","It contains an ICMP message","IPv6 paketi"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
+   {"q":"What does “protocol=6” in the IP header mean?","o":["It contains a TCP segment","It contains a UDP datagram","It contains an ICMP message","IPv6 packet"],"a":0,"e":"1 — ICMP, 6 — TCP, 17 — UDP."},
    {"q":"A port went err-disabled because of a port-security violation. Which layer's mechanism is this?","o":["2 — Data Link (by MAC address)","3 — Network","4 — Transport","7 — Application"],"a":0,"e":"Port-security controls MAC addresses."},
    {"q":"In the \"divide and conquer\" method, what does diagnostics usually start with?","o":["Layer 3 — with ping","Replacing the cable","Clearing the browser cache","Rebooting the server"],"a":0,"e":"Depending on the ping result, you move up or down."}]
   </script></div>
@@ -1050,7 +1050,7 @@ TcpTestSucceeded : False       ← layer 4: the port is closed or the service is
     <li>Suppose the service of your variant has stopped working, and write a 5-step "bottom-up" diagnostic plan.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment: the service to be checked"><script type="application/json">
-  ["my.gov.uz portali (HTTPS)","The university HEMIS system","Telegram web version","The university Wi-Fi network and DHCP","Corporate mail (SMTP 587 / IMAP 993)","Connecting to a server by Remote Desktop (RDP 3389)","Shared folder (SMB 445) — \\\\srv-files\\kafedra","The Uzum Market website","Payme veb-kabineti","The library's electronic catalog (web)","A network printer (IPP 631 / RAW 9100)","Connecting to a Linux server over SSH (TCP 22)"]
+  ["my.gov.uz portal (HTTPS)","The university HEMIS system","Telegram web version","The university Wi-Fi network and DHCP","Corporate mail (SMTP 587 / IMAP 993)","Connecting to a server by Remote Desktop (RDP 3389)","Shared folder (SMB 445) — \\\\srv-files\\kafedra","The Uzum Market website","Payme web account","The library's electronic catalog (web)","A network printer (IPP 631 / RAW 9100)","Connecting to a Linux server over SSH (TCP 22)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1271,7 +1271,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

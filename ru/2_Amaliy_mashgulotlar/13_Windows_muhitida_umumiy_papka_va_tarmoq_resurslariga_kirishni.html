@@ -650,14 +650,14 @@ h2{letter-spacing:.01em}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"SMB share","d":"Папка, открытая для сети: <code>\\\\FS01\\Hokimlik</code>. Работает по TCP 445."},
+   {"t":"Общая папка SMB (SMB share)","d":"Папка, открытая для сети: <code>\\\\FS01\\Hokimlik</code>. Работает по TCP 445."},
    {"t":"ACL / ACE","d":"Access Control List — список разрешений; каждая строка — ACE (Access Control Entry): кто + какое право + какое наследование."},
    {"t":"icacls","d":"Инструмент командной строки для управления разрешениями NTFS: просмотр, <code>/grant</code>, <code>/deny</code>, <code>/remove</code>, <code>/inheritance</code>."},
    {"t":"(OI)(CI)","d":"Флаги наследования: OI — на файлы, CI — на вложенные папки. Разрешение без флагов — «только эта папка»."},
    {"t":"(I)","d":"В выводе icacls: это разрешение унаследовано от родительской папки (не назначено напрямую)."},
    {"t":"Отключение наследования","d":"<code>/inheritance:r</code> удаляет все унаследованные разрешения; <code>/inheritance:d</code> превращает их в явные (explicit) и прекращает наследование."},
    {"t":"ABE","d":"Access-Based Enumeration — пользователь видит только те папки, к которым у него есть доступ."},
-   {"t":"Tarmoq diski","d":"Подключение общей папки под буквой диска: <code>net use M: \\\\FS01\\Hokimlik\\Moliya</code> или GPO Drive Maps."}
+   {"t":"Сетевой диск","d":"Подключение общей папки под буквой диска: <code>net use M: \\\\FS01\\Hokimlik\\Moliya</code> или GPO Drive Maps."}
   ]
   </script></div>
 </section>
@@ -851,7 +851,7 @@ C:\&gt; dir \\FS01\Hokimlik
 for nom in input().split():
     pass
   </script>
-  <script type="application/json" class="testlar">[{"in":"C$ Hokimlik Moliya$ IPC$ D$ Printerlar","out":"C$: ma’muriy\nHokimlik: oddiy\nMoliya$: yashirin\nIPC$: ma’muriy\nD$: ma’muriy\nPrinterlar: oddiy"},{"in":"ADMIN$ print$ AB$","out":"ADMIN$: ma’muriy\nprint$: ma’muriy\nAB$: yashirin","nom":"katta-kichik harf"}]</script>
+  <script type="application/json" class="testlar">[{"in":"C$ Hokimlik Moliya$ IPC$ D$ Printerlar","out":"C$: ma’muriy\nHokimlik: oddiy\nMoliya$: yashirin\nIPC$: ma’muriy\nD$: ma’muriy\nPrinterlar: oddiy"},{"in":"ADMIN$ print$ AB$","out":"ADMIN$: ma’muriy\nprint$: ma’muriy\nAB$: yashirin","nom":"регистр букв"}]</script>
   <script type="text/plain" class="yechim">
 for nom in input().split():
     k = nom.upper()
@@ -873,7 +873,7 @@ for _ in range(n):
     # bayroqlar: masalan ['OI', 'CI', 'M']
 
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nHOKIMLIK\\GG_Moliya:(OI)(CI)(M)\nBUILTIN\\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\\GG_Xodimlar:(RX)","out":"HOKIMLIK\\GG_Moliya: O‘zgartirish | papka, ichki papkalar va fayllar | aniq\nBUILTIN\\Users: O‘qish va bajarish | papka, ichki papkalar va fayllar | meros\nHOKIMLIK\\GG_Xodimlar: O‘qish va bajarish | faqat shu papka | aniq"},{"in":"3\nCREATOR OWNER:(I)(OI)(CI)(IO)(F)\nHOKIMLIK\\bobur:(CI)(DENY)(W)\nNT AUTHORITY\\SYSTEM:(OI)(F)","out":"CREATOR OWNER: To‘liq nazorat | faqat meros: papka, ichki papkalar va fayllar | meros\nHOKIMLIK\\bobur: TAQIQ: Yozish | papka va ichki papkalar | aniq\nNT AUTHORITY\\SYSTEM: To‘liq nazorat | papka va fayllar | aniq","nom":"IO, DENY, bo‘sh joyli nom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nHOKIMLIK\\GG_Moliya:(OI)(CI)(M)\nBUILTIN\\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\\GG_Xodimlar:(RX)","out":"HOKIMLIK\\GG_Moliya: O‘zgartirish | papka, ichki papkalar va fayllar | aniq\nBUILTIN\\Users: O‘qish va bajarish | papka, ichki papkalar va fayllar | meros\nHOKIMLIK\\GG_Xodimlar: O‘qish va bajarish | faqat shu papka | aniq"},{"in":"3\nCREATOR OWNER:(I)(OI)(CI)(IO)(F)\nHOKIMLIK\\bobur:(CI)(DENY)(W)\nNT AUTHORITY\\SYSTEM:(OI)(F)","out":"CREATOR OWNER: To‘liq nazorat | faqat meros: papka, ichki papkalar va fayllar | meros\nHOKIMLIK\\bobur: TAQIQ: Yozish | papka va ichki papkalar | aniq\nNT AUTHORITY\\SYSTEM: To‘liq nazorat | papka va fayllar | aniq","nom":"IO, DENY, имя с пробелом"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 HUQUQ = {"F": "To‘liq nazorat", "M": "O‘zgartirish", "RX": "O‘qish va bajarish", "R": "O‘qish", "W": "Yozish"}
@@ -921,7 +921,7 @@ guruhlar = set(input().split())
 share = dict(x.split("=") for x in input().split(","))
 ntfs = dict(x.split("=") for x in input().split(","))
   </script>
-  <script type="application/json" class="testlar">[{"in":"GG_Xodimlar GG_Moliya\nGG_Xodimlar=Change\nGG_Xodimlar=R,GG_Moliya=M","out":"Share: o‘zgartirish\nNTFS: o‘zgartirish\nTarmoq orqali: o‘zgartirish"},{"in":"GG_Xodimlar\nEveryone=Full\nGG_Xodimlar=M","out":"Share: yo‘q\nNTFS: o‘zgartirish\nTarmoq orqali: yo‘q","nom":"Everyone a’zolikda yo‘q"},{"in":"GG_Xodimlar GG_Amaliyotchi\nGG_Xodimlar=Full\nGG_Xodimlar=M,GG_Amaliyotchi=DENY","out":"Share: to‘liq\nNTFS: yo‘q\nTarmoq orqali: yo‘q","nom":"DENY"},{"in":"A B\nA=Read,B=Full\nA=F","out":"Share: to‘liq\nNTFS: to‘liq\nTarmoq orqali: to‘liq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"GG_Xodimlar GG_Moliya\nGG_Xodimlar=Change\nGG_Xodimlar=R,GG_Moliya=M","out":"Share: o‘zgartirish\nNTFS: o‘zgartirish\nTarmoq orqali: o‘zgartirish"},{"in":"GG_Xodimlar\nEveryone=Full\nGG_Xodimlar=M","out":"Share: yo‘q\nNTFS: o‘zgartirish\nTarmoq orqali: yo‘q","nom":"Everyone нет в членстве"},{"in":"GG_Xodimlar GG_Amaliyotchi\nGG_Xodimlar=Full\nGG_Xodimlar=M,GG_Amaliyotchi=DENY","out":"Share: to‘liq\nNTFS: yo‘q\nTarmoq orqali: yo‘q","nom":"DENY"},{"in":"A B\nA=Read,B=Full\nA=F","out":"Share: to‘liq\nNTFS: to‘liq\nTarmoq orqali: to‘liq"}]</script>
   <script type="text/plain" class="yechim">
 NOM = ["yo‘q", "o‘qish", "o‘zgartirish", "to‘liq"]
 guruhlar = set(input().split())
@@ -943,7 +943,7 @@ n = int(input())
 xarita = [input().split() for _ in range(n)]
 guruhlar = set(input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nGG_Xodimlar U \\\\FS01\\Hokimlik\\Umumiy\nGG_Moliya M \\\\FS01\\Hokimlik\\Moliya\nGG_Rahbariyat R \\\\FS01\\Hokimlik\\Rahbariyat\nGG_Xodimlar GG_Moliya","out":"net use U: \\\\FS01\\Hokimlik\\Umumiy /persistent:yes\nnet use M: \\\\FS01\\Hokimlik\\Moliya /persistent:yes"},{"in":"2\nGG_A M \\\\S\\A\nGG_B M \\\\S\\B\nGG_A GG_B","out":"net use M: \\\\S\\A /persistent:yes\n# M: band, \\\\S\\B ulanmadi","nom":"harf to‘qnashuvi"},{"in":"1\nGG_A X \\\\S\\X\nGG_Z","out":"# ulanadigan disk yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nGG_Xodimlar U \\\\FS01\\Hokimlik\\Umumiy\nGG_Moliya M \\\\FS01\\Hokimlik\\Moliya\nGG_Rahbariyat R \\\\FS01\\Hokimlik\\Rahbariyat\nGG_Xodimlar GG_Moliya","out":"net use U: \\\\FS01\\Hokimlik\\Umumiy /persistent:yes\nnet use M: \\\\FS01\\Hokimlik\\Moliya /persistent:yes"},{"in":"2\nGG_A M \\\\S\\A\nGG_B M \\\\S\\B\nGG_A GG_B","out":"net use M: \\\\S\\A /persistent:yes\n# M: band, \\\\S\\B ulanmadi","nom":"конфликт букв"},{"in":"1\nGG_A X \\\\S\\X\nGG_Z","out":"# ulanadigan disk yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 xarita = [input().split() for _ in range(n)]
@@ -972,7 +972,7 @@ while True:
     if q == "END":
         break
   </script>
-  <script type="application/json" class="testlar">[{"in":"BUILTIN\\Administrators:(OI)(CI)(F)\nEveryone:(OI)(CI)(M)\nHOKIMLIK\\aziz:(OI)(CI)(M)\nHOKIMLIK\\GG_Moliya:(OI)(CI)(M)\nEND","out":"XAVF: Everyone — M\nESLATMA: HOKIMLIK\\aziz — huquq shaxsga berilgan"},{"in":"BUILTIN\\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\\DL_FS01_Read:(OI)(CI)(RX)\nEND","out":"Audit toza","nom":"o‘qish — xavf emas"},{"in":"NT AUTHORITY\\Authenticated Users:(I)(F)\nEND","out":"XAVF: NT AUTHORITY\\Authenticated Users — F","nom":"bo‘sh joyli hisob"}]</script>
+  <script type="application/json" class="testlar">[{"in":"BUILTIN\\Administrators:(OI)(CI)(F)\nEveryone:(OI)(CI)(M)\nHOKIMLIK\\aziz:(OI)(CI)(M)\nHOKIMLIK\\GG_Moliya:(OI)(CI)(M)\nEND","out":"XAVF: Everyone — M\nESLATMA: HOKIMLIK\\aziz — huquq shaxsga berilgan"},{"in":"BUILTIN\\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\\DL_FS01_Read:(OI)(CI)(RX)\nEND","out":"Audit toza","nom":"чтение — не угроза"},{"in":"NT AUTHORITY\\Authenticated Users:(I)(F)\nEND","out":"XAVF: NT AUTHORITY\\Authenticated Users — F","nom":"учётная запись с пробелом"}]</script>
   <script type="text/plain" class="yechim">
 KENG = ("Everyone", "BUILTIN\\Users", "NT AUTHORITY\\Authenticated Users")
 topildi = []
@@ -1033,7 +1033,7 @@ foyd = [input().split() for _ in range(u)]
 # samarali ACE’larni hisoblang va chiqaring
 
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nIldiz - 1\nMoliya Ildiz 0\nUmumiy Ildiz 1\n4\nIldiz GG_X R 0\nIldiz Admins F 1\nMoliya GG_M M 1\nUmumiy GG_X M 1\n2\nbobur GG_X\naziz GG_X,GG_M","out":"bobur Ildiz: o‘qish\nbobur Moliya: yo‘q\nbobur Umumiy: o‘zgartirish\naziz Ildiz: o‘qish\naziz Moliya: o‘zgartirish\naziz Umumiy: o‘zgartirish"},{"in":"3\nA - 1\nB A 1\nC B 1\n2\nA G1 R 1\nB G2 M 0\n2\nx G1\ny G1,G2","out":"x A: o‘qish\nx B: o‘qish\nx C: o‘qish\ny A: o‘qish\ny B: o‘zgartirish\ny C: o‘qish","nom":"chuqur meros, CI=0 tarqalmaydi"},{"in":"2\nA - 1\nB A 0\n1\nA Admins F 1\n1\nadmin Admins","out":"admin A: to‘liq\nadmin B: yo‘q","nom":"meros uzilgan, admin ham yo‘q"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nIldiz - 1\nMoliya Ildiz 0\nUmumiy Ildiz 1\n4\nIldiz GG_X R 0\nIldiz Admins F 1\nMoliya GG_M M 1\nUmumiy GG_X M 1\n2\nbobur GG_X\naziz GG_X,GG_M","out":"bobur Ildiz: o‘qish\nbobur Moliya: yo‘q\nbobur Umumiy: o‘zgartirish\naziz Ildiz: o‘qish\naziz Moliya: o‘zgartirish\naziz Umumiy: o‘zgartirish"},{"in":"3\nA - 1\nB A 1\nC B 1\n2\nA G1 R 1\nB G2 M 0\n2\nx G1\ny G1,G2","out":"x A: o‘qish\nx B: o‘qish\nx C: o‘qish\ny A: o‘qish\ny B: o‘zgartirish\ny C: o‘qish","nom":"глубокое наследование, CI=0 не распространяется"},{"in":"2\nA - 1\nB A 0\n1\nA Admins F 1\n1\nadmin Admins","out":"admin A: to‘liq\nadmin B: yo‘q","nom":"наследование прервано, admin тоже нет"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 papkalar = []
@@ -1068,7 +1068,7 @@ for ism, gr in foyd:
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"На что действует разрешение <code>icacls D:\\Data /grant \"HOKIMLIK\\GG_X:RX\"</code> (без флагов)?","o":["Только на саму папку D:\\Data","D:\\Data и все вложенные папки","Только на файлы","На весь диск D:"],"a":0,"e":"Без (OI)(CI) — это «this folder only»."},
-   {"q":"Что означает пометка <code>(I)</code> в выводе icacls?","o":["Разрешение унаследовано от родительской папки","Inkor (deny)","Только для файлов","Интерактивный пользователь"],"a":0,"e":"Такое разрешение нельзя убрать через /remove — сначала нужно отключить наследование."},
+   {"q":"Что означает пометка <code>(I)</code> в выводе icacls?","o":["Разрешение унаследовано от родительской папки","Запрет (deny)","Только для файлов","Интерактивный пользователь"],"a":0,"e":"Такое разрешение нельзя убрать через /remove — сначала нужно отключить наследование."},
    {"q":"Разница между <code>/inheritance:d</code> и <code>/inheritance:r</code>?","o":["d превращает унаследованные в явные разрешения; r удаляет их","Нет разницы","d удаляет, r копирует","r — только для файлов"],"a":0,"e":"d (disable) — с копией; r (remove) — с очисткой."},
    {"q":"Share: Change, NTFS: Read. По сети?","o":["Чтение","Изменение","Нет","Полная"],"a":0,"e":"Действует самое строгое."},
    {"q":"Что даёт ABE (Access-Based Enumeration)?","o":["Пользователь видит только доступные ему папки","Шифрует файлы","Устанавливает квоту","Скрывает share"],"a":0,"e":"<code>-FolderEnumerationMode AccessBased</code>."}]
@@ -1314,7 +1314,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
