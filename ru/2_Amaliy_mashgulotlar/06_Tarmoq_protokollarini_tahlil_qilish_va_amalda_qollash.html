@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "tmb", "title": "Анализ сетевых протоколов и их практическое применение", "lead": "На сервер кафедры проник посторонний. У администратора есть 20-секундная запись трафика с компьютера студента. Сегодня вы разберёте эту запись в анализаторе, похожем на Wireshark: фильтрами отображения выделите пакеты DHCP, DNS, HTTP, FTP, TLS и SNMP, «проследите» TCP-поток и найдёте пароль, переданный в открытом виде. Затем автоматизируете анализ логов и пакетов на Python, написав мини-IDS.", "duration": "2 академических часа (80 минут)", "goals": ["знать разницу между фильтрами захвата (capture) и фильтрами отображения в анализаторе пакетов и уметь применять синтаксис фильтров Wireshark (==, !=, &&, ||, !, contains, CIDR)", "DHCP DORA, DNS запрос/ответ, TCP трехступенчатое рукопожатие, HTTP, FTP, TLS и SNMP пакеты в записи", "Follow TCP Stream позволяет выявлять логины и пароли в незашифрованных протоколах, чтобы обосновать угрозу", "Вы можете записывать трафик на сервер с помощью команды tcpdump/tshark", "Вы можете писать скрипты Python, которые анализируют статистику DNS-журналов, сеансов FTP, состояний TCP и протоколов", "вы можете реализовать правила мини-IDS по простым признакам атаки (сканирование портов, SYN-flood, открытый пароль)"], "plan": ["Анализ сетевых протоколов и их практическое применение"], "file": "06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "tmb", "title": "Анализ сетевых протоколов и их практическое применение", "lead": "На сервер кафедры проник посторонний. У администратора есть 20-секундная запись трафика с компьютера студента. Сегодня вы разберёте эту запись в анализаторе, похожем на Wireshark: фильтрами отображения выделите пакеты DHCP, DNS, HTTP, FTP, TLS и SNMP, «проследите» TCP-поток и найдёте пароль, переданный в открытом виде. Затем автоматизируете анализ логов и пакетов на Python, написав мини-IDS.", "duration": "2 академических часа (80 минут)", "goals": ["знать разницу между фильтрами захвата (capture) и фильтрами отображения в анализаторе пакетов и уметь применять синтаксис фильтров Wireshark (==, !=, &&, ||, !, contains, CIDR)", "распознавать в записи трафика пакеты DHCP DORA, запрос/ответ DNS, трёхэтапное рукопожатие TCP, HTTP, FTP, TLS и SNMP", "находить через «Follow TCP Stream» логины и пароли в незашифрованных протоколах и обосновывать риск", "записывать трафик на сервере командами tcpdump/tshark", "писать Python-скрипты для анализа журнала DNS, FTP-сессии, состояний TCP и статистики протоколов", "реализовывать правила мини-IDS по простым признакам атаки (сканирование портов, SYN-flood, открытый пароль)"], "plan": ["Анализ сетевых протоколов и их практическое применение"], "file": "06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>знать разницу между фильтрами захвата (capture) и фильтрами отображения в анализаторе пакетов и уметь применять синтаксис фильтров Wireshark (==, !=, &&, ||, !, contains, CIDR)</li><li>DHCP DORA, DNS запрос/ответ, TCP трехступенчатое рукопожатие, HTTP, FTP, TLS и SNMP пакеты в записи</li><li>Follow TCP Stream позволяет выявлять логины и пароли в незашифрованных протоколах, чтобы обосновать угрозу</li><li>Вы можете записывать трафик на сервер с помощью команды tcpdump/tshark</li><li>Вы можете писать скрипты Python, которые анализируют статистику DNS-журналов, сеансов FTP, состояний TCP и протоколов</li><li>вы можете реализовать правила мини-IDS по простым признакам атаки (сканирование портов, SYN-flood, открытый пароль)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ сетевых протоколов и их практическое применение</li></ol></div></div><div class="pyto"><p>Анализатор админ рентген. Но это мощное оружие: скачивать посторонний трафик без разрешения - незаконно. Используйте только в своей сети, с разрешения администрации и для конкретных целей. Сегодняшняя запись создана в образовательных целях.</p></div></section>
-<div class="hook"><b class="q">Если пароль никому не был раскрыт, то как он мог скрыться?</b><p>Администратор записывает 20-секундный трафик на одном из компьютеров студенческого класса и вводит всего три буквы: <code>ftp</code>. На экране <code>PASS Kafedra2026</code>. Пароль из сети <b>в открытом тексте</b> Сегодня вы сделаете такой же анализ и сами увидите, почему FTP, Telnet, HTTP и SNMPv2c должны быть уничтожены в корпоративной сети.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>знать разницу между фильтрами захвата (capture) и фильтрами отображения в анализаторе пакетов и уметь применять синтаксис фильтров Wireshark (==, !=, &&, ||, !, contains, CIDR)</li><li>распознавать в записи трафика пакеты DHCP DORA, запрос/ответ DNS, трёхэтапное рукопожатие TCP, HTTP, FTP, TLS и SNMP</li><li>находить через «Follow TCP Stream» логины и пароли в незашифрованных протоколах и обосновывать риск</li><li>записывать трафик на сервере командами tcpdump/tshark</li><li>писать Python-скрипты для анализа журнала DNS, FTP-сессии, состояний TCP и статистики протоколов</li><li>реализовывать правила мини-IDS по простым признакам атаки (сканирование портов, SYN-flood, открытый пароль)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Анализ сетевых протоколов и их практическое применение</li></ol></div></div><div class="pyto"><p>Анализатор — это «рентген» администратора. Но это мощное оружие: запись чужого трафика без разрешения — правонарушение. Используйте его только в своей сети, с разрешения руководства и с ясной целью. Сегодняшняя запись создана в учебных целях.</p></div></section>
+<div class="hook"><b class="q">Пароль никому не сообщали. Как же он «утёк»?</b><p>Раз в месяц на файловом сервере кафедры фиксируются входы извне. Пароль сложный, его никому не сообщали. Администратор 20 секунд записывает трафик на одном из компьютеров студенческого класса и вводит в строку фильтра всего три буквы: <code>ftp</code>. На экране — <code>PASS Kafedra2026</code>. Пароль прошёл по сети <b>открытым текстом</b>, и его мог увидеть любой в той же сети. Сегодня вы проведёте такой же анализ и своими глазами увидите, почему FTP, Telnet, HTTP и SNMPv2c должны быть изгнаны из корпоративной сети.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -664,51 +664,51 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <div class="table-wrap"><div class="cap">Таблица 6.1 . Наиболее часто используемые фильтры дисплея</div>
+  <div class="table-wrap"><div class="cap">Таблица 6.1. Самые употребительные фильтры отображения</div>
   <table><thead><tr><th>Цель</th><th>Фильтр</th></tr></thead><tbody>
     <tr><td>Один протокол</td><td><code>dns</code>, <code>dhcp</code>, <code>http</code>, <code>ftp</code>, <code>tls</code>, <code>snmp</code>, <code>arp</code>, <code>icmp</code></td></tr>
     <tr><td>По адресу (источник или получатель)</td><td><code>ip.addr == 10.10.1.50</code>, <code>ip.src == 10.10.0.10</code>, <code>ip.addr == 10.10.0.0/24</code></td></tr>
-    <tr><td>По портам</td><td><code>tcp.port == 21</code>, <code>udp.port == 67</code>, <code>tcp.dstport == 443</code></td></tr>
-    <tr><td>Начало соединения (только SYN)</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
-    <tr><td>Ошибка DNS-ответов</td><td><code>dns.flags.rcode != 0</code></td></tr>
-    <tr><td>Метод запроса HTTP</td><td><code>http.request.method == "POST"</code></td></tr>
+    <tr><td>По порту</td><td><code>tcp.port == 21</code>, <code>udp.port == 67</code>, <code>tcp.dstport == 443</code></td></tr>
+    <tr><td>Начала соединений (только SYN)</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+    <tr><td>Неуспешные ответы DNS</td><td><code>dns.flags.rcode != 0</code></td></tr>
+    <tr><td>Метод HTTP-запроса</td><td><code>http.request.method == "POST"</code></td></tr>
     <tr><td>Поиск по тексту</td><td><code>frame contains "PASS"</code></td></tr>
-    <tr><td>Инкор и группировка</td><td><code>!(arp || dns)</code>, <code>ip.addr == 10.10.1.50 &amp;&amp; !tls</code></td></tr>
+    <tr><td>Отрицание и группировка</td><td><code>!(arp || dns)</code>, <code>ip.addr == 10.10.1.50 &amp;&amp; !tls</code></td></tr>
   </tbody></table></div>
   <div class="tabs">
     <div class="tab" data-label="Linux: tcpdump">
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@ srv-ftp tcpdump</span></div><pre># tcpdump -D                                       # interfeyslar ro‘yxati
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@srv-ftp — tcpdump</span></div><pre># tcpdump -D                                       # interfeyslar ro‘yxati
 # tcpdump -i ens18 -nn port 21 or port 20          # FTP trafigini ekranga
 # tcpdump -i ens18 -nn -w /tmp/ftp.pcap host 10.10.1.50 -c 5000   # faylga, 5000 paket
 # tcpdump -nn -r /tmp/ftp.pcap 'tcp[tcpflags] &amp; tcp-syn != 0'  # fayldan SYN’larni o‘qish</pre></div></div>
     <div class="tab" data-label="tshark (konsol Wireshark)">
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>tshark с фильтром дисплея</span></div><pre>$ tshark -r kafedra.pcapng -Y 'dns.flags.rcode != 0' -T fields -e ip.src -e dns.qry.name
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>tshark — с фильтром отображения</span></div><pre>$ tshark -r kafedra.pcapng -Y 'dns.flags.rcode != 0' -T fields -e ip.src -e dns.qry.name
 $ tshark -r kafedra.pcapng -q -z io,phs              # protokollar ierarxiyasi statistikasi
 $ tshark -r kafedra.pcapng -q -z conv,tcp            # TCP suhbatlar ro‘yxati</pre></div></div>
     <div class="tab" data-label="Windows: pktmon">
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>ПК с установленным PowerShell</span></div><pre>PS C:\&gt; pktmon filter add -p 53                 # faqat DNS
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: PowerShell — встроенный pktmon</span></div><pre>PS C:\&gt; pktmon filter add -p 53                 # faqat DNS
 PS C:\&gt; pktmon start --capture --pkt-size 0 -f C:\temp\dns.etl
 PS C:\&gt; pktmon stop
 PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark uchun</pre></div></div>
   </div>
-  <div class="callout warn"><span class="ct">Закон и этика</span><p>Как по законодательству, так и по корпоративной политике Узбекистана запрещено несанкционированное удержание чужих сообщений. Администратор записывает трафик только в доверенной сети на основании письменного разрешения (поручения) и для проверки сбоев/безопасности; записи сохраняются конфиденциальными и после анализа удаляются.</p></div>
+  <div class="callout warn"><span class="ct">Закон и этика</span><p>И по законодательству Узбекистана, и по корпоративной политике перехватывать чужие сообщения без разрешения запрещено. Администратор записывает трафик только в доверенной ему сети, на основании письменного разрешения (задания) и для проверки неисправностей или безопасности; записи хранятся конфиденциально и удаляются после анализа.</p></div>
 </section>
 
 <section class="sec" data-toc="Анализ протоколов" data-sub="Практическое занятие 6">
   <h2>Анализ сетевых протоколов и их практическое применение</h2>
-  <p class="lead-p">Сначала мы пройдем процедуру анализа пошагово, а затем вы сами сможете "расследовать" запись в лаборатории анализатора.</p>
+  <p class="lead-p">Сначала пошагово разберём порядок анализа, затем вы сами «расследуете» запись в лаборатории анализатора.</p>
 
-  <h3>Типовое задание: Анализ жалобы на медленную загрузку сайта</h3>
+  <h3>Пример задания: анализ жалобы «Сайт открывается медленно»</h3>
   <ol class="steps">
-    <li><div class="st-title">Где загрузить?</div><p>Подключить анализатор к зеркальному порту, настроив SPAN на компьютере с проблемой (Wireshark или pktmon) или в коммутаторе. <code>tcpdump -w</code>.</p></li>
-    <li><div class="st-title">Ограничить размер фильтром Capture</div><p><code>host 10.10.1.50</code> В загруженной сети без фильтрации передача может достигать гигабайт данных в считанные минуты.</p></li>
-    <li><div class="st-title">Повторить ошибку</div><p>Откроет сайт с включенной записью. Установите время</p></li>
-    <li><div class="st-title">Проверка по слоям</div><p><code>dhcp</code> Есть адрес? <code>dns</code> в какой момент имя было решено, есть ошибка? <code>tcp.flags.syn==1</code> Установлено ли подключение, за сколько мс прибыл SYN-ACK? <code>http</code> код ответа сервера и задержка.</p></li>
-    <li><div class="st-title">Смотрите статистику и делайте выводы</div><p>Statistics → Protocol Hierarchy, Conversations, IO Graph. Вывод: Ответ DNS задерживается на 2,1 с: resolver не может получить ответ от первого DNS-сервера с аргументом.</p></li>
+    <li><div class="st-title">Где записывать трафик?</div><p>На самом проблемном компьютере (Wireshark или pktmon) или настройте SPAN на коммутаторе и подключите анализатор к зеркальному порту. На стороне сервера — <code>tcpdump -w</code>.</p></li>
+    <li><div class="st-title">Ограничьте объём фильтром захвата</div><p><code>host 10.10.1.50</code> — только этот компьютер. В загруженной сети запись без фильтра за несколько минут достигает гигабайтов.</p></li>
+    <li><div class="st-title">Воспроизведите проблему</div><p>При включённой записи пользователь открывает сайт. Зафиксируйте время.</p></li>
+    <li><div class="st-title">Проверяйте уровень за уровнем</div><p><code>dhcp</code> — есть ли адрес? <code>dns</code> — за сколько разрешилось имя, есть ли ошибки? <code>tcp.flags.syn==1</code> — установилось ли соединение, через сколько мс пришёл SYN-ACK? <code>http</code> — код ответа сервера и задержка.</p></li>
+    <li><div class="st-title">Посмотрите статистику и напишите вывод</div><p>Statistics → Protocol Hierarchy, Conversations, IO Graph. Вывод с доказательствами: «Ответ DNS задержался на 2,1 с: резолвер не получает ответа от первого DNS-сервера».</p></li>
   </ol>
 
-  <h3>Лаборатория: запись трафика Кафедра-PC</h3>
-  <p>Введите фильтр отображения в верхний ряд и <b>Загрузить</b> Нажмите (или Применить). Если фильтр неверен, строка покраснеет как в Wireshark. Нажмите на строку и вы увидите подробности пакета ниже; TCP-пакет <b>Следить за потоком TCP</b> Выполните 7 заданий: 5 будут автоматически проверены по результатам фильтрации, 2 - вы напишете ответ.</p>
+  <h3>Лаборатория: запись трафика «Kafedra-PC»</h3>
+  <p>Введите фильтр отображения в строку выше и нажмите <b>Enter</b> (или Применить). Если фильтр неверен, строка краснеет — как в Wireshark. Щёлкните по строке — внизу появятся подробности пакета; у TCP-пакета кнопка <b>Follow TCP Stream</b> показывает весь диалог. Выполните 7 заданий: 5 проверяются автоматически по результату фильтра, на 2 вы пишете ответ.</p>
   <div class="card" id="a06-ws">
     <style>
       #a06-ws .ws-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -733,27 +733,27 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
       #a06-ws .ws-a input{width:130px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
     </style>
     <div class="ws-bar">
-      <input class="ws-f" placeholder="Фильтр отображения, например: dns" aria-label="Фильтр дисплея" autocomplete="off" spellcheck="false">
-      <button class="btn sm primary ws-ap" type="button">Применить</button>
+      <input class="ws-f" placeholder="Фильтр отображения, например: dns" aria-label="Фильтр отображения" autocomplete="off" spellcheck="false">
+      <button class="btn sm primary ws-ap" type="button">Применение</button>
       <button class="btn sm ws-cl" type="button">Очистка</button>
       <button class="btn sm ws-st" type="button">:ik-grafik: Статистика</button>
-      <button class="btn sm ws-fo" type="button" disabled>Следить за потоком TCP</button>
+      <button class="btn sm ws-fo" type="button" disabled>Follow TCP Stream</button>
     </div>
-    <div class="ws-msg">Загружено 36 пакетов.</div>
+    <div class="ws-msg">Записано 36 пакетов. Показаны все.</div>
     <div class="ws-g">
-      <div><div class="ws-list"><table><thead><tr><th>Нет .</th><th>Время</th><th>Создать источник</th><th>Дорога назначения</th><th>Протокол</th><th>Лень</th><th>Ссылка:</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
+      <div><div class="ws-list"><table><thead><tr><th>Нет .</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Лень</th><th>Info</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
         <div class="ws-det">Выберите пакет.</div></div>
-      <div class="ws-ms"><b>Следственные задания</b> <span class="ws-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
-        <li data-k="dns">Показывать только пакеты DNS</li>
-        <li data-k="nx">Указать только неудачные DNS- отклики</li>
-        <li data-k="dhcp">Выделить пакеты DHCP DORA</li>
-        <li data-k="syn">Показывать только запросы TCP (без SYN, ACK)</li>
-        <li data-k="post">Найти запрос HTTP POST , с которым был отправлен логин</li>
+      <div class="ws-ms"><b>Задания расследования</b> <span class="ws-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
+        <li data-k="dns">Покажите только DNS-пакеты</li>
+        <li data-k="nx">Покажите только неуспешные ответы DNS</li>
+        <li data-k="dhcp">Выделите пакеты DHCP DORA</li>
+        <li data-k="syn">Покажите только запросы на TCP-соединение (SYN без ACK)</li>
+        <li data-k="post">Найдите запрос HTTP POST, которым отправлена форма входа</li>
         <li data-k="ftp">Какой был пароль FTP?</li>
-        <li data-k="snmp">Что такое строка сообщества SNMP?</li>
+        <li data-k="snmp">Какая строка community у SNMP?</li>
       </ol>
       <div class="ws-a"><span>Пароль FTP:</span><input class="ws-a1" aria-label="Пароль FTP"><button class="btn sm ws-c1" type="button">Проверить</button></div>
-      <div class="ws-a"><span>Сообщество:</span><input class="ws-a2" aria-label="Сообщество SNMP"><button class="btn sm ws-c2" type="button">Проверить</button></div>
+      <div class="ws-a"><span>Community:</span><input class="ws-a2" aria-label="SNMP community"><button class="btn sm ws-c2" type="button">Проверить</button></div>
       <div class="ws-res" style="font-size:.88rem;margin-top:6px"></div></div>
     </div>
   </div>
@@ -870,7 +870,7 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
   })();
   </script>
 
-  <div class="w-trials" data-title="Проверка в анализаторе: сначала прогноз"><script type="application/json">
+  <div class="w-trials" data-title="Проверьте в анализаторе: сначала прогноз"><script type="application/json">
   [{"t":"DNS запрос и ответ","task":"<p>Filtr: <code>dns.flags.response == 0</code></p>","predict":{"q":"Сколько пакетов отображается?","o":["3","6","1","0"],"a":0},"result":"3 (только 7, 16, 26 запросов)","why":"response = 0 — so‘rov, 1 — javob. Yozuvda 3 ta so‘rov va 3 ta javob bor.","more":"Javob kelmagan so‘rovlarni topish uchun tshark’da <code>dns.flags.response == 0</code> va ID bo‘yicha juftlash ishlatiladi."},
    {"t":"TTL от кого?","task":"<p>Фильтр: <code>icmp</code>. См. ТТЛ в заголовке IP пакета 36 .</p>","predict":{"q":"TTL=117 javob qancha marshrutizatordan o‘tgan bo‘lishi mumkin (boshlang‘ich TTL 128 deb hisoblang)?","o":["11 ta","117 ta","128 ta","1 ta"],"a":0},"result":"128 − 117 = 11 sakrash","why":"Каждый маршрутизатор уменьшает TTL на 1.Начальный TTL обычно 64 (Linux), 128 (Windows) или 255 (сетевые устройства).","more":"Таким образом , TTL в ответе ping дает предположение о расстоянии и ОС (но не является точным доказательством)."},
    {"t":"CIDR filtr","task":"<p>Filtr: <code>ip.dst == 10.10.0.0/24 &amp;&amp; tcp.flags.syn == 1</code></p>","predict":{"q":"Natija?","o":["9 и 18 (SYN к lms и ftp серверам)","Hamma SYN’lar","Faqat 30","Bo‘sh"],"a":0},"result":"9 va 18","why":"30-paket Google’ga (142.250.x.x) — 10.10.0.0/24 tarmog‘iga kirmaydi. SYN-ACK’lar esa mijozga (10.10.1.50) ketadi.","more":"С CIDR можно выбрать весь сегмент сервера в одном выражении."},
@@ -880,9 +880,9 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">То, что вы могли найти вручную с помощью анализатора, теперь можно найти автоматически с помощью скриптов. Это то, что делают администраторы: они анализируют экспорт tshark/tcpdump или журналы сервера на Python. <code>input()</code> Напишите "и" без приглашения.</p>
+  <p class="lead-p">То, что вы нашли вручную анализатором, теперь найдёте автоматически скриптами — администраторы поступают именно так: анализируют на Python экспорт tshark/tcpdump или журналы сервера. Пишите <code>input()</code> без текста приглашения.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Аудит открытых портов (нетстат)" data-desc="В строке 1 есть n, затем n строк PROTO MANDESIL:PORT (LISTENING портов в netstat). Для каждого из них PORT/proto SERVICE ОПАСНОСТЬ: не зашифрованная или PORT / proto SERVICE ?? OK; нет ни одного порта в списке PORT / proto неизвестный проверка. Таблица: 21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 143 IMAP SN, 161MP, 443 HTTPS, 3389 RDP. Опасный (нешифрованный): 21, 23, 80, 110, 143, 161. прото маленькая буква." data-stdin="4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080">
+  <div class="w-py" id="py-1" data-title="1. Аудит открытых портов (netstat)" data-desc="В 1-й строке n, затем n строк «PROTO MANZIL:PORT» (порты LISTENING из netstat -an). Для каждого выведите «PORT/proto XIZMAT — XAVFLI: shifrlanmagan» или «PORT/proto XIZMAT — OK»; порт, которого нет в списке, — «PORT/proto noma’lum — tekshiring». Таблица: 21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 143 IMAP, 161 SNMP, 443 HTTPS, 3389 RDP. Опасные (без шифрования): 21, 23, 80, 110, 143, 161. proto — строчными буквами." data-stdin="4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080">
   <script type="text/plain" class="kod">
 n = int(input())
 XIZMAT = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
@@ -907,7 +907,7 @@ for _ in range(n):
         print(f"{port}/{p} {XIZMAT[port]} — OK")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="Журнал DNS: наиболее часто запрашиваемые и подозрительные клиенты" data-desc="В первом ряду n, затем n строк customer_IP domain rcode (rcode: NOERROR или NXDOMAIN). Сначала 3 наиболее запрошенных домена: domain: k (в порядке убывания k, в алфавитном порядке при равенстве к). Затем клиенты с числом NXDOMAIN 3 и более (по порядку IP): Suspect: IP (k ta NXDOMAIN). Если такого клиента нет Существует не подозрительный клиент. Много NXDOMAIN может быть признаком того, что вредоносное программное обеспечение ищет случайные домены (DGA)." data-stdin="8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR">
+  <div class="w-py" id="py-2" data-title="2. Журнал DNS: самые частые запросы и подозрительные клиенты" data-desc="В 1-й строке n, затем n строк «mijoz_IP domen rcode» (rcode: NOERROR или NXDOMAIN). Сначала 3 самых запрашиваемых домена: «domen: k» (по убыванию k, при равенстве по алфавиту). Затем клиенты, у которых NXDOMAIN 3 и более (IP в алфавитном порядке): «Shubhali: IP (k ta NXDOMAIN)». Если таких клиентов нет — «Shubhali mijoz yo‘q». Много NXDOMAIN может означать, что вредоносная программа ищет случайные домены (DGA)." data-stdin="8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -930,7 +930,7 @@ for ip in shub:
     print(f"Shubhali: {ip} ({nx[ip]} ta NXDOMAIN)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Отделить данные учетной записи от сеанса FTP" data-desc="В строке 1 - n, затем в строке n канала FTP-управления: C: ORDER arg (клиент) или S: KOD textn (сервер). Если код сервера после пары USER и PASS составляет 230 login / password successful, то 530 login / password rejected. Наконец, если количество отказов 3 и более OGOH: попытка выбора пароля (k ta) ." data-stdin="6\nS: 220 (vsFTPd 3.0.5)\nC: USER kafedra\nS: 331 Please specify the password.\nC: PASS Kafedra2026\nS: 230 Login successful.\nC: QUIT">
+  <div class="w-py" id="py-3" data-title="3. Извлечение учётных данных из FTP-сессии" data-desc="В 1-й строке n, затем n строк управляющего канала FTP: «C: BUYRUQ arg» (клиент) или «S: KOD matn» (сервер). Если код сервера после пары USER и PASS равен 230 — «login / parol — muvaffaqiyatli», если 530 — «login / parol — rad etildi». В конце, если отклонённых 3 и более, — «OGOH: parol tanlash urinishi (k ta)»." data-stdin="6\nS: 220 (vsFTPd 3.0.5)\nC: USER kafedra\nS: 331 Please specify the password.\nC: PASS Kafedra2026\nS: 230 Login successful.\nC: QUIT">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -962,7 +962,7 @@ if rad >= 3:
     print(f"OGOH: parol tanlash urinishi ({rad} ta)")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. рукопожатия TCP: завершенные и полуоткрытые" data-desc="В строке 1 n, затем n строк источник:порт адрес:порт ПОДЛЕЖЕНИЕ (S SYN, SA SYN-ACK, A ACK). Определяется по подключению (клиент:порт, сервер:порт); если S, то в обратном направлении SA, а потом A, то завершен. Если С, то А не завершен полуоткрыт." data-stdin="7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S">
+  <div class="w-py" id="py-4" data-title="4. Рукопожатия TCP: завершённые и полуоткрытые" data-desc="В 1-й строке n, затем n строк «manba:port manzil:port BAYROQ» (S — SYN, SA — SYN-ACK, A — ACK). Соединение определяется по паре (клиент:порт, сервер:порт); если приходит S, затем в обратном направлении SA, затем A — оно завершённое. Есть S, но нет A — полуоткрытое. «Tugallangan: k», «Yarim ochiq: m»; если m ≥ 3 и m > k — «OGOH: SYN-flood belgisi»." data-stdin="7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -986,7 +986,7 @@ if yarim >= 3 and yarim > tug:
     print("OGOH: SYN-flood belgisi")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Иерархия протоколов (Protocol Hierarchy)" data-desc="В первой строке n, затем n строк PROTOKOL длина. Для каждого протокола PROTOCOL: k пакетов, B байт, P% (доля в P байтах, 1 комната точности), по убыванию байтов (при равенстве по имени). Наконец Общее количество: N пакетов, T байт." data-stdin="6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66">
+  <div class="w-py" id="py-5" data-title="5. Иерархия протоколов (Protocol Hierarchy)" data-desc="В 1-й строке n, затем n строк «PROTOKOL uzunlik». Для каждого протокола выведите «PROTOKOL: k paket, B bayt, P%» (P — доля в байтах с точностью до 1 знака), по убыванию байтов (при равенстве — по имени). В конце «Jami: N paket, T bayt»." data-stdin="6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1005,7 +1005,7 @@ for p in sorted(bayt, key=lambda x: (-bayt[x], x)):
 print(f"Jami: {n} paket, {jami} bayt")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6. Предположение по TTL: OS и расстояние" data-desc="В строке 1 n, затем в ряду n IP TTL. Начальное значение TTL наименьшее стандартное значение, которое больше или равно наблюдаемому значению: 64 (Linux/Android/macOS), 128 (Windows), 255 (сетевое устройство). Для каждого из них IP: ОС, S скачок." data-stdin="4\n10.10.0.30 64\n8.8.8.8 117\n10.10.1.1 255\n93.184.216.34 52">
+  <div class="w-py" id="py-6" data-title="6. Оценка по TTL: ОС и расстояние" data-desc="В 1-й строке n, затем n строк «IP TTL». Начальный TTL — наименьшее стандартное значение, не меньшее наблюдаемого: 64 (Linux/Android/macOS), 128 (Windows), 255 (сетевое устройство). Для каждого выведите «IP: OS, S sakrash»." data-stdin="4\n10.10.0.30 64\n8.8.8.8 117\n10.10.1.1 255\n93.184.216.34 52">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1023,33 +1023,33 @@ for _ in range(n):
         bosh, os_ = 255, "tarmoq qurilmasi"
     print(f"{ip}: {os_}, {bosh - t} sakrash")
   </script></div>
-  <div class="callout note"><span class="ct">О точности</span><p>Хотя 8.8.8.8 на самом деле является сервером Google, основанным на Linux, TTL будет выглядеть как 117 Windows , потому что некоторые системы и балансировщики нагрузки изменят исходный TTL. Вывод по TTL - это только предположение; для определения конкретной ОС рассматриваются другие признаки (размер окна TCP, опции).</p></div>
+  <div class="callout note"><span class="ct">О точности</span><p>Хотя 8.8.8.8 на самом деле — сервер Google на базе Linux, TTL 117 даёт «Windows», потому что некоторые системы и балансировщики нагрузки меняют начальный TTL. Вывод по TTL — лишь предположение; для точного определения ОС смотрят и на другие признаки (размер окна TCP, опции).</p></div>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Использовать синтаксис display (<code>tcp.port==80</code>)</td><td>Загрузка не может начаться: invalid capture filter</td><td>capture BPF: <code>tcp port 80</code>; display <code>tcp.port == 80</code></td></tr>
-    <tr><td>Попытка простого записывания трафика другого компьютера в коммутируемой сети</td><td>показывать только свой трафик и трансляции</td><td>Запись в SPAN (портное зеркальное копирование) или на компьютере</td></tr>
-    <tr><td>Запись часов без фильтров</td><td>гигабайтный файл, диск переполнен, анализ затруднителен</td><td>фильтр захвата, <code>-c</code> (количество пакетов) или кольцевой буфер (<code>-b filesize:</code>)</td></tr>
-    <tr><td><code>http</code> поиск запросов сайтов HTTPS с помощью фильтра</td><td>ничего не найдено</td><td><code>tls.handshake.extensions_server_name</code> (SNI) или DNS запросы</td></tr>
-    <tr><td>Написать строку без скобки: <code>http.request.method == POST</code></td><td>ошибка или неожиданный результат в некоторых версиях</td><td><code>http.request.method == "POST"</code></td></tr>
-    <tr><td>Отправить файл pcap по электронной почте нешифрованным</td><td>утечка паролей и персональных данных</td><td>сохранить запись как конфиденциальный документ, при необходимости сделать ее анонимной</td></tr>
+    <tr><td>Вместо фильтра захвата написан синтаксис отображения (<code>tcp.port==80</code>)</td><td>запись не начинается: «invalid capture filter»</td><td>захват — BPF: <code>tcp port 80</code>; отображение — <code>tcp.port == 80</code></td></tr>
+    <tr><td>Попытка «просто так» записать чужой трафик в сети с коммутаторами</td><td>виден только свой трафик и широковещание</td><td>SPAN (port mirroring) на коммутаторе или запись на самом компьютере</td></tr>
+    <tr><td>Многочасовая запись без фильтра</td><td>файл на гигабайты, диск переполняется, анализировать трудно</td><td>фильтр захвата, <code>-c</code> (число пакетов) или кольцевой буфер (<code>-b filesize:</code>)</td></tr>
+    <tr><td>Поиск запросов к HTTPS-сайтам фильтром <code>http</code></td><td>ничего не находится</td><td><code>tls.handshake.extensions_server_name</code> (SNI) или запросы DNS</td></tr>
+    <tr><td>Строка без кавычек: <code>http.request.method == POST</code></td><td>в некоторых версиях — ошибка или неожиданный результат</td><td><code>http.request.method == "POST"</code></td></tr>
+    <tr><td>Отправка pcap-файла по почте без шифрования</td><td>утекают пароли и персональные данные</td><td>хранить запись как конфиденциальный документ, при необходимости обезличить</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Уровень босса: мини- IDS</h3>
-    <p>Напишите правила обычной системы обнаружения атак (IDS) для сети власти. Ввод: в строке 1 n, затем n строк источник адрес протопорт флаг данных... (если нет флага -, данные могут состоять из нескольких слов). <span class="xp">+ 80 ОК</span></p>
+    <h3>Boss level: мини-IDS</h3>
+    <p>Напишите правила простой системы обнаружения атак (IDS) для сети хокимията. Ввод: в 1-й строке n, затем n строк «manba manzil proto port bayroq ma’lumot…» (если флага нет — «-», данные могут состоять из нескольких слов). <span class="xp">+80 XP</span></p>
     <ul>
-      <li><b>SKAN</b>не менее: из одного источника в один адрес <b>5 различных</b> tcp S пакеты на порт → <code>SKAN: manba -> manzil (k port)</code></li>
-      <li><b>СИН-ФЛОУД</b>: количество пакетов tcp S , поступающих в один адрес: порт минус число пакетов A , поступающих в этот адрес: порт не менее <b>6</b> → <code>SYN-FLOOD: manzil:port (k ta yarim ochiq)</code></li>
-      <li><b>ПАРОЛЬ ОКРАЗНЫЙ</b>: прото <code>ftp</code> и информация начинается с PASS , или прото <code>http</code> и если в данных password= → <code>OCHIQ PAROL: manba -> manzil (FTP)</code> либо <code>(HTTP)</code></li>
+      <li><b>SKAN</b>: tcp-пакеты «S» от одного источника к одному получателю минимум на <b>5 разных</b> портов → <code>SKAN: manba -> manzil (k port)</code></li>
+      <li><b>SYN-FLOOD</b>: число tcp-пакетов «S», приходящих на один адрес:порт, минус число пакетов «A», приходящих на тот же адрес:порт, не менее <b>6</b> → <code>SYN-FLOOD: manzil:port (k ta yarim ochiq)</code></li>
+      <li><b>OCHIQ PAROL</b>: proto — <code>ftp</code> и данные начинаются с «PASS », либо proto — <code>http</code> и в данных есть «password=» → <code>OCHIQ PAROL: manba -> manzil (FTP)</code> или <code>(HTTP)</code></li>
     </ul>
-    <p>Порядок: сначала все СКАН (по алфавиту источник, затем адрес), затем SYN-FLOOD (по алфавите адресу:порт), затем ОТКРЫТИЙ ПАРОЛ (по порядку ввода). Если ничего не найдено <code>Никаких символов атаки</code>(Границы уменьшены для учебных целей; в настоящем IDS они сотни и с временным окном.)</p>
-    <div class="w-py" id="py-7" data-title="Мини- IDS" data-rows="22" data-stdin="9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&amp;password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -">
+    <p>Порядок: сначала все SKAN (по алфавиту источника, затем получателя), потом SYN-FLOOD (по алфавиту адрес:порт), потом OCHIQ PAROL (в порядке ввода). Если ничего не найдено — <code>Hujum belgilari topilmadi</code>. (Пороги в учебных целях взяты маленькими; в настоящей IDS они исчисляются сотнями и привязаны к временному окну.)</p>
+    <div class="w-py" id="py-7" data-title="Мини-IDS" data-rows="22" data-stdin="9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&amp;password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -">
     <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -1106,49 +1106,49 @@ for q in natija:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>В чем разница между фильтрами Capture и Display?</summary><p>Фильтр захвата (BPF) будет применяться во время загрузки и несовместимые пакеты будут удалены: <code>host 10.10.1.50 and port 53</code>. Фильтр отображения выбирает пакеты , которые будут показаны из записанных: <code>ip.addr == 10.10.1.50 &amp;&amp; dns</code>.</p></details>
-    <details class="qa"><summary>Как распознать DHCP DORA и DNS запрос/ответ в записи?</summary><p>DHCP: UDP 67/68, клиентские пакеты (Discover и Request) 0.0.0.0 → 255.255.255.255 broadcast, Message Type опция (1, 2, 3, 5). DNS: UDP 53, запрос и ответ с одинаковым идентификатором транзакции flags.response = 1 в ответе и rcode.</p></details>
-    <details class="qa"><summary>Объясните трехступенчатое рукопожатие TCP флагами.</summary><p>Клиент SYN (syn=1, ack=0) → сервер SYN-ACK (syn=1, ack =1) → клиент ACK (syn=0, ack=1).</p></details>
-    <details class="qa"><summary>Зачем нужен Follow TCP Stream?</summary><p>Показывает данные приложений всех пакетов одного соединения в виде целостного диалога Легко читать HTTP запросы/ответы, FTP команды, ошибки.</p></details>
-    <details class="qa"><summary>Почему FTP, Telnet, HTTP и SNMPv2c опасны в корпоративной сети?</summary><p>Они передают информацию, включая логин/пароль и сообщество без шифрования; любой, кто подслушивает сеть, может получить их. Вместо этого используются SFTP/FTPS, SSH, HTTPS, SNMPv3.</p></details>
-    <details class="qa"><summary>Какую информацию администратор может получить из трафика TLS?</summary><p>IP-адреса, порты, время и объем, номер телефона от рукопожатия, данные сертификата. Контент (URL, пароли, страница) зашифрован.</p></details>
-    <details class="qa"><summary>Как я могу записывать трафик другого устройства в подключенной сети?</summary><p>Отражение портов на коммутаторе (Cisco: <code>monitor session 1 source interface …</code> / <code>destination interface …</code>), сетевое устройство TAP или запись на нужный компьютер/сервер.</p></details>
-    <details class="qa"><summary>Как просканирование портов и атаки SYN-flood отображаются в потоке пакетов?</summary><p>Сканирование: SYN (часто RST ответы) из одного источника на множество разных портов в одном адресе. SYN-flood: многочисленные (часто с поддельным исходным кодом) SYN к одному сервисному порту, когда рукопожатие не заканчивается собираются полуоткрытые соединения.</p></details>
+    <details class="qa"><summary>В чём разница между фильтрами захвата и отображения? Приведите пример каждого.</summary><p>Фильтр захвата (BPF) действует во время записи, и неподходящие пакеты не сохраняются: <code>host 10.10.1.50 and port 53</code>. Фильтр отображения выбирает, какие из записанных пакетов показывать: <code>ip.addr == 10.10.1.50 &amp;&amp; dns</code>.</p></details>
+    <details class="qa"><summary>Как распознать в записи DHCP DORA и запрос/ответ DNS?</summary><p>DHCP: UDP 67/68, клиентские пакеты (Discover и Request) — широковещание 0.0.0.0 → 255.255.255.255, опция «Message Type» (1, 2, 3, 5). DNS: UDP 53, запрос и ответ с одинаковым Transaction ID, в ответе flags.response = 1 и rcode.</p></details>
+    <details class="qa"><summary>Объясните трёхэтапное рукопожатие TCP с помощью флагов.</summary><p>Клиент SYN (syn=1, ack=0) → сервер SYN-ACK (syn=1, ack=1) → клиент ACK (syn=0, ack=1). После этого данные приложения передаются с PSH, ACK.</p></details>
+    <details class="qa"><summary>Для чего нужен «Follow TCP Stream»?</summary><p>Показывает данные приложения из всех пакетов одного соединения в виде цельного диалога — так легко читать запросы и ответы HTTP, команды FTP и ошибки.</p></details>
+    <details class="qa"><summary>Почему FTP, Telnet, HTTP и SNMPv2c опасны в корпоративной сети?</summary><p>Они передают данные, включая логины, пароли и community, без шифрования; их перехватит любой, кто прослушивает сеть. Вместо них используют SFTP/FTPS, SSH, HTTPS, SNMPv3.</p></details>
+    <details class="qa"><summary>Какие сведения администратор может получить из TLS-трафика?</summary><p>IP-адреса, порты, время и объём, SNI (имя сервера) в рукопожатии, сведения о сертификате. Содержимое (путь URL, пароли, страница) зашифровано.</p></details>
+    <details class="qa"><summary>Как записать трафик другого устройства в сети с коммутаторами?</summary><p>Port mirroring на коммутаторе (Cisco: <code>monitor session 1 source interface …</code> / <code>destination interface …</code>), сетевой TAP или запись на самом нужном компьютере/сервере.</p></details>
+    <details class="qa"><summary>Как сканирование портов и атаки SYN-flood выглядят в потоке пакетов?</summary><p>Сканирование: SYN от одного источника на множество разных портов одного получателя (часто в ответ RST). SYN-flood: много SYN (часто с поддельным источником) на один порт службы, рукопожатие не завершается — накапливаются полуоткрытые соединения.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Подготовка доклада по основным сетевым протоколам (DNS, DHCP, HTTP, FTP, SMTP, SNMP).</b> В этой практике практическая часть реферата - это анализ протокола на Wireshark.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Подготовить реферат по основным сетевым протоколам (DNS, DHCP, HTTP, FTP, SMTP, SNMP)».</b> (6 часов). На этом практическом занятии практическая часть реферата — анализ протокола в Wireshark.</p>
   <ol class="num-list">
-    <li>На вашем компьютере (или виртуальной машине лаборатории) запишите трафик по выбранному сценарию (с фильтром захвата) и сохраните файл pcapng.</li>
-    <li>Проанализируйте по крайней мере 5 фильтров дисплея, каждый из которых сопровождается скриншотом и комментарием.</li>
-    <li>Покажите сеанс протокола с Follow Stream и оцените его с точки зрения безопасности (что открыто, а что зашифровано).</li>
-    <li>Статистика: таблицы Protocol Hierarchy и Conversations; сравнить с результатом сценария из задания 5.</li>
+    <li>На своём компьютере (или на лабораторной виртуальной машине) запишите трафик по сценарию своего варианта (с фильтром захвата) и сохраните файл pcapng.</li>
+    <li>Проанализируйте минимум 5 фильтрами отображения; для каждого — снимок экрана с результатом и пояснение.</li>
+    <li>Покажите сессию протокола через «Follow Stream» и оцените её с точки зрения безопасности (что передаётся открыто, что зашифровано).</li>
+    <li>Статистика: таблицы Protocol Hierarchy и Conversations; сравните с результатом скрипта из задания 5.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание: сценарий"><script type="application/json">
   ["DHCP: ipconfig /release va /renew paytidagi DORA; T1/T2 qiymatlarini ACK’dan toping.","DNS: nslookup bilan A, MX, AAAA va mavjud bo‘lmagan domen so‘rovlari; rcode va TTL tahlili.","DNS: brauzerda 3 ta saytni ochib, DNS so‘rovlari soni va javob vaqtlarini (dns.time) solishtirish.","HTTP: test saytiga (masalan, laboratoriya veb-serveri) GET va POST so‘rovlari; holat kodlari.","HTTPS: TLS 1.3 qo‘l siqishish — Client Hello’dagi SNI va shifr to‘plamlari.","FTP: laboratoriya FTP serveriga ulanish; parol ochiq ko‘rinishini isbotlash va SFTP bilan solishtirish.","SMTP: laboratoriya pochta serveriga telnet orqali xat yuborish; buyruqlar va javob kodlari.","SNMP: snmpwalk поддерживается в2c и v3 community, а v3 зашифрована authPriv.","ICMP: сообщения ping и tracert TTL и Time-to-live exceeded.","ARP: ARP so‘rov/javoblar; ARP keshini tozalab (arp -d) qayta kuzatish.","TCP: трехступенчатое рукопожатие при загрузке большого файла, увеличение размера окна и закрытие FIN.","Telnet и SSH: подключены к одному устройству, показывают разницу в анализаторе."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Фильтр захвата трафика , с добавлением pcapng</td><td>1</td></tr>
-    <tr><td>Не менее 5 прямых фильтров дисплея и комментариев</td><td>2</td></tr>
+    <tr><td>Трафик записан верно (фильтр захвата), приложен pcapng</td><td>1</td></tr>
+    <tr><td>Минимум 5 правильных фильтров отображения и пояснения</td><td>2</td></tr>
     <tr><td>Follow Stream и оценка безопасности обоснованны</td><td>1</td></tr>
-    <tr><td>Статистический анализ и выводы</td><td>1</td></tr>
+    <tr><td>Анализ статистики и вывод</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Два фильтра</b>Capture (BPF: host, port) при записи; display (ip.addr ==, dns, tcp.flags.syn) при просмотре</div>
-    <div><b>Слой за слоем</b>DHCP → ARP → DNS → TCP SYN → приложение: показывает, на каком этапе находится проблема.</div>
-    <div><b>Пожимание рук</b>SYN → SYN-ACK → ACK; незавершенные признак сетевой проблемы или атаки.</div>
-    <div><b>Следить за потоком</b>В незашифрованных протоколах весь разговор, включая пароли, выглядит открытым.</div>
+    <div><b>Два вида фильтров</b>Захват (BPF: host, port) — при записи; отображение (ip.addr ==, dns, tcp.flags.syn) — при просмотре.</div>
+    <div><b>Уровень за уровнем</b>DHCP → ARP → DNS → TCP SYN → приложение: показывает, на каком этапе проблема.</div>
+    <div><b>Рукопожатие</b>SYN → SYN-ACK → ACK; незавершённые — признак проблемы в сети или атаки.</div>
+    <div><b>Follow Stream</b>В незашифрованных протоколах виден весь диалог, включая пароли.</div>
     <div><b>Опасные протоколы</b>FTP, Telnet, HTTP, SNMPv2c → SFTP/FTPS, SSH, HTTPS, SNMPv3.</div>
-    <div><b>TLS</b>Содержимое закрыто; администратор видит ИИН, адреса и объем.</div>
+    <div><b>TLS</b>Содержимое скрыто; администратор видит SNI, адреса и объём.</div>
     <div><b>Автоматизация</b>tshark/tcpdump + Python: анализ журналов, статистика, правила мини-IDS.</div>
-    <div><b>Этика</b>Только в вашей собственной сети, с разрешениями и конфиденциальностью.</div>
+    <div><b>Этика</b>Только в своей сети, с разрешения, с целью и с сохранением конфиденциальности.</div>
   </div>
 </section>
 <section class="final" id="natija">

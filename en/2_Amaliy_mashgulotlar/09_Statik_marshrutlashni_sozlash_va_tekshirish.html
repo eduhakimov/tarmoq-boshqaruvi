@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/09_Statik_marshrutlashni_sozlash_va_tekshirish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "tmb", "title": "Configuring and verifying static routing", "lead": "A bank network: the Andijan branch, the head office in Tashkent and the data centre. The interfaces are configured, but the routers “don't know” each other's LANs. Today you will write static and default routes in the consoles of three routers, check both directions with ping and traceroute, then configure a floating static route for a 4G backup link and try “cutting” the main link. At the end — a script that automatically calculates the routes for the whole network.", "duration": "2 academic hours (80 minutes)", "goals": ["you can see what routes each router needs from the topology and address plan", "In Cisco IOS, you can write and delete next-hop, output interface, standard and floating static routes", "show ip route, show &lt;location&gt;You can check the configuration with show ip interface brief, ping (with source) and traceroute", "There's no going back, there's no coming back, and you can detect looping errors and black hole errors by their markings.", "You can set up a floating static to automatically switch to the backup channel when the main channel is disconnected", "You can write the longest prefix, AD selector, routing table analyzer and configuration generator in Python"], "plan": ["Configuring and verifying static routing"], "file": "09_Statik_marshrutlashni_sozlash_va_tekshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "amaliy", "num": 9, "prog": "tmb", "title": "Configuring and verifying static routing", "lead": "A bank network: the Andijan branch, the head office in Tashkent and the data centre. The interfaces are configured, but the routers “don't know” each other's LANs. Today you will write static and default routes in the consoles of three routers, check both directions with ping and traceroute, then configure a floating static route for a 4G backup link and try “cutting” the main link. At the end — a script that automatically calculates the routes for the whole network.", "duration": "2 academic hours (80 minutes)", "goals": ["determine from the topology and address plan which routes each router needs", "write and remove next-hop, exit-interface, default and floating static routes in Cisco IOS", "check the configuration with show ip route, show ip route &lt;address&gt;, show ip interface brief, ping (with source) and traceroute", "recognize “there but no way back”, routing loop and “black hole” errors by their symptoms", "set up automatic failover to the backup link with a floating static route when the main link fails", "write longest prefix match, AD selection, routing table analysis and a configuration generator in Python"], "plan": ["Configuring and verifying static routing"], "file": "09_Statik_marshrutlashni_sozlash_va_tekshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can see what routes each router needs from the topology and address plan</li><li>In Cisco IOS, you can write and delete next-hop, output interface, standard and floating static routes</li><li>show ip route, show &lt;location&gt;You can check the configuration with show ip interface brief, ping (with source) and traceroute</li><li>There's no going back, there's no coming back, and you can detect looping errors and black hole errors by their markings.</li><li>You can set up a floating static to automatically switch to the backup channel when the main channel is disconnected</li><li>You can write the longest prefix, AD selector, routing table analyzer and configuration generator in Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Configuring and verifying static routing</li></ol></div></div><div class="pyto"><p>Half of the errors in static routing are for one reason: the admin writes only a bounce path. <b>two-way</b> Test: the request must reach the destination and the response must return. As you write each route, ask yourself: Where is the router on the opposite side sending the response?</p></div></section>
-<div class="hook"><b class="q">The question comes, the answer is no. How?</b><p>The branch manager sent the following message to the central server: <code>ip route 192.168.3.0 255.255.255.0 10.0.12.2</code>The router in the data center also has a path to the server. <code>192.168.1.0/24</code> The result is that the server receives a request, the server responds, and the response on the router says "no path found". <code>Request timed out</code>The administrator spends hours checking their router, when the problem is somewhere else.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>determine from the topology and address plan which routes each router needs</li><li>write and remove next-hop, exit-interface, default and floating static routes in Cisco IOS</li><li>check the configuration with show ip route, show ip route &lt;address&gt;, show ip interface brief, ping (with source) and traceroute</li><li>recognize “there but no way back”, routing loop and “black hole” errors by their symptoms</li><li>set up automatic failover to the backup link with a floating static route when the main link fails</li><li>write longest prefix match, AD selection, routing table analysis and a configuration generator in Python</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Configuring and verifying static routing</li></ol></div></div><div class="pyto"><p>Half the mistakes in static routing come from one cause: the administrator writes only the “outbound” path. Ping is a <b>two-way</b> test: the request must reach the destination and the reply must come back. After writing each route, ask yourself: “Where will the router on the other side send the reply?”</p></div></section>
+<div class="hook"><b class="q">The request arrives but the reply does not. How come?</b><p>A branch administrator wrote a route to the central server: <code>ip route 192.168.3.0 255.255.255.0 10.0.12.2</code>. The central router also has a route to the server. But the data center router knows nothing about the branch network <code>192.168.1.0/24</code>. So the request reaches the server, the server replies, and the router discards the reply with “no route found”. At the branch: <code>Request timed out</code>. The administrator checks their own router for hours, although the problem is somewhere else entirely. Today you will create exactly such situations with your own hands and fix them.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,11 +664,11 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 9.1 Static route commands</div>
-  <table><thead><tr><th>Aim</th><th>The Cisco IOS</th></tr></thead><tbody>
-    <tr><td>through Next-hop</td><td><code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code></td></tr>
-    <tr><td>Through the exit interface</td><td><code>ip route 192.168.3.0 255.255.255.0 Serial0/0/1</code></td></tr>
-    <tr><td>The default</td><td><code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 9.1. Static route commands</div>
+  <table><thead><tr><th>Aim</th><th>Cisco IOS</th></tr></thead><tbody>
+    <tr><td>Via next-hop</td><td><code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code></td></tr>
+    <tr><td>Via exit interface</td><td><code>ip route 192.168.3.0 255.255.255.0 Serial0/0/1</code></td></tr>
+    <tr><td>Default</td><td><code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code></td></tr>
     <tr><td>Floating (backup)</td><td><code>ip route 0.0.0.0 0.0.0.0 10.0.21.2 200</code></td></tr>
     <tr><td>Turn off</td><td><code>no ip route 192.168.3.0 255.255.255.0 10.0.23.2</code></td></tr>
     <tr><td>Check</td><td><code>show ip route static</code>, <code>show ip route 192.168.3.10</code>, <code>show running-config | include ip route</code></td></tr>
@@ -692,29 +692,29 @@ Find-NetRoute -RemoteIPAddress 192.168.3.10</pre></div>
   </script></div>
 </section>
 
-<section class="sec" data-toc="Static routing enabled" data-sub="Practical 9">
+<section class="sec" data-toc="Static routing in practice" data-sub="Practical 9">
   <h2>Configuring and verifying static routing</h2>
-  <p class="lead-p">The topology: <b>R1</b> The Andijan branch (LAN1) <code>192.168.1.0/24</code>), <b>R2</b> The central office of Tashkent (LAN2) <code>192.168.2.0/24</code>, Internet output; the NAT preconfigured provider in R2 returns responses to R2), <b>R3</b> data center (LAN3 <code>192.168.3.0/24</code>There's a main optical channel between R1R2 and the 4G backup channel.</p>
-  <div class="table-wrap"><div class="cap">Table 9.2 Address plan (interfaces configured and enabled)</div>
-  <table><thead><tr><th>Router</th><th>Interface</th><th>Address</th><th>Where to</th></tr></thead><tbody>
-    <tr><td rowspan="3">R1 (Andijan) is</td><td>G0 / 0</td><td><code>192.168.1.1/24</code></td><td>LAN1, PC1 = .10 is the</td></tr>
-    <tr><td>and S0/0/0</td><td><code>10.0.12.1/30</code></td><td>R2, main optics</td></tr>
-    <tr><td>G0 / 1</td><td><code>10.0.21.1/30</code></td><td>R2 , 4G backup</td></tr>
-    <tr><td rowspan="5">R2 (Tashkent) is</td><td>G0 / 0</td><td><code>192.168.2.1/24</code></td><td>LAN2 , SRV = .10</td></tr>
-    <tr><td>and S0/0/0</td><td><code>10.0.12.2/30</code></td><td>R1, main</td></tr>
-    <tr><td>G0 / 2</td><td><code>10.0.21.2/30</code></td><td>R1 , backup</td></tr>
-    <tr><td>S0 / 0/1</td><td><code>10.0.23.1/30</code></td><td>R3</td></tr>
-    <tr><td>G0 / 1</td><td><code>203.0.113.2/30</code></td><td>Provider (ISP 203.0.113.1) is the</td></tr>
-    <tr><td rowspan="2">R3 (data center)</td><td>G0 / 0</td><td><code>192.168.3.1/24</code></td><td>LAN3 , DB = .10</td></tr>
-    <tr><td>S0 / 0/1</td><td><code>10.0.23.2/30</code></td><td>R2</td></tr>
+  <p class="lead-p">Topology: <b>R1</b> is the Andijan branch (LAN1 <code>192.168.1.0/24</code>), <b>R2</b> the Tashkent head office (LAN2 <code>192.168.2.0/24</code>, Internet exit; NAT is preconfigured on R2, so the provider returns replies to R2), <b>R3</b> the data center (LAN3 <code>192.168.3.0/24</code>, database server). Between R1 and R2 there is a main fiber link and a 4G backup link.</p>
+  <div class="table-wrap"><div class="cap">Table 9.2. Address plan (interfaces configured and enabled)</div>
+  <table><thead><tr><th>Router</th><th>Interface</th><th>Address</th><th>To</th></tr></thead><tbody>
+    <tr><td rowspan="3">R1 (Andijan)</td><td>G0/0</td><td><code>192.168.1.1/24</code></td><td>LAN1, PC1 = .10</td></tr>
+    <tr><td>S0/0/0</td><td><code>10.0.12.1/30</code></td><td>R2, main fiber</td></tr>
+    <tr><td>G0/1</td><td><code>10.0.21.1/30</code></td><td>R2, 4G backup</td></tr>
+    <tr><td rowspan="5">R2 (Tashkent)</td><td>G0/0</td><td><code>192.168.2.1/24</code></td><td>LAN2, SRV = .10</td></tr>
+    <tr><td>S0/0/0</td><td><code>10.0.12.2/30</code></td><td>R1, main</td></tr>
+    <tr><td>G0/2</td><td><code>10.0.21.2/30</code></td><td>R1, backup</td></tr>
+    <tr><td>S0/0/1</td><td><code>10.0.23.1/30</code></td><td>R3</td></tr>
+    <tr><td>G0/1</td><td><code>203.0.113.2/30</code></td><td>Provider (ISP 203.0.113.1)</td></tr>
+    <tr><td rowspan="2">R3 (Data center)</td><td>G0/0</td><td><code>192.168.3.1/24</code></td><td>LAN3, DB = .10</td></tr>
+    <tr><td>S0/0/1</td><td><code>10.0.23.2/30</code></td><td>R2</td></tr>
   </tbody></table></div>
 
-  <h3>Model assignment 1. who needs what kind of route?</h3>
+  <h3>Worked example 1. Who needs which route?</h3>
   <ol class="steps">
-    <li><div class="st-title">Count unknown networks for each router</div><p>Each router only knows the (C) networks it is connected to. R1 doesn't know: LAN2, LAN3, Internet. R2 doesn't know:LAN1, LAN3, Internet. R3 doesn't know:Lan1, LAN2, Internet.</p></li>
-    <li><div class="st-title">Find the columns</div><p>There ' s only one way out of R1 and R3 (through R2) to them <b>by default</b> is: R1 → <code>10.0.12.2</code>, R3 → <code>10.0.23.1</code>.</p></li>
-    <li><div class="st-title">Center specific routes</div><p>In R2, the default is looking at the Internet, so LAN1 and LAN3 <b>specific</b> routes are required: <code>192.168.1.0/24 → 10.0.12.1</code>, <code>192.168.3.0/24 → 10.0.23.2</code>, <code>0.0.0.0/0 → 203.0.113.1</code>.</p></li>
-    <li><div class="st-title">Check the return path</div><p>PC1 → DB: R1 (default) → R2 (clear) → R3 (C). DB → PC1: R3 (default)→ R2 (clear), both of which are closed.</p></li>
+    <li><div class="st-title">List the “unknown” networks for each router</div><p>Each router knows only the networks connected to it (C). R1 does not know: LAN2, LAN3, the Internet. R2 does not know: LAN1, LAN3, the Internet. R3 does not know: LAN1, LAN2, the Internet.</p></li>
+    <li><div class="st-title">Find the stubs</div><p>R1 and R3 have only one way out (through R2), so a single <b>default</b> is enough for each: R1 → <code>10.0.12.2</code>, R3 → <code>10.0.23.1</code>.</p></li>
+    <li><div class="st-title">The hub: specific routes</div><p>On R2 the default points to the Internet, so <b>specific</b> routes are needed to LAN1 and LAN3: <code>192.168.1.0/24 → 10.0.12.1</code>, <code>192.168.3.0/24 → 10.0.23.2</code>, <code>0.0.0.0/0 → 203.0.113.1</code>.</p></li>
+    <li><div class="st-title">Check the return path</div><p>PC1 → DB: R1 (default) → R2 (specific) → R3 (C). DB → PC1: R3 (default) → R2 (specific) → R1 (C). Both directions are covered.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">full solution (5 commands)</span>R1(config)# ip route 0.0.0.0 0.0.0.0 10.0.12.2
 R2(config)# ip route 192.168.1.0 255.255.255.0 10.0.12.1
@@ -722,17 +722,17 @@ R2(config)# ip route 192.168.3.0 255.255.255.0 10.0.23.2
 R2(config)# ip route 0.0.0.0 0.0.0.0 203.0.113.1
 R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
 
-  <h3>4G backup channel (floating static)</h3>
+  <h3>Worked example 2. 4G backup link (floating static)</h3>
   <ol class="steps">
-    <li><div class="st-title">R1: backup by default</div><p><code>ip route 0.0.0.0 0.0.0.0 10.0.21.2 200</code>This entry will not appear in the table as long as there is an underlying default (AD 1).</p></li>
-    <li><div class="st-title">R2: path back to backup</div><p><code>ip route 192.168.1.0 255.255.255.0 10.0.21.1 200</code>If you forget this, when the channel breaks, the request goes through the backup, and the response goes to the broken channel... no, it doesn't go anywhere.</p></li>
-    <li><div class="st-title">Test: extend the channel</div><p>In R1 <code>interface s0/0/0</code> → <code>shutdown</code> (or Switch off optics on the simulator). <code>show ip route</code> in the <code>S* 0.0.0.0/0 [200/0] via 10.0.21.2</code> paydo bo‘ladi.</p></li>
-    <li><div class="st-title">Go back to</div><p><code>no shutdown</code> returns to the main route (AD 1), while the reserve leaves again and moves away. <code>tracert</code> and check with.</p></li>
+    <li><div class="st-title">R1: backup default</div><p><code>ip route 0.0.0.0 0.0.0.0 10.0.21.2 200</code>. While the main default (AD 1) exists, this entry does not enter the table.</p></li>
+    <li><div class="st-title">R2: backup return path</div><p><code>ip route 192.168.1.0 255.255.255.0 10.0.21.1 200</code>. If you forget this, when the link fails the request goes via the backup, while the reply heads for the broken link… no, it goes nowhere at all.</p></li>
+    <li><div class="st-title">Test: cut the link</div><p>On R1, <code>interface s0/0/0</code> → <code>shutdown</code> (or the “Cut the fiber” button in the simulator). <code>show ip route</code> now shows <code>S* 0.0.0.0/0 [200/0] via 10.0.21.2</code>.</p></li>
+    <li><div class="st-title">Restore it</div><p><code>no shutdown</code>: the main route (AD 1) comes back and the backup “floats” out of the way again. Check with <code>tracert</code>.</p></li>
   </ol>
-  <div class="callout warn"><span class="ct">A delicate place in real life</span><p>Floating static only <b>interface or next-hop is missing</b> If the optics are on the provider's side, but the interface is up (e.g., connected to a media converter via Ethernet), the router won't notice it. <b>IP SLA + track</b> This can be done either by using a dynamic protocol (e.g., pinging a remote location continuously) or a dynamic protocol.</p></div>
+  <div class="callout warn"><span class="ct">A subtle point in real life</span><p>A floating static works only <b>when the interface or next-hop disappears</b>. If the fiber “dies” on the provider side while the interface stays up (for example, when connected over Ethernet to a media converter), the router does not notice. In that case Cisco uses <b>IP SLA + track</b> (for example, constantly pinging a remote address) or a dynamic protocol.</p></div>
 
-  <h3>Laboratory: bank network three router console</h3>
-  <p>Select a router and work on the console. The shortcuts will work: <code>en</code>, <code>conf t</code>, <code>sh ip ro</code>, <code>sh ip int br</code>, <code>int s0/0/0</code>, <code>no shut</code>, <code>do sh ip ro</code>. Extended ping: <code>ping 192.168.3.10 source g0/0</code>. Testing between computers through the test panel from Hosts at the bottom (Windows ping and tracert). Tasks are set automatically as changes occur.</p>
+  <h3>Lab: a bank network with three router consoles</h3>
+  <p>Choose a router and work in the console. Abbreviations work: <code>en</code>, <code>conf t</code>, <code>sh ip ro</code>, <code>sh ip int br</code>, <code>int s0/0/0</code>, <code>no shut</code>, <code>do sh ip ro</code>. Extended ping: <code>ping 192.168.3.10 source g0/0</code>. Tests between computers go through the “Test from hosts” panel below (Windows ping and tracert). Tasks are ticked off automatically as you make changes.</p>
   <div class="card" id="a09-lab">
     <style>
       #a09-lab svg{width:100%;height:auto;display:block}
@@ -764,20 +764,20 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
       #a09-lab .a09-ho{margin-top:8px;font:12px/1.5 var(--f-mono);background:#05080F;color:#CFFFE3;border-radius:10px;padding:10px 12px;white-space:pre-wrap;min-height:90px;border:1px solid #1B2440}
     </style>
     <h4 style="margin-top:0">:ik-tarmoq: Bank network: R1 — R2 — R3</h4>
-    <svg viewBox="0 0 700 250" role="img" aria-label="R1, R2, R3, ISP and three LAN schemes">
+    <svg viewBox="0 0 700 250" role="img" aria-label="Diagram: R1, R2, R3, ISP and three LANs">
       <line class="lk a09-L12" x1="175" y1="112" x2="295" y2="112"/>
       <line class="lk bk a09-B12" x1="175" y1="136" x2="295" y2="136"/>
       <line class="lk a09-L23" x1="405" y1="124" x2="525" y2="124"/>
       <line class="lk a09-WAN" x1="350" y1="100" x2="350" y2="52"/>
       <line class="lk" x1="120" y1="148" x2="120" y2="192"/><line class="lk" x1="350" y1="148" x2="350" y2="192"/><line class="lk" x1="580" y1="148" x2="580" y2="192"/>
-      <text class="lb" x="235" y="106" text-anchor="middle">and optics 10.0.12.0/30</text>
-      <text class="lb" x="235" y="150" text-anchor="middle">4G 10.0.21.0 / 30 , and</text>
+      <text class="lb" x="235" y="106" text-anchor="middle">fiber 10.0.12.0/30</text>
+      <text class="lb" x="235" y="150" text-anchor="middle">4G 10.0.21.0/30</text>
       <text class="lb" x="465" y="117" text-anchor="middle">10.0.23.0/30</text>
       <text class="lb" x="356" y="80">203.0.113.0/30</text>
       <g class="nd"><rect x="290" y="12" width="120" height="40" rx="8" style="stroke:#A78BFA"/><text x="350" y="29" text-anchor="middle">ISP</text><text class="s" x="350" y="44" text-anchor="middle">Internet 8.8.8.8</text></g>
-      <g class="nd"><rect x="65" y="100" width="110" height="48" rx="8"/><text x="120" y="120" text-anchor="middle">R1 from Andijan</text><text class="s a09-sR1" x="120" y="138" text-anchor="middle">0 static</text></g>
-      <g class="nd"><rect x="295" y="100" width="110" height="48" rx="8"/><text x="350" y="120" text-anchor="middle">R2 Tashkent district</text><text class="s a09-sR2" x="350" y="138" text-anchor="middle">0 static</text></g>
-      <g class="nd"><rect x="525" y="100" width="110" height="48" rx="8"/><text x="580" y="120" text-anchor="middle">R3 Center of data</text><text class="s a09-sR3" x="580" y="138" text-anchor="middle">0 static</text></g>
+      <g class="nd"><rect x="65" y="100" width="110" height="48" rx="8"/><text x="120" y="120" text-anchor="middle">R1 Andijan</text><text class="s a09-sR1" x="120" y="138" text-anchor="middle">0 static</text></g>
+      <g class="nd"><rect x="295" y="100" width="110" height="48" rx="8"/><text x="350" y="120" text-anchor="middle">R2 Tashkent</text><text class="s a09-sR2" x="350" y="138" text-anchor="middle">0 static</text></g>
+      <g class="nd"><rect x="525" y="100" width="110" height="48" rx="8"/><text x="580" y="120" text-anchor="middle">R3 Data center</text><text class="s a09-sR3" x="580" y="138" text-anchor="middle">0 static</text></g>
       <g class="nd h"><rect x="55" y="192" width="130" height="40" rx="8"/><text x="120" y="209" text-anchor="middle">LAN1 · PC1</text><text class="s" x="120" y="224" text-anchor="middle">192.168.1.10</text></g>
       <g class="nd h"><rect x="285" y="192" width="130" height="40" rx="8"/><text x="350" y="209" text-anchor="middle">LAN2 · SRV</text><text class="s" x="350" y="224" text-anchor="middle">192.168.2.10</text></g>
       <g class="nd h"><rect x="515" y="192" width="130" height="40" rx="8"/><text x="580" y="209" text-anchor="middle">LAN3 · DB</text><text class="s" x="580" y="224" text-anchor="middle">192.168.3.10</text></g>
@@ -788,22 +788,22 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
         <div class="a09-t"><pre class="a09-o on" data-d="R1"></pre><pre class="a09-o" data-d="R2"></pre><pre class="a09-o" data-d="R3"></pre>
           <div class="a09-in"><span class="a09-p"></span><input aria-label="IOS command" autocomplete="off" spellcheck="false"></div></div>
       </div>
-      <div class="a09-ms"><b>Roles and responsibilities</b> <span class="a09-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span><ol>
-        <li data-k="o1">PC1 → SRV (192.168.2.10) ping was successful</li>
-        <li data-k="o2">PC1 → DB (192.168.3.10) ping was successful</li>
-        <li data-k="o3">DB → Internet (8.8.8.8) ping was successful</li>
-        <li data-k="o4">Reserve: 0.0.0.0/0 via 10.0.21.2 in R1 and 192.168.1.0/24 via 10.0.21.1 in R2, both of which are AD &gt; 1</li>
-        <li data-k="o5">Ping PC1 → DB when the optics are off</li>
-        <li data-k="o6">When the optics are restored , tracert PC1 → DB again via 10.0.12.2</li>
+      <div class="a09-ms"><b>Tasks</b> <span class="a09-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span><ol>
+        <li data-k="o1">PC1 → SRV (192.168.2.10) ping succeeds</li>
+        <li data-k="o2">PC1 → DB (192.168.3.10) ping succeeds</li>
+        <li data-k="o3">DB → Internet (8.8.8.8) ping succeeds</li>
+        <li data-k="o4">Backup: 0.0.0.0/0 via 10.0.21.2 on R1 and 192.168.1.0/24 via 10.0.21.1 on R2, both with AD &gt; 1</li>
+        <li data-k="o5">With the fiber cut, PC1 → DB ping works</li>
+        <li data-k="o6">After the fiber is restored, tracert PC1 → DB goes via 10.0.12.2 again</li>
       </ol></div>
     </div>
     <div class="a09-ht">
       <b style="align-self:center">:ik-kompyuter: Testing from the hosts</b>
-      <label>Source<select class="a09-hs"><option value="PC1">This is a list of all the different ways</option><option value="SRV">This is the SRV 192.168.2.10</option><option value="DB">192.168.3.10</option></select></label>
-      <label>Address<select class="a09-hd"><option value="192.168.2.10">This is the SRV 192.168.2.10</option><option value="192.168.3.10" selected>192.168.3.10</option><option value="192.168.1.10">This is a list of all the different ways</option><option value="8.8.8.8">Internet 8.8.8.8</option><option value="10.0.23.2">R3 S0/0/1 10.0.23.2 is</option></select></label>
+      <label>Source<select class="a09-hs"><option value="PC1">PC1 192.168.1.10</option><option value="SRV">SRV 192.168.2.10</option><option value="DB">DB 192.168.3.10</option></select></label>
+      <label>Address<select class="a09-hd"><option value="192.168.2.10">SRV 192.168.2.10</option><option value="192.168.3.10" selected>DB 192.168.3.10</option><option value="192.168.1.10">PC1 192.168.1.10</option><option value="8.8.8.8">Internet 8.8.8.8</option><option value="10.0.23.2">R3 S0/0/1 10.0.23.2</option></select></label>
       <button class="btn sm primary a09-hp" type="button">ping</button><button class="btn sm a09-hr" type="button">tracert</button>
     </div>
-    <div class="a09-ho">Select the source and destination, then click ping or tracert.</div>
+    <div class="a09-ho">Choose the source and destination, then press ping or tracert.</div>
   </div>
   <script>
   (function(){
@@ -974,7 +974,7 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
   })();
   </script>
 
-  <h3>Test work: first prediction, then laboratory testing</h3>
+  <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Go to path only","task":"<p>Toza holatda faqat R1 ga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.2</code> va R2 ga <code>ip route 192.168.3.0 255.255.255.0 10.0.23.2</code> yozing. PC1 → DB ping.</p>","predict":{"q":"Natija?","o":["Request timed out response disappears in R3","Destination host unreachable","Javob keladi","General failure"],"a":0},"result":"<i>Request timed out.</i>","why":"So‘rov DB ga yetadi. DB javobni R3 ga beradi, R3 da 192.168.1.0/24 ga ham, default ga ham yozuv yo‘q — paket tashlanadi. R3 hatto xabar ham qaytara olmaydi (unga ham yo‘l yo‘q).","more":"tracert also has a 12 jump (R1, R2, see if they respond have access to PC1), and the rest is *."},
    {"t":"Marshrut halqasi","task":"<p>R2 dagi default’ni o‘chirib, o‘rniga <code>ip route 0.0.0.0 0.0.0.0 10.0.12.1</code> yozing (R1 ham R2 ga default qilgan). PC1 → 8.8.8.8 ping.</p>","predict":{"q":"What does Windows say?","o":["TTL expired in transit","Request timed out","Destination host unreachable","Javob keladi"],"a":0},"result":"<i>TTL expired in transit.</i>","why":"R1 sends the packet back to R2, and R2 sends it back to R1. Each time TTL drops, the router sends a message that \"time is up\" when it reaches 0.","more":"tracert da ikki manzil navbatma-navbat takrorlanadi: 192.168.1.1, 10.0.12.2, 10.0.12.1, 10.0.12.2… — halqaning klassik belgisi."},
@@ -985,9 +985,9 @@ R3(config)# ip route 0.0.0.0 0.0.0.0 10.0.23.1</pre>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Easy → hard: 6 of the tasks. <code>import ipaddress</code> It is possible. <code>input()</code> without invitation, as in the sample presentation.</p>
+  <p class="lead-p">Easy → hard: 6 tasks. <code>import ipaddress</code> is allowed. <code>input()</code> without a prompt, output as in the sample.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Command for three platforms" data-desc="One row: network/prefix next-hop. Select three rows: Cisco (ip route ...), Linux (sudo ip route add ... via ...), Windows (route -p add ... mask ... ...). The first row is the name of your network, and the second row is the name of the network you are connected to." data-stdin="192.168.3.0/24 10.0.23.2">
+  <div class="w-py" id="py-1" data-title="1. A command for three platforms" data-desc="One line: “tarmoq/prefiks next-hop”. Print three lines: Cisco (ip route …), Linux (sudo ip route add … via …), Windows (route -p add … mask … …)." data-stdin="192.168.3.0/24 10.0.23.2">
   <script type="text/plain" class="kod">
 import ipaddress
 cidr, nh = input().split()
@@ -1002,7 +1002,7 @@ print(f"sudo ip route add {net} via {nh}")
 print(f"route -p add {net.network_address} mask {net.netmask} {nh}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2 , The longest prefix" data-desc="n, followed by n rows of network/prefix next-hop, and finally the address. Print the next-hop of the record with the longest matching prefix as address -> next-hop (network). If no record is matched No route: packet discarded" data-stdin="4\n0.0.0.0/0 203.0.113.1\n10.1.0.0/16 10.0.0.2\n10.1.20.0/24 10.0.1.2\n10.1.20.128/25 10.0.0.2\n10.1.20.200">
+  <div class="w-py" id="py-2" data-title="2. Longest prefix" data-desc="n, then n lines “tarmoq/prefiks next-hop”, and an address at the end. Print the next-hop of the entry with the longest matching prefix as “manzil -> next-hop (tarmoq)”. If no entry matches, print “Marshrut yo‘q: paket tashlanadi”." data-stdin="4\n0.0.0.0/0 203.0.113.1\n10.1.0.0/16 10.0.0.2\n10.1.20.0/24 10.0.1.2\n10.1.20.128/25 10.0.0.2\n10.1.20.200">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1024,7 +1024,7 @@ else:
     print(f"{d} -> {nh} ({net})")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Competition on AD" data-desc="n, followed by an n-row source network/prefix next-hop (source: connected, static, ebgp, eigrp, ospf, rip, ibgp). For each network (in the order of first occurrence), extract the entry that falls in the table: network -> next-hop (source, AD X) . If AD is equal to the first one." data-stdin="4\nrip 10.5.0.0/16 10.0.0.9\nospf 10.5.0.0/16 10.0.0.5\nstatic 192.168.3.0/24 10.0.23.2\nstatic 10.5.0.0/16 10.9.9.2">
+  <div class="w-py" id="py-3" data-title="3. Selection by AD" data-desc="n, then n lines “manba tarmoq/prefiks next-hop” (source: connected, static, ebgp, eigrp, ospf, rip, ibgp). For each network (in order of first appearance) print the entry that enters the table: “tarmoq -> next-hop (manba, AD X)”. If ADs are equal, the first one." data-stdin="4\nrip 10.5.0.0/16 10.0.0.9\nospf 10.5.0.0/16 10.0.0.5\nstatic 192.168.3.0/24 10.0.23.2\nstatic 10.5.0.0/16 10.9.9.2">
   <script type="text/plain" class="kod">
 AD = {"connected": 0, "static": 1, "ebgp": 20, "eigrp": 90,
       "ospf": 110, "rip": 120, "ibgp": 200}
@@ -1049,7 +1049,7 @@ for net in tartib:
     print(f"{net} -> {nh} ({manba}, AD {AD[manba]})")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. show ip route analyst" data-desc="n, followed by show ip route output in row n. Output: Static: K, followed by network via next-hop (also default for each static entry), ending with either Default: next-hop or Defaults: none. Static rows start with S or S*." data-stdin="6\nGateway of last resort is 10.0.12.2 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 10.0.12.2\nC        10.0.12.0/30 is directly connected, Serial0/0/0\nL        10.0.12.1/32 is directly connected, Serial0/0/0\nS        192.168.3.0/24 [1/0] via 10.0.12.2\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0">
+  <div class="w-py" id="py-4" data-title="4. show ip route analyzer" data-desc="n, then n lines of show ip route output. Print “Statik: K”, then “tarmoq via next-hop” for each static entry (in table order, including the default), and finally “Default: next-hop” or “Default: yo‘q”. Static lines start with “S” or “S*”." data-stdin="6\nGateway of last resort is 10.0.12.2 to network 0.0.0.0\nS*    0.0.0.0/0 [1/0] via 10.0.12.2\nC        10.0.12.0/30 is directly connected, Serial0/0/0\nL        10.0.12.1/32 is directly connected, Serial0/0/0\nS        192.168.3.0/24 [1/0] via 10.0.12.2\nC        192.168.1.0/24 is directly connected, GigabitEthernet0/0">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1071,7 +1071,7 @@ for s in statik:
 print("Default:", default)
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Traffic monitor and ring detector" data-desc="n, followed by n rows of router network next (hereinafter neighbor router name or local). Last row is primary_router network. Each router first searches for a specific network, at least 0.0.0.0/0. Output: Road: R1 -> R2 -> R3 (when reaching local), Circle: R1 -> R2. RX." data-stdin="4\nR1 0.0.0.0/0 R2\nR2 192.168.3.0/24 R3\nR2 192.168.1.0/24 R1\nR3 192.168.3.0/24 local\nR1 192.168.3.0/24">
+  <div class="w-py" id="py-5" data-title="5. Path tracer and loop detector" data-desc="n, then n lines “router tarmoq keyingi” (keyingi is the neighbor router's name or “local”). The last line holds “boshlang‘ich_router tarmoq”. On each router look for the exact network first, otherwise 0.0.0.0/0. Output: “Yo‘l: R1 -> R2 -> R3” (when local is reached), “Halqa: R1 -> R2 -> R1” (if a router repeats, ending with the repeated router) or “Marshrut yo‘q: RX”." data-stdin="4\nR1 0.0.0.0/0 R2\nR2 192.168.3.0/24 R3\nR2 192.168.1.0/24 R1\nR3 192.168.3.0/24 local\nR1 192.168.3.0/24">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1100,7 +1100,7 @@ while True:
     cur = nxt
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Shortage of routes" data-desc="n, then n row router LAN (each router with its own LAN), m, then m row router network (static routes; 0.0.0.0/0 default). For each router, subtract which of the other routers' LANs has no route (definite or default): R: OK or R: none LAN1, LAN2 (in order of insertion of LANs)." data-stdin="3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n3\nR1 0.0.0.0/0\nR2 192.168.3.0/24\nR3 0.0.0.0/0">
+  <div class="w-py" id="py-6" data-title="6. Missing routes" data-desc="n, then n lines “router LAN” (each router with its own LAN), m, then m lines “router tarmoq” (static routes; 0.0.0.0/0 is the default). For each router print which of the other routers' LANs it has no route to (specific or default): “R: OK” or “R: yo‘q — LAN1, LAN2” (LANs in input order)." data-stdin="3\nR1 192.168.1.0/24\nR2 192.168.2.0/24\nR3 192.168.3.0/24\n3\nR1 0.0.0.0/0\nR2 192.168.3.0/24\nR3 0.0.0.0/0">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1125,15 +1125,15 @@ for r, own in lan:
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
-  <div class="table-wrap"><table><thead><tr><th>Error</th><th>Indicator</th><th>Diagnosis and Solution</th></tr></thead><tbody>
-    <tr><td>There is no way back</td><td><code>Request timed out</code>; end of tracert *</td><td>On opposite-side routers <code>show ip route &lt;manba&gt;</code></td></tr>
-    <tr><td>Remote location as next-hop</td><td>Route to <code>show run</code> There's also <code>show ip route</code> not available</td><td>Next-hop direct neighbor interface</td></tr>
-    <tr><td>Mask and network incompatible: <code>ip route 192.168.3.10 255.255.255.0 …</code></td><td><code>%Inconsistent address and mask</code></td><td>Enter the network address: <code>192.168.3.0</code></td></tr>
-    <tr><td>Two routers default to each other</td><td><code>TTL expired in transit</code>, repeat in tracert</td><td>Default provider-only on the Hub</td></tr>
-    <tr><td>Floating on one side only</td><td>Request goes, no response when the channel is disconnected</td><td>Reserve two-sided</td></tr>
-    <tr><td><code>copy run start</code> forgotten</td><td>Routes will disappear when the router restarts</td><td>Save after each change</td></tr>
+  <div class="table-wrap"><table><thead><tr><th>Error</th><th>Indicator</th><th>Diagnosis and fix</th></tr></thead><tbody>
+    <tr><td>No return path</td><td><code>Request timed out</code>; tracert ends with “*”</td><td><code>show ip route &lt;source&gt;</code> on the routers on the other side</td></tr>
+    <tr><td>A remote address as the next-hop</td><td>The route is in <code>show run</code> but not in <code>show ip route</code></td><td>The next-hop is the interface of a directly adjacent neighbor</td></tr>
+    <tr><td>Mask and network do not match: <code>ip route 192.168.3.10 255.255.255.0 …</code></td><td><code>%Inconsistent address and mask</code></td><td>Write the network address: <code>192.168.3.0</code></td></tr>
+    <tr><td>Two routers with defaults pointing at each other</td><td><code>TTL expired in transit</code>, repeating hops in tracert</td><td>The default in the center only toward the provider</td></tr>
+    <tr><td>Floating on one side only</td><td>When the link fails, the request goes out but no reply comes</td><td>Backup on both sides</td></tr>
+    <tr><td><code>copy run start</code> forgotten</td><td>The routes are lost after the router reboots</td><td>Save after every change</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-7" data-bug data-title="Bug hunt: the longest prefix function" data-desc="The program takes n network/prefix next-hop and the address, returns the next-hop of the longest matching prefix (if not drop). There are 3 errors: one in comparison , one in selection , and one in nonresult." data-stdin="3\n0.0.0.0/0 ISP\n10.1.0.0/16 R2\n10.1.20.0/24 R3\n10.1.20.5">
+  <div class="w-py" id="py-7" data-bug data-title="Bug hunt: longest prefix function" data-desc="The program takes n “tarmoq/prefiks next-hop” lines and an address, and prints the next-hop of the longest matching prefix (“drop” if there is none). There are 3 bugs: one in the comparison, one in the selection, one in the no-result case." data-stdin="3\n0.0.0.0/0 ISP\n10.1.0.0/16 R2\n10.1.20.0/24 R3\n10.1.20.5">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1167,13 +1167,13 @@ print(eng[1] if eng else "drop")
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: static route generator</h3>
-    <p>A script that automatically creates a configuration from the topology small SDN controller. Input: n, then n rows <code>ROUTER ip/prefiks ip/prefiks …</code> (router interfaces). When two routers share a network, they are adjacent. The prefix is less than 30 (&lt; 30) networks LAN. rules: <span class="xp">+ 70 XP</span></p>
+    <p>A script that automatically builds the configuration from a topology, a small “SDN controller”. Input: n, then n lines <code>ROUTER ip/prefiks ip/prefiks …</code> (the router's interfaces). Two routers that share a network are neighbors. Networks with a prefix shorter than 30 (&lt; 30) are LANs. Rules: <span class="xp">+70 XP</span></p>
     <ol class="num-list">
-      <li>Router (stub) with only one neighbor single row: <code> ip route 0.0.0.0 0.0.0.0 QO‘SHNI_IP</code>.</li>
-      <li>Others for each non-existing LAN (in ascending order of the LAN network address) <code> ip route TARMOQ MASKA NH</code>, the public network IP of the first neighbor on the path with the least hop to NH LAN (the next neighbor that came before in order if it is equal to ).</li>
-      <li>Each router block <code>NOM:</code> commands start with a single space.</li>
+      <li>A router with only one neighbor (stub) gets one line: <code> ip route 0.0.0.0 0.0.0.0 QO‘SHNI_IP</code>.</li>
+      <li>Others: for each LAN they do not have (in ascending order of LAN network address) <code> ip route TARMOQ MASKA NH</code>, where NH is the IP, in the shared network, of the first neighbor on the path with the fewest hops to the LAN (ties: the neighbor that came first in input order).</li>
+      <li>Each router block starts with the line <code>NOM:</code> (in input order), and the commands start with one space.</li>
     </ol>
-    <div class="w-py" id="py-8" data-title="Configuration tool" data-stdin="3\nR1 192.168.1.1/24 10.0.12.1/30\nR2 192.168.2.1/24 10.0.12.2/30 10.0.23.1/30\nR3 192.168.3.1/24 10.0.23.2/30" data-rows="20">
+    <div class="w-py" id="py-8" data-title="Configuration generator" data-stdin="3\nR1 192.168.1.1/24 10.0.12.1/30\nR2 192.168.2.1/24 10.0.12.2/30 10.0.23.1/30\nR3 192.168.3.1/24 10.0.23.2/30" data-rows="20">
     <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1238,7 +1238,7 @@ for r in nomlar:
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"The branch router only exits through the hub.","o":["One default route to the center","A separate route for each branch in the center","Nothing is connected","Floating static"],"a":0,"e":"A single default is enough for a stub network, and it's easy to manage."},
    {"q":"<code>ip route 192.168.3.10 255.255.255.0 10.0.23.2</code> kiritilsa?","o":["% Inconsistent address and mask","Marshrut qo‘shiladi","Next-hop xatosi","Interfeys o‘chadi"],"a":0,"e":"The network address does not match the mask (there are host bits)."},
-   {"q":"tracert natijasida <code>10.0.12.1</code> va <code>10.0.12.2</code> navbatma-navbat takrorlanmoqda. Bu nima?","o":["Marshrut halqasi","There is no way back","Kanal yuklangan","DNS xatosi"],"a":0,"e":"The two routers are redirecting to each other rotating until the end of TTL."},
+   {"q":"tracert natijasida <code>10.0.12.1</code> va <code>10.0.12.2</code> navbatma-navbat takrorlanmoqda. Bu nima?","o":["Marshrut halqasi","No return path","Kanal yuklangan","DNS xatosi"],"a":0,"e":"The two routers are redirecting to each other rotating until the end of TTL."},
    {"q":"Floating default is written in R1 for the backup channel.","o":["Back up path on the opposite router","R1 with second default AD 1","Hech narsa","OSPF yoqish"],"a":0,"e":"The response packets must also return through the backup channel."},
    {"q":"What is the command to check LAN-to-LAN connection from a router?","o":["ping 192.168.3.10 source g0/0","ping 192.168.3.10","show ip route","traceroute 192.168.1.1"],"a":0,"e":"Taking a LAN interface as the source The response should return to the LAN1 address, which means that the return path is also tested."}]
   </script></div>
@@ -1247,25 +1247,25 @@ for r in nomlar:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How do you determine which routers need what static paths in a topology?</summary><p>Counting networks that each router doesn't know about (unconnected); default to stub routers; exact routes to transit routers; check the return path for each route.</p></details>
-    <details class="qa"><summary>What's the difference between routing through a next-hop and an exit interface?</summary><p>Next-hop finds an interface with a neighboring IP address, recursive search; output interface packet directly to the interface, convenient for point-to-point channels that cause ARP problems on Ethernet.</p></details>
-    <details class="qa"><summary>When does a static route go off the table?</summary><p>If the exit interface is down or next-hop is no longer directly connected to the network (recursive search failed).</p></details>
-    <details class="qa"><summary>How does floating static work, and what are its limitations?</summary><p>Since AD is large, it doesn't get mapped as long as the primary route exists; it does if the primary is lost.</p></details>
-    <details class="qa"><summary>What are the reasons given by Request timed out, Destination host unreachable and TTL expired in transit?</summary><p>Timed out failed to return a response (often with no way back); unreachable any router said no route; TTL expired route loop.</p></details>
-    <details class="qa"><summary>What is Extended Ping for?</summary><p>Testing the router's LAN interface as a source, just like user traffic The return path is also tested to the LAN address.</p></details>
-    <details class="qa"><summary>Why might the routes in show ip route and show running-config be different?</summary><p>All commands written in running-config ; ip route are currently active, next-hoped to reach and AD wins.</p></details>
-    <details class="qa"><summary>What do you need to use Linux as a router?</summary><p>Enable IP forwarding (<code>net.ipv4.ip_forward=1</code>), routes (<code>ip route add</code>), firewall policies, and making them permanent.</p></details>
+    <details class="qa"><summary>How do you determine from the topology which routers need which static routes?</summary><p>List the networks each router does not know (not connected); defaults for stub routers; specific routes for transit routers; check the return path for every direction.</p></details>
+    <details class="qa"><summary>What is the difference between a next-hop route and an exit-interface route?</summary><p>Next-hop: a neighbor's IP address, the interface is found by recursive lookup. Exit interface: the packet goes straight to the interface; handy for point-to-point links, but causes ARP problems on Ethernet.</p></details>
+    <details class="qa"><summary>When does a static route leave the table?</summary><p>When the exit interface goes down or the next-hop is no longer in a directly connected network (the recursive lookup fails).</p></details>
+    <details class="qa"><summary>How does a floating static work and what is its limitation?</summary><p>Because its AD is higher, it does not enter the table while the main route exists; it enters when the main one is lost. It only notices the loss of an interface or next-hop: end-to-end connectivity needs IP SLA.</p></details>
+    <details class="qa"><summary>What causes do “Request timed out”, “Destination host unreachable” and “TTL expired in transit” point to?</summary><p>Timed out: no reply came back (often there is no return path); unreachable: some router said “no route”; TTL expired: a routing loop.</p></details>
+    <details class="qa"><summary>What is extended ping for?</summary><p>To test like user traffic by taking the router's LAN interface as the source, so the return path to the LAN address is checked too.</p></details>
+    <details class="qa"><summary>Why can the routes in show ip route and show running-config differ?</summary><p>running-config holds all the commands entered; ip route holds the entries that are active now, have a reachable next-hop and win on AD.</p></details>
+    <details class="qa"><summary>What is needed to use Linux as a router?</summary><p>Enabling IP forwarding (<code>net.ipv4.ip_forward=1</code>), routes (<code>ip route add</code>), firewall rules, and making them persistent.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Learn routing methods and draw static/dynamic routing schemes.</b> (6 hours)</p>
+  <p>Independent work topic from the course syllabus: <b>“Studying routing methods and drawing static/dynamic routing diagrams.”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>Gather your variant topology in the Cisco Packet Tracer (or draw it on draw.io) and create an address map.</li>
-    <li>Write static routes for each router; append ping and tracert results between all LANs.</li>
-    <li>Set floating static for the backup channel, disconnect the main channel and see what happens <code>show ip route</code> and <code>tracert</code> I'm going to prove it.</li>
-    <li>Compare the configuration to what your Boss level script output.</li>
+    <li>Build the topology of your variant in Cisco Packet Tracer (or draw it in draw.io) and make an address plan.</li>
+    <li>Write static routes for every router; attach ping and tracert results between all LANs.</li>
+    <li>Configure a floating static for the backup link, cut the main link and prove the result with <code>show ip route</code> and <code>tracert</code>.</li>
+    <li>Compare the configuration with what your Boss level script produces.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Zanjir: Andijon — Namangan — Toshkent, har birida LAN; Toshkentda Internet; Andijon–Toshkent zaxira kanal.",
@@ -1283,23 +1283,23 @@ for r in nomlar:
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Topology and location plan are correct, schematic is clear</td><td>1</td></tr>
-    <tr><td>Static routes complete: ping is two-way between all LANs</td><td>2</td></tr>
-    <tr><td>Floating static two-way, channel breaking test proven</td><td>1</td></tr>
-    <tr><td>Report: show ip route, tracert results compared to the script</td><td>1</td></tr>
+    <tr><td>The topology and address plan are correct, the diagram is clear</td><td>1</td></tr>
+    <tr><td>Static routes are complete: ping works both ways between all LANs</td><td>2</td></tr>
+    <tr><td>Floating static on both sides, the link failure test is proven</td><td>1</td></tr>
+    <tr><td>Report: show ip route and tracert results, comparison with the script</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Schedule</b>List of networks that every router doesn't know → default to stub, specific routes to transit.</div>
-    <div><b>Both Sides</b>Ping Go and return; check the opposite direction after each route.</div>
-    <div><b>The syntax</b>ip route NETWORK MASKA NEXT-HOP [AD]; the network address should match the mask.</div>
-    <div><b>Checks and balances</b>show ip route [static IP], show ip int brief, ping ... source and traceroute.</div>
-    <div><b>The characters</b>Timed out no return; unreachable route not available; TTL expired loop.</div>
-    <div><b>Backed up</b>Floating static (AD 200) two-way; IP SLA or dynamic protocol in more complex cases.</div>
-    <div><b>Automated</b>LPM, AD, table analysis and configuration generator are designed to reduce administrative error.</div>
+    <div><b>Plan</b>A list of unknown networks per router → default for a stub, specific routes for a transit router.</div>
+    <div><b>Two ways</b>Ping means there and back; after every route check the other side.</div>
+    <div><b>Syntax</b>ip route TARMOQ MASKA NEXT-HOP [AD]; the network address must match the mask.</div>
+    <div><b>Checking</b>show ip route [static | IP], show ip int brief, ping … source, traceroute.</div>
+    <div><b>Symptoms</b>Timed out: no way back; unreachable: no route; TTL expired: a loop.</div>
+    <div><b>Backup</b>Floating static (AD 200) on both sides; in complex cases IP SLA or a dynamic protocol.</div>
+    <div><b>Automation</b>LPM, AD, table analysis and a configuration generator reduce administrator errors.</div>
   </div>
 </section>
 <section class="final" id="natija">

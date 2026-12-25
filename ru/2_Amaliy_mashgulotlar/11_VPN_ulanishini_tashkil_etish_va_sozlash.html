@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "tmb", "title": "Организация и настройка VPN-соединения", "lead": "Офисный сервер стартапа из IT Park находится в Андижане, а разработчики — дома, в Ташкенте и даже за границей. Им нужен безопасный доступ к офисным серверам Git и тестовым серверам. Сегодня вы как администратор настроите VPN-сервер <b>WireGuard</b>, создадите на клиенте Windows подключение IKEv2 через PowerShell, разберёте случаи «туннель не поднимается» и поработаете на Python с основными кирпичиками криптографии — HMAC и RSA.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете получить доступ к конфигурационным файлам сервера и клиента WireGuard (ключи, Address, AllowedIPs, Endpoint)", "В Windows с помощью PowerShell можно создавать VPN-соединения IKEv2 и маршруты split tunnels", "Вы можете поэтапно выявить причины, по которым туннель не загружается (ключ, порт, AllowedIPs, NAT/forwarding)", "вы можете рассчитать столкновение MTU/MSS и подсетей сайтов", "Вы можете использовать HMAC для демонстрации целостности, открытого ключа шифрования в RSA на Python", "Вы можете записать линтер для автоматической проверки конфигурации VPN"], "plan": ["Организация и настройка VPN-соединения"], "file": "11_VPN_ulanishini_tashkil_etish_va_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "tmb", "title": "Организация и настройка VPN-соединения", "lead": "Офисный сервер стартапа из IT Park находится в Андижане, а разработчики — дома, в Ташкенте и даже за границей. Им нужен безопасный доступ к офисным серверам Git и тестовым серверам. Сегодня вы как администратор настроите VPN-сервер <b>WireGuard</b>, создадите на клиенте Windows подключение IKEv2 через PowerShell, разберёте случаи «туннель не поднимается» и поработаете на Python с основными кирпичиками криптографии — HMAC и RSA.", "duration": "2 академических часа (80 минут)", "goals": ["правильно составлять файлы конфигурации сервера и клиента WireGuard (ключи, Address, AllowedIPs, Endpoint)", "создавать в Windows через PowerShell VPN-подключение IKEv2 и маршруты split tunnel", "поэтапно определять причины, по которым туннель не поднимается (ключ, порт, AllowedIPs, NAT/forwarding)", "рассчитывать MTU/MSS туннеля и пересечения подсетей площадок", "демонстрировать на Python проверку целостности с помощью HMAC и шифрование с открытым ключом на примере RSA", "писать автоматическую проверку (linter) конфигурации VPN"], "plan": ["Организация и настройка VPN-соединения"], "file": "11_VPN_ulanishini_tashkil_etish_va_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете получить доступ к конфигурационным файлам сервера и клиента WireGuard (ключи, Address, AllowedIPs, Endpoint)</li><li>В Windows с помощью PowerShell можно создавать VPN-соединения IKEv2 и маршруты split tunnels</li><li>Вы можете поэтапно выявить причины, по которым туннель не загружается (ключ, порт, AllowedIPs, NAT/forwarding)</li><li>вы можете рассчитать столкновение MTU/MSS и подсетей сайтов</li><li>Вы можете использовать HMAC для демонстрации целостности, открытого ключа шифрования в RSA на Python</li><li>Вы можете записать линтер для автоматической проверки конфигурации VPN</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Организация и настройка VPN-соединения</li></ol></div></div><div class="pyto"><p>Правило WireGuard: <b>публичный ключ противоположной стороны в разделе [Peer] каждой стороны</b> Частный ключ никогда не выходит за пределы файла Не отправляйте его в чат или Git.</p></div></section>
-<div class="hook"><b class="q">Handshake did not complete Почему тоннель не завершен?</b><p>Малика пытается подключиться из дома: приложение говорит "активно", но ничего не открывается. <code>latest handshake</code> Это может быть связано с пятью вещами: ключом, портом, брандмауэром, AllowedIPs или пересылкой пакетов на сервер. Сегодня вы взломали и исправили каждую из них в лаборатории, но в реальном мире это позволит вам сэкономить часы времени.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>правильно составлять файлы конфигурации сервера и клиента WireGuard (ключи, Address, AllowedIPs, Endpoint)</li><li>создавать в Windows через PowerShell VPN-подключение IKEv2 и маршруты split tunnel</li><li>поэтапно определять причины, по которым туннель не поднимается (ключ, порт, AllowedIPs, NAT/forwarding)</li><li>рассчитывать MTU/MSS туннеля и пересечения подсетей площадок</li><li>демонстрировать на Python проверку целостности с помощью HMAC и шифрование с открытым ключом на примере RSA</li><li>писать автоматическую проверку (linter) конфигурации VPN</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Организация и настройка VPN-соединения</li></ol></div></div><div class="pyto"><p>Правило WireGuard: <b>в разделе [Peer] каждой стороны стоит ОТКРЫТЫЙ (public) ключ другой стороны</b>. Закрытый (private) ключ никогда не покидает файл — не отправляйте его ни в чат, ни в Git.</p></div></section>
+<div class="hook"><b class="q">«Handshake did not complete» — почему туннель молчит?</b><p>Разработчица Малика хочет подключиться из дома: приложение пишет «активно», но ничего не открывается. А в терминале администратора строки <code>latest handshake</code> нет вообще. Причина может быть в пяти местах: ключ, порт, firewall, AllowedIPs или пересылка пакетов (forwarding) на сервере. Сегодня в лаборатории вы нарочно сломаете и почините каждое из них — в реальной работе этот опыт экономит часы.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -665,40 +665,40 @@ h2{letter-spacing:.01em}
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Симметричное шифрование</h4><p>Шифруется и открывается одним ключом: <b>AES</b>, <b>ChaCha20</b>Очень скоро весь трафик в туннеле будет зашифрован этим ключом.</p></div>
-    <div class="card"><h4 style="margin-top:0">Асимметричный (с открытым ключом)</h4><p>Пара ключей: <b>RSA</b>, <b>ECDH (Curve25519)</b>ECDSA. медленнее поэтому только аутентификация и <b>согласование ключа сессии</b> VPN = асимметричный (начальный) + симметричный (постоянный) + хеш/HMAC (исключительность).</p></div>
+    <div class="card"><h4 style="margin-top:0">Симметричное шифрование</h4><p>Один ключ и шифрует, и расшифровывает: <b>AES</b>, <b>ChaCha20</b>. Очень быстро — так шифруется весь трафик туннеля. Проблема: как безопасно передать ключ?</p></div>
+    <div class="card"><h4 style="margin-top:0">Асимметричное (с открытым ключом)</h4><p>Пара ключей: <b>RSA</b>, <b>ECDH (Curve25519)</b>, ECDSA. Медленнее — поэтому используется только для аутентификации и <b>согласования сеансового ключа</b>. VPN = асимметричное (в начале) + симметричное (постоянно) + хеш/HMAC (целостность).</p></div>
   </div>
-  <div class="table-wrap"><div class="cap">Таблица 11.1 Порты , необходимые для настройки</div>
-  <table><thead><tr><th>VPN</th><th>Открыть через брандмауэр</th><th>Команда проверки</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Таблица 11.1. Порты, нужные при настройке</div>
+  <table><thead><tr><th>VPN</th><th>Открывается в firewall</th><th>Команда проверки</th></tr></thead><tbody>
     <tr><td>WireGuard</td><td>UDP 51820 (или <code>ListenPort</code>)</td><td><code>wg show</code>, <code>ss -ulpn | grep 51820</code></td></tr>
-    <tr><td>IPsec IKEv2</td><td>UDP 500, UDP 4500, (ESP протокол 50)</td><td><code>show crypto ikev2 sa</code>, Windows: <code>Get-VpnConnection</code></td></tr>
+    <tr><td>IPsec IKEv2</td><td>UDP 500, UDP 4500, (ESP — протокол 50)</td><td><code>show crypto ikev2 sa</code>, Windows: <code>Get-VpnConnection</code></td></tr>
     <tr><td>SSL VPN / SSTP</td><td>TCP 443</td><td>Журнал клиента, <code>Test-NetConnection vpn.firma.uz -Port 443</code></td></tr>
-    <tr><td>Открытый VPN</td><td>UDP 1194 (коробка)</td><td><code>systemctl status openvpn-server@server</code></td></tr>
+    <tr><td>OpenVPN</td><td>UDP 1194 (по умолчанию)</td><td><code>systemctl status openvpn-server@server</code></td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="VPN активен" data-sub="Практическое занятие 11">
+<section class="sec" data-toc="VPN на практике" data-sub="Практическое занятие 11">
   <h2>Организация и настройка VPN-соединения</h2>
-  <p class="lead-p">Топология: офисный сервер Ubuntu <b>vpn01</b> внешний адрес <code>203.0.113.5</code>, внутренний адрес <code>192.168.50.2</code> (офисная сеть LAN 192.168.50.0/24, сервер Git 192.168.50,10). Сеть туннеля: <code>10.99.0.0/24</code>, сервер <code>10.99.0.1</code>, Ноутбук Малики <code>10.99.0.10</code>.</p>
+  <p class="lead-p">Топология: офисный сервер Ubuntu <b>vpn01</b> — внешний адрес <code>203.0.113.5</code>, внутренний <code>192.168.50.2</code> (LAN офиса 192.168.50.0/24, Git-сервер 192.168.50.10). Сеть туннеля: <code>10.99.0.0/24</code>, сервер — <code>10.99.0.1</code>, ноутбук Малики — <code>10.99.0.10</code>.</p>
 
-  <h3>Пример задания 1 . Сервер WireGuard (Ubuntu)</h3>
+  <h3>Пример задания 1. Сервер WireGuard (Ubuntu)</h3>
   <ol class="steps">
-    <li><div class="st-title">Установка и ключи</div><p><code>sudo apt install wireguard</code>, затем <code>umask 077; wg genkey | tee server.key | wg pubkey &gt; server.pub</code>. <code>umask 077</code> Доступ к файлу личного ключа предоставляется только root.</p></li>
-    <li><div class="st-title">Файл конфигурации</div><p><code>/etc/wireguard/wg0.conf</code> [Interface] сам сервер, каждый [Peer] один клиент.</p></li>
-    <li><div class="st-title">Разрешение на использование маршрутизатора</div><p>Для подключения к офисной локальной сети: <code>net.ipv4.ip_forward=1</code> и NAT (MASQUERADE) для офисных компьютеров, чтобы ответить серверу.</p></li>
-    <li><div class="st-title">Брандмауэр и запуск</div><p><code>sudo ufw allow 51820/udp</code>, <code>sudo systemctl enable --now wg-quick@wg0</code>.</p></li>
-    <li><div class="st-title">Проверить</div><p><code>sudo wg show</code> список сверстников; после подключения клиента <code>latest handshake</code> и <code>transfer</code> и вы получите строки.</p></li>
+    <li><div class="st-title">Установка и ключи</div><p><code>sudo apt install wireguard</code>, затем <code>umask 077; wg genkey | tee server.key | wg pubkey &gt; server.pub</code>. <code>umask 077</code> — чтобы к файлу закрытого ключа имел доступ только root.</p></li>
+    <li><div class="st-title">Файл конфигурации</div><p>Напишите <code>/etc/wireguard/wg0.conf</code> как в образце ниже: [Interface] — сам сервер, каждый [Peer] — один клиент.</p></li>
+    <li><div class="st-title">Разрешение работать маршрутизатором</div><p>Чтобы клиент мог выйти в LAN офиса: <code>net.ipv4.ip_forward=1</code> и NAT (MASQUERADE) — чтобы офисные компьютеры возвращали ответы серверу.</p></li>
+    <li><div class="st-title">Firewall и запуск</div><p><code>sudo ufw allow 51820/udp</code>, <code>sudo systemctl enable --now wg-quick@wg0</code>.</p></li>
+    <li><div class="st-title">Проверить</div><p><code>sudo wg show</code> — список peer; после подключения клиента появляются строки <code>latest handshake</code> и <code>transfer</code>.</p></li>
   </ol>
   <div class="grid c2">
     <div><pre class="code"><span class="code-cap">vpn01: /etc/wireguard/wg0.conf</span>[Interface]
 Address = 10.99.0.1/24
 ListenPort = 51820
-PrivateKey = &lt;server.key ichidagi&gt;
+PrivateKey = &lt;содержимое server.key&gt;
 PostUp = sysctl -w net.ipv4.ip_forward=1; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 PostDown = iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
 
 [Peer]
-<span class="tc"># Malika — noutbuk</span>
+<span class="tc"># Малика — ноутбук</span>
 PublicKey = &lt;malika.pub&gt;
 AllowedIPs = 10.99.0.10/32</pre></div>
     <div><pre class="code"><span class="code-cap">Malika: wg0.conf (приложение WireGuard)</span>[Interface]
@@ -713,10 +713,10 @@ Endpoint = 203.0.113.5:51820
 AllowedIPs = 10.99.0.0/24, 192.168.50.0/24
 PersistentKeepalive = 25</pre></div>
   </div>
-  <div class="callout warn"><span class="ct">Внимание</span><p>На сервере <code>AllowedIPs = 10.99.0.10/32</code> Это означает, что он принимает только пакеты с исходным кодом 10.99.0.10. <code>AllowedIPs</code> Если клиент хочет, чтобы его трафик шел в тунель, то он должен сделать это. <code>0.0.0.0/0</code> полный туннель: весь интернет-трафик помещения проходит через офис.</p></div>
+  <div class="callout warn"><span class="ct">Внимание</span><p><code>AllowedIPs = 10.99.0.10/32</code> на сервере означает «принимать от этого peer только пакеты с источником 10.99.0.10». А <code>AllowedIPs</code> на клиенте — «направлять в туннель трафик к этим адресам». Если на клиенте указано <code>0.0.0.0/0</code> — это full tunnel: весь интернет-трафик Малики пойдёт через офис.</p></div>
 
-  <h3>Лаборатория: Загрузка туннеля WireGuard</h3>
-  <p>Ниже представлена конфигурация двух сторон новый администратор написал их с ошибками. Панель ключей показывает настоящие ключи. Редактируйте файлы, нажмите кнопку wg-quick up и прочтите журнал. Цель: рукопожатие, ping внутри туннеля и ping на сервер Git в офисе.</p>
+  <h3>Лаборатория: поднимите туннель WireGuard</h3>
+  <p>Ниже даны конфигурации двух сторон — новый администратор написал их с ошибками. Панель ключей показывает «настоящие» ключи. Отредактируйте файлы, нажмите «wg-quick up» и читайте журнал. Цель: handshake, ping внутри туннеля и ping офисного Git-сервера.</p>
   <div class="card" id="a11-wg">
     <style>
       #a11-wg .a11-k{font:11.5px/1.6 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:8px 10px;margin-bottom:10px;overflow-x:auto;white-space:nowrap}
@@ -732,14 +732,14 @@ PersistentKeepalive = 25</pre></div>
       #a11-wg .a11-st span.on{border-color:var(--ok);color:var(--ok)}
     </style>
     <h4 style="margin-top:0">:ik-qulf: WireGuard: vpn01 ↔ Malika</h4>
-    <div class="a11-k">server.key: <b>kOq2Lw8bX3tVn9Yc1RfJ0aHmE5sD7uQiZpGx4WcT6lM=</b> → server.pub: <b>Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=</b><br>малика.key: <b>eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=</b> → королева . Pub: <b>pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=</b><br>Брандмауэр сервера: <b>ufw разрешить 51820/udp</b> · внешний IP: <b>203.0.113.5</b> · офисная LAN: <b>192.168.50.0/24</b> (Поиск: 192.168.50.10)</div>
+    <div class="a11-k">server.key: <b>kOq2Lw8bX3tVn9Yc1RfJ0aHmE5sD7uQiZpGx4WcT6lM=</b> → server.pub: <b>Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=</b><br>malika.key: <b>eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=</b> → malika.pub: <b>pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=</b><br>Server firewall: <b>ufw allow 51820/udp</b> · внешний IP: <b>203.0.113.5</b> · LAN офиса: <b>192.168.50.0/24</b> (Git: 192.168.50.10)</div>
     <div class="a11-g">
-      <div><label>/etc/wireguard/wg0.conf</label><textarea class="a11-s" spellcheck="false"></textarea></div>
+      <div><label>vpn01: /etc/wireguard/wg0.conf</label><textarea class="a11-s" spellcheck="false"></textarea></div>
       <div><label>Малика: wg0.conf</label><textarea class="a11-c" spellcheck="false"></textarea></div>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn sm primary a11-go" type="button">wg-quick up + ping</button><button class="btn sm a11-re" type="button">Первичные файлы</button></div>
-    <div class="a11-st"><span data-k="hs">рукопожатие</span><span data-k="tun">пинг 10.99.0.1</span><span data-k="lan">пинг 192.168.50.10</span></div>
-    <div class="a11-log">Просмотреть файлы и нажать кнопку.</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a11-go" type="button">wg-quick up + ping</button><button class="btn sm a11-re" type="button">↺ Исходные файлы</button></div>
+    <div class="a11-st"><span data-k="hs">handshake</span><span data-k="tun">ping 10.99.0.1</span><span data-k="lan">ping 192.168.50.10</span></div>
+    <div class="a11-log">Просмотрите файлы и нажмите кнопку.</div>
   </div>
   <script>
   (function(){
@@ -749,7 +749,7 @@ PersistentKeepalive = 25</pre></div>
     var S0='[Interface]\nAddress = 10.99.0.1/24\nListenPort = 51820\nPrivateKey = '+SP+'\nPostUp = iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE\n\n[Peer]\n# Malika\nPublicKey = '+CU+'\nAllowedIPs = 10.99.0.0/32\n';
     var C0='[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = '+CP+'\nDNS = 192.168.50.2\n\n[Peer]\nPublicKey = '+CU+'\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nPersistentKeepalive = 25\n';
     var ts=W.querySelector('.a11-s'), tc=W.querySelector('.a11-c'), best={};
-    function reset(){ ts.value=S0; tc.value=C0; W.querySelector('.a11-log').textContent='Просмотреть файлы и нажать кнопку.'; }
+    function reset(){ ts.value=S0; tc.value=C0; W.querySelector('.a11-log').textContent='Просмотрите файлы и нажмите кнопку.'; }
     function parse(txt){ var r={I:{},P:[]}, cur=null; txt.split(/\r?\n/).forEach(function(l){ l=l.replace(/#.*/,'').trim(); if(!l) return; if(/^\[interface\]$/i.test(l)){ cur=r.I; return; } if(/^\[peer\]$/i.test(l)){ cur={}; r.P.push(cur); return; } var m=l.match(/^([A-Za-z]+)\s*=\s*(.*)$/); if(m&&cur) cur[m[1].toLowerCase()]=m[2].trim(); }); return r; }
     function ip2n(s){ var p=String(s).split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n>>>0; }
     function nets(s){ return String(s||'').split(',').map(function(x){ x=x.trim(); var m=x.match(/^([\d.]+)(?:\/(\d+))?$/); if(!m) return null; var a=ip2n(m[1]), p=m[2]===undefined?32:+m[2]; if(a===null||p>32) return null; var mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0; return {n:(a&mask)>>>0,m:mask,t:x}; }).filter(Boolean); }
@@ -796,9 +796,9 @@ PersistentKeepalive = 25</pre></div>
   })();
   </script>
 
-  <h3>Пример задания 2 . Клиент Windows: подключение IKEv2</h3>
-  <p>Второй VPN компании RRAS (Remote Access) на Windows Server или IKEv2 на брандмауэре. В Windows 10/11 мы создаем соединение без GUI, с помощью одного скрипта (так же как и на многих ноутбуках).</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell Ноутбук владельца</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Ofis-VPN" -ServerAddress "vpn.startap.uz" -TunnelType Ikev2 `
+  <h3>Пример задания 2. Клиент Windows: подключение IKEv2</h3>
+  <p>Второй VPN компании — RRAS (Remote Access) на Windows Server или IKEv2 на firewall. В Windows 10/11 создаём подключение без GUI, одним скриптом (так же и на сотнях ноутбуков).</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — ноутбук Малики</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Ofis-VPN" -ServerAddress "vpn.startap.uz" -TunnelType Ikev2 `
            -EncryptionLevel Maximum -AuthenticationMethod Eap -SplitTunneling -RememberCredential
 PS C:\&gt; Add-VpnConnectionRoute -ConnectionName "Ofis-VPN" -DestinationPrefix 192.168.50.0/24
 PS C:\&gt; Set-VpnConnectionIPsecConfiguration -ConnectionName "Ofis-VPN" -AuthenticationTransformConstants GCMAES256 `
@@ -815,18 +815,18 @@ PS C:\&gt; Test-NetConnection 192.168.50.10 -Port 22 | Select TcpTestSucceeded
 TcpTestSucceeded
 ----------------
             True</pre></div>
-  <p>Если соединение не удалось, Windows выдает код ошибки (Event Viewer → Application → источник <b>RasClient</b>Наиболее распространенные:</p>
-  <div class="w-match" data-title="Код ошибки Windows VPN → вероятная причина"><script type="application/json">
+  <p>Если подключение не удалось, Windows выдаёт код ошибки (Event Viewer → Application → источник <b>RasClient</b>). Самые частые:</p>
+  <div class="w-match" data-title="Код ошибки VPN в Windows → вероятная причина"><script type="application/json">
   [["809","Сервер не отвечает: UDP заблокирован на пути 500/4500 или проблема с NAT"],["691","Неверный логин или пароль (аутентификация отклонена)"],["13801","Невозможно принять данные аутентификации IKE: серверный сертификат не достоин доверия или имя не соответствует"],["868","Не удалось найти имя сервера в DNS"],["13806","Не удалось найти сертификат хоста"]]
   </script></div>
 
-  <h3>Типовое задание 3 . Проверка туннеля Site-to-Site (Cisco)</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>GW-OFIS# show crypto ipsec sa. include peerproducts (включает совместные продукты)</span></div><pre>   current_peer 198.51.100.77 port 4500
+  <h3>Пример задания 3. Проверка туннеля Site-to-Site (Cisco)</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>GW-OFIS# show crypto ipsec sa | include peer|pkts</span></div><pre>   current_peer 198.51.100.77 port 4500
     #pkts encaps: 1534, #pkts encrypt: 1534, #pkts digest: 1534
     #pkts decaps: 0, #pkts decrypt: 0, #pkts verify: 0</pre></div>
-  <p>Диагностика: <b>encaps увеличивается, decaps - 0</b> Если вы используете NAT-исключение, то получается, что мы отправляем файлы и они не возвращаются обратно (проблема с маршрутизацией, зеркалом ACL или исключением NAT).</p>
+  <p>Диагностика: <b>encaps растёт, decaps 0</b> — мы отправляем, а другая сторона не отвечает (там проблема с маршрутом, зеркальной ACL или исключением NAT). Если наоборот — проблема у нас. Эту логику вы запрограммируете в задании 6 ниже.</p>
 
-  <h3>Тестирование: сначала прогноз, затем лабораторная проверка</h3>
+  <h3>Пробы: сначала прогноз, потом проверка в лаборатории</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Открытый ключ для обеих сторон","task":"<p>В лаборатории только порт Endpoint 51820, не изменяйте PublicKey [Peer] в собственном файле.</p>","predict":{"q":"Nima bo‘ladi?","o":["Будет рукопожатие, не будет пинга","Не удалось провести рукопожатие сервер не смог выполнить запрос","Hammasi ishlaydi","WireGuard сообщает об ошибке и не запускается"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"Клиент должен зашифровать запрос по передаче сообщений открытым ключом сервера. Сервер, который он зашифровал своим ключом, не сможет его разблокировать и будет молчать (WireGuard не отвечает, это сделано специально: чтобы быть невидимым для сканеров)."},
    {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Исправьте ключ и порт, не изменяйте AllowedIPs на сервере.</p>","predict":{"q":"Natija?","o":["Не будет рукопожатия","Будет рукопожатие, но ping из туннеля не пройдет","Hammasi ishlaydi","Проводить только LAN-пинг"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"Handshake kalitlarga bog‘liq. Lekin server peer’dan kelgan paketning <b>manbasi</b> AllowedIPs ichida bo‘lmasa, uni tashlaydi: 10.99.0.10 ≠ 10.99.0.0/32."},
@@ -836,9 +836,9 @@ TcpTestSucceeded
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">Запишите их по одному и нажмите кнопку проверки.</p>
+  <p class="lead-p">Задания идут от простого к сложному. Напишите каждое и нажмите кнопку проверки.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Туннельные МТУ и МСС" data-desc="В одном ряду: внешний MTU и тип туннеля (wg4 WireGuard над IPv4, 60 байт; wg6 над IPv6, 80 байт; gre 24 байт)." data-stdin="1500 wg6">
+  <div class="w-py" id="py-1" data-title="1. MTU и MSS туннеля" data-desc="В одной строке: внешний MTU и тип туннеля (wg4 — WireGuard поверх IPv4, 60 байт; wg6 — поверх IPv6, 80 байт; gre — 24 байта). Выведите «Tunnel MTU: X» и «TCP MSS: Y» (MSS = MTU − 40)." data-stdin="1500 wg6">
   <script type="text/plain" class="kod">
 mtu, tur = input().split()
 mtu = int(mtu)
@@ -853,7 +853,7 @@ print("Tunnel MTU:", t)
 print("TCP MSS:", t - 40)
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. столкновение подсетей сайтов" data-desc="Site-to-Site предпроектная проверка. 1-я строка: n. Затем n строк NOM сети/префикс. Введите каждую пересеченную пару в порядке ввода A B: вывод в виде столкновения; если нет, то Нет столкновений." data-stdin="3\nOfis 192.168.50.0/24\nFilial 192.168.0.0/16\nUy 10.0.0.0/24">
+  <div class="w-py" id="py-2" data-title="2. Пересечение подсетей площадок" data-desc="Проверка перед проектом Site-to-Site. 1-я строка: n. Затем n строк «NOM tarmoq/prefiks». Выведите каждую пересекающуюся пару в порядке ввода в виде «A ↔ B: to‘qnashuv»; если таких нет — «To‘qnashuv yo‘q»." data-stdin="3\nOfis 192.168.50.0/24\nFilial 192.168.0.0/16\nUy 10.0.0.0/24">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -880,7 +880,7 @@ if not bor:
     print("To‘qnashuv yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. Маршрутизация криптоцифры (AllowedIPs)" data-desc="С серверной стороны. Первый ряд: n peer. Затем n строк NOM AllowedIPs (с колонкой, без пробелов). Затем m и m адресов. Найдите наиболее длинный соответствующий префикс для каждого из них: адрес → NOM или адрес → исключается (Required key not available)" data-stdin="2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8">
+  <div class="w-py" id="py-3" data-title="3. Криптоключевая маршрутизация (AllowedIPs)" data-desc="Сторона сервера. 1-я строка: n peer. Затем n строк «NOM AllowedIPs» (через запятую, без пробелов). Затем m и m адресов. Для каждого найдите peer с самым длинным совпадающим префиксом: «manzil → NOM» или «manzil → tashlanadi (Required key not available)»." data-stdin="2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -910,7 +910,7 @@ for _ in range(m):
         print(f"{a} → tashlanadi (Required key not available)")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. HMAC: сообщение не изменилось в пути?" data-desc="Строка 1: общий ключ. Строка 2: отправленное сообщение. Выберите первые 16 знаков шестизначного шрифта HMAC-SHA256 в виде HMAC: .... Строка 3: полученное сообщение, строка 4: прибывшая печать (16 хексеров). Печать соответствует полученному сообщению Однородная, в противном случае Изменена!." data-stdin="Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0">
+  <div class="w-py" id="py-4" data-title="4. HMAC: не изменилось ли сообщение в пути?" data-desc="1-я строка: общий ключ. 2-я: отправленное сообщение. Выведите первые 16 шестнадцатеричных символов HMAC-SHA256 в виде «HMAC: …». 3-я строка: полученное сообщение, 4-я: пришедшая метка (16 hex). Если метка соответствует полученному сообщению — «Yaxlit», иначе «O‘zgartirilgan!»." data-stdin="Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0">
   <script type="text/plain" class="kod">
 import hmac, hashlib
 kalit = input().encode()
@@ -933,7 +933,7 @@ hisob = hmac.new(kalit, qabul, hashlib.sha256).hexdigest()[:16]
 print("Yaxlit" if hmac.compare_digest(hisob, kelgan) else "O‘zgartirilgan!")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. RSA: с игрушечными ключами" data-desc="В ряду: p q e m (p, q коренные числа, e открытый уровень, m количество сообщений, m &lt; n). Вычислите и вычтите: n = ..., phi = ..., d = ... (обратное e по фи), shifr = ... (m^e mod n), ochildi = ... (shifr^d mod n)." data-stdin="61 53 17 65">
+  <div class="w-py" id="py-5" data-title="5. RSA с игрушечными ключами" data-desc="В одной строке: p q e m (p, q — простые числа, e — открытая экспонента, m — число-сообщение, m &lt; n). Вычислите и выведите: «n = …», «phi = …», «d = …» (обратное к e по модулю phi), «shifr = …» (m^e mod n), «ochildi = …» (shifr^d mod n)." data-stdin="61 53 17 65">
   <script type="text/plain" class="kod">
 p, q, e, m = map(int, input().split())
 n = p * q
@@ -954,9 +954,9 @@ print("d =", d)
 print("shifr =", c)
 print("ochildi =", pow(c, d, n))
   </script></div>
-  <div class="callout info"><span class="ct">На самом деле</span><p>Настоящие ключи RSA 20484096 битов (600+ цифр), а сообщение шифруется специальным наполнением (OAEP) вместо прямого. В VPN обычно используется RSA для подписи сертификата, а ECDH - для соглашения ключа. Игрушечный пример показывает только математическую идею.</p></div>
+  <div class="callout info"><span class="ct">На самом деле</span><p>Настоящие ключи RSA — 2048–4096 бит (числа из 600+ цифр), а сообщение шифруется не напрямую, а со специальным дополнением (OAEP). В VPN RSA обычно применяют для подписи сертификатов, а для согласования ключа — (EC)DH. Игрушечный пример показывает только математическую идею.</p></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Диагностика счетчиков IPsec SA" data-desc="Строка 1: n. Затем n строк peer encaps decaps. Для каждого: оба 0 → peer: трафик не входит в туннель (ACL/маршрут); encaps &gt; 0, decaps = 0 → peer: противник не отвечает; encaps = 0, decaps &gt; 0 → peer: мы не получаем ответа (исключение маршрута/NAT); оба &gt; 0 → peer: работает." data-stdin="3\n198.51.100.77 1534 0\n203.0.113.9 820 815\n192.0.2.44 0 0">
+  <div class="w-py" id="py-6" data-title="6. Диагностика счётчиков IPsec SA" data-desc="1-я строка: n. Затем n строк «peer encaps decaps». Для каждой: оба 0 → «peer: trafik tunnelga kirmayapti (ACL/marshrut)»; encaps &gt; 0, decaps = 0 → «peer: qarshi tomon javob bermayapti»; encaps = 0, decaps &gt; 0 → «peer: bizdan javob ketmayapti (marshrut/NAT istisnosi)»; оба &gt; 0 → «peer: ishlayapti»." data-stdin="3\n198.51.100.77 1534 0\n203.0.113.9 820 815\n192.0.2.44 0 0">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -979,7 +979,7 @@ for _ in range(n):
     print(f"{peer}: {holat}")
   </script></div>
 
-  <div class="w-order" data-title="7 . Подключить новое приложение к VPN" data-desc="Новый сотрудник должен подключиться, как и Джек."><script type="application/json">
+  <div class="w-order" data-title="7. Подключение нового разработчика к VPN" data-desc="Новому сотруднику Жасуру тоже нужно подключиться. Расставьте действия администратора в правильном порядке."><script type="application/json">
   ["Сделать пароль ключей на ноутбуке (личный ключ не выходит из ноутбука)","Отправить открытый ключ только администратору","Ma’mur serverga yangi [Peer] qo‘shadi: PublicKey + AllowedIPs 10.99.0.11/32","Администратор <code>wg syncconf</code> (или wg set) для бесперебойного обновления сервера","Jasurga mijoz fayli namunasi: Address 10.99.0.11/32, server.pub, Endpoint, AllowedIPs","wg показывает рукопожатие Джека и проверяет соединение с сервером Git"]
   </script></div>
 </section>
@@ -987,30 +987,30 @@ for _ in range(n):
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Признак</th><th>Исправление</th></tr></thead><tbody>
-    <tr><td>В [Peer] собственный открытый ключ или закрытый ключ</td><td>Нет рукопожатия; личный ключ открыт</td><td>[Peer] — faqat qarshi tomonning <b>открытый</b> ключ</td></tr>
-    <tr><td>Порт Endpoint ≠ ListenPort или закрытый брандмауэр</td><td>Без рукопожатия</td><td><code>ss -ulpn</code>, <code>ufw status</code>, провайдер / офисный брандмауэр</td></tr>
-    <tr><td>Ошибка AllowedIPs на сервере (например, /24 в нескольких перах)</td><td>Некоторые клиенты не работают, трафик уходит к другому пиру</td><td>Уникально для каждой пары / 32</td></tr>
-    <tr><td>ip_forward или NAT отсутствует</td><td>Пинг сервера, нет серверов в локальной сети</td><td><code>sysctl net.ipv4.ip_forward=1</code>, MASQUERADE или маршрут</td></tr>
-    <tr><td>Домашнее и офисное LAN одинаковые (192.168.1.0/24)</td><td>Офисный сервер не найден</td><td>Выберите уникальный диапазон в офисе</td></tr>
-    <tr><td>DNS не указано</td><td>Работает с IP-адресами, <code>git.ofis.local</code> без названия</td><td>В клиенте <code>DNS = …</code>, в Windows <code>-DnsSuffix</code></td></tr>
-    <tr><td>Отправить PSK/ключ через Telegram</td><td>Опасность быть жадным</td><td>Обмен только открытым ключом; конфиденциальная информация передается по защищенному каналу</td></tr>
+    <tr><td>В [Peer] собственный открытый ключ или закрытый ключ</td><td>Нет handshake; раскрытие закрытого ключа</td><td>[Peer] — только <b>открытый</b> ключ другой стороны</td></tr>
+    <tr><td>Порт Endpoint ≠ ListenPort или firewall закрыт</td><td>Нет handshake</td><td><code>ss -ulpn</code>, <code>ufw status</code>, firewall провайдера/офиса</td></tr>
+    <tr><td>На сервере неверный AllowedIPs (например, /24 у нескольких peer)</td><td>Часть клиентов не работает, трафик уходит к «другому» peer</td><td>Каждому peer — уникальный /32</td></tr>
+    <tr><td>Нет ip_forward или NAT</td><td>Сервер пингуется, а серверы в LAN — нет</td><td><code>sysctl net.ipv4.ip_forward=1</code>, MASQUERADE или маршрут</td></tr>
+    <tr><td>Домашняя и офисная LAN одинаковы (192.168.1.0/24)</td><td>Офисный сервер «не находится»</td><td>Выберите в офисе уникальный диапазон</td></tr>
+    <tr><td>Не указан DNS</td><td>По IP работает, по имени <code>git.ofis.local</code> — нет</td><td><code>DNS = …</code> на клиенте, в Windows — <code>-DnsSuffix</code></td></tr>
+    <tr><td>Отправка PSK/ключа через Telegram</td><td>Риск раскрытия</td><td>Обмениваются только открытыми ключами; секретные данные — по защищённому каналу</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Уровень босса: Linter клиентской конфигурации WireGuard</h3>
-    <p>Перед распространением файлов на 100 сотрудников администратор проверяет их автоматически. Ввод: строка 1 открытый ключ сервера; строка 2 ожидаемый конечный пункт; строка 3 сети, необходимые клиенту (с пробелом); затем конфигурационные строки, в конце <code>END</code>. Порядок проверок и выезда <span class="xp">+ 80 ОК</span></p>
+    <h3>Boss level: линтер клиентской конфигурации WireGuard</h3>
+    <p>Перед раздачей файлов 100 сотрудникам администратор проверяет их автоматически. Ввод: 1-я строка — открытый ключ сервера; 2-я — ожидаемый Endpoint; 3-я — нужные клиенту сети (через пробел); затем строки конфигурации, в конце <code>END</code>. Проверки и порядок вывода <span class="xp">+80 XP</span></p>
     <ol>
-      <li>[Interface] da <code>PrivateKey</code> ни одного → <code>PrivateKey yo‘q</code></li>
+      <li>В [Interface] нет <code>PrivateKey</code> → <code>PrivateKey yo‘q</code></li>
       <li>[Interface] da <code>Address</code> ни одного → <code>Address yo‘q</code></li>
-      <li>[Peer] dagi <code>PublicKey</code> не равен ключу сервера → <code>PublicKey не совпадает с ключом сервера</code></li>
+      <li><code>PublicKey</code> в [Peer] не равен ключу сервера → <code>PublicKey server kalitiga mos emas</code></li>
       <li><code>Endpoint</code> отличается от ожидаемого → <code>Endpoint noto‘g‘ri (kutilgan X)</code></li>
-      <li>Каждая необходимая сеть (в заданном порядке) внутри AllowedIPs <b>полностью</b> если нет → <code>AllowedIPs TARMOQ ni qamramaydi</code></li>
-      <li>В AllowedIPs <code>0.0.0.0/0</code> если → <code>Eslatma: full tunnel</code></li>
+      <li>Каждая нужная сеть (в заданном порядке), не входящая в AllowedIPs <b>полностью</b> → <code>AllowedIPs TARMOQ ni qamramaydi</code></li>
+      <li>Если в AllowedIPs есть <code>0.0.0.0/0</code> → <code>Eslatma: full tunnel</code></li>
     </ol>
-    <p>Если ничего не найдено <code>Konfiguratsiya to‘g‘ri</code>. Примечания (<code>#</code>) и пустые строки будут проигнорированы; ключ=ценность может быть окружен пробелом.</p>
+    <p>Если ничего не найдено — <code>Konfiguratsiya to‘g‘ri</code>. Комментарии (<code>#</code>) и пустые строки игнорируются; вокруг ключ=значение могут быть пробелы.</p>
     <div class="w-py" id="py-7" data-title="Линтер WireGuard" data-stdin="Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND" data-rows="22">
     <script type="text/plain" class="kod">
 import ipaddress
@@ -1085,42 +1085,42 @@ else:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Опишите шаги по настройке сервера WireGuard.</summary><p>Установка, пара ключей <code>wg0.conf</code> ([Interface]: Address, ListenPort, PrivateKey; [Peer]: PublicKey, AllowedIPs), ip_forward и NAT, UDP-порт в брандмауэре, <code>wg-quick up</code>, <code>wg show</code>.</p></details>
-    <details class="qa"><summary>Как AllowedIPs отличается от значения на сервере и в клиенте?</summary><p>На сервере определяется, какие пакеты из источника будут приниматься от однородного узла и к каким адресам трафик будет направляться на этот однородный узл. На клиенте определяется, к каким адресам будет отправлен трафик в туннель (split/full).</p></details>
-    <details class="qa"><summary>Основные причины отсутствия рукопожатия?</summary><p>Неверные открытые ключи, ошибочный IP-адрес или порт конечного устройства, брандмауэр заблокировал UDP-порт, сервер не распознает пир.</p></details>
+    <details class="qa"><summary>Назовите шаги настройки сервера WireGuard.</summary><p>Установка, пара ключей, <code>wg0.conf</code> ([Interface]: Address, ListenPort, PrivateKey; [Peer]: PublicKey, AllowedIPs), ip_forward и NAT, UDP-порт в firewall, <code>wg-quick up</code>, <code>wg show</code>.</p></details>
+    <details class="qa"><summary>Чем различается смысл AllowedIPs на сервере и на клиенте?</summary><p>На сервере — с какими адресами источника принимаются пакеты от peer и трафик на какие адреса идёт этому peer. На клиенте — трафик на какие адреса направляется в туннель (split/full).</p></details>
+    <details class="qa"><summary>Основные причины отсутствия handshake?</summary><p>Неверные открытые ключи, ошибка в IP или порте Endpoint, firewall закрыл UDP-порт, сервер не знает peer.</p></details>
     <details class="qa"><summary>Какими командами можно создать и проверить подключение IKEv2 в Windows?</summary><p><code>Add-VpnConnection</code>, <code>Add-VpnConnectionRoute</code>, <code>Set-VpnConnectionIPsecConfiguration</code>, <code>rasdial</code>, <code>Get-VpnConnection</code>, <code>Get-NetRoute</code>, <code>Test-NetConnection</code>.</p></details>
-    <details class="qa"><summary>Что это означает, если encaps увеличивается и decaps равен 0 в IPsec SA?</summary><p>Мы шифруем трафик, но мы не получаем от него никакого ответа: маршрутизация, зеркало ACL или исключение NAT.</p></details>
-    <details class="qa"><summary>Почему VPN использует симметричное и асимметричное шифрование вместе?</summary><p>Асимметричный для аутентификации и согласования ключа (медленно, но решает проблему доставки ключа); симметричный для быстрого шифрования трафика.</p></details>
-    <details class="qa"><summary>Как найти персональный уровень d в RSA?</summary><p>Обратное d e по модулю φ(n) = (p−1) ((q−1)): e·d 1 (mod φ(n)).</p></details>
-    <details class="qa"><summary>Что происходит, когда офисная и домашняя сети находятся в одной подсети?</summary><p>Клиент рассматривает офисные адреса как локальные, и трафик не попадает в туннель необходимо выбрать уникальный для офиса диапазон.</p></details>
+    <details class="qa"><summary>Что означает, если в IPsec SA encaps растёт, а decaps 0?</summary><p>Мы шифруем и отправляем трафик, а ответа с другой стороны нет: там проблема с маршрутом, зеркальной ACL или исключением NAT.</p></details>
+    <details class="qa"><summary>Почему в VPN симметричное и асимметричное шифрование используют вместе?</summary><p>Асимметричное — для аутентификации и согласования ключа (медленно, но решает проблему передачи ключа); симметричное — для быстрого шифрования трафика.</p></details>
+    <details class="qa"><summary>Как находят секретную экспоненту d в RSA?</summary><p>d — обратное к e по модулю φ(n) = (p−1)(q−1): e·d ≡ 1 (mod φ(n)).</p></details>
+    <details class="qa"><summary>Что будет, если офисная и домашняя сети находятся в одной подсети?</summary><p>Клиент считает адреса офиса локальными, и трафик не попадает в туннель — в офисе нужен уникальный диапазон.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Изучение криптографических методов и подготовка самостоятельной презентации о алгоритмах шифрования (AES, RSA).</b> В презентации покажите, как AES (или ChaCha20) и RSA/ECDH работают вместе в VPN на примере сценария из вашего варианта: вы можете создать туннель WireGuard на двух виртуальных машинах (или виртуальной машине и телефоне) <code>wg show</code> И добавьте скриншоты зашифрованных UDP-пакетов в Wireshark.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучить криптографические методы и подготовить самостоятельную презентацию об алгоритмах шифрования (AES, RSA)».</b> (6 часов). В презентации покажите на примере сценария своего варианта, как внутри VPN вместе работают AES (или ChaCha20) и RSA/ECDH; постройте туннель WireGuard между двумя виртуальными машинами (или VM и телефоном) и добавьте скриншоты <code>wg show</code> и зашифрованных UDP-пакетов в Wireshark.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["AES-256-GCM: ключ, IV (nonce), тег аутентификации филиал банка в примере Site-to-Site.","RSA-2048: подписание и проверка сертификата на примере университетского SSL VPN-портала.","Сравнение Diffie-Hellman (group 14) и ECDH (Curve25519) в примере WireGuard и IKEv2.","SHA-256 и HMAC: целостность данных в примере сообщений платежной системы.","ChaCha20-Poly1305 и AES-GCM: какая из них быстрее на мобильных устройствах и почему.","PKI: корневой CA, промежуточный CA, клиентский сертификат правительство в примере VPN-системы.","PFS: обмен ключами сеанса На примере удаленной работы стартапа IT Park.","Проверка пароля (bcrypt/PBKDF2) и аутентификация VPN RADIUS.","Проблема распространения открытого ключа: безопасность процесса обмена ключом в WireGuard.","Почему 3DES, MD5, SHA-1 устарели: план миграции для администратора.","Квантовые компьютеры и постквантовая криптография: что изменится для VPN.","TLS 1.3 handshake: SSL VPN ulanishi bosqichlari va shifr to‘plamlari."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Алгоритмы (с) понятны и просты</td><td>1</td></tr>
-    <tr><td>В сценарии VPN указано , где и для чего его использовать</td><td>1</td></tr>
-    <tr><td>Практическая часть: тоннель построен, <code>wg show</code>Скриншоты / Wireshark</td><td>2</td></tr>
-    <tr><td>Качество презентации (1012 слайдов), указаны источники</td><td>1</td></tr>
+    <tr><td>Суть алгоритма (алгоритмов) объяснена верно и просто</td><td>1</td></tr>
+    <tr><td>Показано применение в сценарии VPN (где и зачем)</td><td>1</td></tr>
+    <tr><td>Практическая часть: туннель построен, есть скриншоты <code>wg show</code>/Wireshark</td><td>2</td></tr>
+    <tr><td>Качество презентации (10–12 слайдов), указаны источники</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Ключи</b>Частный ключ только у себя; открытый ключ в [Peer].</div>
-    <div><b>Конечная точка и порт</b>Конечная точка клиента = IP сервера + ListenPort; UDP открыт в брандмауэре.</div>
-    <div><b>Разрешенные IPs</b>Криптовалютная маршрутизация: на сервере адрес (/32) одноранговых сетей, входящих в туннель у клиента.</div>
-    <div><b>Расширить</b>ip_forward + NAT или маршрут для выхода в сеть .</div>
-    <div><b>Окна</b>Add-VpnConnection, маршруты, параметры IPsec с скриптом; коды ошибок 809/691/13801.</div>
-    <div><b>Диагностика</b>handshake → tunnel ping → LAN ping; encaps/decaps в IPsec.</div>
-    <div><b>Криптография</b>Асимметричные (RSA/ECDH) для ключа, симметричные (AES/ChaCha20) для трафика, HMAC для целостности.</div>
+    <div><b>Ключи</b>Закрытый ключ — только у владельца; в [Peer] — открытый ключ другой стороны.</div>
+    <div><b>Endpoint и порт</b>Endpoint клиента = IP сервера + ListenPort; в firewall открыт UDP.</div>
+    <div><b>AllowedIPs</b>Криптоключевая маршрутизация: на сервере — адрес peer (/32), на клиенте — сети, идущие в туннель.</div>
+    <div><b>Пересылка</b>Для выхода в LAN нужны ip_forward + NAT или маршрут.</div>
+    <div><b>Windows</b>Add-VpnConnection, маршруты, параметры IPsec — скриптом; коды ошибок 809/691/13801.</div>
+    <div><b>Диагностика</b>handshake → ping туннеля → ping LAN; в IPsec — encaps/decaps.</div>
+    <div><b>Криптография</b>Асимметричная (RSA/ECDH) — для ключей, симметричная (AES/ChaCha20) — для трафика, HMAC — для целостности.</div>
   </div>
 </section>
 <section class="final" id="natija">

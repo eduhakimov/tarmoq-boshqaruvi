@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "tmb", "title": "Analyzing network protocols and applying them in practice", "lead": "A stranger has got into the department server. The administrator has a 20-second traffic capture from a student's computer. Today you will analyse that capture in a Wireshark-like analyser: use display filters to pick out DHCP, DNS, HTTP, FTP, TLS and SNMP packets, “follow” a TCP stream and find a password sent in clear text. Then you will automate log and packet analysis in Python by writing a mini-IDS.", "duration": "2 academic hours (80 minutes)", "goals": ["know the difference between capture filters and display filters in a packet analyser and be able to use Wireshark filter syntax (==, !=, &&, ||, !, contains, CIDR)", "You are familiar with DHCP DORA, DNS request/response, TCP three-step handshake, HTTP, FTP, TLS and SNMP packet writing", "You can use Follow TCP Stream to identify logins and passwords in unencrypted protocols, thus justifying the threat", "You can write traffic to the server with tcpdump/tshark", "You can write Python scripts that analyze DNS logs, FTP sessions, TCP states and protocol statistics", "you can implement mini-IDS rules for common attack signals (port scanning, SYN flood, open password)"], "plan": ["Analyzing network protocols and applying them in practice"], "file": "06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "amaliy", "num": 6, "prog": "tmb", "title": "Analyzing network protocols and applying them in practice", "lead": "A stranger has got into the department server. The administrator has a 20-second traffic capture from a student's computer. Today you will analyse that capture in a Wireshark-like analyser: use display filters to pick out DHCP, DNS, HTTP, FTP, TLS and SNMP packets, “follow” a TCP stream and find a password sent in clear text. Then you will automate log and packet analysis in Python by writing a mini-IDS.", "duration": "2 academic hours (80 minutes)", "goals": ["know the difference between capture filters and display filters in a packet analyser and be able to use Wireshark filter syntax (==, !=, &&, ||, !, contains, CIDR)", "recognize DHCP DORA, DNS query/response, TCP three-way handshake, HTTP, FTP, TLS and SNMP packets in a capture", "find logins and passwords of unencrypted protocols with “Follow TCP Stream” and justify the risk", "capture traffic on a server with tcpdump/tshark commands", "write Python scripts that analyze a DNS log, an FTP session, TCP states and protocol statistics", "implement mini-IDS rules for simple signs of attack (port scanning, SYN flood, cleartext password)"], "plan": ["Analyzing network protocols and applying them in practice"], "file": "06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">06</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>know the difference between capture filters and display filters in a packet analyser and be able to use Wireshark filter syntax (==, !=, &&, ||, !, contains, CIDR)</li><li>You are familiar with DHCP DORA, DNS request/response, TCP three-step handshake, HTTP, FTP, TLS and SNMP packet writing</li><li>You can use Follow TCP Stream to identify logins and passwords in unencrypted protocols, thus justifying the threat</li><li>You can write traffic to the server with tcpdump/tshark</li><li>You can write Python scripts that analyze DNS logs, FTP sessions, TCP states and protocol statistics</li><li>you can implement mini-IDS rules for common attack signals (port scanning, SYN flood, open password)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing network protocols and applying them in practice</li></ol></div></div><div class="pyto"><p>The analyzer is an administrator's rentgeni. But it's a powerful tool: unauthorized downloading of external traffic is illegal. Use only on your own network, with the permission of management and for specific purposes. Today's post was created for educational purposes.</p></div></section>
-<div class="hook"><b class="q">The password was never revealed, so how did it get lost?</b><p>The department's file servers are logged once a month by an outsider. The password is complicated, and it hasn't been shared with anyone. An administrator records 20 seconds of traffic on one of the students' classrooms computers and enters just three letters in the filter row: <code>ftp</code>. On the screen <code>PASS Kafedra2026</code>. Password from the network <b>open text</b> Today you'll do the same analysis and see for yourself why FTP, Telnet, HTTP, and SNMPv2c should be eliminated in corporate networking.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>know the difference between capture filters and display filters in a packet analyser and be able to use Wireshark filter syntax (==, !=, &&, ||, !, contains, CIDR)</li><li>recognize DHCP DORA, DNS query/response, TCP three-way handshake, HTTP, FTP, TLS and SNMP packets in a capture</li><li>find logins and passwords of unencrypted protocols with “Follow TCP Stream” and justify the risk</li><li>capture traffic on a server with tcpdump/tshark commands</li><li>write Python scripts that analyze a DNS log, an FTP session, TCP states and protocol statistics</li><li>implement mini-IDS rules for simple signs of attack (port scanning, SYN flood, cleartext password)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analyzing network protocols and applying them in practice</li></ol></div></div><div class="pyto"><p>An analyzer is the administrator's “X-ray”. But it is a powerful weapon: capturing other people's traffic without permission is a crime. Use it only on your own network, with management's permission and for a clear purpose. Today's capture was created for teaching.</p></div></section>
+<div class="hook"><b class="q">The password was never told to anyone. So how did it “leak”?</b><p>Once a month, logins from outside to the department file server are being recorded. The password is complex and was never told to anyone. The administrator captures 20 seconds of traffic on a computer in a student lab and types just three letters into the filter bar: <code>ftp</code>. On the screen: <code>PASS Kafedra2026</code>. The password crossed the network in <b>plain text</b>, and anyone on the same network could see it. Today you will do the same analysis and see with your own eyes why FTP, Telnet, HTTP and SNMPv2c must be eliminated from a corporate network.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,51 +664,51 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 6.1 Most commonly used display filters</div>
+  <div class="table-wrap"><div class="cap">Table 6.1. The most common display filters</div>
   <table><thead><tr><th>Aim</th><th>Filter</th></tr></thead><tbody>
-    <tr><td>One record</td><td><code>dns</code>, <code>dhcp</code>, <code>http</code>, <code>ftp</code>, <code>tls</code>, <code>snmp</code>, <code>arp</code>, <code>icmp</code></td></tr>
-    <tr><td>By location (source or receiver)</td><td><code>ip.addr == 10.10.1.50</code>, <code>ip.src == 10.10.0.10</code>, <code>ip.addr == 10.10.0.0/24</code></td></tr>
-    <tr><td>By Port</td><td><code>tcp.port == 21</code>, <code>udp.port == 67</code>, <code>tcp.dstport == 443</code></td></tr>
-    <tr><td>Start of connection (SYN only)</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+    <tr><td>A single protocol</td><td><code>dns</code>, <code>dhcp</code>, <code>http</code>, <code>ftp</code>, <code>tls</code>, <code>snmp</code>, <code>arp</code>, <code>icmp</code></td></tr>
+    <tr><td>By address (source or destination)</td><td><code>ip.addr == 10.10.1.50</code>, <code>ip.src == 10.10.0.10</code>, <code>ip.addr == 10.10.0.0/24</code></td></tr>
+    <tr><td>By port</td><td><code>tcp.port == 21</code>, <code>udp.port == 67</code>, <code>tcp.dstport == 443</code></td></tr>
+    <tr><td>Connection starts (SYN only)</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
     <tr><td>Failed DNS responses</td><td><code>dns.flags.rcode != 0</code></td></tr>
     <tr><td>HTTP request method</td><td><code>http.request.method == "POST"</code></td></tr>
-    <tr><td>Search by Text</td><td><code>frame contains "PASS"</code></td></tr>
-    <tr><td>Negative and grouping</td><td><code>!(arp || dns)</code>, <code>ip.addr == 10.10.1.50 &amp;&amp; !tls</code></td></tr>
+    <tr><td>Search by text</td><td><code>frame contains "PASS"</code></td></tr>
+    <tr><td>Negation and grouping</td><td><code>!(arp || dns)</code>, <code>ip.addr == 10.10.1.50 &amp;&amp; !tls</code></td></tr>
   </tbody></table></div>
   <div class="tabs">
     <div class="tab" data-label="Linux: tcpdump">
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@ srv-ftp tcpdump</span></div><pre># tcpdump -D                                       # interfeyslar ro‘yxati
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>root@srv-ftp — tcpdump</span></div><pre># tcpdump -D                                       # interfeyslar ro‘yxati
 # tcpdump -i ens18 -nn port 21 or port 20          # FTP trafigini ekranga
 # tcpdump -i ens18 -nn -w /tmp/ftp.pcap host 10.10.1.50 -c 5000   # faylga, 5000 paket
 # tcpdump -nn -r /tmp/ftp.pcap 'tcp[tcpflags] &amp; tcp-syn != 0'  # fayldan SYN’larni o‘qish</pre></div></div>
     <div class="tab" data-label="tshark (konsol Wireshark)">
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>tshark display with filter</span></div><pre>$ tshark -r kafedra.pcapng -Y 'dns.flags.rcode != 0' -T fields -e ip.src -e dns.qry.name
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>tshark with a display filter</span></div><pre>$ tshark -r kafedra.pcapng -Y 'dns.flags.rcode != 0' -T fields -e ip.src -e dns.qry.name
 $ tshark -r kafedra.pcapng -q -z io,phs              # protokollar ierarxiyasi statistikasi
 $ tshark -r kafedra.pcapng -q -z conv,tcp            # TCP suhbatlar ro‘yxati</pre></div></div>
     <div class="tab" data-label="Windows: pktmon">
-<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Ptmon with Administrator: PowerShell installed</span></div><pre>PS C:\&gt; pktmon filter add -p 53                 # faqat DNS
+<div class="term"><div class="tbar"><i></i><i></i><i></i><span>Administrator: PowerShell — the built-in pktmon</span></div><pre>PS C:\&gt; pktmon filter add -p 53                 # faqat DNS
 PS C:\&gt; pktmon start --capture --pkt-size 0 -f C:\temp\dns.etl
 PS C:\&gt; pktmon stop
 PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark uchun</pre></div></div>
   </div>
-  <div class="callout warn"><span class="ct">Law and Ethics</span><p>Both Uzbek legislation and corporate policy prohibit unauthorized interception of others' communications. An administrator may only record traffic on a trusted network, based on written authorization (assignment), and for troubleshooting/security checks; the records are kept confidential and deleted after analysis.</p></div>
+  <div class="callout warn"><span class="ct">Law and ethics</span><p>Both Uzbekistan's law and corporate policy forbid intercepting other people's messages without permission. An administrator captures traffic only on a network entrusted to them, on the basis of written permission (an assignment) and for troubleshooting or security checks; captures are kept confidential and deleted after analysis.</p></div>
 </section>
 
-<section class="sec" data-toc="Analysis of the protocols" data-sub="Practical 6">
+<section class="sec" data-toc="Protocol analysis" data-sub="Practical 6">
   <h2>Analyzing network protocols and applying them in practice</h2>
-  <p class="lead-p">We'll go through the step-by-step analysis, and then you can do your own "investigation" of the recording in the analyzer lab.</p>
+  <p class="lead-p">First we walk through the analysis procedure step by step, then you “investigate” a capture yourself in the analyzer lab.</p>
 
-  <h3>Sample task: Analyzing a complaint about slow loading of the site</h3>
+  <h3>Worked example: analyzing the complaint “The site is opening slowly”</h3>
   <ol class="steps">
-    <li><div class="st-title">Where to download?</div><p>Configure SPAN on the problematic computer itself (Wireshark or pktmon) or in a switch and connect the analyzer to the mirror port. Server-side <code>tcpdump -w</code>.</p></li>
-    <li><div class="st-title">Limit the size with a capture filter</div><p><code>host 10.10.1.50</code> On a busy network, unfiltered data can reach gigabytes in minutes.</p></li>
-    <li><div class="st-title">Repeat the problem</div><p>The user opens the site with the recording enabled. Set a time.</p></li>
-    <li><div class="st-title">Check layer by layer</div><p><code>dhcp</code> Do you have an address? <code>dns</code> How long has the name been solved, is there an error? <code>tcp.flags.syn==1</code> Is the connection established, how many ms did SYN-ACK take to arrive? <code>http</code> Server response code and latency.</p></li>
-    <li><div class="st-title">Look at the statistics and draw conclusions</div><p>Statistics → Protocol Hierarchy, Conversations, IO Graph. Summary: DNS response is delayed by 2.1 s: resolver fails to respond to the first DNS server with argument</p></li>
+    <li><div class="st-title">Where to capture?</div><p>On the problem computer itself (Wireshark or pktmon), or configure SPAN on the switch and connect the analyzer to the mirror port. On the server side, <code>tcpdump -w</code>.</p></li>
+    <li><div class="st-title">Limit the size with a capture filter</div><p><code>host 10.10.1.50</code>: only this computer. On a busy network an unfiltered capture reaches gigabytes within minutes.</p></li>
+    <li><div class="st-title">Reproduce the problem</div><p>With the capture running, the user opens the site. Note the time.</p></li>
+    <li><div class="st-title">Check layer by layer</div><p><code>dhcp</code>: is there an address? <code>dns</code>: how long did name resolution take, any errors? <code>tcp.flags.syn==1</code>: was the connection established, after how many ms did the SYN-ACK arrive? <code>http</code>: the server's response code and delay.</p></li>
+    <li><div class="st-title">Look at the statistics and write a conclusion</div><p>Statistics → Protocol Hierarchy, Conversations, IO Graph. Conclusion, with evidence: “The DNS response was delayed by 2.1 s: the resolver gets no answer from the first DNS server”.</p></li>
   </ol>
 
-  <h3>Laboratory: Department-PC Traffic recording</h3>
-  <p>Write the display filter in the top row and <b>The entries</b> Click (or Apply). If the filter is incorrect, the row will turn red just like in Wireshark. Click the row and you'll see the packet details at the bottom; TCP packets <b>Follow TCP Stream</b> If you press the button, it'll show all of your conversations. You can do 7 tasks: 5 will be automatically checked by filters and 2 will be answered.</p>
+  <h3>Lab: the “Kafedra-PC” traffic capture</h3>
+  <p>Type a display filter into the bar above and press <b>Enter</b> (or Apply). If the filter is invalid, the bar turns red, just as in Wireshark. Click a row to see the packet details below; on a TCP packet the <b>Follow TCP Stream</b> button shows the whole conversation. Complete the 7 tasks: 5 are checked automatically from the filter result, and for 2 you type an answer.</p>
   <div class="card" id="a06-ws">
     <style>
       #a06-ws .ws-bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -733,27 +733,27 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
       #a06-ws .ws-a input{width:130px;font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
     </style>
     <div class="ws-bar">
-      <input class="ws-f" placeholder="Display filter, such as: dns" aria-label="Filter for display" autocomplete="off" spellcheck="false">
-      <button class="btn sm primary ws-ap" type="button">Apply</button>
+      <input class="ws-f" placeholder="Display filter, e.g.: dns" aria-label="Display filter" autocomplete="off" spellcheck="false">
+      <button class="btn sm primary ws-ap" type="button">Application</button>
       <button class="btn sm ws-cl" type="button">Cleaning</button>
       <button class="btn sm ws-st" type="button">:ik-grafik: Statistics</button>
       <button class="btn sm ws-fo" type="button" disabled>Follow TCP Stream</button>
     </div>
-    <div class="ws-msg">36 packets are downloaded.</div>
+    <div class="ws-msg">36 packets captured. All are shown.</div>
     <div class="ws-g">
-      <div><div class="ws-list"><table><thead><tr><th>No, it is not.</th><th>The time</th><th>The source</th><th>The Destination</th><th>The Protocol</th><th>The Lane</th><th>It is ...</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
-        <div class="ws-det">Select the package.</div></div>
-      <div class="ws-ms"><b>Investigative assignments</b> <span class="ws-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
+      <div><div class="ws-list"><table><thead><tr><th>No, it is not.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>The Lane</th><th>Info</th></tr></thead><tbody class="ws-tb"></tbody></table></div>
+        <div class="ws-det">Select a packet.</div></div>
+      <div class="ws-ms"><b>Investigation tasks</b> <span class="ws-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
         <li data-k="dns">Show only DNS packets</li>
-        <li data-k="nx">Specify only failed DNS responses</li>
-        <li data-k="dhcp">Separate the DHCP DORA packets from each other</li>
-        <li data-k="syn">Specify only TCP connection requests (without SYN, ACK)</li>
-        <li data-k="post">Locate the HTTP POST request for which a login form was sent</li>
+        <li data-k="nx">Show only the failed DNS response(s)</li>
+        <li data-k="dhcp">Isolate the DHCP DORA packets</li>
+        <li data-k="syn">Show only TCP connection requests (SYN without ACK)</li>
+        <li data-k="post">Find the HTTP POST request that sent the login form</li>
         <li data-k="ftp">What was the FTP password?</li>
         <li data-k="snmp">What is the SNMP community string?</li>
       </ol>
-      <div class="ws-a"><span>The FTP password:</span><input class="ws-a1" aria-label="The FTP password"><button class="btn sm ws-c1" type="button">Check</button></div>
-      <div class="ws-a"><span>The community:</span><input class="ws-a2" aria-label="SNMP community"><button class="btn sm ws-c2" type="button">Check</button></div>
+      <div class="ws-a"><span>FTP password:</span><input class="ws-a1" aria-label="FTP password"><button class="btn sm ws-c1" type="button">Check</button></div>
+      <div class="ws-a"><span>Community:</span><input class="ws-a2" aria-label="SNMP community"><button class="btn sm ws-c2" type="button">Check</button></div>
       <div class="ws-res" style="font-size:.88rem;margin-top:6px"></div></div>
     </div>
   </div>
@@ -870,7 +870,7 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
   })();
   </script>
 
-  <div class="w-trials" data-title="Check in the analyzer: forecast first"><script type="application/json">
+  <div class="w-trials" data-title="Check it in the analyzer: predict first"><script type="application/json">
   [{"t":"DNS query and response","task":"<p>Filtr: <code>dns.flags.response == 0</code></p>","predict":{"q":"How many packets are displayed?","o":["3","6","1","0"],"a":0},"result":"3 (7, 16, 26 only queries)","why":"response = 0 — so‘rov, 1 — javob. Yozuvda 3 ta so‘rov va 3 ta javob bor.","more":"Javob kelmagan so‘rovlarni topish uchun tshark’da <code>dns.flags.response == 0</code> va ID bo‘yicha juftlash ishlatiladi."},
    {"t":"TTL comes from who?","task":"<p>The filter: <code>icmp</code>. See TTL in the IP header of package 36.</p>","predict":{"q":"TTL=117 javob qancha marshrutizatordan o‘tgan bo‘lishi mumkin (boshlang‘ich TTL 128 deb hisoblang)?","o":["11 ta","117 ta","128 ta","1 ta"],"a":0},"result":"128 − 117 = 11 sakrash","why":"Each router reduces the TTL by 1.The initial TTL is typically 64 (Linux), 128 (Windows) or 255 (network devices).","more":"Therefore , the TTL in a ping response provides an estimate of distance and OS (but not definitive proof)."},
    {"t":"CIDR filtr","task":"<p>Filtr: <code>ip.dst == 10.10.0.0/24 &amp;&amp; tcp.flags.syn == 1</code></p>","predict":{"q":"Natija?","o":["9 and 18 (SYN to lms and ftp servers)","Hamma SYN’lar","Faqat 30","Bo‘sh"],"a":0},"result":"9 va 18","why":"30-paket Google’ga (142.250.x.x) — 10.10.0.0/24 tarmog‘iga kirmaydi. SYN-ACK’lar esa mijozga (10.10.1.50) ketadi.","more":"With CIDR, you can select an entire server segment in a single expression."},
@@ -880,9 +880,9 @@ PS C:\&gt; pktmon etl2pcap C:\temp\dns.etl -o C:\temp\dns.pcapng   # Wireshark u
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">What you would find manually with the parser is now found automatically by scripts. That's what administrators do: export tshark/tcpdump or parse server logs in Python. <code>input()</code> Write it without the invitation text.</p>
+  <p class="lead-p">What you found by hand with the analyzer you will now find automatically with scripts. That is exactly what administrators do: they analyze a tshark/tcpdump export or server logs in Python. Write <code>input()</code> without a prompt string.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Audit of open ports (netstat)" data-desc="In row 1, there are n, followed by n rows of PROTO DISCOUNT: PORT (LISTENING ports from netstat). for each one PORT/proto SERVICE RISK: not encrypted or PORT / proto SERVICE ?? OK; no port is listed PORT / proto unknown check. table: 21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 143 IMAP, 161MP, 443 HTTPS, 3389 RDP. Dangerous (not encrypted): 21, 23, 80, 110, 143, 161. the proto is in lower case." data-stdin="4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080">
+  <div class="w-py" id="py-1" data-title="1. Open port audit (netstat)" data-desc="Line 1 holds n, then n lines “PROTO MANZIL:PORT” (the LISTENING ports from netstat -an). For each print “PORT/proto XIZMAT — XAVFLI: shifrlanmagan” or “PORT/proto XIZMAT — OK”; for a port not in the list, “PORT/proto noma’lum — tekshiring”. Table: 21 FTP, 22 SSH, 23 Telnet, 25 SMTP, 53 DNS, 80 HTTP, 110 POP3, 143 IMAP, 161 SNMP, 443 HTTPS, 3389 RDP. Dangerous (unencrypted): 21, 23, 80, 110, 143, 161. Write proto in lower case." data-stdin="4\nTCP 0.0.0.0:21\nTCP 0.0.0.0:22\nUDP 0.0.0.0:161\nTCP 0.0.0.0:8080">
   <script type="text/plain" class="kod">
 n = int(input())
 XIZMAT = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS", 80: "HTTP",
@@ -907,7 +907,7 @@ for _ in range(n):
         print(f"{port}/{p} {XIZMAT[port]} — OK")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="DNS log: the most requested and suspicious customers" data-desc="In row 1, there are n, followed by n rows of customer_IP domain rcode (rcode: NOERROR or NXDOMAIN). First the 3 most requested domains: domain: k (decreasing as k is equal, alphabetically). Then clients with a number of NXDOMAINs of 3 and more (in IP alphabetical order): suspicious: IP (k ta NXDOMAIN). If no such client exists there is no suspicious client. Multiple NXDOMAINs may be a sign that the malware is searching for random domains (RDs)." data-stdin="8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR">
+  <div class="w-py" id="py-2" data-title="2. DNS log: most requested domains and suspicious clients" data-desc="Line 1 holds n, then n lines “mijoz_IP domen rcode” (rcode: NOERROR or NXDOMAIN). First the 3 most requested domains: “domen: k” (by k descending, ties alphabetically). Then the clients with 3 or more NXDOMAIN (IPs in alphabetical order): “Shubhali: IP (k ta NXDOMAIN)”. If there is no such client, “Shubhali mijoz yo‘q”. Many NXDOMAIN replies can be a sign that malware is searching for random domains (DGA)." data-stdin="8\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.50 my.gov.uz NOERROR\n10.10.1.77 qzkx7a.com NXDOMAIN\n10.10.1.77 p0wqe1.net NXDOMAIN\n10.10.1.52 lms.adu.uz NOERROR\n10.10.1.77 zz81kq.org NXDOMAIN\n10.10.1.50 lms.adu.uz NOERROR\n10.10.1.52 my.gov.uz NOERROR">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -930,7 +930,7 @@ for ip in shub:
     print(f"Shubhali: {ip} ({nx[ip]} ta NXDOMAIN)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Separate account data from FTP session" data-desc="In line 1, n, followed by the FTP control channel's row n: C: ORDER arg (client) or S: CODE text (server). If the server code after the USER and PASS pairs is 230 then login/password successful, if 530 then login /password rejected. Finally, if there are 3 or more rejects then GOOH: password selection attempt (k ta)." data-stdin="6\nS: 220 (vsFTPd 3.0.5)\nC: USER kafedra\nS: 331 Please specify the password.\nC: PASS Kafedra2026\nS: 230 Login successful.\nC: QUIT">
+  <div class="w-py" id="py-3" data-title="3. Extracting credentials from an FTP session" data-desc="Line 1 holds n, then n lines of the FTP control channel: “C: BUYRUQ arg” (client) or “S: KOD matn” (server). If the server code after a USER and PASS pair is 230, print “login / parol — muvaffaqiyatli”; if 530, “login / parol — rad etildi”. At the end, if 3 or more were rejected, print “OGOH: parol tanlash urinishi (k ta)”." data-stdin="6\nS: 220 (vsFTPd 3.0.5)\nC: USER kafedra\nS: 331 Please specify the password.\nC: PASS Kafedra2026\nS: 230 Login successful.\nC: QUIT">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -962,7 +962,7 @@ if rad >= 3:
     print(f"OGOH: parol tanlash urinishi ({rad} ta)")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4. TCP handshakes: closed and half-open" data-desc="In row 1, n, followed by n rows source:port address:port BAYROQ (S SYN, SA SYN-ACK, A ACK). Defined in terms of connection (client:port, server:port); S, then reverse direction SA, then A if it is completed. If it is S and not A half open. Closed: k, Half open: m; if m ≥ 3 and m > k OGOH: SYN-flood sign." data-stdin="7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S">
+  <div class="w-py" id="py-4" data-title="4. TCP handshakes: completed and half-open" data-desc="Line 1 holds n, then n lines “manba:port manzil:port BAYROQ” (S — SYN, SA — SYN-ACK, A — ACK). A connection is identified by (client:port, server:port); it is completed if S, then SA in the reverse direction, then A arrive. S without an A is half-open. Print “Tugallangan: k”, “Yarim ochiq: m”; if m ≥ 3 and m > k, also “OGOH: SYN-flood belgisi”." data-stdin="7\n10.10.1.50:50412 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.50:50412 SA\n10.10.1.50:50412 10.10.0.30:80 A\n10.10.1.51:50500 10.10.0.30:80 S\n10.10.0.30:80 10.10.1.51:50500 SA\n10.10.1.51:50500 10.10.0.30:80 A\n10.10.1.60:40001 10.10.0.30:80 S">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -986,7 +986,7 @@ if yarim >= 3 and yarim > tug:
     print("OGOH: SYN-flood belgisi")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . The hierarchy of protocols" data-desc="In row 1, n, then n rows PROTOCOL length. for each protocol PROTOCOL: k packets, B bytes, P% (P share in bytes, 1 room accuracy), as the bytes decrease (equal to per name). finally Total: N packets, T bytes." data-stdin="6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66">
+  <div class="w-py" id="py-5" data-title="5. Protocol hierarchy (Protocol Hierarchy)" data-desc="Line 1 holds n, then n lines “PROTOKOL uzunlik”. For each protocol print “PROTOKOL: k paket, B bayt, P%” (P is the share of bytes, to 1 decimal place), by bytes descending (ties by name). At the end, “Jami: N paket, T bayt”." data-stdin="6\nTLS 1434\nDNS 72\nTLS 571\nHTTP 412\nDNS 88\nTCP 66">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1005,7 +1005,7 @@ for p in sorted(bayt, key=lambda x: (-bayt[x], x)):
 print(f"Jami: {n} paket, {jami} bayt")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Assumption by TTL: OS and distance" data-desc="In row 1, n, followed by n rows IP TTL. Minimum default value for which the initial TTL is greater than or equal to the observed value: 64 (Linux/Android/macOS), 128 (Windows), 255 (network device). For each of IP: OS, S jump." data-stdin="4\n10.10.0.30 64\n8.8.8.8 117\n10.10.1.1 255\n93.184.216.34 52">
+  <div class="w-py" id="py-6" data-title="6. Guessing from TTL: OS and distance" data-desc="Line 1 holds n, then n lines “IP TTL”. The initial TTL is the smallest standard value greater than or equal to the observed one: 64 (Linux/Android/macOS), 128 (Windows), 255 (network device). For each print “IP: OS, S sakrash”." data-stdin="4\n10.10.0.30 64\n8.8.8.8 117\n10.10.1.1 255\n93.184.216.34 52">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1023,32 +1023,32 @@ for _ in range(n):
         bosh, os_ = 255, "tarmoq qurilmasi"
     print(f"{ip}: {os_}, {bosh - t} sakrash")
   </script></div>
-  <div class="callout note"><span class="ct">About accuracy</span><p>Although 8.8.8.8 is actually Google's Linux-based server, the TTL appears to be 117 Windows because some systems and load balancers change the initial TTL. The conclusion about TTL is approximate; other characteristics (TCP window size, options) are also considered in determining the exact OS.</p></div>
+  <div class="callout note"><span class="ct">About accuracy</span><p>Even though 8.8.8.8 is actually a Linux-based Google server, TTL 117 reads as “Windows”, because some systems and load balancers change the initial TTL. A conclusion from TTL is only a guess; to identify the OS precisely other signs (TCP window size, options) are also examined.</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Capture filter is replaced by display syntax (<code>tcp.port==80</code>) was written</td><td>cannot start the download: invalid capture filter</td><td>capture BPF: <code>tcp port 80</code>; display <code>tcp.port == 80</code></td></tr>
-    <tr><td>Attempt to simply write traffic from another computer in a switched network</td><td>only see your own traffic and broadcasts</td><td>SPAN (port mirroring) on switch or write to the computer itself</td></tr>
-    <tr><td>Write hours without filters</td><td>gigabyte file, full disk, difficult to analyze</td><td>the capture filter, <code>-c</code> (number of packets) or loop buffer (<code>-b filesize:</code>)</td></tr>
-    <tr><td><code>http</code> search for HTTPS site requests with filter</td><td>nothing found</td><td><code>tls.handshake.extensions_server_name</code> (SNI) or DNS requests</td></tr>
-    <tr><td>Write the line without quotation marks: <code>http.request.method == POST</code></td><td>error or unexpected result in some versions</td><td><code>http.request.method == "POST"</code></td></tr>
-    <tr><td>Send pcap file by e-mail unencrypted</td><td>passwords and personal information leaked</td><td>save the recording as a confidential document, anonymize if necessary</td></tr>
+    <tr><td>Display syntax (<code>tcp.port==80</code>) was typed in place of a capture filter</td><td>the capture does not start: “invalid capture filter”</td><td>capture is BPF: <code>tcp port 80</code>; display is <code>tcp.port == 80</code></td></tr>
+    <tr><td>Trying to capture another computer's traffic “the simple way” on a switched network</td><td>only your own traffic and broadcasts are visible</td><td>SPAN (port mirroring) on the switch, or capture on the computer itself</td></tr>
+    <tr><td>Capturing for hours without a filter</td><td>a gigabyte-sized file, a full disk, hard analysis</td><td>a capture filter, <code>-c</code> (packet count) or a ring buffer (<code>-b filesize:</code>)</td></tr>
+    <tr><td>Looking for HTTPS site requests with the <code>http</code> filter</td><td>nothing is found</td><td><code>tls.handshake.extensions_server_name</code> (SNI) or DNS queries</td></tr>
+    <tr><td>Writing a string without quotes: <code>http.request.method == POST</code></td><td>an error or unexpected result in some versions</td><td><code>http.request.method == "POST"</code></td></tr>
+    <tr><td>Emailing a pcap file unencrypted</td><td>passwords and personal data leak</td><td>keep the capture like a confidential document and anonymize it if needed</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: mini-IDS is not supported</h3>
-    <p>Write a simple attack detection system (IDS) rule for the power grid. Input: n in row 1, followed by n rows source address proto port flag information... (if no flag is given, the data can be several words long). <span class="xp">+ 80 of XP</span></p>
+    <h3>Boss level: mini-IDS</h3>
+    <p>Write the rules of a simple intrusion detection system (IDS) for a district administration's network. Input: line 1 holds n, then n lines “manba manzil proto port bayroq ma’lumot…” (“-” if there is no flag; the data may consist of several words). <span class="xp">+80 XP</span></p>
     <ul>
-      <li><b>SKAN</b>At least: from one source to one destination <b>5 different</b> tcp S packets to port → <code>SKAN: manba -> manzil (k port)</code></li>
-      <li><b>SYN-FLOOD is</b>: the number of tcp S packets arriving at one address:port minus the number of A packets arriving in that same address:port <b>6</b> → <code>SYN-FLOOD: manzil:port (k ta yarim ochiq)</code></li>
-      <li><b>This is an open password</b>This is proto: <code>ftp</code> and the data starts with PASS , or proto <code>http</code> and if the data contains password= → <code>OCHIQ PAROL: manba -> manzil (FTP)</code> or <code>(HTTP)</code></li>
+      <li><b>SKAN</b>: tcp “S” packets from one source to one destination on at least <b>5 different</b> ports → <code>SKAN: manba -> manzil (k port)</code></li>
+      <li><b>SYN-FLOOD</b>: the number of tcp “S” packets arriving at one destination:port minus the number of “A” packets arriving at the same destination:port is at least <b>6</b> → <code>SYN-FLOOD: manzil:port (k ta yarim ochiq)</code></li>
+      <li><b>OCHIQ PAROL</b>: proto is <code>ftp</code> and the data starts with “PASS ”, or proto is <code>http</code> and the data contains “password=” → <code>OCHIQ PAROL: manba -> manzil (FTP)</code> or <code>(HTTP)</code></li>
     </ul>
-    <p>Order: first all SCAN (source, then alphabetically by destination), then SYN-FLOOD (alphabetically by address:port), then OPEN PASSWORD (input order). If nothing is found <code>No attack characters found</code>. (Boundaries are small for educational purposes; in a real IDS they have hundreds and time windows.)</p>
+    <p>Order: first all SKAN (alphabetically by source, then destination), then SYN-FLOOD (alphabetically by destination:port), then OCHIQ PAROL (in input order). If nothing is found, print <code>Hujum belgilari topilmadi</code>. (The thresholds are deliberately small for teaching; in a real IDS they are in the hundreds and tied to a time window.)</p>
     <div class="w-py" id="py-7" data-title="Mini-IDS" data-rows="22" data-stdin="9\n10.10.1.77 10.10.0.21 tcp 21 S -\n10.10.1.77 10.10.0.21 tcp 22 S -\n10.10.1.77 10.10.0.21 tcp 23 S -\n10.10.1.77 10.10.0.21 tcp 80 S -\n10.10.1.77 10.10.0.21 tcp 443 S -\n10.10.1.50 10.10.0.21 ftp 21 PA PASS Kafedra2026\n10.10.1.50 10.10.0.30 http 80 PA POST /login login=ali&amp;password=Qwerty123\n10.10.1.50 10.10.0.30 http 80 PA GET /kurslar\n10.10.1.50 10.10.0.30 tcp 80 S -">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1106,49 +1106,49 @@ for q in natija:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What's the difference between capture and display filters?</summary><p>The capture filter (BPF) is applied during download and incompatible packets will not be saved: <code>host 10.10.1.50 and port 53</code>. The display filter selects the packets to be shown from those that are written: <code>ip.addr == 10.10.1.50 &amp;&amp; dns</code>.</p></details>
-    <details class="qa"><summary>How do you recognize DHCP DORA and DNS request/response in the record?</summary><p>DHCP: UDP 67/68, client packets (Discover and Request) 0.0.0.0 → 255.255.255.255 broadcast, Message Type option (1, 2, 3, 5). DNS: UDP 53, request and response with the same Transaction ID, flags.response = 1 in the reply and rcode.</p></details>
-    <details class="qa"><summary>Explain the TCP three-step handshake with flags.</summary><p>The client SYN (syn=1, ack=0) → the server SYN-ACK (syn=1, ack =1) → the client ACK (syn=0, ack=1).</p></details>
-    <details class="qa"><summary>Why is Follow TCP Stream needed?</summary><p>Displays application data from all packets on a single connection in the form of an integrated conversation Easy to read HTTP requests/responses, FTP commands, errors.</p></details>
-    <details class="qa"><summary>Why are FTP, Telnet, HTTP and SNMPv2c dangerous for corporate networking?</summary><p>They transmit data, including login/password and community, unencrypted; anyone listening on the network can intercept them. SFTP/FTPS, SSH, HTTPS, SNMPv3 are used instead.</p></details>
-    <details class="qa"><summary>What information can an administrator extract from TLS traffic?</summary><p>IP addresses, ports, time and volume, handshake ID (server name), certificate data. Content (URL path, passwords, page) is encrypted</p></details>
-    <details class="qa"><summary>How do I record traffic from another device on a wireless network?</summary><p>Mirroring ports on the Switch (Cisco: <code>monitor session 1 source interface …</code> / <code>destination interface …</code>), write to the network TAP device or on the desired computer/server itself.</p></details>
-    <details class="qa"><summary>What do port scanning and SYN-flood attacks look like in a packet stream?</summary><p>Scan: SYN (often RST responses) from a single source to many different ports of the same destination. SYN-flood: Multiple (often false sourced) SYN to one service port, handshake never ending collection of semi-open connections.</p></details>
+    <details class="qa"><summary>What is the difference between capture and display filters? Give an example of each.</summary><p>A capture filter (BPF) is applied while capturing, and non-matching packets are not saved: <code>host 10.10.1.50 and port 53</code>. A display filter chooses which of the captured packets are shown: <code>ip.addr == 10.10.1.50 &amp;&amp; dns</code>.</p></details>
+    <details class="qa"><summary>How do you recognize DHCP DORA and a DNS query/response in a capture?</summary><p>DHCP: UDP 67/68, the client packets (Discover and Request) are broadcast 0.0.0.0 → 255.255.255.255, with the “Message Type” option (1, 2, 3, 5). DNS: UDP 53, a query and a response with the same Transaction ID, the response having flags.response = 1 and an rcode.</p></details>
+    <details class="qa"><summary>Explain the TCP three-way handshake using the flags.</summary><p>Client SYN (syn=1, ack=0) → server SYN-ACK (syn=1, ack=1) → client ACK (syn=0, ack=1). After that, application data is sent with PSH, ACK.</p></details>
+    <details class="qa"><summary>What is “Follow TCP Stream” for?</summary><p>It shows the application data of all packets in one connection as a single conversation, which makes HTTP requests and responses, FTP commands and errors easy to read.</p></details>
+    <details class="qa"><summary>Why are FTP, Telnet, HTTP and SNMPv2c dangerous on a corporate network?</summary><p>They transmit data, including logins, passwords and community strings, without encryption, so anyone listening to the network can intercept them. Use SFTP/FTPS, SSH, HTTPS and SNMPv3 instead.</p></details>
+    <details class="qa"><summary>What information can an administrator get from TLS traffic?</summary><p>IP addresses, ports, time and volume, the SNI (server name) in the handshake, certificate details. The content (URL path, passwords, the page) is encrypted.</p></details>
+    <details class="qa"><summary>How can you capture another device's traffic on a switched network?</summary><p>Port mirroring on the switch (Cisco: <code>monitor session 1 source interface …</code> / <code>destination interface …</code>), a network TAP device, or capturing on the computer or server in question itself.</p></details>
+    <details class="qa"><summary>What do port scanning and SYN-flood attacks look like in a packet stream?</summary><p>Scanning: SYNs from one source to many different ports of one destination (often answered with RST). SYN-flood: many SYNs (often with spoofed sources) to one service port; the handshake is never completed and half-open connections pile up.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Preparation of a report on the main network protocols (DNS, DHCP, HTTP, FTP, SMTP, SNMP)</b> In this practice, the practical part of the thesis is to analyze the protocol in Wireshark.</p>
+  <p>Independent work topic from the course syllabus: <b>“Write an essay on the main network protocols (DNS, DHCP, HTTP, FTP, SMTP, SNMP).”</b> (6 hours). In this practical the hands-on part of the essay is analyzing a protocol in Wireshark.</p>
   <ol class="num-list">
-    <li>On your computer (or lab virtual machine), capture the traffic for a scenario of your choice (with a capture filter) and save pcapng.</li>
-    <li>Analyze with at least 5 display filters; each one will have a screenshot and an annotation.</li>
-    <li>Show the protocol session with Follow Stream and evaluate it from a security perspective (what goes public, what is encrypted).</li>
-    <li>Statistics: Protocol Hierarchy and Conversations tables; compare with the result of the script in task 5.</li>
+    <li>On your own computer (or a lab virtual machine), capture traffic for the scenario in your variant (with a capture filter) and save the pcapng file.</li>
+    <li>Analyze it with at least 5 display filters, each with a screenshot of the result and an explanation.</li>
+    <li>Show a protocol session with “Follow Stream” and assess it from a security point of view (what travels in the clear, what is encrypted).</li>
+    <li>Statistics: the Protocol Hierarchy and Conversations tables; compare them with the output of the script from task 5.</li>
   </ol>
-  <div class="w-variant" data-title="Individual assignment: the scenario"><script type="application/json">
+  <div class="w-variant" data-title="Individual assignment: scenario"><script type="application/json">
   ["DHCP: ipconfig /release va /renew paytidagi DORA; T1/T2 qiymatlarini ACK’dan toping.","DNS: nslookup bilan A, MX, AAAA va mavjud bo‘lmagan domen so‘rovlari; rcode va TTL tahlili.","DNS: brauzerda 3 ta saytni ochib, DNS so‘rovlari soni va javob vaqtlarini (dns.time) solishtirish.","HTTP: test saytiga (masalan, laboratoriya veb-serveri) GET va POST so‘rovlari; holat kodlari.","HTTPS: TLS 1.3 qo‘l siqishish — Client Hello’dagi SNI va shifr to‘plamlari.","FTP: laboratoriya FTP serveriga ulanish; parol ochiq ko‘rinishini isbotlash va SFTP bilan solishtirish.","SMTP: laboratoriya pochta serveriga telnet orqali xat yuborish; buyruqlar va javob kodlari.","SNMP: snmpwalk v2c and v3 community are visible, while v3 is encrypted in authPriv.","ICMP: ping and tracert TTL and time-to-live exceeded messages.","ARP: ARP so‘rov/javoblar; ARP keshini tozalab (arp -d) qayta kuzatish.","TCP: Three-step handshake, window resizing and FIN closure for large file uploads.","Telnet vs. SSH: connect to the same device and see the difference in the analyzer."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Traffic captured , pcapng appended</td><td>1</td></tr>
-    <tr><td>At least 5 live display filters and annotations</td><td>2</td></tr>
-    <tr><td>Follow Stream and security assessment are reasonable</td><td>1</td></tr>
-    <tr><td>Statistical analysis and conclusions</td><td>1</td></tr>
+    <tr><td>The traffic is captured correctly (capture filter) and the pcapng file is attached</td><td>1</td></tr>
+    <tr><td>At least 5 correct display filters with explanations</td><td>2</td></tr>
+    <tr><td>Follow Stream and the security assessment are well founded</td><td>1</td></tr>
+    <tr><td>Statistics analysis and conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Two types of filters</b>Capture (BPF: host, port) when writing; display (ip.addr ==, dns, tcp.flags.syn) when viewing</div>
-    <div><b>Layer by layer</b>DHCP → ARP → DNS → TCP SYN → attachment: indicates what stage the problem is in.</div>
-    <div><b>Shake your hand</b>SYN → SYN-ACK → ACK; unfinished ones network problem or attack signal.</div>
-    <div><b>Follow Stream</b>In unencrypted protocols, the entire conversation, including passwords, appears open.</div>
-    <div><b>Dangerous protocols</b>protocols. FTP, Telnet, HTTP, SNMPv2c → SFTP/FTPS, SSH, HTTPS, SNMPv3.</div>
-    <div><b>TLS</b>Content is closed; administrator sees ID, addresses and volume.</div>
-    <div><b>Automated</b>tshark/tcpdump + Python: log analysis, statistics, and mini-IDS rules are also included.</div>
-    <div><b>Ethics</b>Only on your own network, with permission, targeted and kept private.</div>
+    <div><b>Two kinds of filters</b>Capture (BPF: host, port) while capturing; display (ip.addr ==, dns, tcp.flags.syn) while viewing.</div>
+    <div><b>Layer by layer</b>DHCP → ARP → DNS → TCP SYN → application: shows at which stage the problem lies.</div>
+    <div><b>Handshake</b>SYN → SYN-ACK → ACK; unfinished ones signal a network problem or an attack.</div>
+    <div><b>Follow Stream</b>With unencrypted protocols the whole conversation, passwords included, is visible.</div>
+    <div><b>Dangerous protocols</b>FTP, Telnet, HTTP, SNMPv2c → SFTP/FTPS, SSH, HTTPS, SNMPv3.</div>
+    <div><b>TLS</b>The content is hidden; the administrator sees SNI, addresses and volume.</div>
+    <div><b>Automation</b>tshark/tcpdump + Python: log analysis, statistics, mini-IDS rules.</div>
+    <div><b>Ethics</b>Only on your own network, with permission, for a purpose, and kept confidential.</div>
   </div>
 </section>
 <section class="final" id="natija">

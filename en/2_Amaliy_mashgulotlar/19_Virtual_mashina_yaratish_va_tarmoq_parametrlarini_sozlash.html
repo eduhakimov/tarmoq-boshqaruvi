@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "tmb", "title": "Creating a virtual machine and configuring network parameters", "lead": "A whole network lab on one laptop: a Windows Server domain controller, an Ubuntu web server, an “attacker” Kali Linux and a pfSense router. All of them are virtual machines. Today you will create a VM (via the GUI, VBoxManage and Hyper-V PowerShell), choose its <b>network mode</b> and configure IP parameters inside the guest OS. Most importantly, you will find a clear answer to the question of why “the VM has Internet, but the host can't ping it”.", "duration": "2 academic hours (80 minutes)", "goals": ["In VirtualBox, you can use GUI and VBoxManage commands to create VMs, connect memory, CPU, disk, and ISO", "You can differentiate between NAT, Network, Bridged, Host-only and Internal connectivity", "you can choose one or two network adapter modes of the VM depending on the task", "You can set up SSH/RDP connections from a host to a VM via NAT port forwarding and Host-only network", "You can configure static IP, gateway and DNS on Ubuntu (netplan) and Windows (PowerShell) guest OT", "In Hyper-V, you can create a virtual switch and VM with PowerShell and connect to the network"], "plan": ["Creating a virtual machine and configuring network parameters"], "file": "19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "amaliy", "num": 19, "prog": "tmb", "title": "Creating a virtual machine and configuring network parameters", "lead": "A whole network lab on one laptop: a Windows Server domain controller, an Ubuntu web server, an “attacker” Kali Linux and a pfSense router. All of them are virtual machines. Today you will create a VM (via the GUI, VBoxManage and Hyper-V PowerShell), choose its <b>network mode</b> and configure IP parameters inside the guest OS. Most importantly, you will find a clear answer to the question of why “the VM has Internet, but the host can't ping it”.", "duration": "2 academic hours (80 minutes)", "goals": ["create a VM and attach memory, CPU, disk and ISO in VirtualBox using both the GUI and VBoxManage commands", "distinguish the connectivity of the NAT, NAT Network, Bridged, Host-only and Internal modes", "choose the right mode for a VM's one or two network adapters according to the task", "set up SSH/RDP access from the host to a VM through NAT port forwarding and a Host-only network", "configure a static IP, gateway and DNS in Ubuntu (netplan) and Windows (PowerShell) guest operating systems", "create a virtual switch and a VM in Hyper-V with PowerShell and connect it to the network"], "plan": ["Creating a virtual machine and configuring network parameters"], "file": "19_Virtual_mashina_yaratish_va_tarmoq_parametrlarini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>In VirtualBox, you can use GUI and VBoxManage commands to create VMs, connect memory, CPU, disk, and ISO</li><li>You can differentiate between NAT, Network, Bridged, Host-only and Internal connectivity</li><li>you can choose one or two network adapter modes of the VM depending on the task</li><li>You can set up SSH/RDP connections from a host to a VM via NAT port forwarding and Host-only network</li><li>You can configure static IP, gateway and DNS on Ubuntu (netplan) and Windows (PowerShell) guest OT</li><li>In Hyper-V, you can create a virtual switch and VM with PowerShell and connect to the network</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating a virtual machine and configuring network parameters</li></ol></div></div><div class="pyto"><p>Eighty percent of all VM networking problems can be traced back to a single question: <b>What mode is the adapter in?</b> If Ping doesn't work, first check the hypervisor settings instead of checking the settings inside the guest computer.</p></div></section>
-<div class="hook"><b class="q">If the VM has Internet, why can't the host ping it?</b><p>The student has installed Ubuntu Server on VirtualBox: <code>apt update</code> Successfully, you have Internet. You want to SSH with PuTTY from a Windows host VM's IP address <code>10.0.2.15</code>And the same thing happens in a classmate's VM. <b>10.0.2.15</b>They ' re right: VirtualBox is silent <b>NAT</b> In the virtual world, each VM lives behind its own home router, and today we're going to explore these modes in simulators as well as real-world commands.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create a VM and attach memory, CPU, disk and ISO in VirtualBox using both the GUI and VBoxManage commands</li><li>distinguish the connectivity of the NAT, NAT Network, Bridged, Host-only and Internal modes</li><li>choose the right mode for a VM's one or two network adapters according to the task</li><li>set up SSH/RDP access from the host to a VM through NAT port forwarding and a Host-only network</li><li>configure a static IP, gateway and DNS in Ubuntu (netplan) and Windows (PowerShell) guest operating systems</li><li>create a virtual switch and a VM in Hyper-V with PowerShell and connect it to the network</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating a virtual machine and configuring network parameters</li></ol></div></div><div class="pyto"><p>80 percent of VM network problems come down to one question: <b>which mode is the adapter in?</b> If ping does not work, check the hypervisor settings first, not the settings inside the guest OS.</p></div></section>
+<div class="hook"><b class="q">The Internet works in the VM. Why can't the host ping it?</b><p>A student installed Ubuntu Server in VirtualBox: <code>apt update</code> succeeds, the Internet works. Now they want to SSH into it from the Windows host with PuTTY — the VM's IP address is <code>10.0.2.15</code>, but there is no connection, and ping does not get through either. A classmate's VM also has exactly <b>10.0.2.15</b>! Neither of them made a mistake: in VirtualBox's default <b>NAT</b> mode each VM lives behind its own separate “home router”. Today we master exactly these modes, both in the simulator and with real commands.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,35 +664,35 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>Recall from lesson 14: VirtualBox Type 2 hypervisor, Hyper-V Type 1. Each network adapter of the VM (up to 4 in VirtualBox) operates in a separate mode.</p>
-  <div class="table-wrap"><div class="cap">Table 19.1.VirtualBox network modes: who sees whom?</div>
-  <table><thead><tr><th>Mode</th><th>VM → Internet</th><th>VM by VM</th><th>Host → VM</th><th>LAN to VM</th><th>Similarity in Hyper-V</th></tr></thead><tbody>
+  <p>Recall from Lecture 14: VirtualBox is a type 2 hypervisor, Hyper-V is type 1. Each network adapter of a VM (up to 4 in VirtualBox) works in its own mode. The table below is the “map” of today's lesson.</p>
+  <div class="table-wrap"><div class="cap">Table 19.1. VirtualBox network modes: who sees whom?</div>
+  <table><thead><tr><th>Mode</th><th>VM → Internet</th><th>VM ↔ VM</th><th>Host → VM</th><th>LAN → VM</th><th>Hyper-V equivalent</th></tr></thead><tbody>
     <tr><td><b>NAT</b></td><td>✓</td><td>✗</td><td>port forwarding only</td><td>port forwarding only</td><td>Default Switch (NAT)</td></tr>
     <tr><td><b>NAT Network</b></td><td>✓</td><td>✓</td><td>port forwarding only</td><td>port forwarding only</td><td>Internal switch with NAT</td></tr>
     <tr><td><b>Bridged</b></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>External switch</td></tr>
     <tr><td><b>Host-only</b></td><td>✗</td><td>✓</td><td>✓</td><td>✗</td><td>Internal switch</td></tr>
     <tr><td><b>Internal</b></td><td>✗</td><td>✓ (same name)</td><td>✗</td><td>✗</td><td>Private switch</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Bridged and Wi-Fi</span><p>Some Wi-Fi networks (especially a university or hotel) won't accept multiple MAC addresses on the same connection, or will isolate clients. In this case, Bridged VM cannot receive IP it is not a VirtualBox error. For the lab, NAT + Host-only pairing is more reliable.</p></div>
+  <div class="callout warn"><span class="ct">Bridged and Wi-Fi</span><p>Some Wi-Fi networks (especially at universities or hotels) do not accept several MAC addresses on one connection, or they isolate clients. In such a case a Bridged VM gets no IP — this is not a VirtualBox fault. For the lab, the NAT + Host-only pair is more reliable.</p></div>
 </section>
 
-<section class="sec" data-toc="VM and Network Configuration" data-sub="Practical 19">
+<section class="sec" data-toc="VM and network configuration" data-sub="Practical 19">
   <h2>Creating a virtual machine and configuring network parameters</h2>
-  <p class="lead-p">Function: for the laboratory of department <b>The SRV-WEB01</b> (Ubuntu Server 22.04) Create a VM that can load packets from the Internet (NAT), host access it via SSH (Host-only, static IP 192.168.56.10), and other students cannot see it on LAN.</p>
+  <p class="lead-p">Task: create the VM <b>SRV-WEB01</b> (Ubuntu Server 22.04) for the department lab. It must be able to download packages from the Internet (NAT), the host must use it over SSH (Host-only, static IP 192.168.56.10), and other students must not see it from the LAN.</p>
 
-  <h3>Example task 1. create a virtual machine using the VirtualBox GUI</h3>
+  <h3>Sample task 1. Creating a VM through the VirtualBox GUI</h3>
   <ol class="steps">
-    <li><div class="st-title">New VM</div><p><b>Machine is New</b>Name of <code>SRV-WEB01</code>and ISO <code>ubuntu-22.04-live-server-amd64.iso</code>, type Linux / Ubuntu (64-bit). Delete Unattended installation You will have to manage the installation yourself.</p></li>
-    <li><div class="st-title">Resources</div><p>RAM: 2048 MB, CPU: 2. The host must have at least 4 GB of RAM left for itself otherwise everything will be slow.</p></li>
-    <li><div class="st-title">Disk</div><p>The VDI, dynamic expansion, 20 GB.</p></li>
-    <li><div class="st-title">The network: adapter 1</div><p><b>Settings → Network → Adapter 1</b>Attached to: <b>NAT</b> (For the Internet)</p></li>
-    <li><div class="st-title">The network: adapter 2</div><p><b>The Adapter 2</b> Attached to <b>Host- only Adapter</b>, named VirtualBox Host-Only Ethernet Adapter (192.168.56.1 on the host side).</p></li>
-    <li><div class="st-title">Install</div><p>Launch the VM and install Ubuntu Server; select Install OpenSSH server from the list.</p></li>
+    <li><div class="st-title">New VM</div><p><b>Machine → New</b>: name <code>SRV-WEB01</code>, ISO image <code>ubuntu-22.04-live-server-amd64.iso</code>, type Linux / Ubuntu (64-bit). Turn off “Unattended installation” — you will run the installation yourself.</p></li>
+    <li><div class="st-title">Resources</div><p>RAM: 2048 MB, CPU: 2. The host must keep at least 4 GB of RAM for itself — otherwise everything slows down.</p></li>
+    <li><div class="st-title">Disk</div><p>VDI, dynamically expanding, 20 GB. A dynamic disk takes up on the host only as much space as has actually been written.</p></li>
+    <li><div class="st-title">Network: adapter 1</div><p><b>Settings → Network → Adapter 1</b>: Attached to <b>NAT</b> (for the Internet).</p></li>
+    <li><div class="st-title">Network: adapter 2</div><p>Enable <b>Adapter 2</b>: Attached to <b>Host-only Adapter</b>, name “VirtualBox Host-Only Ethernet Adapter” (192.168.56.1 on the host side).</p></li>
+    <li><div class="st-title">Install</div><p>Start the VM and install Ubuntu Server; tick “Install OpenSSH server”.</p></li>
   </ol>
 
-  <h3>Sample task 2 . The same with VBoxManage (script)</h3>
-  <p>If an administrator needs to create the same VM for 30 students, it will not print scripts in GUI 30 times. <code>C:\Program Files\Oracle\VirtualBox\</code> in the folder.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>This is a list of programs that support C:\Program Files\Oracle\VirtualBox.&gt;</span></div><pre>&gt; .\VBoxManage createvm --name "SRV-WEB01" --ostype Ubuntu_64 --register
+  <h3>Sample task 2. The same thing with VBoxManage (script)</h3>
+  <p>If an administrator has to create identical VMs for 30 students, they do not click through the GUI 30 times — they write a script. On Windows, VBoxManage is usually in the <code>C:\Program Files\Oracle\VirtualBox\</code> folder.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\Program Files\Oracle\VirtualBox&gt;</span></div><pre>&gt; .\VBoxManage createvm --name "SRV-WEB01" --ostype Ubuntu_64 --register
 &gt; .\VBoxManage modifyvm "SRV-WEB01" --memory 2048 --cpus 2
 &gt; .\VBoxManage createmedium disk --filename "D:\VMs\SRV-WEB01.vdi" --size 20480
 &gt; .\VBoxManage storagectl "SRV-WEB01" --name "SATA" --add sata --controller IntelAhci
@@ -707,9 +707,9 @@ VM "SRV-WEB01" has been successfully started.
 nic1="nat"
 nic2="hostonly"
 Forwarding(0)="ssh,tcp,,2222,,22"</pre></div>
-  <p><code>--natpf1 "ssh,tcp,,2222,,22"</code> format: <code>nom,protokol,xost_IP,xost_port,mehmon_IP,mehmon_port</code>. Empty IP all. Now from host <code>ssh -p 2222 talaba@127.0.0.1</code> through NAT, <code>ssh talaba@192.168.56.10</code> It's host-only.</p>
+  <p>The format of <code>--natpf1 "ssh,tcp,,2222,,22"</code>: <code>nom,protokol,xost_IP,xost_port,mehmon_IP,mehmon_port</code>. An empty IP means “all”. Now from the host <code>ssh -p 2222 talaba@127.0.0.1</code> works through NAT, and <code>ssh talaba@192.168.56.10</code> through Host-only.</p>
 
-  <h3>Task 3 Configuring the IP within a guest computer</h3>
+  <h3>Sample task 3. Configuring the IP inside the guest OS</h3>
   <div class="tabs">
     <div class="tab" data-label="Ubuntu (netplan)">
   <pre class="code"><span class="code-cap">/etc/netplan/00-installer-config.yaml</span>network:
@@ -720,7 +720,7 @@ Forwarding(0)="ssh,tcp,,2222,,22"</pre></div>
     enp0s8:              <span class="tc"># 2-adapter, Host-only — statik</span>
       dhcp4: false
       addresses: [192.168.56.10/24]</pre>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>student@srv-web01:~$ is not an option</span></div><pre>$ sudo netplan try          # 120 s ichida tasdiqlamasangiz, eski sozlama qaytadi
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>talaba@srv-web01:~$</span></div><pre>$ sudo netplan try          # 120 s ichida tasdiqlamasangiz, eski sozlama qaytadi
 $ sudo netplan apply
 $ ip -br a
 lo               UNKNOWN        127.0.0.1/8 ::1/128
@@ -732,7 +732,7 @@ default via 10.0.2.2 dev enp0s3 proto dhcp src 10.0.2.15 metric 100
 192.168.56.0/24 dev enp0s8 proto kernel scope link src 192.168.56.10
 $ resolvectl status enp0s3 | grep "DNS Servers"
        DNS Servers: 10.0.2.3</pre></div>
-  <p>Note: The host-only adapter is <b>we didn ' t give a lock</b>Otherwise, there are two default routes in the VM and all Internet traffic can be diverted to a Host-only network without an Internet connection.</p>
+  <p>Note: we <b>did not give a gateway</b> to the Host-only adapter. Otherwise the VM would have two “default” routes, and Internet traffic could go off into the Host-only network, which has no Internet.</p>
     </div>
     <div class="tab" data-label="Windows Server (PowerShell)">
   <pre class="code"><span class="code-cap">Guest: Windows Server 2022 — adapter 2 Host-only</span>Get-NetAdapter | Select-Object Name, InterfaceDescription, Status, MacAddress
@@ -757,8 +757,8 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     </div>
   </div>
 
-  <h3>Laboratory: simulator of network modes</h3>
-  <p>Select up to two adapter modes for each of the three VMs. The table will automatically show who can ping whom (✓ yes, PF with port forwarding only, no). Then select a task <b>Checking out</b> Click for the automatically checked assignments in this lesson.</p>
+  <h3>Lab: network mode simulator</h3>
+  <p>Choose up to two adapter modes for each of the three VMs. The table automatically shows who can “ping” whom (✓ — yes, PF — only with port forwarding, ✗ — no). Then choose a task and press <b>“Check”</b> — these are the auto-graded tasks of this lesson.</p>
   <div class="card" id="a19-net">
     <style>
       #a19-net .a19n-vms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -780,7 +780,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
     <div class="table-wrap"><table class="a19n-mx"></table></div>
     <div class="a19n-task"><select class="a19n-sel" aria-label="Assignment"></select><button class="btn sm primary a19n-chk" type="button">:ik-tekshir: Check</button></div>
     <div class="a19n-desc"></div>
-    <div class="a19n-out">Select the task, configure and check the adapters.</div>
+    <div class="a19n-out">Choose a task, configure the adapters and check.</div>
   </div>
   <script>
   (function(){
@@ -847,7 +847,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Block one <b>command trainer</b>: type one complete command for each task (VM name SRV-WEB01, Hyper-V's SRV-DC01). no capitalization or punctuation. then three computational tasks that are automatically checked with Python.</p>
+  <p class="lead-p">The first block is a <b>command trainer</b>: write one complete command for each task (the VM name is SRV-WEB01, in Hyper-V it is SRV-DC01). Quotation marks and letter case do not matter. Then come three calculation tasks auto-graded with Python.</p>
   <div class="card" id="a19-cli">
     <style>
       #a19-cli .a19c-t{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0}
@@ -893,7 +893,7 @@ Get-VMNetworkAdapter -VMName <span class="ts">"SRV-DC01"</span> | Select-Object 
   })();
   </script>
 
-  <div class="w-py" id="py-1" data-title="9.Does the host have enough resources?" data-desc="In row 1, the number of host RAM (GB) and cores, in row 2, the number of VMs is n, then there are n rows nom RAM_GB vCPU. There will be 4 GB of RAM available for a host OS. Output: RAM: busy/available GB (available = host − 4), vCPU ratio: X:1 (2 rooms), followed by Eat or RAM not enough: N GB." data-stdin="16 8\n3\nSRV-DC01 4 2\nSRV-WEB01 2 2\nKALI 4 2">
+  <div class="w-py" id="py-1" data-title="9. Are the host's resources enough?" data-desc="Line 1: the host's RAM (GB) and number of cores; line 2: the number of VMs n; then n lines «nom RAM_GB vCPU». 4 GB of RAM stays reserved for the host OS. Print: «RAM: band/mavjud GB» (mavjud = host − 4), «vCPU nisbati: X:1» (2 decimals), then «Yetadi» or «RAM yetmaydi: N GB»." data-stdin="16 8\n3\nSRV-DC01 4 2\nSRV-WEB01 2 2\nKALI 4 2">
   <script type="text/plain" class="kod">
 xram, yadro = map(int, input().split())
 n = int(input())
@@ -917,7 +917,7 @@ else:
     print(f"RAM yetmaydi: {ram - mavjud} GB")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="10 . Netplan is generated" data-desc="Input (each in a separate row): interface name, IP/prefix, gateway (with or without -), DNS servers (vertically, with or without - ??). Extract YAML (2 spaces) as sampled. Add the block routes for the gateway and the block nameservers for the DNS." data-stdin="enp0s8\n192.168.56.10/24\n-\n-">
+  <div class="w-py" id="py-2" data-title="10. Netplan generator" data-desc="Input (each on its own line): interface name, IP/prefix, gateway (or «-» — no gateway), DNS servers (comma-separated, or «-»). Print YAML as in the sample (2-space indentation). If there is a gateway, a «routes» block is added; if there is DNS, a «nameservers» block." data-stdin="enp0s8\n192.168.56.10/24\n-\n-">
   <script type="text/plain" class="kod">
 iface = input()
 ip = input()
@@ -949,7 +949,7 @@ if dns != "-":
     print(f"        addresses: [{', '.join(dns.split(','))}]")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="11 Host-only IP audit (ipaddress)" data-desc="Host-only network 192.168.56.0/24: host .1, DHCP server .100, DHCP pool .101 to .254. The number of VMs in row 1 is n, followed by the number of rows nom IP. Extract one row for each VM: nom: OK, nom: off-network, num: service address (.0, .1, .100, .255), nom: on a DHCP pool or nom: repeated IP (previously encountered IP). Verification procedure: Offline → service address → in the DHCP pool → repeated IP → OK." data-stdin="4\nWEB 192.168.56.10\nDC 192.168.56.150\nKALI 192.168.57.5\nDB 192.168.56.10">
+  <div class="w-py" id="py-3" data-title="11. Host-only IP audit (ipaddress)" data-desc="The Host-only network is 192.168.56.0/24: the host is .1, the DHCP server is .100, the DHCP pool runs from .101 to .254. Line 1: the number of VMs n, then n lines «nom IP». Print one line for each VM: «nom: OK», «nom: tarmoqdan tashqarida», «nom: xizmat manzili» (.0, .1, .100, .255), «nom: DHCP havzasida» or «nom: takroriy IP» (an IP seen earlier). Order of checks: outside the network → service address → in the DHCP pool → duplicate IP → OK." data-stdin="4\nWEB 192.168.56.10\nDC 192.168.56.150\nKALI 192.168.57.5\nDB 192.168.56.10">
   <script type="text/plain" class="kod">
 import ipaddress
 tarmoq = ipaddress.ip_network("192.168.56.0/24")
@@ -985,22 +985,22 @@ for _ in range(n):
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Indicator</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Leaving two VMs on NAT and waiting for them to see each other</td><td>both 10.0.2.15 , ping to itself</td><td>Network, Host-only or Internal</td></tr>
-    <tr><td>Default gate to host-only adapter</td><td>The Internet is down and broken</td><td>the lock is only on a NAT/Bridged adapter</td></tr>
-    <tr><td>Use Bridged on your university Wi-Fi</td><td>VM cannot receive IP (169.254.x.x)</td><td>NAT + Host-only or wired connection</td></tr>
-    <tr><td>Provide static IP from DHCP pool</td><td>IP conflict from time to time</td><td>static addresses outside the pool (e.g., .10.99)</td></tr>
-    <tr><td>Tell Windows VM if ping is not working Network corrupted</td><td>no ping, but RDP/SMB is working</td><td>Enable the ICMPv4 policy in Windows firewall</td></tr>
-    <tr><td>The same MAC on cloned VMs</td><td>two VMs get the same IP, ARP gets confused</td><td>Select Generate new MAC addresses when cloning</td></tr>
+    <tr><td>Leaving two VMs on NAT and expecting them to see each other</td><td>both are 10.0.2.15, so ping goes to itself</td><td>NAT Network, Host-only or Internal</td></tr>
+    <tr><td>Giving the Host-only adapter a default gateway too</td><td>The Internet keeps cutting out</td><td>a gateway only on the NAT/Bridged adapter</td></tr>
+    <tr><td>Using Bridged on the university Wi-Fi</td><td>The VM gets no IP (169.254.x.x)</td><td>NAT + Host-only or a wired connection</td></tr>
+    <tr><td>Assigning a static IP from the DHCP pool</td><td>an IP conflict from time to time</td><td>keep static addresses outside the pool (for example, .10–.99)</td></tr>
+    <tr><td>Saying “the network is broken” when ping to a Windows VM fails</td><td>no ping, but RDP/SMB work</td><td>Enable the ICMPv4-In rule in Windows Firewall</td></tr>
+    <tr><td>The same MAC on cloned VMs</td><td>two VMs get the same IP, ARP gets confused</td><td>choose “Generate new MAC addresses” when cloning</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: the virtual office behind pfSense</h3>
-    <p>The above <b>network mode simulator</b>in BOSS: choose the office task behind pfSense and match all three VM adapters to requirements. <span class="xp">+ 50 of XP</span></p>
-    <p>Then build the same design in the actual VirtualBox: VM1 pfSense (WAN: NAT, LAN: Internal ofis, 192.168.10.1/24, DHCP enabled), VM2 Ubuntu Desktop, VM3 Windows 10/11 (both of which are Internal offic). From VM2 <code>ping 192.168.10.1</code>, <code>ping 8.8.8.8</code> and <code>traceroute 8.8.8.8</code> screenshot the results: first hop should be 192.168.10.1.</p>
-    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>student@ofis-pc2:~$</span></div><pre>$ ip route
+    <h3>Boss level: a virtual office behind pfSense</h3>
+    <p>In the <b>network mode simulator</b> above, choose the task “BOSS: pfSense ortidagi ofis” and match the adapters of all three VMs to the requirements. <span class="xp">+50 XP</span></p>
+    <p>Then build the same design in real VirtualBox: VM1 — pfSense (WAN: NAT, LAN: Internal «ofis», 192.168.10.1/24, DHCP enabled), VM2 — Ubuntu Desktop, VM3 — Windows 10/11 (both on Internal «ofis»). Take screenshots of the results of <code>ping 192.168.10.1</code>, <code>ping 8.8.8.8</code> and <code>traceroute 8.8.8.8</code> from VM2: the first hop must be 192.168.10.1.</p>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>talaba@ofis-pc2:~$</span></div><pre>$ ip route
 default via 192.168.10.1 dev enp0s3 proto dhcp metric 100
 192.168.10.0/24 dev enp0s3 proto kernel scope link src 192.168.10.101
 $ traceroute -n 8.8.8.8
@@ -1024,50 +1024,50 @@ $ traceroute -n 8.8.8.8
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Name five network modes of VirtualBox, and describe the key features for each.</summary><p>NAT There is Internet, VMs are isolated; NAT Network VMs interconnected + Internet; Bridged Like a regular computer on LAN; Host-only Hosts and VMs without Internet; Internal Only VMs interconnected.</p></details>
-    <details class="qa"><summary>Why would two NAT VMs have the same 10.0.2.15 address?</summary><p>Each NAT VM is on its own separate virtual NAT network; addresses are meaningful only within that network.</p></details>
-    <details class="qa"><summary>When is port forwarding needed and how is it configured?</summary><p>For external access to the VM behind the NAT/NAT Network. GUI: Adapter → Advanced → Port Forwarding; CLI: <code>--natpf1 "nom,tcp,,xost_port,,mehmon_port"</code>.</p></details>
-    <details class="qa"><summary>What are the basic steps to create a VM with VBoxManage?</summary><p>createvm --register → modifyvm (RAM, CPU, adapters) → createmedium disk → storagectl → storageattach (disk and ISO) → startvm.</p></details>
-    <details class="qa"><summary>How do I give a static IP on Ubuntu through netplan?</summary><p>/etc/netplan/*. for the interface in the motherboard file <code>dhcp4: false</code>, <code>addresses</code>, if needed <code>routes</code> and <code>nameservers</code>; then <code>netplan try</code>/<code>netplan apply</code>.</p></details>
-    <details class="qa"><summary>Why isn't the Host-only adapter given a default gate?</summary><p>There is no Internet on a host-only network; the second default route may redirect Internet traffic in the wrong direction.</p></details>
-    <details class="qa"><summary>Which VirtualBox modes are compatible with Hyper-V's External, Internal and Private switches?</summary><p>External is Bridged, Internal is Host-only, Private is Internal network.</p></details>
-    <details class="qa"><summary>If a Windows guest doesn't ping to the OT, what is the first thing you check?</summary><p>Adapter mode and IP correctness, followed by the Echo Request ICMPv4-In rule in Windows Defender Firewall.</p></details>
+    <details class="qa"><summary>List VirtualBox's five network modes and state the main feature of each.</summary><p>NAT — Internet access, VMs isolated; NAT Network — VMs reach each other + Internet; Bridged — like an ordinary computer on the LAN; Host-only — host and VMs, no Internet; Internal — VMs among themselves only.</p></details>
+    <details class="qa"><summary>Why do two NAT VMs have the same address 10.0.2.15?</summary><p>Each NAT VM is in its own separate virtual NAT network; the addresses have meaning only inside that network.</p></details>
+    <details class="qa"><summary>When is port forwarding needed, and how is it configured?</summary><p>To reach a VM behind NAT/NAT Network from outside. GUI: Adapter → Advanced → Port Forwarding; CLI: <code>--natpf1 "nom,tcp,,xost_port,,mehmon_port"</code>.</p></details>
+    <details class="qa"><summary>What are the main steps for creating a VM with VBoxManage?</summary><p>createvm --register → modifyvm (RAM, CPU, adapters) → createmedium disk → storagectl → storageattach (disk and ISO) → startvm.</p></details>
+    <details class="qa"><summary>How is a static IP set in Ubuntu through netplan?</summary><p>In the /etc/netplan/*.yaml file, set <code>dhcp4: false</code>, <code>addresses</code> and, if needed, <code>routes</code> and <code>nameservers</code> for the interface; then <code>netplan try</code>/<code>netplan apply</code>.</p></details>
+    <details class="qa"><summary>Why is no default gateway given to the Host-only adapter?</summary><p>The Host-only network has no Internet; a second default route could send Internet traffic the wrong way.</p></details>
+    <details class="qa"><summary>Which VirtualBox modes do Hyper-V's External, Internal and Private switches correspond to?</summary><p>External ≈ Bridged, Internal ≈ Host-only, Private ≈ Internal network.</p></details>
+    <details class="qa"><summary>If ping to a Windows guest OS fails, what do you check first?</summary><p>The adapter mode and that the IP is correct, then the “Echo Request – ICMPv4-In” rule in Windows Defender Firewall.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Presentation on network management based on virtualization and cloud technologies.</b> Prepare the practical part of your presentation using a virtual lab on your laptop.</p>
+  <p>Independent study topic from the course syllabus: <b>“A presentation on network management based on virtualization and cloud technologies.”</b> (6 hours). Base the practical part of the presentation on a virtual lab on your own laptop.</p>
   <ol class="num-list">
-    <li>Build your version of the lab in VirtualBox or Hyper-V (at least 3 VMs).</li>
-    <li>Give a table of the adapters and IP plans for each VM, explaining your reasons for choosing them.</li>
-    <li>Attach a script to create the VM (either VBoxManage or PowerShell).</li>
-    <li>Screenshots to prove the connection: <code>ip a</code>/<code>ipconfig</code>, <code>ping</code>, <code>traceroute</code>/<code>tracert</code>and SSH/RDP session.</li>
-    <li>Presentation (10×12 slides) and defense.</li>
+    <li>Build the lab of your variant in VirtualBox or Hyper-V (at least 3 VMs).</li>
+    <li>Give each VM's adapters and the IP plan in a table and explain the reasons for your choices.</li>
+    <li>Attach the VM creation script (VBoxManage or PowerShell).</li>
+    <li>Screenshots proving connectivity: <code>ip a</code>/<code>ipconfig</code>, <code>ping</code>, <code>traceroute</code>/<code>tracert</code>, an SSH/RDP session.</li>
+    <li>Presentation (10–12 slides) and defence.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Windows Server DC + 2 is a Windows client, an internal network and the Internet over NAT (Hyper-V).","Ubuntu web server (Nginx) + Ubuntu base server, host-only and port forwarding 8080→80.","The pfSense router + 2 clients: WAN NAT, LAN Internal and the other two.","Kali Linux + weakly Metasploitable: a fully isolated internal lab.","NAT Network «labnet» 10.10.10.0/24: 3 ta Ubuntu VM, DHCP va statik IP aralash.","Bridged web server: an Apache site that teammates can access from a LAN.","Hyper-V: External and internal switches, 2 VMs with VLAN tags.","DNS Lab: On Ubuntu, bind9 (Host-only), which is the DNS used by client VMs.","DHCP Lab: VM with the isc-dhcp server or Windows DHCP role, distributes IP to clients on an Internal network.","File server: Samba (Ubuntu) + Windows client, Host-only networking is also available.","Two subnets and a Linux router VM: ip_forward and static routes.","Zabbix monitoring server VM + 2 is a monitored VM, NAT Network."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>VMs are properly created, resource-based</td><td>1</td></tr>
-    <tr><td>Adapter modes and IP plan compliant</td><td>1</td></tr>
-    <tr><td>Running the creation script</td><td>1</td></tr>
-    <tr><td>Proof of connection (ping, traceroute, SSH/RDP)</td><td>1</td></tr>
-    <tr><td>Presentation and protection</td><td>1</td></tr>
+    <tr><td>VMs created correctly, resources justified</td><td>1</td></tr>
+    <tr><td>Adapter modes and IP plan meet the requirements</td><td>1</td></tr>
+    <tr><td>The creation script works</td><td>1</td></tr>
+    <tr><td>Proof of connectivity (ping, traceroute, SSH/RDP)</td><td>1</td></tr>
+    <tr><td>Presentation and defence</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Select a mode</b>NAT, NAT Network, Bridged, Host-only, Internal each has a table of who sees whom.</div>
-    <div><b>Classical pair</b>NAT (Internet) + Host-only A secure and reliable lab.</div>
-    <div><b>Port forwarding</b>Logging in to the VM behind the NAT: name,tcp,,host_port,,guest_port.</div>
-    <div><b>The script</b>VBoxManage and Hyper-V PowerShell to create dozens of VMs at once.</div>
-    <div><b>Hosted OT</b>netplan or New-NetIPAddress; the default gateway is only on one adapter.</div>
-    <div><b>Diagnostics and</b>First the adapter mode, then IP/router, and finally firewall (ICMP).</div>
-    <div><b>Isolation</b>Dangerous experiments are only on the Internal network.</div>
+    <div><b>Choose the mode</b>NAT, NAT Network, Bridged, Host-only, Internal — each has its “who sees whom” table.</div>
+    <div><b>The classic pair</b>NAT (Internet) + Host-only (management) — a safe and reliable lab.</div>
+    <div><b>Port forwarding</b>Access to a VM behind NAT: nom,tcp,,xost_port,,mehmon_port.</div>
+    <div><b>Script</b>VBoxManage and Hyper-V PowerShell — create dozens of VMs identically.</div>
+    <div><b>Guest OS</b>netplan or New-NetIPAddress; a default gateway on only one adapter.</div>
+    <div><b>Diagnostics</b>First the adapter mode, then IP/route, then the firewall (ICMP).</div>
+    <div><b>Isolation</b>Risky experiments only in an Internal network.</div>
   </div>
 </section>
 <section class="final" id="natija">

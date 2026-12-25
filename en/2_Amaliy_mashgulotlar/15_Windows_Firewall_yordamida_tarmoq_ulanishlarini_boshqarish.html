@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "Managing network connections with Windows Firewall", "lead": "The <code>BANK-APP01</code> server at a bank branch: the tills connect to it over port 443, administrators log in via RDP, and everything else must be closed. In this lesson you will manage Windows Defender Firewall through the graphical console (<code>wf.msc</code>), <b>PowerShell</b> and <code>netsh</code>: profiles, inbound/outbound rules, restriction by IP and program, logging and rule testing — all checked automatically in a firewall simulator in the browser.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the Windows Firewall profiles (Domain, Private, Public) and standard actions (entry block, exit allow)", "You can predict the fate of a packet by knowing how rules are evaluated (clear block → clear allow → standard action)", "With New-NetFirewallRule and netsh advfirewall you can create port, protocol, IP address, profile and application policies", "You can manage profiles with Set-NetFirewallProfile and update the log of blocked connections", "be able to analyse the pfirewall.log log and identify signs of an attack", "you can check the rules with Test-NetConnection and simulator"], "plan": ["Managing network connections with Windows Firewall"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "Managing network connections with Windows Firewall", "lead": "The <code>BANK-APP01</code> server at a bank branch: the tills connect to it over port 443, administrators log in via RDP, and everything else must be closed. In this lesson you will manage Windows Defender Firewall through the graphical console (<code>wf.msc</code>), <b>PowerShell</b> and <code>netsh</code>: profiles, inbound/outbound rules, restriction by IP and program, logging and rule testing — all checked automatically in a firewall simulator in the browser.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the Windows Firewall profiles (Domain, Private, Public) and the default actions (inbound — block, outbound — allow)", "predict a packet's fate, knowing the order in which rules are evaluated (explicit block → explicit allow → default action)", "create rules by port, protocol, IP address, profile and program using New-NetFirewallRule and netsh advfirewall", "manage profiles with Set-NetFirewallProfile and enable logging of blocked connections", "analyse the pfirewall.log log and identify signs of an attack", "verify rules with Test-NetConnection and the simulator"], "plan": ["Managing network connections with Windows Firewall"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">15</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the Windows Firewall profiles (Domain, Private, Public) and standard actions (entry block, exit allow)</li><li>You can predict the fate of a packet by knowing how rules are evaluated (clear block → clear allow → standard action)</li><li>With New-NetFirewallRule and netsh advfirewall you can create port, protocol, IP address, profile and application policies</li><li>You can manage profiles with Set-NetFirewallProfile and update the log of blocked connections</li><li>be able to analyse the pfirewall.log log and identify signs of an attack</li><li>you can check the rules with Test-NetConnection and simulator</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing network connections with Windows Firewall</li></ol></div></div><div class="pyto"><p>Before writing a firewall policy , answer three questions: <b>who</b> (from which source) <b>what</b> (which port/software), <b>in which field</b> The rule that says "all, all ports" is not a rule, it's a hole.</p></div></section>
-<div class="hook"><b class="q">Why did I disabled the firewall it worked be the most dangerous solution?</b><p>If a new application doesn't work, many employees turn off the firewall first. The program works and the computer now has all ports open on the network such as 445, 3389, 5985 etc. An administrator's job is not to turn off the firewall but to make sure that it is properly installed. <b>one door</b>, exactly what you need <b>for people</b> That's what we're going to be talking about today.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the Windows Firewall profiles (Domain, Private, Public) and the default actions (inbound — block, outbound — allow)</li><li>predict a packet's fate, knowing the order in which rules are evaluated (explicit block → explicit allow → default action)</li><li>create rules by port, protocol, IP address, profile and program using New-NetFirewallRule and netsh advfirewall</li><li>manage profiles with Set-NetFirewallProfile and enable logging of blocked connections</li><li>analyse the pfirewall.log log and identify signs of an attack</li><li>verify rules with Test-NetConnection and the simulator</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing network connections with Windows Firewall</li></ol></div></div><div class="pyto"><p>Before writing a firewall rule, answer three questions: <b>who</b> (from which source), <b>to what</b> (which port/program), <b>on which network</b> (profile). A rule that says “everyone, all ports” is not a rule but a hole.</p></div></section>
+<div class="hook"><b class="q">Why is “I turned the firewall off and it worked” the most dangerous solution?</b><p>When a new program does not work, many employees first turn off the firewall. The program works — and the computer now sits on the network with all its ports open, such as 445, 3389 and 5985. The administrator's job is not to turn the firewall off but to open exactly the <b>one door</b> needed, for exactly the <b>people</b> who need it. That is what we learn today.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,31 +664,31 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 15.1 - Profiles of the</div>
-  <table><thead><tr><th>Profile</th><th>When to activate</th><th>Recommendation</th></tr></thead><tbody>
-    <tr><td><b>Domain name</b></td><td>A network in which the computer can connect to a domain controller (AD)</td><td>Here are the rules for corporate services</td></tr>
-    <tr><td><b>Private name</b></td><td>When the user marks a network as private</td><td>Home/small office; file sharing possible</td></tr>
-    <tr><td><b>The public</b></td><td>New and unknown networks (standard)</td><td>Hardest: Almost all of the entrance is closed</td></tr>
+  <div class="table-wrap"><div class="cap">Table 15.1. Profiles</div>
+  <table><thead><tr><th>Profile</th><th>When it becomes active</th><th>Recommendation</th></tr></thead><tbody>
+    <tr><td><b>Domain</b></td><td>On a network where the computer can reach a domain controller (AD)</td><td>Rules for corporate services live here</td></tr>
+    <tr><td><b>Private</b></td><td>When the user marks the network as “private”</td><td>Home / small office; file sharing is possible</td></tr>
+    <tr><td><b>Public</b></td><td>New and unknown networks (default)</td><td>The strictest: almost everything inbound is closed</td></tr>
   </tbody></table></div>
   <figure class="fig">
-    <svg viewBox="0 0 720 210" role="img" aria-label="The procedure for evaluating the rules">
+    <svg viewBox="0 0 720 210" role="img" aria-label="The order of rule evaluation">
       <g font-family="IBM Plex Sans, sans-serif" font-size="13" text-anchor="middle">
-        <rect x="10" y="80" width="120" height="50" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="70" y="102" fill="#22D3EE" font-weight="700">New connection</text><text x="70" y="120" fill="#AEB8C8" font-size="11">TCP 3389 is accessed</text>
+        <rect x="10" y="80" width="120" height="50" rx="10" fill="#22D3EE" fill-opacity=".12" stroke="#22D3EE"/><text x="70" y="102" fill="#22D3EE" font-weight="700">New connection</text><text x="70" y="120" fill="#AEB8C8" font-size="11">Inbound TCP 3389</text>
         <path d="M130 105 H165" stroke="#AEB8C8" stroke-width="2"/>
-        <rect x="165" y="70" width="150" height="70" rx="10" fill="#FB7185" fill-opacity=".12" stroke="#FB7185"/><text x="240" y="98" fill="#FB7185" font-weight="700">Block rule</text><text x="240" y="116" fill="#AEB8C8" font-size="11">Did it work?</text>
-        <text x="240" y="168" fill="#FB7185" font-weight="700">is → BLOK</text><path d="M240 140 V152" stroke="#FB7185" stroke-width="2"/>
+        <rect x="165" y="70" width="150" height="70" rx="10" fill="#FB7185" fill-opacity=".12" stroke="#FB7185"/><text x="240" y="98" fill="#FB7185" font-weight="700">1. Block rule</text><text x="240" y="116" fill="#AEB8C8" font-size="11">did one match?</text>
+        <text x="240" y="168" fill="#FB7185" font-weight="700">yes → BLOCK</text><path d="M240 140 V152" stroke="#FB7185" stroke-width="2"/>
         <path d="M315 105 H350" stroke="#AEB8C8" stroke-width="2"/><text x="332" y="96" fill="#AEB8C8" font-size="11">no</text>
-        <rect x="350" y="70" width="150" height="70" rx="10" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="98" fill="#34D399" font-weight="700">2 . Allow rule</text><text x="425" y="116" fill="#AEB8C8" font-size="11">Did it work?</text>
-        <text x="425" y="168" fill="#34D399" font-weight="700">yes → allow</text><path d="M425 140 V152" stroke="#34D399" stroke-width="2"/>
+        <rect x="350" y="70" width="150" height="70" rx="10" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="98" fill="#34D399" font-weight="700">2. Allow rule</text><text x="425" y="116" fill="#AEB8C8" font-size="11">did one match?</text>
+        <text x="425" y="168" fill="#34D399" font-weight="700">yes → ALLOW</text><path d="M425 140 V152" stroke="#34D399" stroke-width="2"/>
         <path d="M500 105 H535" stroke="#AEB8C8" stroke-width="2"/><text x="517" y="96" fill="#AEB8C8" font-size="11">no</text>
-        <rect x="535" y="70" width="175" height="70" rx="10" fill="#FBBF24" fill-opacity=".12" stroke="#FBBF24"/><text x="622" y="96" fill="#FBBF24" font-weight="700">3 . Profile standard is</text><text x="622" y="114" fill="#AEB8C8" font-size="11">Inbound: Block</text><text x="622" y="130" fill="#AEB8C8" font-size="11">Outbound: Allow</text>
-        <text x="360" y="30" fill="#EDF1F7" font-weight="700" font-size="14">Rules are evaluated by TUR, not list order</text>
-        <text x="360" y="50" fill="#748094" font-size="12">(IPsec-authenticated bypass rules are rarely used before this)</text>
+        <rect x="535" y="70" width="175" height="70" rx="10" fill="#FBBF24" fill-opacity=".12" stroke="#FBBF24"/><text x="622" y="96" fill="#FBBF24" font-weight="700">3. Profile default</text><text x="622" y="114" fill="#AEB8C8" font-size="11">Inbound: Block</text><text x="622" y="130" fill="#AEB8C8" font-size="11">Outbound: Allow</text>
+        <text x="360" y="30" fill="#EDF1F7" font-weight="700" font-size="14">Rules are evaluated not in list order but by TYPE</text>
+        <text x="360" y="50" fill="#748094" font-size="12">(IPsec-authenticated “bypass” rules come even before this — rarely used)</text>
       </g>
     </svg>
-    <figcaption><b>This is the figure 15.1 .</b> The Windows Firewall uses the "block always wins" principle, rather than a "first fit" as in Cisco ACL.</figcaption>
+    <figcaption><b>Figure 15.1.</b> Unlike a Cisco ACL, Windows Firewall does not work on “first match” but on the principle that “block always wins”.</figcaption>
   </figure>
-  <div class="callout warn"><span class="ct">Not to be confused with ACL</span><p>In Cisco ACL , the row order is important (first compatibility), while in Windows Firewall it is . <b>one block rule</b> overrides all the allow rules. So you can't construct the logic of block all, allow admin with two rules (Block Any + Allow admin) and block the admin as well. Correct: don't block, only the resource that is needed <b>allow to</b> The rest is blocked by the standard motion.</p></div>
+  <div class="callout warn"><span class="ct">Don't confuse it with an ACL</span><p>In a Cisco ACL the order of lines matters (first match). In Windows Firewall, however, <b>a single matching block rule</b> overrides all allow rules. So the logic “block everyone, allow the admin” cannot be built with two rules (Block Any + Allow admin) — the admin gets blocked too. The right way: do not block; write <b>allow</b> only for the required source, and the default action blocks the rest.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Outgoing connections are enabled by default in Windows Firewall.","a":true,"e":"Allow DefaultOutboundAction on all three profiles (unless the GPO has been changed)."},
    {"s":"To open a page, the browser needs to have a rule that accesses port 443.","a":false,"e":"Brauzer chiquvchi ulanish ochadi; javob paketlarini stateful firewall o‘zi o‘tkazadi."},
@@ -697,21 +697,21 @@ h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Windows firewall action" data-sub="Practical 15">
+<section class="sec" data-toc="Windows Firewall practice" data-sub="Practical 15">
   <h2>Managing network connections with Windows Firewall</h2>
-  <p class="lead-p">The server: <code>BANK-APP01</code>, IP <code>10.40.1.10/24</code>, domain name <code>bank.local</code>. The network of cash registers <code>10.40.3.0/24</code>, administrators <code>10.40.99.0/24</code>, the total range of branches <code>10.40.0.0/16</code>.</p>
+  <p class="lead-p">Server: <code>BANK-APP01</code>, IP <code>10.40.1.10/24</code>, domain <code>bank.local</code>. The cash desk network is <code>10.40.3.0/24</code>, administrators are <code>10.40.99.0/24</code>, and the overall range of the branches is <code>10.40.0.0/16</code>.</p>
 
-  <h3>Example task 1 Allow ping on the graphics console</h3>
+  <h3>Sample task 1. Allowing ping in the graphical console</h3>
   <ol class="steps">
-    <li><div class="st-title">Open the console</div><p><kbd>Win</kbd>+<kbd>R</kbd> → <code>wf.msc</code>In the left panel: <b>Inbound Rules</b>, <b>Outbound rules</b>, <b>Monitoring of</b>.</p></li>
-    <li><div class="st-title">New policy</div><p>Inbound Rules → <b>The New Rule</b> → <b>Customized</b> → All programs → Protocol type: <b>This is ICMPv4</b> → Customized → <b>Echo requested</b>.</p></li>
-    <li><div class="st-title">To whom?</div><p>Scope → Remote IP: <b>These IP addresses</b> → <code>10.40.0.0/16</code>. Only branch networks can ping.</p></li>
-    <li><div class="st-title">Activity and profile</div><p>Allow the connection → only <b>Domain name</b> profile → name: <code>ICMP Echo filiallar</code>.</p></li>
-    <li><div class="st-title">Check</div><p>From the cash register computer: <code>ping 10.40.1.10</code> There is a response; from another network Request timed out.</p></li>
+    <li><div class="st-title">Opening the console</div><p><kbd>Win</kbd>+<kbd>R</kbd> → <code>wf.msc</code>. In the left pane: <b>Inbound Rules</b>, <b>Outbound Rules</b>, <b>Monitoring</b>.</p></li>
+    <li><div class="st-title">New rule</div><p>Inbound Rules → <b>New Rule…</b> → <b>Custom</b> → All programs → Protocol type: <b>ICMPv4</b> → Customize → <b>Echo Request</b>.</p></li>
+    <li><div class="st-title">For whom?</div><p>Scope → Remote IP: <b>These IP addresses</b> → <code>10.40.0.0/16</code>. Only the branch networks can ping.</p></li>
+    <li><div class="st-title">Action and profile</div><p>Allow the connection → the <b>Domain</b> profile only → name: <code>ICMP Echo filiallar</code>.</p></li>
+    <li><div class="st-title">Check</div><p>From a cash desk computer: <code>ping 10.40.1.10</code> gets a reply; from another network — “Request timed out”.</p></li>
   </ol>
 
-  <h3>Sample task 2 The same with PowerShell and netsh</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C: \&gt; (as an administrator)</span></div><pre>PS C:\&gt; New-NetFirewallRule -DisplayName "ICMP Echo filiallar" -Direction Inbound `
+  <h3>Sample task 2. The same thing with PowerShell and netsh</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt; (as administrator)</span></div><pre>PS C:\&gt; New-NetFirewallRule -DisplayName "ICMP Echo filiallar" -Direction Inbound `
           -Protocol ICMPv4 -IcmpType 8 -RemoteAddress 10.40.0.0/16 -Profile Domain -Action Allow
 
 PS C:\&gt; New-NetFirewallRule -DisplayName "RDP adminlar" -Direction Inbound -Protocol TCP `
@@ -729,15 +729,15 @@ PS C:\&gt; Test-NetConnection 10.40.1.10 -Port 3389     <span class="tc"># admin
 ComputerName     : 10.40.1.10
 RemotePort       : 3389
 TcpTestSucceeded : True</pre></div>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; netsh (common in older scripts)</span></div><pre>C:\&gt; netsh advfirewall firewall add rule name="RDP adminlar" dir=in action=allow protocol=TCP localport=3389 remoteip=10.40.99.0/24 profile=domain
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; netsh (found in old scripts)</span></div><pre>C:\&gt; netsh advfirewall firewall add rule name="RDP adminlar" dir=in action=allow protocol=TCP localport=3389 remoteip=10.40.99.0/24 profile=domain
 Ok.
 C:\&gt; netsh advfirewall firewall add rule name="ICMP Echo" dir=in action=allow protocol=icmpv4:8,any remoteip=10.40.0.0/16
 Ok.
 C:\&gt; netsh advfirewall set publicprofile state on
 C:\&gt; netsh advfirewall show allprofiles state</pre></div>
 
-  <h3>Sample assignment 3 Profile and journal</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C: \&gt;</span></div><pre>PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True `
+  <h3>Sample task 3. Profile and log</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt;</span></div><pre>PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True `
           -DefaultInboundAction Block -DefaultOutboundAction Allow
 PS C:\&gt; Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True -LogMaxSizeKilobytes 16384 `
           -LogFileName "%SystemRoot%\System32\LogFiles\Firewall\pfirewall.log"
@@ -745,10 +745,10 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
 2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52 S 1882374 0 64240 - - - RECEIVE
 2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52 S 1882391 0 64240 - - - RECEIVE
 2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78 - - - - - - - RECEIVE</pre></div>
-  <div class="callout tip"><span class="ct">Multiple computers one GPO</span><p>Do not create a rule manually on 50 checkout machines. Group Policy: <b>Computer Configuration → Policies → Windows Settings → Security Settings → Windows Defender Firewall with Advanced Security</b>The rules created here are distributed to all computers in the domain and cannot be deleted by the user.</p></div>
+  <div class="callout tip"><span class="ct">Many computers — one GPO</span><p>Do not create the rule by hand on 50 cash desk computers. Group Policy: <b>Computer Configuration → Policies → Windows Settings → Security Settings → Windows Defender Firewall with Advanced Security</b>. Rules created here are distributed to all computers in the domain, and users cannot turn them off.</p></div>
 
-  <h3>Lab: How to build a Windows Firewall</h3>
-  <p>Left <code>BANK-APP01</code> the server ' s PowerShell console (administrator). Configure policies and profiles with these commands: <code>New-NetFirewallRule</code>, <code>Remove-NetFirewallRule</code>, <code>Enable-/Disable-NetFirewallRule</code>, <code>Get-NetFirewallRule</code>, <code>Set-/Get-NetFirewallProfile</code>, as well <code>netsh advfirewall firewall add rule …</code>. Packet Tester on the right. The 6 tasks below are checked automatically after each command.</p>
+  <h3>Lab: Windows Firewall simulator</h3>
+  <p>On the left is the PowerShell console (administrator) of the <code>BANK-APP01</code> server. Configure rules and profiles with commands: <code>New-NetFirewallRule</code>, <code>Remove-NetFirewallRule</code>, <code>Enable-/Disable-NetFirewallRule</code>, <code>Get-NetFirewallRule</code>, <code>Set-/Get-NetFirewallProfile</code>, as well as <code>netsh advfirewall firewall add rule …</code>. On the right is the packet tester. The 6 tasks below are checked automatically after every command.</p>
   <div class="card" id="a15-fw">
     <style>
       #a15-fw .a15-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);gap:14px}
@@ -767,19 +767,19 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
     </style>
     <div class="a15-g">
       <div>
-        <div class="a15-term"><div class="a15-out"></div><div class="a15-line"><span class="a15-pr">PS C: \&gt;</span><input class="a15-in" spellcheck="false" autocomplete="off" aria-label="PowerShell command"></div></div>
+        <div class="a15-term"><div class="a15-out"></div><div class="a15-line"><span class="a15-pr">PS C:\&gt;</span><input class="a15-in" spellcheck="false" autocomplete="off" aria-label="PowerShell command"></div></div>
         <div class="row" style="margin-top:8px"><button class="btn sm a15-rst" type="button">↺ Initial state</button><button class="btn sm a15-ex" type="button">:ik-yechim: Sample command</button></div>
       </div>
       <div class="a15-pk">
         <h4 style="margin:0">:ik-qalqon: Packet tester</h4>
         <label>Profile</label><select class="a15-p"><option>Domain</option><option>Private</option><option>Public</option></select>
-        <label>Field of study</label><select class="a15-d"><option value="Inbound">Inbound (to server)</option><option value="Outbound">Outbound (from server)</option></select>
+        <label>Area</label><select class="a15-d"><option value="Inbound">Inbound (to the server)</option><option value="Outbound">Outbound (from the server)</option></select>
         <label>Protocol</label><select class="a15-pr2"><option>TCP</option><option>UDP</option><option>ICMPv4</option></select>
-        <label>Port (inbound local, outbound remote)</label><input class="a15-po" value="3389">
-        <label>Remote IP address</label><input class="a15-ip" value="10.40.99.10">
+        <label>Port (inbound — local, outbound — remote)</label><input class="a15-po" value="3389">
+        <label>Remote IP</label><input class="a15-ip" value="10.40.99.10">
         <label>Program</label><select class="a15-pg"><option value="System">System</option><option>C:\Program Files\Google\Chrome\Application\chrome.exe</option><option>C:\Program Files\qBittorrent\qbittorrent.exe</option><option>C:\Windows\System32\svchost.exe</option></select>
-        <button class="btn sm primary a15-go" type="button" style="margin-top:10px">▶ Try again</button>
-        <div class="a15-res">Select the package settings and click Try.</div>
+        <button class="btn sm primary a15-go" type="button" style="margin-top:10px">▶ Test</button>
+        <div class="a15-res">Choose the packet parameters and press “Test”.</div>
       </div>
     </div>
     <ul class="a15-tasks"></ul>
@@ -903,10 +903,10 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
     fresh();
   })();
   </script>
-  <div class="callout info"><span class="ct">Simulated and real Windows</span><p>The commands in the simulator have the same syntax as real PowerShell try running them on Windows Server in a virtual machine. Simplification: the application is only compared over the full path, ICMP testing always uses echo request (type 8), port in outbound rules <code>-RemotePort</code> is given by</p></div>
+  <div class="callout info"><span class="ct">The simulator and real Windows</span><p>The command syntax in the simulator is the same as in real PowerShell — try the commands on Windows Server in a virtual machine too. Simplifications: a program is matched only by its full path, the ICMP test is always an “echo request” (type 8), and in outbound rules the port is given with <code>-RemotePort</code>.</p></div>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Package Fate"><script type="application/json">
+  <div class="w-trials" data-title="The fate of a packet"><script type="application/json">
   [{"t":"Block swallows everything","task":"<p>Simulyatorda: <code>New-NetFirewallRule -DisplayName \"RDP hamma\" -Direction Inbound -Protocol TCP -LocalPort 3389 -Action Block</code>, keyin 3-topshiriqdagi admin RDP qoidasini ham yarating. Paket: Domain, Inbound, TCP 3389, 10.40.99.10.</p>","predict":{"q":"Natija?","o":["Allow admin rule is more specific","Block wins the block rule","Which rule was created first","Error"],"a":1},"result":"BLOCK","why":"Windows Firewall’da block qoidalar allow’lardan oldin baholanadi; «aniqroq» qoida tushunchasi yo‘q.","more":"Bloklovchi qoidani o‘chiring: <code>Remove-NetFirewallRule -DisplayName \"RDP hamma\"</code> — standart Inbound Block baribir qolganlarni yopadi."},
    {"t":"Profil o‘chiq","task":"<p>Boshlang‘ich holatda (Public profili o‘chiq) paket: Public, Inbound, TCP 445, 91.200.14.7.</p>","predict":{"q":"Natija?","o":["Block","Allow"],"a":1},"result":"ALLOW","why":"If the profile is disabled, the firewall will not work at all on that network SMB remains open to the Internet.","more":"That's why Task 1 comes first."},
    {"t":"Chiquvchi standart","task":"<p>Hech qanday chiquvchi qoida yozmasdan: Domain, Outbound, TCP 443, 93.184.216.34, chrome.exe.</p>","predict":{"q":"Natija?","o":["Allow","Block"],"a":0},"result":"ALLOW","why":"DefaultOutboundAction = Allow. Chiquvchi trafikni cheklash uchun aniq block qoidalar yoziladi yoki (qattiq muhitda) standart Block qilinib, ruxsatlar oq ro‘yxat bilan beriladi."}]
@@ -915,9 +915,9 @@ PS C:\&gt; Get-Content C:\Windows\System32\LogFiles\Firewall\pfirewall.log -Tail
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Tasks 16 are executed in the simulator above and checked automatically (the list should be green).</p>
+  <p class="lead-p">Tasks 1–6 are done in the simulator above and checked automatically (the list must turn green). Tasks 7–9 below are also auto-graded.</p>
 
-  <div class="w-py" id="py-1" data-title="Analyzing the pfirewall.log" data-desc="The first row is N, then the next row of logs are N. Rows starting with # headers, skip them. The fields are separated by a space: date time action protocol source_ip address_ip source_port address_port ... Count only DROP rows. First block the 3 most frequently blocked port addresses port: in the form of (the number is decreasing, if it's equal, then increasing; if there are fewer than 3, then ), and then Rare sources: subtract K." data-stdin="7\n#Version: 1.5\n#Fields: date time action protocol src-ip dst-ip src-port dst-port size\n2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52\n2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52\n2026-11-28 10:15:05 ALLOW TCP 10.40.3.23 10.40.1.10 50110 443 60\n2026-11-28 10:15:07 DROP TCP 45.141.84.12 10.40.1.10 40122 3389 52\n2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78" data-rows="14">
+  <div class="w-py" id="py-1" data-title="7. pfirewall.log analysis" data-desc="The first line holds N, followed by N lines of the log. Lines starting with # are headers — skip them. Fields are space-separated: date time action protocol src_ip dst_ip src_port dst_port … Count only the DROP lines. First print the 3 most blocked destination ports as «port: soni» (by decreasing count, ties by increasing port; if fewer than 3, print what there is), then «Noyob manbalar: K»." data-stdin="7\n#Version: 1.5\n#Fields: date time action protocol src-ip dst-ip src-port dst-port size\n2026-11-28 10:15:02 DROP TCP 91.200.14.7 10.40.1.10 51544 3389 52\n2026-11-28 10:15:04 DROP TCP 91.200.14.7 10.40.1.10 51547 445 52\n2026-11-28 10:15:05 ALLOW TCP 10.40.3.23 10.40.1.10 50110 443 60\n2026-11-28 10:15:07 DROP TCP 45.141.84.12 10.40.1.10 40122 3389 52\n2026-11-28 10:15:09 DROP UDP 10.40.3.23 10.40.1.10 58211 161 78" data-rows="14">
   <script type="text/plain" class="kod">
 n = int(input())
 qatorlar = [input() for _ in range(n)]
@@ -943,11 +943,11 @@ for port, soni in top:
 print(f"Noyob manbalar: {len(manbalar)}")
   </script></div>
 
-  <div class="w-match" data-title="8. netsh with PowerShell"><script type="application/json">
+  <div class="w-match" data-title="8. netsh ↔ PowerShell"><script type="application/json">
   [["netsh advfirewall set allprofiles state on","Set-NetFirewallProfile -Profile Domain,Private,Public is enabled by True"],["netsh advfirewall firewall add rule name=\"Web\" dir=in action=allow protocol=TCP localport=443","New-NetFirewallRule -DisplayName \"Web\" -Direction Inbound -Protocol TCP -LocalPort 443 -Action Allow"],["netsh advfirewall firewall delete rule name=\"Web\"","Remove-NetFirewallRule -DisplayName \"Web\""],["netsh advfirewall show allprofiles","Get-NetFirewallProfile"],["netsh advfirewall set publicprofile firewallpolicy blockinbound,allowoutbound","Set-NetFirewallProfile -Profile Public -DefaultInboundAction Block -DefaultOutboundAction Allow"]]
   </script></div>
 
-  <div class="w-quiz" data-title="9. Select the correct command"><script type="application/json">
+  <div class="w-quiz" data-title="9. Choose the right command"><script type="application/json">
   [{"q":"SQL Server (TCP 1433) ga faqat ilova serveri 10.40.1.20 ulanishi kerak. Qaysi qoida?","o":["New-NetFirewallRule -DisplayName \"SQL app\" -Direction Inbound -Protocol TCP -LocalPort 1433 -RemoteAddress 10.40.1.20 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Inbound -Protocol TCP -LocalPort 1433 -Action Allow","New-NetFirewallRule -DisplayName \"SQL\" -Direction Outbound -Protocol TCP -RemotePort 1433 -Action Allow","Set-NetFirewallProfile is enabled False"],"a":0,"e":"Manba bilan cheklangan kiruvchi allow; qolganlarini standart Block yopadi."},
    {"q":"Enable logging of blocked connections:","o":["Set-NetFirewallProfile -Profile Domain -LogBlocked True This is not true","Get-NetFirewallRule -Log","Enable-NetFirewallRule -DisplayName Log","netsh advfirewall reset"],"a":0,"e":"LogBlocked (and if applicable LogAllowed) is the profile parameter."},
    {"q":"Enable the readymade rules in the Remote Desktop group with a single command:","o":["Enable-NetFirewallRule -DisplayGroup \"Remote Desktop\"","New-NetFirewallRule -Group RDP is not supported","Set-NetFirewallProfile -RDP On","netsh rdp enable"],"a":0,"e":"Predefined rules are grouped together."},
@@ -958,20 +958,20 @@ print(f"Noyob manbalar: {len(manbalar)}")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Disable the firewall permanently if a problem occurs</td><td>All services remain open, no one remembers who shut them down</td><td>Turn on the log, find a blocked port and write an explicit rule</td></tr>
-    <tr><td>Block Any + Allow admin</td><td>Admin will also be blocked</td><td>Only allow rules, the default block closes the rest</td></tr>
-    <tr><td>The rule <code>-Profile Any</code> with <code>-RemoteAddress</code>you</td><td>The cafe Wi-Fi connects even strangers</td><td>Define profile and source explicitly</td></tr>
-    <tr><td>Port provided, protocol not provided</td><td>The port is only valid for TCP or UDP error</td><td><code>-Protocol TCP</code> or <code>UDP</code></td></tr>
-    <tr><td>In the Outbound rule <code>-LocalPort</code> used</td><td>Rule does not work (local port random)</td><td>For an outgoing connection <code>-RemotePort</code></td></tr>
-    <tr><td>Rules manually on each computer</td><td>No difference between computers, no control</td><td>Centralized management via GPO</td></tr>
+    <tr><td>When a problem arises, the firewall is turned off completely</td><td>All services are left exposed, and nobody remembers who turned it off</td><td>Enable the log, find the blocked port and write a specific rule</td></tr>
+    <tr><td>The pair “Block Any” + “Allow admin”</td><td>The admin is blocked too</td><td>Only allow rules; the default Block closes the rest</td></tr>
+    <tr><td>The rule <code>-Profile Any</code> with <code>-RemoteAddress</code>you</td><td>Strangers on the café Wi-Fi can connect too</td><td>Restrict the profile and source precisely</td></tr>
+    <tr><td>A port was given but no protocol</td><td>The error “The port is only valid for TCP or UDP”</td><td><code>-Protocol TCP</code> or <code>UDP</code></td></tr>
+    <tr><td><code>-LocalPort</code> was used in an outbound rule</td><td>The rule does not work (the local port is random)</td><td>Use <code>-RemotePort</code> for outgoing connections</td></tr>
+    <tr><td>Rules created by hand on every computer</td><td>Differences between computers, no control</td><td>Centralised management via GPO</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: custom firewall engine</h3>
-    <p>Write Windows Firewall logic in Python. First, the number of rules is R and the rule is: <code>nom;harakat;yo‘nalish;protokol;port;manzil</code> (action: Allow/Block; route: In/Out; protocol: TCP/UDP/Any; port: number or Any; address: CIDR or Any). Then the number of packets is P and P per packet: <code>yo‘nalish;protokol;port;ip</code>. For each packet <code>Block (qoida nomi)</code>, <code>Allow (qoida nomi)</code> or <code>Block (standart)</code> / <code>Allow (standart)</code> remove. Order: matched block → matched allow (first in the list) → default (In Block, Out Allow). <code>ipaddress</code> and use the module. <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: your own firewall engine</h3>
+    <p>Write the Windows Firewall logic in Python. First the number of rules R and R rules: <code>nom;harakat;yo‘nalish;protokol;port;manzil</code> (action: Allow/Block; direction: In/Out; protocol: TCP/UDP/Any; port: a number or Any; address: CIDR or Any). Then the number of packets P and P packets: <code>yo‘nalish;protokol;port;ip</code>. For each packet print <code>Block (qoida nomi)</code>, <code>Allow (qoida nomi)</code> or <code>Block (standart)</code> / <code>Allow (standart)</code>. Order: matching block → matching allow (the first in the list) → default (In — Block, Out — Allow). Use the <code>ipaddress</code> module. <span class="xp">+60 XP</span></p>
     <div class="w-py" id="py-2" data-title="Firewall engine" data-stdin="3\nRDP admin;Allow;In;TCP;3389;10.40.99.0/24\nTelnet out;Block;Out;TCP;23;Any\nWeb;Allow;In;TCP;443;Any\n4\nIn;TCP;3389;10.40.99.10\nIn;TCP;3389;10.40.3.23\nOut;TCP;23;8.8.8.8\nOut;UDP;53;10.40.1.53" data-rows="16">
     <script type="text/plain" class="kod">
 import ipaddress
@@ -1034,50 +1034,50 @@ for pk in paketlar:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What are Windows Firewall profiles and when do they apply?</summary><p>Domain domain controller on the existing network; Private on a user-defined trusted network; Public unknown/public network (most rigid).</p></details>
-    <details class="qa"><summary>In what order are rules evaluated?</summary><p>Authenticated bypass rules → explicit block → explicit allow → standard action of the profile.</p></details>
-    <details class="qa"><summary>Why doesn't a browser need an incoming port 443 rule?</summary><p>Firewall stateful: Automatically passes response packets to an authorized outgoing connection.</p></details>
-    <details class="qa"><summary>List the basic settings for New-NetFirewallRule.</summary><p>This is a list of all the different ways "RemotePort" is credited in the database.</p></details>
-    <details class="qa"><summary>How do you block outgoing traffic through the app?</summary><p><code>New-NetFirewallRule -DisplayName "…" -Direction Outbound -Program "C:\…\app.exe" -Action Block</code>.</p></details>
-    <details class="qa"><summary>How do you enable a firewall log, and what can you learn from it?</summary><p><code>Set-NetFirewallProfile -LogBlocked True</code>The log displays the time, source/destination IP and ports of blocked connections scan or brute force.</p></details>
-    <details class="qa"><summary>How do you apply the same rules across multiple computers?</summary><p>Group Policy (part of the Windows Defender Firewall with Advanced Security) or through a PowerShell script/Intune.</p></details>
-    <details class="qa"><summary>What is the difference between netsh and PowerShell?</summary><p>Both manage the same firewall; netsh old, text-based; PowerShell (NetSecurity module) object-oriented, easy to filter and automate, recommended by Microsoft.</p></details>
+    <details class="qa"><summary>What are the Windows Firewall profiles and when do they apply?</summary><p>Domain — on a network where a domain controller is available; Private — on a network the user has marked as trusted; Public — on an unknown/public network (the strictest).</p></details>
+    <details class="qa"><summary>In what order are rules evaluated?</summary><p>Authenticated bypass rules → explicit block → explicit allow → the profile's default action.</p></details>
+    <details class="qa"><summary>Why does a browser not need an inbound rule for port 443?</summary><p>The firewall is stateful: reply packets to an allowed outgoing connection are passed automatically.</p></details>
+    <details class="qa"><summary>List the main parameters of New-NetFirewallRule.</summary><p>-DisplayName, -Direction, -Protocol, -LocalPort/-RemotePort, -RemoteAddress, -Program, -Profile, -Action, -Enabled, -IcmpType.</p></details>
+    <details class="qa"><summary>How do you block a program's outgoing traffic?</summary><p><code>New-NetFirewallRule -DisplayName "…" -Direction Outbound -Program "C:\…\app.exe" -Action Block</code>.</p></details>
+    <details class="qa"><summary>How do you enable the firewall log and what can you learn from it?</summary><p><code>Set-NetFirewallProfile -LogBlocked True</code>. The log shows the time, source/destination IPs and ports of blocked connections — signs of scanning or brute force.</p></details>
+    <details class="qa"><summary>How do you roll out the same rules on many computers?</summary><p>Through Group Policy (the Windows Defender Firewall with Advanced Security section) or a PowerShell script/Intune.</p></details>
+    <details class="qa"><summary>What is the difference between the netsh and PowerShell methods?</summary><p>Both manage the same firewall; netsh is old and text-based; PowerShell (the NetSecurity module) is object-based, convenient for filtering and automation, and recommended by Microsoft.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Examining the basics of network security and preparing an analytical paper on major threats.</b> (6 hours)</p>
+  <p>Independent study topic from the course syllabus: <b>“Studying the basics of network security and preparing an analytical article on the main threats.”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>Create a list of threats for your computer or server (which ports and programs are the attack surface).</li>
-    <li>On a Windows virtual machine , the firewall rules are set by using PowerShell script (<code>.ps1</code>) and execute it; <code>Get-NetFirewallRule</code> and <code>Test-NetConnection</code> And then take a picture of the results.</li>
-    <li>Turn on the log, port scan from another VM (e.g., <code>Test-NetConnection</code> and the following <code>pfirewall.log</code> I want you to analyze the recordings in this video.</li>
-    <li>A 2×3 page analytical log: which threats are protected by what policies, which ones aren't blocked by the host firewall and why.</li>
+    <li>Draw up a list of threats for the computer or server in your variant (which ports and programs form the attack surface).</li>
+    <li>On Windows in a virtual machine, write the firewall rules as a PowerShell script (<code>.ps1</code>) and run it; take screenshots of the results of <code>Get-NetFirewallRule</code> and <code>Test-NetConnection</code>.</li>
+    <li>Enable the log, scan the ports from another VM (for example, a <code>Test-NetConnection</code> loop) and analyse the entries in <code>pfirewall.log</code>.</li>
+    <li>An analytical write-up of 2–3 pages: which rules were set against which threats, which threats a host firewall does not cover, and why.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Bank branch cash computer: only bank app (443) and DNS, internet browsers blocked","Universitet HEMIS veb-serveri: 443 hamma uchun, RDP faqat 10.10.99.0/24, SQL faqat ichki ilova serveridan","Hokimiyat fayl serveri: SMB (445) faqat 192.168.10.0/24 dan, ping faqat ma’murdan","Internet cafe game computer: torrent and VPN apps blocked, game server port open","Schoolteacher notebook: Public profile closed to all access, Domain projector service","Hospital x-ray workstation: only connection to the PACS server (port 104), internet closed","IT Park developer computer: Docker/WSL ports only from localhost","Server of the online store database: 3306/1433 only from the web server","Hotel administrator computer: booking system, printer, RDP from a VPN address only","Ombor skaner-terminallari serveri: UDP 9100–9110 faqat 10.60.5.0/24 dan","Notary computer: outgoing connections only to authorized programs (white list)","Factory SCADA operator station: Modbus TCP (502) only from the controller network"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Threats and attack surfaces correctly identified</td><td>1</td></tr>
-    <tr><td>PowerShell script is running, rules are least privileged</td><td>1</td></tr>
-    <tr><td>Proof of permission and block states with Test-NetConnection</td><td>1</td></tr>
-    <tr><td>Analyzing the pfirewall.log</td><td>1</td></tr>
-    <tr><td>Analytical record and conclusions</td><td>1</td></tr>
+    <tr><td>Threats and attack surface identified correctly</td><td>1</td></tr>
+    <tr><td>The PowerShell script works, the rules follow the principle of least privilege</td><td>1</td></tr>
+    <tr><td>Allow and block cases are proven with Test-NetConnection</td><td>1</td></tr>
+    <tr><td>pfirewall.log analysis</td><td>1</td></tr>
+    <tr><td>Analytical write-up and conclusions</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The Profiles</b>Domain, Private, Public each with separate rules; Public is the strictest.</div>
-    <div><b>The standard</b>Incoming Block, outgoing Allow; stateful responses are passed automatically.</div>
-    <div><b>The procedure</b>Block → Allow → standard. The block always wins.</div>
-    <div><b>Specific rules</b>Port + protocol + source IP + profile (+ application) is not for everyone.</div>
-    <div><b>Powered by:</b>New-/Get-/Remove-NetFirewallRule, Set-/Get-NetFirewallProfile.</div>
-    <div><b>and net</b>netsh advfirewall firewall add rule ... in older scripts.</div>
-    <div><b>Newspaper</b>LogBlocked True → pfirewall.log: scanning and attack traces</div>
-    <div><b>Centered</b>The same policy as a GPO on hundreds of computers.</div>
+    <div><b>Profiles</b>Domain, Private, Public — separate rules for each; Public is the strictest.</div>
+    <div><b>Default</b>Inbound — Block, outbound — Allow; stateful replies pass automatically.</div>
+    <div><b>Order</b>Block → Allow → default. Block always wins.</div>
+    <div><b>Precise rules</b>Port + protocol + source IP + profile (+ program) — not “for everyone”.</div>
+    <div><b>PowerShell</b>New-/Get-/Remove-NetFirewallRule, Set-/Get-NetFirewallProfile.</div>
+    <div><b>netsh</b>netsh advfirewall firewall add rule … — in old scripts.</div>
+    <div><b>Log</b>LogBlocked True → pfirewall.log: traces of scanning and attacks.</div>
+    <div><b>Centralisation</b>With GPO, one policy for hundreds of computers.</div>
   </div>
 </section>
 <section class="final" id="natija">

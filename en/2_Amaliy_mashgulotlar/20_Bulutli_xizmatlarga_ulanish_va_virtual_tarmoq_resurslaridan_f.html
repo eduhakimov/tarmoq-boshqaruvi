@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "amaliy", "num": 20, "prog": "tmb", "title": "Connecting to cloud services and using virtual network resources", "lead": "Today we will not buy a data centre — we will <b>rent one with a few commands</b>. You will design your own virtual network (VPC/VNet) in the cloud: public and private subnets, routing tables, Internet and NAT gateways, security groups. Then you will connect to a server with an SSH key and follow the path of traffic in a simulator “through the eyes of a packet”.", "duration": "2 academic hours (80 minutes)", "goals": ["you can explain the structure of a cloud virtual network (region, AZ, VPC/VNet, subnet, IGW, NAT Gateway, route table)", "You can create a CIDR plan for the VPC to separate public and private subnets using ipaddress", "you can use the longest prefix rule in a routing table", "You can write and verify security group (stateful, allowed only) and network ACL (stateless, ordered) policies", "You can create network resources with AWS CLI / Azure CLI commands and connect to the server via SSH key or bastion", "You can estimate the cost of cloud resources"], "plan": ["Connecting to cloud services and using virtual network resources"], "file": "20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "amaliy", "num": 20, "prog": "tmb", "title": "Connecting to cloud services and using virtual network resources", "lead": "Today we will not buy a data centre — we will <b>rent one with a few commands</b>. You will design your own virtual network (VPC/VNet) in the cloud: public and private subnets, routing tables, Internet and NAT gateways, security groups. Then you will connect to a server with an SSH key and follow the path of traffic in a simulator “through the eyes of a packet”.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the components of a cloud virtual network (region, AZ, VPC/VNet, subnet, IGW, NAT Gateway, route table)", "draw up a CIDR plan for a VPC and split it into public and private subnets with ipaddress", "apply the longest prefix rule in a route table", "write and check security group (stateful, allow only) and network ACL (stateless, ordered) rules", "create network resources with AWS CLI / Azure CLI commands and connect to a server with an SSH key or through a bastion", "estimate the cost of cloud resources"], "plan": ["Connecting to cloud services and using virtual network resources"], "file": "20_Bulutli_xizmatlarga_ulanish_va_virtual_tarmoq_resurslaridan_f.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can explain the structure of a cloud virtual network (region, AZ, VPC/VNet, subnet, IGW, NAT Gateway, route table)</li><li>You can create a CIDR plan for the VPC to separate public and private subnets using ipaddress</li><li>you can use the longest prefix rule in a routing table</li><li>You can write and verify security group (stateful, allowed only) and network ACL (stateless, ordered) policies</li><li>You can create network resources with AWS CLI / Azure CLI commands and connect to the server via SSH key or bastion</li><li>You can estimate the cost of cloud resources</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Connecting to cloud services and using virtual network resources</li></ol></div></div><div class="pyto"><p>The most expensive cloud bug is not technical, <b>setting</b> error: port opened to 0.0.0.0/0 or server not deleted. Each time you write a rule, ask yourself: Who is using this, from where and for what?</p></div></section>
-<div class="hook"><b class="q">Why did a startup's base become "mass" overnight?</b><p>A small team of IT Park residents upgraded the server to a cloud. For faster performance, the developer ported PostgreSQL (5432) <b>0.0.0.0/0</b> Within a few hours, Internet scanners found the port, collected the weak password. The cloud provider didn't break anything - it just followed a rule written by the client. Today we will learn how to correctly type such rules and check traffic paths in advance.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the components of a cloud virtual network (region, AZ, VPC/VNet, subnet, IGW, NAT Gateway, route table)</li><li>draw up a CIDR plan for a VPC and split it into public and private subnets with ipaddress</li><li>apply the longest prefix rule in a route table</li><li>write and check security group (stateful, allow only) and network ACL (stateless, ordered) rules</li><li>create network resources with AWS CLI / Azure CLI commands and connect to a server with an SSH key or through a bastion</li><li>estimate the cost of cloud resources</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Connecting to cloud services and using virtual network resources</li></ol></div></div><div class="pyto"><p>The most expensive mistake in the cloud is not technical but a <b>configuration</b> mistake: a port opened to 0.0.0.0/0 or a server nobody switched off. Each time you write a rule, ask yourself: “Who will use this, from where and why?”</p></div></section>
+<div class="hook"><b class="q">Why did a startup's database become “public” overnight?</b><p>A small team, a resident of IT Park, set up a server in the cloud. To get it working faster, the developer allowed the PostgreSQL port (5432) from <b>0.0.0.0/0</b> — “I'll close it later”. Within a few hours Internet scanners found the port and the weak password was guessed. The cloud provider “broke” nothing — it merely carried out the rule the customer had written. Today we learn to write such rules correctly and to check the path of traffic in advance.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,57 +664,57 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 20.1: One concept three providers</div>
+  <div class="table-wrap"><div class="cap">Table 20.1. One concept — three providers</div>
   <table><thead><tr><th>Concept</th><th>AWS</th><th>Microsoft Azure</th><th>Google Cloud</th></tr></thead><tbody>
     <tr><td>Virtual network</td><td>VPC</td><td>Virtual Network (VNet)</td><td>VPC</td></tr>
     <tr><td>Instance firewall</td><td>Security Group</td><td>Network Security Group (NSG)</td><td>VPC firewall rules</td></tr>
-    <tr><td>Subnet firewall (stateless)</td><td>Network ACL</td><td>NSG is attached to the subnet</td><td>—</td></tr>
-    <tr><td>From a private subnet to the Internet</td><td>NAT Gateway</td><td>NAT Gateway</td><td>Cloud NAT is</td></tr>
-    <tr><td>Busy addresses on each subnet</td><td>5 (first 4 and last 1)</td><td>5 (first 4 and last 1)</td><td>4 items</td></tr>
+    <tr><td>Subnet firewall (stateless)</td><td>Network ACL</td><td>An NSG is attached to a subnet</td><td>—</td></tr>
+    <tr><td>From a private subnet to the Internet</td><td>NAT Gateway</td><td>NAT Gateway</td><td>Cloud NAT</td></tr>
+    <tr><td>Reserved addresses in each subnet</td><td>5 (the first 4 and the last 1)</td><td>5 (the first 4 and the last 1)</td><td>4 items</td></tr>
     <tr><td>CLI</td><td><code>aws ec2 …</code></td><td><code>az network …</code>, <code>az vm …</code></td><td><code>gcloud compute …</code></td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Table 20.2 Security group and Network ACL</div>
-  <table><thead><tr><th>Property</th><th>Security group</th><th>Network ACL</th></tr></thead><tbody>
-    <tr><td>Where it works</td><td>the instance (network interface)</td><td>subnet boundary</td></tr>
-    <tr><td>Status</td><td>stateful Automatically allow response traffic</td><td>rule is also required for stateless response (temporary ports 102465535)</td></tr>
+  <div class="table-wrap"><div class="cap">Table 20.2. Security group and Network ACL</div>
+  <table><thead><tr><th>Feature</th><th>Security group</th><th>Network ACL</th></tr></thead><tbody>
+    <tr><td>Where it works</td><td>instance (network interface)</td><td>subnet boundary</td></tr>
+    <tr><td>Status</td><td>stateful — reply traffic is allowed automatically</td><td>stateless — replies need a rule too (ephemeral ports 1024–65535)</td></tr>
     <tr><td>Rule types</td><td>ALLOW only</td><td>ALLOW and DENY</td></tr>
-    <tr><td>Evaluation</td><td>passes if any of the rules allow it</td><td>in ascending order, first matching</td></tr>
-    <tr><td>As the source</td><td>CIDR or <b>other security group</b></td><td>CIDR only</td></tr>
+    <tr><td>Evaluation</td><td>all rules together; if any one allows it, it passes</td><td>in increasing order of number, the first match</td></tr>
+    <tr><td>As a source</td><td>a CIDR or <b>another security group</b></td><td>CIDR only</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="The cloud network" data-sub="Practical 20">
+<section class="sec" data-toc="Cloud network" data-sub="Practical 20">
   <h2>Connecting to cloud services and using virtual network resources</h2>
-  <p class="lead-p">Project: three-tier architecture in the cloud for online store in the region <b>and web</b> (mass subnet) and <b>ilova</b> (private subnet) and <b>the database</b> (Private subnet), two AZs. management only from office IP via bastion.</p>
+  <p class="lead-p">Project: a three-tier architecture in the cloud for a regional online shop — <b>web</b> (public subnet), <b>application</b> (private subnet) and <b>database</b> (private subnet), in two AZs. Administration only from the office IP address through a bastion.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 700 330" role="img" aria-label="VPC architecture">
       <g font-family="IBM Plex Mono, monospace" font-size="12">
         <rect x="10" y="40" width="680" height="280" rx="14" fill="none" stroke="#F5A524" stroke-dasharray="6 4"/>
-        <text x="24" y="60" fill="#F5A524">VPC 10.20.0.0/16 (region: eu-central-1) is the</text>
+        <text x="24" y="60" fill="#F5A524">VPC 10.20.0.0/16 (region: eu-central-1)</text>
         <rect x="300" y="4" width="100" height="28" rx="6" fill="#1A1206" stroke="#F5A524"/><text x="350" y="23" fill="#F5A524" text-anchor="middle">IGW</text>
-        <rect x="24" y="74" width="320" height="236" rx="10" fill="none" stroke="#94A3B8" stroke-dasharray="3 3"/><text x="34" y="92" fill="#94A3B8">AZ- to</text>
-        <rect x="356" y="74" width="320" height="236" rx="10" fill="none" stroke="#94A3B8" stroke-dasharray="3 3"/><text x="366" y="92" fill="#94A3B8">AZ-b is</text>
-        <rect x="36" y="100" width="296" height="56" rx="8" fill="#0F1A12" stroke="#4ADE80"/><text x="46" y="118" fill="#4ADE80">the public 10.20.1.0/24</text><text x="46" y="138" fill="#CBD5E1">bastion .10 and web .20 , NAT GW</text>
-        <rect x="368" y="100" width="296" height="56" rx="8" fill="#0F1A12" stroke="#4ADE80"/><text x="378" y="118" fill="#4ADE80">the public 10.20.2.0/24</text><text x="378" y="138" fill="#CBD5E1">web .20 (backed up)</text>
-        <rect x="36" y="168" width="296" height="56" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="46" y="186" fill="#38BDF8">Private-app 10.20.11.0 / 24 (including</text><text x="46" y="206" fill="#CBD5E1">and app . 15</text>
-        <rect x="368" y="168" width="296" height="56" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="378" y="186" fill="#38BDF8">private-app 10.20.12.0 / 24 and</text><text x="378" y="206" fill="#CBD5E1">and app . 15</text>
-        <rect x="36" y="236" width="296" height="56" rx="8" fill="#170C1F" stroke="#A78BFA"/><text x="46" y="254" fill="#A78BFA">the following is added to private-db:</text><text x="46" y="274" fill="#CBD5E1">db . 5 (main)</text>
-        <rect x="368" y="236" width="296" height="56" rx="8" fill="#170C1F" stroke="#A78BFA"/><text x="378" y="254" fill="#A78BFA">the following is added to private-db 10.20.22.0/24</text><text x="378" y="274" fill="#CBD5E1">db . 5 (replica) is</text>
+        <rect x="24" y="74" width="320" height="236" rx="10" fill="none" stroke="#94A3B8" stroke-dasharray="3 3"/><text x="34" y="92" fill="#94A3B8">AZ-a</text>
+        <rect x="356" y="74" width="320" height="236" rx="10" fill="none" stroke="#94A3B8" stroke-dasharray="3 3"/><text x="366" y="92" fill="#94A3B8">AZ-b</text>
+        <rect x="36" y="100" width="296" height="56" rx="8" fill="#0F1A12" stroke="#4ADE80"/><text x="46" y="118" fill="#4ADE80">public 10.20.1.0/24</text><text x="46" y="138" fill="#CBD5E1">bastion .10 · web .20 · NAT GW</text>
+        <rect x="368" y="100" width="296" height="56" rx="8" fill="#0F1A12" stroke="#4ADE80"/><text x="378" y="118" fill="#4ADE80">public 10.20.2.0/24</text><text x="378" y="138" fill="#CBD5E1">web .20 (backup)</text>
+        <rect x="36" y="168" width="296" height="56" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="46" y="186" fill="#38BDF8">private-app 10.20.11.0/24</text><text x="46" y="206" fill="#CBD5E1">app .15</text>
+        <rect x="368" y="168" width="296" height="56" rx="8" fill="#06141A" stroke="#38BDF8"/><text x="378" y="186" fill="#38BDF8">private-app 10.20.12.0/24</text><text x="378" y="206" fill="#CBD5E1">app .15</text>
+        <rect x="36" y="236" width="296" height="56" rx="8" fill="#170C1F" stroke="#A78BFA"/><text x="46" y="254" fill="#A78BFA">private-db 10.20.21.0/24</text><text x="46" y="274" fill="#CBD5E1">db .5 (primary)</text>
+        <rect x="368" y="236" width="296" height="56" rx="8" fill="#170C1F" stroke="#A78BFA"/><text x="378" y="254" fill="#A78BFA">private-db 10.20.22.0/24</text><text x="378" y="274" fill="#CBD5E1">db .5 (replica)</text>
         <line x1="350" y1="32" x2="184" y2="100" stroke="#F5A524"/><line x1="350" y1="32" x2="516" y2="100" stroke="#F5A524"/>
       </g>
     </svg>
-    <figcaption><b>This is a picture of 20.1.</b> Three-layer VPC with two AZs: public, application and base subnets</figcaption>
+    <figcaption><b>Figure 20.1.</b> A three-tier VPC across two AZs: public, application and database subnets</figcaption>
   </figure>
 
-  <h3>Model assignment 1.Create VPCs, subnets and routes (AWS CLI)</h3>
+  <h3>Sample task 1. Creating a VPC, subnets and routes (AWS CLI)</h3>
   <ol class="steps">
-    <li><div class="st-title">Select the CIDR</div><p>For VPC 10.20.0.0/16 65 536 addresses, enough for future expansion. with an office network (such as 10.10.0.0/16) <b>not to cut</b> otherwise you won't be able to connect the VPN later.</p></li>
-    <li><div class="st-title">VPCs and Subnets</div><p>There are three /24 subnets in each AZ; the naming system is: 1x public, 1y append, 2y base.</p></li>
-    <li><div class="st-title">IGW and public route table</div><p>Attach IGW to the VPC, public table <code>0.0.0.0/0 → igw</code> Add and link it to public subnets.</p></li>
-    <li><div class="st-title">NAT Gateway and private route table</div><p>NAT GW resides on a public subnet (with Elastic IP); private table <code>0.0.0.0/0 → nat-gw</code>.</p></li>
+    <li><div class="st-title">Choose the CIDR</div><p>10.20.0.0/16 for the VPC — 65,536 addresses, enough for future growth. It <b>must not overlap</b> with the office network (for example, 10.10.0.0/16) — otherwise you will not be able to connect a VPN later.</p></li>
+    <li><div class="st-title">VPC and subnets</div><p>Three /24 subnets in each AZ; systematic naming: 1x — public, 1y — application, 2y — database.</p></li>
+    <li><div class="st-title">IGW and the public route table</div><p>Attach the IGW to the VPC, add <code>0.0.0.0/0 → igw</code> to the public table and associate it with the public subnets.</p></li>
+    <li><div class="st-title">NAT Gateway and the private route table</div><p>The NAT GW sits in a public subnet (with an Elastic IP); the private table has <code>0.0.0.0/0 → nat-gw</code>.</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@ office: ~ (aws-cli v2)</span></div><pre>$ aws ec2 create-vpc --cidr-block 10.20.0.0/16 --query Vpc.VpcId --output text
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@ofis: ~ (aws-cli v2)</span></div><pre>$ aws ec2 create-vpc --cidr-block 10.20.0.0/16 --query Vpc.VpcId --output text
 vpc-0a1b2c3d4e5f60718
 $ aws ec2 create-subnet --vpc-id vpc-0a1b2c3d4e5f60718 --cidr-block 10.20.1.0/24 --availability-zone eu-central-1a
 $ aws ec2 create-subnet --vpc-id vpc-0a1b2c3d4e5f60718 --cidr-block 10.20.11.0/24 --availability-zone eu-central-1a
@@ -735,7 +735,7 @@ $ aws ec2 describe-route-tables --route-table-ids rtb-0123456789abcdef0 --query 
 |  0.0.0.0/0         |  igw-0f9e8d7c6b5a43210   |active|
 +--------------------+--------------------------+------+</pre></div>
 
-  <h3>Security groups and server</h3>
+  <h3>Sample task 2. Security groups and the server</h3>
   <div class="tabs">
     <div class="tab" data-label="AWS CLI">
   <pre class="code"><span class="code-cap">web server SG: HTTPS for everyone, SSH — only from the bastion SG</span>aws ec2 create-security-group --group-name web-sg --description <span class="ts">"web tier"</span> --vpc-id vpc-0a1b2c3d4e5f60718
@@ -757,14 +757,14 @@ az vm create -g rg-shop -n web01 --image Ubuntu2204 --size Standard_B1s --vnet-n
   --subnet snet-public --nsg nsg-web --admin-username azureuser --ssh-key-values ~/.ssh/id_ed25519.pub</pre>
     </div>
   </div>
-  <div class="callout note"><span class="ct">Attention</span><p>Rules in Azure NSG <b>prioritized</b> It's more like Network ACL than the AWS security group, but stateful.</p></div>
+  <div class="callout note"><span class="ct">Attention</span><p>In an Azure NSG, rules are evaluated by their <b>priority</b> number (lowest first) and can be either Allow or Deny — it works more like a Network ACL than an AWS security group, but it is stateful.</p></div>
 
-  <h3>Model assignment 3 Connecting to the server</h3>
+  <h3>Sample task 3. Connecting to the server</h3>
   <ol class="steps">
-    <li><div class="st-title">Key Pair</div><p><code>ssh-keygen -t ed25519 -C "admin@adu"</code> public key (<code>.pub</code>) will be uploaded to the cloud, and you'll have your private key.</p></li>
-    <li><div class="st-title">Key rights</div><p>Linux or macOS: <code>chmod 400 adu-key.pem</code>. Otherwise , SSH is rejected as UNPROTECTED PRIVATE KEY FILE. in Windows PowerShell: <code>icacls .\adu-key.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"</code>.</p></li>
-    <li><div class="st-title">Through Bastion</div><p>Cannot directly access the application server on a private subnet: <code>ssh -J ubuntu@BASTION_IP ubuntu@10.20.11.15</code>.</p></li>
-    <li><div class="st-title">Permanent setting</div><p><code>~/.ssh/config</code> upload then <code>ssh app</code> That's enough.</p></li>
+    <li><div class="st-title">Key pair</div><p><code>ssh-keygen -t ed25519 -C "admin@adu"</code> — the public key (<code>.pub</code>) is uploaded to the cloud, the private key stays only with you.</p></li>
+    <li><div class="st-title">Key permissions</div><p>Linux/macOS: <code>chmod 400 adu-key.pem</code>. Otherwise SSH refuses with “UNPROTECTED PRIVATE KEY FILE”. In Windows PowerShell: <code>icacls .\adu-key.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"</code>.</p></li>
+    <li><div class="st-title">Through a bastion</div><p>The application server in a private subnet cannot be reached directly: <code>ssh -J ubuntu@BASTION_IP ubuntu@10.20.11.15</code>.</p></li>
+    <li><div class="st-title">Permanent configuration</div><p>Put it into <code>~/.ssh/config</code> — after that <code>ssh app</code> is enough.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">~/.ssh/config</span>Host bastion
     HostName 3.120.45.67
@@ -776,9 +776,9 @@ Host app
     IdentityFile ~/.ssh/adu-key.pem
     ProxyJump bastion</pre>
 
-  <h3>Laboratory: VPC traffic simulator</h3>
-  <p>The store VPC is as shown in the image above. The stager has written down security groups, and the NAT Gateway hasn't been created yet. Each SG rule is listed on a separate line: <code>tcp PORT MANBA</code>, where MANBA CIDR (<code>0.0.0.0/0</code>, <code>203.0.113.0/24</code>) or other SG name (<code>app-sg</code>Edit the rules, turn on NAT Gateway and <b>Verify the policy</b> You can also track any stream separately.</p>
-  <div class="callout note"><span class="ct">Requirements</span><p>HTTPS (443) to the web server for everyone; SSH only from office (203.0.113.0/24) to bastion, and application server only from bastion; webserver to application server via 8080; database 5432 from application server only; private servers can download updates from the Internet; nothing else should be open.</p></div>
+  <h3>Lab: VPC traffic simulator</h3>
+  <p>The shop's VPC is as in the diagram above. An intern has written the security groups, and the NAT Gateway has not been created yet. Each SG rule goes on its own line: <code>tcp PORT MANBA</code>, where MANBA is a CIDR (<code>0.0.0.0/0</code>, <code>203.0.113.0/24</code>) or the name of another SG (<code>app-sg</code>). Edit the rules, enable the NAT Gateway and press <b>“Check the policy”</b>. You can also trace any flow separately.</p>
+  <div class="callout note"><span class="ct">Requirements</span><p>HTTPS (443) to the web server for everyone; SSH only from the office (203.0.113.0/24) to the bastion, and to the application server only from the bastion; the web server to the application server over 8080; database 5432 only from the application server; private servers must be able to download updates from the Internet; nothing else should be open.</p></div>
   <div class="card" id="a20-vpc">
     <style>
       #a20-vpc .a20-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -793,10 +793,10 @@ Host app
     </style>
     <h4 style="margin-top:0">:ik-bulut: VPC 10.20.0.0/16 — security groups</h4>
     <div class="a20-g"></div>
-    <div class="a20-ctl"><label><input type="checkbox" class="a20-nat"> In the NAT Gateway (public 10.20.1.0 / 24) and in the private route table 0.0.0.0/0 → nat-gw</label></div>
-    <div class="a20-ctl">Flow: <select class="a20-src" aria-label="Source"></select> → <select class="a20-dst" aria-label="Address"></select> port <input type="number" class="a20-port" value="443" min="1" max="65535" style="width:90px" aria-label="Port"> <button class="btn sm a20-go" type="button">▶ Keep an eye on</button></div>
+    <div class="a20-ctl"><label><input type="checkbox" class="a20-nat"> NAT Gateway (in public 10.20.1.0/24) and 0.0.0.0/0 → nat-gw in the private route table</label></div>
+    <div class="a20-ctl">Flow: <select class="a20-src" aria-label="Source"></select> → <select class="a20-dst" aria-label="Address"></select> port <input type="number" class="a20-port" value="443" min="1" max="65535" style="width:90px" aria-label="Port"> <button class="btn sm a20-go" type="button">▶ Trace</button></div>
     <div class="row"><button class="btn sm primary a20-chk" type="button">:ik-tekshir: Check the policy</button> <button class="btn sm a20-rst" type="button">↺ Initial state</button></div>
-    <div class="a20-out">Select a stream or check the policy.</div>
+    <div class="a20-out">Choose a flow or check the policy.</div>
   </div>
   <script>
   (function(){
@@ -866,9 +866,9 @@ Host app
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">6 tasks that are automatically checked: cloud network planning, routing, security group and NACL logic, and cost. <code>input()</code> Write it without the invitation text.</p>
+  <p class="lead-p">6 auto-graded tasks: cloud network planning, routing, security group and NACL logic, and cost. Write <code>input()</code> without a prompt text.</p>
 
-  <div class="w-py" id="py-1" data-title="1.How many useful addresses are in the subnet?" data-desc="A series of prefixes (e.g., 24 26 28). for each one, /P: subtract N from the number of useful addresses according to AWS rule (total addresses − 5). if the prefix is greater than 28 or less than 16 /P: not allowed" data-stdin="24 26 28 29">
+  <div class="w-py" id="py-1" data-title="1. How many usable addresses are in a subnet?" data-desc="One line with prefixes (for example, «24 26 28»). For each print «/P: N» — the number of usable addresses by the AWS rule (total addresses − 5). If the prefix is larger than 28 or smaller than 16 — «/P: mumkin emas»." data-stdin="24 26 28 29">
   <script type="text/plain" class="kod">
 prefikslar = list(map(int, input().split()))
   </script>
@@ -882,7 +882,7 @@ for p in prefikslar:
         print(f"/{p}: {2 ** (32 - p) - 5}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2 . Divide the VPC into subnets (ipaddress)" data-desc="Line 1 is the VPC CIDR, line 2 is a new prefix, line 3 is the number of AZs k, and line 4 is the number of subnets for each AZ m. Sequentially divide the subnets with given prefixes into VPCs and give the AZs in turn: az1: ..., az2: ..., ..., then again az1: ... ?? . Total k×m rows. If not enough VPC isn't enough" data-stdin="10.20.0.0/16\n24\n2\n3">
+  <div class="w-py" id="py-2" data-title="2. Splitting a VPC into subnets (ipaddress)" data-desc="Line 1: the VPC CIDR; line 2: the new prefix; line 3: the number of AZs k; line 4: the number of subnets per AZ m. Split the VPC into consecutive subnets with the given prefix and hand them out to the AZs in turn: «az1: …», «az2: …», …, then «az1: …» again. k×m lines in total. If there is not enough room — «VPC yetarli emas»." data-stdin="10.20.0.0/16\n24\n2\n3">
   <script type="text/plain" class="kod">
 import ipaddress
 vpc = ipaddress.ip_network(input())
@@ -905,7 +905,7 @@ else:
         print(f"az{i % k + 1}: {subnetlar[i]}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Route table: the longest prefix" data-desc="In row 1, the number of routes is r, then the number of requests in row r CIDR target, then the number of queries q and q per IP. For each IP, extract the longest corresponding prefixed route target: IP -> target. If no matching route exists, IP -> blackhole." data-stdin="3\n10.20.0.0/16 local\n10.10.0.0/16 vgw\n0.0.0.0/0 nat-gw\n3\n10.20.11.5\n10.10.5.20\n8.8.8.8">
+  <div class="w-py" id="py-3" data-title="3. Route table: longest prefix" data-desc="Line 1: the number of routes r, then r lines «CIDR maqsad», then the number of queries q and q IPs. For each IP print the target of the route with the longest matching prefix: «IP -> maqsad». If no route matches — «IP -> blackhole»." data-stdin="3\n10.20.0.0/16 local\n10.10.0.0/16 vgw\n0.0.0.0/0 nat-gw\n3\n10.20.11.5\n10.10.5.20\n8.8.8.8">
   <script type="text/plain" class="kod">
 import ipaddress
 r = int(input())
@@ -933,7 +933,7 @@ for _ in range(q):
         print(f"{s} -> blackhole")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 Security group evaluator" data-desc="The security group consists of ALLOW rules only. row 1 has the number of rules n, then there are n rows protocol port CIDR (port can be all). then there are q rows of requests and q rows of protokol port source_IP. for each of them ALLOW or DENY." data-stdin="3\ntcp 443 0.0.0.0/0\ntcp 22 203.0.113.0/24\nudp all 10.20.0.0/16\n4\ntcp 443 8.8.8.8\ntcp 22 8.8.8.8\ntcp 22 203.0.113.25\nudp 53 10.20.1.10">
+  <div class="w-py" id="py-4" data-title="4. Security group evaluator" data-desc="A security group consists of ALLOW rules only. Line 1: the number of rules n, then n lines «protokol port CIDR» (port may be «all»). Then the number of queries q and q lines «protokol port manba_IP». For each — «ALLOW» or «DENY»." data-stdin="3\ntcp 443 0.0.0.0/0\ntcp 22 203.0.113.0/24\nudp all 10.20.0.0/16\n4\ntcp 443 8.8.8.8\ntcp 22 8.8.8.8\ntcp 22 203.0.113.25\nudp 53 10.20.1.10">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -954,7 +954,7 @@ for _ in range(q):
     print("ALLOW" if ok else "DENY")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Network ACL is evaluated" data-desc="The NACL rules are in ascending order of number, with the first one that matches; if none matches DENY (the * rule). In line 1, n, then n row number ALLOW on the DENY port CIDR (can be given out in any order; the port can be all). Then q and q rows port IP. For each ALLOW (number), DENY (number) or DENY (*)." data-stdin="3\n200 ALLOW 443 0.0.0.0/0\n100 DENY all 45.155.205.0/24\n300 ALLOW 22 203.0.113.0/24\n4\n443 45.155.205.12\n443 8.8.8.8\n22 203.0.113.9\n22 8.8.8.8">
+  <div class="w-py" id="py-5" data-title="5. Network ACL evaluator" data-desc="NACL rules apply in increasing order of number, the first match wins; if none matches — DENY (the «*» rule). Line 1: n, then n lines «raqam ALLOW|DENY port CIDR» (may be given out of order; port may be «all»). Then q and q lines «port IP». For each — «ALLOW (raqam)», «DENY (raqam)» or «DENY (*)»." data-stdin="3\n200 ALLOW 443 0.0.0.0/0\n100 DENY all 45.155.205.0/24\n300 ALLOW 22 203.0.113.0/24\n4\n443 45.155.205.12\n443 8.8.8.8\n22 203.0.113.9\n22 8.8.8.8">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -980,7 +980,7 @@ for _ in range(q):
     print(natija)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Estimate of monthly expenses" data-desc="Conditional rates ($). Input: VM hourly rate, number of VMs, hours per day running, number of days; disk capacity (GB) and 1 GB-month price; outgoing traffic (GB) and 1GB cost first 100 GB free. Each in a separate row. Output: VM: $X, Disk: $Y, Traffic: $Z, Total: $T (2 rooms)." data-stdin="0.0416\n3\n24\n30\n150\n0.08\n400\n0.09">
+  <div class="w-py" id="py-6" data-title="6. Estimating monthly cost" data-desc="Notional prices ($). Input: VM price per hour, number of VMs, working hours per day, number of days; disk size (GB) and the price of 1 GB-month; outbound traffic (GB) and the price of 1 GB — the first 100 GB free. Each on its own line. Print: «VM: $X», «Disk: $Y», «Trafik: $Z», «Jami: $T» (2 decimals)." data-stdin="0.0416\n3\n24\n30\n150\n0.08\n400\n0.09">
   <script type="text/plain" class="kod">
 narx_soat = float(input())
 soni = int(input())
@@ -1014,26 +1014,26 @@ print(f"Jami: ${vm + dk + tr:.2f}")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>SSH/RDP/base ports are open at 0.0.0.0/0</td><td>scanners will find within hours</td><td>office CIDR, VPN or SG connection (bastion-sg)</td></tr>
-    <tr><td>VPC intersects with CIDR office network</td><td>then VPN/peering cannot be connected</td><td>IP plan by default: 10.10/16 office, 10.20/16 cloud</td></tr>
-    <tr><td>Putting the database on a public subnet</td><td>One step closer to the Internet</td><td>base on a private subnet, only from app-sg</td></tr>
-    <tr><td>Set the NAT Gateway to a private subnet</td><td>he can ' t go online by himself</td><td>NAT GW on a public subnet, with Elastic IP</td></tr>
-    <tr><td>Forget the reply traffic in NACL</td><td>connection is established, but no response</td><td>outbound 102465535 ALLOW (stateless!)</td></tr>
-    <tr><td>Upload private key to Git or chat</td><td>logs in to the server</td><td>replace the key, delete the old public key, never connect a private key</td></tr>
-    <tr><td>Do not delete test servers</td><td>unexpected account at the end of the month</td><td>tags, budget warning, automatic stop</td></tr>
+    <tr><td>SSH/RDP/database ports open to 0.0.0.0/0</td><td>scanners find them within hours</td><td>office CIDR, VPN or an SG reference (bastion-sg)</td></tr>
+    <tr><td>The VPC CIDR overlaps the office network</td><td>you cannot connect a VPN/peering later</td><td>an IP plan in advance: 10.10/16 — office, 10.20/16 — cloud</td></tr>
+    <tr><td>Putting the database in a public subnet</td><td>One step closer to the Internet</td><td>the database goes in a private subnet, reachable only from app-sg</td></tr>
+    <tr><td>Placing the NAT Gateway in a private subnet</td><td>it cannot reach the Internet itself</td><td>the NAT GW goes in a public subnet, with an Elastic IP</td></tr>
+    <tr><td>Forgetting reply traffic in the NACL</td><td>the connection is made, but the reply never comes back</td><td>outbound 1024–65535 ALLOW (stateless!)</td></tr>
+    <tr><td>Uploading the private key to Git or a chat</td><td>a stranger gets into the server</td><td>replace the key, delete the old public key, never share the private key</td></tr>
+    <tr><td>Leaving test servers running</td><td>an unexpected bill at the end of the month</td><td>tags, budget alerts, automatic shutdown</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: VPC project auditor</h3>
-    <p>Input: row 1 VPC CIDR, row 2 number of subnets n, followed by n rows nom CIDR type (type <code>public</code> or <code>private</code>Let the program examine your project and report back in exactly this format. <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: VPC design auditor</h3>
+    <p>Input: line 1 — the VPC CIDR, line 2 — the number of subnets n, then n lines «nom CIDR tur» (tur is <code>public</code> or <code>private</code>). The program must check the design and print a report in exactly the following format. <span class="xp">+60 XP</span></p>
     <ul>
-      <li>One row for each subnet in the order of its insertion: number if outside VPC: MISTAKE out of VPC; intersect with one of the previous (exit) subnets number: MISTAKE intersect with X (X first intersected subnet name); otherwise number: OK, N addresses (N useful addresses on AWS: total − 5).</li>
-      <li>Finally: Public: a, Private: b (OK subnets only), then If there are errors Project rejected, no error but less than 2 public or private subnets Warning: two AZ requirements not met otherwise Project accepted.</li>
+      <li>One line for each subnet in input order: if it is outside the VPC, «nom: XATO — VPC dan tashqarida»; if it overlaps one of the earlier (input) subnets, «nom: XATO — X bilan kesishadi» (X is the name of the first overlapping subnet); otherwise «nom: OK, N manzil» (N — usable addresses by the AWS rule: total − 5).</li>
+      <li>At the end: «Public: a, Private: b» (OK subnets only), then — if there are errors, «Loyiha rad etildi»; if there are no errors but there are fewer than 2 public or private subnets, «Ogohlantirish: ikki AZ talabi bajarilmagan»; otherwise «Loyiha qabul qilindi».</li>
     </ul>
-    <div class="w-py" id="py-7" data-title="Auditor of the VPC" data-stdin="10.20.0.0/16\n4\npub-a 10.20.1.0/24 public\npub-b 10.20.2.0/24 public\napp-a 10.20.11.0/24 private\napp-b 10.20.12.0/24 private" data-rows="16">
+    <div class="w-py" id="py-7" data-title="VPC auditor" data-stdin="10.20.0.0/16\n4\npub-a 10.20.1.0/24 public\npub-b 10.20.2.0/24 public\napp-a 10.20.11.0/24 private\napp-b 10.20.12.0/24 private" data-rows="16">
     <script type="text/plain" class="kod">
 import ipaddress
 vpc = ipaddress.ip_network(input())
@@ -1092,50 +1092,50 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is VPC/VNet and what are its main components?</summary><p>Virtual private network in the cloud: CIDR block, subnets (by AZ), route tables, Internet and NAT gateways, security group/NACL, VPN/peering connections.</p></details>
-    <details class="qa"><summary>What is the difference between a public and a private subnet?</summary><p>The public subnet route table has 0.0.0.0/0 → IGW and assigns a public IP to the resource; in practice, there is no such route, so access to the Internet is only via NAT.</p></details>
-    <details class="qa"><summary>Why create a subnet in two ACs?</summary><p>If one data center fails, copies in the other will continue to serve.</p></details>
-    <details class="qa"><summary>How do I select a route in the Route table?</summary><p>The longest prefix of the routes corresponding to an address; local is a route that provides communication within the VPC.</p></details>
-    <details class="qa"><summary>Compare Security group and NACL.</summary><p>SG at the instance level, stateful, only ALLOW, with SG as source; NACL at the subnet level, stateless, ALLOW/DENY, in numerical order.</p></details>
-    <details class="qa"><summary>Why does the AWS subnet have 5 busy locations?</summary><p>The network address, the VPC router, the DNS, the backup and broadcast addresses.</p></details>
-    <details class="qa"><summary>How do I secure a connection to the cloud server using SSH?</summary><p>Key pair (ed25519), restricted access to a private key, port 22 in SG only from the office or bastion, to private servers via ProxyJump.</p></details>
-    <details class="qa"><summary>What factors are considered when choosing a VPC CIDR?</summary><p>Enough space to expand, no intersections with the office and other VPCs, systematic subnet digitization.</p></details>
+    <details class="qa"><summary>What is a VPC/VNet and what are its main components?</summary><p>A private virtual network in the cloud: a CIDR block, subnets (by AZ), route tables, Internet and NAT gateways, security groups/NACLs, VPN/peering connections.</p></details>
+    <details class="qa"><summary>What is the difference between a public and a private subnet?</summary><p>A public subnet's route table has 0.0.0.0/0 → IGW and its resources get public IPs; a private one has no such route, and reaches the Internet only through NAT.</p></details>
+    <details class="qa"><summary>Why are subnets created in two AZs?</summary><p>If one data centre (AZ) fails, the copies in the other keep the service running.</p></details>
+    <details class="qa"><summary>How is a route chosen in a route table?</summary><p>Among the routes that match the address, the one with the longest prefix; the “local” route provides communication inside the VPC.</p></details>
+    <details class="qa"><summary>Compare security groups and NACLs.</summary><p>SG — at instance level, stateful, ALLOW only, an SG can also be a source; NACL — at subnet level, stateless, ALLOW/DENY, in number order.</p></details>
+    <details class="qa"><summary>Why are 5 addresses reserved in an AWS subnet?</summary><p>The network address, the VPC router, DNS, one reserved for future use and the last (broadcast) address.</p></details>
+    <details class="qa"><summary>What is the procedure for connecting securely to a cloud server over SSH?</summary><p>A key pair (ed25519), restricted permissions on the private key, port 22 in the SG only from the office or bastion, private servers via ProxyJump.</p></details>
+    <details class="qa"><summary>What do you consider when choosing the VPC CIDR?</summary><p>Enough size for growth, no overlap with the office and other VPCs, systematic subnet numbering.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Presentation on network management based on virtualization and cloud technologies.</b> In the presentation, you'll be defending your virtual network project in the cloud.</p>
+  <p>Independent study topic from the course syllabus: <b>“A presentation on network management based on virtualization and cloud technologies.”</b> (6 hours). In the presentation you defend your design of a virtual network in the cloud.</p>
   <ol class="num-list">
-    <li>Draw a VPC/VNet architecture scheme for your variant (such as nodes, subnets, gateways).</li>
-    <li>IP plan table: subnets, useful addresses, and route tables.</li>
-    <li>A table of Security Group (or NSG) rules: for each rule who, where from, why.</li>
-    <li>A script to create resources (AWS CLI, Azure CLI or Terraform of your choice).</li>
-    <li>Estimated monthly cost (with provider's price calculator or conditional pricing) and savings suggestions.</li>
+    <li>Draw a VPC/VNet architecture diagram for your variant (AZs, subnets, gateways).</li>
+    <li>An IP plan table: subnets, usable addresses, route tables.</li>
+    <li>A table of security group (or NSG) rules: for each rule, “who, from where, why”.</li>
+    <li>A script that creates the resources (AWS CLI, Azure CLI or Terraform — your choice).</li>
+    <li>Estimated monthly cost (with the provider's pricing calculator or notional prices) and suggestions for saving.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["The online store: 3 layer VPC, 2 AZ, bastion and NAT GW.","University LMS: Azure VNet, public web and private database, VPN with office.","Mobile application backend: API servers are on the private subnet, load balancer is on the public subnet.","Internal portal of the bank: only private subnets, site-to-site VPN with office, no Internet access.","Taxi service: autoscaling the web layer and base replication in second AZ.","The IT Park startup: two separate VPCs, non-intersecting CIDRs for the giant and the product.","News site: CDN + public web, admin panel from office IP only.","The clinic: medical records on a private subnet, encryption and access logs.","The online game server: UDP ports, regional subnets and DDoS protection.","Logistics: VPN with warehouses, private API, additional restriction with NACL.","Portal of public services (hybrid): a local DC + public part in the cloud.","Learning platform: object storage and web servers, cost optimization."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The architecture scheme is correct (AZ, subnet, gateways)</td><td>1</td></tr>
-    <tr><td>IP plan and route tables error free</td><td>1</td></tr>
+    <tr><td>The architecture diagram is correct (AZs, subnets, gateways)</td><td>1</td></tr>
+    <tr><td>IP plan and route tables without errors</td><td>1</td></tr>
     <tr><td>Security rules are minimal and well-founded</td><td>1</td></tr>
-    <tr><td>Creation script and costing</td><td>1</td></tr>
-    <tr><td>Presentation and protection</td><td>1</td></tr>
+    <tr><td>Creation script and cost calculation</td><td>1</td></tr>
+    <tr><td>Presentation and defence</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>VPC</b>Own CIDR, subnets on AZs; not to be confused with office.</div>
-    <div><b>Private / public</b>The difference is determined by the route table: igw or nat-gw.</div>
-    <div><b>Route to</b>Longest matching prefix; local within VPC.</div>
-    <div><b>Security group</b>Stateful, ALLOW only; SG other than source is the most obvious method.</div>
-    <div><b>NACL</b>Stateless, in numerical order, is the rule for answering too.</div>
-    <div><b>Connecting</b>SSH key, restricted access, bastion and ProxyJump.</div>
-    <div><b>The cost</b>Hours × cost + disk + outgoing traffic; delete the unnecessary resource.</div>
+    <div><b>VPC</b>Your own CIDR, subnets by AZ; it must not overlap the office.</div>
+    <div><b>Public / private</b>The route table makes the difference: igw or nat-gw.</div>
+    <div><b>Route</b>The longest matching prefix; local — inside the VPC.</div>
+    <div><b>Security group</b>Stateful, ALLOW only; another SG as the source is the most precise way.</div>
+    <div><b>NACL</b>Stateless, in number order, a rule for replies too.</div>
+    <div><b>Connection</b>SSH key, restricted permissions, bastion and ProxyJump.</div>
+    <div><b>Cost</b>Hours × price + disk + outbound traffic; switch off resources you do not need.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "tmb", "title": "Организация общей папки и доступа к сетевым ресурсам в среде Windows", "lead": "На файловом сервере районной администрации была одна большая папка «Документы», и доступ к ней имели все. Однажды зарплатная ведомость финансового отдела «случайно» открылась на компьютере сотрудника отдела обращений граждан. Теперь администратор — вы: один общий ресурс, четыре папки отделов и чёткая политика. На этом занятии вы создадите общую папку (SMB share) на Windows Server, настроите разрешения share и NTFS с помощью <code>New-SmbShare</code> и <code>icacls</code>, будете управлять наследованием и проверите результат по матрице доступа.", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете создавать и управлять общими ресурсами с помощью New-SmbShare, Grant-SmbShareAccess и net share", "С помощью icacls вы сможете просматривать, предоставлять, удалять и управлять наследием разрешений NTFS", "уметь применять на практике различие между флагами (OI)(CI) и разрешением «только эта папка»", "Вы можете рассчитать эффективные права на доступа из разделов и NTFS-доступок, а также очистить матрицу доступа", "Вы можете подключить сетевые диски (net use, GPO) к пользователям и использовать ABE", "Вы можете писать скрипты , которые проверяют разрешения по принципу наименьших привилегий"], "plan": ["Организация общей папки и доступа к сетевым ресурсам в среде Windows"], "file": "13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "tmb", "title": "Организация общей папки и доступа к сетевым ресурсам в среде Windows", "lead": "На файловом сервере районной администрации была одна большая папка «Документы», и доступ к ней имели все. Однажды зарплатная ведомость финансового отдела «случайно» открылась на компьютере сотрудника отдела обращений граждан. Теперь администратор — вы: один общий ресурс, четыре папки отделов и чёткая политика. На этом занятии вы создадите общую папку (SMB share) на Windows Server, настроите разрешения share и NTFS с помощью <code>New-SmbShare</code> и <code>icacls</code>, будете управлять наследованием и проверите результат по матрице доступа.", "duration": "2 академических часа (80 минут)", "goals": ["создавать общие ресурсы и управлять ими с помощью New-SmbShare, Grant-SmbShareAccess и net share", "просматривать, выдавать и отзывать разрешения NTFS и управлять наследованием (inheritance) с помощью icacls", "применять на практике различие между флагами (OI)(CI) и разрешением «только эта папка»", "вычислять действующие права по разрешениям share и NTFS и составлять матрицу доступа", "подключать пользователям сетевые диски (net use, GPO) и применять ABE", "писать скрипты, проверяющие разрешения на соответствие принципу наименьших привилегий"], "plan": ["Организация общей папки и доступа к сетевым ресурсам в среде Windows"], "file": "13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете создавать и управлять общими ресурсами с помощью New-SmbShare, Grant-SmbShareAccess и net share</li><li>С помощью icacls вы сможете просматривать, предоставлять, удалять и управлять наследием разрешений NTFS</li><li>уметь применять на практике различие между флагами (OI)(CI) и разрешением «только эта папка»</li><li>Вы можете рассчитать эффективные права на доступа из разделов и NTFS-доступок, а также очистить матрицу доступа</li><li>Вы можете подключить сетевые диски (net use, GPO) к пользователям и использовать ABE</li><li>Вы можете писать скрипты , которые проверяют разрешения по принципу наименьших привилегий</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Организация общей папки и доступа к сетевым ресурсам в среде Windows</li></ol></div></div><div class="pyto"><p>Прежде чем разрешить <b>чертить таблицу</b>Затем команды icacls будут переводить эту таблицу, которая является матрицей ввода в лаборатории.</p></div></section>
-<div class="hook"><b class="q">Почему подход "полностью контролировать всех и закрывать там, где нужно" всегда терпит неудачу?</b><p>Профессиональный администратор идет по обратному пути: он начинает искать новую папку, которая будет открыта для всех. <b>сначала все закрыто</b>Сегодня вы пройдете этот путь шаг за шагом, пока не увидите, что у каждой группы есть только то, чего она заслуживает.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>создавать общие ресурсы и управлять ими с помощью New-SmbShare, Grant-SmbShareAccess и net share</li><li>просматривать, выдавать и отзывать разрешения NTFS и управлять наследованием (inheritance) с помощью icacls</li><li>применять на практике различие между флагами (OI)(CI) и разрешением «только эта папка»</li><li>вычислять действующие права по разрешениям share и NTFS и составлять матрицу доступа</li><li>подключать пользователям сетевые диски (net use, GPO) и применять ABE</li><li>писать скрипты, проверяющие разрешения на соответствие принципу наименьших привилегий</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Организация общей папки и доступа к сетевым ресурсам в среде Windows</li></ol></div></div><div class="pyto"><p>Прежде чем выдавать разрешения, <b>нарисуйте таблицу</b>: в строках папки, в столбцах группы, в ячейках «нет / чтение / изменение». После этого команды icacls будут переводом этой таблицы. Матрица доступа в лабораторной — именно эта таблица.</p></div></section>
+<div class="hook"><b class="q">Почему подход «дать всем Full Control, а потом закрыть где надо» всегда проваливается?</b><p>Потому что «закрыть» забывают, новые папки наследуют от родительской права «открыто всем», а правила Deny блокируют и тех, кого не ожидали. Профессиональный администратор идёт обратным путём: <b>сначала всё закрыто</b>, а затем каждой группе выдаются только нужные права (принцип наименьших привилегий). Сегодня вы пройдёте этот путь шаг за шагом.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -664,48 +664,48 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <div class="table-wrap"><div class="cap">Таблица 13.1 . Укороченные права</div>
-  <table><thead><tr><th>Признак</th><th>Название</th><th>Разрешить что-либо</th></tr></thead><tbody>
-    <tr><td><code>F</code></td><td>Full Control</td><td>Все, включая изменение прав и владения</td></tr>
-    <tr><td><code>M</code></td><td>Modify</td><td>Читать, писать, создавать, удалять</td></tr>
-    <tr><td><code>RX</code></td><td>Читать ... &amp; Использовать</td><td>Просмотр списка, открытие файлов и запуск приложений</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 13.1. Сокращения прав icacls</div>
+  <table><thead><tr><th>Признак</th><th>Название</th><th>Что разрешает</th></tr></thead><tbody>
+    <tr><td><code>F</code></td><td>Full Control</td><td>Всё, включая изменение разрешений и владение</td></tr>
+    <tr><td><code>M</code></td><td>Modify</td><td>Чтение, запись, создание, удаление</td></tr>
+    <tr><td><code>RX</code></td><td>Read &amp; Execute</td><td>Просмотр списка, открытие файлов, запуск программ</td></tr>
     <tr><td><code>R</code></td><td>Read</td><td>Только чтение</td></tr>
-    <tr><td><code>W</code></td><td>Write</td><td>Создание новой папки/файла, запись (нечитаемая)</td></tr>
+    <tr><td><code>W</code></td><td>Write</td><td>Создание новых файлов и папок, запись (без чтения)</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Эффективное право (через сеть)</h4><p>= min(<b>share</b>, <b>NTFS</b>). На каждом уровне права групп, в которых состоит пользователь, суммируются; Deny имеет приоритет.</p></div>
-    <div class="card"><h4 style="margin-top:0">Правила поведения (рекомендации Microsoft)</h4><p>Широкий, но безопасный доступ (например, группа сотрудников <b>Изменить ...</b>), точный контроль - <b>NTFS</b>И тогда вы будете управлять всем в одном месте.</p></div>
+    <div class="card"><h4 style="margin-top:0">Действующее право (по сети)</h4><p>= min(<b>share</b>, <b>NTFS</b>). На каждом уровне права групп, в которых состоит пользователь, суммируются; Deny имеет приоритет.</p></div>
+    <div class="card"><h4 style="margin-top:0">Практическое правило (рекомендация Microsoft)</h4><p>На share выдайте широкое, но безопасное разрешение (например, <b>Change</b> группе сотрудников), а тонкий контроль делайте в <b>NTFS</b> — тогда управление будет в одном месте.</p></div>
   </div>
 </section>
 
-<section class="sec" data-toc="Общие папки действуют" data-sub="Практическое занятие 13">
+<section class="sec" data-toc="Общие папки на практике" data-sub="Практическое занятие 13">
   <h2>Организация общей папки и доступа к сетевым ресурсам в среде Windows</h2>
-  <p class="lead-p">Ситуация: домен хокимията <code>HOKIMLIK</code>, файловый сервер <b>FS01</b>, папка <code>D:\Shares\Hokimlik</code> И внутри четыре папки. <code>GG_Xodimlar</code> (все работники), <code>GG_Moliya</code>, <code>GG_Murojaat</code>, <code>GG_Rahbariyat</code>. Политика представлена в таблице ниже.</p>
-  <div class="table-wrap"><div class="cap">Таблица 13.2 . Политика доступа (эффективное право через сеть)</div>
-  <table><thead><tr><th>Папка</th><th>дед (сотрудник)</th><th>Азиз (финансы)</th><th>Дильфуза (обращение)</th><th>хоким (руководство)</th></tr></thead><tbody>
-    <tr><td><code>Hokimlik</code> (подсказка)</td><td>чтение</td><td>чтение</td><td>чтение</td><td>чтение</td></tr>
+  <p class="lead-p">Ситуация: домен хокимията <code>HOKIMLIK</code>, файловый сервер <b>FS01</b>, папка <code>D:\Shares\Hokimlik</code> и в ней четыре папки. Группы в AD уже готовы: <code>GG_Xodimlar</code> (все сотрудники), <code>GG_Moliya</code>, <code>GG_Murojaat</code>, <code>GG_Rahbariyat</code>. Политика — в таблице ниже.</p>
+  <div class="table-wrap"><div class="cap">Таблица 13.2. Политика доступа (действующее право по сети)</div>
+  <table><thead><tr><th>Папка</th><th>bobur (сотрудник)</th><th>aziz (финансы)</th><th>dilfuza (обращения)</th><th>hokim (руководство)</th></tr></thead><tbody>
+    <tr><td><code>Hokimlik</code> (корень)</td><td>чтение</td><td>чтение</td><td>чтение</td><td>чтение</td></tr>
     <tr><td><code>Umumiy</code></td><td>преобразование</td><td>преобразование</td><td>преобразование</td><td>преобразование</td></tr>
     <tr><td><code>Moliya</code></td><td>нет</td><td>преобразование</td><td>нет</td><td>чтение</td></tr>
     <tr><td><code>Murojaatlar</code></td><td>нет</td><td>нет</td><td>преобразование</td><td>чтение</td></tr>
     <tr><td><code>Rahbariyat</code></td><td>нет</td><td>нет</td><td>нет</td><td>преобразование</td></tr>
   </tbody></table></div>
-  <p>Дополнительные требования: <b>Администратор</b> и <b>SYSTEM</b> сохранить полный контроль над всеми папками (в противном случае не будет доступ к резервной копии и администратору); share name <code>Hokimlik</code>, АБЭ включен; в шаре <code>Everyone</code>не давать Full Control.</p>
+  <p>Дополнительные требования: <b>Administrators</b> и <b>SYSTEM</b> должны сохранить Full Control на всех папках (иначе не смогут войти ни резервное копирование, ни администратор); имя share — <code>Hokimlik</code>, ABE включён; на share не выдавать <code>Everyone</code> Full Control.</p>
 
-  <h3>Типовое задание 1 . Создать ссылку</h3>
+  <h3>Образец задания 1. Создание share</h3>
   <ol class="steps">
-    <li><div class="st-title">Текущее состояние</div><p><code>icacls D:\Shares\Hokimlik</code> — <code>BUILTIN\Users:(I)(OI)(CI)(RX)</code> Наследован от строки D:\ <b>все</b> Он может прочитать все папки.</p></li>
-    <li><div class="st-title">Поделиться</div><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code></p></li>
-    <li><div class="st-title">Проверить</div><p><code>Get-SmbShareAccess -Name Hokimlik</code> Не Everyone, только GG_Employees: Change (и Administrators Full при необходимости).</p></li>
+    <li><div class="st-title">Текущее состояние</div><p><code>icacls D:\Shares\Hokimlik</code> — строка <code>BUILTIN\Users:(I)(OI)(CI)(RX)</code> унаследована от D:\: сейчас <b>все</b> могут читать все папки.</p></li>
+    <li><div class="st-title">Share</div><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code></p></li>
+    <li><div class="st-title">Проверить</div><p><code>Get-SmbShareAccess -Name Hokimlik</code> — Everyone нет, только GG_Xodimlar: Change (и при необходимости Full для Administrators).</p></li>
   </ol>
-  <h3>Типовое задание No 2 . Прерывание наследства в корневой папке</h3>
+  <h3>Образец задания 2. Отключение наследования в корневой папке</h3>
   <ol class="steps">
-    <li><div class="st-title">Изъятие наследства и основные права</div><p><code>icacls D:\Shares\Hokimlik /inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code> в одном повелении: сначала наследство должно быть изъято, а затем немедленно возвращено управляющим.</p></li>
-    <li><div class="st-title">Только этой папке для персонала</div><p><code>icacls D:\Shares\Hokimlik /grant "HOKIMLIK\GG_Xodimlar:RX"</code> без флага: видит корни, но не переходит во внутренние папки.</p></li>
+    <li><div class="st-title">Удаление наследования и базовые права</div><p><code>icacls D:\Shares\Hokimlik /inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code> — одной командой: сначала удаляется наследование и сразу же права возвращаются администраторам.</p></li>
+    <li><div class="st-title">Сотрудникам — «только эта папка»</div><p><code>icacls D:\Shares\Hokimlik /grant "HOKIMLIK\GG_Xodimlar:RX"</code> — без флагов: видят корень, но право не переходит во вложенные папки.</p></li>
     <li><div class="st-title">Папки отделов</div><p>Например: <code>icacls D:\Shares\Hokimlik\Moliya /grant "HOKIMLIK\GG_Moliya:(OI)(CI)M" /grant "HOKIMLIK\GG_Rahbariyat:(OI)(CI)RX"</code>.</p></li>
   </ol>
 
-  <h3>Лаборатория: консоль FS01 и матрица входа</h3>
-  <p>Запишите команды матрица пересчитывается после каждой команды (эффективное право через сеть). Зеленый соответствует политике, красный имеет разницу. <code>icacls</code> (см. <code>/grant</code>, <code>/deny</code>, <code>/remove</code>, <code>/inheritance:r|d|e</code>), <code>New-SmbShare</code>, <code>Grant-SmbShareAccess</code>, <code>Revoke-SmbShareAccess</code>, <code>Set-SmbShare</code>, <code>Get-SmbShare</code>, <code>Get-SmbShareAccess</code>, <code>net share</code>, <code>help</code>.</p>
+  <h3>Лабораторная: консоль FS01 и матрица доступа</h3>
+  <p>Пишите команды — матрица пересчитывается после каждой команды (действующее право по сети). Зелёный — соответствует политике, красный — есть расхождение. Доступные команды: <code>icacls</code> (просмотр, <code>/grant</code>, <code>/deny</code>, <code>/remove</code>, <code>/inheritance:r|d|e</code>), <code>New-SmbShare</code>, <code>Grant-SmbShareAccess</code>, <code>Revoke-SmbShareAccess</code>, <code>Set-SmbShare</code>, <code>Get-SmbShare</code>, <code>Get-SmbShareAccess</code>, <code>net share</code>, <code>help</code>.</p>
   <div class="card" id="a13-acl">
     <style>
       #a13-acl .a13-t{background:#012456;border:1px solid #1B2440;border-radius:12px;display:flex;flex-direction:column;height:340px}
@@ -724,16 +724,16 @@ h2{letter-spacing:.01em}
       #a13-acl .a13-ms li:before{content:"○ ";color:var(--muted)} #a13-acl .a13-ms li.ok{color:var(--ok)} #a13-acl .a13-ms li.ok:before{content:"✓ ";color:var(--ok)}
     </style>
     <h4 style="margin-top:0">:ik-papka: FS01 — Administrator: PowerShell</h4>
-    <div class="a13-t"><pre class="a13-o"></pre><div class="a13-in"><span>PS D: \&gt;</span><input aria-label="Команда" autocomplete="off" spellcheck="false"></div></div>
+    <div class="a13-t"><pre class="a13-o"></pre><div class="a13-in"><span>PS D:\&gt;</span><input aria-label="Команда" autocomplete="off" spellcheck="false"></div></div>
     <div class="table-wrap"><table><thead><tr><th>Папка</th><th>bobur</th><th>aziz</th><th>dilfuza</th><th>hokim</th></tr></thead><tbody class="a13-m"></tbody></table></div>
     <div class="a13-ms" style="margin-top:10px"><b>Задания</b> <span class="a13-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
-      <li data-k="sh">Поделиться <code>Hokimlik</code>ABE включен, Everyone не имеет Full</li>
-      <li data-k="r0">Корень: все читать</li>
-      <li data-k="r1">Общее: изменить все</li>
-      <li data-k="r2">Финансы: соответствуют политике</li>
-      <li data-k="r3">Обращения:  политикой</li>
-      <li data-k="r4">Руководство:  политикой</li>
-      <li data-k="adm">Администраторы: полный контроль над всеми папками</li>
+      <li data-k="sh">Share <code>Hokimlik</code>: ABE включён, у Everyone нет Full</li>
+      <li data-k="r0">Корень: всем — чтение</li>
+      <li data-k="r1">Umumiy: всем — изменение</li>
+      <li data-k="r2">Moliya: по политике</li>
+      <li data-k="r3">Murojaatlar: по политике</li>
+      <li data-k="r4">Rahbariyat: по политике</li>
+      <li data-k="adm">Administrators: Full Control на всех папках</li>
     </ol></div>
   </div>
   <script>
@@ -818,8 +818,8 @@ h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>Подключить сетевой диск</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd Компьютер любимого</span></div><pre>C:\&gt; net use M: \\FS01\Hokimlik\Moliya /persistent:yes
+  <h3>Сторона пользователя: подключение сетевого диска</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — компьютер aziz</span></div><pre>C:\&gt; net use M: \\FS01\Hokimlik\Moliya /persistent:yes
 The command completed successfully.
 
 C:\&gt; net use
@@ -832,9 +832,9 @@ C:\&gt; dir \\FS01\Hokimlik
 28.11.2026  10:12    &lt;DIR&gt;          Moliya
 28.11.2026  10:12    &lt;DIR&gt;          Umumiy
                0 File(s)              0 bytes</pre></div>
-  <p>Примечание: АБЭ ценен за включенное <code>Murojaatlar</code> и <code>Rahbariyat</code> папки <b>не видно вообще</b>. В крупной организации вместо ручного подключения дисков используется GPO (User Configuration → Preferences → Windows Settings → Drive Maps) и только для членов GG_Money с Item-level targeting подключается диск M:</p>
+  <p>Обратите внимание: поскольку включён ABE, aziz <b>вообще не видит</b> папки <code>Murojaatlar</code> и <code>Rahbariyat</code>. В крупной организации вместо ручного подключения дисков используют GPO (User Configuration → Preferences → Windows Settings → Drive Maps), и с помощью «Item-level targeting» диск M: подключается только членам GG_Moliya.</p>
 
-  <h3>Тестовые работы: сначала прогноз, затем проверка на консоли</h3>
+  <h3>Пробные задания: сначала предскажите, затем проверьте в консоли</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Корень (OI) ((CI) RX","task":"<p>Ildizda merosni uzib, <code>/grant \"HOKIMLIK\\GG_Xodimlar:(OI)(CI)RX\"</code> bering (bayroqlar bilan).</p>","predict":{"q":"Что может сделать дедушка в финансовой папке?","o":["Hech narsa","Читает переходит в наследство внутренних папок","O‘zgartira oladi","Показать только в списке"],"a":1},"result":"Финансовый ряд красный: бобур чтение","why":"(CI) bayrog‘i ruxsatni barcha ichki papkalarga tarqatadi. Ildiz uchun «faqat shu papka» kerak — bayroqsiz <code>GG_Xodimlar:RX</code>.","more":"Yoki ildizda (OI)(CI) qoldirib, cheklangan papkalarda merosni uzish (<code>/inheritance:r</code>) ham mumkin — ikkala usul ham amalda uchraydi."},
    {"t":"/remove meros qilingan guruhga","task":"<p>Boshlang‘ich holatda <code>icacls D:\\Shares\\Hokimlik\\Moliya /remove Users</code> bajaring.</p>","predict":{"q":"Исчезает ли пользователь из финансовой ACL?","o":["Ha","Нет он (I) наследуется, /remove удаляет только конкретные разрешения","Papka o‘chadi","Ошибка: Access denied"],"a":1},"result":"<code>BUILTIN\\Users:(I)(OI)(CI)(RX)</code> joyida qoladi","why":"Meros qilingan ruxsat ota papkadan keladi. Uni olib tashlash uchun avval merosni uzish (<code>/inheritance:d</code> yoki <code>:r</code>) kerak."},
@@ -844,9 +844,9 @@ C:\&gt; dir \\FS01\Hokimlik
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">Скрипты повседневного помощника администратора файлового сервера.</p>
+  <p class="lead-p">Повседневные вспомогательные скрипты администратора файлового сервера. От простого к сложному.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Определение типа акции" data-desc="Названия долей (с пробелом) в ряду. Для каждого: ADMIN$, IPC$, PRINT$ и одна буква + $ (C$, D$ ...) → NOM: административно; другие заканчиваются на $ → NOM - скрыто; остальные → NOM" data-stdin="C$ Hokimlik Moliya$ IPC$ D$ Printerlar">
+  <div class="w-py" id="py-1" data-title="1. Определение типа share" data-desc="В одной строке имена share (через пробел). Для каждого: ADMIN$, IPC$, PRINT$ и одна буква + $ (C$, D$ …) → «NOM: ma’muriy»; другие, оканчивающиеся на $, → «NOM: yashirin»; остальные → «NOM: oddiy»." data-stdin="C$ Hokimlik Moliya$ IPC$ D$ Printerlar">
   <script type="text/plain" class="kod">
 for nom in input().split():
     pass
@@ -863,7 +863,7 @@ for nom in input().split():
         print(f"{nom}: oddiy")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. перевод строки icacls на узбекский язык" data-desc="Первая строка: n. Затем n ACE, например HOKIMLIK\GG_FINANCE:{OI}{CI}{M}. Для каждого из них СЧЕТ: ПРАВО ∙ выберите источник охвата Право: F → Полный контроль, M → Изменение, RX → Читать и выполнять, R → Читать, W → Письмо; если (ДЕНЬГИ) - Вперед КРАСНЫЙ: . OI+CI → папка, внутренние папки и файлы, только CI → папка и внутренние папки, только OI → папка или файлы, ни один из них → только эта папка; (IO) - только наследство перед охватом: ." data-stdin="3\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nBUILTIN\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\GG_Xodimlar:(RX)">
+  <div class="w-py" id="py-2" data-title="2. «Перевод» строки icacls на узбекский" data-desc="1-я строка: n. Далее n записей ACE, например HOKIMLIK\GG_Moliya:(OI)(CI)(M). Для каждой выведите «HISOB: HUQUQ | qamrov | manba». Право: F → To‘liq nazorat, M → O‘zgartirish, RX → O‘qish va bajarish, R → O‘qish, W → Yozish; если есть (DENY), впереди добавьте «TAQIQ: ». Область: OI+CI → «papka, ichki papkalar va fayllar», только CI → «papka va ichki papkalar», только OI → «papka va fayllar», ни того ни другого → «faqat shu papka»; если есть (IO), перед областью добавьте «faqat meros: ». Источник: если есть (I) — «meros», иначе «aniq»." data-stdin="3\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nBUILTIN\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\GG_Xodimlar:(RX)">
   <script type="text/plain" class="kod">
 n = int(input())
 HUQUQ = {"F": "To‘liq nazorat", "M": "O‘zgartirish", "RX": "O‘qish va bajarish", "R": "O‘qish", "W": "Yozish"}
@@ -898,7 +898,7 @@ for _ in range(n):
     print(f"{hisob}: {huquq} | {q} | {manba}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . От политики к исполнительным приказам" data-desc="Строка 1: корневой путь. Строка 2: n. Затем n строк PAPKA GROUH DARAJA (DARAJA: читать → RX, изменить → M, полностью → F). Для каждой строки: icacls ILDIZ\PAPKA /grant &quot;DOMEN\GURUH:(OI)(CI)X&quot; Домен ВЛАДИТЕЛЬСТВО" data-stdin="D:\Shares\Hokimlik\n2\nMoliya GG_Moliya o‘zgartirish\nMoliya GG_Rahbariyat o‘qish">
+  <div class="w-py" id="py-3" data-title="3. От политики к командам icacls" data-desc="1-я строка: путь к корню. 2-я строка: n. Затем n строк «PAPKA GURUH DARAJA» (DARAJA: o‘qish → RX, o‘zgartirish → M, to‘liq → F). Для каждой строки выведите в виде: icacls ILDIZ\PAPKA /grant &quot;DOMEN\GURUH:(OI)(CI)X&quot;; домен — HOKIMLIK." data-stdin="D:\Shares\Hokimlik\n2\nMoliya GG_Moliya o‘zgartirish\nMoliya GG_Rahbariyat o‘qish">
   <script type="text/plain" class="kod">
 ildiz = input().strip()
 n = int(input())
@@ -914,7 +914,7 @@ for _ in range(n):
     print(f'icacls {ildiz}\\{papka} /grant "HOKIMLIK\\{guruh}:(OI)(CI){KOD[daraja]}"')
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 . Эффективные права (share + NTFS + Deny)" data-desc="Строка 1: группы пользователей (с пробелом). Строка 2: разрешения на совместное использование с запятой guruh=ReadWhatChangeWhatFull. Строка 3: NTFS-дозволения с запятою guruh=RRMWhateverFullDENY. Уровень: нет = 0, читать = 1 (Read/R), изменять = 2 (Change/M), полный = 3 (Full/F). На каждом уровне принимается наиболее крупная из групп участников; в NTFS, если у членов группы есть DENY, то 0. Выход: Share: ..., NTFS: ..., ?? Через сеть: ... (со слов)." data-stdin="GG_Xodimlar GG_Moliya\nGG_Xodimlar=Change\nGG_Xodimlar=R,GG_Moliya=M">
+  <div class="w-py" id="py-4" data-title="4. Действующее право (share + NTFS + Deny)" data-desc="1-я строка: группы пользователя (через пробел). 2-я строка: разрешения share «guruh=Read|Change|Full» через запятую. 3-я строка: разрешения NTFS «guruh=R|M|F|DENY» через запятую. Уровень: yo‘q=0, o‘qish=1 (Read/R), o‘zgartirish=2 (Change/M), to‘liq=3 (Full/F). На каждом уровне берётся максимум по группам, в которых состоит пользователь; в NTFS, если у такой группы DENY, — 0. Выведите: «Share: …», «NTFS: …», «Tarmoq orqali: …» (словом)." data-stdin="GG_Xodimlar GG_Moliya\nGG_Xodimlar=Change\nGG_Xodimlar=R,GG_Moliya=M">
   <script type="text/plain" class="kod">
 NOM = ["yo‘q", "o‘qish", "o‘zgartirish", "to‘liq"]
 guruhlar = set(input().split())
@@ -937,7 +937,7 @@ print("NTFS:", NOM[n])
 print("Tarmoq orqali:", NOM[min(s, n)])
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Скрипт сетевых дисков" data-desc="Первая строка: n количество карт. Затем n строк GURUH LETTER YOL. Затем группы пользователей (с пробелом). Для каждой карты, в которой состоит пользователь, выберите net use HARF: ЮЛ /persistent:yes. Если одна буква появляется дважды, другая будет заменена на # ЛИТА: занятость, ЮЛ не подключен. По крайней мере ни одной из них нет диска для подключения #" data-stdin="3\nGG_Xodimlar U \\FS01\Hokimlik\Umumiy\nGG_Moliya M \\FS01\Hokimlik\Moliya\nGG_Rahbariyat R \\FS01\Hokimlik\Rahbariyat\nGG_Xodimlar GG_Moliya">
+  <div class="w-py" id="py-5" data-title="5. Скрипт сетевых дисков" data-desc="1-я строка: n — число сопоставлений. Затем n строк «GURUH HARF YO‘L». Потом группы пользователя (через пробел). Для каждого сопоставления, в группе которого состоит пользователь, выведите в порядке ввода «net use HARF: YO‘L /persistent:yes». Если буква встречается второй раз, вместо второй выведите «# HARF: band, YO‘L ulanmadi». Если нет ни одной — «# ulanadigan disk yo‘q»." data-stdin="3\nGG_Xodimlar U \\FS01\Hokimlik\Umumiy\nGG_Moliya M \\FS01\Hokimlik\Moliya\nGG_Rahbariyat R \\FS01\Hokimlik\Rahbariyat\nGG_Xodimlar GG_Moliya">
   <script type="text/plain" class="kod">
 n = int(input())
 xarita = [input().split() for _ in range(n)]
@@ -963,7 +963,7 @@ if not bor:
     print("# ulanadigan disk yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Аудит минимальных льгот" data-desc="Строки ACE выхода icacls (по одному флагу в каждом ряду ХАКОУТ:{флаги}{ПРАВИЛА}) с окончанием END. Правила для Everyone, BUILTIN\Users или NT AUTHORITY\Authenticated Users: M или F → РИСК: HACCOUNT ПРАВИЛА; РАССОБЛЕЖЕНИЕ на учетную запись (то есть персональный пользователь), имя которой не начинается с GG_ или DL_ СЧИТАНИЕ право предоставлено лицу. Если ничего не найдено Аудит чист." data-stdin="BUILTIN\Administrators:(OI)(CI)(F)\nEveryone:(OI)(CI)(M)\nHOKIMLIK\aziz:(OI)(CI)(M)\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nEND">
+  <div class="w-py" id="py-6" data-title="6. Аудит наименьших привилегий" data-desc="Строки ACE из вывода icacls (по одной «HISOB:(bayroqlar)(HUQUQ)» в строке), в конце — END. Правила: M или F для Everyone, BUILTIN\Users или NT AUTHORITY\Authenticated Users → «XAVF: HISOB — HUQUQ»; разрешение учётной записи, начинающейся с HOKIMLIK\, имя которой не начинается с GG_ или DL_ (то есть отдельному пользователю), → «ESLATMA: HISOB — huquq shaxsga berilgan». Если ничего не найдено — «Audit toza»." data-stdin="BUILTIN\Administrators:(OI)(CI)(F)\nEveryone:(OI)(CI)(M)\nHOKIMLIK\aziz:(OI)(CI)(M)\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nEND">
   <script type="text/plain" class="kod">
 KENG = ("Everyone", "BUILTIN\\Users", "NT AUTHORITY\\Authenticated Users")
 topildi = []
@@ -995,28 +995,28 @@ print("\n".join(topildi) if topildi else "Audit toza")
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>/inheritance:r</code> не возвращено после Administrators/SYSTEM</td><td>Администратор и резервная программа не могут получить доступ к папке</td><td>В одной команде <code>/inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code></td></tr>
-    <tr><td>Разрешение на кормление персонала (ОИ) с КИ</td><td>Открыть все папки разделов</td><td>Предоставление наследства на РХ без флага в корне или внутренних папках</td></tr>
-    <tr><td>Лицу , которому выдано разрешение (ХОКИМЛИК\азиз)</td><td>При смене сотрудника права утрачиваются</td><td>Только группам (AGDLP)</td></tr>
-    <tr><td>Поделиться: Everyone Full, Users в NTFS Modify</td><td>Удалить все из сети</td><td>Конкретная группа в строке, тонкий контроль в NTFS</td></tr>
-    <tr><td>Проблема с Денни</td><td>Руководитель нескольких групп также блокируется</td><td>Отказ Лучше , чем отказ</td></tr>
-    <tr><td>В файловой защите отключено обмен файлами и принтерами</td><td>У меня есть акции, но <code>\\FS01</code> не откроется</td><td><code>Test-NetConnection FS01 -Port 445</code>Включить правила брандмауэра (процедура 15)</td></tr>
+    <tr><td>После <code>/inheritance:r</code> не вернули права Administrators/SYSTEM</td><td>Администратор и программа резервного копирования не могут войти в папку</td><td>Одной командой: <code>/inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code></td></tr>
+    <tr><td>Право сотрудникам на корень с (OI)(CI)</td><td>Открываются все папки отделов</td><td>RX без флагов на корне или отключить наследование во вложенных папках</td></tr>
+    <tr><td>Разрешение выдано лично (HOKIMLIK\aziz)</td><td>При смене сотрудника права «повисают»</td><td>Только группам (AGDLP)</td></tr>
+    <tr><td>Share: Everyone — Full, в NTFS Users — Modify</td><td>По сети любой может удалить всё</td><td>В share — конкретная группа, тонкий контроль в NTFS</td></tr>
+    <tr><td>«Латать» проблему через Deny</td><td>Блокируется и руководитель, состоящий в нескольких группах</td><td>Не выдавать разрешение лучше, чем Deny</td></tr>
+    <tr><td>В firewall закрыт «File and Printer Sharing»</td><td>Share есть, но <code>\\FS01</code> не открывается</td><td><code>Test-NetConnection FS01 -Port 445</code>; включите правило firewall (практическое занятие 15)</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: наследственный двигатель NTFS</h3>
-    <p>Напишите логику , из которой вычисляется матрица в лаборатории , на языке Python (упрощенный вариант) <span class="xp">+ 90 ОК</span></p>
+    <h3>Boss level: движок наследования NTFS</h3>
+    <p>Напишите на Python логику, которая вычисляла матрицу в лабораторной (упрощённый вариант без Deny) <span class="xp">+90 XP</span></p>
     <ul>
-      <li>Строка 1: n папок; затем n строк <code>NOM OTA MEROS</code> (ОТЦ: <code>-</code> корень; MEROS: 1/0).</li>
-      <li>Затем строка k; k <code>PAPKA GURUH HUQUQ CI</code> (ПРАВО: R, M, F; CI: 1 переходит во внутренние папки, 0 только в эту папку).</li>
-      <li>Затем u; строка u <code>ГРУПКА ФИОНАЛЬСТВОЙ 1, группа 2</code>.</li>
-      <li>Эффективные АСЕ папы = собственные + (при MEROS = 1) CI = 1 эффективных АСЕ отцовской папы (наследственные продолжаются с CI = 1).</li>
-      <li>Выход: для каждого пользователя (в порядке ввода) в каждой папке (в порядке входа): <code>FOYDALANUVCHI PAPKA: daraja</code>, уровень нет / прочитанный / измененный / полный (самый большой по группам членов).</li>
+      <li>1-я строка: n папок; затем n строк <code>NOM OTA MEROS</code> (OTA: <code>-</code> — корень; MEROS: 1/0). Папки идут после родительской.</li>
+      <li>Затем k; k строк <code>PAPKA GURUH HUQUQ CI</code> (HUQUQ: R, M, F; CI: 1 — переходит во вложенные папки, 0 — только эта папка).</li>
+      <li>Затем u; u строк <code>FOYDALANUVCHI guruh1,guruh2</code>.</li>
+      <li>Действующие ACE папки = собственные + (если MEROS = 1) те из действующих ACE родительской папки, у которых CI = 1 (унаследованные передаются дальше с CI = 1).</li>
+      <li>Вывод: для каждого пользователя (в порядке ввода) по каждой папке (в порядке ввода): <code>FOYDALANUVCHI PAPKA: daraja</code>, где daraja — yo‘q / o‘qish / o‘zgartirish / to‘liq (максимум по группам пользователя).</li>
     </ul>
-    <div class="w-py" id="py-7" data-title="Двигатель наследия NTFS" data-stdin="3\nIldiz - 1\nMoliya Ildiz 0\nUmumiy Ildiz 1\n4\nIldiz GG_X R 0\nIldiz Admins F 1\nMoliya GG_M M 1\nUmumiy GG_X M 1\n2\nbobur GG_X\naziz GG_X,GG_M" data-rows="20">
+    <div class="w-py" id="py-7" data-title="Движок наследования NTFS" data-stdin="3\nIldiz - 1\nMoliya Ildiz 0\nUmumiy Ildiz 1\n4\nIldiz GG_X R 0\nIldiz Admins F 1\nMoliya GG_M M 1\nUmumiy GG_X M 1\n2\nbobur GG_X\naziz GG_X,GG_M" data-rows="20">
     <script type="text/plain" class="kod">
 n = int(input())
 papkalar = []         # [(nom, ota, meros)]
@@ -1078,43 +1078,43 @@ for ism, gr in foyd:
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Напишите команды для создания и получения доступа к части в PowerShell .</summary><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code>; дополнительные <code>Grant-SmbShareAccess</code>, удаление <code>Revoke-SmbShareAccess</code>.</p></details>
-    <details class="qa"><summary>Как разрешить и удалить NTFS с помощью icacls?</summary><p><code>icacls YO‘L /grant "HISOB:(OI)(CI)M"</code>; замена <code>/grant:r</code>; удаление <code>/remove HISOB</code>; запрет <code>/deny</code>.</p></details>
-    <details class="qa"><summary>Зачем нужны флаги ОИ и КИ?</summary><p>Определяет, как распространяются права наследования: OI файлы, CI внутренние папки; без флага только эта папка.</p></details>
-    <details class="qa"><summary>Два способа и опасность получения наследства?</summary><p><code>/inheritance:d</code> (копирует и останавливает), <code>/inheritance:r</code> Опасность Утрата прав администратора и SYSTEM.</p></details>
-    <details class="qa"><summary>Что такое эффективное право?</summary><p>На каждом уровне добавляются права групп-членов, в первую очередь Deny; через сеть share и самый слой NTFS.</p></details>
-    <details class="qa"><summary>Какие существуют способы подключения сетевого диска к пользователю?</summary><p><code>net use</code>, <code>New-PSDrive -Persist</code>, Map network drive в Explorer, централизованный GPO Drive Maps (с таргетингом на уровне элементов).</p></details>
-    <details class="qa"><summary>Что такое административный и секретный коридоры?</summary><p>Администратор создает систему (C$, ADMIN$, IPC$), доступную только администраторам; обычный долю с скрытым именем , заканчивающимся на $, который не отображается в списке, но открывается теми, кто знает путь и имеет права.</p></details>
-    <details class="qa"><summary>Что вы ищете при проверке разрешений?</summary><p>M или F для Everyone/Users, прямое предоставление прав лицам, ненужные Denies, отсутствие Администраторов в папках предыдущих пользователей.</p></details>
+    <details class="qa"><summary>Напишите команды PowerShell для создания share и выдачи прав на него.</summary><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code>; дополнительные <code>Grant-SmbShareAccess</code>, удаление <code>Revoke-SmbShareAccess</code>.</p></details>
+    <details class="qa"><summary>Как с помощью icacls выдать и отозвать разрешение NTFS?</summary><p><code>icacls YO‘L /grant "HISOB:(OI)(CI)M"</code>; замена — <code>/grant:r</code>; удаление — <code>/remove HISOB</code>; запрет — <code>/deny</code>.</p></details>
+    <details class="qa"><summary>Для чего нужны флаги (OI) и (CI)?</summary><p>Задают область наследования разрешения: OI — на файлы, CI — на вложенные папки; без флагов — только эта папка.</p></details>
+    <details class="qa"><summary>Два способа отключить наследование и их риск?</summary><p><code>/inheritance:d</code> (отключает с копированием), <code>/inheritance:r</code> (удаляет). Риск — потерять и права Administrators и SYSTEM.</p></details>
+    <details class="qa"><summary>Как вычисляется действующее право?</summary><p>На каждом уровне права групп пользователя складываются, Deny имеет приоритет; по сети — самое строгое из share и NTFS.</p></details>
+    <details class="qa"><summary>Какими способами можно подключить пользователю сетевой диск?</summary><p><code>net use</code>, <code>New-PSDrive -Persist</code>, «Map network drive» в Explorer, централизованно — GPO Drive Maps (с item-level targeting).</p></details>
+    <details class="qa"><summary>Что такое административные и скрытые share?</summary><p>Административные создаёт система (C$, ADMIN$, IPC$), они только для администраторов; скрытый — обычный share с именем, оканчивающимся на $: в списке не виден, но открывается теми, кто знает путь и имеет права.</p></details>
+    <details class="qa"><summary>На что обращать внимание при аудите разрешений?</summary><p>M или F для Everyone/Users, права, выданные напрямую пользователям, лишние Deny, отсутствие Administrators в папках с отключённым наследованием.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Самостоятельно освоить практические навыки управления пользователями и группами в Windows Server.</b> (6 часов) Для этого практического занятия: создайте AD-группы (AGDLP) в организации вашего выбора, настроите доступ к файловому серверу по разделу и разрешениям NTFS согласно таблице политик доступа, подключите сетевые диски к блокам через GPO и проверьте доступ с одним пользователем из каждой группы.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Самостоятельное выполнение практических навыков по управлению пользователями и группами в Windows Server.»</b> (6 часов). Для этого практического занятия: в организации своего варианта создайте группы AD (AGDLP), настройте на файловом сервере разрешения share и NTFS по таблице политики доступа, подключите отделам сетевые диски через GPO и проверьте доступ, используя по одному пользователю из каждой группы.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Деканат университета: Общий, Деканат, Кафедры (каждый отдельно), Студенты (только обучение).","Филиал банка: Общий, Кредитный, Касса, Аудит (только прочтите всем), Руководство.","Хокимият: Общий, Финансы, Кадра, Обращения, Руководство (как в лаборатории + Кадра).","Школа: Учителя, Администрация, Задания учеников (ученик только пишет, учитель читает).","Больница: Общая, Регистрация, Лабораторные результаты, Главный врач.","Стартап IT Park: Проекты (каждый проект отдельная группа), Дизайн, Бухгалтерия, Шаблоны (только чтение).","Сеть интернет-кафе: Отчеты (у каждого филиала свои), Центральный офис, Техническая служба.","Uzum ombori: Smena hisobotlari, Logistika, Ombor, Rahbariyat; smena ustalari faqat o‘z smenasini.","Отель: Приемная, Ресторан, Услуги, Бухгалтерия, Генеральный менеджер.","Завод: чертежи (инженеры М, чех читает), контроль качества, склад, офис.","Нотариальная контора: Архив (только для чтения), Текущие дела, Нотариус, Помощники.","Колледж: Дирекция, Учебный отдел, Библиотека (читать всем), Руководители групп."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Создана таблица политики доступа (папки × группы)</td><td>1</td></tr>
-    <tr><td>Группы AD по AGDLP, пользователи привязаны к группам</td><td>1</td></tr>
-    <tr><td>Совместимость с Share + NTFS (с выходом icals); Administrators/SYSTEM stored</td><td>2</td></tr>
-    <tr><td>Подключение дисков к GPO, работающие ЭВМ, скриншоты проверки</td><td>1</td></tr>
+    <tr><td>Составлена таблица политики доступа (папки × группы)</td><td>1</td></tr>
+    <tr><td>Группы AD по AGDLP, пользователи включены в группы</td><td>1</td></tr>
+    <tr><td>Share + NTFS (с выводом icacls) соответствуют таблице; Administrators/SYSTEM сохранены</td><td>2</td></tr>
+    <tr><td>Диски подключаются через GPO, ABE работает, есть скриншоты проверки</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Сначала таблица</b>Папки × группы × уровень после команд.</div>
-    <div><b>Поделиться</b><code>New-SmbShare</code>: Change в определённой группе, ABE включен, Everyone Full отсутствует.</div>
+    <div><b>Сначала таблица</b>Папки × группы × уровень — потом команды.</div>
+    <div><b>Share</b><code>New-SmbShare</code>: Change конкретной группе, ABE включён, у Everyone нет Full.</div>
     <div><b>NTFS</b><code>icacls</code>: <code>/grant</code>, <code>/remove</code>, <code>/deny</code>, <code>/inheritance:r|d|e</code>.</div>
-    <div><b>Наследие</b>(OI) ((CI) распространяется вниз; без флага только на эту папку; (I) передаётся по наследству.</div>
-    <div><b>Безопасность</b>Возвращение администраторов и SYSTEM при прерывании наследия.</div>
+    <div><b>Наследование</b>(OI)(CI) — распространяется вниз; без флагов — только эта папка; (I) — унаследовано.</div>
+    <div><b>Безопасность</b>Отключая наследование, верните Administrators и SYSTEM.</div>
     <div><b>Эффективные права</b>По сети = min(share, NTFS); Deny имеет приоритет, но используйте его редко.</div>
-    <div><b>Пользовательская сторона</b><code>net use</code> или GPO Drive Maps.</div>
-    <div><b>Аудит</b>Первое, что нужно проверить - это M/F для больших групп и персональные разрешения.</div>
+    <div><b>Сторона пользователя</b><code>net use</code> или GPO Drive Maps.</div>
+    <div><b>Аудит</b>M/F широким группам и личные разрешения — проверяются в первую очередь.</div>
   </div>
 </section>
 <section class="final" id="natija">

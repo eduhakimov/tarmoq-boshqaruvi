@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "tmb", "title": "Practical study of the operating principles of the TCP/IP model", "lead": "Why does a video call carry on even if the picture “freezes” for a moment, while not a single byte is lost when you upload a file? The answer is in the transport layer of the TCP/IP stack: <b>TCP</b> counts and acknowledges every byte, while <b>UDP</b> gives up guarantees for the sake of speed. Today you will follow a TCP connection from the handshake to closing by its Seq/Ack numbers, see how a lost segment is retransmitted, find suspicious connections in the output of <code>netstat</code> on a server, and write a TCP state machine in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain which protocols work and how they interact in the four layers of the TCP/IP stack", "You can compare TCP vs. UDP in terms of reliability, speed and coverage", "You can calculate Seq/Ack values for three-way handshake, data transfer and connection closure", "You can explain the missing segment, repeat ACK and retransmission mechanism", "You can determine the connection state and process from netstat, Get-NetTCPConnection, ss, Test-NetConnection", "You can make diagnostics and security inferences based on the TCP states (LISTEN, SYN_SENT, ESTABLISHED, TIME_WAIT ...)"], "plan": ["Practical study of the operating principles of the TCP/IP model"], "file": "03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A03", "kind": "amaliy", "num": 3, "prog": "tmb", "title": "Practical study of the operating principles of the TCP/IP model", "lead": "Why does a video call carry on even if the picture “freezes” for a moment, while not a single byte is lost when you upload a file? The answer is in the transport layer of the TCP/IP stack: <b>TCP</b> counts and acknowledges every byte, while <b>UDP</b> gives up guarantees for the sake of speed. Today you will follow a TCP connection from the handshake to closing by its Seq/Ack numbers, see how a lost segment is retransmitted, find suspicious connections in the output of <code>netstat</code> on a server, and write a TCP state machine in Python.", "duration": "2 academic hours (80 minutes)", "goals": ["explain which protocols work in the four layers of the TCP/IP stack and how they cooperate", "compare TCP and UDP by reliability, speed and field of use", "calculate Seq/Ack values during the three-way handshake, data transfer and connection closing", "explain the mechanism of a lost segment, duplicate ACKs and retransmission", "identify connection states and processes from the output of netstat, Get-NetTCPConnection, ss and Test-NetConnection", "draw diagnostic and security conclusions from TCP states (LISTEN, SYN_SENT, ESTABLISHED, TIME_WAIT …)"], "plan": ["Practical study of the operating principles of the TCP/IP model"], "file": "03_TCP_IP_modelining_ishlash_tamoyillarini_amaliy_organish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">03</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain which protocols work and how they interact in the four layers of the TCP/IP stack</li><li>You can compare TCP vs. UDP in terms of reliability, speed and coverage</li><li>You can calculate Seq/Ack values for three-way handshake, data transfer and connection closure</li><li>You can explain the missing segment, repeat ACK and retransmission mechanism</li><li>You can determine the connection state and process from netstat, Get-NetTCPConnection, ss, Test-NetConnection</li><li>You can make diagnostics and security inferences based on the TCP states (LISTEN, SYN_SENT, ESTABLISHED, TIME_WAIT ...)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Practical study of the operating principles of the TCP/IP model</li></ol></div></div><div class="pyto"><p>The single rule in the Seq/Ack calculation is: <b>Ack = opposite Seq + Len</b>If you remember this rule, you can predict the numbers in any Wireshark record.</p></div></section>
-<div class="hook"><b class="q">In Telegram, the file is 99% lost.</b><p>Every file that travels across the Internet is broken into thousands of segments, and it's not uncommon for a few to be lost along the way. But the file still arrives exactly as it was originally sent. TCP does this by assigning each byte a serial number, so that the receiver can verify what they have received and ask again if something has been lost. If an administrator knows this mechanism, they can quickly find the cause of complaints like "working slowly", "connection being lost", or "server not responding".</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain which protocols work in the four layers of the TCP/IP stack and how they cooperate</li><li>compare TCP and UDP by reliability, speed and field of use</li><li>calculate Seq/Ack values during the three-way handshake, data transfer and connection closing</li><li>explain the mechanism of a lost segment, duplicate ACKs and retransmission</li><li>identify connection states and processes from the output of netstat, Get-NetTCPConnection, ss and Test-NetConnection</li><li>draw diagnostic and security conclusions from TCP states (LISTEN, SYN_SENT, ESTABLISHED, TIME_WAIT …)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Practical study of the operating principles of the TCP/IP model</li></ol></div></div><div class="pyto"><p>The one rule in Seq/Ack calculation: <b>Ack = the other side's Seq + Len</b>, and SYN and FIN each count as 1 “byte”. Remember this rule and you can predict the numbers in any Wireshark capture.</p></div></section>
+<div class="hook"><b class="q">A file in Telegram “froze” at 99%. Where did it get lost?</b><p>Every file travelling over the Internet is sent split into thousands of pieces (segments). Losing a few of them on the way is normal. Yet the file still arrives exactly like the original. TCP ensures this: it numbers every byte, the receiver acknowledges what it has got and asks again for what was lost. An administrator who knows this mechanism quickly finds the causes of complaints such as “it is slow”, “the connection keeps dropping” or “the server does not respond”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,38 +664,38 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 3.1 TCP/IP stack layers and the role of an administrator</div>
-  <table><thead><tr><th>Layer</th><th>Protocols</th><th>Location</th><th>What the administrator will configure / monitor</th></tr></thead><tbody>
-    <tr><td>Application</td><td>HTTP/S protocols.</td><td>names, URLs</td><td>services, DNS records and certificates</td></tr>
-    <tr><td>Transport</td><td>TCP or UDP</td><td>ports</td><td>open ports, firewall rules, connection status</td></tr>
-    <tr><td>Internet</td><td>IPv4, IPv6, ICMP, and ARP*</td><td>IP addresses</td><td>IP-plan, routes and MTU</td></tr>
-    <tr><td>Link</td><td>Ethernet, Wi-Fi and PPP</td><td>MAC addresses are</td><td>switches, VLANs and Wi-Fi</td></tr>
+  <div class="table-wrap"><div class="cap">Table 3.1. The layers of the TCP/IP stack and the administrator's task</div>
+  <table><thead><tr><th>Layer</th><th>Protocols</th><th>Addressing</th><th>What the administrator configures / monitors</th></tr></thead><tbody>
+    <tr><td>App</td><td>HTTP(S), DNS, DHCP, SMTP, SSH, SNMP, RDP</td><td>names, URL</td><td>services, DNS records, certificates</td></tr>
+    <tr><td>Transport</td><td>TCP, UDP</td><td>ports</td><td>open ports, firewall rules, connection states</td></tr>
+    <tr><td>Internet</td><td>IPv4, IPv6, ICMP, ARP*</td><td>IP addresses</td><td>IP plan, routes, MTU</td></tr>
+    <tr><td>Link</td><td>Ethernet, Wi-Fi, PPP</td><td>MAC addresses</td><td>switches, VLAN, Wi-Fi</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Table 3.2 TCP and UDP</div>
-  <table><thead><tr><th>Property</th><th>TCP</th><th>UDP</th></tr></thead><tbody>
-    <tr><td>Connection</td><td>Connecting (handshake)</td><td>Without connection sent instantly</td></tr>
-    <tr><td>Reliability</td><td>Confirmation, re-transmission and guarantee of order</td><td>No warranty, missing one missing</td></tr>
-    <tr><td>Title</td><td>2060 bytes</td><td>8 bytes</td></tr>
-    <tr><td>Flow and traffic control</td><td>Bor (window, congestion control)</td><td>No (attachment is self-deciding)</td></tr>
-    <tr><td>Examples</td><td>HTTP/1.12, SSH, SMTP, RDP, SMB, file uploading is also available</td><td>DNS requests, DHCP, VoIP, online games, video streaming and QUIC (HTTP/3) are also supported.</td></tr>
+  <div class="table-wrap"><div class="cap">Table 3.2. TCP and UDP</div>
+  <table><thead><tr><th>Feature</th><th>TCP</th><th>UDP</th></tr></thead><tbody>
+    <tr><td>Connection</td><td>A connection is established (handshake)</td><td>Connectionless — sent immediately</td></tr>
+    <tr><td>Reliability</td><td>Acknowledgment, retransmission, guaranteed order</td><td>No guarantee; what is lost is lost</td></tr>
+    <tr><td>Title</td><td>20–60 bytes</td><td>8 bytes</td></tr>
+    <tr><td>Flow and congestion control</td><td>Yes (window, congestion control)</td><td>No (the application handles it itself)</td></tr>
+    <tr><td>Examples</td><td>HTTP/1.1–2, SSH, SMTP, RDP, SMB, file upload</td><td>DNS queries, DHCP, VoIP, online games, video streaming, QUIC (HTTP/3)</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">Port spacing (IANA)</span><p><b>0–1023</b> system (well-known) ports: 22, 53, 80, 443. <b>1024–49151</b> Registered: 1433 MS SQL, 3306 MySQL, 3389 RDP, 5432 PostgreSQL. This is a list of all the files that can be registered in the database. <b>49152–65535</b> Dynamic (ephemeral) ports: used temporarily on the client side.</p></div>
+  <div class="callout info"><span class="ct">Port ranges (IANA)</span><p><b>0–1023</b> — system (well-known) ports: 22, 53, 80, 443. <b>1024–49151</b> — registered ports: 1433 MS SQL, 3306 MySQL, 3389 RDP, 5432 PostgreSQL. <b>49152–65535</b> — dynamic (ephemeral) ports: used temporarily on the client side.</p></div>
 </section>
 
-<section class="sec" data-toc="TCP/IP policy" data-sub="Practical 3">
+<section class="sec" data-toc="TCP/IP practice" data-sub="Practical 3">
   <h2>Practical study of the operating principles of the TCP/IP model</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>Studying the TCP/IP stack's transport and internet layers on real commands and traffic: sockets, ports, life cycle of a TCP connection, trusted delivery mechanisms, and analysis of state of connections.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Programs</h4><p>Windows PowerShell (Get-NetTCPConnection, Test-NetConnection), CMD (netstat, tasklist), Linux (ss, nc, curl), Wireshark; the TCP simulator and netstat analyzer on this page are also included.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>To study the work of the transport and internet layers of the TCP/IP stack using real commands and traffic: analyzing sockets, ports, the life cycle of a TCP connection, reliable delivery mechanisms and connection states.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Programs</h4><p>Windows PowerShell (Get-NetTCPConnection, Test-NetConnection), CMD (netstat, tasklist), Linux (ss, nc, curl), Wireshark; the TCP simulator and netstat analyzer on this page.</p></div>
   </div>
 
-  <h3>Model assignment 1.Who is on which port? Sockets and processes</h3>
+  <h3>Sample task 1. Who is on which port? Sockets and processes</h3>
   <ol class="steps">
-    <li><div class="st-title">Listening ports</div><p>What services does the server offer? <code>netstat -ano | findstr LISTENING</code> or <code>Get-NetTCPConnection -State Listen</code>. Linux is <code>ss -tlnp</code>.</p></li>
-    <li><div class="st-title">PID → process</div><p>The name of the program in the last column by PID: <code>tasklist /fi "PID eq 2964"</code> or <code>Get-Process -Id 2964</code>.</p></li>
-    <li><div class="st-title">Difference between 0.0.0.0 and 127.0.0.1</div><p><code>0.0.0.0:443</code> on all interfaces (accessible from the network). <code>127.0.0.1:5432</code> Leaving the database at 0.0.0.0 is a common security flaw.</p></li>
+    <li><div class="st-title">Listening ports</div><p>Which services does the server offer? <code>netstat -ano | findstr LISTENING</code> or <code>Get-NetTCPConnection -State Listen</code>. Linux: <code>ss -tlnp</code>.</p></li>
+    <li><div class="st-title">PID → process</div><p>The program name from the PID in the last column: <code>tasklist /fi "PID eq 2964"</code> or <code>Get-Process -Id 2964</code>.</p></li>
+    <li><div class="st-title">The difference between 0.0.0.0 and 127.0.0.1</div><p><code>0.0.0.0:443</code> — on all interfaces (accessible from the network). <code>127.0.0.1:5432</code> — only from this computer itself. Leaving a database on “0.0.0.0” is a widespread security mistake.</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>How to use PowerShell SRV-APP01</span></div><pre>PS C:\&gt; Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — SRV-APP01</span></div><pre>PS C:\&gt; Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
           Select-Object LocalAddress, LocalPort, OwningProcess,
           @{n='Jarayon';e={(Get-Process -Id $_.OwningProcess).ProcessName}}
 
@@ -714,18 +714,18 @@ LISTEN  0       128            0.0.0.0:22          0.0.0.0:*      users:(("sshd"
 admin@srv-web:~$ nc -zv 10.20.0.40 443
 Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
 
-  <h3>Task 2 - The life cycle of a TCP connection</h3>
-  <p>The browser connects to the library server. The client's initial serial number (ISN) is 4000, and that of the server is 9000.The client sends a 300-byte request, the server returns a 2600-byte response in three segments (1000 + 1000 + 600), then the client closes the connection.</p>
+  <h3>Sample task 2. The life cycle of a TCP connection</h3>
+  <p>A browser is connecting to the library server. The client's initial sequence number (ISN) is 4000, the server's is 9000. The client sends a 300-byte request, the server returns a 2600-byte response in three segments (1000 + 1000 + 600), then the client closes the connection.</p>
   <ol class="steps">
-    <li><div class="st-title">SYN</div><p>The client: <code>Seq=4000</code>.SYN counts as one byte, so the next number of the client is 4001.</p></li>
-    <li><div class="st-title">SYN-ACK is</div><p>The server: <code>Seq=9000, Ack=4001</code> (I ' m waiting for 4001 bytes)</p></li>
-    <li><div class="st-title">ACK</div><p>The client: <code>Seq=4001, Ack=9001</code>. Connection established both sides ESTABLISHED.</p></li>
-    <li><div class="st-title">Data</div><p>The client 300 bytes: <code>Seq=4001</code> → server confirms <code>Ack=4301</code>The server 1000 bytes: <code>Seq=9001</code>, subsequent <code>Seq=10001</code>, then <code>11001</code>When the customer has all <code>Ack=11601</code>.</p></li>
-    <li><div class="st-title">Close</div><p>The client FIN: <code>Seq=4301</code> → server <code>Ack=4302</code>The server FIN <code>Seq=11601</code> → client <code>Ack=11602</code> and goes to TIME_WAIT.</p></li>
+    <li><div class="st-title">SYN</div><p>Client: <code>Seq=4000</code>. SYN counts as one “byte”, so the client's next number is 4001.</p></li>
+    <li><div class="st-title">SYN-ACK</div><p>Server: <code>Seq=9000, Ack=4001</code> (“I am waiting for byte 4001”).</p></li>
+    <li><div class="st-title">ACK</div><p>Client: <code>Seq=4001, Ack=9001</code>. The connection is established — both sides are ESTABLISHED.</p></li>
+    <li><div class="st-title">Data</div><p>The client's 300 bytes: <code>Seq=4001</code> → the server acknowledges <code>Ack=4301</code>. The server's 1000 bytes: <code>Seq=9001</code>, the next <code>Seq=10001</code>, then <code>11001</code>; once the client has received everything, <code>Ack=11601</code>.</p></li>
+    <li><div class="st-title">Closing</div><p>Client FIN: <code>Seq=4301</code> → server <code>Ack=4302</code>; server FIN <code>Seq=11601</code> → client <code>Ack=11602</code> and moves to TIME_WAIT.</p></li>
   </ol>
 
-  <h3>Laboratory 1: TCP connection simulator</h3>
-  <p>Follow the connection step-by-step with Next segment button: lines are segments, edges are TCP state of both sides. In Lose mode, 7th segment disappears on the path: follow repeated ACK and retransmission. And in the table below instead of a question mark calculate values yourself (for normal mode).</p>
+  <h3>Lab 1: TCP connection simulator</h3>
+  <p>Follow the connection step by step with the “Next segment” button: the lines are segments, at the sides is the TCP state of each party. In “Loss” mode segment 7 is lost on the way: watch the duplicate ACKs and the retransmission. In the table below, calculate the values in place of the question marks yourself (for the normal mode).</p>
 
   <div class="card" id="a03-tcp">
     <style>
@@ -739,10 +739,10 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
       #a03-tcp .a03-tw{max-height:340px;overflow:auto}
     </style>
     <h4 style="margin-top:0">:ik-yuborish: TCP: laptop (10.20.5.37:51544) ↔ library server (10.20.0.40:80)</h4>
-    <div class="a03-bar"><button class="btn sm primary a03-nx" type="button">The next segment ▶</button><button class="btn sm a03-all" type="button">Show all</button><button class="btn sm a03-rs" type="button">From the start</button><label style="font-size:.9rem;margin-left:auto"><input type="checkbox" class="a03-loss"> Loss mode (segment 7 is lost)</label></div>
+    <div class="a03-bar"><button class="btn sm primary a03-nx" type="button">Next segment ▶</button><button class="btn sm a03-all" type="button">Show all</button><button class="btn sm a03-rs" type="button">Start over</button><label style="font-size:.9rem;margin-left:auto"><input type="checkbox" class="a03-loss"> Loss mode (segment 7 is lost)</label></div>
     <svg class="a03-svg" viewBox="0 0 640 560" role="img" aria-label="TCP segment sequence diagram"></svg>
     <div class="a03-msg"></div>
-    <div class="a03-tw"><table><thead><tr><th>№</th><th>Field of study</th><th>Flags and flags</th><th>Seq is</th><th>Ack is</th><th>The Lane</th></tr></thead><tbody class="a03-tb"></tbody></table></div>
+    <div class="a03-tw"><table><thead><tr><th>№</th><th>Area</th><th>Flags</th><th>Seq is</th><th>Ack is</th><th>The Lane</th></tr></thead><tbody class="a03-tb"></tbody></table></div>
     <div class="row" style="margin-top:8px"><button class="btn sm primary a03-ch" type="button">:ik-tekshir: Check the table</button><span class="a03-r" style="font-family:var(--f-mono)"></span></div>
   </div>
   <script>
@@ -813,8 +813,8 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
   })();
   </script>
 
-  <h3>Lab 2: Analyzing server connections</h3>
-  <p>At 10:15 a.m., the monitoring system has detected an abrupt increase in open connections on server SRV-APP01 (10.20.0.25). <code>netstat -ano</code> Use the status buttons to filter and answer questions.</p>
+  <h3>Lab 2: analyzing server connections</h3>
+  <p>10:15 in the morning. The monitoring system showed that the number of open connections on server SRV-APP01 (10.20.0.25) has risen sharply. The duty administrator took the output of <code>netstat -ano</code>. Filter with the state buttons and answer the questions.</p>
   <div class="card" id="a03-ns">
     <style>
       #a03-ns .a03n-b{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
@@ -869,17 +869,17 @@ Connection to 10.20.0.40 443 port [tcp/https] succeeded!</pre></div>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Easy → hard. in Python <code>input()</code> use without invitation , and <b>Checking out</b> and click the button.</p>
+  <p class="lead-p">Easy → hard. In the Python tasks use <code>input()</code> without a prompt and press the <b>Check</b> button.</p>
 
-  <div class="w-match" data-title="1.Service → transport and port"><script type="application/json">
+  <div class="w-match" data-title="1. Service → transport and port"><script type="application/json">
   [["The web page is (HTTPS, HTTP/2)","TCP 443"],["A simple DNS query is","UDP 53"],["DHCP mijoz","UDP 68"],["Remote control of the Linux server","TCP 22"],["Time synchronized (NTP)","UDP 123"],["Windows shared folders (SMB)","TCP 445"]]
   </script></div>
 
-  <div class="w-order" data-title="2 . Procedure for closing the TCP connection (start client)"><script type="application/json">
+  <div class="w-order" data-title="2. The order of closing a TCP connection (the client starts)"><script type="application/json">
   ["The client is sending FIN → FIN_WAIT_1","ACK is sent by the server → client FIN_WAIT_2, server CLOSE_WAIT","The server terminates the application and sends FIN → LAST_ACK","The client is sending ACK → TIME_WAIT","Server receives ACK → CLOSED","After client wait → CLOSED"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="3 . Port class" data-desc="There are N ports in the first row, and N ports (with spaces) in the next row. For each of them: 443 system (01023), 3389 registered (102449151), 51544 dynamic (4915265535), the other 70000 incorrect." data-stdin="4\n443 3389 51544 70000">
+  <div class="w-py" id="py-1" data-title="3. Port category" data-desc="The first line holds N, the next line N ports (separated by spaces). For each: «443 — tizim» (0–1023), «3389 — ro‘yxatdan o‘tgan» (1024–49151), «51544 — dinamik» (49152–65535), anything else — «70000 — noto‘g‘ri»." data-stdin="4\n443 3389 51544 70000">
   <script type="text/plain" class="kod">
 n = int(input())
 portlar = list(map(int, input().split()))
@@ -900,7 +900,7 @@ for p in portlar:
     print(f"{p} — {t}")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4 . Seq and Ack Calculator" data-desc="Enter: the client ISN; in the next row, the lengths (with spaces) of the segments that were sent consecutively by the client after the handshake. for each segment, enter Segment k: Seq=... Len=... -> Ack=... (server's response to Ac), and at the end extract FIN: Seq=... -> Ack =.... Note: SYN and FIN are each incremented by 1." data-stdin="4000\n300 200">
+  <div class="w-py" id="py-2" data-title="4. Seq and Ack calculator" data-desc="Input: the client ISN; on the next line the lengths of the segments the client sent consecutively after the handshake (separated by spaces). For each segment print «Segment k: Seq=… Len=… -> Ack=…» (Ack is the server's reply) and at the end «FIN: Seq=… -> Ack=…». Note: SYN and FIN each add 1." data-stdin="4000\n300 200">
   <script type="text/plain" class="kod">
 isn = int(input())
 uzunliklar = list(map(int, input().split()))
@@ -917,7 +917,7 @@ for i, ln in enumerate(uzunliklar, 1):
 print(f"FIN: Seq={seq} -> Ack={seq + 1}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="5. byte of TCP flags" data-desc="The 13th byte (flags) of the TCP header is entered as a decimal (0x12 or 12). Remove flags in order SYN, FIN, RST, PSH, ACK, URG with comma and space. None No Flag. Values: FIN=0x01, SYN=0x02, RST=0x04, PSH=0x08, ACK=0x10, URG=0x20." data-stdin="0x12">
+  <div class="w-py" id="py-3" data-title="5. The TCP flags byte" data-desc="Byte 13 of the TCP header (flags) is entered in hexadecimal (0x12 or 12). Print the flags in the order SYN, FIN, RST, PSH, ACK, URG, separated by a comma and a space. If there are none, print «Bayroq yo‘q». Values: FIN=0x01, SYN=0x02, RST=0x04, PSH=0x08, ACK=0x10, URG=0x20." data-stdin="0x12">
   <script type="text/plain" class="kod">
 b = int(input().strip(), 16)
   </script>
@@ -929,7 +929,7 @@ nomlar = [n for n, m in tartib if b & m]
 print(", ".join(nomlar) if nomlar else "Bayroq yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6. netstat report" data-desc="In the first row N, then in the next row N Proto Local External Status PID (TCP only). First extract the number of states by state in alphabetical order as HOLAT:number, and then Calling ports: 80, 443 (LISTENING ports in ascending order, non-repeating)." data-stdin="5\nTCP 0.0.0.0:443 0.0.0.0:0 LISTENING 2964\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1104\nTCP 10.20.0.25:443 10.20.5.37:51544 ESTABLISHED 2964\nTCP 10.20.0.25:443 10.20.5.52:51002 TIME_WAIT 0\nTCP 10.20.0.25:443 198.51.100.77:40112 SYN_RECEIVED 2964">
+  <div class="w-py" id="py-4" data-title="6. netstat report" data-desc="The first line holds N, followed by N lines «Proto Lokal Tashqi Holat PID» (TCP only). First print the counts by state as «HOLAT: son», in alphabetical order of state name, then «Tinglanayotgan portlar: 80, 443» (the LISTENING ports in ascending order, without repeats)." data-stdin="5\nTCP 0.0.0.0:443 0.0.0.0:0 LISTENING 2964\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1104\nTCP 10.20.0.25:443 10.20.5.37:51544 ESTABLISHED 2964\nTCP 10.20.0.25:443 10.20.5.52:51002 TIME_WAIT 0\nTCP 10.20.0.25:443 198.51.100.77:40112 SYN_RECEIVED 2964">
   <script type="text/plain" class="kod">
 n = int(input())
 holatlar = {}
@@ -952,7 +952,7 @@ for h in sorted(holatlar):
 print("Tinglanayotgan portlar:", ", ".join(str(p) for p in sorted(portlar)))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="7.How many segments does the file take to get there?" data-desc="Input: file size (bytes) and MSS.Output: Segments: ... (rounded up), Headings: ... bytes (40 bytes per segment: IP 20 + TCP 20), Effectiveness: ...% (file / (file + headings) × 100, with 1 room accuracy)." data-stdin="1000000\n1460">
+  <div class="w-py" id="py-5" data-title="7. In how many segments does a file arrive?" data-desc="Input: the file size (bytes) and the MSS. Print: «Segmentlar: …» (rounded up), «Sarlavhalar: … bayt» (40 bytes per segment: IP 20 + TCP 20), «Samaradorlik: …%» (file / (file + headers) × 100, to 1 decimal place)." data-stdin="1000000\n1460">
   <script type="text/plain" class="kod">
 hajm = int(input())
 mss = int(input())
@@ -972,28 +972,28 @@ print(f"Samaradorlik: {hajm / (hajm + sar) * 100:.1f}%")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Why it is wrong</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Ack Last received byte number</td><td>Ack <b>next expected</b> byte number</td><td>Ack = Seq + Len (for SYN/FIN is +1)</td></tr>
-    <tr><td>Do not count SYN and FIN</td><td>They occupy 1 digit even without data</td><td>The first data after SYN Seq=4000 Seq=4001</td></tr>
-    <tr><td>UDP Obsolete and unnecessary</td><td>It also supports DNS, DHCP, VoIP, games, QUIC (HTTP/3) and UDP</td><td>Depending on the task: reliability TCP, real time UDP</td></tr>
-    <tr><td>Open only TCP 53 on firewall</td><td>DNS requests are mostly in UDP 53</td><td>Both UDP and TCP 53 for DNS</td></tr>
-    <tr><td>The database is called <code>0.0.0.0</code> to be heard</td><td>Anyone on the network can attempt to connect to this port</td><td>127.0.0.1 or only application server IP + firewall</td></tr>
-    <tr><td>Think of multiple TIME_WAITs as an attack</td><td>This is a normal closure trace</td><td>The attack character has multiple sources SYN_RECEIVED</td></tr>
+    <tr><td>“Ack is the number of the last byte received”</td><td>Ack is the number of the <b>next expected</b> byte</td><td>Ack = Seq + Len (+1 for SYN/FIN)</td></tr>
+    <tr><td>Not counting SYN and FIN</td><td>They occupy 1 number even though they carry no data</td><td>After SYN Seq=4000 the first data has Seq=4001</td></tr>
+    <tr><td>“UDP is outdated and unnecessary”</td><td>DNS, DHCP, VoIP, games and QUIC (HTTP/3) run over UDP</td><td>It depends on the task: reliability — TCP, real time — UDP</td></tr>
+    <tr><td>Opening only TCP 53 on the firewall</td><td>DNS queries mostly use UDP 53</td><td>Both UDP and TCP 53 for DNS</td></tr>
+    <tr><td>Having a database listen on <code>0.0.0.0</code></td><td>Anyone on the network can try to connect to the port</td><td>127.0.0.1 or only the application server's IP + firewall</td></tr>
+    <tr><td>Thinking that many TIME_WAITs are an attack</td><td>It is the trace of normal closing</td><td>The sign of an attack is many SYN_RECEIVED from one source</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: TCP state machine (client side)</h3>
-    <p>N in the first row, then N events. <code>CLOSED</code>. After each event <code>hodisa -&gt; HOLAT</code> Remove if an unauthorized event occurs <code>Error: Event is not expected in HOLAT mode</code> The transition table is: <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: the TCP state machine (client side)</h3>
+    <p>The first line holds N, followed by N events. The initial state is <code>CLOSED</code>. After each event print <code>hodisa -&gt; HOLAT</code>. If a disallowed event arrives, print <code>Xato: HOLAT holatida «hodisa» kutilmagan</code> and stop. Transition table: <span class="xp">+60 XP</span></p>
     <div class="table-wrap"><table><thead><tr><th>Status</th><th>Event</th><th>New state</th></tr></thead><tbody>
-      <tr><td>CLOSED</td><td>you SYN</td><td>SYN_SENT</td></tr>
-      <tr><td>SYN_SENT</td><td>recv SYN,ACK / recv RST</td><td>Established / Closed</td></tr>
-      <tr><td>ESTABLISHED</td><td>send DATA , recv DATA / send FIN / recv FIN / recv RST is the name of</td><td>ESTABLISHED / FIN_WAIT_1 / CLOSE_WAIT / CLOSED</td></tr>
-      <tr><td>FIN_WAIT_1</td><td>this has happened in a long time.</td><td>It is the same as FIN_WAIT_2</td></tr>
-      <tr><td>FIN_WAIT_2</td><td>and recv FIN</td><td>TIME_WAIT</td></tr>
+      <tr><td>CLOSED</td><td>send SYN</td><td>SYN_SENT</td></tr>
+      <tr><td>SYN_SENT</td><td>recv SYN,ACK / recv RST</td><td>ESTABLISHED / CLOSED</td></tr>
+      <tr><td>ESTABLISHED</td><td>send DATA, recv DATA / send FIN / recv FIN / recv RST</td><td>ESTABLISHED / FIN_WAIT_1 / CLOSE_WAIT / CLOSED</td></tr>
+      <tr><td>FIN_WAIT_1</td><td>recv ACK / recv FIN / recv FIN,ACK</td><td>FIN_WAIT_2 / CLOSING / TIME_WAIT</td></tr>
+      <tr><td>FIN_WAIT_2</td><td>recv FIN</td><td>TIME_WAIT</td></tr>
       <tr><td>CLOSING</td><td>recv ACK</td><td>TIME_WAIT</td></tr>
-      <tr><td>CLOSE_WAIT</td><td>Send to FIN</td><td>LAST_ACK</td></tr>
+      <tr><td>CLOSE_WAIT</td><td>send FIN</td><td>LAST_ACK</td></tr>
       <tr><td>LAST_ACK</td><td>recv ACK</td><td>CLOSED</td></tr>
       <tr><td>TIME_WAIT</td><td>timeout</td><td>CLOSED</td></tr>
     </tbody></table></div>
@@ -1051,48 +1051,48 @@ for _ in range(n):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Specify the layers of the TCP/IP stack and the underlying protocols for each.</summary><p>The channel is defined as Ethernet, Wi-Fi; the Internet is defined as IPv4/IPv6; ICMP; Transportation is defined as TCP, UDP; Application is defined as HTTP (((S), DNS, DHCP, SSH, SMTP, SNMP.</p></details>
-    <details class="qa"><summary>Give the main differences between TCP and UDP, along with some examples of their use.</summary><p>TCP is connected, reliable, orderly, with flow control (web, SSH, file). UDP is unconnected, unsecured, low-header, fast (DNS, DHCP, VoIP, games, QUIC).</p></details>
-    <details class="qa"><summary>Explain the three-way handshake using Seq/Ack values.</summary><p>SYN (Seq=x) → SYN-ACK (Seq=y, Ack=x+1) → ACK (Seq=x+1, Ack=y+1). This is the same as saying that</p></details>
-    <details class="qa"><summary>How is a missing segment identified and retransmitted?</summary><p>The receiver sends the same Ack (repeated ACK) until it gets an expected byte; the sender retransmits the segment with 3 repeat ACKs or a timer ending (RTO).</p></details>
-    <details class="qa"><summary>Specify the sequence of events when a TCP connection is closed.</summary><p>The active side is called ESTABLISHED → FIN_WAIT_1 → FIN_WAIT _ 2 → TIME_WAIT → CLOSED. The passive side is called ESTABBLISHED → CLOSE_WAIT → LAST_ACK → CLOSED</p></details>
-    <details class="qa"><summary>Describe the port categories (IANA) and ephemeral port function.</summary><p>01023 system, 102449151 registered, 4915265535 dynamic. ephemeral port client's temporary port; is obtained separately for each outgoing connection.</p></details>
-    <details class="qa"><summary>What does 0.0.0.0:3389 and 127.0.0.1:5432 mean in netstat results?</summary><p>RDP is open on all interfaces (from the network); PostgreSQL cannot be accessed only from a local network. The former must be restricted by firewall/VPN.</p></details>
-    <details class="qa"><summary>If the result of Test-NetConnection -Port is False, what are the possible causes?</summary><p>The service is not working (port closed RST), the firewall is dropping SYN, the route is missing or the address/name is incorrect.</p></details>
+    <details class="qa"><summary>Name the layers of the TCP/IP stack and the main protocols of each.</summary><p>Link — Ethernet, Wi-Fi; Internet — IPv4/IPv6, ICMP; Transport — TCP, UDP; Application — HTTP(S), DNS, DHCP, SSH, SMTP, SNMP.</p></details>
+    <details class="qa"><summary>State the main differences between TCP and UDP and give examples of their use.</summary><p>TCP is connection-oriented, reliable, ordered, with flow control (web, SSH, files). UDP is connectionless, without guarantees, with a small header, fast (DNS, DHCP, VoIP, games, QUIC).</p></details>
+    <details class="qa"><summary>Explain the three-way handshake with Seq/Ack values.</summary><p>SYN (Seq=x) → SYN-ACK (Seq=y, Ack=x+1) → ACK (Seq=x+1, Ack=y+1).</p></details>
+    <details class="qa"><summary>How is a lost segment detected and resent?</summary><p>Until the receiver gets the expected byte, it sends the same Ack (duplicate ACK); the sender retransmits the segment on 3 duplicate ACKs or when the timer (RTO) expires. Then a cumulative ACK acknowledges all the data received.</p></details>
+    <details class="qa"><summary>State the sequence of states when a TCP connection is closed.</summary><p>Active side: ESTABLISHED → FIN_WAIT_1 → FIN_WAIT_2 → TIME_WAIT → CLOSED. Passive side: ESTABLISHED → CLOSE_WAIT → LAST_ACK → CLOSED.</p></details>
+    <details class="qa"><summary>Explain the port categories (IANA) and the role of an ephemeral port.</summary><p>0–1023 system, 1024–49151 registered, 49152–65535 dynamic. An ephemeral port is the client's temporary port; a separate one is taken for each outgoing connection.</p></details>
+    <details class="qa"><summary>What do 0.0.0.0:3389 and 127.0.0.1:5432 in netstat output mean?</summary><p>RDP is open on all interfaces (from the network); PostgreSQL is local only — it cannot be reached from the network. The first should be restricted with a firewall/VPN.</p></details>
+    <details class="qa"><summary>If Test-NetConnection -Port returns False, what could the reasons be?</summary><p>The service is not running (port closed — RST), a firewall drops the SYN (timeout), there is no route, or the address/name is wrong.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Preparation of a report on the main network protocols (DNS, DHCP, HTTP, FTP, SMTP, SNMP)</b> (6 hours)</p>
+  <p>The independent work topic in the course syllabus: <b>“Prepare an essay on the main network protocols (DNS, DHCP, HTTP, FTP, SMTP, SNMP).”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>A 6×8 page summary of your choice of protocol: function, location on the TCP/IP stack, transport and port, message format, execution sequence (with schema), security issues, and protected version.</li>
-    <li>Record the protocol traffic in Wireshark and interpret 23 frames by layers; for TCP, plot the sequence Seq/Ack.</li>
-    <li>Quick guide for the administrator: protocol checking and troubleshooting commands (Windows and Linux).</li>
+    <li>A 6–8 page essay on the protocol in your variant: its purpose, its place in the TCP/IP stack, transport and port, message format, sequence of operation (with a diagram), security problems and the secured version.</li>
+    <li>Capture the protocol's traffic in Wireshark and explain 2–3 frames layer by layer; if it is TCP, show the Seq/Ack sequence in a table.</li>
+    <li>A “quick guide” for the administrator: commands for checking the protocol and finding faults (Windows and Linux).</li>
   </ol>
-  <div class="w-variant" data-title="Individual assignment: the protocol"><script type="application/json">
+  <div class="w-variant" data-title="Individual assignment: a protocol"><script type="application/json">
   ["DNS: recursive and iterative queries, A/AAAA/MX/CNAME records","DHCP: DORA, lease term, relay agent","HTTP/1.1 va HTTP/2: so‘rov usullari, holat kodlari","HTTPS va TLS 1.3: qo‘l berishish, sertifikatlar","FTP: active and passive mode, 20/21 ports, SFTP/FTPS","SMTP: the mail path, ports 25/587, SPF/DKIM","IMAP and POP3: read email, ports 993/995","SNMP v2c and v3: GET, WALK, TRAP, communities and security","SSH: authentication with keys, port forwarding","NTP: time synchronization and its importance to security","DNS over HTTPS / DNS over TLS: confidentiality and administrative controls","QUIC and HTTP/3: Why over UDP?"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The content of the report is complete and accurate: task, layer, port, format, sequence diagram</td><td>2</td></tr>
-    <tr><td>Wireshark analysis (frame notation, and Seq/Ack chart if needed)</td><td>1</td></tr>
-    <tr><td>Security issues and protected content highlighted</td><td>1</td></tr>
-    <tr><td>Administrator manual and list of resources</td><td>1</td></tr>
+    <tr><td>The essay's content is complete and precise: purpose, layer, port, format, sequence diagram</td><td>2</td></tr>
+    <tr><td>Wireshark analysis (frame explanations, a Seq/Ack table if needed)</td><td>1</td></tr>
+    <tr><td>Security problems and the secured alternative are covered</td><td>1</td></tr>
+    <tr><td>The administrator's guide and the list of sources</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Four Layers</b>Channel, Internet, Transport, Application The address of each one: MAC, IP, port, name.</div>
-    <div><b>TCP and UDP</b>Reliability and order or speed and simplicity depending on the task.</div>
-    <div><b>The Handshake</b>SYN → SYN-ACK → ACK; where SYN and FIN occupy 1 digit.</div>
-    <div><b>Seq/Ack</b>Ack = Seq + Len is the next byte to wait.</div>
-    <div><b>Loss of data</b>Repeated ACK → retransmission → summed ACK.</div>
-    <div><b>Conditions</b>LISTEN, ESTABLISHED, FIN_WAIT, CLOSE_WAIT, TIME_WAIT is the diagnostic key that is used to perform a scan.</div>
-    <div><b>The Tools</b>netstat -ano, Get-NetTCPConnection, ss -tlnp, Test-NetConnection -Port, nc -zv</div>
-    <div><b>Security and Safety</b>Multiple SYN_RECEIVED attacks from a single source; do not leave unnecessary ports at 0.0.0.0</div>
+    <div><b>Four layers</b>Link, Internet, Transport, Application — each with its own address: MAC, IP, port, name.</div>
+    <div><b>TCP vs UDP</b>Reliability and order, or speed and simplicity — depending on the task.</div>
+    <div><b>Handshake</b>SYN → SYN-ACK → ACK; SYN and FIN occupy 1 number each.</div>
+    <div><b>Seq/Ack</b>Ack = Seq + Len — the next expected byte.</div>
+    <div><b>Loss</b>Duplicate ACK → retransmission → cumulative ACK.</div>
+    <div><b>States</b>LISTEN, ESTABLISHED, FIN_WAIT, CLOSE_WAIT, TIME_WAIT — the key to diagnostics.</div>
+    <div><b>Tools</b>netstat -ano, Get-NetTCPConnection, ss -tlnp, Test-NetConnection -Port, nc -zv.</div>
+    <div><b>Security</b>Many SYN_RECEIVED from one source is a sign of an attack; do not leave unneeded ports on 0.0.0.0.</div>
   </div>
 </section>
 <section class="final" id="natija">

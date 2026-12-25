@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "amaliy", "num": 14, "prog": "tmb", "title": "配置网络安全工具并制定安全策略", "lead": "在讲座中你从理论上了解了防护层次。今天要动手操作：把一台刚“开箱”的Cisco交换机配置到安全状态（SSH、强密码、port security），编写自动检查密码策略和SSH配置的脚本，最后为某单位拟定<b>安全策略</b>的主要条款。", "duration": "2 个学时（80 分钟）", "goals": ["您可以在 Cisco IOS 上执行初始硬件 （启用秘密，本地用户，SSH v2，VTY限制，登录封锁，横幅）", "在 switch 端口上，您可以设置 port security 并删除未使用的端口", "您可以使用Windows （GPO/PowerShell） 和Linux （ufw， fail2ban， sshd_config） 的安全设置", "您可以使用Python脚本自动审核密码策略和SSH配置", "了解组织安全政策的结构，并写下其基本内容."], "plan": ["配置网络安全工具并制定安全策略"], "file": "14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "amaliy", "num": 14, "prog": "tmb", "title": "配置网络安全工具并制定安全策略", "lead": "在讲座中你从理论上了解了防护层次。今天要动手操作：把一台刚“开箱”的Cisco交换机配置到安全状态（SSH、强密码、port security），编写自动检查密码策略和SSH配置的脚本，最后为某单位拟定<b>安全策略</b>的主要条款。", "duration": "2 个学时（80 分钟）", "goals": ["对 Cisco IOS 设备做初始加固（enable secret、本地用户、SSH v2、VTY 限制、login block-for、banner）", "在 switch 端口上配置 port security 并关闭未使用的端口", "应用 Windows（GPO/PowerShell）和 Linux（ufw、fail2ban、sshd_config）的防护设置", "用 Python 脚本自动审计密码策略和 SSH 配置", "说明单位安全策略的结构并撰写其主要条款"], "plan": ["配置网络安全工具并制定安全策略"], "file": "14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -643,12 +643,12 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以在 Cisco IOS 上执行初始硬件 （启用秘密，本地用户，SSH v2，VTY限制，登录封锁，横幅）</li><li>在 switch 端口上，您可以设置 port security 并删除未使用的端口</li><li>您可以使用Windows （GPO/PowerShell） 和Linux （ufw， fail2ban， sshd_config） 的安全设置</li><li>您可以使用Python脚本自动审核密码策略和SSH配置</li><li>了解组织安全政策的结构，并写下其基本内容.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>配置网络安全工具并制定安全策略</li></ol></div></div><div class="pyto"><p>实践规则： 在每个命令之后检查结果 （<code>show running-config</code>, <code>show ip ssh</code>管理员不会说"我写了"，而是会说"我写了，然后检查了一下". <code>copy running-config startup-config</code> 别忘了我们！</p></div></section>
-<div class="hook"><b class="q">在接入新开关之前，我们需要做些什么？</b><p>我们收到了一个新的48端口的交换机，它没有密码，Telnet已经启动了，所有的端口都打开了，并且有一个Wi-Fi网络.如果你把它连接到网络上，任何学生都可以插入电缆来改变设备的配置.今天我们将在15分钟内将这个交换机转换为""，并通过书面协议实现. <b>政策</b> 接下来的47台也可以这样做.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>对 Cisco IOS 设备做初始加固（enable secret、本地用户、SSH v2、VTY 限制、login block-for、banner）</li><li>在 switch 端口上配置 port security 并关闭未使用的端口</li><li>应用 Windows（GPO/PowerShell）和 Linux（ufw、fail2ban、sshd_config）的防护设置</li><li>用 Python 脚本自动审计密码策略和 SSH 配置</li><li>说明单位安全策略的结构并撰写其主要条款</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>配置网络安全工具并制定安全策略</li></ol></div></div><div class="pyto"><p>实践守则：每条命令之后都要检查结果（<code>show running-config</code>、<code>show ip ssh</code>）。管理员不说“我敲进去了”，而是说“我敲进去并检查过了”。最后别忘了 <code>copy running-config startup-config</code>！</p></div></section>
+<div class="hook"><b class="q">新交换机接入网络之前要做什么？</b><p>仓库里到了一台 48 口的新交换机。它没有密码，Telnet 开着，所有端口都开放且处于同一个 VLAN。如果就这样把它接入网络，任何学生插根网线就能改掉设备配置。今天我们用 15 分钟把这台交换机变成“堡垒”——并用书面的<b>策略</b>固定下来，让接下来的 47 台设备也照此配置。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Hardening","d":"降低设备或系统的攻击面：关闭不需要的服务，更改常规密码，启用安全协议."},
    {"t":"enable secret","d":"Privilegiyali (#) rejimga kirish paroli; konfiguratsiyada hash ko‘rinishida saqlanadi. <code>enable password</code> dan farqli — ochiq turmaydi."},
@@ -664,16 +664,16 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表14.1 . 防护工具和它们所覆盖的威胁</div>
-  <table><thead><tr><th>工具 / 设置</th><th>在哪里</th><th>防范哪种威胁</th></tr></thead><tbody>
-    <tr><td><code>enable secret</code>, <code>service password-encryption</code></td><td>在 Cisco IOS</td><td>通过配置文件显示密码</td></tr>
-    <tr><td>在 SSH v2 + <code>transport input ssh</code> + <code>login local</code></td><td>在 Cisco IOS</td><td>监听电信流量，使用通用密码</td></tr>
-    <tr><td><code>login block-for</code>, <code>exec-timeout</code></td><td>在 Cisco IOS</td><td>设置密码，保持开放的会话</td></tr>
-    <tr><td>端口安全，删除未使用的端口</td><td>切换器</td><td>连接一个陌生设备，MAC flooding</td></tr>
-    <tr><td>密码和封锁策略 （GPO）</td><td>在 Windows / AD</td><td>弱的密码，粗暴的使用</td></tr>
-    <tr><td><code>ufw</code>, <code>fail2ban</code>, <code>sshd_config</code></td><td>在 Linux 服务器上</td><td>开放的端口，SSH攻击，root访问</td></tr>
+  <div class="table-wrap"><div class="cap">表 14.1 防护手段及其应对的威胁</div>
+  <table><thead><tr><th>手段 / 设置</th><th>应用场合</th><th>防范哪种威胁</th></tr></thead><tbody>
+    <tr><td><code>enable secret</code>, <code>service password-encryption</code></td><td>Cisco IOS</td><td>密码经配置文件泄露</td></tr>
+    <tr><td>在 SSH v2 + <code>transport input ssh</code> + <code>login local</code></td><td>Cisco IOS</td><td>Telnet 流量被监听、公用密码</td></tr>
+    <tr><td><code>login block-for</code>, <code>exec-timeout</code></td><td>Cisco IOS</td><td>猜密码、无人看管的会话</td></tr>
+    <tr><td>Port security、关闭未使用的端口</td><td>交换机</td><td>接入陌生设备、MAC 泛洪</td></tr>
+    <tr><td>密码与锁定策略（GPO）</td><td>Windows / AD</td><td>弱密码、暴力破解</td></tr>
+    <tr><td><code>ufw</code>, <code>fail2ban</code>, <code>sshd_config</code></td><td>Linux 服务器</td><td>开放端口、针对 SSH 的攻击、root 登录</td></tr>
   </tbody></table></div>
-  <div class="callout info"><span class="ct">电力发电厂和RSA在哪里工作？</span><p>管理员每天都在使用加密， <code>crypto key generate rsa</code> 用于在SSH会话中进行服务器验证 （主机密钥，签名） <b>RSA</b> 创建一个密钥对; 会话密码通过 DiffieHellman （ECDH） 来达成协议; 和会话流量本身是对称的加密 （通常 <b>AES</b>IPsec VPN，BitLocker 和 HTTPS 都使用这两种代码组：不对称 （RSA/ECDH） 用于密钥交换，对称 （AES） 用于数据.</p></div>
+  <div class="callout info"><span class="ct">AES 和 RSA 用在哪里？</span><p>管理员每天都在用密码学，即使自己没察觉：<code>crypto key generate rsa</code> 生成一对 <b>RSA</b> 密钥，用于在 SSH 会话中证明服务器身份（主机密钥、签名）；会话密钥通过 Diffie–Hellman（ECDH）协商；会话流量本身则用对称密码（通常是 <b>AES</b>）加密。IPsec VPN、BitLocker 和 HTTPS 也同时使用这两类算法：非对称（RSA/ECDH）用于密钥交换，对称（AES）用于加密数据。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"<code>service password-encryption</code> 通过强大的加密来保护您的密码.","a":false,"e":"U «type 7» — oson qaytariladigan kodlash; faqat ko‘z bilan o‘qib olishdan saqlaydi. Asosiy himoya — <code>secret</code> (hash)."},
    {"s":"在创建SSH的RSA密钥之前，您需要提供主机名和域名.","a":true,"e":"Kalit nomi <code>hostname.domain</code> ko‘rinishida yasaladi."},
@@ -682,23 +682,23 @@ h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="工具设置和政策" data-sub="实践课 14">
+<section class="sec" data-toc="配置防护工具与制定策略" data-sub="实践课 14">
   <h2>配置网络安全工具并制定安全策略</h2>
-  <p class="lead-p">工作有三个阶段： （1） 保护网络设备， （2） 保护服务器和用户帐户， （3） 将所有这些记录在一个单一的文件安全政策中.</p>
+  <p class="lead-p">工作分三个阶段：(1) 加固网络设备；(2) 保护服务器和用户账户；(3) 把这一切写进一份统一的文件——安全策略。</p>
 
-  <h3>典型任务 1. 硬化Cisco交换机</h3>
-  <p><b>条件：</b> 在ADU总部的新交换机. 要求：名称 <code>ADU-SW1</code>， 域名 <code>adu.uz</code>;仅通过SSH v2，由本地用户控制;在60秒内3次错误尝试后，登录将被阻止2分钟; Fa0/1Fa0/10 员工计算机 （端口安全，最多有2个MAC，故障时关闭）; Fa0/11Fa0/24 目前不使用.</p>
+  <h3>示例任务 1：加固 Cisco 交换机</h3>
+  <p><b>题目：</b>ADU 主楼的一台新交换机。要求：名称 <code>ADU-SW1</code>，域名 <code>adu.uz</code>；只能用本地用户通过 SSH v2 管理；60 秒内 3 次登录失败后锁定登录 2 分钟；Fa0/1–Fa0/10 接员工电脑（port security，最多 2 个 MAC，违规时关闭端口）；Fa0/11–Fa0/24 暂不使用。</p>
   <ol class="steps">
-    <li><div class="st-title">姓名，密码和用户</div><p><code>enable</code> → <code>configure terminal</code> → <code>hostname ADU-SW1</code> → <code>enable secret …</code> → <code>service password-encryption</code> → <code>username netadmin privilege 15 secret …</code>. 密码至少有12个字符，大小写，数字和特殊标志.</p></li>
-    <li><div class="st-title">准备 SSH</div><p><code>ip domain-name adu.uz</code> → <code>crypto key generate rsa modulus 2048</code> → <code>ip ssh version 2</code>重要的是：没有域名就不能创建密钥，没有密码就无法启动SSH v2.</p></li>
-    <li><div class="st-title">限制 VTY线路</div><p><code>line vty 0 15</code> → <code>transport input ssh</code> → <code>login local</code> → <code>exec-timeout 5 0</code> → <code>exit</code>现在，Telnet关闭了，只允许本地用户登录，每停留5分钟会终止.</p></li>
-    <li><div class="st-title">强迫攻击和警告</div><p><code>login block-for 120 attempts 3 within 60</code>, <code>banner motd #Faqat vakolatli xodimlar uchun!#</code>，可选的 <code>no ip http server</code> （删除网页界面）</p></li>
-    <li><div class="st-title">端口：</div><p><code>interface range fa0/1 - 10</code> → <code>switchport mode access</code> → <code>switchport port-security</code> → <code>switchport port-security maximum 2</code> → <code>switchport port-security violation shutdown</code> → <code>switchport port-security mac-address sticky</code>接下来 <code>interface range fa0/11 - 24</code> → <code>shutdown</code>.</p></li>
-    <li><div class="st-title">检查和保存</div><p><code>end</code> → <code>show running-config</code>, <code>show ip ssh</code>, <code>show port-security</code> → <code>copy running-config startup-config</code>没有保存的设置将会在设备重新启动时丢失.</p></li>
+    <li><div class="st-title">名称、密码、用户</div><p><code>enable</code> → <code>configure terminal</code> → <code>hostname ADU-SW1</code> → <code>enable secret …</code> → <code>service password-encryption</code> → <code>username netadmin privilege 15 secret …</code>。密码至少 12 位，包含大小写字母、数字和特殊字符。</p></li>
+    <li><div class="st-title">准备 SSH</div><p><code>ip domain-name adu.uz</code> → <code>crypto key generate rsa modulus 2048</code> → <code>ip ssh version 2</code>。顺序很重要：没有域名就无法生成密钥，没有密钥就无法启用 SSH v2。</p></li>
+    <li><div class="st-title">限制 VTY 线路</div><p><code>line vty 0 15</code> → <code>transport input ssh</code> → <code>login local</code> → <code>exec-timeout 5 0</code> → <code>exit</code>。现在 Telnet 已关闭，只能用本地用户登录，空闲 5 分钟会话即断开。</p></li>
+    <li><div class="st-title">防暴力破解与警告信息</div><p><code>login block-for 120 attempts 3 within 60</code>, <code>banner motd #Faqat vakolatli xodimlar uchun!#</code>，可选的 <code>no ip http server</code> （删除网页界面）</p></li>
+    <li><div class="st-title">端口</div><p><code>interface range fa0/1 - 10</code> → <code>switchport mode access</code> → <code>switchport port-security</code> → <code>switchport port-security maximum 2</code> → <code>switchport port-security violation shutdown</code> → <code>switchport port-security mac-address sticky</code>接下来 <code>interface range fa0/11 - 24</code> → <code>shutdown</code>.</p></li>
+    <li><div class="st-title">检查并保存</div><p><code>end</code> → <code>show running-config</code>、<code>show ip ssh</code>、<code>show port-security</code> → <code>copy running-config startup-config</code>。未保存的配置在设备重启后会丢失。</p></li>
   </ol>
 
-  <h3>实验室： 思科 IOS 教练</h3>
-  <p>下面的控制台是开关. 打出命令就像在真实设备上一样 （也可以使用简称： <code>en</code>, <code>conf t</code>, <code>int fa0/1</code>, <code>sh run</code>). <code>?</code> 目前模式命令列表， ↑/↓  命令历史. 右边的列表自动确定已执行的要求.</p>
+  <h3>实验：Cisco IOS 练习器</h3>
+  <p>下面的控制台是一台“刚拆箱”的交换机。像在真实设备上一样输入命令（缩写也有效：<code>en</code>、<code>conf t</code>、<code>int fa0/1</code>、<code>sh run</code>）。<code>?</code> — 当前模式下的命令列表，↑/↓ — 命令历史。右侧列表会自动勾选已完成的要求。</p>
   <div class="card" id="a14-cli">
     <style>
       #a14-cli .a14-g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);gap:14px}
@@ -718,8 +718,8 @@ h2{letter-spacing:.01em}
     </style>
     <div class="a14-g">
       <div>
-        <div class="a14-term"><div class="a14-out"></div><div class="a14-line"><span class="a14-pr">切换器&gt;</span><input class="a14-in" spellcheck="false" autocomplete="off" aria-label="一个 iOS 命令"></div></div>
-        <div class="row" style="margin-top:8px"><button class="btn sm a14-rst" type="button">将设备恢复到工厂状态</button><button class="btn sm a14-hint" type="button">:ik-yechim: 下一步提示</button></div>
+        <div class="a14-term"><div class="a14-out"></div><div class="a14-line"><span class="a14-pr">交换机&gt;</span><input class="a14-in" spellcheck="false" autocomplete="off" aria-label="IOS 命令"></div></div>
+        <div class="row" style="margin-top:8px"><button class="btn sm a14-rst" type="button">↺ 将设备恢复出厂设置</button><button class="btn sm a14-hint" type="button">:ik-yechim: 下一步提示</button></div>
       </div>
       <div>
         <h4 style="margin:0">:ik-royxat: 要求</h4>
@@ -771,7 +771,7 @@ h2{letter-spacing:.01em}
     var G=[
       ['g','Asosiy himoya'],
       ['不是标准的主机名 （例如 ADU-SW1）',function(){return S.host!=='Switch';}],
-      ['已安装 enable secret',function(){return !!S.c.esec;}],
+      ['已设置 enable secret',function(){return !!S.c.esec;}],
       ['服务密码加密已启用',function(){return S.c.spe;}],
       ['具有privilege 15和secret的本地用户',function(){ for(var u in S.c.users){ if(S.c.users[u].p===15&&S.c.users[u].sec) return true; } return false; }],
       ['ip 是一个域名',function(){return !!S.c.domain;}],
@@ -901,14 +901,14 @@ h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>范例任务 2： 在Windows域中使用密码和禁用策略</h3>
-  <p><b>条件：</b> <code>adu.uz</code> 密码必须至少有12个字符，且复杂，每90天更换一次，如果错误输入5次则会被禁用30分钟.</p>
+  <h3>示例任务 2：Windows 域中的密码与锁定策略</h3>
+  <p><b>题目：</b>对 <code>adu.uz</code> 域中的所有账户：密码至少 12 位且符合复杂度要求，每 90 天更换一次，输错 5 次锁定 30 分钟。</p>
   <ol class="steps">
-    <li><div class="st-title">通过GPO （图）</div><p><code>gpmc.msc</code> → 默认域名政策 → 计算机配置 → 政策 → Windows设置 → 安全设置 → 帐户政策 → <b>密码政策</b> 和第 <b>帐户禁用政策</b>.</p></li>
-    <li><div class="st-title">使用 PowerShell 实现自动化</div><p>下面的命令也能输入到脚本中，并且会产生相同的结果.</p></li>
-    <li><div class="st-title">检查</div><p>在服务器上 <code>Get-ADDefaultDomainPasswordPolicy</code>在客户机上; <code>gpupdate /force</code> 和第 <code>net accounts</code>.</p></li>
+    <li><div class="st-title">通过 GPO（图形界面）</div><p><code>gpmc.msc</code> → Default Domain Policy → Computer Configuration → Policies → Windows Settings → Security Settings → Account Policies → <b>Password Policy</b> 和 <b>Account Lockout Policy</b>。</p></li>
+    <li><div class="st-title">通过 PowerShell（自动化）</div><p>下面的命令效果相同，还可以写进脚本。</p></li>
+    <li><div class="st-title">检查</div><p>在服务器上执行 <code>Get-ADDefaultDomainPasswordPolicy</code>；在客户机上执行 <code>gpupdate /force</code> 和 <code>net accounts</code>。</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>这是一个问题.&gt; （域名控制器，管理员）</span></div><pre>PS C:\&gt; Set-ADDefaultDomainPasswordPolicy -Identity adu.uz -MinPasswordLength 12 `
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PS C:\&gt;（Domain Controller，管理员）</span></div><pre>PS C:\&gt; Set-ADDefaultDomainPasswordPolicy -Identity adu.uz -MinPasswordLength 12 `
           -ComplexityEnabled $true -MaxPasswordAge 90.00:00:00 -PasswordHistoryCount 10 `
           -LockoutThreshold 5 -LockoutDuration 00:30:00 -LockoutObservationWindow 00:30:00
 PS C:\&gt; Get-ADDefaultDomainPasswordPolicy | Select MinPasswordLength, LockoutThreshold, MaxPasswordAge
@@ -922,8 +922,8 @@ Minimum password length:                              12
 Lockout threshold:                                    5
 Lockout duration (minutes):                           30</pre></div>
 
-  <h3>模范任务 3. 保护Linux服务器</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>这里是 admin@web-srv：~$</span></div><pre>$ sudo nano /etc/ssh/sshd_config
+  <h3>示例任务 3：加固 Linux 服务器</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>admin@web-srv:~$</span></div><pre>$ sudo nano /etc/ssh/sshd_config
 PermitRootLogin no
 PasswordAuthentication no        <span class="tc"># faqat kalit bilan kirish</span>
 MaxAuthTries 3
@@ -940,22 +940,22 @@ findtime = 10m
 bantime  = 1h
 EOF
 $ sudo systemctl restart fail2ban</pre></div>
-  <div class="callout warn"><span class="ct">避免自我锁定</span><p><code>PasswordAuthentication no</code> 在启动 SSH 之前确保您的 SSH 密钥已运行 <b>在单独的会议上</b> 在远程服务器上，这意味着你必须乘坐公交车到萨马尔干德开设服务器房间.</p></div>
+  <div class="callout warn"><span class="ct">别把自己锁在外面</span><p>在启用 <code>PasswordAuthentication no</code> 之前，先<b>在另一个会话中</b>确认你的 SSH 密钥可用，并且不要关闭当前会话。在远程服务器上犯这个错，就意味着得坐长途车去撒马尔罕进机房。</p></div>
 
-  <h3>安全政策：文档结构</h3>
-  <p>技术变化，员工流动以及政策规范为什么和如何. 典型的结构 （接近ISO/IEC 27001） 是：</p>
-  <div class="table-wrap"><div class="cap">表14.2 . 安全政策的主要部分</div>
-  <table><thead><tr><th>部分</th><th>内容 （示例）</th></tr></thead><tbody>
-    <tr><td>目的与范围</td><td>政策涉及到谁以及哪些系统：所有员工，学生和承包商;网络，服务器和云.</td></tr>
-    <tr><td>角色和责任</td><td>负责信息安全，网络管理员，部门主管，用户</td></tr>
-    <tr><td>访问控制</td><td>最低权限，创建/删除帐户的程序，管理员账户分开，MFA</td></tr>
-    <tr><td>密码策略</td><td>≥ 12 个字符，复杂度为 5 次错误后被封锁，不告诉任何人密码</td></tr>
-    <tr><td>网络安全</td><td>区分 （VLAN），防火墙规则，远程访问仅通过VPN，设备硬件标准</td></tr>
-    <tr><td>最佳使用 （AUP）</td><td>什么是可以和不能在工作计算机上：外来程序，个人闪存， torrents</td></tr>
-    <tr><td>备份与恢复</td><td>3-2-1，每日/每周的时间表，测试恢复季度</td></tr>
-    <tr><td>事件响应</td><td>如何向谁发出消息;隔离;如何向UZCERT发送信息</td></tr>
-    <tr><td>期刊和审计</td><td>哪些日志，保存多长时间;定期检查</td></tr>
-    <tr><td>对违规行为的责任</td><td>内部程序和纪律措施</td></tr>
+  <h3>安全策略：文件结构</h3>
+  <p>技术设置会变，人员会更替，而策略记录下“为什么以及应当怎样”。常见结构（接近 ISO/IEC 27001 的思路）：</p>
+  <div class="table-wrap"><div class="cap">表 14.2 安全策略的主要章节</div>
+  <table><thead><tr><th>部分</th><th>内容（示例）</th></tr></thead><tbody>
+    <tr><td>目的与范围</td><td>策略适用于谁、哪些系统：全体员工、学生、外包人员；网络、服务器、云</td></tr>
+    <tr><td>角色与职责</td><td>信息安全负责人、网络管理员、部门负责人、用户</td></tr>
+    <tr><td>访问控制</td><td>最小权限、账户创建/删除流程、管理员账户单独设立、MFA</td></tr>
+    <tr><td>密码策略</td><td>≥ 12 位、复杂度要求、输错 5 次后锁定、不向任何人透露密码</td></tr>
+    <tr><td>网络安全</td><td>网络分段（VLAN）、防火墙规则、远程访问只走 VPN、设备加固标准</td></tr>
+    <tr><td>可接受使用（AUP）</td><td>工作电脑上什么能做、什么不能做：外来软件、个人 U 盘、种子下载</td></tr>
+    <tr><td>备份与恢复</td><td>3-2-1、每日/每周计划、每季度做一次恢复测试</td></tr>
+    <tr><td>事件响应</td><td>向谁报告、如何报告；隔离；向 UZCERT 通报的流程</td></tr>
+    <tr><td>日志与审计</td><td>保存哪些日志、保存多久；定期检查</td></tr>
+    <tr><td>违规责任</td><td>内部纪律处分措施</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">策略节选：«网络设备管理标准»</span>4.1. Barcha tarmoq qurilmalari faqat SSH v2 (RSA ≥ 2048 bit) orqali boshqariladi; Telnet va HTTP taqiqlanadi.
 4.2. Boshqaruv interfeyslariga kirish faqat boshqaruv VLAN’idan (10.10.99.0/24) ruxsat etiladi.
@@ -965,8 +965,8 @@ $ sudo systemctl restart fail2ban</pre></div>
 4.6. Konfiguratsiya o‘zgarishlari o‘zgarishlar jurnalida qayd etiladi va zaxira nusxasi kuniga bir marta olinadi.</pre>
 
   <h3>测试：先预测，再验证</h3>
-  <p>在每次测试中，你都需要在跑步机上进行测试.</p>
-  <div class="w-trials" data-title="如何应对？"><script type="application/json">
+  <p>每项测试都在练习器上完成。</p>
+  <div class="w-trials" data-title="IOS 会怎样回应？"><script type="application/json">
   [{"t":"没有域名的密钥","task":"<p>让我们把它恢复到工厂设置. <code>en</code>, <code>conf t</code>, <code>hostname R1</code>，然后立即 <code>crypto key generate rsa modulus 2048</code>.</p>","predict":{"q":"Nima bo‘ladi?","o":["Kalit yaratiladi","错误： 请定义一个域名","重新加载设备","自动使用 SSH v2"],"a":1},"result":"<code>% Please define a domain-name first.</code>","why":"RSA kalit nomi <code>hostname.domain</code> dan yasaladi — domen bo‘lmasa, kalit nomlanmaydi.","more":"即使主机名是默认的 （Switch），也会出现类似错误."},
    {"t":"在动态端口上 port security","task":"<p><code>interface fa0/5</code> → 立即 <code>switchport port-security</code>.</p>","predict":{"q":"Natija?","o":["启用端口安全","命令被拒绝： ... 是一个动态端口","Port o‘chadi","Hech narsa"],"a":1},"result":"<code>Command rejected: Fa0/5 is a dynamic port.</code>","why":"Port security faqat statik access (yoki trunk) portda ishlaydi; standart holatda port «dynamic auto».","more":"在此之前 <code>switchport mode access</code>."},
    {"t":"exec-timeout 0 0","task":"<p><code>line vty 0 15</code> 在里面 <code>exec-timeout 0 0</code> 写下来</p>","predict":{"q":"这意味着什么？","o":["立即终止会话","永远不会自动切断会话","仅需要等待0秒","Xato beradi"],"a":1},"result":"Timeout o‘chiriladi","why":"0 0 无限. 如果管理员不锁定计算机，会话将保持开放.","more":"在政治中，五分之十是指时间."},
@@ -976,14 +976,14 @@ $ sudo systemctl restart fail2ban</pre></div>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">7个任务，顺序简单 → 困难. 13 在健身器上完成 （右边列表自动检查）， 47  自动检查的练习.</p>
-  <div class="table-wrap"><table><thead><tr><th>№</th><th>任务 （在训练器上）</th><th>检查</th></tr></thead><tbody>
-    <tr><td>1</td><td>满足主机名，启用秘密，密码加密，权限 15个用户，域</td><td>列表中的 15 ✓</td></tr>
-    <tr><td>2</td><td>执行"SSH和远程访问组"：RSA 2048，SSH v2，VTY仅使用SSH +登录本地，exec-timeout，登录封锁以及banner</td><td>在列表中的 610 ✓</td></tr>
-    <tr><td>3</td><td>设置端口并保存配置; <code>show port-security</code> 和第 <code>show running-config</code> 拍摄结果</td><td>14 / 14</td></tr>
+  <p class="lead-p">7 道任务，由易到难。第 1–3 题在练习器上完成（右侧列表自动检查），第 4–7 题为自动评分练习。</p>
+  <div class="table-wrap"><table><thead><tr><th>№</th><th>任务（在练习器上）</th><th>检查</th></tr></thead><tbody>
+    <tr><td>1</td><td>完成“基础防护”组的 5 项要求：hostname、enable secret、password-encryption、privilege 15 用户、域名</td><td>列表第 1–5 项 ✓</td></tr>
+    <tr><td>2</td><td>完成“SSH 与远程访问”组：RSA 2048、SSH v2、VTY 仅限 SSH + login local、exec-timeout、login block-for 和 banner</td><td>列表第 6–10 项 ✓</td></tr>
+    <tr><td>3</td><td>配置端口并保存配置；对 <code>show port-security</code> 和 <code>show running-config</code> 的输出截图</td><td>14 / 14</td></tr>
   </tbody></table></div>
 
-  <div class="w-py" id="py-1" data-title="4. 密码政策检查器" data-desc="输入密码. 政策：至少12个字符;大写;小写;数字;特殊标志 （任何非字母或数字的符号）;禁止词语 （密码，password，admin，qwerty，12345 ，adu） 不论大小写都不能包含在内. 请按以下顺序将每一个违反规则列出单独的一行： 至少12个字符， 没有大写， 没有小写， 无数字， 没有特殊标志， 有限制的单词. 如果所有这些都完成了 密码符合政策." data-stdin="Admin2026">
+  <div class="w-py" id="py-1" data-title="4. 密码策略检查器" data-desc="输入一个密码。策略：至少 12 个字符；含大写字母；含小写字母；含数字；含特殊字符（任何非字母、非数字的字符）；不得包含禁用词（parol、password、admin、qwerty、12345、adu），不区分大小写。按以下顺序把每条违反的规则单独输出一行：“Kamida 12 belgi”、“Katta harf yo‘q”、“Kichik harf yo‘q”、“Raqam yo‘q”、“Maxsus belgi yo‘q”、“Taqiqlangan so‘z”。全部符合则输出“Parol siyosatga mos”。" data-stdin="Admin2026">
   <script type="text/plain" class="kod">
 p = input()
 taqiq = ["parol", "password", "admin", "qwerty", "12345", "adu"]
@@ -1013,7 +1013,7 @@ else:
     print("Parol siyosatga mos")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="5 ， sshd_config 的审计" data-desc="第一个行有N个行，接下来是sshd_config的N个行. 没有#开始和空白的行被忽略;密码对小写字不敏感. 4条规则在这个顺序中得到检查： PermitRootLogin = no; PasswordAuthentication = no; MaxAuthTries ≤ 4; X11Forwarding = no. 如果没有行，将获得标准值： prohibit-password， yes， 6， no. 对于每次违规行为，KALIT：值是危险的 （KALIT：在规则中写入的值，文件中的值或标准值），最后是Ball：X/4." data-stdin="4\n# test server\nPermitRootLogin yes\nPasswordAuthentication no\nmaxauthtries 3" data-rows="12">
+  <div class="w-py" id="py-2" data-title="5. sshd_config 审计" data-desc="第一行是行数 N，随后是 sshd_config 的 N 行。以 # 开头的行和空行忽略；关键字不区分大小写。按以下顺序检查 4 条规则：PermitRootLogin = no；PasswordAuthentication = no；MaxAuthTries ≤ 4；X11Forwarding = no。缺少某行时取默认值：prohibit-password、yes、6、no。每处违规输出“KALIT: qiymat — xavfli”（KALIT 按规则中的写法，qiymat 为文件中的值或默认值），最后输出“Ball: X/4”。" data-stdin="4\n# test server\nPermitRootLogin yes\nPasswordAuthentication no\nmaxauthtries 3" data-rows="12">
   <script type="text/plain" class="kod">
 n = int(input())
 sozlama = {}
@@ -1048,11 +1048,11 @@ for kalit, standart, yaxshi in qoidalar:
 print(f"Ball: {ball}/4")
   </script></div>
 
-  <div class="w-match" data-title="6 ，政策条款 → 部分"><script type="application/json">
-  [["管理员账户是MFA保护的，只有必要的人才可以获得管理权限","访问控制"],["禁止在桌面上使用 torrents 和个人VPN","最佳使用 （AUP）"],["«Ma’lumotlar bazasi har kuni 02:00 da zaxiralanadi, bir nusxa boshqa binoda saqlanadi»","备份与恢复"],["如果检测到恶意软件，您的计算机将立即脱离网络并通知安全负责人.","事件响应"],["防火墙和VPN日志至少存储1年","期刊和审计"],["卡萨的 VLAN 被禁用","网络安全"]]
+  <div class="w-match" data-title="6. 策略条款 → 章节"><script type="application/json">
+  [["管理员账户是MFA保护的，只有必要的人才可以获得管理权限","访问控制"],["禁止在桌面上使用 torrents 和个人VPN","可接受使用（AUP）"],["«Ma’lumotlar bazasi har kuni 02:00 da zaxiralanadi, bir nusxa boshqa binoda saqlanadi»","备份与恢复"],["如果检测到恶意软件，您的计算机将立即脱离网络并通知安全负责人.","事件响应"],["防火墙和VPN日志至少存储1年","日志与审计"],["卡萨的 VLAN 被禁用","网络安全"]]
   </script></div>
 
-  <div class="w-quiz" data-title="7. 哪个调整符合要求？"><script type="application/json">
+  <div class="w-quiz" data-title="7. 哪项设置能满足要求？"><script type="application/json">
   [{"q":"要求：不要在配置文件中显示密码.缺少命令？","o":["service password-encryption","ip ssh 版本 2","没有 ip http 服务器","login local"],"a":0,"e":"Type 7 kodlash ochiq parollarni yashiradi; enable uchun esa secret ishlatiladi."},
    {"q":"学生：只有通过加密通道进行传输.","o":["ip ssh 版本 2 + 传输输入","启用密码 + 登录","在线 con 0 + 密码","banner motd"],"a":0,"e":"启动SSH v2并关闭在VTY上的 Telnet."},
    {"q":"要求：如果有其他设备连接，请关闭端口.","o":["切换端口 port-security违反关闭","violation protect","violation restrict","switchport mode trunk"],"a":0,"e":"shutdown  将端口设置为 err-disabled."},
@@ -1063,21 +1063,21 @@ print(f"Ball: {ball}/4")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>login local</code> 虽然已经写了，但 <code>username</code> 没有创建</td><td>没有人可以访问 SSH （需要控制台）</td><td>首先是用户，然后 <code>login local</code></td></tr>
-    <tr><td>1024位或更小的 RSA 密钥</td><td>无法满足当前的需求，一些SSH客户端无法连接</td><td><code>modulus 2048</code> 或 4096</td></tr>
-    <tr><td>端口： <code>shutdown</code> 已经完成，上链也在范围之内.</td><td>将整个层切断网络</td><td>准确记录范围，单独检查上链接 （Gi0/1）</td></tr>
-    <tr><td>无法保存设置</td><td>当电源被关闭时 ，一切都会恢复到工厂状态</td><td><code>copy running-config startup-config</code></td></tr>
-    <tr><td>政策是写的，但没有技术强制</td><td>文件会置，没有人执行</td><td>强制和审计 GPO，NAC 和配置模板</td></tr>
-    <tr><td><code>PasswordAuthentication no</code> 没有测试密钥</td><td>管理员将从服务器上锁定</td><td>在第二次测试中， <code>sshd -t</code></td></tr>
+    <tr><td>配置了 <code>login local</code>，却没有创建 <code>username</code></td><td>谁也无法通过 SSH 登录（只能用控制台）</td><td>先建用户，再配置 <code>login local</code></td></tr>
+    <tr><td>RSA 密钥为 1024 位或更短</td><td>不符合现今要求，部分 SSH 客户端无法连接</td><td><code>modulus 2048</code> 或 4096</td></tr>
+    <tr><td>对端口执行了 <code>shutdown</code>，上行链路也落在范围内</td><td>整层楼断网</td><td>范围要写准确，单独检查上行链路（Gi0/1）</td></tr>
+    <tr><td>配置没有保存</td><td>一停电重启，全部回到出厂状态</td><td><code>copy running-config startup-config</code></td></tr>
+    <tr><td>策略写了，却没有用技术手段强制执行</td><td>文件被“束之高阁”，没人执行</td><td>用 GPO、NAC、配置模板强制执行并进行审计</td></tr>
+    <tr><td>未测试密钥就设置 <code>PasswordAuthentication no</code></td><td>管理员被锁在服务器之外</td><td>在第二个会话中测试，使用 <code>sshd -t</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层：政策审计</h3>
-    <p>区政府网络中的设备列表以CSV形式显示： <code>nom;telnet;parol_uzunligi;snmp_community;oxirgi_yangilash_kuni</code>. 政策要求：电信网是开放的 （<code>no</code>），密码长度至少为12个 <code>public</code> 或根据 <code>private</code> 没有 （不论大小写），自上次更新以来的时间不得超过90天. 每个设备的故障都需要按照这个顺序 <code>telnet， 密码， snmp， 更新</code> 除以或 <code>OK</code>. 最后 <code>Siyosatga mos: k/n</code>. <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-3" data-title="政策审计员" data-stdin="3\nHOK-CORE;no;16;N0c$Ro2026;30\nHOK-SW2;yes;8;public;400\nHOK-WIFI;no;12;Private;91" data-rows="14">
+    <h3>Boss level：策略审计员</h3>
+    <p>某区政府网络中的设备清单以 CSV 形式给出：<code>nom;telnet;parol_uzunligi;snmp_community;oxirgi_yangilash_kuni</code>。策略要求：Telnet 关闭（<code>no</code>），密码长度至少 12，SNMP community 不得为 <code>public</code> 或 <code>private</code>（不区分大小写），距上次更新不超过 90 天。对每台设备按以下顺序——<code>telnet, parol, snmp, yangilash</code>——用逗号分隔输出违规项，或输出 <code>OK</code>。最后输出 <code>Siyosatga mos: k/n</code>。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-3" data-title="策略审计员" data-stdin="3\nHOK-CORE;no;16;N0c$Ro2026;30\nHOK-SW2;yes;8;public;400\nHOK-WIFI;no;12;Private;91" data-rows="14">
     <script type="text/plain" class="kod">
 n = int(input())
 mos = 0
@@ -1112,7 +1112,7 @@ print(f"Siyosatga mos: {mos}/{n}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在创建SSH的RSA密钥之前，需要哪两个设置？","o":["非标准的主机名和域名","启用密码和横幅","在VLAN和trunk","NTP 和 cyslog"],"a":0,"e":"Kalit nomi hostname.domain ko‘rinishida."},
    {"q":"<code>enable password</code> 和第 <code>enable secret</code> 哪一个是有效的呢？","o":["enable secret","enable password","Oxirgi yozilgani","要求两者"],"a":0,"e":"秘密是最重要的."},
    {"q":"在Port Security中，如果有违规行为时关闭端口的模式？","o":["shutdown","restrict","protect","sticky"],"a":0,"e":"没有restrict和protect端口."},
@@ -1124,49 +1124,49 @@ print(f"Siyosatga mos: {mos}/{n}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是"网络硬化"？</summary><p>降低攻击面：更改标准密码，关闭安全协议 （SSH v2），删除不需要的服务 （Telnet， HTTP），限制访问，记录和删除未使用的端口.</p></details>
-    <details class="qa"><summary>有什么区别在 enable password 和 enable secret之间？</summary><p>密码在配置中存储为公开或类型 7 （可重复的）; secret  hash （type 5/8/9） 和优先级.</p></details>
-    <details class="qa"><summary>在 Cisco 设备上配置 SSH 的序列.</summary><p>主机名 → ip 域名 → 用户名 ... secret → crypto key generate rsa模块 2048 → ip ssh版本 2 → line vty：输入传输，登录本地.</p></details>
-    <details class="qa"><summary>区分三个端口安全漏洞的模式.</summary><p>shutdown  port err-disabled; restrict 会删除多余的流量，而计时器和日志则会被删除; protect 会默许多余的流量.</p></details>
-    <details class="qa"><summary>login block-for命令可以防止哪些威胁？</summary><p>选择密码 （暴力/攻击）：在指定时间内N次错误尝试后，访问会被暂时阻止.</p></details>
-    <details class="qa"><summary>在Linux服务器上提升SSH安全性的四个设置.</summary><p>PermitRootLogin no， PasswordAuthentication no （带有密钥）， MaxAuthTries 34， AllowUsers; 额外的 ufw限制了源代码和 fail2ban.</p></details>
-    <details class="qa"><summary>给出安全政策的几个主要部分.</summary><p>目标和覆盖范围，角色，访问管理，密码政策，网络安全，权限使用，备份，事件响应，日志和审计，责任.</p></details>
-    <details class="qa"><summary>如何在技术上强迫政治？</summary><p>在Windows中使用GPO，网络配置模板和NAC/802.1X等自动化，在Linux中使用Ansible，定期审核脚本.</p></details>
+    <details class="qa"><summary>你如何理解网络设备的加固？</summary><p>缩小攻击面：更换默认密码、使用安全协议（SSH v2）、关闭不需要的服务（Telnet、HTTP）、限制访问、记录日志、关闭未使用的端口。</p></details>
+    <details class="qa"><summary>enable password 与 enable secret 有什么区别？</summary><p>password 在配置中以明文或 type 7（可逆）形式保存；secret 以哈希（type 5/8/9）保存，并且优先生效。</p></details>
+    <details class="qa"><summary>说出在 Cisco 设备上配置 SSH 的步骤顺序。</summary><p>hostname → ip domain-name → username … secret → crypto key generate rsa modulus 2048 → ip ssh version 2 → line vty：transport input ssh、login local。</p></details>
+    <details class="qa"><summary>区分 port security 的三种违规模式。</summary><p>shutdown——端口进入 err-disabled；restrict——丢弃多余流量，并计数、记日志；protect——静默丢弃多余流量。</p></details>
+    <details class="qa"><summary>login block-for 命令防范什么威胁？</summary><p>猜密码（暴力破解/字典攻击）：在规定时间内失败 N 次后，登录被暂时锁定。</p></details>
+    <details class="qa"><summary>说出提高 Linux 服务器 SSH 安全性的 4 项设置。</summary><p>PermitRootLogin no、PasswordAuthentication no（用密钥）、MaxAuthTries 3–4、AllowUsers；另外用 ufw 限制来源，并使用 fail2ban。</p></details>
+    <details class="qa"><summary>列举安全策略的主要章节。</summary><p>目的与范围、角色、访问控制、密码策略、网络安全、可接受使用、备份、事件响应、日志与审计、责任。</p></details>
+    <details class="qa"><summary>如何用技术手段强制执行策略？</summary><p>Windows 上用 GPO，网络上用配置模板和 NAC/802.1X，Linux 上用 Ansible 之类的自动化工具，再加上定期运行的审计脚本。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>对加密方法的研究和关于加密算法 （AES，RSA） 的独立演讲.</b> （6 小时）</p>
+  <p>课程大纲中的自主学习课题：<b>“学习密码学方法，独立制作关于加密算法（AES、RSA）的演示文稿。”</b>（6 学时）。</p>
   <ol class="num-list">
-    <li>在1012的幻灯片中，解释AES （对称） 和RSA （不对称） 算法的运行原理，密钥长度和区别.</li>
-    <li>在您的工具中，请指定AES和RSA在哪里使用 （通过设置或命令），并添加屏幕截图.</li>
-    <li>在安全政策中，写出该组织的"加密保护"条款 （57项：算法，密钥长度，密钥存储和更换）.</li>
+    <li>用 10–12 张幻灯片解释 AES（对称）和 RSA（非对称）算法的工作思路、密钥长度及二者区别。</li>
+    <li>指出你所分变式的工具中哪些地方用到了 AES 和 RSA（用设置或命令展示），并附上截图。</li>
+    <li>为你所分变式中的单位在安全策略里撰写“密码保护”条款（5–7 条：算法、密钥长度、密钥的保管与更换）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Cisco SSH： crypto key generate rsa， show crypto key mypubkey rsa  大学的开关器 这是一个很好的方法.","OpenSSH： ssh-keygen -t rsa -b 4096 和 ed25519 的比较  Linux 网络服务器","BitLocker （AES-XTS） 银行分支机构笔记本","HTTPS证书 （RSA/ECDSA + AES-GCM） 政府网站，在浏览器中分析证书","IPsec站点对站点VPN （IKEv2，AES-256） 银行分支机构和总部","与 AES 的 OpenVPN 相比 ， WireGuard （ChaCha20，Curve25519） 提供了更好的服务","WPA2/WPA3 Wi-Fi （AES-CCMP） 互联网咖啡馆","电子邮件与GPG加密和签名","7-Zip/AES-256 备份档案的加密","Windows EFS 和证书  人事部","SNMPv3 （SHA + AES） 监控系统","TLS 1.3 qo‘l siqishuvi (handshake) Wireshark’da — onlayn do‘kon"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>正确和清晰地解释了AES和RSA</td><td>1</td></tr>
-    <tr><td>在工具中实用的演示 （命令/屏幕截图）</td><td>1</td></tr>
-    <tr><td>该政策的加密条款明确且有根据</td><td>1</td></tr>
-    <tr><td>呈现设计，图表</td><td>1</td></tr>
-    <tr><td>保护和回答问题</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>AES 和 RSA 解释正确、清楚</td><td>1</td></tr>
+    <tr><td>在所分变式的工具上做实际演示（命令/截图）</td><td>1</td></tr>
+    <tr><td>策略中的密码条款明确且有依据</td><td>1</td></tr>
+    <tr><td>演示文稿的设计与示意图</td><td>1</td></tr>
+    <tr><td>答辩与回答问题</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>首先保护</b>硬化后，新设备将连接到电网.</div>
-    <div><b>使用密码</b>启用密码，用户名...密码，密码加密;强大而独特.</div>
-    <div><b>在 SSH v2</b>主机名 + 域名 → RSA 2048 → ip ssh 2版本 → 传输输入 ssh + 登录本地.</div>
-    <div><b>强迫使用</b>login block-for， exec-timeout; 在Linux上使用的fail2ban和MaxAuthTries.</div>
-    <div><b>端口：</b>关闭所有未使用的 port security （maximum，sticky，shutdown）.</div>
-    <div><b>在Windows中</b>使用GPO或PowerShell进行密码和锁定策略.</div>
-    <div><b>政策</b>规则文件：登录，密码，网络，备份，事件和审计.</div>
-    <div><b>审计情况</b>规则会被脚本自动检查，不会留在文档中.</div>
+    <div><b>先加固</b>新设备要在加固之后才接入网络。</div>
+    <div><b>密码</b>enable secret、username … secret、password-encryption；要强且不重复。</div>
+    <div><b>SSH v2</b>hostname + 域名 → RSA 2048 → ip ssh version 2 → transport input ssh + login local。</div>
+    <div><b>暴力破解</b>login block-for、exec-timeout；Linux 上用 fail2ban 和 MaxAuthTries。</div>
+    <div><b>端口</b>port security（maximum、sticky、shutdown），未使用的端口关闭。</div>
+    <div><b>Windows</b>通过 GPO 或 PowerShell 设置密码与锁定策略。</div>
+    <div><b>策略</b>规则文件：访问、密码、网络、备份、事件、审计。</div>
+    <div><b>审计</b>用脚本自动检查规则——文件不会被“束之高阁”。</div>
   </div>
 </section>
 <section class="final" id="natija">

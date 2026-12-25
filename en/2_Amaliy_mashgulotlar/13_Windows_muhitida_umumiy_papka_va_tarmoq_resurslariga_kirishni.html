@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "tmb", "title": "Organizing shared folders and access to network resources in a Windows environment", "lead": "The file server of a district administration had one big “Documents” folder that everyone could access. One day the finance department's salary sheet “accidentally” opened on the computer of an employee in the citizens' appeals department. Now you are the administrator: one share, four department folders and a clear policy. In this class you will create a shared folder (SMB share) on Windows Server, configure share and NTFS permissions with <code>New-SmbShare</code> and <code>icacls</code>, manage inheritance and check the result against an access matrix.", "duration": "2 academic hours (80 minutes)", "goals": ["You can create and manage shared resources with New-SmbShare, Grant-SmbShareAccess, and net share", "With icacls, you'll have the ability to view, grant, delete and manage NTFS permissions and inheritance", "be able to apply in practice the difference between the (OI)(CI) flags and a “this folder only” permission", "share and NTFS permissions to calculate the effective rights, then delete the access matrix", "You can connect network disks (net use, GPO) to users and use the ABE", "you can write scripts that audit permissions on the principle of least privilege"], "plan": ["Organizing shared folders and access to network resources in a Windows environment"], "file": "13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "amaliy", "num": 13, "prog": "tmb", "title": "Organizing shared folders and access to network resources in a Windows environment", "lead": "The file server of a district administration had one big “Documents” folder that everyone could access. One day the finance department's salary sheet “accidentally” opened on the computer of an employee in the citizens' appeals department. Now you are the administrator: one share, four department folders and a clear policy. In this class you will create a shared folder (SMB share) on Windows Server, configure share and NTFS permissions with <code>New-SmbShare</code> and <code>icacls</code>, manage inheritance and check the result against an access matrix.", "duration": "2 academic hours (80 minutes)", "goals": ["create and manage shared resources with New-SmbShare, Grant-SmbShareAccess and net share", "view, grant and remove NTFS permissions and manage inheritance with icacls", "apply in practice the difference between the (OI)(CI) flags and a “this folder only” permission", "work out effective rights from share and NTFS permissions and build an access matrix", "map network drives for users (net use, GPO) and apply ABE", "write scripts that audit permissions against the principle of least privilege"], "plan": ["Organizing shared folders and access to network resources in a Windows environment"], "file": "13_Windows_muhitida_umumiy_papka_va_tarmoq_resurslariga_kirishni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can create and manage shared resources with New-SmbShare, Grant-SmbShareAccess, and net share</li><li>With icacls, you'll have the ability to view, grant, delete and manage NTFS permissions and inheritance</li><li>be able to apply in practice the difference between the (OI)(CI) flags and a “this folder only” permission</li><li>share and NTFS permissions to calculate the effective rights, then delete the access matrix</li><li>You can connect network disks (net use, GPO) to users and use the ABE</li><li>you can write scripts that audit permissions on the principle of least privilege</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Organizing shared folders and access to network resources in a Windows environment</li></ol></div></div><div class="pyto"><p>Before allowing <b>draw a table</b>: folders in rows, groups in columns, none/read/modify in cells. Then the icacls commands are a translation of that table. The input matrix in the lab is exactly this table.</p></div></section>
-<div class="hook"><b class="q">Why does the "Full Control to everyone, then shut it down" approach always fail?</b><p>Because the default is forgotten, and new folders inherit open access rights from the parent folder, and Deny's rules block people who don't expect it. <b>first everything is closed</b>So today, we're going to take this step-by-step approach.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create and manage shared resources with New-SmbShare, Grant-SmbShareAccess and net share</li><li>view, grant and remove NTFS permissions and manage inheritance with icacls</li><li>apply in practice the difference between the (OI)(CI) flags and a “this folder only” permission</li><li>work out effective rights from share and NTFS permissions and build an access matrix</li><li>map network drives for users (net use, GPO) and apply ABE</li><li>write scripts that audit permissions against the principle of least privilege</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Organizing shared folders and access to network resources in a Windows environment</li></ol></div></div><div class="pyto"><p>Before granting permissions, <b>draw a table</b>: folders in the rows, groups in the columns, “none / read / modify” in the cells. The icacls commands then become a translation of that table. The access matrix in the lab is exactly this table.</p></div></section>
+<div class="hook"><b class="q">Why does the approach “give everyone Full Control, then close off what is needed” always fail?</b><p>Because the “closing off” gets forgotten, new folders inherit “open to everyone” rights from the parent folder, and Deny rules end up blocking people nobody expected. A professional administrator goes the opposite way: <b>first everything is closed</b>, then each group gets only the rights it needs (the principle of least privilege). Today you will walk this path step by step.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,48 +664,48 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 13.1 . Abbreviations of the necessary rights</div>
-  <table><thead><tr><th>Symptom</th><th>Name</th><th>Allow What</th></tr></thead><tbody>
-    <tr><td><code>F</code></td><td>Full Control</td><td>All, including change of permissions and ownership</td></tr>
+  <div class="table-wrap"><div class="cap">Table 13.1. icacls permission abbreviations</div>
+  <table><thead><tr><th>Symptom</th><th>Name</th><th>What it allows</th></tr></thead><tbody>
+    <tr><td><code>F</code></td><td>Full Control</td><td>Everything, including changing permissions and taking ownership</td></tr>
     <tr><td><code>M</code></td><td>Modify</td><td>Read, write, create, delete</td></tr>
-    <tr><td><code>RX</code></td><td>Read the ... &amp; Execute the</td><td>View lists, open files and run applications</td></tr>
+    <tr><td><code>RX</code></td><td>Read &amp; Execute</td><td>List contents, open files, run programs</td></tr>
     <tr><td><code>R</code></td><td>Read</td><td>Read-only</td></tr>
-    <tr><td><code>W</code></td><td>Write</td><td>Create a new file/folder, write (unread)</td></tr>
+    <tr><td><code>W</code></td><td>Write</td><td>Create new files/folders, write (without reading)</td></tr>
   </tbody></table></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Effective right (through network)</h4><p>= min(<b>share</b>, <b>NTFS</b>). At each level the permissions of the groups the user belongs to are added together; Deny takes precedence.</p></div>
-    <div class="card"><h4 style="margin-top:0">Policy (recommended by Microsoft)</h4><p>Broad but safe access in the countryside (e.g., to a group of employees <b>Changing ...</b>), and fine-tuning <b>NTFS</b>So you're going to have a single point of control.</p></div>
+    <div class="card"><h4 style="margin-top:0">Effective permission (over the network)</h4><p>= min(<b>share</b>, <b>NTFS</b>). At each level the permissions of the groups the user belongs to are added together; Deny takes precedence.</p></div>
+    <div class="card"><h4 style="margin-top:0">Practical rule (Microsoft recommendation)</h4><p>Give a broad but safe permission on the share (for example, <b>Change</b> to the employees group) and do the fine-grained control in <b>NTFS</b> — that way you manage it in one place.</p></div>
   </div>
 </section>
 
-<section class="sec" data-toc="Common folders are active" data-sub="Practical 13">
+<section class="sec" data-toc="Shared folders in practice" data-sub="Practical 13">
   <h2>Organizing shared folders and access to network resources in a Windows environment</h2>
-  <p class="lead-p">Situation: domain of the khokimiyet <code>HOKIMLIK</code>, file server <b>FS01</b>, folder <code>D:\Shares\Hokimlik</code> And there's four folders inside. <code>GG_Xodimlar</code> (all employees), <code>GG_Moliya</code>, <code>GG_Murojaat</code>, <code>GG_Rahbariyat</code>The policy is in the table below.</p>
-  <div class="table-wrap"><div class="cap">Table 13.2 Access policy (effective right through network)</div>
-  <table><thead><tr><th>Folder</th><th>Chief of Staff</th><th>and (finance)</th><th>The appeal</th><th>Hokim (headquarters)</th></tr></thead><tbody>
-    <tr><td><code>Hokimlik</code> (left)</td><td>read</td><td>read</td><td>read</td><td>read</td></tr>
+  <p class="lead-p">Situation: the city administration's domain <code>HOKIMLIK</code>, file server <b>FS01</b>, folder <code>D:\Shares\Hokimlik</code> with four folders inside. The groups are already set up in AD: <code>GG_Xodimlar</code> (all employees), <code>GG_Moliya</code>, <code>GG_Murojaat</code>, <code>GG_Rahbariyat</code>. The policy is in the table below.</p>
+  <div class="table-wrap"><div class="cap">Table 13.2. Access policy (effective permission over the network)</div>
+  <table><thead><tr><th>Folder</th><th>bobur (employee)</th><th>aziz (finance)</th><th>dilfuza (appeals)</th><th>hokim (management)</th></tr></thead><tbody>
+    <tr><td><code>Hokimlik</code> (root)</td><td>read</td><td>read</td><td>read</td><td>read</td></tr>
     <tr><td><code>Umumiy</code></td><td>transformation</td><td>transformation</td><td>transformation</td><td>transformation</td></tr>
     <tr><td><code>Moliya</code></td><td>no</td><td>transformation</td><td>no</td><td>read</td></tr>
     <tr><td><code>Murojaatlar</code></td><td>no</td><td>no</td><td>transformation</td><td>read</td></tr>
     <tr><td><code>Rahbariyat</code></td><td>no</td><td>no</td><td>no</td><td>transformation</td></tr>
   </tbody></table></div>
-  <p>Additional requirements: <b>Administrator by name</b> and <b>SYSTEM</b> must retain Full Control on all folders (otherwise neither the backup nor the administrator will be able to access); share name <code>Hokimlik</code>, ABE turned on; in the shed <code>Everyone</code>Don't give Full Control to the command.</p>
+  <p>Additional requirements: <b>Administrators</b> and <b>SYSTEM</b> must keep Full Control on all folders (otherwise neither backups nor the administrator can get in); the share name is <code>Hokimlik</code>, with ABE enabled; <code>Everyone</code> must not get Full Control on the share.</p>
 
-  <h3>Example Task 1 Create a Share</h3>
+  <h3>Sample task 1. Creating the share</h3>
   <ol class="steps">
-    <li><div class="st-title">Current state</div><p><code>icacls D:\Shares\Hokimlik</code> — <code>BUILTIN\Users:(I)(OI)(CI)(RX)</code> Inherited from row D:\ now <b>all</b> He can read all the folders.</p></li>
-    <li><div class="st-title">Share ...</div><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code></p></li>
-    <li><div class="st-title">Check</div><p><code>Get-SmbShareAccess -Name Hokimlik</code> Not Everyone, only GG_Employees: Change (and Full if Administrators are needed).</p></li>
+    <li><div class="st-title">Current state</div><p><code>icacls D:\Shares\Hokimlik</code> — the line <code>BUILTIN\Users:(I)(OI)(CI)(RX)</code> is inherited from D:\: right now <b>everyone</b> can read every folder.</p></li>
+    <li><div class="st-title">Share</div><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code></p></li>
+    <li><div class="st-title">Check</div><p><code>Get-SmbShareAccess -Name Hokimlik</code> — no Everyone, only GG_Xodimlar: Change (and Full for Administrators if needed).</p></li>
   </ol>
-  <h3>Model assignment 2 . Termination of inheritance in the root directory</h3>
+  <h3>Sample task 2. Breaking inheritance on the root folder</h3>
   <ol class="steps">
-    <li><div class="st-title">Deprivation of inheritance and fundamental rights</div><p><code>icacls D:\Shares\Hokimlik /inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code> in one commandment: first the inheritance is taken away, then immediately returned to the administrators.</p></li>
-    <li><div class="st-title">Only this folder for staff</div><p><code>icacls D:\Shares\Hokimlik /grant "HOKIMLIK\GG_Xodimlar:RX"</code> Unflagged: sees the root but doesn't move to inner follicles.</p></li>
+    <li><div class="st-title">Removing inheritance and setting the basic rights</div><p><code>icacls D:\Shares\Hokimlik /inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code> — in a single command: inheritance is removed first and rights are immediately returned to the administrators.</p></li>
+    <li><div class="st-title">“This folder only” for employees</div><p><code>icacls D:\Shares\Hokimlik /grant "HOKIMLIK\GG_Xodimlar:RX"</code> — without flags: they see the root, but the right does not carry into the subfolders.</p></li>
     <li><div class="st-title">Department folders</div><p>For example: <code>icacls D:\Shares\Hokimlik\Moliya /grant "HOKIMLIK\GG_Moliya:(OI)(CI)M" /grant "HOKIMLIK\GG_Rahbariyat:(OI)(CI)RX"</code>.</p></li>
   </ol>
 
-  <h3>Laboratory: FS01 console and input matrix</h3>
-  <p>Write commands The matrix is recalculated after each command (effective right over the network). Green follows policy, red differs. <code>icacls</code> (See also <code>/grant</code>, <code>/deny</code>, <code>/remove</code>, <code>/inheritance:r|d|e</code>), <code>New-SmbShare</code>, <code>Grant-SmbShareAccess</code>, <code>Revoke-SmbShareAccess</code>, <code>Set-SmbShare</code>, <code>Get-SmbShare</code>, <code>Get-SmbShareAccess</code>, <code>net share</code>, <code>help</code>.</p>
+  <h3>Lab: the FS01 console and the access matrix</h3>
+  <p>Type the commands — the matrix is recalculated after every command (effective permission over the network). Green means it matches the policy, red means there is a difference. Available commands: <code>icacls</code> (view, <code>/grant</code>, <code>/deny</code>, <code>/remove</code>, <code>/inheritance:r|d|e</code>), <code>New-SmbShare</code>, <code>Grant-SmbShareAccess</code>, <code>Revoke-SmbShareAccess</code>, <code>Set-SmbShare</code>, <code>Get-SmbShare</code>, <code>Get-SmbShareAccess</code>, <code>net share</code>, <code>help</code>.</p>
   <div class="card" id="a13-acl">
     <style>
       #a13-acl .a13-t{background:#012456;border:1px solid #1B2440;border-radius:12px;display:flex;flex-direction:column;height:340px}
@@ -724,15 +724,15 @@ h2{letter-spacing:.01em}
       #a13-acl .a13-ms li:before{content:"○ ";color:var(--muted)} #a13-acl .a13-ms li.ok{color:var(--ok)} #a13-acl .a13-ms li.ok:before{content:"✓ ";color:var(--ok)}
     </style>
     <h4 style="margin-top:0">:ik-papka: FS01 — Administrator: PowerShell</h4>
-    <div class="a13-t"><pre class="a13-o"></pre><div class="a13-in"><span>PS D: \&gt;</span><input aria-label="Command" autocomplete="off" spellcheck="false"></div></div>
+    <div class="a13-t"><pre class="a13-o"></pre><div class="a13-in"><span>PS D:\&gt;</span><input aria-label="Command" autocomplete="off" spellcheck="false"></div></div>
     <div class="table-wrap"><table><thead><tr><th>Folder</th><th>bobur</th><th>aziz</th><th>dilfuza</th><th>hokim</th></tr></thead><tbody class="a13-m"></tbody></table></div>
-    <div class="a13-ms" style="margin-top:10px"><b>Tasks to be performed</b> <span class="a13-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
-      <li data-k="sh">Share ... <code>Hokimlik</code>: ABE enabled, Everyone does not have Full</li>
-      <li data-k="r0">Root: all read</li>
-      <li data-k="r1">General: change all</li>
-      <li data-k="r2">Finance: consistent with policy</li>
-      <li data-k="r3">Addresses: policy-compliant</li>
-      <li data-k="r4">Leadership: consistent with policy</li>
+    <div class="a13-ms" style="margin-top:10px"><b>Tasks</b> <span class="a13-sc" style="float:right;font-family:var(--f-mono)">0 / 7</span><ol>
+      <li data-k="sh">Share <code>Hokimlik</code>: ABE enabled, no Full for Everyone</li>
+      <li data-k="r0">Root: everyone — read</li>
+      <li data-k="r1">Umumiy: everyone — modify</li>
+      <li data-k="r2">Moliya: matches the policy</li>
+      <li data-k="r3">Murojaatlar: matches the policy</li>
+      <li data-k="r4">Rahbariyat: matches the policy</li>
       <li data-k="adm">Administrators: Full Control on all folders</li>
     </ol></div>
   </div>
@@ -818,8 +818,8 @@ h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>User-side: connect network disk</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd computer of the dear</span></div><pre>C:\&gt; net use M: \\FS01\Hokimlik\Moliya /persistent:yes
+  <h3>User side: mapping a network drive</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — aziz's computer</span></div><pre>C:\&gt; net use M: \\FS01\Hokimlik\Moliya /persistent:yes
 The command completed successfully.
 
 C:\&gt; net use
@@ -832,9 +832,9 @@ C:\&gt; dir \\FS01\Hokimlik
 28.11.2026  10:12    &lt;DIR&gt;          Moliya
 28.11.2026  10:12    &lt;DIR&gt;          Umumiy
                0 File(s)              0 bytes</pre></div>
-  <p>Note: ABE is precious because it ' s on <code>Murojaatlar</code> and <code>Rahbariyat</code> and folders <b>not visible at all</b>. In a large organization, instead of manually connecting disks, GPO (User Configuration → Preferences → Windows Settings → Drive Maps) is used and with Item-level targeting only GG_Money members are connected to the M: drive.</p>
+  <p>Note: because ABE is enabled, aziz <b>does not see</b> the <code>Murojaatlar</code> and <code>Rahbariyat</code> folders at all. In a large organisation, instead of mapping drives by hand, GPO is used (User Configuration → Preferences → Windows Settings → Drive Maps), and with “Item-level targeting” the M: drive is mapped only for members of GG_Moliya.</p>
 
-  <h3>Test work: predict first, then check on the console</h3>
+  <h3>Practice tasks: predict first, then check in the console</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"The root of (OI)","task":"<p>Ildizda merosni uzib, <code>/grant \"HOKIMLIK\\GG_Xodimlar:(OI)(CI)RX\"</code> bering (bayroqlar bilan).</p>","predict":{"q":"What can a grandfather do in the financial folder?","o":["Hech narsa","Read permissions inherited from internal folders","O‘zgartira oladi","View list only"],"a":1},"result":"Finance row red: chapter reading","why":"(CI) bayrog‘i ruxsatni barcha ichki papkalarga tarqatadi. Ildiz uchun «faqat shu papka» kerak — bayroqsiz <code>GG_Xodimlar:RX</code>.","more":"Yoki ildizda (OI)(CI) qoldirib, cheklangan papkalarda merosni uzish (<code>/inheritance:r</code>) ham mumkin — ikkala usul ham amalda uchraydi."},
    {"t":"/remove meros qilingan guruhga","task":"<p>Boshlang‘ich holatda <code>icacls D:\\Shares\\Hokimlik\\Moliya /remove Users</code> bajaring.</p>","predict":{"q":"Will the user disappear from the Finance ACL?","o":["Ha","No it (I) inherits, /remove only removes explicit permissions","Papka o‘chadi","Error: Access denied"],"a":1},"result":"<code>BUILTIN\\Users:(I)(OI)(CI)(RX)</code> joyida qoladi","why":"Meros qilingan ruxsat ota papkadan keladi. Uni olib tashlash uchun avval merosni uzish (<code>/inheritance:d</code> yoki <code>:r</code>) kerak."},
@@ -844,9 +844,9 @@ C:\&gt; dir \\FS01\Hokimlik
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">The daily file server administrator helper scripts. easy → hard</p>
+  <p class="lead-p">Everyday helper scripts of a file server administrator. From easy to hard.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Determine the type of share" data-desc="A row of share names (with spaces) for each: ADMIN$, IPC$, PRINT$ and one letter + $ (C$, D$ ...) → NOM: administrative; any other ending in $ → NOM" data-stdin="C$ Hokimlik Moliya$ IPC$ D$ Printerlar">
+  <div class="w-py" id="py-1" data-title="1. Identifying the share type" data-desc="One line with share names (space-separated). For each one: ADMIN$, IPC$, PRINT$ and a single letter + $ (C$, D$ …) → «NOM: ma’muriy»; any other name ending in $ → «NOM: yashirin»; the rest → «NOM: oddiy»." data-stdin="C$ Hokimlik Moliya$ IPC$ D$ Printerlar">
   <script type="text/plain" class="kod">
 for nom in input().split():
     pass
@@ -863,7 +863,7 @@ for nom in input().split():
         print(f"{nom}: oddiy")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. translate the line icacls into Uzbek" data-desc="Line 1: N. Then there are n ACEs, such as HOKIMLIK\GG_FINANCE:{OI}{CI}{M}. For each of them ACCOUNT: RIGHT. Choose the coverage source Right: F → Total Control, M → Modify, RX → Read and execute, R → Read, W → Write; if it is (MONEY) then CALL ahead . OI+CI → folder, inner folders and files, only CI → folder and inner folders, only OI → folder and files, none → only this folder; (IO) if coverage front only inheritance: ." data-stdin="3\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nBUILTIN\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\GG_Xodimlar:(RX)">
+  <div class="w-py" id="py-2" data-title="2. “Translating” an icacls line into Uzbek" data-desc="Line 1: n. Then n ACEs, for example HOKIMLIK\GG_Moliya:(OI)(CI)(M). For each one print «HISOB: HUQUQ | qamrov | manba». Right: F → To‘liq nazorat, M → O‘zgartirish, RX → O‘qish va bajarish, R → O‘qish, W → Yozish; if there is (DENY), put «TAQIQ: » in front. Scope: OI+CI → «papka, ichki papkalar va fayllar», CI only → «papka va ichki papkalar», OI only → «papka va fayllar», neither → «faqat shu papka»; if there is (IO), put «faqat meros: » before the scope. Source: if there is (I) then «meros», otherwise «aniq»." data-stdin="3\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nBUILTIN\Users:(I)(OI)(CI)(RX)\nHOKIMLIK\GG_Xodimlar:(RX)">
   <script type="text/plain" class="kod">
 n = int(input())
 HUQUQ = {"F": "To‘liq nazorat", "M": "O‘zgartirish", "RX": "O‘qish va bajarish", "R": "O‘qish", "W": "Yozish"}
@@ -898,7 +898,7 @@ for _ in range(n):
     print(f"{hisob}: {huquq} | {q} | {manba}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . From policy to executive orders" data-desc="Row 1: the root path. Row 2: n. Then n rows PAPKA GROUP DARAJA (DARAJA: read → RX, change → M, complete → F). For each row: icacls ILDIZ\PAPKA /grant &quot;DOMEN\GURUH:(OI)(CI)X&quot; output in the form; domain HOLD." data-stdin="D:\Shares\Hokimlik\n2\nMoliya GG_Moliya o‘zgartirish\nMoliya GG_Rahbariyat o‘qish">
+  <div class="w-py" id="py-3" data-title="3. From a policy to icacls commands" data-desc="Line 1: the root path. Line 2: n. Then n lines «PAPKA GURUH DARAJA» (DARAJA: o‘qish → RX, o‘zgartirish → M, to‘liq → F). For each line print in the form: icacls ILDIZ\PAPKA /grant &quot;DOMEN\GURUH:(OI)(CI)X&quot;; the domain is HOKIMLIK." data-stdin="D:\Shares\Hokimlik\n2\nMoliya GG_Moliya o‘zgartirish\nMoliya GG_Rahbariyat o‘qish">
   <script type="text/plain" class="kod">
 ildiz = input().strip()
 n = int(input())
@@ -914,7 +914,7 @@ for _ in range(n):
     print(f'icacls {ildiz}\\{papka} /grant "HOKIMLIK\\{guruh}:(OI)(CI){KOD[daraja]}"')
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 . Effective right (share + NTFS + Deny)" data-desc="Row 1: user groups (with spaces). Row 2: share permissions guruh=ReadWhatChangeWhatFull with a comma. Row 3: NTFS permissions guruth=RwhatChangeWhatFullDENY with a comma . Level: no=0, read=1 (Read/R), change=2 (Change/M), full=3 (Full/F). The largest of the member groups is taken at each level; in NTFS, if a member group has DENY then 0. Exit: Share: ..., NTFS: ..., and Through the network: ... (by word of mouth)." data-stdin="GG_Xodimlar GG_Moliya\nGG_Xodimlar=Change\nGG_Xodimlar=R,GG_Moliya=M">
+  <div class="w-py" id="py-4" data-title="4. Effective permission (share + NTFS + Deny)" data-desc="Line 1: the user's groups (space-separated). Line 2: share permissions «guruh=Read|Change|Full», comma-separated. Line 3: NTFS permissions «guruh=R|M|F|DENY», comma-separated. Level: yo‘q=0, o‘qish=1 (Read/R), o‘zgartirish=2 (Change/M), to‘liq=3 (Full/F). In each layer take the highest among the groups the user belongs to; in NTFS, if a member group has DENY — 0. Print: «Share: …», «NTFS: …», «Tarmoq orqali: …» (in words)." data-stdin="GG_Xodimlar GG_Moliya\nGG_Xodimlar=Change\nGG_Xodimlar=R,GG_Moliya=M">
   <script type="text/plain" class="kod">
 NOM = ["yo‘q", "o‘qish", "o‘zgartirish", "to‘liq"]
 guruhlar = set(input().split())
@@ -937,7 +937,7 @@ print("NTFS:", NOM[n])
 print("Tarmoq orqali:", NOM[min(s, n)])
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Network disk scripting" data-desc="Row 1: n number of maps. Then row n GROUND HISTORY WAY. Then user groups (with spaces). For each map to which the user is a member, in the input order, output net use HARF: NO /persistent:yes. If one character appears twice, replace the other with # HISTORY: BUSY, NO connected. At least none of # have disks to connect to." data-stdin="3\nGG_Xodimlar U \\FS01\Hokimlik\Umumiy\nGG_Moliya M \\FS01\Hokimlik\Moliya\nGG_Rahbariyat R \\FS01\Hokimlik\Rahbariyat\nGG_Xodimlar GG_Moliya">
+  <div class="w-py" id="py-5" data-title="5. Network drive script" data-desc="Line 1: n, the number of mappings. Then n lines «GURUH HARF YO‘L». Then the user's groups (space-separated). For every mapping whose group the user belongs to, print «net use HARF: YO‘L /persistent:yes» in input order. If a letter comes up twice, instead of the second print «# HARF: band, YO‘L ulanmadi». If there are none — «# ulanadigan disk yo‘q»." data-stdin="3\nGG_Xodimlar U \\FS01\Hokimlik\Umumiy\nGG_Moliya M \\FS01\Hokimlik\Moliya\nGG_Rahbariyat R \\FS01\Hokimlik\Rahbariyat\nGG_Xodimlar GG_Moliya">
   <script type="text/plain" class="kod">
 n = int(input())
 xarita = [input().split() for _ in range(n)]
@@ -963,7 +963,7 @@ if not bor:
     print("# ulanadigan disk yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Audit of the Minimum Benefits" data-desc="The ACE rows of the icacls output (one ACCOUNT:{flags}{RIGHT} in each row), END at the end. Rules: M or F → RISK: for Everyone, BUILTIN\Users or NT AUTHENTICATED\Users: ACCOUNT RIGHT; ALLOW access to an account whose name does not begin with GG_ or DL_ but starts with HOKIMLIK: ACCOUNT The right is granted to the person. If nothing is found Audit clean." data-stdin="BUILTIN\Administrators:(OI)(CI)(F)\nEveryone:(OI)(CI)(M)\nHOKIMLIK\aziz:(OI)(CI)(M)\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nEND">
+  <div class="w-py" id="py-6" data-title="6. Least privilege audit" data-desc="ACE lines from icacls output (one «HISOB:(bayroqlar)(HUQUQ)» per line), ending with END. Rules: M or F for Everyone, BUILTIN\Users or NT AUTHORITY\Authenticated Users → «XAVF: HISOB — HUQUQ»; a permission for an account that starts with HOKIMLIK\ and whose name does not start with GG_ or DL_ (that is, an individual user) → «ESLATMA: HISOB — huquq shaxsga berilgan». If nothing is found — «Audit toza»." data-stdin="BUILTIN\Administrators:(OI)(CI)(F)\nEveryone:(OI)(CI)(M)\nHOKIMLIK\aziz:(OI)(CI)(M)\nHOKIMLIK\GG_Moliya:(OI)(CI)(M)\nEND">
   <script type="text/plain" class="kod">
 KENG = ("Everyone", "BUILTIN\\Users", "NT AUTHORITY\\Authenticated Users")
 topildi = []
@@ -995,28 +995,28 @@ print("\n".join(topildi) if topildi else "Audit toza")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>/inheritance:r</code> failed to return Administrators/SYSTEM after</td><td>Administrator and backup cannot access the folder</td><td>In one command: <code>/inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code></td></tr>
-    <tr><td>Permission to staff with root (OI) ((CI))</td><td>All partition folders will be opened</td><td>Inheritance on a rootless RX or internal folder</td></tr>
-    <tr><td>Permission granted to the person (GOVERNMENT)</td><td>If the employee is replaced , rights are lost</td><td>Groups only (AGDLP)</td></tr>
-    <tr><td>Share: Everyone Full, Users in NTFS Modify</td><td>Can delete everything over the network</td><td>Specific group in shell, fine control in NTFS</td></tr>
-    <tr><td>Don ' t know the problem with Denny</td><td>Leaders in multiple groups are also blocked</td><td>Deny Better than deny</td></tr>
-    <tr><td>Disable File and Printer Sharing in the firewall</td><td>There's a share, but <code>\\FS01</code> won ' t open</td><td><code>Test-NetConnection FS01 -Port 445</code>Activate the firewall policy (procedure 15)</td></tr>
+    <tr><td>Administrators/SYSTEM not restored after <code>/inheritance:r</code></td><td>The administrator and the backup software cannot access the folder</td><td>In one command: <code>/inheritance:r /grant "Administrators:(OI)(CI)F" /grant "SYSTEM:(OI)(CI)F"</code></td></tr>
+    <tr><td>Granting employees rights with (OI)(CI) on the root</td><td>All department folders end up open</td><td>RX without flags on the root, or break inheritance on the subfolders</td></tr>
+    <tr><td>A permission given to an individual (HOKIMLIK\aziz)</td><td>When staff change, the rights are left “hanging”</td><td>Grant to groups only (AGDLP)</td></tr>
+    <tr><td>Share: Everyone — Full, NTFS: Users — Modify</td><td>Over the network everyone can delete everything</td><td>A specific group on the share, fine-grained control in NTFS</td></tr>
+    <tr><td>“Patching” a problem with Deny</td><td>A manager who is in several groups gets blocked too</td><td>Not granting is better than Deny</td></tr>
+    <tr><td>“File and Printer Sharing” is blocked in the firewall</td><td>The share exists, but <code>\\FS01</code> will not open</td><td><code>Test-NetConnection FS01 -Port 445</code>; enable the firewall rule (Practical class 15)</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: NTFS legacy engine</h3>
-    <p>Write the lab matrix calculation logic in Python (Simplified version) <span class="xp">+ 90 of XP</span></p>
+    <h3>Boss level: an NTFS inheritance engine</h3>
+    <p>Write in Python the logic that calculated the matrix in the lab (a simplified version without Deny) <span class="xp">+90 XP</span></p>
     <ul>
-      <li>Row 1: n folders; then n rows <code>NOM OTA MEROS</code> (Father: <code>-</code> root; MEROS: 1/0). The papules come after the parent papule.</li>
-      <li>Then k; row <code>PAPKA GURUH HUQUQ CI</code> (RIGHT: R, M, F; CI: 1 goes to the inner folder, 0 only that one).</li>
-      <li>Then u; row u <code>The group of USERS is group 1 , group 2</code>.</li>
-      <li>The effective ACEs of the parrot = its own + (where MEROS = 1) those with CI = 1 from the parent ' s effective ACEs (those that are inherited continue with CI = 1).</li>
-      <li>Output: for each user (in order of input) to each folder (in order of output): <code>FOYDALANUVCHI PAPKA: daraja</code>, level no / read / change / complete (the largest by membership groups).</li>
+      <li>Line 1: n folders; then n lines <code>NOM OTA MEROS</code> (OTA: <code>-</code> — root; MEROS: 1/0). Folders come after their parent folder.</li>
+      <li>Then k; k lines <code>PAPKA GURUH HUQUQ CI</code> (HUQUQ: R, M, F; CI: 1 — passes to subfolders, 0 — this folder only).</li>
+      <li>Then u; u lines <code>FOYDALANUVCHI guruh1,guruh2</code>.</li>
+      <li>A folder's effective ACEs = its own + (if MEROS = 1) those of the parent folder's effective ACEs that have CI = 1 (inherited ones carry on with CI = 1).</li>
+      <li>Output: for each user (in input order), each folder (in input order): <code>FOYDALANUVCHI PAPKA: daraja</code>, where daraja is yo‘q / o‘qish / o‘zgartirish / to‘liq (the highest across the user's groups).</li>
     </ul>
-    <div class="w-py" id="py-7" data-title="NTFS legacy engine" data-stdin="3\nIldiz - 1\nMoliya Ildiz 0\nUmumiy Ildiz 1\n4\nIldiz GG_X R 0\nIldiz Admins F 1\nMoliya GG_M M 1\nUmumiy GG_X M 1\n2\nbobur GG_X\naziz GG_X,GG_M" data-rows="20">
+    <div class="w-py" id="py-7" data-title="NTFS inheritance engine" data-stdin="3\nIldiz - 1\nMoliya Ildiz 0\nUmumiy Ildiz 1\n4\nIldiz GG_X R 0\nIldiz Admins F 1\nMoliya GG_M M 1\nUmumiy GG_X M 1\n2\nbobur GG_X\naziz GG_X,GG_M" data-rows="20">
     <script type="text/plain" class="kod">
 n = int(input())
 papkalar = []         # [(nom, ota, meros)]
@@ -1078,43 +1078,43 @@ for ism, gr in foyd:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>With PowerShell, write commands to create and access a share.</summary><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code>; additional <code>Grant-SmbShareAccess</code>, to delete <code>Revoke-SmbShareAccess</code>.</p></details>
-    <details class="qa"><summary>How do you enable and disable NTFS with icacls?</summary><p><code>icacls YO‘L /grant "HISOB:(OI)(CI)M"</code>; replacement <code>/grant:r</code>; removal <code>/remove HISOB</code>; prohibited <code>/deny</code>.</p></details>
-    <details class="qa"><summary>Why do we need OI and CI flags?</summary><p>Specifies the scope of permission inheritance: OI to files, CI to internal folders; unflagged to this folder only.</p></details>
-    <details class="qa"><summary>The two ways and the dangers of inheritance?</summary><p><code>/inheritance:d</code> (stop copying), <code>/inheritance:r</code> Danger Lose both Administrators and SYSTEM permissions</p></details>
-    <details class="qa"><summary>What is an effective right?</summary><p>At each level, member groups are assigned permissions, deny column; share across a network and the topmost layer of NTFS.</p></details>
-    <details class="qa"><summary>What are the ways to connect a network drive to a user?</summary><p><code>net use</code>, <code>New-PSDrive -Persist</code>, Map network drive in Explorer, and centralized GPO Drive Maps (with item-level targeting).</p></details>
-    <details class="qa"><summary>What are the administrative and secret circuits?</summary><p>An administrative creates a system (C$, ADMIN$, IPC$), for administrators only; an ordinary share with the hidden name ending in $, which is not visible on the list but can be accessed by anyone who knows the way and has permissions.</p></details>
-    <details class="qa"><summary>What do you look for when auditing permissions?</summary><p>M or F for Everyone/Users, direct permissions to individuals, unnecessary denial, no Administrators in broken legacy folders.</p></details>
+    <details class="qa"><summary>Write the PowerShell commands for creating a share and granting access to it.</summary><p><code>New-SmbShare -Name Hokimlik -Path D:\Shares\Hokimlik -ChangeAccess "HOKIMLIK\GG_Xodimlar" -FolderEnumerationMode AccessBased</code>; additional <code>Grant-SmbShareAccess</code>, to delete <code>Revoke-SmbShareAccess</code>.</p></details>
+    <details class="qa"><summary>How do you grant and remove an NTFS permission with icacls?</summary><p><code>icacls YO‘L /grant "HISOB:(OI)(CI)M"</code>; replace — <code>/grant:r</code>; remove — <code>/remove HISOB</code>; deny — <code>/deny</code>.</p></details>
+    <details class="qa"><summary>What are the (OI) and (CI) flags for?</summary><p>They define how far a permission is inherited: OI — to files, CI — to subfolders; without flags — this folder only.</p></details>
+    <details class="qa"><summary>What are the two ways of breaking inheritance, and what is the risk?</summary><p><code>/inheritance:d</code> (stops it and keeps a copy), <code>/inheritance:r</code> (removes it). The risk is losing the Administrators and SYSTEM permissions too.</p></details>
+    <details class="qa"><summary>How is the effective permission calculated?</summary><p>At each layer the rights of the member groups add up and Deny takes precedence; over the network it is the stricter of share and NTFS.</p></details>
+    <details class="qa"><summary>What ways are there to map a network drive for a user?</summary><p><code>net use</code>, <code>New-PSDrive -Persist</code>, “Map network drive” in Explorer, and centrally — GPO Drive Maps (with item-level targeting).</p></details>
+    <details class="qa"><summary>What are administrative and hidden shares?</summary><p>Administrative shares are created by the system (C$, ADMIN$, IPC$), for administrators only; a hidden share is an ordinary share whose name ends in $: it does not show in the list, but anyone who knows the path and has rights can open it.</p></details>
+    <details class="qa"><summary>What do you look for in a permissions audit?</summary><p>M or F for Everyone/Users, rights granted directly to individuals, unnecessary Deny entries, and folders with broken inheritance that lack Administrators.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Independently learn practical skills for managing users and groups on Windows Server.</b> (6 hours) For this tutorial: Create AD groups (AGDLPs) in your organization of choice, configure share and NTFS permissions on the file server according to a table of access policies, connect network disks to partitions via GPO, and verify access with one user from each group.</p>
+  <p>Independent study topic from the course syllabus: <b>“Independently performing practical tasks in managing users and groups on Windows Server.”</b> (6 hours). For this practical class: in the organisation of your variant, create AD groups (AGDLP), configure share and NTFS permissions on the file server according to the access policy table, map network drives to departments via GPO and verify access with one user from each group.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Deanship of the University: General, Deanery, Departments (each separately), Students (education only).","Bank branch: General, Credit, Cash, Audit (read only to all), and Management.","Governance: General, Finance, Personnel, Addresses, and Management (as in the lab, with + Personnel).","School: Teachers, Administration, Student assignments (student only writes, teacher reads).","Hospital: General, Registry, Lab results, Chief of Staff.","IT Park startup: Projects (each project is a separate group), Design, Accounting, Templates (read only).","Chain of Internet cafes: Reports (each branch has its own), Central office, Technical service.","Uzum ombori: Smena hisobotlari, Logistika, Ombor, Rahbariyat; smena ustalari faqat o‘z smenasini.","Hotel: Reception, Restaurant, Service, Accounting and General Manager.","Factory: Sketches (engineers M, checks read), Quality Control, Warehouse, and the Office.","Notary office: Archive (read only), Current Affairs, Notaries and Assistants.","College: Directorate, Education Department, Library (read to all), and group leaders."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Access policy table compiled (folders × groups)</td><td>1</td></tr>
-    <tr><td>AD groups are AGDLP-based, with users assigned to the group</td><td>1</td></tr>
-    <tr><td>Compatible with Share + NTFS (with icals output); Administrators/SYSTEM stored</td><td>2</td></tr>
-    <tr><td>GPO connects disks, the ABE is running, screenshots of verification</td><td>1</td></tr>
+    <tr><td>An access policy table (folders × groups) has been drawn up</td><td>1</td></tr>
+    <tr><td>AD groups follow AGDLP, users are assigned to groups</td><td>1</td></tr>
+    <tr><td>Share + NTFS (with icacls output) match the table; Administrators/SYSTEM preserved</td><td>2</td></tr>
+    <tr><td>Drives are mapped by GPO, ABE works, verification screenshots</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Table first</b>Folders × groups × level then commands.</div>
-    <div><b>Share ...</b><code>New-SmbShare</code>: Change to a specific group, ABE enabled, Everyone Full not.</div>
+    <div><b>Table first</b>Folders × groups × level — then the commands.</div>
+    <div><b>Share</b><code>New-SmbShare</code>: Change for a specific group, ABE enabled, no Full for Everyone.</div>
     <div><b>NTFS</b><code>icacls</code>: <code>/grant</code>, <code>/remove</code>, <code>/deny</code>, <code>/inheritance:r|d|e</code>.</div>
-    <div><b>Inheritance</b>(OI) ((CI)) spreads downwards; the flagless is only on this map; (I) has been inherited.</div>
-    <div><b>Security and Safety</b>Returns Administrators and SYSTEM when you quit inheritance.</div>
+    <div><b>Inheritance</b>(OI)(CI) — spreads downward; without flags — this folder only; (I) — inherited.</div>
+    <div><b>Security</b>When breaking inheritance, restore Administrators and SYSTEM.</div>
     <div><b>Effective permission</b>Over the network = min(share, NTFS); Deny takes precedence, but use it sparingly.</div>
     <div><b>User side</b><code>net use</code> or GPO Drive Maps.</div>
-    <div><b>Audit of</b>Broad group M/F and personal permissions are the first things to check.</div>
+    <div><b>Audit</b>M/F for broad groups and individual permissions are the first things to check.</div>
   </div>
 </section>
 <section class="final" id="natija">

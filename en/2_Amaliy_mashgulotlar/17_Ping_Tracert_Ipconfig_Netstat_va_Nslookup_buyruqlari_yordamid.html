@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "amaliy", "num": 17, "prog": "tmb", "title": "Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands", "lead": "Five commands — <code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>netstat</code> and <code>nslookup</code> — are a network administrator's “stethoscope”. They are on every Windows computer, need no installation and localise most problems within 5 minutes. In this lesson you will use them with realistic output in a simulator of a university lab computer, diagnose three “broken” computers and write Python scripts that analyse the output automatically.", "duration": "2 academic hours (80 minutes)", "goals": ["From the ipconfig /all output you can read IP, mask, gateway, DNS, MAC and DHCP data, use /release, /renew, /flushdns", "ping parameters (-n, -l, -t, -a) to check connection loss and delay", "tracert lets you determine the packet path and where the delay is increasing", "With netstat -ano and tasklist, you can find open ports, connections, and related processes", "nslookup allows you to test another DNS server by requesting A and MX records", "You can diagnose APIPA, DNS and gateway problems in an out-of-body order."], "plan": ["Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands"], "file": "17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "amaliy", "num": 17, "prog": "tmb", "title": "Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands", "lead": "Five commands — <code>ipconfig</code>, <code>ping</code>, <code>tracert</code>, <code>netstat</code> and <code>nslookup</code> — are a network administrator's “stethoscope”. They are on every Windows computer, need no installation and localise most problems within 5 minutes. In this lesson you will use them with realistic output in a simulator of a university lab computer, diagnose three “broken” computers and write Python scripts that analyse the output automatically.", "duration": "2 academic hours (80 minutes)", "goals": ["read the IP, mask, gateway, DNS, MAC and DHCP details from ipconfig /all output and use /release, /renew and /flushdns", "check connectivity, loss and delay with the ping options (-n, -l, -t, -a)", "use tracert to find the path of a packet and where the delay grows", "find open ports, connections and the processes that own them with netstat -ano and tasklist", "query A and MX records with nslookup and test another DNS server", "diagnose “from the inside out” and tell APIPA, DNS and gateway problems apart"], "plan": ["Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands"], "file": "17_Ping_Tracert_Ipconfig_Netstat_va_Nslookup_buyruqlari_yordamid.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">17</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>From the ipconfig /all output you can read IP, mask, gateway, DNS, MAC and DHCP data, use /release, /renew, /flushdns</li><li>ping parameters (-n, -l, -t, -a) to check connection loss and delay</li><li>tracert lets you determine the packet path and where the delay is increasing</li><li>With netstat -ano and tasklist, you can find open ports, connections, and related processes</li><li>nslookup allows you to test another DNS server by requesting A and MX records</li><li>You can diagnose APIPA, DNS and gateway problems in an out-of-body order.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands</li></ol></div></div><div class="pyto"><p>Golden order: <b>ipconfig → ping 127.0.0.1 → ping your IP → ping the gateway → ping 8.8.8.8 → nslookup → tracert</b>The problem lies in the step that you're at, so don't disrupt it and it will take two minutes to diagnose.</p></div></section>
-<div class="hook"><b class="q">How many reasons can there be to complain about "no internet"?</b><p>The cable is out, the DHCP server isn't responding, the gateway is faulty, the DNS is down, the ISP is down, the firewall is blocking, the proxy in the browser... Dozens of reasons but you only need five commands to tell them apart. Each command answers one question: Do I have a goal? Am I reaching it? In what way? With whom am I talking? Is my name becoming a destination?</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>read the IP, mask, gateway, DNS, MAC and DHCP details from ipconfig /all output and use /release, /renew and /flushdns</li><li>check connectivity, loss and delay with the ping options (-n, -l, -t, -a)</li><li>use tracert to find the path of a packet and where the delay grows</li><li>find open ports, connections and the processes that own them with netstat -ano and tasklist</li><li>query A and MX records with nslookup and test another DNS server</li><li>diagnose “from the inside out” and tell APIPA, DNS and gateway problems apart</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands</li></ol></div></div><div class="pyto"><p>The golden order: <b>ipconfig → ping 127.0.0.1 → ping your own IP → ping the gateway → ping 8.8.8.8 → nslookup → tracert</b>. The step where it “breaks” is where the problem is. Do not break the order, and the diagnosis takes 2 minutes.</p></div></section>
+<div class="hook"><b class="q">How many causes can the complaint “there's no Internet” have?</b><p>The cable has come out, the DHCP server is not responding, the gateway is wrong, DNS is down, the provider is disconnected, the firewall is blocking, the browser has a proxy… Dozens of causes — but only five commands are needed to tell them apart. Each command answers one question: “do I have an address?”, “am I getting through?”, “by which route?”, “who am I talking to?”, “is the name turning into an address?”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,13 +664,13 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 17.1: The five commandments the five questions</div>
-  <table><thead><tr><th>Command</th><th>Question</th><th>Important keys</th><th>The Linux counterpart</th></tr></thead><tbody>
-    <tr><td><code>ipconfig</code></td><td>What's my address, what's my mask, what's my lock, what's my DNA?</td><td><code>/all /release /renew /flushdns /displaydns</code></td><td><code>ip a</code>, <code>ip r</code>, <code>resolvectl status</code></td></tr>
-    <tr><td><code>ping</code></td><td>Am I reaching the host, how long will it take?</td><td><code>-n 10</code> (number), <code>-t</code> (continuously), <code>-l 1400</code> (volume) and <code>-a</code> (determination of the name), <code>-f</code> (division)</td><td><code>ping -c 10</code></td></tr>
-    <tr><td><code>tracert</code></td><td>Which way does the package stop?</td><td><code>-d</code> (without names, fast), <code>-h 15</code> (max. hop)</td><td><code>traceroute</code>, <code>mtr</code></td></tr>
-    <tr><td><code>netstat</code></td><td>Who am I connected to, which ports are open?</td><td><code>-a -n -o -b -r -e</code></td><td><code>ss -tulpn</code></td></tr>
-    <tr><td><code>nslookup</code></td><td>Is the name being converted to a valid IP?</td><td><code>-type=mx</code>, <code>nslookup nom 8.8.8.8</code></td><td><code>dig</code>, <code>host</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 17.1. Five commands — five questions</div>
+  <table><thead><tr><th>Command</th><th>Question</th><th>Important switches</th><th>Linux equivalent</th></tr></thead><tbody>
+    <tr><td><code>ipconfig</code></td><td>What are my address, mask, gateway and DNS?</td><td><code>/all /release /renew /flushdns /displaydns</code></td><td><code>ip a</code>, <code>ip r</code>, <code>resolvectl status</code></td></tr>
+    <tr><td><code>ping</code></td><td>Am I reaching the host, and how fast?</td><td><code>-n 10</code> (count), <code>-t</code> (non-stop), <code>-l 1400</code> (size), <code>-a</code> (resolve the name), <code>-f</code> (don't fragment)</td><td><code>ping -c 10</code></td></tr>
+    <tr><td><code>tracert</code></td><td>Which way does the packet go, and where does it stop?</td><td><code>-d</code> (no names, fast), <code>-h 15</code> (max. hops)</td><td><code>traceroute</code>, <code>mtr</code></td></tr>
+    <tr><td><code>netstat</code></td><td>Who am I connected to, and which ports are open?</td><td><code>-a -n -o -b -r -e</code></td><td><code>ss -tulpn</code></td></tr>
+    <tr><td><code>nslookup</code></td><td>Is the name resolving to the correct IP?</td><td><code>-type=mx</code>, <code>nslookup nom 8.8.8.8</code></td><td><code>dig</code>, <code>host</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"If ping doesn't respond, the host must be off.","a":false,"e":"It is blocked by the ICMP firewall on most servers (and by default in Windows). Port check required: Test-NetConnection -Port."},
@@ -682,21 +682,21 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Diagnostics with commands" data-sub="Practical 17">
   <h2>Diagnosing the network with the Ping, Tracert, Ipconfig, Netstat and Nslookup commands</h2>
-  <p class="lead-p">Laboratory computer: <code>ADU-LAB-PC07</code>. Intra-university services: HEMIS (including <code>hemis.adu.uz</code>, DNS <code>dns1.adu.uz</code>, post office <code>mail.adu.uz</code>.</p>
+  <p class="lead-p">Lab computer: <code>ADU-LAB-PC07</code>. The university's internal services: HEMIS — <code>hemis.adu.uz</code>, DNS — <code>dns1.adu.uz</code>, mail — <code>mail.adu.uz</code>.</p>
 
-  <h3>Model assignment 1 . The standard diagnostic procedure is</h3>
+  <h3>Sample task 1. The standard diagnostic sequence</h3>
   <ol class="steps">
-    <li><div class="st-title">ipconfig /all</div><p>Is the IPv4 address 169.254.x.x? Does it have a mask, gateway and DNS? DHCP Enabled and what is the lease term?</p></li>
-    <li><div class="st-title">ping 127.0.0.1</div><p>Checks the TCP/IP stack. If not working <code>netsh int ip reset</code>I'm the driver.</p></li>
-    <li><div class="st-title">ping lock</div><p>Is the local network (cable, switch, VLAN) working? Destination host unreachable No gateway or incorrect.</p></li>
-    <li><div class="st-title">ping 8.8.8.8</div><p>Are you browsing the Internet using IP? If it works, but sites don't open, switch to DNS.</p></li>
-    <li><div class="st-title">nslookup name</div><p>Identifying a name? Timeout DNS server is not responding; <code>nslookup nom 8.8.8.8</code> Try another server.</p></li>
-    <li><div class="st-title">tracert -d address</div><p>So if you've got a problem, or the latency is increasing dramatically, you can send it to your ISP as evidence.</p></li>
-    <li><div class="st-title">netstat is</div><p>Is the application connecting, is the port listening, are there any unknown external connections?</p></li>
+    <li><div class="st-title">ipconfig /all</div><p>Is the IPv4 address not 169.254.x.x? Are there a mask, gateway and DNS? What are DHCP Enabled and the Lease time?</p></li>
+    <li><div class="st-title">ping 127.0.0.1</div><p>It checks the TCP/IP stack. If it fails — <code>netsh int ip reset</code>, the driver.</p></li>
+    <li><div class="st-title">ping the gateway</div><p>Is the local network (cable, switch, VLAN) working? “Destination host unreachable” — the gateway is missing or wrong.</p></li>
+    <li><div class="st-title">ping 8.8.8.8</div><p>Are you reaching the Internet at the IP level? If it works but sites do not open — move on to DNS.</p></li>
+    <li><div class="st-title">nslookup name</div><p>Is the name resolving? Timeout — the DNS server is not responding; try another server with <code>nslookup nom 8.8.8.8</code>.</p></li>
+    <li><div class="st-title">tracert -d address</div><p>Where does it stop, or where does the delay rise sharply? The result can be sent to the provider as evidence.</p></li>
+    <li><div class="st-title">netstat -ano</div><p>Is the application connecting, is the port listening, are there unfamiliar external connections?</p></li>
   </ol>
 
-  <h3>Laboratory: command line simulator</h3>
-  <p>Write commands to the console as you would in Windows (<code>help</code> list, ↑/↓ date, <code>cls</code> Clean up). Switch the computer state using the buttons above: Normal and three broken scenarios. Search for answers to the questions below from the console and type them in will be checked automatically.</p>
+  <h3>Lab: command line simulator</h3>
+  <p>Type commands into the console just as in Windows (<code>help</code> — list, ↑/↓ — history, <code>cls</code> — clear). Use the buttons above to switch the computer's state: “Normal” and three broken scenarios. Find the answers to the questions below in the console and type them in — they are checked automatically.</p>
   <div class="card" id="a17-cmd">
     <style>
       #a17-cmd .a17-sc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -712,7 +712,7 @@ h2{letter-spacing:.01em}
       #a17-cmd .a17-st{font:700 1rem var(--f-mono);text-align:center}
       #a17-cmd .a17-sum{font:700 .95rem var(--f-mono);margin-top:10px}
     </style>
-    <div class="a17-sc"><button class="btn sm on" type="button" data-s="0">Normal</button><button class="btn sm" type="button" data-s="1">Problem A is</button><button class="btn sm" type="button" data-s="2">Problem B is</button><button class="btn sm" type="button" data-s="3">The problem is C</button></div>
+    <div class="a17-sc"><button class="btn sm on" type="button" data-s="0">Normal</button><button class="btn sm" type="button" data-s="1">Problem A</button><button class="btn sm" type="button" data-s="2">Problem B</button><button class="btn sm" type="button" data-s="3">Problem C</button></div>
     <div class="a17-term"><div class="a17-out"></div><div class="a17-line"><span class="a17-pr">C:\Users\talaba&gt;</span><input class="a17-in" spellcheck="false" autocomplete="off" aria-label="cmd command"></div></div>
     <div class="a17-q"></div>
     <div class="a17-sum"></div>
@@ -878,10 +878,10 @@ h2{letter-spacing:.01em}
     qa();
   })();
   </script>
-  <div class="callout tip"><span class="ct">netstat and PID: hunt for suspicious connections</span><p>The Normal state <code>netstat -ano</code> carefully consider the outcome: <code>45.141.84.12:4444</code> Unknown external address and unusual port. <code>tasklist /fi "pid eq …"</code> this will show the name of the process <code>svchost.exe</code> In the real world, this is a Trojan symbol that means you have to disconnect your computer from the network and report it to security.</p></div>
+  <div class="callout tip"><span class="ct">netstat and PID: hunting a suspicious connection</span><p>Look carefully at the output of <code>netstat -ano</code> in the “Normal” state: <code>45.141.84.12:4444</code> is an unfamiliar external address with an unusual port. <code>tasklist /fi "pid eq …"</code> shows the name of this process — made to look like <code>svchost.exe</code>, but with a “0” written instead of the “o”. In real life this is a sign of a trojan: disconnect the computer from the network and report it to the security department.</p></div>
 
-  <h3>Example assignment 2 Alternatives to Linux</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>students@ubuntu: ~$</span></div><pre>$ ip -4 addr show eth0 | grep inet
+  <h3>Sample task 2. The Linux equivalents</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>talaba@ubuntu:~$</span></div><pre>$ ip -4 addr show eth0 | grep inet
     inet 10.10.20.46/24 brd 10.10.20.255 scope global dynamic eth0
 $ ip route | grep default
 default via 10.10.20.1 dev eth0 proto dhcp metric 100
@@ -894,7 +894,7 @@ tcp   LISTEN 0  128   0.0.0.0:22    0.0.0.0:*   users:(("sshd",pid=812,fd=3))
 $ dig +short MX adu.uz
 10 mail.adu.uz.
 $ resolvectl status | grep "DNS Servers"</pre></div>
-  <p>In the Linux ping <code>mdev</code> is the mean deviation of delays, a measure of jitter. Windows ping doesn't show it.</p>
+  <p><code>mdev</code> in Linux ping is the average deviation of the delays, that is, one measure of jitter. Windows ping does not show it.</p>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Check in the simulator"><script type="application/json">
@@ -906,9 +906,9 @@ $ resolvectl status | grep "DNS Servers"</pre></div>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">19: questions and diagnoses in the simulator (automatically checked). 1012: scripts that automatically analyze outputs.</p>
+  <p class="lead-p">1–9: questions and diagnoses in the simulator (checked automatically). 10–12: scripts that parse outputs automatically.</p>
 
-  <div class="w-py" id="py-1" data-title="10 ipconfig analyzer" data-desc="Input: IPv4 Address, Subnet Mask, Default Gateway rows (in ipconfig format with dots and :; the gateway may be empty). Output: 1) Network: X/Y (with an IP address); 2) APIPA if the address is 169.254.0.0/16 DHCP not working, otherwise the gateway is empty There is no gateway, if it's on this network The gateway is correct, or else It's on another network!" data-stdin="   IPv4 Address. . . . . . . . . . . : 10.10.20.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.10.20.1">
+  <div class="w-py" id="py-1" data-title="10. ipconfig analyser" data-desc="Input: the lines «IPv4 Address», «Subnet Mask», «Default Gateway» (in ipconfig format, with dots and «:»; the gateway may be empty). Print: 1) «Tarmoq: X/Y» (using ipaddress); 2) if the address is in 169.254.0.0/16 — «APIPA: DHCP ishlamagan», otherwise if the gateway is empty — «Shlyuz yo‘q», if the gateway is in this network — «Shlyuz to‘g‘ri», if not — «Shlyuz boshqa tarmoqda!»." data-stdin="   IPv4 Address. . . . . . . . . . . : 10.10.20.45\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 10.10.20.1">
   <script type="text/plain" class="kod">
 import ipaddress
 ip = input().split(":")[1].strip()
@@ -932,7 +932,7 @@ else:
     print("Shlyuz boshqa tarmoqda!")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="11. tracert analyst" data-desc="The first row is N, then the tracer has N rows: number t1 t2 t3 address, where t number,&lt;Take the mean of the values that responded for each hop (when all * are hops unanswered). Find the largest increase between consecutive hops that answered. Output: Unanswered hops: K and Largest jump: A -> B hop (+X ms) (X 1 room). If the answer is less than 2, then the second row Insufficient data for analysis." data-stdin="7\n1 <1 <1 <1 10.10.20.1\n2 1 1 1 10.10.0.254\n3 4 3 4 100.64.12.1\n4 * * * Request\n5 11 12 11 100.64.0.5\n6 27 27 28 72.14.214.10\n7 28 27 28 8.8.8.8" data-rows="14">
+  <div class="w-py" id="py-2" data-title="11. tracert analyser" data-desc="The first line holds N, followed by N tracert hop lines: «raqam t1 t2 t3 manzil», where t is a number, «&lt;1» (count as 1) or «*». For each hop take the average of the values that replied (if all are * — the hop did not reply). Find the largest increase between consecutive replying hops. Print: «Javobsiz hoplar: K» and «Eng katta sakrash: A -> B hop (+X ms)» (X to 1 decimal place). If fewer than 2 hops replied, the second line is «Tahlil uchun ma’lumot yetarli emas»." data-stdin="7\n1 <1 <1 <1 10.10.20.1\n2 1 1 1 10.10.0.254\n3 4 3 4 100.64.12.1\n4 * * * Request\n5 11 12 11 100.64.0.5\n6 27 27 28 72.14.214.10\n7 28 27 28 8.8.8.8" data-rows="14">
   <script type="text/plain" class="kod">
 n = int(input())
 hoplar = []
@@ -968,7 +968,7 @@ else:
     print(f"Eng katta sakrash: {eng[0]} -> {eng[1]} hop (+{eng[2]:.1f} ms)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="12. netstat - the auditor" data-desc="The first row is N, followed by the next line of netstat -ano's N rows (Proto, Local, Foreign, [State], PID). Output: 1) Listening TCP ports: ... LISTENING state local ports, in ascending order, with no duplicates, commas and spaces; 2) for each ESTABLISHED connection if external IP is not private: Output: IP:port (PID N) (in order of entry). If there is no external connection No external connection." data-stdin="6\nTCP 0.0.0.0:445 0.0.0.0:0 LISTENING 4\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1288\nTCP 10.10.20.45:139 0.0.0.0:0 LISTENING 4\nTCP 10.10.20.45:50110 10.10.1.10:443 ESTABLISHED 7720\nTCP 10.10.20.45:50144 45.141.84.12:4444 ESTABLISHED 6620\nUDP 0.0.0.0:5353 *:* 2210" data-rows="14">
+  <div class="w-py" id="py-3" data-title="12. netstat -ano auditor" data-desc="The first line holds N, followed by N lines of netstat -ano (Proto, Local, Foreign, [State], PID). Print: 1) «Tinglayotgan TCP portlar: …» — local ports in LISTENING state, in increasing order, without repeats, separated by a comma and a space; 2) for each ESTABLISHED connection whose external IP is not private: «Tashqi: IP:port (PID N)» (in input order). If there are no external connections — «Tashqi ulanish yo‘q»." data-stdin="6\nTCP 0.0.0.0:445 0.0.0.0:0 LISTENING 4\nTCP 0.0.0.0:3389 0.0.0.0:0 LISTENING 1288\nTCP 10.10.20.45:139 0.0.0.0:0 LISTENING 4\nTCP 10.10.20.45:50110 10.10.1.10:443 ESTABLISHED 7720\nTCP 10.10.20.45:50144 45.141.84.12:4444 ESTABLISHED 6620\nUDP 0.0.0.0:5353 *:* 2210" data-rows="14">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1003,21 +1003,21 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Immediately <code>ping google.com</code> start from</td><td>If not working DNS, gateway, cable, unknown</td><td>From inside to outside: 127.0.0.1 → gateway → 8.8.8.8 → name</td></tr>
-    <tr><td>If ping is not responding , infer server down</td><td>ICMP may be blocked by the firewall</td><td><code>Test-NetConnection srv -Port 443</code></td></tr>
-    <tr><td>Fear of a single * * * line in the tracer</td><td>Unfounded complaint to the provider</td><td>The path works if the following hops respond</td></tr>
-    <tr><td><code>netstat -b</code> with a normal user</td><td>The requested operation requires elevation</td><td>Open cmd as administrator or <code>-ano</code> + <code>tasklist</code></td></tr>
-    <tr><td>DNS settings changed, but cache not cleared</td><td>The old (incorrect) answer returns</td><td><code>ipconfig /flushdns</code></td></tr>
-    <tr><td>On a computer with a static IP <code>ipconfig /renew</code></td><td>no adapter is in the state permissible</td><td>Check static settings in adapter properties</td></tr>
+    <tr><td>Starting straight away with <code>ping google.com</code></td><td>If it fails, you do not know whether it is DNS, the gateway or the cable</td><td>From the inside out: 127.0.0.1 → gateway → 8.8.8.8 → name</td></tr>
+    <tr><td>Concluding “the server is down” because ping gets no reply</td><td>ICMP may be blocked in a firewall</td><td><code>Test-NetConnection srv -Port 443</code></td></tr>
+    <tr><td>Panicking over a single “* * *” line in tracert</td><td>A groundless complaint to the provider</td><td>If the following hops reply, the path works</td></tr>
+    <tr><td><code>netstat -b</code> as a standard user</td><td>“The requested operation requires elevation”</td><td>Open cmd as administrator, or use <code>-ano</code> + <code>tasklist</code></td></tr>
+    <tr><td>DNS settings were changed but the cache was not flushed</td><td>The old (wrong) answer keeps coming back</td><td><code>ipconfig /flushdns</code></td></tr>
+    <tr><td><code>ipconfig /renew</code> on a computer with a static IP</td><td>“no adapter is in the state permissible”</td><td>Check the static configuration in the adapter properties</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: automatically diagnosed</h3>
-    <p>Helpdesk script: collects 5 test results on the user ' s computer (each <code>kalit=qiymat</code> in the following order: <code>loopback=ok|fail</code>, <code>ip=normal|apipa|none</code>, <code>gateway=ok|fail</code>, <code>internet=ok|fail</code> (ping 8.8.8.8), <code>dns=ok|fail</code>. Diagnostic rules (first matched): loopback fail → <code>TCP/IP steki buzilgan</code>; none of ip → <code>Adapter is unplugged or no cable connected</code>; the string apipa → <code>DHCP ishlamagan</code>; gateway fail → <code>Local network or gateway issue</code>; internet fail → <code>Provider or border router issue</code>; dns fail → <code>DNS muammosi</code>; otherwise → <code>Network is working: check the app or browser</code>So there's a bunch of computers at the entrance, starting with number K and then each computer has five rows. <code>PC-i: tashxis</code>. <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-4" data-title="Automatically Diagnostic" data-stdin="2\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=fail\nloopback=ok\nip=apipa\ngateway=fail\ninternet=fail\ndns=fail" data-rows="16">
+    <h3>Boss level: automatic diagnostician</h3>
+    <p>A helpdesk script: 5 test results are collected on a user's computer (each on a <code>kalit=qiymat</code> line, in this order): <code>loopback=ok|fail</code>, <code>ip=normal|apipa|none</code>, <code>gateway=ok|fail</code>, <code>internet=ok|fail</code> (ping 8.8.8.8), <code>dns=ok|fail</code>. Diagnosis rules (first match wins): loopback fail → <code>TCP/IP steki buzilgan</code>; ip none → <code>Adapter o‘chiq yoki kabel ulanmagan</code>; ip apipa → <code>DHCP ishlamagan</code>; gateway fail → <code>Lokal tarmoq yoki shlyuz muammosi</code>; internet fail → <code>Provayder yoki chegaraviy router muammosi</code>; dns fail → <code>DNS muammosi</code>; otherwise → <code>Tarmoq ishlayapti: ilova yoki brauzerni tekshiring</code>. The input holds several computers: first the number K, then 5 lines for each. For each computer print <code>PC-i: tashxis</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-4" data-title="Automatic diagnostician" data-stdin="2\nloopback=ok\nip=normal\ngateway=ok\ninternet=ok\ndns=fail\nloopback=ok\nip=apipa\ngateway=fail\ninternet=fail\ndns=fail" data-rows="16">
     <script type="text/plain" class="kod">
 k = int(input())
 for i in range(1, k + 1):
@@ -1068,50 +1068,50 @@ for i in range(1, k + 1):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What information is most important for the diagnosis when ipconfig /all comes out?</summary><p>IPv4 address (whether or not 169.254), mask, Default Gateway, DNS Servers, DHCP Enabled/DHCP Server, Lease term, Physical Address (MAC), and so on.</p></details>
-    <details class="qa"><summary>What are ipconfig /release and /renew used for?</summary><p>Release and re-request a DHCP derived address to get new settings or check for DHCP performance.</p></details>
-    <details class="qa"><summary>What's the difference between "Request timed out" and "Destination host unreachable"?</summary><p>Timeout No response (host open, ICMP blocked, lost in path); unreachable Local computer or router could not find the path to the destination (e.g., no gateway/ARP is not responding).</p></details>
-    <details class="qa"><summary>How does tracert work?</summary><p>Sends packets that are TTL 1, 2, 3...; each router with a TTL expired returns ICMP Time Exceeded so every hop and its delay on the path is detected.</p></details>
-    <details class="qa"><summary>What do the netstat -ano keys mean?</summary><p>-a all connections and listening ports, -n numeric view (without names), -o PID column.</p></details>
-    <details class="qa"><summary>How do you detect a suspicious external connection, and what do you do?</summary><p>netstat - an unknown external IP address and a strange port, process name with tasklist; disconnect the computer from the network, message security department, check with antivirus/EDR.</p></details>
-    <details class="qa"><summary>How do you localize a DNS problem with nslookup?</summary><p>A request with a standard server is → timeout, and (<code>nslookup nom 8.8.8.8</code> or internal secondary DNS) → if the response comes in, it's either a problem with the first server or the client configuration.</p></details>
-    <details class="qa"><summary>What are the Linux alternatives to Windows commands?</summary><p>ipconfig → ip a / ip r; ping → ping -c; tracert → traceroute/mtr; netstat → ss -tulpn; nslookup → dig/host.  I've used this command to configure an IP address.</p></details>
+    <details class="qa"><summary>Which data in ipconfig /all output matter most for diagnostics?</summary><p>The IPv4 address (not 169.254), mask, Default Gateway, DNS Servers, DHCP Enabled/DHCP Server, Lease time, Physical Address (MAC).</p></details>
+    <details class="qa"><summary>What are ipconfig /release and /renew used for?</summary><p>To release the address obtained from DHCP and request it again — to get new settings or check that DHCP works.</p></details>
+    <details class="qa"><summary>What is the difference between “Request timed out” and “Destination host unreachable”?</summary><p>Timeout — no reply came (the host is off, ICMP is blocked, the packet was lost on the way); unreachable — the local computer or a router could not find a route to the address (for example, no gateway or ARP unanswered).</p></details>
+    <details class="qa"><summary>How does tracert work?</summary><p>It sends packets with TTL 1, 2, 3…; every router where the TTL expires returns ICMP Time Exceeded — this way each hop on the path and its delay are found.</p></details>
+    <details class="qa"><summary>What do the netstat -ano switches mean?</summary><p>-a — all connections and listening ports, -n — numeric form (no names), -o — the PID column.</p></details>
+    <details class="qa"><summary>How do you identify a suspicious external connection, and what do you do?</summary><p>An unfamiliar external IP and unusual port in netstat -ano, the process name via tasklist; disconnect the computer from the network, notify the security department, scan with antivirus/EDR.</p></details>
+    <details class="qa"><summary>How do you localise a DNS problem with nslookup?</summary><p>Query with the default server → if it times out, query another server (<code>nslookup nom 8.8.8.8</code> or the internal secondary DNS) → if an answer comes, the problem is in the first server or the client's settings.</p></details>
+    <details class="qa"><summary>Name the Linux equivalents of the Windows commands.</summary><p>ipconfig → ip a / ip r; ping → ping -c; tracert → traceroute/mtr; netstat → ss -tulpn; nslookup → dig/host.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Practical work on network monitoring and diagnostics tools (Wireshark, PRTG, Nagios).</b> (6 hours)</p>
+  <p>Independent study topic from the course syllabus: <b>“Practical work with network monitoring and diagnostic tools (Wireshark, PRTG, Nagios).”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>On your computer, run each of the five commands with at least two different keys and annotate the results in a table.</li>
-    <li>For the addresses in your variant (s) <code>ping -n 20</code> and <code>tracert -d</code> Take the results, calculate the loss, jitter and maximum delay jump with the scripts in the class.</li>
-    <li>And then you can turn on Wireshark. <code>nslookup</code> and <code>ping</code> Find packets (dns, icmp filters) Specify the command and packet compatibility.</li>
-    <li>Draw a diagnostic flow chart: symptom → command → result → next step.</li>
+    <li>On your own computer, run each of the five commands with at least 2 different switches and enter the results in a table with explanations.</li>
+    <li>For the address(es) of your variant, obtain the results of <code>ping -n 20</code> and <code>tracert -d</code> and calculate the loss, jitter and largest delay jump with the scripts from the lesson.</li>
+    <li>With Wireshark running at the same time, find the <code>nslookup</code> and <code>ping</code> packets (dns and icmp filters) — show how the commands correspond to the packets.</li>
+    <li>Draw a diagnostic “road map” (flowchart): symptom → command → result → next step.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["adu.uz va universitet ichki DNS serveri: A va MX yozuvlari, javob vaqti","Mahalliy provayder shlyuzi va 8.8.8.8: kechikish va jitter taqqoslash","my.gov.uz: tracert -d, eng katta sakrash qaysi hop’da","Ikki xil DNS (provayder va 1.1.1.1) javob vaqtlarini nslookup bilan taqqoslash","Your home Wi-Fi and mobile internet (hotspot): loss and jitter with ping -n 50","netstat -ano: all listening ports on your computer and their programs","Follow the ipconfig /release and /renew processes in Wireshark (dhcp filter)","64, 512, 1400, 1472 byte packets with ping -l: change in delay and MTU test with -f","Online game server (or site in a remote country): tracert and latency analysis","ipconfig / displaydns and / flushdns: track the TTL of cache","arp -a: list of devices on the local network and identify MAC manufacturers","netstat -ano: detects new external connections when opening Telegram/YouTube"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The five commandments are correctly executed and explained in different keys</td><td>1</td></tr>
-    <tr><td>Variant-specific measurements and scripted calculations</td><td>1</td></tr>
-    <tr><td>Wireshark shows command packages</td><td>1</td></tr>
-    <tr><td>Diagnostic roadmap is logical and complete</td><td>1</td></tr>
-    <tr><td>Report quality and protection</td><td>1</td></tr>
+    <tr><td>The five commands are run correctly with different switches and explained</td><td>1</td></tr>
+    <tr><td>Measurements for the variant and indicators calculated by script</td><td>1</td></tr>
+    <tr><td>The packets of the commands are shown in Wireshark</td><td>1</td></tr>
+    <tr><td>The diagnostic road map is logical and complete</td><td>1</td></tr>
+    <tr><td>Report quality and defence</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>config name</b>Address, mask, gateway, DNS, MAC, DHCP; /release, /renew, and /flushdns.</div>
-    <div><b>ping name</b>Connection and RTT; -n, -l, -t, -a. Timeout ≠ host is open.</div>
-    <div><b>the tracert</b>The road and the delay jump; one * * * is not yet a break.</div>
-    <div><b>from netstat</b>-ano: a program with ports, connections, PID → task list.</div>
-    <div><b>nslookup is</b>A, MX; comparison to another server isolates the DNS problem.</div>
-    <div><b>The procedure</b>127.0.0.1 → own IP → gateway → 8.8.8.8 → name → tracert.</div>
-    <div><b>The characters</b>169.254 DHCP; unreachable gateway; timeout DNS DNS server.</div>
-    <div><b>Automated</b>The output is analyzed by the script helpdesk speeds up.</div>
+    <div><b>ipconfig</b>Address, mask, gateway, DNS, MAC, DHCP; /release, /renew, /flushdns.</div>
+    <div><b>ping</b>Connectivity and RTT; -n, -l, -t, -a. Timeout ≠ the host is off.</div>
+    <div><b>tracert</b>The route and delay jumps; a single “* * *” is not yet a break.</div>
+    <div><b>netstat</b>-ano: ports, connections, PID → the program via tasklist.</div>
+    <div><b>nslookup</b>A, MX; comparing with another server isolates a DNS problem.</div>
+    <div><b>Order</b>127.0.0.1 → own IP → gateway → 8.8.8.8 → name → tracert.</div>
+    <div><b>Symptoms</b>169.254 — DHCP; unreachable — gateway; DNS timeout — DNS server.</div>
+    <div><b>Automation</b>A script parses the outputs — the helpdesk gets faster.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "tmb", "title": "OSI 模型各层的实践分析", "lead": "在讲座中你看到的是表格形式的OSI各层。今天你将在<b>实时流量</b>中捕捉它们：在类似Wireshark的分析器里，逐层“解剖”从笔记本接入网络（DHCP、ARP）到打开图书馆网站（DNS、TCP、HTTP）的18个帧，编写显示过滤器，并用Python制作一个能从字节中读取Ethernet和IPv4头部的分析器。", "duration": "2 个学时（80 分钟）", "goals": ["您可以使用Windows，Linux和Cisco命令来实践检查每个OSI层", "在Wireshark的框架细节中 （以太网II，IPv4，TCP/UDP，应用程序） 你可以分辨出哪个行属于哪个层.", "能够编写显示过滤器（arp、dns、ip.addr ==、tcp.flags.syn == 1 && …）并找到所需的帧", "您可以在图像序列中识别DHCP，ARP，DNS，TCP三边交换和HTTP交换", "您可以手动或使用Python解码以太网和IPv4地址的十六位数", "您可以计算IPv4控制总和，以检测标题是否被破坏"], "plan": ["OSI 模型各层的实践分析"], "file": "02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "tmb", "title": "OSI 模型各层的实践分析", "lead": "在讲座中你看到的是表格形式的OSI各层。今天你将在<b>实时流量</b>中捕捉它们：在类似Wireshark的分析器里，逐层“解剖”从笔记本接入网络（DHCP、ARP）到打开图书馆网站（DNS、TCP、HTTP）的18个帧，编写显示过滤器，并用Python制作一个能从字节中读取Ethernet和IPv4头部的分析器。", "duration": "2 个学时（80 分钟）", "goals": ["运用 Windows、Linux 和 Cisco 命令实际检查 OSI 的每一层", "分辨 Wireshark 帧详情（Ethernet II、IPv4、TCP/UDP、应用层）中的各行分别属于哪一层", "编写显示过滤器（arp、dns、ip.addr ==、tcp.flags.syn == 1 && …）并找到所需的帧", "在帧序列中识别 DHCP、ARP、DNS、TCP 三次握手和 HTTP 交互", "手工以及用 Python 从十六进制字节解码 Ethernet 和 IPv4 头部", "计算 IPv4 校验和并发现头部已损坏"], "plan": ["OSI 模型各层的实践分析"], "file": "02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -643,12 +643,12 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">02</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以使用Windows，Linux和Cisco命令来实践检查每个OSI层</li><li>在Wireshark的框架细节中 （以太网II，IPv4，TCP/UDP，应用程序） 你可以分辨出哪个行属于哪个层.</li><li>能够编写显示过滤器（arp、dns、ip.addr ==、tcp.flags.syn == 1 && …）并找到所需的帧</li><li>您可以在图像序列中识别DHCP，ARP，DNS，TCP三边交换和HTTP交换</li><li>您可以手动或使用Python解码以太网和IPv4地址的十六位数</li><li>您可以计算IPv4控制总和，以检测标题是否被破坏</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>OSI 模型各层的实践分析</li></ol></div></div><div class="pyto"><p>想象一下Wireshark中的每一个都是"矩形"：外部是以太网，内部是IP，内有TCP或UDP，内有应用程序数据. 这就是分析器的细节树打开的方式.</p></div></section>
-<div class="hook"><b class="q">你连接笔记本电脑到Wi-Fi，然后访问网站时会传输多少数据包？</b><p>一个简单的动作 - 打开图书馆网站 - 会带来几十个步骤：首先请求地址 （DHCP），然后门口的MAC地址 （ARP），然后将站点名称转换为IP （DNS），建立连接 （TCP），最后要求页面 （HTTP）. 管理员应该能够在Wireshark中一眼就能读取这个序列，因为它会显示出问题发生的具体阶段.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>运用 Windows、Linux 和 Cisco 命令实际检查 OSI 的每一层</li><li>分辨 Wireshark 帧详情（Ethernet II、IPv4、TCP/UDP、应用层）中的各行分别属于哪一层</li><li>编写显示过滤器（arp、dns、ip.addr ==、tcp.flags.syn == 1 && …）并找到所需的帧</li><li>在帧序列中识别 DHCP、ARP、DNS、TCP 三次握手和 HTTP 交互</li><li>手工以及用 Python 从十六进制字节解码 Ethernet 和 IPv4 头部</li><li>计算 IPv4 校验和并发现头部已损坏</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>OSI 模型各层的实践分析</li></ol></div></div><div class="pyto"><p>把 Wireshark 中的每个帧想象成一个“套娃”：最外层是 Ethernet，里面是 IP，再里面是 TCP 或 UDP，最里层是应用数据。分析器中的详情树正是按这个顺序展开的。</p></div></section>
+<div class="hook"><b class="q">从笔记本连上 Wi-Fi 到打开网站，要飞过多少个数据包？</b><p>“打开图书馆网站”这样一个简单动作背后有几十个帧：先申请地址（DHCP），再查询网关的 MAC 地址（ARP），接着把网站名称解析成 IP（DNS），建立连接（TCP），最后请求页面（HTTP）。管理员必须能在 Wireshark 中一眼读懂这个序列——因为从中正好能看出问题是在哪一步“断掉”的。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"包分析仪 （sniffer）","d":"通过网络接口捕捉图像并将其分层解码：Wireshark，tcpdump，shark."},
    {"t":"捕获过器 （capture filter）","d":"Qaysi kadrlarni yozib olishni belgilaydi (BPF sintaksisi): <code>port 53</code>, <code>host 10.20.0.40</code>. Ushlashdan oldin beriladi."},
@@ -664,34 +664,34 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">图表2.1 我们如何实际分析每个层？</div>
-  <table><thead><tr><th>层</th><th>我们将看到什么</th><th>Windows</th><th>Linux</th><th>在 Cisco IOS</th></tr></thead><tbody>
-    <tr><td>1 物理层</td><td>连接状态，速度，重复性，错误</td><td><code>Get-NetAdapter</code></td><td><code>ethtool eth0</code></td><td><code>show interfaces status</code></td></tr>
-    <tr><td>2 数据链路层</td><td>MAC 地址，ARP 缓存，VLAN</td><td><code>getmac</code>, <code>arp -a</code></td><td><code>ip link</code>, <code>ip neigh</code></td><td><code>show mac address-table</code></td></tr>
-    <tr><td>3 网络层</td><td>IP，路线，目的地</td><td><code>ipconfig</code>, <code>route print</code>, <code>tracert</code></td><td><code>ip addr</code>, <code>ip route</code>, <code>traceroute</code></td><td><code>show ip route</code></td></tr>
-    <tr><td>4 传输层</td><td>端口，连接状态</td><td><code>netstat -ano</code>, <code>Get-NetTCPConnection</code></td><td><code>ss -tunap</code></td><td><code>show tcp brief</code></td></tr>
-    <tr><td>56 会议，演讲</td><td>会话，TLS 证书</td><td><code>Get-SmbSession</code></td><td><code>openssl s_client -connect host:443</code></td><td>—</td></tr>
-    <tr><td>7 应用层</td><td>DNS 响应，HTTP 代码</td><td><code>nslookup</code>, <code>curl.exe -I</code></td><td><code>dig</code>, <code>curl -v</code></td><td><code>show hosts</code></td></tr>
+  <div class="table-wrap"><div class="cap">表 2.1 在实践中如何分析每一层</div>
+  <table><thead><tr><th>层</th><th>查看什么</th><th>Windows</th><th>Linux</th><th>Cisco IOS</th></tr></thead><tbody>
+    <tr><td>1 物理层</td><td>链路状态、速率、双工、错误</td><td><code>Get-NetAdapter</code></td><td><code>ethtool eth0</code></td><td><code>show interfaces status</code></td></tr>
+    <tr><td>2 数据链路层</td><td>MAC 地址、ARP 缓存、VLAN</td><td><code>getmac</code>, <code>arp -a</code></td><td><code>ip link</code>, <code>ip neigh</code></td><td><code>show mac address-table</code></td></tr>
+    <tr><td>3 网络层</td><td>IP、路由、可达性</td><td><code>ipconfig</code>, <code>route print</code>, <code>tracert</code></td><td><code>ip addr</code>, <code>ip route</code>, <code>traceroute</code></td><td><code>show ip route</code></td></tr>
+    <tr><td>4 传输层</td><td>端口、连接状态</td><td><code>netstat -ano</code>, <code>Get-NetTCPConnection</code></td><td><code>ss -tunap</code></td><td><code>show tcp brief</code></td></tr>
+    <tr><td>5–6 会话层、表示层</td><td>会话、TLS 证书</td><td><code>Get-SmbSession</code></td><td><code>openssl s_client -connect host:443</code></td><td>—</td></tr>
+    <tr><td>7 应用层</td><td>DNS 应答、HTTP 状态码</td><td><code>nslookup</code>, <code>curl.exe -I</code></td><td><code>dig</code>, <code>curl -v</code></td><td><code>show hosts</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">伦理与法律</span><p>仅限于 <b>在自己的电脑上，在学习台上或经过官方许可</b> 在组织中，无权记录他人流量可能会违反个人数据和信息安全法规. 根据内部程序和命令来执行这一工作.</p></div>
+  <div class="callout warn"><span class="ct">道德与法律</span><p>只能<b>在自己的计算机上、在教学实验台上或经正式批准后</b>抓取流量。未经许可记录他人流量可能违反个人数据和信息安全方面的法律。在单位里，这项工作要按内部制度和指令执行。</p></div>
 </section>
 
-<section class="sec" data-toc="分析OSI层" data-sub="实践课 2">
+<section class="sec" data-toc="OSI 各层分析" data-sub="实践课 2">
   <h2>OSI 模型各层的实践分析</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>在现实流量模型中，学习如何在每个 OSI 层上添加数据，通过分层分析人员并将诊断命令与这些层联系起来.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 软件</h4><p>Wireshark （wireshark.org，免费），一个Windows PowerShell或Linux终端，Cisco Packet Tracer （模拟模式），这个页面上的分析器和Python小程序.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>通过真实流量观察 OSI 每一层添加了哪些信息，掌握按层分析帧、并把诊断命令与各层对应起来的技能。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 软件</h4><p>Wireshark（wireshark.org，免费）、Windows PowerShell 或 Linux 终端、Cisco Packet Tracer（模拟模式）、本页的分析器和 Python 小组件。</p></div>
   </div>
 
-  <h3>范例任务 1. 从下到上查层面</h3>
+  <h3>示例任务 1：自下而上“排查”各层</h3>
   <ol class="steps">
-    <li><div class="st-title">问1：有没有连接？</div><p><code>Get-NetAdapter</code> → <code>Status: Up</code>, <code>LinkSpeed: 1 Gbps</code>. 在Linux上 <code>ethtool ens18</code> → <code>Speed: 1000Mb/s</code>, <code>Duplex: Full</code>, <code>Link detected: yes</code>.</p></li>
-    <li><div class="st-title">L2： MAC 和邻国</div><p><code>getmac /v</code> 您的 MAC 地址; <code>arp -a</code> 是否有门的MAC地址缓存.</p></li>
-    <li><div class="st-title">L3： 地址和路线</div><p><code>ipconfig</code>, <code>route print -4</code> — <code>0.0.0.0</code> 是否指向 шлюз 的航线; <code>tracert 8.8.8.8</code> 路线</p></li>
-    <li><div class="st-title">L4： 端口</div><p><code>netstat -ano | findstr ESTABLISHED</code> 开放的连接; <code>Test-NetConnection kutubxona.adu.local -Port 80</code>.</p></li>
-    <li><div class="st-title">L7： 附加的答案</div><p><code>nslookup kutubxona.adu.local</code>; <code>curl.exe -I http://kutubxona.adu.local</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
+    <li><div class="st-title">L1：链路通吗？</div><p><code>Get-NetAdapter</code> → <code>Status: Up</code>, <code>LinkSpeed: 1 Gbps</code>. 在Linux上 <code>ethtool ens18</code> → <code>Speed: 1000Mb/s</code>, <code>Duplex: Full</code>, <code>Link detected: yes</code>.</p></li>
+    <li><div class="st-title">L2：MAC 与邻居</div><p><code>getmac /v</code>——查看自己的 MAC 地址；<code>arp -a</code>——缓存中有没有网关的 MAC 地址。</p></li>
+    <li><div class="st-title">L3：地址与路由</div><p><code>ipconfig</code>、<code>route print -4</code>——<code>0.0.0.0</code> 路由是否指向网关；<code>tracert 8.8.8.8</code>——查看路径。</p></li>
+    <li><div class="st-title">L4：端口</div><p><code>netstat -ano | findstr ESTABLISHED</code>——有哪些打开的连接；<code>Test-NetConnection kutubxona.adu.local -Port 80</code>。</p></li>
+    <li><div class="st-title">L7：应用的响应</div><p><code>nslookup kutubxona.adu.local</code>; <code>curl.exe -I http://kutubxona.adu.local</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>在 PowerShell  L1...L4 一个窗口中</span></div><pre>PS C:\&gt; Get-NetAdapter -Name Ethernet | Format-List Status, LinkSpeed, MacAddress
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell——一个窗口查看 L1…L4</span></div><pre>PS C:\&gt; Get-NetAdapter -Name Ethernet | Format-List Status, LinkSpeed, MacAddress
 Status     : Up
 LinkSpeed  : 1 Gbps
 MacAddress : 3C-52-82-1A-7F-07
@@ -707,15 +707,15 @@ LocalPort RemoteAddress RemotePort OwningProcess
 --------- ------------- ---------- -------------
     51544 10.20.0.40            80          8812</pre></div>
 
-  <h3>模范任务 2： 在Wireshark下载流量</h3>
+  <h3>示例任务 2：在 Wireshark 中抓包</h3>
   <ol class="steps">
-    <li><div class="st-title">请选择接口</div><p>打开Wireshark，双击主动界面 （图像是显示的 Ethernet或Wi-Fi）. 如果需要的话，触摸过器： <code>not port 3389</code> （排除自己的 RDP 流量）</p></li>
-    <li><div class="st-title">产生流量</div><p>在CMD中： <code>ipconfig /release</code> → <code>ipconfig /renew</code> （DHCP） 的 <code>arp -d *</code> （清除ARP缓存）， <code>ipconfig /flushdns</code>然后在浏览器中打开网站.</p></li>
-    <li><div class="st-title">停止并过</div><p>用红色方块停止抓包。在显示过滤器栏中输入<code>dhcp || arp || dns || http</code>。</p></li>
-    <li><div class="st-title">打开</div><p>选择：中面板上的层树 （Frame → Ethernet II → Internet Protocol → TCP/UDP →应用程序），下面的十六位字节.</p></li>
+    <li><div class="st-title">请选择接口</div><p>打开 Wireshark，双击活动接口（曲线在“跳动”的那个——Ethernet 或 Wi-Fi）。如有需要，设置抓包过滤器：<code>not port 3389</code>（排除自己的 RDP 流量）。</p></li>
+    <li><div class="st-title">产生流量</div><p>在 CMD 中执行：<code>ipconfig /release</code> → <code>ipconfig /renew</code>（DHCP）、<code>arp -d *</code>（清除 ARP 缓存）、<code>ipconfig /flushdns</code>，然后在浏览器中打开网站。</p></li>
+    <li><div class="st-title">停止并过滤</div><p>用红色方块停止抓包。在显示过滤器栏中输入<code>dhcp || arp || dns || http</code>。</p></li>
+    <li><div class="st-title">打开帧</div><p>选中一个帧：中间面板显示分层树（Frame → Ethernet II → Internet Protocol → TCP/UDP → 应用层），下方显示十六进制字节。</p></li>
   </ol>
 
-  <h3>实验室：微型Wireshark 分析18个图像</h3>
+  <h3>实验：迷你 Wireshark——分析 18 个帧</h3>
   <p>下面这份抓包记录是教研室笔记本电脑（10.20.5.37）接入网络并打开图书馆网站时抓取的（为教学目的编制，采用真实格式）。点击某个帧——详细信息按层展开，下方是字节。在过滤器栏中用Wireshark语法编写表达式（<code>==</code>、<code>!=</code>、<code>&gt;</code>、<code>&amp;&amp;</code>、<code>||</code>、<code>!</code>、<code>and</code>、<code>or</code>、<code>not</code>、<code>contains</code>、括号）。右侧的8个问题和6个过滤器任务会自动检查。</p>
 
   <div class="card" id="a02-ws">
@@ -743,18 +743,18 @@ LocalPort RemoteAddress RemotePort OwningProcess
       #a02-ws .a02-st{font-size:.82rem;color:var(--muted);margin-top:4px;min-height:1.2em}
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: 帧分析器——kafedra-noutbuk.pcapng</h4>
-    <div class="a02-f"><span style="font-family:var(--f-mono);color:var(--accent)">过器：</span><input class="a02-fi" placeholder="例如： dns 或 ip.addr == 10.20.0.40" aria-label="显示过器" spellcheck="false"><button class="btn sm primary a02-ap" type="button">应用</button><button class="btn sm a02-cl" type="button">清除</button></div>
+    <div class="a02-f"><span style="font-family:var(--f-mono);color:var(--accent)">过滤器：</span><input class="a02-fi" placeholder="例如：dns  或  ip.addr == 10.20.0.40" aria-label="显示过滤器" spellcheck="false"><button class="btn sm primary a02-ap" type="button">应用</button><button class="btn sm a02-cl" type="button">清除</button></div>
     <div class="a02-st"></div>
     <div class="a02-g">
       <div>
         <div class="a02-l"><table><thead><tr><th>№</th><th>时间</th><th>来源</th><th>地址</th><th>协议</th><th>长度</th><th>数据</th></tr></thead><tbody class="a02-tb"></tbody></table></div>
-        <div class="a02-d">选择一个.</div>
+        <div class="a02-d">请选择一个帧。</div>
         <pre class="a02-h"></pre>
       </div>
       <div>
         <div class="a02-q"><b>问题</b> <span class="a02-sc" style="float:right;font-family:var(--f-mono)">0 / 14</span></div>
         <div class="a02-q a02-qs"></div>
-        <div class="a02-t" style="margin-top:10px"><b>过任务</b> <span style="font-size:.8rem;color:var(--muted)">（如果选结果是正确的图片 ， 已完成）</span><ol class="a02-tl"></ol></div>
+        <div class="a02-t" style="margin-top:10px"><b>过滤器任务</b> <span style="font-size:.8rem;color:var(--muted)">（过滤结果恰好是所需的帧即为完成）</span><ol class="a02-tl"></ol></div>
       </div>
     </div>
   </div>
@@ -906,10 +906,10 @@ LocalPort RemoteAddress RemotePort OwningProcess
   })();
   </script>
 
-  <div class="callout tip"><span class="ct">请注意</span><p>在第8框中，DNS答案来自另一个网络的服务器 （10.20.0.11），但以太网源是 <b>шлюз 的 MAC 地址</b>TTL是128而不是127：包通过了一个路由器. 方块10中的TTL=63表示服务器是Linux （64 − 1）. 这样，管理员可以预测流量的路径.</p></div>
+  <div class="callout tip"><span class="ct">请注意</span><p>第 8 帧中，DNS 应答来自另一个网络的服务器（10.20.0.11），但 Ethernet 源地址是<b>网关的 MAC 地址</b>。而且 TTL 不是 128 而是 127：数据包经过了一台路由器。第 10 帧的 TTL=63 则说明服务器是 Linux（64 − 1）。管理员可以凭这些“痕迹”推断流量的路径。</p></div>
 
   <h3>测试：先预测，再验证</h3>
-  <div class="w-trials" data-title="层和结构"><script type="application/json">
+  <div class="w-trials" data-title="层次与设备"><script type="application/json">
   [{"t":"通过路由器切换","task":"<p>一个路由器将数据包从办公室网络传输到服务器网络. 员工在进入和退出路由器时会被匹配.</p>","predict":{"q":"哪些领域会发生变化？","o":["MAC 地址，TTL 和 IP 控制总和","仅限 IP 地址","Faqat portlar","什么都不会改变"],"a":0},"result":"新的以太网标题 （MAC）， TTL − 1， IP 检查总数","why":"Router 2-qatlam sarlavhasini olib tashlab, yangisini yasaydi; 3-qatlamda TTL ni kamaytiradi, shuning uchun sarlavha nazorat yig‘indisi ham o‘zgaradi. IP manzillar va portlar (NAT bo‘lmasa) o‘zgarmaydi."},
    {"t":"交换机看到的是什么？","task":"<p>一个简单的L2交换机接收了HTTP GET.</p>","predict":{"q":"他将运算转移到哪个区域？","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: sarlavhasi"],"a":0},"result":"根据MAC地址表选择端口","why":"L2 交换机只能读取以太网标题. IP，端口和 HTTP 都是它所需要的重."},
    {"t":"使用 HTTPS 和 Wireshark","task":"<p>17-kadr: uzum.uz ga TLS Client Hello. Ma’mur keyingi kadrlarda foydalanuvchi qaysi mahsulotni qidirganini ko‘rmoqchi.</p>","predict":{"q":"Ko‘ra oladimi?","o":["没有 只显示网站名称 （SNI） 和大小，内容是加密的","是的，HTTP标题包含了开放","是的，在 DNS 的答案中","仅通过 TTL"],"a":0},"result":"内容加密 （应用数据）","why":"在 TLS 中，它可以在提交/应用程序层面进行加密. 管理员可以看到 IP 地址，端口， SNI 和流量，但不能看到 URL 道，搜索词和页面内容. 而在第 12 框的简单 HTTP 中，这一切都是开放式的，因此HTTP 不安全."},
@@ -919,17 +919,17 @@ LocalPort RemoteAddress RemotePort OwningProcess
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">12 调整和排序; 36 您在Python中的自定义解析器.字节以或没有空格输入： <code>bytes.fromhex()</code> 他可以理解两者.</p>
+  <p class="lead-p">第 1–2 题为配对和排序；第 3–6 题用 Python 编写自己的分析器。字节输入时带不带空格都可以：<code>bytes.fromhex()</code> 两种都能识别。</p>
 
-  <div class="w-match" data-title="1 ， 连接线 → OSI层"><script type="application/json">
+  <div class="w-match" data-title="1. Wireshark 中的行 → OSI 层"><script type="application/json">
   [["12： 在线上的177字节 （1416位）","1 — Fizik (bitlar)"],["Ethernet II, Src: 3c:52:82:1a:7f:07, Dst: 00:1a:2b:3c:4d:01","2 — Kanal"],["Internet Protocol Version 4, Src: 10.20.5.37, Dst: 10.20.0.40","3 — Tarmoq"],["传输控制协议，Src端口：51544，DST端口：80","4 — Transport"],["运输层安全： Hello客户端","6 — Taqdimot (shifrlash)"],["Hypertext Transfer Protocol: GET /katalog HTTP/1.1","7 — Ilova"]]
   </script></div>
 
-  <div class="w-order" data-title="2. 服务器端解封的过程"><script type="application/json">
+  <div class="w-order" data-title="2. 服务器端的解封装顺序"><script type="application/json">
   ["网络卡将信号转换为比特并检查FCS","以太网：删除了地址MAC服务器的标题，EtherType 0x0800 → IPv4","IPv4：地址是IP服务器，协议6 → TCP","TCP：端口80 → 网络服务器进程，发送ACK","HTTP： 读取查询行和标题，准备回复"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="3. 解码以太网标题" data-desc="输入的14字节以太网II标题是六边形.输出： 地址MAC：...， 源MAC：... （小写，用两个点）， EtherType： 0x0806 （ARP） .已知类型： 0x0800 IPv4， 0x0806 ARP， 0x86dd IPv6， 0x8100 802.1Q;另一个类型是 未知." data-stdin="ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06">
+  <div class="w-py" id="py-1" data-title="3. 解码 Ethernet 头部" data-desc="输入一个十六进制的 14 字节 Ethernet II 头部。输出：「Manzil MAC: …」、「Manba MAC: …」（小写，用冒号分隔）、「EtherType: 0x0806 (ARP)」。已知类型：0x0800 IPv4、0x0806 ARP、0x86dd IPv6、0x8100 802.1Q；其他一律为「Noma’lum」。" data-stdin="ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06">
   <script type="text/plain" class="kod">
 b = bytes.fromhex(input())
 dst = b[0:6]
@@ -947,7 +947,7 @@ print("Manba MAC:", mac(b[6:12]))
 print(f"EtherType: 0x{et:04x} ({turlar.get(et, 'Noma’lum')})")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4. MAC 地址分析器" data-desc="输入任何格式的MAC： 3C-52-82-1A-7F-07，3c52.821a.7f07，3c：52：82：1a：7f：07. 输出： 正常： ... （小字母，两点）. 如果全部是ff. 下一行： Broadcast. 否则： Multicast或 Unicast; OUI： 3C：52：82 （大写）; 管理： 当地 （LAA）  （1字节的2位，如果0x02是1） 或管理：全球 （UAA）" data-stdin="3C-52-82-1A-7F-07">
+  <div class="w-py" id="py-2" data-title="4. MAC 地址分析器" data-desc="MAC 可以任意格式输入：3C-52-82-1A-7F-07、3c52.821a.7f07、3c:52:82:1a:7f:07。输出：「Normal: …」（小写，冒号分隔）。如果全部是 ff，下一行输出「Turi: Broadcast」，此外什么都不输出。否则输出：「Turi: Multicast」（第 1 字节最低位为 1）或「Turi: Unicast」；「OUI: 3C:52:82」（大写）；「Boshqaruv: Lokal (LAA)」（第 1 字节的第 2 位，即 0x02，为 1 时）或「Boshqaruv: Global (UAA)」。" data-stdin="3C-52-82-1A-7F-07">
   <script type="text/plain" class="kod">
 s = input().strip()
 hexs = "".join(ch for ch in s if ch.isalnum()).lower()
@@ -967,7 +967,7 @@ else:
     print("Boshqaruv:", "Lokal (LAA)" if b[0] & 2 else "Global (UAA)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="5. 解码IPv4标题" data-desc="20 字节的IPv4标题为六边形.输出 （如样本中的7行）：版本，标题长度 （字节），总长度，TTL，协议 （1 ICMP， 6 TCP， 17 UDP，另一个是其他），源地址." data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
+  <div class="w-py" id="py-3" data-title="5. 解码 IPv4 头部" data-desc="给定一个十六进制的 20 字节 IPv4 头部。按示例输出 7 行：Versiya（版本）、Sarlavha uzunligi（头部长度，字节）、Umumiy uzunlik（总长度）、TTL、Protokol（协议：1 ICMP、6 TCP、17 UDP，其他为「Boshqa」）、Manba（源）、Manzil（目的）。" data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
   <script type="text/plain" class="kod">
 import ipaddress
 b = bytes.fromhex(input())
@@ -995,7 +995,7 @@ print("Manba:", ipaddress.ip_address(b[12:16]))
 print("Manzil:", ipaddress.ip_address(b[16:20]))
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6. IPv4 控制集" data-desc="输入一个 20 字节的标题. 将标题中的总和 （1011字节） 和重计算： 标题中： 0xc501， 计算： 0xc502， 结果： 正确或 结果： 错误. 计算： 设置 checksum为0，然后加 16 位字，运行过多的位，然后反转 （~ 和 & 0xFFFF）." data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
+  <div class="w-py" id="py-4" data-title="6. IPv4 校验和" data-desc="输入一个 20 字节的头部。输出头部中的校验和（第 10–11 字节）和重新计算出的校验和：「Sarlavhada: 0xc501」、「Hisoblangan: 0xc501」、「Natija: to‘g‘ri」或「Natija: buzilgan」。计算方法：将 checksum 字段置 0，把各个 16 位字相加，把溢出的高位加回低位（carry），然后按位取反（~ 和 & 0xFFFF）。" data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
   <script type="text/plain" class="kod">
 b = bytearray(bytes.fromhex(input()))
 sarlavhada = int.from_bytes(b[10:12], "big")
@@ -1023,26 +1023,26 @@ print("Natija:", "to‘g‘ri" if h == sarlavhada else "buzilgan")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>混拉动和显示过器 （<code>port 53</code> 写入显示过器）</td><td>过字段为红色 语法错误</td><td>显示过器： <code>udp.port == 53</code> 或根据 <code>dns</code></td></tr>
-    <tr><td><code>ip.addr != 10.20.0.40</code> 认为是所有没有这个地址的</td><td>在旧版本的Wireshark中出现意外结果</td><td>具体方法： <code>!(ip.addr == 10.20.0.40)</code></td></tr>
-    <tr><td>想知道在通用网络上没有看到其他计算机的流量</td><td>只有您的流量和广播可见</td><td>在交换机上运行SPAN （端口镜像） 或在本计算机上启动分析器</td></tr>
-    <tr><td>在中查找其他网络服务器的MAC地址</td><td>没有找到窗口的MAC i</td><td>服务器MAC只能在自己的分段中显示</td></tr>
-    <tr><td>将相对的 Seq/Ack 写成真值</td><td>报告中的错误结论是： Seq=0</td><td>在Wireshark中查看 Sequence Number （raw）</td></tr>
-    <tr><td>在未经授权的陌生网络上运行Wireshark</td><td>违法行为和纪律责任</td><td>只有学习站或经过官方许可</td></tr>
+    <tr><td>混淆抓包过滤器和显示过滤器（在显示过滤器中写 <code>port 53</code>）</td><td>过滤框变红——语法错误</td><td>显示过滤器：<code>udp.port == 53</code> 或 <code>dns</code></td></tr>
+    <tr><td>把 <code>ip.addr != 10.20.0.40</code> 理解为“除该地址外的全部”</td><td>在旧版 Wireshark 中结果出人意料</td><td>准确写法：<code>!(ip.addr == 10.20.0.40)</code></td></tr>
+    <tr><td>奇怪为什么在交换式网络中“看不到”别的计算机的流量</td><td>只能看到自己的流量和广播</td><td>在交换机上做 SPAN（port mirroring），或直接在那台计算机上运行分析器</td></tr>
+    <tr><td>在帧中寻找另一个网络中服务器的 MAC 地址</td><td>找不到——帧里是网关的 MAC</td><td>服务器的 MAC 只在它自己的网段内可见</td></tr>
+    <tr><td>把相对 Seq/Ack 当作真实值记录</td><td>报告中写“Seq=0”——结论错误</td><td>查看 Wireshark 中的“Sequence Number (raw)”字段</td></tr>
+    <tr><td>未经许可在他人网络中运行 Wireshark</td><td>违法行为及纪律责任</td><td>只在教学实验台上或经正式批准后进行</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 人事分析师</h3>
-    <p>输入您的微型Wireshark. 输入：以太网II + IPv4 + TCP或UDP标题 （不包含附录信息） 的六行列. 取出四行：</p>
+    <h3>Boss level：帧解析器</h3>
+    <p>编写你自己的迷你 Wireshark。输入：一行十六进制数据，包含 Ethernet II + IPv4 + TCP 或 UDP 头部（不含应用数据）。输出四行：</p>
     <pre class="code">L2: &lt;manba MAC&gt; -&gt; &lt;manzil MAC&gt; IPv4
 L3: &lt;manba IP&gt; -&gt; &lt;manzil IP&gt; TTL=&lt;ttl&gt; &lt;TCP|UDP&gt;
 L4: TCP &lt;sport&gt; -&gt; &lt;dport&gt; [&lt;bayroqlar&gt;]       yoki   L4: UDP &lt;sport&gt; -&gt; &lt;dport&gt; uzunlik=&lt;udp length&gt;
 L7: &lt;xizmat&gt;</pre>
-    <p>旗的排序：SYN，FIN，RST，PSH，ACK （有斜体和空格，例如 <code>[SYN, ACK]</code>） 的L4标题开始于IHL × 4字节之后. 服务由较小的端口： 53 DNS， 80 HTTP， 443 HTTPS， 22 SSH， 67/68 DHCP;其它是 <code>noma’lum</code>. <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-5" data-title="人员解剖师" data-stdin="001a2b3c4d013c52821a7f070800450000281c4640008006c5150a1405250a140028c95800506b3f10a2000000005002faf01a2b0000" data-rows="18">
+    <p>标志位顺序：SYN、FIN、RST、PSH、ACK（用逗号加空格分隔，例如 <code>[SYN, ACK]</code>）。L4 头部从 IHL × 4 字节之后开始。服务按两个端口中较小者判断：53 DNS、80 HTTP、443 HTTPS、22 SSH、67/68 DHCP；其他一律为 <code>noma’lum</code>。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-5" data-title="帧解析器" data-stdin="001a2b3c4d013c52821a7f070800450000281c4640008006c5150a1405250a140028c95800506b3f10a2000000005002faf01a2b0000" data-rows="18">
     <script type="text/plain" class="kod">
 import ipaddress
 b = bytes.fromhex(input().strip())
@@ -1077,7 +1077,7 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"什么是仅显示DNS的显示过器？","o":["dns","port 53","udp 53","filter dns"],"a":0,"e":"<code>port 53</code> 触摸过器 （BPF） 的语法在显示过器中不起作用."},
    {"q":"什么是0x0806的EtherType？","o":["在内发布ARP消息","IPv4 paket","IPv6 paket","VLAN tegi"],"a":0,"e":"0x0800 — IPv4, 0x0806 — ARP, 0x86DD — IPv6, 0x8100 — 802.1Q."},
    {"q":"Serverdan kelgan paketda TTL=63. Eng ehtimolli talqin?","o":["在一个路由器上运行 Linux 服务器 （64）","通过单个路由器访问 Windows Server （128）","Paket buzilgan","服务器距离 63 个路由器"],"a":0,"e":"起始的TTL 64 （Linux） - 一个跳转."},
@@ -1089,49 +1089,49 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>指定一个命令来检查每个OSI层 （Windows或Linux）.</summary><p>在L1 <code>Get-NetAdapter</code>/<code>ethtool</code>; L2 <code>arp -a</code>/<code>ip neigh</code>; L3 <code>ping</code>, <code>tracert</code>/<code>ip route</code>; L4 <code>netstat -ano</code>/<code>ss -tunap</code>; L6 <code>openssl s_client</code>; L7 <code>nslookup</code>, <code>curl -I</code>.</p></details>
-    <details class="qa"><summary>抓取过器和显示过器的区别在哪里？举个例子.</summary><p>限制下载内容的 BPF： <code>host 10.20.0.40 and port 80</code>. 显示过器可以从下载中选择什么要显示： <code>ip.addr == 10.20.0.40 &amp;&amp; tcp.port == 80</code>.</p></details>
-    <details class="qa"><summary>在Wireshark细节板中的行与哪些层相匹配？</summary><p>1 （位）， 以太网 II  2， 互联网协议  3， TCP/UDP  4， TLS  6 （加密）， HTTP/DNS/DHCP  7.</p></details>
-    <details class="qa"><summary>解释一下DHCP DORA的过程. 为什么需要继电器？</summary><p>发现 （客户端，广播） → 报价 （服务器） → 请求 （客户端） → ACK （服务器）. 因为路由器没有在其他网络上向 DHCP 服务器发送请求，所以接线代理 （<code>ip helper-address</code>） 提供.</p></details>
-    <details class="qa"><summary>当数据包通过路由器时，标题中的哪些区域会发生变化？</summary><p>由于以太网标题完全更新 （MACs），TTL减少了一位，因此IP控制总和被重新计算. IP地址和端口 （NAT you） 不会改变.</p></details>
-    <details class="qa"><summary>从TTL值可以得出什么结论？</summary><p>关于这个初始值 （Windows 128，Linux 64，网络设备 255） 和中间路由器的数量，我们可以推测： 117 → 128 的 11 次跳转.</p></details>
-    <details class="qa"><summary>为什么管理员不能在Wireshark中查看HTTPS流量的内容？</summary><p>TLS 会对数据进行加密. 您可以看到的内容包括： IP，端口， SNI （网站名称），容量和时间. 只要有加密密钥 （例如浏览器中的 SSLKEYLOGFILE） 的话，内容才会被打开.</p></details>
-    <details class="qa"><summary>如何计算IPv4控制集，它保护了什么？</summary><p>检查和值为0，加上标题中的16位字，然后将carry添加到下方，结果反转.它只能检查标题，而不是数据.</p></details>
+    <details class="qa"><summary>为检查 OSI 每一层各说出一条命令（Windows 或 Linux）。</summary><p>在L1 <code>Get-NetAdapter</code>/<code>ethtool</code>; L2 <code>arp -a</code>/<code>ip neigh</code>; L3 <code>ping</code>, <code>tracert</code>/<code>ip route</code>; L4 <code>netstat -ano</code>/<code>ss -tunap</code>; L6 <code>openssl s_client</code>; L7 <code>nslookup</code>, <code>curl -I</code>.</p></details>
+    <details class="qa"><summary>抓包过滤器和显示过滤器有什么区别？请举例。</summary><p>抓包过滤器（BPF）限制记录哪些内容：<code>host 10.20.0.40 and port 80</code>。显示过滤器决定从已记录的内容中显示哪些：<code>ip.addr == 10.20.0.40 &amp;&amp; tcp.port == 80</code>。</p></details>
+    <details class="qa"><summary>Wireshark 详情面板中的各行分别对应哪一层？</summary><p>Frame——第 1 层（比特），Ethernet II——第 2 层，Internet Protocol——第 3 层，TCP/UDP——第 4 层，TLS——第 6 层（加密），HTTP/DNS/DHCP——第 7 层。</p></details>
+    <details class="qa"><summary>按帧解释 DHCP 的 DORA 过程。为什么需要 relay agent？</summary><p>Discover（客户端，广播）→ Offer（服务器）→ Request（客户端）→ ACK（服务器）。由于路由器不转发广播，需要由 relay agent（<code>ip helper-address</code>）把请求送到另一网络中的 DHCP 服务器。</p></details>
+    <details class="qa"><summary>数据包经过路由器时，头部的哪些字段会改变？</summary><p>Ethernet 头部整个更新（MAC 地址），TTL 减 1，因此 IP 校验和要重新计算。IP 地址和端口（不做 NAT 时）不变。</p></details>
+    <details class="qa"><summary>从 TTL 值可以得出哪些结论？</summary><p>可以推测初始值（Windows 128、Linux 64、网络设备 255）和途中经过的路由器数量：117 → 从 128 起经过了 11 跳。</p></details>
+    <details class="qa"><summary>为什么管理员在 Wireshark 中看不到 HTTPS 流量的内容？</summary><p>TLS 对数据进行加密。可见的内容有：IP、端口、SNI（网站名称）、大小和时间。只有拥有加密密钥时（例如自己浏览器的 SSLKEYLOGFILE）才能看到内容。</p></details>
+    <details class="qa"><summary>IPv4 校验和如何计算？它保护什么？</summary><p>将 checksum 字段置 0，把头部的 16 位字相加，进位加回低位，再将结果取反。它只校验头部，不校验数据。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>比较OSI和TCP/IP模型的各个层，并对其功能进行表格化.</b> （6 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“编制表格，比较 OSI 模型和 TCP/IP 模型的各层及其功能。”</b>（6 学时）。</p>
   <ol class="num-list">
-    <li>在您的计算机上 ，使用Wireshark记录访问您选择的服务时的流量 （保存pcapng文件）.</li>
-    <li>为至少 3 个做一个表：OSI 层 → TCP/IP 层 → Wireshark 中的行 → 主要字段和值.</li>
-    <li>记下你使用的显示过器 （至少5个） 和每个过器的结果.</li>
-    <li>摘要：在哪个层加密了什么信息，管理员可以看到什么而不能看到什么.</li>
+    <li>在自己的计算机上用 Wireshark 抓取访问你所选变体中服务时的流量（保存 .pcapng 文件）。</li>
+    <li>至少为 3 个帧制作表格：OSI 层 → TCP/IP 层 → Wireshark 中的行 → 主要字段及其值。</li>
+    <li>写出你使用过的显示过滤器（至少 5 个）以及各自的结果。</li>
+    <li>小结：哪一层的哪些数据是加密的，管理员能看到什么、看不到什么。</li>
   </ol>
-  <div class="w-variant" data-title="个人任务：分析流量"><script type="application/json">
+  <div class="w-variant" data-title="个人作业：待分析的流量"><script type="application/json">
   ["ipconfig /release 和 /renew （DHCP DORA） 进行更新","ping 8.8.8.8 va tracert 8.8.8.8 (ICMP, TTL)","nslookup my.gov.uz (DNS so‘rov-javob)","http://neverssl.com sahifasini ochish (ochiq HTTP)","https://uzum.uz ni ochish (TLS Client Hello, SNI)","在 arp -d * 之后 ， ping 到 шлюз （ARP）","启动Telegram桌面 （任何IP和端口）","Umumiy papkaga ulanish \\\\server\\share (SMB, port 445)","通过 ssh 连接到 Linux 服务器 （TCP 22 加密）","检查Windows更新 （HTTPS，CDN地址）","在线视频 （YouTube）  UDP 443 / QUIC 的流量","curl -v https://adu.uz (TCP handshake + TLS)"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>有记录的流量，pcapng和屏幕图像</td><td>1</td></tr>
-    <tr><td>这里的比较表 （OSI  TCP/IP  Wireshark） 是正确的</td><td>2</td></tr>
-    <tr><td>至少有5个正确使用的显示过器</td><td>1</td></tr>
-    <tr><td>基于对加密和管理可见性的结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>已抓取流量，附有 .pcapng 和屏幕截图</td><td>1</td></tr>
+    <tr><td>对照表（OSI ↔ TCP/IP ↔ Wireshark 字段）正确</td><td>2</td></tr>
+    <tr><td>正确使用了至少 5 个显示过滤器</td><td>1</td></tr>
+    <tr><td>关于加密以及管理员可见范围的结论有依据</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个层一个层</b>每个层都有自己的检查命令：Get-NetAdapter，arp，ping，netstat，nslookup.</div>
-    <div><b>没有Wireshark</b>框架 → 以太网II → IPv4 → TCP/UDP → 应用程序是OSI本身.</div>
-    <div><b>过器：</b>捕获 （BPF）：端口 53. 显示： dns，ip.addr ==，tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0 标签： 在线</div>
-    <div><b>序列性</b>DHCP → ARP → DNS → TCP SYN/SYN-ACK/ACK → HTTP → FIN. 这是一个非常简单的方法，它可以在任何时候使用.</div>
-    <div><b>标签：</b>关于MAC的门，TTL跳跃和操作系统，选择54 DHCP服务器.</div>
-    <div><b>字节数</b>EtherType 1213字节，IPv4： IHL，TTL （8），协议 （9），地址 （1219）.</div>
-    <div><b>检查总量</b>16位的总和+carry+inversion 检测出一个被破坏的标题.</div>
-    <div><b>伦理学</b>只有你自己或有权限的人才能获取流量; HTTPS内容是加密的.</div>
+    <div><b>逐层检查</b>每一层都有自己的检查命令：Get-NetAdapter、arp、ping、netstat、nslookup。</div>
+    <div><b>Wireshark 分层树</b>Frame → Ethernet II → IPv4 → TCP/UDP → 应用层——这正是 OSI 本身。</div>
+    <div><b>过滤器</b>抓包（BPF）：port 53。显示：dns、ip.addr ==、tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0。</div>
+    <div><b>顺序</b>DHCP → ARP → DNS → TCP SYN/SYN-ACK/ACK → HTTP → FIN。</div>
+    <div><b>线索</b>MAC 是网关的；TTL 反映跳数和操作系统；Option 54 指 DHCP 服务器。</div>
+    <div><b>字节</b>EtherType 为第 12–13 字节；IPv4：IHL、TTL（8）、协议（9）、地址（12–19）。</div>
+    <div><b>Checksum</b>16 位求和 + 进位 + 取反——可发现损坏的头部。</div>
+    <div><b>道德</b>只抓自己的流量或经许可的流量；HTTPS 内容是加密的。</div>
   </div>
 </section>
 <section class="final" id="natija">

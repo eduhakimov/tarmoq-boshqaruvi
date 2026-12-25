@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/11_VPN_ulanishini_tashkil_etish_va_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "tmb", "title": "Setting up and configuring a VPN connection", "lead": "The office server of a startup in IT Park is in Andijan, while the developers are at home, in Tashkent and even abroad. They need secure access to the Git and test servers in the office. Today, as the administrator, you will configure a <b>WireGuard</b> VPN server, create an IKEv2 connection on a Windows client with PowerShell, analyse “the tunnel won't come up” cases and work in Python with the basic building blocks of cryptography — HMAC and RSA.", "duration": "2 academic hours (80 minutes)", "goals": ["You can directly access the WireGuard server and client configuration files (Keys, Address, AllowedIPs, Endpoint)", "You can create IKEv2 VPN connections and split tunnel routes in Windows with PowerShell", "You can step-by-step identify the reasons why a tunnel won't load (key, port, AllowedIPs, NAT/forwarding)", "you can calculate the collision of tunnel MTU/MSS and site subnets", "With HMAC, you can demonstrate integrity in Python and open-key encryption in RSA.", "You can write a VPN configuration checker (linter)"], "plan": ["Setting up and configuring a VPN connection"], "file": "11_VPN_ulanishini_tashkil_etish_va_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "amaliy", "num": 11, "prog": "tmb", "title": "Setting up and configuring a VPN connection", "lead": "The office server of a startup in IT Park is in Andijan, while the developers are at home, in Tashkent and even abroad. They need secure access to the Git and test servers in the office. Today, as the administrator, you will configure a <b>WireGuard</b> VPN server, create an IKEv2 connection on a Windows client with PowerShell, analyse “the tunnel won't come up” cases and work in Python with the basic building blocks of cryptography — HMAC and RSA.", "duration": "2 academic hours (80 minutes)", "goals": ["write correct configuration files for a WireGuard server and client (keys, Address, AllowedIPs, Endpoint)", "create an IKEv2 VPN connection and split tunnel routes with PowerShell on Windows", "find step by step why a tunnel does not come up (key, port, AllowedIPs, NAT/forwarding)", "calculate tunnel MTU/MSS and subnet overlaps between sites", "demonstrate integrity with HMAC and public-key encryption with an RSA example in Python", "write an automatic checker (linter) for VPN configurations"], "plan": ["Setting up and configuring a VPN connection"], "file": "11_VPN_ulanishini_tashkil_etish_va_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">11</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can directly access the WireGuard server and client configuration files (Keys, Address, AllowedIPs, Endpoint)</li><li>You can create IKEv2 VPN connections and split tunnel routes in Windows with PowerShell</li><li>You can step-by-step identify the reasons why a tunnel won't load (key, port, AllowedIPs, NAT/forwarding)</li><li>you can calculate the collision of tunnel MTU/MSS and site subnets</li><li>With HMAC, you can demonstrate integrity in Python and open-key encryption in RSA.</li><li>You can write a VPN configuration checker (linter)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Setting up and configuring a VPN connection</li></ol></div></div><div class="pyto"><p>WireGuard policy: <b>the public key of each counterparty in a peer session</b> The private key will never leave the file Do not send it to chat or Git.</p></div></section>
-<div class="hook"><b class="q">Handshake did not complete tunnel Why Jim?</b><p>So she's trying to connect from home, and it says "active", but nothing opens. <code>latest handshake</code> The reason could be five things: a key, a port, a firewall, AllowedIPs or forwarding on the server. Today you're going to break and patch each of these in the lab but in real life it saves hours of time.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>write correct configuration files for a WireGuard server and client (keys, Address, AllowedIPs, Endpoint)</li><li>create an IKEv2 VPN connection and split tunnel routes with PowerShell on Windows</li><li>find step by step why a tunnel does not come up (key, port, AllowedIPs, NAT/forwarding)</li><li>calculate tunnel MTU/MSS and subnet overlaps between sites</li><li>demonstrate integrity with HMAC and public-key encryption with an RSA example in Python</li><li>write an automatic checker (linter) for VPN configurations</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Setting up and configuring a VPN connection</li></ol></div></div><div class="pyto"><p>The WireGuard rule: <b>the [Peer] section on each side holds the other side's PUBLIC key</b>. A private key never leaves its file: do not send it to a chat or to Git.</p></div></section>
+<div class="hook"><b class="q">“Handshake did not complete”: why is the tunnel silent?</b><p>Developer Malika wants to connect from home: the app says “active”, but nothing opens. In the administrator's terminal there is no <code>latest handshake</code> line at all. The cause may be in five places: key, port, firewall, AllowedIPs or packet forwarding on the server. Today you will break each of them on purpose in the lab and fix it; in real work this experience saves hours.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -665,40 +665,40 @@ h2{letter-spacing:.01em}
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Symmetric encryption</h4><p>Encrypted and unlocked with a single key: <b>AES</b>, <b>ChaCha20 was created</b>So pretty soon, all the traffic in that tunnel is going to be encrypted with this.</p></div>
-    <div class="card"><h4 style="margin-top:0">Asymmetric (with public key)</h4><p>Key pair: <b>RSA</b>, <b>ECDH (Curve25519) is</b>, ECDSA. slower so only authentication and <b>synchronize the session key</b> VPN = asymmetric (at first) + symmetric (permanently) + hash/HMAC (separately).</p></div>
+    <div class="card"><h4 style="margin-top:0">Symmetric encryption</h4><p>One key both encrypts and decrypts: <b>AES</b>, <b>ChaCha20</b>. Very fast: all tunnel traffic is encrypted this way. The problem: how to deliver the key securely?</p></div>
+    <div class="card"><h4 style="margin-top:0">Asymmetric (public-key)</h4><p>A key pair: <b>RSA</b>, <b>ECDH (Curve25519)</b>, ECDSA. Slower, so it is used only for authentication and <b>agreeing a session key</b>. VPN = asymmetric (at the start) + symmetric (continuously) + hash/HMAC (integrity).</p></div>
   </div>
-  <div class="table-wrap"><div class="cap">Table 11.1 - Ports needed for configuration</div>
-  <table><thead><tr><th>VPN</th><th>Open in the firewall</th><th>Checking command</th></tr></thead><tbody>
-    <tr><td>WireGuard is</td><td>UDP 51820 (or the <code>ListenPort</code>)</td><td><code>wg show</code>, <code>ss -ulpn | grep 51820</code></td></tr>
-    <tr><td>IPsec is IKEv2</td><td>UDP 500, UDP 4500, (ESP protocol 50) is the</td><td><code>show crypto ikev2 sa</code>and Windows: <code>Get-VpnConnection</code></td></tr>
-    <tr><td>SSL VPN / SSTP is not supported</td><td>TCP is 443</td><td>The customer magazine, <code>Test-NetConnection vpn.firma.uz -Port 443</code></td></tr>
-    <tr><td>OpenVPN is</td><td>UDP 1194 (out of the box)</td><td><code>systemctl status openvpn-server@server</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 11.1. Ports needed during setup</div>
+  <table><thead><tr><th>VPN</th><th>Opened in the firewall</th><th>Check command</th></tr></thead><tbody>
+    <tr><td>WireGuard</td><td>UDP 51820 (or <code>ListenPort</code>)</td><td><code>wg show</code>, <code>ss -ulpn | grep 51820</code></td></tr>
+    <tr><td>IPsec IKEv2</td><td>UDP 500, UDP 4500, (ESP: protocol 50)</td><td><code>show crypto ikev2 sa</code>and Windows: <code>Get-VpnConnection</code></td></tr>
+    <tr><td>SSL VPN / SSTP</td><td>TCP 443</td><td>The customer magazine, <code>Test-NetConnection vpn.firma.uz -Port 443</code></td></tr>
+    <tr><td>OpenVPN</td><td>UDP 1194 (default)</td><td><code>systemctl status openvpn-server@server</code></td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="VPN is active" data-sub="Practical 11">
+<section class="sec" data-toc="VPN in practice" data-sub="Practical 11">
   <h2>Setting up and configuring a VPN connection</h2>
-  <p class="lead-p">Topology: Ubuntu server in the office <b>and vpn01</b> external address <code>203.0.113.5</code>, internal address <code>192.168.50.2</code> (office LAN 192.168.50.0/24, Git server 192.168.50,10). The tunnel network is <code>10.99.0.0/24</code>, server <code>10.99.0.1</code>, Malika ' s notebook <code>10.99.0.10</code>.</p>
+  <p class="lead-p">Topology: the Ubuntu server <b>vpn01</b> in the office, external address <code>203.0.113.5</code>, internal address <code>192.168.50.2</code> (office LAN 192.168.50.0/24, Git server 192.168.50.10). Tunnel network: <code>10.99.0.0/24</code>, server <code>10.99.0.1</code>, Malika's laptop <code>10.99.0.10</code>.</p>
 
-  <h3>The WireGuard server (Ubuntu) is used to create the</h3>
+  <h3>Worked example 1. WireGuard server (Ubuntu)</h3>
   <ol class="steps">
-    <li><div class="st-title">Settings and keys</div><p><code>sudo apt install wireguard</code>, then <code>umask 077; wg genkey | tee server.key | wg pubkey &gt; server.pub</code>. <code>umask 077</code> Only root can access the private key file.</p></li>
-    <li><div class="st-title">Configuration file</div><p><code>/etc/wireguard/wg0.conf</code> Write it as follows: [Interface] the server itself, each [Peer] one client.</p></li>
-    <li><div class="st-title">Permission to be a router</div><p>To connect to the client office LAN: <code>net.ipv4.ip_forward=1</code> and NAT (MASQUERADE) for office computers to return a response back to the server.</p></li>
+    <li><div class="st-title">Installation and keys</div><p><code>sudo apt install wireguard</code>, then <code>umask 077; wg genkey | tee server.key | wg pubkey &gt; server.pub</code>. <code>umask 077</code> makes the private key file accessible to root only.</p></li>
+    <li><div class="st-title">Configuration file</div><p>Write <code>/etc/wireguard/wg0.conf</code> as in the sample below: [Interface] is the server itself, each [Peer] is one client.</p></li>
+    <li><div class="st-title">Permission to act as a router</div><p>So the client can reach the office LAN: <code>net.ipv4.ip_forward=1</code> and NAT (MASQUERADE), so that office computers send replies back to the server.</p></li>
     <li><div class="st-title">Firewall and startup</div><p><code>sudo ufw allow 51820/udp</code>, <code>sudo systemctl enable --now wg-quick@wg0</code>.</p></li>
-    <li><div class="st-title">Check</div><p><code>sudo wg show</code> peer list; when the client connects <code>latest handshake</code> and <code>transfer</code> You're going to get a row.</p></li>
+    <li><div class="st-title">Check</div><p><code>sudo wg show</code> lists the peers; once a client connects, the <code>latest handshake</code> and <code>transfer</code> lines appear.</p></li>
   </ol>
   <div class="grid c2">
     <div><pre class="code"><span class="code-cap">vpn01: /etc/wireguard/wg0.conf</span>[Interface]
 Address = 10.99.0.1/24
 ListenPort = 51820
-PrivateKey = &lt;server.key ichidagi&gt;
+PrivateKey = &lt;contents of server.key&gt;
 PostUp = sysctl -w net.ipv4.ip_forward=1; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 PostDown = iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
 
 [Peer]
-<span class="tc"># Malika — noutbuk</span>
+<span class="tc"># Malika — laptop</span>
 PublicKey = &lt;malika.pub&gt;
 AllowedIPs = 10.99.0.10/32</pre></div>
     <div><pre class="code"><span class="code-cap">Malika: wg0.conf (WireGuard app)</span>[Interface]
@@ -713,10 +713,10 @@ Endpoint = 203.0.113.5:51820
 AllowedIPs = 10.99.0.0/24, 192.168.50.0/24
 PersistentKeepalive = 25</pre></div>
   </div>
-  <div class="callout warn"><span class="ct">Attention</span><p>On the server <code>AllowedIPs = 10.99.0.10/32</code> means that only accepts 10.99.0.10 source packets from the peer. <code>AllowedIPs</code> And if you have a client that's trying to get traffic from these destinations into the tunnel, it's going to be very difficult for them. <code>0.0.0.0/0</code> full tunnel: All of the property's Internet traffic is routed through the office.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>On the server, <code>AllowedIPs = 10.99.0.10/32</code> means “accept from this peer only packets with source 10.99.0.10”. On the client, <code>AllowedIPs</code> means “send traffic for these addresses into the tunnel”. If the client has <code>0.0.0.0/0</code>, it is a full tunnel: all of Malika's Internet traffic goes through the office.</p></div>
 
-  <h3>Lab: Load the WireGuard tunnel</h3>
-  <p>The following is the configuration of both sides new administrator wrote them with errors. The keys panel shows the real keys. Edit files, click on the wg-quick up button and read the log. Goal: handshake, ping inside a tunnel, and ping to the Git server in office.</p>
+  <h3>Lab: bring up a WireGuard tunnel</h3>
+  <p>Below are the configurations of both sides, written by a new administrator with mistakes. The key panel shows the “real” keys. Edit the files, press “wg-quick up” and read the log. The goal: a handshake, ping inside the tunnel and ping to the office Git server.</p>
   <div class="card" id="a11-wg">
     <style>
       #a11-wg .a11-k{font:11.5px/1.6 var(--f-mono);background:var(--surface-2);border-radius:10px;padding:8px 10px;margin-bottom:10px;overflow-x:auto;white-space:nowrap}
@@ -732,14 +732,14 @@ PersistentKeepalive = 25</pre></div>
       #a11-wg .a11-st span.on{border-color:var(--ok);color:var(--ok)}
     </style>
     <h4 style="margin-top:0">:ik-qulf: WireGuard: vpn01 ↔ Malika</h4>
-    <div class="a11-k">server.key: <b>kOq2Lw8bX3tVn9Yc1RfJ0aHmE5sD7uQiZpGx4WcT6lM=</b> → server.pub: <b>Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=</b><br>and malika.key: <b>eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=</b> → The Queen . <b>pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=</b><br>Server firewall: <b>ufw allow 51820/udp</b> · external IP: <b>203.0.113.5</b> · office LAN: <b>192.168.50.0/24</b> (Go to 192.168.50.10)</div>
+    <div class="a11-k">server.key: <b>kOq2Lw8bX3tVn9Yc1RfJ0aHmE5sD7uQiZpGx4WcT6lM=</b> → server.pub: <b>Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=</b><br>malika.key: <b>eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=</b> → malika.pub: <b>pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=</b><br>Server firewall: <b>ufw allow 51820/udp</b> · external IP: <b>203.0.113.5</b> · office LAN: <b>192.168.50.0/24</b> (Git: 192.168.50.10)</div>
     <div class="a11-g">
-      <div><label>:</label><textarea class="a11-s" spellcheck="false"></textarea></div>
-      <div><label>It has the following property: wg0.conf</label><textarea class="a11-c" spellcheck="false"></textarea></div>
+      <div><label>vpn01: /etc/wireguard/wg0.conf</label><textarea class="a11-s" spellcheck="false"></textarea></div>
+      <div><label>Malika: wg0.conf</label><textarea class="a11-c" spellcheck="false"></textarea></div>
     </div>
-    <div class="row" style="margin-top:10px"><button class="btn sm primary a11-go" type="button">wg-quick up + ping</button><button class="btn sm a11-re" type="button">Primary files</button></div>
-    <div class="a11-st"><span data-k="hs">handshake is</span><span data-k="tun">ping is 10.99.0.1</span><span data-k="lan">ping is 192.168.50.10</span></div>
-    <div class="a11-log">Preview the files and click a button.</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm primary a11-go" type="button">wg-quick up + ping</button><button class="btn sm a11-re" type="button">↺ Initial files</button></div>
+    <div class="a11-st"><span data-k="hs">handshake</span><span data-k="tun">ping 10.99.0.1</span><span data-k="lan">ping 192.168.50.10</span></div>
+    <div class="a11-log">Look through the files and press the button.</div>
   </div>
   <script>
   (function(){
@@ -749,7 +749,7 @@ PersistentKeepalive = 25</pre></div>
     var S0='[Interface]\nAddress = 10.99.0.1/24\nListenPort = 51820\nPrivateKey = '+SP+'\nPostUp = iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE\n\n[Peer]\n# Malika\nPublicKey = '+CU+'\nAllowedIPs = 10.99.0.0/32\n';
     var C0='[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = '+CP+'\nDNS = 192.168.50.2\n\n[Peer]\nPublicKey = '+CU+'\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nPersistentKeepalive = 25\n';
     var ts=W.querySelector('.a11-s'), tc=W.querySelector('.a11-c'), best={};
-    function reset(){ ts.value=S0; tc.value=C0; W.querySelector('.a11-log').textContent='Preview the files and click a button.'; }
+    function reset(){ ts.value=S0; tc.value=C0; W.querySelector('.a11-log').textContent='Look through the files and press the button.'; }
     function parse(txt){ var r={I:{},P:[]}, cur=null; txt.split(/\r?\n/).forEach(function(l){ l=l.replace(/#.*/,'').trim(); if(!l) return; if(/^\[interface\]$/i.test(l)){ cur=r.I; return; } if(/^\[peer\]$/i.test(l)){ cur={}; r.P.push(cur); return; } var m=l.match(/^([A-Za-z]+)\s*=\s*(.*)$/); if(m&&cur) cur[m[1].toLowerCase()]=m[2].trim(); }); return r; }
     function ip2n(s){ var p=String(s).split('.'); if(p.length!==4) return null; var n=0; for(var i=0;i<4;i++){ if(!/^\d{1,3}$/.test(p[i])||+p[i]>255) return null; n=n*256+(+p[i]); } return n>>>0; }
     function nets(s){ return String(s||'').split(',').map(function(x){ x=x.trim(); var m=x.match(/^([\d.]+)(?:\/(\d+))?$/); if(!m) return null; var a=ip2n(m[1]), p=m[2]===undefined?32:+m[2]; if(a===null||p>32) return null; var mask=p===0?0:(0xFFFFFFFF<<(32-p))>>>0; return {n:(a&mask)>>>0,m:mask,t:x}; }).filter(Boolean); }
@@ -796,9 +796,9 @@ PersistentKeepalive = 25</pre></div>
   })();
   </script>
 
-  <h3>Windows client: IKEv2 connection</h3>
-  <p>The company's second VPN is RRAS (Remote Access) on Windows Server or IKEv2 on the firewall.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell with the Owner Laptop</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Ofis-VPN" -ServerAddress "vpn.startap.uz" -TunnelType Ikev2 `
+  <h3>Worked example 2. Windows client: an IKEv2 connection</h3>
+  <p>The company's second VPN is RRAS (Remote Access) on Windows Server, or IKEv2 on the firewall. On Windows 10/11 we create the connection without the GUI, with a single script (the same way on hundreds of laptops).</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — Malika's laptop</span></div><pre>PS C:\&gt; Add-VpnConnection -Name "Ofis-VPN" -ServerAddress "vpn.startap.uz" -TunnelType Ikev2 `
            -EncryptionLevel Maximum -AuthenticationMethod Eap -SplitTunneling -RememberCredential
 PS C:\&gt; Add-VpnConnectionRoute -ConnectionName "Ofis-VPN" -DestinationPrefix 192.168.50.0/24
 PS C:\&gt; Set-VpnConnectionIPsecConfiguration -ConnectionName "Ofis-VPN" -AuthenticationTransformConstants GCMAES256 `
@@ -815,18 +815,18 @@ PS C:\&gt; Test-NetConnection 192.168.50.10 -Port 22 | Select TcpTestSucceeded
 TcpTestSucceeded
 ----------------
             True</pre></div>
-  <p>Windows returns an error code when a connection fails (Event Viewer → Application → source <b>The RasClient</b>The most common are:</p>
+  <p>If the connection fails, Windows gives an error code (Event Viewer → Application → source <b>RasClient</b>). The most common ones:</p>
   <div class="w-match" data-title="Windows VPN error code → likely cause"><script type="application/json">
   [["809","The server is not responding: UDP 500/4500 path blocked or NAT problem"],["691","Invalid login or password (authentication denied)"],["13801","IKE authentication information not accepted: server certificate is untrusted or name does not match"],["868","Server name not found in DNS"],["13806","IKE could not find the machine certificate"]]
   </script></div>
 
-  <h3>Sample assignment 3 Site-to-Site tunnel testing (Cisco)</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>GW-OFIS# show crypto ipsec sa include peerproducts</span></div><pre>   current_peer 198.51.100.77 port 4500
+  <h3>Worked example 3. Checking a site-to-site tunnel (Cisco)</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>GW-OFIS# show crypto ipsec sa | include peer|pkts</span></div><pre>   current_peer 198.51.100.77 port 4500
     #pkts encaps: 1534, #pkts encrypt: 1534, #pkts digest: 1534
     #pkts decaps: 0, #pkts decrypt: 0, #pkts verify: 0</pre></div>
-  <p>Diagnostic: <b>encaps is increasing, decaps 0</b> The problem is that we're sending, and it's not sending back (that's the problem with routing, ACL mirroring or NAT exceptions).</p>
+  <p>Diagnosis: <b>encaps is growing, decaps is 0</b>: we are sending, the other side is not replying (a route, mirrored ACL or NAT exemption problem there). If it is the other way round, the problem is on our side. You will program this logic in task 6 below.</p>
 
-  <h3>Test work: first prediction, then laboratory testing</h3>
+  <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Private public key on both sides","task":"<p>In the lab, only set Endpoint port to 51820, do not change the [Peer] PublicKey in the proprietary file.</p>","predict":{"q":"Nima bo‘ladi?","o":["There will be a handshake, no ping","Handshake is not enabled Server cannot execute the request","Hammasi ishlaydi","WireGuard gives an error and won ' t start"],"a":1},"result":"<code>Handshake did not complete after 5 seconds</code>","why":"The client must encrypt the handshake request with the server's public key. The server that it has encrypted with its private key cannot unlock it and will be silent (WireGuard does not respond, this is deliberate: to avoid being \"visible\" to scanners)."},
    {"t":"Server AllowedIPs = 10.99.0.0/32","task":"<p>Correct the key and port, do not change AllowedIPs on the server.</p>","predict":{"q":"Natija?","o":["There is no handshake","There will be a handshake, but no ping from inside the tunnel","Hammasi ishlaydi","Pings only on LAN"],"a":1},"result":"Handshake ✓, <code>ping 10.99.0.1</code> — timeout","why":"Handshake kalitlarga bog‘liq. Lekin server peer’dan kelgan paketning <b>manbasi</b> AllowedIPs ichida bo‘lmasa, uni tashlaydi: 10.99.0.10 ≠ 10.99.0.0/32."},
@@ -836,9 +836,9 @@ TcpTestSucceeded
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">The tasks are easy → hard. Write each one down and click the check button.</p>
+  <p class="lead-p">The tasks go from easy to hard. Write each one and press the check button.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Tunnel MTU and TSS" data-desc="In one row: the external MTU and tunnel type (wg4 WireGuard over IPv4, 60 bytes; wg6 over IPv6, 80 bytes; gre 24 bytes)." data-stdin="1500 wg6">
+  <div class="w-py" id="py-1" data-title="1. Tunnel MTU and MSS" data-desc="On one line: the outer MTU and the tunnel type (wg4: WireGuard over IPv4, 60 bytes; wg6: over IPv6, 80 bytes; gre: 24 bytes). Print “Tunnel MTU: X” and “TCP MSS: Y” (MSS = MTU − 40)." data-stdin="1500 wg6">
   <script type="text/plain" class="kod">
 mtu, tur = input().split()
 mtu = int(mtu)
@@ -853,7 +853,7 @@ print("Tunnel MTU:", t)
 print("TCP MSS:", t - 40)
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2 . Clash of site subnets" data-desc="Site-to-Site preproject check. Row 1: n. Then row n NAME network/prefix. In the order of entering each pair that intersects, print A B: collision; otherwise No collision." data-stdin="3\nOfis 192.168.50.0/24\nFilial 192.168.0.0/16\nUy 10.0.0.0/24">
+  <div class="w-py" id="py-2" data-title="2. Subnet overlaps between sites" data-desc="A check before a site-to-site project. Line 1: n. Then n lines “NOM tarmoq/prefiks”. Print every overlapping pair in input order as “A ↔ B: to‘qnashuv”; if there are none, “To‘qnashuv yo‘q”." data-stdin="3\nOfis 192.168.50.0/24\nFilial 192.168.0.0/16\nUy 10.0.0.0/24">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -880,7 +880,7 @@ if not bor:
     print("To‘qnashuv yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . AllowedIPs" data-desc="Server-side. row 1: n peers. then n rows NOM AllowedIPs (with a comma, no spaces). then m and m addresses. find the peer with the longest matching prefix for each: address → NOM or address → discarded (Required key not available)" data-stdin="2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8">
+  <div class="w-py" id="py-3" data-title="3. Cryptokey routing (AllowedIPs)" data-desc="Server side. Line 1: n peers. Then n lines “NOM AllowedIPs” (comma-separated, no spaces). Then m and m addresses. For each find the peer with the longest matching prefix: “manzil → NOM” or “manzil → tashlanadi (Required key not available)”." data-stdin="2\nmalika 10.99.0.10/32\nfilial 10.99.0.20/32,192.168.60.0/24\n3\n10.99.0.10\n192.168.60.7\n8.8.8.8">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -910,7 +910,7 @@ for _ in range(m):
         print(f"{a} → tashlanadi (Required key not available)")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4.HMAC: Did the message change in transit?" data-desc="Row 1: public key. Row 2: message sent. Extract the first 16 hexagons of HMAC-SHA256 in the form HMAC: .... Row 3: received message, row 4: received seal (16 hex). If the seal matches the received message Corrected otherwise Modified!." data-stdin="Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0">
+  <div class="w-py" id="py-4" data-title="4. HMAC: was the message changed on the way?" data-desc="Line 1: the shared key. Line 2: the sent message. Print the first 16 hex characters of HMAC-SHA256 as “HMAC: …”. Line 3: the received message, line 4: the received tag (16 hex). If the tag matches the received message, print “Yaxlit”, otherwise “O‘zgartirilgan!”." data-stdin="Uz-Bank!2026\nTo‘lov: 1500000 so‘m, hisob 2020\nTo‘lov: 1500000 so‘m, hisob 2020\n558aa22502a186c0">
   <script type="text/plain" class="kod">
 import hmac, hashlib
 kalit = input().encode()
@@ -933,7 +933,7 @@ hisob = hmac.new(kalit, qabul, hashlib.sha256).hexdigest()[:16]
 print("Yaxlit" if hmac.compare_digest(hisob, kelgan) else "O‘zgartirilgan!")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5. RSA: with toy keys" data-desc="In one row: p q e m (p, q prime numbers, e open level, m number of messages, m &lt; n). Calculate and subtract: n = ..., phi = ... , d = ... (the inverse of e in terms of phi), shifr = ... (m^e mod n), opened = ... (shifr^d mod n)." data-stdin="61 53 17 65">
+  <div class="w-py" id="py-5" data-title="5. RSA with toy keys" data-desc="On one line: p q e m (p, q primes, e the public exponent, m the message number, m &lt; n). Calculate and print: “n = …”, “phi = …”, “d = …” (the inverse of e modulo phi), “shifr = …” (m^e mod n), “ochildi = …” (shifr^d mod n)." data-stdin="61 53 17 65">
   <script type="text/plain" class="kod">
 p, q, e, m = map(int, input().split())
 n = p * q
@@ -954,9 +954,9 @@ print("d =", d)
 print("shifr =", c)
 print("ochildi =", pow(c, d, n))
   </script></div>
-  <div class="callout info"><span class="ct">Actually</span><p>Authentic RSA keys are 20484096 bits (600+ digits), and the message is encrypted with a special extension (OAEP) rather than directly. In VPNs, RSA is typically used for certificate signing, while ECDH is used for key matching. The toy example illustrates only the mathematical idea.</p></div>
+  <div class="callout info"><span class="ct">In reality</span><p>Real RSA keys are 2048–4096 bits (numbers of 600+ digits), and the message is not encrypted directly but with special padding (OAEP). In VPNs RSA is usually used for certificate signatures, while (EC)DH is used for key agreement. The toy example shows only the mathematical idea.</p></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Diagnostics of IPsec SA counters" data-desc="Row 1: n. Then n rows peer encaps decaps. For each: both 0 → peer: traffic not entering the tunnel (ACL/route); encaps &gt; 0, decaps = 0 → peer: counterparty is not responding; encaps = 0, decaps &gt; 0 → peer: we are not responding (routing/NAT exception) ; both &gt; 0 → peer: is working." data-stdin="3\n198.51.100.77 1534 0\n203.0.113.9 820 815\n192.0.2.44 0 0">
+  <div class="w-py" id="py-6" data-title="6. Diagnosing IPsec SA counters" data-desc="Line 1: n. Then n lines “peer encaps decaps”. For each: both 0 → “peer: trafik tunnelga kirmayapti (ACL/marshrut)”; encaps &gt; 0, decaps = 0 → “peer: qarshi tomon javob bermayapti”; encaps = 0, decaps &gt; 0 → “peer: bizdan javob ketmayapti (marshrut/NAT istisnosi)”; both &gt; 0 → “peer: ishlayapti”." data-stdin="3\n198.51.100.77 1534 0\n203.0.113.9 820 815\n192.0.2.44 0 0">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -979,7 +979,7 @@ for _ in range(n):
     print(f"{peer}: {holat}")
   </script></div>
 
-  <div class="w-order" data-title="7. Connect the new application to a VPN" data-desc="The new employee should also be logged in. Make sure the administrator steps are in the correct order."><script type="application/json">
+  <div class="w-order" data-title="7. Connecting a new developer to the VPN" data-desc="New employee Jasur also needs to connect. Put the administrator's steps in the correct order."><script type="application/json">
   ["Brave creates a key pair on his laptop (private key does not leave the laptop)","Use bold to send only public key to administrator","Ma’mur serverga yangi [Peer] qo‘shadi: PublicKey + AllowedIPs 10.99.0.11/32","The Administrator <code>wg syncconf</code> (or wg set) to update the server without interruption","Jasurga mijoz fayli namunasi: Address 10.99.0.11/32, server.pub, Endpoint, AllowedIPs","wg show to verify Brave &amp; apos; s handshake and Git connection"]
   </script></div>
 </section>
@@ -987,31 +987,31 @@ for _ in range(n):
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Indicator</th><th>Fix</th></tr></thead><tbody>
-    <tr><td>Its own public key or a private key in [Peer]</td><td>No handshake; private key should be public</td><td>[Peer] — faqat qarshi tomonning <b>open</b> the key</td></tr>
-    <tr><td>Endpoint port ≠ ListenPort or firewall closed</td><td>There is no handshake</td><td><code>ss -ulpn</code>, <code>ufw status</code>, provider / office firewall</td></tr>
-    <tr><td>AllowedIPs error on the server (e.g., /24 in multiple peers)</td><td>Some clients don't work, traffic goes to another peer</td><td>Unique to each peer / 32</td></tr>
-    <tr><td>ip_forward or no NAT</td><td>The server is pinged, no servers on the LAN</td><td><code>sysctl net.ipv4.ip_forward=1</code>, MASQUERADE or route</td></tr>
-    <tr><td>Home and office LANs are the same (192.168.1.0/24)</td><td>Office server not found</td><td>Select a unique range in Office</td></tr>
-    <tr><td>No DNS specified</td><td>It works with IP addresses, <code>git.ofis.local</code> not named</td><td>On the client <code>DNS = …</code>, in Windows <code>-DnsSuffix</code></td></tr>
-    <tr><td>Send the PSK/key by Telegram</td><td>The Dangers of Being Sneaky</td><td>Only the public key is exchanged; confidential information via a secure channel</td></tr>
+    <tr><td>Its own public key or a private key in [Peer]</td><td>No handshake; the private key may be exposed</td><td>[Peer] holds only the other side's <b>public</b> key</td></tr>
+    <tr><td>Endpoint port ≠ ListenPort, or the firewall is closed</td><td>No handshake</td><td><code>ss -ulpn</code>, <code>ufw status</code>, the provider's/office firewall</td></tr>
+    <tr><td>Wrong AllowedIPs on the server (for example, /24 on several peers)</td><td>Some clients do not work, traffic goes to the “wrong” peer</td><td>A unique /32 for each peer</td></tr>
+    <tr><td>No ip_forward or NAT</td><td>The server answers ping, but the servers on the LAN do not</td><td><code>sysctl net.ipv4.ip_forward=1</code>, MASQUERADE or a route</td></tr>
+    <tr><td>The home and office LANs are identical (192.168.1.0/24)</td><td>The office server is “not found”</td><td>Choose a unique range in the office</td></tr>
+    <tr><td>DNS not specified</td><td>Works by IP, not by the name <code>git.ofis.local</code></td><td><code>DNS = …</code> on the client, <code>-DnsSuffix</code> on Windows</td></tr>
+    <tr><td>Sending a PSK/key via Telegram</td><td>Risk of exposure</td><td>Only public keys are exchanged; secret data goes over a protected channel</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: WireGuard client configuration liner is also available</h3>
-    <p>Before distributing files to 100 employees, the administrator automatically checks them. Input: row 1 server public key; row 2 expected endpoint; row 3 client-required networks (with space); then configuration rows, at the end <code>END</code>. Procedure of inspections and exit <span class="xp">+ 80 of XP</span></p>
+    <h3>Boss level: WireGuard client configuration linter</h3>
+    <p>Before handing out files to 100 employees, the administrator checks them automatically. Input: line 1, the server's public key; line 2, the expected Endpoint; line 3, the networks the client needs (space-separated); then the configuration lines, ending with <code>END</code>. The checks and output order <span class="xp">+80 XP</span></p>
     <ol>
-      <li>[Interface] da <code>PrivateKey</code> not found → <code>PrivateKey yo‘q</code></li>
+      <li>No <code>PrivateKey</code> in [Interface] → <code>PrivateKey yo‘q</code></li>
       <li>[Interface] da <code>Address</code> not found → <code>Address yo‘q</code></li>
-      <li>[Peer] dagi <code>PublicKey</code> not equal to server key → <code>PublicKey does not match the server key</code></li>
-      <li><code>Endpoint</code> different than expected → <code>Endpoint noto‘g‘ri (kutilgan X)</code></li>
-      <li>Each desired network (in the given order) within AllowedIPs <b>fully</b> if not → <code>AllowedIPs TARMOQ ni qamramaydi</code></li>
-      <li>AllowedIPs <code>0.0.0.0/0</code> if → <code>Eslatma: full tunnel</code></li>
+      <li><code>PublicKey</code> in [Peer] does not equal the server key → <code>PublicKey server kalitiga mos emas</code></li>
+      <li><code>Endpoint</code> differs from the expected one → <code>Endpoint noto‘g‘ri (kutilgan X)</code></li>
+      <li>Each required network (in the given order) that is not <b>completely</b> inside AllowedIPs → <code>AllowedIPs TARMOQ ni qamramaydi</code></li>
+      <li>If AllowedIPs contains <code>0.0.0.0/0</code> → <code>Eslatma: full tunnel</code></li>
     </ol>
-    <p>If nothing is found <code>Konfiguratsiya to‘g‘ri</code>. Notes (<code>#</code>) and empty rows are ignored; there may be a space around key=value.</p>
-    <div class="w-py" id="py-7" data-title="The WireGuard liner" data-stdin="Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND" data-rows="22">
+    <p>If nothing is found: <code>Konfiguratsiya to‘g‘ri</code>. Comments (<code>#</code>) and blank lines are ignored; there may be spaces around key=value.</p>
+    <div class="w-py" id="py-7" data-title="WireGuard linter" data-stdin="Hx3vQ9pZ2LmN8tR4wK7yB1cF6dJ0sA5eUoIgVbXnTq0=\n203.0.113.5:51820\n10.99.0.0/24 192.168.50.0/24\n[Interface]\nAddress = 10.99.0.10/32\nPrivateKey = eF4gH8jK2lM6nP0qR3sT7uV1wX5yZ9aB2cD6eF0gH4I=\n[Peer]\nPublicKey = pL9oK8iJ7uH6yG5tF4rD3eS2wA1qZ0xC9vB8nM7lK6J=\nEndpoint = 203.0.113.5:51821\nAllowedIPs = 10.99.0.1/32\nEND" data-rows="22">
     <script type="text/plain" class="kod">
 import ipaddress
 server_pub = input().strip()
@@ -1085,42 +1085,42 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Describe the steps for configuring a WireGuard server.</summary><p>Setup, the key pair, <code>wg0.conf</code> ([Interface]: Address, ListenPort, PrivateKey; [Peer]: PublicKey, AllowedIPs), ip_forward and NAT, the UDP port in your firewall, <code>wg-quick up</code>, <code>wg show</code>.</p></details>
-    <details class="qa"><summary>How does AllowedIPs have different meanings on the server and client?</summary><p>On the server, which source packets are received from a peer and which destinations traffic goes to that peer. On the client, which destinations traffic is sent to a tunnel (split/full).</p></details>
-    <details class="qa"><summary>What are the main reasons for not having a handshake?</summary><p>The public keys are invalid, the endpoint IP or port is incorrect, the firewall has blocked the UDP port, and the server does not recognize the peer.</p></details>
-    <details class="qa"><summary>What commands can I use to create and verify an IKEv2 connection on Windows?</summary><p><code>Add-VpnConnection</code>, <code>Add-VpnConnectionRoute</code>, <code>Set-VpnConnectionIPsecConfiguration</code>, <code>rasdial</code>, <code>Get-VpnConnection</code>, <code>Get-NetRoute</code>, <code>Test-NetConnection</code>.</p></details>
-    <details class="qa"><summary>In IPsec SA, what does it mean if encaps grows and decaps is 0?</summary><p>We're encrypting the traffic, and there's no response from the other side: a routing issue, an ACL mirror or a NAT exception.</p></details>
-    <details class="qa"><summary>Why does a VPN use both symmetric and asymmetric encryption?</summary><p>Asymmetric for authentication and key matching (slow, but solves the problem of delivering a key); symmetric for fast traffic encryption.</p></details>
-    <details class="qa"><summary>How do you find the personal level d in RSA?</summary><p>The inverse of d e modulo φ(n) = (p−1) ((q−1)): e·d 1 (mod φ(n)).</p></details>
-    <details class="qa"><summary>What happens when the office and home networks are on the same subnet?</summary><p>The client considers the office addresses to be local, and traffic doesn't enter the tunnel You have to select a unique range in the office.</p></details>
+    <details class="qa"><summary>State the steps for setting up a WireGuard server.</summary><p>Installation, a key pair, <code>wg0.conf</code> ([Interface]: Address, ListenPort, PrivateKey; [Peer]: PublicKey, AllowedIPs), ip_forward and NAT, a UDP port in the firewall, <code>wg-quick up</code>, <code>wg show</code>.</p></details>
+    <details class="qa"><summary>How does the meaning of AllowedIPs differ on the server and the client?</summary><p>On the server: which source packets are accepted from the peer and which destinations are routed to this peer. On the client: traffic to which addresses is sent into the tunnel (split/full).</p></details>
+    <details class="qa"><summary>What are the main reasons for a missing handshake?</summary><p>Wrong public keys, wrong Endpoint IP or port, the firewall blocks the UDP port, the server does not recognize the peer.</p></details>
+    <details class="qa"><summary>With which commands can you create and check an IKEv2 connection on Windows?</summary><p><code>Add-VpnConnection</code>, <code>Add-VpnConnectionRoute</code>, <code>Set-VpnConnectionIPsecConfiguration</code>, <code>rasdial</code>, <code>Get-VpnConnection</code>, <code>Get-NetRoute</code>, <code>Test-NetConnection</code>.</p></details>
+    <details class="qa"><summary>If encaps grows but decaps is 0 in an IPsec SA, what does it mean?</summary><p>We are encrypting and sending traffic, but no reply comes from the other side: a route, mirrored ACL or NAT exemption problem there.</p></details>
+    <details class="qa"><summary>Why do VPNs use symmetric and asymmetric encryption together?</summary><p>Asymmetric for authentication and key agreement (slow, but solves the key delivery problem); symmetric for fast encryption of traffic.</p></details>
+    <details class="qa"><summary>How is the private exponent d found in RSA?</summary><p>d is the inverse of e modulo φ(n) = (p−1)(q−1): e·d ≡ 1 (mod φ(n)).</p></details>
+    <details class="qa"><summary>What happens if the office and home networks are in the same subnet?</summary><p>The client treats office addresses as local and traffic does not enter the tunnel: the office needs a unique range.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Exploring cryptographic methods and preparing an independent presentation on encryption algorithms (AES, RSA).</b> In the presentation, demonstrate how AES (or ChaCha20) and RSA/ECDH work together in a VPN using an example of your preferred scenario; building a WireGuard tunnel on two virtual machines (or a VM and phone) <code>wg show</code> Add a screenshot of the encrypted UDP packets in Wireshark.</p>
+  <p>Independent work topic from the course syllabus: <b>“Study cryptographic methods and prepare an independent presentation on encryption algorithms (AES, RSA).”</b> (6 hours). In the presentation, show how AES (or ChaCha20) and RSA/ECDH work together inside a VPN, using your variant's scenario; build a WireGuard tunnel between two virtual machines (or a VM and a phone) and add screenshots of <code>wg show</code> and of the encrypted UDP packets in Wireshark.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["AES-256-GCM: key, IV (nonce), authentication tag bank branch in the Site-to-Site example.","RSA-2048: certificate signing and verification in the example of a university SSL VPN portal.","Comparison of Diffie-Hellman (group 14) and ECDH (Curve25519) in the example WireGuard versus IKEv2.","SHA-256 and HMAC: data integrity in the example of payment system messages.","ChaCha20-Poly1305 vs. AES-GCM: Which is faster on mobile and why?","PKI: root CA, intermediate CA, client certificate government in the VPN system example.","PFS: changing session keys In the remote work example of an IT Park startup.","It also includes password hashing (bcrypt/PBKDF2) and VPN RADIUS authentication.","Public key distribution issue: Security of the WireGuard key exchange process.","Why 3DES, MD5, SHA-1 are obsolete: a migration plan for the administrator.","Quantum computing and post-quantum cryptography: what's going to change for VPNs.","TLS 1.3 handshake: SSL VPN ulanishi bosqichlari va shifr to‘plamlari."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Algorithms (s) that are straightforward and easy to understand</td><td>1</td></tr>
-    <tr><td>The VPN script shows where and why it should be used</td><td>1</td></tr>
-    <tr><td>Practical part: the tunnel is built, <code>wg show</code>/ Screenshots from Wireshark</td><td>2</td></tr>
-    <tr><td>Quality of the presentation (10 × 12 slides), sources are shown</td><td>1</td></tr>
+    <tr><td>The essence of the algorithm(s) is explained correctly and simply</td><td>1</td></tr>
+    <tr><td>Its use in a VPN scenario is shown (where and why)</td><td>1</td></tr>
+    <tr><td>Practical part: a tunnel has been built, with <code>wg show</code>/Wireshark screenshots</td><td>2</td></tr>
+    <tr><td>Presentation quality (10–12 slides), sources cited</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The keys</b>A private key only in itself; a public key of the opposite party in [Peer].</div>
-    <div><b>Endpoint and port</b>Client Endpoint = server IP + ListenPort; UDP is enabled by the firewall.</div>
-    <div><b>AllowedIPs</b>Cryptographic routing: peer address (/32) on the server, tunneling networks on the client.</div>
-    <div><b>Extending</b>To access the LAN, ip_forward + NAT or route .</div>
-    <div><b>Windows and</b>Add-VpnConnection, routes, IPsec settings with the script; error codes are 809/691/13801.</div>
-    <div><b>Diagnostics and</b>handshake → tunnel ping → LAN ping; encaps/decaps in IPsec is the same as</div>
-    <div><b>Cryptography</b>Asymmetric (RSA/ECDH) for the key, symmetric (AES/ChaCha20) for the traffic, HMAC is for integrity.</div>
+    <div><b>Keys</b>The private key stays only with its owner; [Peer] holds the other side's public key.</div>
+    <div><b>Endpoint and port</b>The client's Endpoint = server IP + ListenPort; UDP is open in the firewall.</div>
+    <div><b>AllowedIPs</b>Cryptokey routing: on the server it is the peer's address (/32), on the client the networks that go into the tunnel.</div>
+    <div><b>Forwarding</b>To reach the LAN you need ip_forward + NAT or a route.</div>
+    <div><b>Windows</b>Add-VpnConnection, routes and IPsec parameters are set by script; error codes 809/691/13801.</div>
+    <div><b>Diagnostics</b>handshake → ping the tunnel → ping the LAN; with IPsec, check encaps/decaps.</div>
+    <div><b>Cryptography</b>Asymmetric (RSA/ECDH) for keys, symmetric (AES/ChaCha20) for traffic, HMAC for integrity.</div>
   </div>
 </section>
 <section class="final" id="natija">

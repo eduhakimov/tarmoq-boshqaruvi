@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "tmb", "title": "Practical analysis of the layers of the OSI model", "lead": "In the lecture you saw the OSI layers as a table. Today you will catch them in <b>live traffic</b>: in a Wireshark-like analyser you will “dissect” layer by layer 18 frames covering everything from a laptop joining the network (DHCP, ARP) to opening the library website (DNS, TCP, HTTP), write display filters, and create your own analyser in Python that reads Ethernet and IPv4 headers from bytes.", "duration": "2 academic hours (80 minutes)", "goals": ["You can use Windows, Linux and Cisco commands that actually test each OSI layer", "In Wireshark frame details (Ethernet II, IPv4, TCP/UDP, app), you can distinguish which row belongs to which layer", "be able to write display filters (arp, dns, ip.addr ==, tcp.flags.syn == 1 && …) and find the required frames", "You can recognize DHCP, ARP, DNS, TCP threefold handshakes and HTTP swaps in frame sequences", "You can decode Ethernet and IPv4 addresses in hexadecimal bytes manually or with Python", "You can calculate the IPv4 control sum and determine if a header is corrupted"], "plan": ["Practical analysis of the layers of the OSI model"], "file": "02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A02", "kind": "amaliy", "num": 2, "prog": "tmb", "title": "Practical analysis of the layers of the OSI model", "lead": "In the lecture you saw the OSI layers as a table. Today you will catch them in <b>live traffic</b>: in a Wireshark-like analyser you will “dissect” layer by layer 18 frames covering everything from a laptop joining the network (DHCP, ARP) to opening the library website (DNS, TCP, HTTP), write display filters, and create your own analyser in Python that reads Ethernet and IPv4 headers from bytes.", "duration": "2 academic hours (80 minutes)", "goals": ["apply Windows, Linux and Cisco commands that check each OSI layer in practice", "tell which line in the Wireshark frame details (Ethernet II, IPv4, TCP/UDP, application) belongs to which layer", "write display filters (arp, dns, ip.addr ==, tcp.flags.syn == 1 && …) and find the required frames", "recognize the DHCP, ARP, DNS, TCP three-way handshake and HTTP exchanges in a sequence of frames", "decode Ethernet and IPv4 headers from hexadecimal bytes by hand and with Python", "compute the IPv4 checksum and detect that a header is corrupted"], "plan": ["Practical analysis of the layers of the OSI model"], "file": "02_OSI_modelining_qatlamlarini_amaliy_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">02</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can use Windows, Linux and Cisco commands that actually test each OSI layer</li><li>In Wireshark frame details (Ethernet II, IPv4, TCP/UDP, app), you can distinguish which row belongs to which layer</li><li>be able to write display filters (arp, dns, ip.addr ==, tcp.flags.syn == 1 && …) and find the required frames</li><li>You can recognize DHCP, ARP, DNS, TCP threefold handshakes and HTTP swaps in frame sequences</li><li>You can decode Ethernet and IPv4 addresses in hexadecimal bytes manually or with Python</li><li>You can calculate the IPv4 control sum and determine if a header is corrupted</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Practical analysis of the layers of the OSI model</li></ol></div></div><div class="pyto"><p>Think of each frame in Wireshark as a matryoshka: Ethernet on the outside, IP on the inside, TCP or UDP on the inside, and application data on the inside.</p></div></section>
-<div class="hook"><b class="q">How many packets will fly by the time you connect your laptop to Wi-Fi and open a website?</b><p>One simple action opening the library site is followed by dozens of frames: first requesting an address (DHCP), then the MAC address of the gateway (ARP), then converting the site name to IP (DNS), establishing a connection (TCP) and finally requesting a page (HTTP). An administrator should be able to read this sequence in Wireshark at a glance, because it shows exactly where the problem is.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>apply Windows, Linux and Cisco commands that check each OSI layer in practice</li><li>tell which line in the Wireshark frame details (Ethernet II, IPv4, TCP/UDP, application) belongs to which layer</li><li>write display filters (arp, dns, ip.addr ==, tcp.flags.syn == 1 && …) and find the required frames</li><li>recognize the DHCP, ARP, DNS, TCP three-way handshake and HTTP exchanges in a sequence of frames</li><li>decode Ethernet and IPv4 headers from hexadecimal bytes by hand and with Python</li><li>compute the IPv4 checksum and detect that a header is corrupted</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Practical analysis of the layers of the OSI model</li></ol></div></div><div class="pyto"><p>Think of each frame in Wireshark as a “matryoshka” doll: Ethernet on the outside, IP inside it, TCP or UDP inside that, and the application data at the very center. The details tree in the analyzer opens in exactly this order.</p></div></section>
+<div class="hook"><b class="q">You connect a laptop to Wi-Fi: how many packets fly before the site opens?</b><p>Behind one simple action — “open the library website” — there are dozens of frames: first an address is requested (DHCP), then the gateway's MAC address (ARP), then the site name is turned into an IP (DNS), a connection is established (TCP) and finally the page is requested (HTTP). An administrator must be able to read this sequence in Wireshark at a glance — because it shows at exactly which stage the problem “broke” it.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,34 +664,34 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 2.1: How do we analyze each layer in practice</div>
-  <table><thead><tr><th>Layer</th><th>What we 're looking at</th><th>Windows</th><th>Linux</th><th>The Cisco IOS</th></tr></thead><tbody>
-    <tr><td>1 Physical</td><td>Connection status, speed, duplex, and errors</td><td><code>Get-NetAdapter</code></td><td><code>ethtool eth0</code></td><td><code>show interfaces status</code></td></tr>
-    <tr><td>2 Data Link</td><td>MAC addresses, ARP cache and VLAN</td><td><code>getmac</code>, <code>arp -a</code></td><td><code>ip link</code>, <code>ip neigh</code></td><td><code>show mac address-table</code></td></tr>
-    <tr><td>3 Network</td><td>IP, route and destination</td><td><code>ipconfig</code>, <code>route print</code>, <code>tracert</code></td><td><code>ip addr</code>, <code>ip route</code>, <code>traceroute</code></td><td><code>show ip route</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 2.1. How we analyze each layer in practice</div>
+  <table><thead><tr><th>Layer</th><th>What we look at</th><th>Windows</th><th>Linux</th><th>Cisco IOS</th></tr></thead><tbody>
+    <tr><td>1 Physical</td><td>Link status, speed, duplex, errors</td><td><code>Get-NetAdapter</code></td><td><code>ethtool eth0</code></td><td><code>show interfaces status</code></td></tr>
+    <tr><td>2 Data Link</td><td>MAC addresses, ARP cache, VLAN</td><td><code>getmac</code>, <code>arp -a</code></td><td><code>ip link</code>, <code>ip neigh</code></td><td><code>show mac address-table</code></td></tr>
+    <tr><td>3 Network</td><td>IP, route, reachability</td><td><code>ipconfig</code>, <code>route print</code>, <code>tracert</code></td><td><code>ip addr</code>, <code>ip route</code>, <code>traceroute</code></td><td><code>show ip route</code></td></tr>
     <tr><td>4 Transport</td><td>Ports, connection states</td><td><code>netstat -ano</code>, <code>Get-NetTCPConnection</code></td><td><code>ss -tunap</code></td><td><code>show tcp brief</code></td></tr>
-    <tr><td>56 Session and presentation</td><td>Sessions and TLS certificates</td><td><code>Get-SmbSession</code></td><td><code>openssl s_client -connect host:443</code></td><td>—</td></tr>
-    <tr><td>7 Application</td><td>DNS reply, HTTP code</td><td><code>nslookup</code>, <code>curl.exe -I</code></td><td><code>dig</code>, <code>curl -v</code></td><td><code>show hosts</code></td></tr>
+    <tr><td>5–6 Session, presentation</td><td>Sessions, TLS certificates</td><td><code>Get-SmbSession</code></td><td><code>openssl s_client -connect host:443</code></td><td>—</td></tr>
+    <tr><td>7 Application</td><td>DNS response, HTTP status code</td><td><code>nslookup</code>, <code>curl.exe -I</code></td><td><code>dig</code>, <code>curl -v</code></td><td><code>show hosts</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Ethics and Law</span><p>Traffic only <b>on your computer, at a training stand or with official permission.</b> Unauthorized recording of other people's traffic may violate data privacy and information security laws, which are enforced by internal rules and regulations.</p></div>
+  <div class="callout warn"><span class="ct">Ethics and law</span><p>Capture traffic only <b>on your own computer, on a training bench or with official permission</b>. Recording other people's traffic without permission may violate the legislation on personal data and information security. In an organization this work is done according to internal rules and an order.</p></div>
 </section>
 
-<section class="sec" data-toc="Layers of OSI analyzed" data-sub="Practical 2">
+<section class="sec" data-toc="Analysis of the OSI layers" data-sub="Practical 2">
   <h2>Practical analysis of the layers of the OSI model</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>See how data is added at each layer of the OSI in a real traffic example, analyze personnel by layers and link diagnostic commands to the layers.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: Programs</h4><p>Wireshark (wireshark.org, free), a Windows PowerShell or Linux terminal, Cisco Packet Tracer (simulation mode), the analyzer on this page and the Python widgets.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Aim of the work</h4><p>To see, using real traffic, what information each OSI layer adds, and to gain the skill of analyzing frames layer by layer and linking diagnostic commands to layers.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Programs</h4><p>Wireshark (wireshark.org, free), Windows PowerShell or a Linux terminal, Cisco Packet Tracer (simulation mode), the analyzer and Python widgets on this page.</p></div>
   </div>
 
-  <h3>Sample assignment 1. Check the layers from bottom to top</h3>
+  <h3>Sample task 1. “Walking through” the layers from bottom to top</h3>
   <ol class="steps">
-    <li><div class="st-title">L1: Is there a connection?</div><p><code>Get-NetAdapter</code> → <code>Status: Up</code>, <code>LinkSpeed: 1 Gbps</code>. In Linux <code>ethtool ens18</code> → <code>Speed: 1000Mb/s</code>, <code>Duplex: Full</code>, <code>Link detected: yes</code>.</p></li>
-    <li><div class="st-title">L2: MAC and Neighbors</div><p><code>getmac /v</code> your MAC address; <code>arp -a</code> Whether the MAC address of the gateway is cached.</p></li>
-    <li><div class="st-title">L3: Address and route</div><p><code>ipconfig</code>, <code>route print -4</code> — <code>0.0.0.0</code> whether it is pointing to the gate; <code>tracert 8.8.8.8</code> the path.</p></li>
-    <li><div class="st-title">L4: ports</div><p><code>netstat -ano | findstr ESTABLISHED</code> which connections are open; <code>Test-NetConnection kutubxona.adu.local -Port 80</code>.</p></li>
-    <li><div class="st-title">L7: attachment response</div><p><code>nslookup kutubxona.adu.local</code>; <code>curl.exe -I http://kutubxona.adu.local</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
+    <li><div class="st-title">L1: is there a link?</div><p><code>Get-NetAdapter</code> → <code>Status: Up</code>, <code>LinkSpeed: 1 Gbps</code>. In Linux <code>ethtool ens18</code> → <code>Speed: 1000Mb/s</code>, <code>Duplex: Full</code>, <code>Link detected: yes</code>.</p></li>
+    <li><div class="st-title">L2: MAC and neighbors</div><p><code>getmac /v</code> — your own MAC address; <code>arp -a</code> — is the gateway's MAC address in the cache.</p></li>
+    <li><div class="st-title">L3: address and route</div><p><code>ipconfig</code>, <code>route print -4</code> — does the <code>0.0.0.0</code> route point to the gateway; <code>tracert 8.8.8.8</code> — the path.</p></li>
+    <li><div class="st-title">L4: ports</div><p><code>netstat -ano | findstr ESTABLISHED</code> — which connections are open; <code>Test-NetConnection kutubxona.adu.local -Port 80</code>.</p></li>
+    <li><div class="st-title">L7: application response</div><p><code>nslookup kutubxona.adu.local</code>; <code>curl.exe -I http://kutubxona.adu.local</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
   </ol>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>With PowerShell L1...L4 in one window</span></div><pre>PS C:\&gt; Get-NetAdapter -Name Ethernet | Format-List Status, LinkSpeed, MacAddress
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>PowerShell — L1…L4 in one window</span></div><pre>PS C:\&gt; Get-NetAdapter -Name Ethernet | Format-List Status, LinkSpeed, MacAddress
 Status     : Up
 LinkSpeed  : 1 Gbps
 MacAddress : 3C-52-82-1A-7F-07
@@ -707,15 +707,15 @@ LocalPort RemoteAddress RemotePort OwningProcess
 --------- ------------- ---------- -------------
     51544 10.20.0.40            80          8812</pre></div>
 
-  <h3>Example task 2: Downloading traffic on Wireshark</h3>
+  <h3>Sample task 2. Capturing traffic in Wireshark</h3>
   <ol class="steps">
-    <li><div class="st-title">Choose an interface</div><p>Open Wireshark, double-click on the active interface (which graphically shows Ethernet or Wi-Fi). <code>not port 3389</code> (excluding your own RDP traffic).</p></li>
-    <li><div class="st-title">Generate traffic</div><p>In the CMD: <code>ipconfig /release</code> → <code>ipconfig /renew</code> (DHCP) and <code>arp -d *</code> (cleaning the ARP cache), <code>ipconfig /flushdns</code>, then open the site in your browser.</p></li>
+    <li><div class="st-title">Choose an interface</div><p>Open Wireshark and double-click the active interface (the one whose graph is “wiggling” — Ethernet or Wi-Fi). If needed, a capture filter: <code>not port 3389</code> (to exclude your own RDP traffic).</p></li>
+    <li><div class="st-title">Generate traffic</div><p>In CMD: <code>ipconfig /release</code> → <code>ipconfig /renew</code> (DHCP), <code>arp -d *</code> (clear the ARP cache), <code>ipconfig /flushdns</code>, then open a site in the browser.</p></li>
     <li><div class="st-title">Stop and filter</div><p>Stop with the red square. Type <code>dhcp || arp || dns || http</code> into the display filter field.</p></li>
-    <li><div class="st-title">Open the box</div><p>Select the frame: layer tree in the middle panel (Frame → Ethernet II → Internet Protocol → TCP/UDP → application), sixteen bytes at the bottom.</p></li>
+    <li><div class="st-title">Open a frame</div><p>Select a frame: the middle panel shows the layer tree (Frame → Ethernet II → Internet Protocol → TCP/UDP → application), the bottom one the hexadecimal bytes.</p></li>
   </ol>
 
-  <h3>Lab: mini-Wireshark Analyze the 18th frame</h3>
+  <h3>Lab: mini-Wireshark — analyze 18 frames</h3>
   <p>The capture below was taken while a department laptop (10.20.5.37) was connecting to the network and opening the library website (made up for teaching, in a real format). Click a frame — the details open layer by layer, with the bytes below. In the filter field write an expression in Wireshark syntax (<code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&amp;&amp;</code>, <code>||</code>, <code>!</code>, <code>and</code>, <code>or</code>, <code>not</code>, <code>contains</code>, parentheses). The 8 questions and 6 filter tasks on the right are checked automatically.</p>
 
   <div class="card" id="a02-ws">
@@ -743,18 +743,18 @@ LocalPort RemoteAddress RemotePort OwningProcess
       #a02-ws .a02-st{font-size:.82rem;color:var(--muted);margin-top:4px;min-height:1.2em}
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Frame analyser — kafedra-noutbuk.pcapng</h4>
-    <div class="a02-f"><span style="font-family:var(--f-mono);color:var(--accent)">The filter:</span><input class="a02-fi" placeholder="for example: dns or ip.addr == 10.20.0.40" aria-label="Filter to show" spellcheck="false"><button class="btn sm primary a02-ap" type="button">Apply</button><button class="btn sm a02-cl" type="button">Cleaning</button></div>
+    <div class="a02-f"><span style="font-family:var(--f-mono);color:var(--accent)">Filter:</span><input class="a02-fi" placeholder="for example: dns  or  ip.addr == 10.20.0.40" aria-label="Display filter" spellcheck="false"><button class="btn sm primary a02-ap" type="button">Application</button><button class="btn sm a02-cl" type="button">Cleaning</button></div>
     <div class="a02-st"></div>
     <div class="a02-g">
       <div>
         <div class="a02-l"><table><thead><tr><th>№</th><th>Time</th><th>Source</th><th>Address</th><th>Protocol</th><th>Length</th><th>Data</th></tr></thead><tbody class="a02-tb"></tbody></table></div>
-        <div class="a02-d">Select the frame.</div>
+        <div class="a02-d">Select a frame.</div>
         <pre class="a02-h"></pre>
       </div>
       <div>
-        <div class="a02-q"><b>Questions and answers</b> <span class="a02-sc" style="float:right;font-family:var(--f-mono)">0 / 14</span></div>
+        <div class="a02-q"><b>Questions</b> <span class="a02-sc" style="float:right;font-family:var(--f-mono)">0 / 14</span></div>
         <div class="a02-q a02-qs"></div>
-        <div class="a02-t" style="margin-top:10px"><b>Filter assignments</b> <span style="font-size:.8rem;color:var(--muted)">(filter result is exactly the frames you want done)</span><ol class="a02-tl"></ol></div>
+        <div class="a02-t" style="margin-top:10px"><b>Filter tasks</b> <span style="font-size:.8rem;color:var(--muted)">(done when the filter result is exactly the required frames)</span><ol class="a02-tl"></ol></div>
       </div>
     </div>
   </div>
@@ -906,10 +906,10 @@ LocalPort RemoteAddress RemotePort OwningProcess
   })();
   </script>
 
-  <div class="callout tip"><span class="ct">Pay Attention</span><p>In Figure 8, the DNS response came from a server on another network (10.20.0.11), but the Ethernet source <b>MAC address of the gateway</b>TTL is 127, not 128 - the packet went through one router, and TTL=63 in box 10 indicates that the server is Linux (64 − 1).</p></div>
+  <div class="callout tip"><span class="ct">Pay attention</span><p>In frame 8 the DNS response came from a server in another network (10.20.0.11), yet the Ethernet source is <b>the gateway's MAC address</b>. And the TTL is 127, not 128: the packet passed through one router. TTL=63 in frame 10 shows that the server is Linux (64 − 1). From such “traces” an administrator can infer the path of the traffic.</p></div>
 
   <h3>Test cases: predict first, then check</h3>
-  <div class="w-trials" data-title="Layers and constructions"><script type="application/json">
+  <div class="w-trials" data-title="Layers and devices"><script type="application/json">
   [{"t":"Go through the router","task":"<p>The packet is routed from the departmental network to the server network via a single router.</p>","predict":{"q":"What fields change?","o":["MAC addresses, TTL and IP control summary","IP addresses only","Faqat portlar","Nothing changes"],"a":0},"result":"New Ethernet headers (MACs), TTL − 1, IP checksum is recalculated","why":"Router 2-qatlam sarlavhasini olib tashlab, yangisini yasaydi; 3-qatlamda TTL ni kamaytiradi, shuning uchun sarlavha nazorat yig‘indisi ham o‘zgaradi. IP manzillar va portlar (NAT bo‘lmasa) o‘zgarmaydi."},
    {"t":"What does the commutator see?","task":"<p>A simple L2 commutator has accepted HTTP GET 12.</p>","predict":{"q":"How far does it extend?","o":["Manzil MAC (00:1a:2b:3c:4d:01)","Manzil IP (10.20.0.40)","Manzil port (80)","Host: sarlavhasi"],"a":0},"result":"Select a port based on the MAC address table","why":"The L2 switch only reads the Ethernet header. IP, port and HTTP are too heavy for it."},
    {"t":"HTTPS and Wireshark","task":"<p>17-kadr: uzum.uz ga TLS Client Hello. Ma’mur keyingi kadrlarda foydalanuvchi qaysi mahsulotni qidirganini ko‘rmoqchi.</p>","predict":{"q":"Ko‘ra oladimi?","o":["No Only site name (SNI) and size visible, content encrypted","Yes, the HTTP header is open","Yes, in the DNS response","Only through TTL"],"a":0},"result":"Content is encrypted (Application Data)","why":"TLS encrypts at the presentation/application level. The administrator sees the IP, port, SNI and traffic volume but does not see the URL path, search term or page content. In normal HTTP in frame 12 it is all open so HTTP is not secure."},
@@ -919,17 +919,17 @@ LocalPort RemoteAddress RemotePort OwningProcess
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">12 customize and sort; 36 your own parser in Python. Bytes are typed with or without spaces: <code>bytes.fromhex()</code> He understands both.</p>
+  <p class="lead-p">1–2 — matching and ordering; 3–6 — your own analyzer in Python. Bytes are entered with or without spaces: <code>bytes.fromhex()</code> understands both.</p>
 
-  <div class="w-match" data-title="1 . Wireshark row → OSI layer"><script type="application/json">
+  <div class="w-match" data-title="1. Wireshark line → OSI layer"><script type="application/json">
   [["Frame 12: 177 bytes on wire (1416 bits)","1 — Fizik (bitlar)"],["Ethernet II, Src: 3c:52:82:1a:7f:07, Dst: 00:1a:2b:3c:4d:01","2 — Kanal"],["Internet Protocol Version 4, Src: 10.20.5.37, Dst: 10.20.0.40","3 — Tarmoq"],["Transmission Control Protocol, Src Port: 51544, Dst Port: 80 This is the","4 — Transport"],["Transport Layer Security: Client Hello is not supported","6 — Taqdimot (shifrlash)"],["Hypertext Transfer Protocol: GET /katalog HTTP/1.1","7 — Ilova"]]
   </script></div>
 
-  <div class="w-order" data-title="2 . Order of decapsulation on the server side"><script type="application/json">
+  <div class="w-order" data-title="2. The order of decapsulation on the server side"><script type="application/json">
   ["The network card converts the signal to bits and checks FCS","Ethernet: address is removed from the MAC server header, EtherType 0x0800 → IPv4","IPv4: address is the IP server, protocol 6 → TCP","TCP: port 80 → web server process, ACK is sent","HTTP: reads query line and headers, prepares response"]
   </script></div>
 
-  <div class="w-py" id="py-1" data-title="Decoding the Ethernet header" data-desc="The 14-byte Ethernet II header is entered as a hex. output: Destination MAC: ..., Source MAC: ... (small letter with two dots), EtherType: 0x0806 (ARP). Known types are: 0x0800 IPv4, 0x0806 ARP, 0x86dd IPv6, 0x8100 802.1Q; the other one is Unknown." data-stdin="ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06">
+  <div class="w-py" id="py-1" data-title="3. Decoding an Ethernet header" data-desc="A 14-byte Ethernet II header is entered in hex. Print: «Manzil MAC: …», «Manba MAC: …» (lower case, with colons), «EtherType: 0x0806 (ARP)». Known types: 0x0800 IPv4, 0x0806 ARP, 0x86dd IPv6, 0x8100 802.1Q; anything else — «Noma’lum»." data-stdin="ff ff ff ff ff ff 3c 52 82 1a 7f 07 08 06">
   <script type="text/plain" class="kod">
 b = bytes.fromhex(input())
 dst = b[0:6]
@@ -947,7 +947,7 @@ print("Manba MAC:", mac(b[6:12]))
 print(f"EtherType: 0x{et:04x} ({turlar.get(et, 'Noma’lum')})")
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="4 . The MAC address analyzer" data-desc="The MAC is entered in any of the following formats: 3C-52-82-1A-7F-07, 3c52.821a.7f07, 3c:52:82:1a:7f:07. output: Normal: ... (small letter, two dots). If all ff are next row Turi: Broadcast and nothing else. Otherwise: Turi: Multicast (1-byte smallest bit 1) or Turi: Unicast; OUI: 3C:52:82 (uppercase); Management: Local (LAA) (2 bytes of 1 when 0x02 is 1) or Management: Global (UAA) ." data-stdin="3C-52-82-1A-7F-07">
+  <div class="w-py" id="py-2" data-title="4. MAC address analyzer" data-desc="A MAC is entered in any format: 3C-52-82-1A-7F-07, 3c52.821a.7f07, 3c:52:82:1a:7f:07. Print: «Normal: …» (lower case, colons). If it is all ff, the next line is «Turi: Broadcast» and nothing else. Otherwise: «Turi: Multicast» (the lowest bit of byte 1 is 1) or «Turi: Unicast»; «OUI: 3C:52:82» (upper case); «Boshqaruv: Lokal (LAA)» (if bit 2 of byte 1, 0x02, is 1) or «Boshqaruv: Global (UAA)»." data-stdin="3C-52-82-1A-7F-07">
   <script type="text/plain" class="kod">
 s = input().strip()
 hexs = "".join(ch for ch in s if ch.isalnum()).lower()
@@ -967,7 +967,7 @@ else:
     print("Boshqaruv:", "Lokal (LAA)" if b[0] & 2 else "Global (UAA)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="Decode the IPv4 header" data-desc="The 20-byte IPv4 header is in hex format. output (7 rows as in the example): Version, Header length (bytes), Total length, TTL, Protocol (1 ICMP, 6 TCP, 17 UDP, other Other), Source, Address." data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
+  <div class="w-py" id="py-3" data-title="5. Decoding an IPv4 header" data-desc="A 20-byte IPv4 header in hex. Print (7 lines as in the sample): Versiya (version), Sarlavha uzunligi (header length, bytes), Umumiy uzunlik (total length), TTL, Protokol (protocol: 1 ICMP, 6 TCP, 17 UDP, anything else — «Boshqa»), Manba (source), Manzil (destination)." data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
   <script type="text/plain" class="kod">
 import ipaddress
 b = bytes.fromhex(input())
@@ -995,7 +995,7 @@ print("Manba:", ipaddress.ip_address(b[12:16]))
 print("Manzil:", ipaddress.ip_address(b[16:20]))
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="6 . IPv4 control assembly" data-desc="Enter a 20-byte header. Subtract the sum (1011-bytes) and recalculated in the header: In the header: 0xc501, Calculated: 0xc502, Outcome: True or Outcome: False. Calculation: set the checksum field to 0, add all 16-bit words, carry any excess bits down, and then reverse the bits (~ and & 0xFFFF)." data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
+  <div class="w-py" id="py-4" data-title="6. IPv4 checksum" data-desc="A 20-byte header is entered. Print the checksum in the header (bytes 10–11) and the recalculated one: «Sarlavhada: 0xc501», «Hisoblangan: 0xc501», «Natija: to‘g‘ri» or «Natija: buzilgan». Calculation: set the checksum field to 0, add the 16-bit words, add the overflow bits back at the bottom (carry), then invert the bits (~ and & 0xFFFF)." data-stdin="45 00 00 3c 1c 46 40 00 80 06 c5 01 0a 14 05 25 0a 14 00 28">
   <script type="text/plain" class="kod">
 b = bytearray(bytes.fromhex(input()))
 sarlavhada = int.from_bytes(b[10:12], "big")
@@ -1023,26 +1023,26 @@ print("Natija:", "to‘g‘ri" if h == sarlavhada else "buzilgan")
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Confuse drag and display filters (<code>port 53</code> write to the display filter)</td><td>Filter field red syntax error</td><td>Filter to show: <code>udp.port == 53</code> or <code>dns</code></td></tr>
-    <tr><td><code>ip.addr != 10.20.0.40</code> understand all without this address</td><td>Unexpected result in older versions of Wireshark</td><td>Specific method: <code>!(ip.addr == 10.20.0.40)</code></td></tr>
-    <tr><td>Wondering if there is any other computer traffic on the commuting network</td><td>Only your traffic and broadcasts are visible</td><td>Run SPAN on the switch or port mirroring analyzer on this computer</td></tr>
-    <tr><td>Search for the MAC address of a server on another network in the frame</td><td>Cannot be found Lock MAC i in frame</td><td>Server MAC is visible only in its own segment</td></tr>
-    <tr><td>Write the relative Seq/Ack as a true value</td><td>In the report Seq=0 false conclusion</td><td>See the Sequence Number (raw) field in Wireshark</td></tr>
-    <tr><td>Run Wireshark on an unauthorized network</td><td>Offences and disciplinary liability</td><td>Only a training stand or with official permission</td></tr>
+    <tr><td>Confusing capture and display filters (writing <code>port 53</code> into the display filter)</td><td>The filter field turns red — a syntax error</td><td>Display filter: <code>udp.port == 53</code> or <code>dns</code></td></tr>
+    <tr><td>Reading <code>ip.addr != 10.20.0.40</code> as “everything without this address”</td><td>An unexpected result in old Wireshark versions</td><td>The exact way: <code>!(ip.addr == 10.20.0.40)</code></td></tr>
+    <tr><td>Being surprised that you “do not see” another computer's traffic in a switched network</td><td>Only your own traffic and broadcasts are visible</td><td>SPAN (port mirroring) on the switch, or running the analyzer on that computer itself</td></tr>
+    <tr><td>Looking in a frame for the MAC address of a server in another network</td><td>It cannot be found — the frame carries the gateway's MAC</td><td>A server's MAC is visible only in its own segment</td></tr>
+    <tr><td>Writing down relative Seq/Ack as the real values</td><td>“Seq=0” in the report — a wrong conclusion</td><td>Look at the “Sequence Number (raw)” field in Wireshark</td></tr>
+    <tr><td>Running Wireshark on someone else's network without permission</td><td>A breach of law and disciplinary liability</td><td>Only on a training bench or with official permission</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: staff writer</h3>
-    <p>Write your own mini-Wireshark. Input: Ethernet II + IPv4 + TCP or UDP headers (without attachment information) in hexadecimal form. Remove four rows:</p>
+    <h3>Boss level: frame dissector</h3>
+    <p>Write your own mini-Wireshark. Input: a hex line with the Ethernet II + IPv4 + TCP or UDP headers (no application data). Print four lines:</p>
     <pre class="code">L2: &lt;manba MAC&gt; -&gt; &lt;manzil MAC&gt; IPv4
 L3: &lt;manba IP&gt; -&gt; &lt;manzil IP&gt; TTL=&lt;ttl&gt; &lt;TCP|UDP&gt;
 L4: TCP &lt;sport&gt; -&gt; &lt;dport&gt; [&lt;bayroqlar&gt;]       yoki   L4: UDP &lt;sport&gt; -&gt; &lt;dport&gt; uzunlik=&lt;udp length&gt;
 L7: &lt;xizmat&gt;</pre>
-    <p>The order of the flags: SYN, FIN, RST, PSH, ACK (with a vertical and space, e.g. <code>[SYN, ACK]</code>The L4 header starts after IHL × 4 bytes. Service on the smaller of the following ports: 53 DNS, 80 HTTP, 443 HTTPS, 22 SSH, 67/68 DHCP; other <code>noma’lum</code>. <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-5" data-title="Staff dissertator" data-stdin="001a2b3c4d013c52821a7f070800450000281c4640008006c5150a1405250a140028c95800506b3f10a2000000005002faf01a2b0000" data-rows="18">
+    <p>Flag order: SYN, FIN, RST, PSH, ACK (separated by a comma and a space, for example <code>[SYN, ACK]</code>). The L4 header starts after IHL × 4 bytes. The service is taken from the lower of the two ports: 53 DNS, 80 HTTP, 443 HTTPS, 22 SSH, 67/68 DHCP; anything else — <code>noma’lum</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-5" data-title="Frame dissector" data-stdin="001a2b3c4d013c52821a7f070800450000281c4640008006c5150a1405250a140028c95800506b3f10a2000000005002faf01a2b0000" data-rows="18">
     <script type="text/plain" class="kod">
 import ipaddress
 b = bytes.fromhex(input().strip())
@@ -1089,49 +1089,49 @@ print("L7:", xizmat.get(min(sp, dp), "noma’lum"))
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Specify one command to check each OSI layer (Windows or Linux).</summary><p>L1 <code>Get-NetAdapter</code>/<code>ethtool</code>; L2 <code>arp -a</code>/<code>ip neigh</code>; L3 <code>ping</code>, <code>tracert</code>/<code>ip route</code>; L4 <code>netstat -ano</code>/<code>ss -tunap</code>; L6 <code>openssl s_client</code>; L7 <code>nslookup</code>, <code>curl -I</code>.</p></details>
-    <details class="qa"><summary>What's the difference between a capture filter and a display filter?</summary><p>The BPF restricts what can be downloaded: <code>host 10.20.0.40 and port 80</code>. The display filter selects what to show from the downloads: <code>ip.addr == 10.20.0.40 &amp;&amp; tcp.port == 80</code>.</p></details>
-    <details class="qa"><summary>What layers do the rows in the Wireshark details panel match?</summary><p>protocols. Frames 1 (bit), Ethernet II 2, Internet Protocol 3, TCP/UDP 4, TLS 6 (encryption), HTTP/DNS/DHCP 7.</p></details>
-    <details class="qa"><summary>Explain the DHCP DORA process in terms of frameworks.</summary><p>Discover (client, broadcast) → Offer (server) → Request (customer) → ACK (server). Since the router is not broadcasting , a relay agent (<code>ip helper-address</code>) of the Court.</p></details>
-    <details class="qa"><summary>What fields in the headers change as a packet moves through the router?</summary><p>Ethernet addresses are completely updated (MACs), TTL is reduced by one bit, so the IP control sum is recalculated.</p></details>
-    <details class="qa"><summary>What conclusions can be drawn from the TTL value?</summary><p>An estimate of the initial value (Windows 128, Linux 64, network devices 255) and the number of routers in between: 117 → 128 from 11 jumps.</p></details>
-    <details class="qa"><summary>Why can't admins see the content of HTTPS traffic in Wireshark?</summary><p>TLS encrypts the data. What you can see is: IP, port, SNI (site name), volume and time. Content will only be opened if there are encryption keys (such as your browser's SSLKEYLOGFILE).</p></details>
-    <details class="qa"><summary>How is the IPv4 control pool calculated, and what does it protect?</summary><p>The checksum field is set to 0, the 16-bit words in the header are added, carry is added down and the result is reversed.</p></details>
+    <details class="qa"><summary>Name one command for checking each OSI layer (Windows or Linux).</summary><p>L1 <code>Get-NetAdapter</code>/<code>ethtool</code>; L2 <code>arp -a</code>/<code>ip neigh</code>; L3 <code>ping</code>, <code>tracert</code>/<code>ip route</code>; L4 <code>netstat -ano</code>/<code>ss -tunap</code>; L6 <code>openssl s_client</code>; L7 <code>nslookup</code>, <code>curl -I</code>.</p></details>
+    <details class="qa"><summary>What is the difference between a capture filter and a display filter? Give an example.</summary><p>A capture filter (BPF) limits what gets recorded: <code>host 10.20.0.40 and port 80</code>. A display filter chooses what to show from what was recorded: <code>ip.addr == 10.20.0.40 &amp;&amp; tcp.port == 80</code>.</p></details>
+    <details class="qa"><summary>Which layers do the lines in the Wireshark details panel correspond to?</summary><p>Frame — 1 (bits), Ethernet II — 2, Internet Protocol — 3, TCP/UDP — 4, TLS — 6 (encryption), HTTP/DNS/DHCP — 7.</p></details>
+    <details class="qa"><summary>Explain the DHCP DORA process frame by frame. What is a relay agent needed for?</summary><p>Discover (client, broadcast) → Offer (server) → Request (client) → ACK (server). Because a router does not forward broadcasts, a relay agent (<code>ip helper-address</code>) delivers the request to a DHCP server in another network.</p></details>
+    <details class="qa"><summary>Which header fields change when a packet passes through a router?</summary><p>The Ethernet header is replaced entirely (MACs), the TTL decreases by one, so the IP checksum is recalculated. IP addresses and ports (without NAT) do not change.</p></details>
+    <details class="qa"><summary>What conclusions can be drawn from the TTL value?</summary><p>An estimate of the initial value (Windows 128, Linux 64, network devices 255) and of the number of routers on the way: 117 → 11 hops from 128.</p></details>
+    <details class="qa"><summary>Why can't an administrator see the content of HTTPS traffic in Wireshark?</summary><p>TLS encrypts the data. What is visible: IP, port, SNI (the site name), size and time. The content opens only when you have the encryption keys (for example, your own browser with SSLKEYLOGFILE).</p></details>
+    <details class="qa"><summary>How is the IPv4 checksum calculated and what does it protect?</summary><p>The checksum field is set to 0, the 16-bit words of the header are added, the carry is added back at the bottom and the result is inverted. It checks only the header, not the data.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Comparing layers of the OSI and TCP/IP models, creating a table comparing their functions.</b> (6 hours)</p>
+  <p>The independent work topic in the course syllabus: <b>“Compile a table comparing the layers of the OSI and TCP/IP models and their functions.”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>On your computer , use Wireshark to record the traffic that connects to your preferred service (save a . pcapng file).</li>
-    <li>Create a table for at least 3 frames: OSI layer → TCP/IP layer → row in Wireshark → key fields and values.</li>
-    <li>Write down your display filters (at least 5) and the result of each one.</li>
-    <li>Conclusion: what information is encrypted in which layer, and what an administrator can see and cannot see.</li>
+    <li>On your own computer, use Wireshark to capture the traffic of accessing the service in your variant (save the .pcapng file).</li>
+    <li>Make a table for at least 3 frames: OSI layer → TCP/IP layer → the line in Wireshark → the main fields and their values.</li>
+    <li>Write down the display filters you used (at least 5) and the result of each.</li>
+    <li>Conclusion: what data is encrypted at which layer, what the administrator can see and what they cannot.</li>
   </ol>
-  <div class="w-variant" data-title="Individual assignment: traffic to be analyzed"><script type="application/json">
+  <div class="w-variant" data-title="Individual assignment: the traffic to be analyzed"><script type="application/json">
   ["ipconfig / release and / renew (DHCP DORA)","ping 8.8.8.8 va tracert 8.8.8.8 (ICMP, TTL)","nslookup my.gov.uz (DNS so‘rov-javob)","http://neverssl.com sahifasini ochish (ochiq HTTP)","https://uzum.uz ni ochish (TLS Client Hello, SNI)","ping the gate after arp -d * (ARP)","Launching the Telegram Desktop (any IP and ports)","Umumiy papkaga ulanish \\\\server\\share (SMB, port 445)","connecting to a Linux server via ssh (TCP 22, encrypted)","Check that Windows is up to date (HTTPS, CDN)","This is the UDP 443 / QUIC traffic","curl -v https://adu.uz (TCP handshake + TLS)"]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>It has traffic logs, .pcapng and screenshots</td><td>1</td></tr>
-    <tr><td>The comparison table (OSI TCP/IP Wireshark fields) is correct</td><td>2</td></tr>
-    <tr><td>At least 5 display filters are correctly used</td><td>1</td></tr>
-    <tr><td>The conclusion is based on encryption and administrative visibility</td><td>1</td></tr>
+    <tr><td>The traffic is captured, the .pcapng and screenshots are provided</td><td>1</td></tr>
+    <tr><td>The comparison table (OSI ↔ TCP/IP ↔ Wireshark fields) is correct</td><td>2</td></tr>
+    <tr><td>At least 5 display filters are used correctly</td><td>1</td></tr>
+    <tr><td>The conclusion on encryption and what the administrator can see is justified</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Layer by layer</b>Each layer has its own check command: get-netadapter, arp, ping, netstat, nslookup.</div>
-    <div><b>The Wireshark tree</b>Frame → Ethernet II → IPv4 → TCP/UDP → the application is the OSI itself.</div>
-    <div><b>Filters and ...</b>Port 53 is the port on which BPF was captured, and shows dns, ip.addr == , tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</div>
+    <div><b>Layer by layer</b>Each layer has its own check command: Get-NetAdapter, arp, ping, netstat, nslookup.</div>
+    <div><b>The Wireshark tree</b>Frame → Ethernet II → IPv4 → TCP/UDP → application — this is OSI itself.</div>
+    <div><b>Filters</b>Capture (BPF): port 53. Display: dns, ip.addr ==, tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0.</div>
     <div><b>Sequence</b>DHCP → ARP → DNS → TCP SYN/SYN-ACK/ACK → HTTP → FIN.</div>
-    <div><b>Tracks</b>MAC is about shutters, TTL is about jumps and OS is about Option 54 is about DHCP server.</div>
-    <div><b>Bytes byte</b>EtherType is 1213 bytes, IPv4: IHL, TTL (8), protocol (9), and addresses (1219).</div>
-    <div><b>Checksum</b>The 16-bit sum + carry + inversion detects the corrupted header.</div>
-    <div><b>Ethics</b>Only capture traffic that you own or have permission to; HTTPS content is encrypted.</div>
+    <div><b>Traces</b>The MAC belongs to the gateway, the TTL tells about hops and the OS, Option 54 is the DHCP server.</div>
+    <div><b>Bytes</b>EtherType is bytes 12–13; IPv4: IHL, TTL (8), protocol (9), addresses (12–19).</div>
+    <div><b>Checksum</b>A 16-bit sum + carry + inversion detects a corrupted header.</div>
+    <div><b>Ethics</b>Capture only your own traffic or with permission; HTTPS content is encrypted.</div>
   </div>
 </section>
 <section class="final" id="natija">

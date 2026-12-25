@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "tmb", "title": "Выполнение мониторинга и диагностики сети", "lead": "Сегодня вы дежурный NOC. У вас на руках — файл пакетов, захваченных с университетской рабочей станции, результаты ping, счётчики SNMP и Nagios. Задача: найти нужные пакеты фильтрами Wireshark, вычислить загрузку канала и jitter, написать собственный плагин Nagios и создать анализатор, отвечающий на вопрос «какое устройство действительно сломано?».", "duration": "2 академических часа (80 минут)", "goals": ["уметь писать фильтры отображения Wireshark (адрес, порт, флаги, поля протоколов, логические операции) и отбирать нужные пакеты", "уметь находить в списке пакетов ошибки DNS, повторные передачи TCP, сканирование портов и незашифрованные пароли", "уметь вычислять по результатам ping потери, среднюю задержку и jitter", "уметь вычислять загрузку канала по счётчикам SNMP ifInOctets (с учётом переполнения Counter32)", "уметь писать скрипт проверки в формате плагина Nagios (состояние, perfdata, код возврата)", "уметь отличать основную неисправность (DOWN) от следствий (UNREACHABLE) на основе зависимостей устройств"], "plan": ["Выполнение мониторинга и диагностики сети"], "file": "16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "tmb", "title": "Выполнение мониторинга и диагностики сети", "lead": "Сегодня вы дежурный NOC. У вас на руках — файл пакетов, захваченных с университетской рабочей станции, результаты ping, счётчики SNMP и Nagios. Задача: найти нужные пакеты фильтрами Wireshark, вычислить загрузку канала и jitter, написать собственный плагин Nagios и создать анализатор, отвечающий на вопрос «какое устройство действительно сломано?».", "duration": "2 академических часа (80 минут)", "goals": ["писать фильтры отображения Wireshark (адрес, порт, флаги, поля протоколов, логические операции) и отбирать нужные пакеты", "находить в списке пакетов ошибки DNS, повторные передачи TCP, сканирование портов и незашифрованные пароли", "вычислять по результатам ping потери, среднюю задержку и jitter", "вычислять загрузку канала по счётчикам SNMP ifInOctets (с учётом переполнения Counter32)", "писать скрипт проверки в формате плагина Nagios (состояние, perfdata, код возврата)", "отличать основную неисправность (DOWN) от следствий (UNREACHABLE) на основе зависимостей устройств"], "plan": ["Выполнение мониторинга и диагностики сети"], "file": "16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Администрирование компьютерных сетей</span></a>
@@ -639,12 +639,12 @@ h2{letter-spacing:.01em}
     <span class="chip">:ik-kitob: <b>Практическое занятие 16</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
     <span class="chip">:ik-terminal: <b>Консольные тренажёры</b> · мониторинг</span>
-    <span class="chip">⚡ Цифры не врут</span>
+    <span class="chip">⚡ Цифры не лгут</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>уметь писать фильтры отображения Wireshark (адрес, порт, флаги, поля протоколов, логические операции) и отбирать нужные пакеты</li><li>уметь находить в списке пакетов ошибки DNS, повторные передачи TCP, сканирование портов и незашифрованные пароли</li><li>уметь вычислять по результатам ping потери, среднюю задержку и jitter</li><li>уметь вычислять загрузку канала по счётчикам SNMP ifInOctets (с учётом переполнения Counter32)</li><li>уметь писать скрипт проверки в формате плагина Nagios (состояние, perfdata, код возврата)</li><li>уметь отличать основную неисправность (DOWN) от следствий (UNREACHABLE) на основе зависимостей устройств</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Выполнение мониторинга и диагностики сети</li></ol></div></div><div class="pyto"><p>Не пытайтесь просматривать "все" в Wireshark. Проблема заключается только в 5 из 10 000 пакетов.<code>dns.flags.rcode != 0</code>), затем заключение.</p></div></section>
-<div class="hook"><b class="q">ВСЕ медленно работают Кто виноват: сервер, сеть или DNS?</b><p>Каждый день мы получаем такие жалобы, и каждый день администраторы спорят: "сеть хорошая", "сервер хороший". И только доказательства завершают спор - пакеты файлов, статистика пинга, графики SNMP. Сегодня мы будем практиковаться в сборе и чтении этих доказательств как судебная экспертиза, только для сети.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>писать фильтры отображения Wireshark (адрес, порт, флаги, поля протоколов, логические операции) и отбирать нужные пакеты</li><li>находить в списке пакетов ошибки DNS, повторные передачи TCP, сканирование портов и незашифрованные пароли</li><li>вычислять по результатам ping потери, среднюю задержку и jitter</li><li>вычислять загрузку канала по счётчикам SNMP ifInOctets (с учётом переполнения Counter32)</li><li>писать скрипт проверки в формате плагина Nagios (состояние, perfdata, код возврата)</li><li>отличать основную неисправность (DOWN) от следствий (UNREACHABLE) на основе зависимостей устройств</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Выполнение мониторинга и диагностики сети</li></ol></div></div><div class="pyto"><p>Не пытайтесь увидеть в Wireshark «всё сразу» — из 10 000 пакетов проблема в 5. Сначала гипотеза («не работает DNS»), затем фильтр (<code>dns.flags.rcode != 0</code>), затем вывод.</p></div></section>
+<div class="hook"><b class="q">«HEMIS тормозит» — кто виноват: сервер, сеть или DNS?</b><p>Такая жалоба приходит каждый день, и каждый день администраторы спорят: «сеть в порядке», «сервер в порядке». Спор решают только доказательства: файл с пакетами, статистика ping, графики SNMP. Сегодня мы тренируемся собирать и читать эти доказательства — как судебная экспертиза, только для сети.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -664,13 +664,13 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <div class="table-wrap"><div class="cap">Таблица 16.1 . Синтаксис фильтра отображения</div>
+  <div class="table-wrap"><div class="cap">Таблица 16.1. Кратко о синтаксисе display-фильтров</div>
   <table><thead><tr><th>Элемент</th><th>Запись</th><th>Пример</th></tr></thead><tbody>
-    <tr><td>Протокол</td><td>название</td><td><code>dns</code>, <code>arp</code>, <code>icmp</code>, <code>http</code>, <code>tls</code>, <code>dhcp</code></td></tr>
+    <tr><td>Протокол</td><td>имя</td><td><code>dns</code>, <code>arp</code>, <code>icmp</code>, <code>http</code>, <code>tls</code>, <code>dhcp</code></td></tr>
     <tr><td>Сравнение</td><td><code>==  !=  &gt;  &lt;  &gt;=  &lt;=</code> (или <code>eq ne gt lt</code>)</td><td><code>tcp.dstport == 443</code>, <code>frame.len &gt; 1000</code></td></tr>
     <tr><td>Логика</td><td><code>&amp;&amp; || !</code> (или <code>and or not</code>), скобки</td><td><code>dns || (icmp &amp;&amp; ip.src == 8.8.8.8)</code></td></tr>
-    <tr><td>Адрес / сеть</td><td>IP или CIDR</td><td><code>ip.addr == 10.10.20.0/24</code></td></tr>
-    <tr><td>Текст</td><td>в соседстве, <code>contains</code></td><td><code>dns.qry.name contains "adu"</code></td></tr>
+    <tr><td>Адрес/сеть</td><td>IP или CIDR</td><td><code>ip.addr == 10.10.20.0/24</code></td></tr>
+    <tr><td>Текст</td><td>в кавычках, <code>contains</code></td><td><code>dns.qry.name contains "adu"</code></td></tr>
     <tr><td>Флаги</td><td>1/0</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
     <tr><td>Поля анализа</td><td>mavjudligi</td><td><code>tcp.analysis.retransmission</code></td></tr>
   </tbody></table></div>
@@ -684,18 +684,18 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Мониторинг и диагностика" data-sub="Практическое занятие 16">
   <h2>Выполнение мониторинга и диагностики сети</h2>
-  <p class="lead-p">Процедура состоит из четырех частей: (1) анализ пакетов, (2) активное измерение статистика пинга, (3) пассивное измерение SNMP-калькуляторы, (4) автоматическая проверка плагин Nagios и анализ причин.</p>
+  <p class="lead-p">Практика состоит из четырёх частей: (1) анализ пакетов, (2) активное измерение — статистика ping, (3) пассивное измерение — счётчики SNMP, (4) автоматическая проверка — плагин Nagios и анализ причин.</p>
 
-  <h3>Типовое задание 1 . Загрузка пакетов</h3>
+  <h3>Образец задания 1. Захват пакетов</h3>
   <ol class="steps">
-    <li><div class="st-title">Выбор интерфейса</div><p>Wireshark → активный интерфейс в главном окне (например , Ethernet или Wi-Fi с живым графиком). На сервере: <code>tcpdump -D</code> из списка.</p></li>
-    <li><div class="st-title">Фильтр захвата (необязательно)</div><p>Только необходимый трафик: <code>host 10.10.20.45</code>Это уменьшает размер файла .</p></li>
-    <li><div class="st-title">Повторить ошибку</div><p>Когда ссылка не работает, пользователь совершает ошибочное действие (открытие сайта, посещение). Затем кнопка Stop, File → Save As → <code>hemis_sekin.pcapng</code>.</p></li>
-    <li><div class="st-title">Анализ</div><p>Показать фильтры, Statistics → Conversations (кто говорит больше всего), Statistics → I/O Graph, Analyze → Expert Information (ретрансляция, ошибки).</p></li>
+    <li><div class="st-title">Выбор интерфейса</div><p>Wireshark → на стартовом экране активный интерфейс (Ethernet или Wi-Fi с «живым» графиком). На сервере — из списка <code>tcpdump -D</code>.</p></li>
+    <li><div class="st-title">Capture-фильтр (необязательно)</div><p>Только нужный трафик: <code>host 10.10.20.45</code>. Это уменьшает размер файла.</p></li>
+    <li><div class="st-title">Воспроизведение проблемы</div><p>Пока идёт захват, пользователь выполняет проблемное действие (открывает сайт, входит). Затем кнопка Stop, File → Save As → <code>hemis_sekin.pcapng</code>.</p></li>
+    <li><div class="st-title">Анализ</div><p>Display-фильтры, Statistics → Conversations (кто больше всех общается), Statistics → I/O Graph, Analyze → Expert Information (retransmission, ошибки).</p></li>
   </ol>
 
-  <h3>Лаборатория: Тренажер фильтра Wireshark</h3>
-  <p>Рабочая станция ниже <code>10.10.20.45</code> 35 пакетов, загруженных из . Напишите в поле фильтра дисплейный фильтр и <kbd>Enter</kbd> нажмите (поле зеленое правильный синтаксис, красное ошибочный). Нажмите на пакет и его слои откроются. 8 задач ниже: результат вашего фильтра в нужном наборе пакетов <b>именно</b> равна, задача выполнена.</p>
+  <h3>Лабораторная: тренажёр фильтров Wireshark</h3>
+  <p>Ниже 35 пакетов, захваченных с рабочей станции <code>10.10.20.45</code>. Введите display-фильтр в поле фильтра и нажмите <kbd>Enter</kbd> (зелёное поле — синтаксис верен, красное — ошибка). Щёлкните по пакету — раскроются его уровни. 8 заданий внизу: задание засчитывается, если результат вашего фильтра <b>в точности</b> совпадает с нужным набором пакетов.</p>
   <div class="card" id="a16-ws">
     <style>
       #a16-ws .a16-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -717,11 +717,11 @@ h2{letter-spacing:.01em}
       #a16-ws .a16-tasks li.ok{border-color:var(--ok);background:rgba(52,211,153,.08)}
       #a16-ws .a16-cnt{font:600 12px var(--f-mono);color:var(--muted)}
     </style>
-    <div class="a16-f"><span style="font:700 13px var(--f-mono)">Фильтр:</span><input class="a16-in" spellcheck="false" placeholder="например: dns" aria-label="Фильтр отображения"><button class="btn sm primary a16-ap" type="button">Применить</button><button class="btn sm a16-cl" type="button">Очистка</button></div>
+    <div class="a16-f"><span style="font:700 13px var(--f-mono)">Фильтр:</span><input class="a16-in" spellcheck="false" placeholder="например: dns" aria-label="Display-фильтр"><button class="btn sm primary a16-ap" type="button">Применение</button><button class="btn sm a16-cl" type="button">Очистка</button></div>
     <div class="a16-msg"></div>
-    <div class="a16-wrap"><table><thead><tr><th>Нет .</th><th>Время</th><th>Создать источник</th><th>Дорога назначения</th><th>Протокол</th><th>Length (длина)</th><th>Ссылка:</th></tr></thead><tbody></tbody></table></div>
+    <div class="a16-wrap"><table><thead><tr><th>Нет .</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody></tbody></table></div>
     <div class="a16-cnt"></div>
-    <div class="a16-det">Нажмите на строку для деталей пакета.</div>
+    <div class="a16-det">Нажмите на строку, чтобы увидеть детали пакета.</div>
     <ul class="a16-tasks"></ul>
   </div>
   <script>
@@ -843,9 +843,9 @@ h2{letter-spacing:.01em}
     render(); tasks();
   })();
   </script>
-  <div class="callout warn"><span class="ct">Значение находки</span><p>В файле тренажера скрываются три серьезные проблемы: (1) <code>eski-portal.adu.uz</code> пароль через HTTP <b>открытый</b> принимает обязательно переводит на HTTPS; (2) <code>10.10.20.77</code> Порт-сканер внутри сети (вредный компьютер или интригующий студент) Случай безопасности; (3) SNMP v2c <code>public</code> DNS ошибки и перенаправления могут быть техническими причинами жалобы на sekin.</p></div>
+  <div class="callout warn"><span class="ct">Что означают находки</span><p>В файле тренажёра спрятаны три серьёзные проблемы: (1) <code>eski-portal.adu.uz</code> принимает пароль по HTTP <b>в открытом виде</b> — необходимо перевести на HTTPS; (2) <code>10.10.20.77</code> — сканер портов во внутренней сети (заражённый компьютер или «любознательный» студент) — инцидент безопасности; (3) SNMP v2c работает с community <code>public</code>. А ошибки DNS и повторные передачи могут быть техническими причинами жалобы на «медленно».</p></div>
 
-  <h3>Примерное задание 2 . Статистика пинга и джиттер</h3>
+  <h3>Образец задания 2. Статистика ping и jitter</h3>
   <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; ping -n 6 10.10.1.10</span></div><pre>Reply from 10.10.1.10: bytes=32 time=12ms TTL=63
 Reply from 10.10.1.10: bytes=32 time=48ms TTL=63
 Request timed out.
@@ -857,8 +857,8 @@ Ping statistics for 10.10.1.10:
     Packets: Sent = 6, Received = 5, Lost = 1 (16% loss),
 Approximate round trip times in milli-seconds:
     Minimum = 12ms, Maximum = 48ms, Average = 25ms</pre></div>
-  <p>Windows показывает среднюю задержку, но <b>джиттер</b>В среднем 25 секунд - это хорошо, но 12 → 48 → 15 → 40 прыжков приводят к потере видеоурока.</p>
-  <div class="w-py" id="py-1" data-title="Анализатор пинга" data-desc="В первом ряду N, затем N строк: RTT (ms, целое или дробное) или timeout. Вывод: 1) Отправлено: N, принято: K, потеряно: X% (X 1 комната точности); 2) RTT min/mean/max: a/b/c ms (каждый по 1 комнате); 3) Jitter: j ms средняя величина модулей разницы последовательных РТП, полученных (1 комната; 0.0 если прием менее 2 комнат). Если k = 0, то вместо 23 строки Ответ отсутствует." data-stdin="6\n12\n48\ntimeout\n15\n40\n13" data-rows="14">
+  <p>Windows показывает среднюю задержку, но не <b>jitter</b>. Среднее 25 мс выглядит неплохо, однако скачки 12 → 48 → 15 → 40 приводят к «зависаниям» на видеоуроке. Jitter вы посчитаете сами.</p>
+  <div class="w-py" id="py-1" data-title="Анализатор ping" data-desc="В первой строке N, затем N строк: RTT (мс, целое или дробное) или «timeout». Выведите: 1) «Yuborildi: N, qabul: K, yo‘qotish: X%» (X с точностью 1 знак); 2) «RTT min/o‘rtacha/max: a/b/c ms» (каждое с 1 знаком); 3) «Jitter: j ms» — среднее модулей разностей последовательных принятых RTT (1 знак; если принято меньше 2 — 0.0). Если K = 0, вместо строк 2–3 выведите «Javob yo‘q»." data-stdin="6\n12\n48\ntimeout\n15\n40\n13" data-rows="14">
   <script type="text/plain" class="kod">
 n = int(input())
 rtt = []
@@ -891,13 +891,13 @@ else:
     print(f"Jitter: {j:.1f} ms")
   </script></div>
 
-  <h3>Типовое задание 3 . Загрузка канала с счетчика SNMP</h3>
-  <p>Система мониторинга каждые 5 минут <code>ifInOctets</code> Загрузка = (разница в байтах между двумя измерениями × 8) / (разница во времени × скорость канала). <b>Counter32</b> 4 294 967 возвращает 0 после 295 1 Гбит/с на канале, это может произойти примерно каждые полминуты при высокой загрузке! <code>ifHCInOctets</code> используется.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>$ snmpget (два измерения, интервал 300 с)</span></div><pre>$ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
+  <h3>Образец задания 3. Загрузка канала по счётчику SNMP</h3>
+  <p>Система мониторинга каждые 5 минут опрашивает <code>ifInOctets</code>. Загрузка = (разность байтов двух измерений × 8) / (разность времени × скорость канала). Тонкое место: <b>Counter32</b> после 4 294 967 295 возвращается к 0 — на канале 1 Гбит/с при высокой загрузке это может происходить примерно каждые полминуты! Поэтому на быстрых каналах используют 64-битный <code>ifHCInOctets</code>.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>$ snmpget (два измерения с интервалом 300 с)</span></div><pre>$ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
 IF-MIB::ifInOctets.1 = Counter32: 3897712345      <span class="tc"># t = 0 s</span>
 $ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
 IF-MIB::ifInOctets.1 = Counter32: 1102345678      <span class="tc"># t = 300 s — kichraydi?! hisoblagich to‘lib qaytgan</span></pre></div>
-  <div class="w-py" id="py-2" data-title="Калькулятор загрузки канала" data-desc="Ввод: строка 1 скорость канала (Мбит / с); строка 2 t1 c1 (секунды и ifInOctets); строка 3 t2 c2. Если c2 &lt; Если c1, то Counter32 возвращает полный результат: разница = c2 + 2**32 − c1. вывод: Загрузка: X% (1 комната) и состояние: 90 и выше CRITICAL, 70 и выше WARNING, в противном случае OK." data-stdin="100\n0 3897712345\n300 1102345678">
+  <div class="w-py" id="py-2" data-title="Калькулятор загрузки канала" data-desc="Ввод: 1-я строка — скорость канала (Мбит/с); 2-я строка — «t1 c1» (секунды и ifInOctets); 3-я строка — «t2 c2». Если c2 &lt; c1, Counter32 переполнился: разность = c2 + 2**32 − c1. Выведите: «Yuklama: X%» (1 знак) и состояние: 90 и выше — «CRITICAL», 70 и выше — «WARNING», иначе «OK»." data-stdin="100\n0 3897712345\n300 1102345678">
   <script type="text/plain" class="kod">
 tezlik = float(input())          # Mbit/s
 t1, c1 = map(int, input().split())
@@ -921,16 +921,16 @@ else:
     print("OK")
   </script></div>
 
-  <h3>Примерное задание 4.Услуги для Нагиоса</h3>
+  <h3>Образец задания 4. Добавление службы в Nagios</h3>
   <ol class="steps">
-    <li><div class="st-title">Проверить наличие плагина</div><p><code>ls /usr/local/nagios/libexec/</code> check_ping, check_http, check_disk, check_snmp... Если нет - запишите сами (упражнение ниже).</p></li>
-    <li><div class="st-title">Определить команду</div><p><code>define command { command_name check_disk_remote  command_line $USER1$/check_by_ssh -H $HOSTADDRESS$ -C "/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /" }</code></p></li>
-    <li><div class="st-title">Описание сервиса</div><p><code>define service { host_name HEMIS-SRV  service_description Disk /  check_command check_disk_remote }</code></p></li>
-    <li><div class="st-title">Проверить синтаксис и перезагрузить</div><p><code>/usr/local/nagios/bin/nagios -v /usr/local/nagios/etc/nagios.cfg</code> → Total Errors: 0 → <code>systemctl reload nagios</code>.</p></li>
+    <li><div class="st-title">Проверьте, есть ли плагин</div><p><code>ls /usr/local/nagios/libexec/</code> — check_ping, check_http, check_disk, check_snmp… Если нет — напишете сами (упражнение ниже).</p></li>
+    <li><div class="st-title">Опишите команду</div><p><code>define command { command_name check_disk_remote  command_line $USER1$/check_by_ssh -H $HOSTADDRESS$ -C "/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /" }</code></p></li>
+    <li><div class="st-title">Опишите службу</div><p><code>define service { host_name HEMIS-SRV  service_description Disk /  check_command check_disk_remote }</code></p></li>
+    <li><div class="st-title">Проверьте синтаксис и перезагрузите</div><p><code>/usr/local/nagios/bin/nagios -v /usr/local/nagios/etc/nagios.cfg</code> → Total Errors: 0 → <code>systemctl reload nagios</code>.</p></li>
   </ol>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
-  <div class="w-trials" data-title="Прогнозировать результат фильтра"><script type="application/json">
+  <div class="w-trials" data-title="Предскажите результат фильтра"><script type="application/json">
   [{"t":"ip.addr va ARP","task":"<p>Trenajorda <code>ip.addr == 10.10.20.45</code> filtrini qo‘llang.</p>","predict":{"q":"5- va 6-ARP paketlari (Who has 10.10.20.1? Tell 10.10.20.45) ko‘rinadimi?","o":["Ha","Yo‘q"],"a":1},"result":"Yo‘q","why":"ARP — IP paket emas, unda ip.addr maydoni yo‘q. ARP manzillari uchun alohida maydonlar bor (Wireshark’da <code>arp.src.proto_ipv4</code>).","more":"DHCP Discover ham ko‘rinmaydi: uning manbasi hali 0.0.0.0."},
    {"t":"!= ning ma’nosi","task":"<p>Filtr: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"Nechta paket ko‘rinadi?","o":["2","3","6","32"],"a":0},"result":"2 ta (No such name va Server failure)","why":"So‘rovlarda rcode = 0, muvaffaqiyatli javobda ham 0. DNS bo‘lmagan paketlarda bu maydon umuman yo‘q — ular chiqmaydi.","more":"<code>!(dns.flags.rcode == 0)</code> esa DNS bo‘lmagan barcha paketlarni ham ko‘rsatardi — farqni sinab ko‘ring."},
    {"t":"Skaner natijasi","task":"<p>Filtr: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"Qaysi port ochiq ekanini aniqlaysizmi?","o":["22 ochiq (SYN, ACK), 23 yopiq (RST)","Hamma portlar ochiq","Hamma yopiq","Aniqlab bo‘lmaydi"],"a":0},"result":"22 — ochiq, 23 — yopiq, 3389 — javob yo‘q (firewall jim tashlagan)","why":"SYN-ACK — port tinglayapti; RST — port yopiq; javobsizlik — filtrlangan.","more":"Nmap aynan shu mantiq bilan open/closed/filtered deb belgilaydi."}]
@@ -939,9 +939,9 @@ else:
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">18: 8 заданий на тренажере Wireshark (проверяется автоматически).</p>
+  <p class="lead-p">1–8: 8 заданий в тренажёре Wireshark (проверяются автоматически). Ниже — задания 9–11.</p>
 
-  <div class="w-py" id="py-3" data-title="9. Ваш собственный плагин Nagios: check_disk" data-desc="Ввод: строка 1 раздел (например /), строка 2 процент занятости (целое число), строка 3 W границы C. Ситуация: пункт ≥ C CRITICAL (код 2), пункт ≥ W WARNING (1), иначе OK (0). Если пункт не находится в диапазоне 0100 или если W ≥ C, то UNKNOWN (3) и текст DISK UNKNOWN - неверный параметр. Выход: Строка 1 ДИСКОВЫЙ ОБЩЕСТВО - БОРОН Н% использованный used=N%;W;C, строка 2 КОД выхода." data-stdin="/\n87\n80 90">
+  <div class="w-py" id="py-3" data-title="9. Собственный плагин Nagios: check_disk" data-desc="Ввод: 1-я строка — раздел (например, /), 2-я строка — процент занятости (целое), 3-я строка — пороги «W C». Состояние: занято ≥ C — CRITICAL (код 2), занято ≥ W — WARNING (1), иначе OK (0). Если занято вне диапазона 0–100 или W ≥ C — UNKNOWN (3) и текст «DISK UNKNOWN - noto‘g‘ri parametr». Вывод: 1-я строка «DISK HOLAT - BO‘LIM N% used | used=N%;W;C», 2-я строка «exit KOD»." data-stdin="/\n87\n80 90">
   <script type="text/plain" class="kod">
 bolim = input()
 band = int(input())
@@ -966,11 +966,11 @@ else:
     print(f"exit {kod}")
   </script></div>
 
-  <div class="w-match" data-title="10. Симптом → первое исследование"><script type="application/json">
+  <div class="w-match" data-title="10. Симптом → первая проверка"><script type="application/json">
   [["Kompyuter 169.254.x.x manzil olgan","DHCP: Wireshark’da dhcp filtri — Offer kelyaptimi?"],["Sayt nomi ochilmaydi, IP bilan ochiladi","dns.flags.rcode != 0 va DNS server javobi"],["Fayl ko‘chirish juda sekin, ping normal","tcp.analysis.retransmission va interfeys xatolari"],["Kanal grafigi 95% da «tekis» turibdi","NetFlow/Conversations: kim yuklayapti"],["Ovozli qo‘ng‘iroqda so‘zlar «yutilmoqda»","Jitter va paket yo‘qotish (IP SLA, ping seriyasi)"],["Server jurnalida tunda ko‘p ulanish urinishlari","tcp.flags.syn == 1 && tcp.flags.ack == 0 — skaner/brute force"]]
   </script></div>
 
-  <div class="w-order" data-title="11 . Порядок добавления нового хоста в Nagios" data-desc="Расставьте шаги в правильном порядке."><script type="application/json">
+  <div class="w-order" data-title="11. Порядок добавления нового хоста в Nagios" data-desc="Расставьте шаги в правильном порядке."><script type="application/json">
   ["Qurilmada SNMP/agentni yoqish va monitoring serveriga ACL bilan ruxsat berish","Plaginni qo‘lda ishga tushirib sinash (check_snmp -H … -o …)","define host va define service bloklarini .cfg fayliga yozish","nagios -v nagios.cfg bilan konfiguratsiyani tekshirish (Total Errors: 0)","Nagios xizmatini qayta yuklash (systemctl reload nagios)","Veb-interfeysda holat OK ekanini va ogohlantirish kontaktlarini tekshirish"]
   </script></div>
 </section>
@@ -978,21 +978,21 @@ else:
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>ip.addr = 10.10.20.45</code> (одно =)</td><td>Ошибка синтаксиса в старых версиях</td><td><code>==</code> либо <code>eq</code></td></tr>
-    <tr><td><code>tcp.port == 80 || 443</code></td><td>443 неправильно интерпретируется как отдельное условие</td><td><code>tcp.port == 80 || tcp.port == 443</code> или <code>tcp.port in {80 443}</code></td></tr>
-    <tr><td>Запустить Wireshark на обычном порту Switch и ждать трафика других пользователей</td><td>Показывать только ваш трафик и трансляцию</td><td>SPAN/порт зеркальный или TAP</td></tr>
-    <tr><td>Не учитывать переполненность Counter32</td><td>Негативный или гигантский скачок в графике</td><td>Ремонт оболочки или 64-битная <code>ifHCInOctets</code></td></tr>
-    <tr><td>Встроенный Nagios возвращает только текст, без исходного кода</td><td>Показывать все в порядке</td><td>Возврат кодов 0/1/2/3</td></tr>
-    <tr><td>Отдельный сигнал для каждого поврежденного устройства</td><td>При отключении ядра 200 SMS</td><td>Отключить сообщения , связанные с Parent/child: UNREACHABLE</td></tr>
+    <tr><td><code>ip.addr = 10.10.20.45</code> (один «=»)</td><td>Ошибка синтаксиса в старых версиях</td><td><code>==</code> или <code>eq</code></td></tr>
+    <tr><td><code>tcp.port == 80 || 443</code></td><td>«443» ошибочно воспринимается как отдельное условие</td><td><code>tcp.port == 80 || tcp.port == 443</code> или <code>tcp.port in {80 443}</code></td></tr>
+    <tr><td>Запустить Wireshark на обычном порту switch и ждать чужой трафик</td><td>Видны только свой трафик и broadcast</td><td>SPAN/port mirroring или TAP</td></tr>
+    <tr><td>Не учитывать переполнение Counter32</td><td>Отрицательный или огромный скачок на графике</td><td>Поправка на wrap или 64-битный <code>ifHCInOctets</code></td></tr>
+    <tr><td>Плагин Nagios возвращает только текст, без кода выхода</td><td>Всё выглядит как OK</td><td>Возвращать коды 0/1/2/3</td></tr>
+    <tr><td>Отдельный сигнал по каждому неисправному устройству</td><td>Отключился ядровой switch — 200 SMS</td><td>Зависимость parent/child: подавление сообщений UNREACHABLE</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: аналитик основных причин</h3>
-    <p>В 02:14 мы получили несколько десятков сигналов одновременного отслеживания. <code>qurilma ota</code> (если нет отца) <code>-</code>Затем M и M устройств , не отвечающих . Для каждого устройства , не отвечающего (в строчном порядке): если отец тоже не отвечает <code>X: UNREACHABLE (sabab: Y)</code>, где Y в отцовской цепи <b>максимальный</b> устройство не отвечает <code>X: DOWN</code>. В конце <code>Asosiy nosozliklar: K</code> (число DOWN). <span class="xp">+ 60 ОК</span></p>
-    <div class="w-py" id="py-4" data-title="Анализ корневой причины" data-stdin="6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW" data-rows="16">
+    <h3>Boss level: анализатор первопричины</h3>
+    <p>Ночью в 02:14 от мониторинга разом пришли десятки оповещений. Какое из них — настоящая неисправность? Топология: N строк <code>qurilma ota</code> (если родителя нет — <code>-</code>). Затем M и M не отвечающих устройств. Для каждого не отвечающего устройства (в порядке ввода): если не отвечает и его родитель — <code>X: UNREACHABLE (sabab: Y)</code>, где Y — <b>самое верхнее</b> не отвечающее устройство в цепочке в сторону родителя; иначе — <code>X: DOWN</code>. В конце — <code>Asosiy nosozliklar: K</code> (число DOWN). <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-4" data-title="Root cause analyzer" data-stdin="6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 ota = {}
@@ -1042,48 +1042,48 @@ print(f"Asosiy nosozliklar: {asosiy}")
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Объясните, как блокировать пакеты в Wireshark.</summary><p>Выбор интерфейса → (необязательно) capture filter → начало захвата → повторение задачи → остановка и сохранение (.pcapng) → анализ с помощью фильтров отображения, статистики и экспертной информации.</p></details>
-    <details class="qa"><summary>Как определить сканирование портов в Wireshark?</summary><p>SYN (без ACK) на многие порты из одного источника в короткие сроки: <code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>, затем Statistics → Conversations/Endpoints.</p></details>
-    <details class="qa"><summary>Что означает большое количество ретрансляций TCP?</summary><p>Потеря пакетов: застрявший канал, неисправный кабель/порт (CRC), помехи Wi-Fi или перегрузка приемника.</p></details>
-    <details class="qa"><summary>Что такое джиттер и как он рассчитывается?</summary><p>Изменчивость задержки; в простом методе - средняя величина модулей разницы последовательных РДВ. Влияет на качество звука/видео.</p></details>
-    <details class="qa"><summary>Как рассчитать загрузку с счетчиков SNMP?</summary><p>(c2 − c1) × 8 / ((t2 − t1) × скорость) × 100%; c2 &lt; Если c1, то добавляется 232, который возвращает полный Counter32.</p></details>
-    <details class="qa"><summary>Как работает плагин Nagios</summary><p>Выполнит проверку, выведет ряд текста состояния (с перфданными) и вернет состояние с исходным кодом 03.</p></details>
-    <details class="qa"><summary>В чем разница между DOWN и UNREACHABLE?</summary><p>DOWN сам хост не отвечает, и отец работает; UNREACHABLE путь к хосту (родовое устройство) не работает, его отец может быть здоровым.</p></details>
-    <details class="qa"><summary>Какие проблемы безопасности можно найти в файле Capture?</summary><p>Открытые текстовые пароли (HTTP, FTP, Telnet), SNMP community, сканирование, подключения к неизвестным внешним адресам, признаки ARP spoofing.</p></details>
+    <details class="qa"><summary>Объясните порядок захвата пакетов в Wireshark.</summary><p>Выбрать интерфейс → (по желанию) capture-фильтр → начать захват → воспроизвести проблему → остановить и сохранить (.pcapng) → анализ display-фильтрами, Statistics и Expert Information.</p></details>
+    <details class="qa"><summary>Как обнаружить сканирование портов в Wireshark?</summary><p>SYN (без ACK) с одного источника на множество портов за короткое время: <code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>, затем Statistics → Conversations/Endpoints.</p></details>
+    <details class="qa"><summary>О чём говорит большое число TCP-retransmission?</summary><p>Потери пакетов: перегруженный канал, неисправный кабель/порт (CRC), помехи Wi-Fi или перегрузка получателя.</p></details>
+    <details class="qa"><summary>Что такое jitter и как он вычисляется?</summary><p>Изменчивость задержки; простой способ — среднее модулей разностей последовательных RTT. Влияет на качество голоса и видео.</p></details>
+    <details class="qa"><summary>Как вычисляется загрузка по счётчикам SNMP?</summary><p>(c2 − c1) × 8 / ((t2 − t1) × скорость) × 100%; если c2 &lt; c1, Counter32 переполнился — прибавляется 2³².</p></details>
+    <details class="qa"><summary>Как работает плагин Nagios?</summary><p>Выполняет проверку, выводит одну строку состояния (с perfdata) и возвращает состояние кодом выхода 0–3.</p></details>
+    <details class="qa"><summary>В чём разница между DOWN и UNREACHABLE?</summary><p>DOWN — не отвечает сам хост, а родитель работает; UNREACHABLE — не работает путь к хосту (родительское устройство), сам он может быть исправен.</p></details>
+    <details class="qa"><summary>Какие проблемы безопасности можно найти по capture-файлу?</summary><p>Пароли открытым текстом (HTTP, FTP, Telnet), SNMP community, сканирование, соединения с неизвестными внешними адресами, признаки ARP spoofing.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Практическая работа по сетевому мониторингу и диагностике (Wireshark, PRTG, Nagios).</b> (6 часов).</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Практические работы по средствам мониторинга и диагностики сети (Wireshark, PRTG, Nagios).»</b> (6 часов).</p>
   <ol class="num-list">
-    <li>Запишите трафик вашего варианта на своем компьютере с помощью Wireshark (не менее 500 пакетов) и проанализируйте его при помощи 5 дисплейных фильтров.</li>
-    <li>Добавьте изображения Statistics → Conversations и I/O Graph к отчету, чтобы определить наиболее сложный разговор.</li>
-    <li>Напишите скрипт Python для метрики в варианте (используя шаблоны ping/SNMP/check_disk из класса) и импортируйте его в формат плагина Nagios.</li>
-    <li>Отчет: таблица фильтров (фильтр результат вывод), код сценария и результаты тестирования.</li>
+    <li>Захватите в Wireshark на своём компьютере трафик вашего варианта (не менее 500 пакетов) и проанализируйте его 5 display-фильтрами.</li>
+    <li>Добавьте в отчёт снимки Statistics → Conversations и I/O Graph, определите самого «тяжёлого» собеседника.</li>
+    <li>Напишите для метрики своего варианта скрипт на Python (используя образцы ping/SNMP/check_disk из занятия) и приведите его к формату плагина Nagios.</li>
+    <li>Отчёт: таблица фильтров (фильтр — результат — вывод), код скрипта и результаты испытаний.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["DNS trafigi: so‘rovlar soni, NXDomain ulushi; metrika — DNS javob vaqti","HTTPS: TLS qo‘l siqishuvi va SNI; metrika — sayt javob vaqti (check_http analogi)","ICMP: ping seriyasi; metrika — yo‘qotish va jitter","DHCP: manzil olish jarayoni; metrika — DHCP havzasidagi bo‘sh manzillar foizi","ARP: broadcast ulushi; metrika — ARP so‘rovlari chastotasi","TCP retransmission: fayl yuklab olishda; metrika — retransmission foizi","Video oqim (UDP/QUIC): metrika — kanal yuklamasi (SNMP formulasi)","Onlayn o‘yin: UDP paketlar oralig‘i; metrika — jitter","Elektron pochta (SMTP/IMAP TLS): metrika — port mavjudligi (check_tcp analogi)","NTP: vaqt sinxronizatsiyasi; metrika — soat farqi (offset) chegarasi","SNMP: so‘rov va javoblar; metrika — interfeys xatolari o‘sishi","Telegram/messenjer trafigi: tashqi manzillar ro‘yxati; metrika — ulanishlar soni"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Пакеты загружены правильно, 5 фильтров правильные и прокомментированы</td><td>1</td></tr>
+    <tr><td>Пакеты захвачены правильно, 5 фильтров верны и прокомментированы</td><td>1</td></tr>
     <tr><td>Анализ статистики (Conversations, I/O Graph)</td><td>1</td></tr>
-    <tr><td>Использовать скрипт метрики Python</td><td>1</td></tr>
-    <tr><td>Скрипт в формате Nagios (состояние, перфданные, код)</td><td>1</td></tr>
-    <tr><td>Качество и защита отчетности</td><td>1</td></tr>
+    <tr><td>Python-скрипт метрики работает</td><td>1</td></tr>
+    <tr><td>Скрипт в формате Nagios (состояние, perfdata, код)</td><td>1</td></tr>
+    <tr><td>Качество отчёта и защита</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Фильтры отображения</b>Поле + сравнение + логика: ip.addr, tcp.port, tcp.flags.*, dns.flags.rcode.</div>
-    <div><b>Доказательства</b>DNS-ошибки, ретрансляции, следы сканирования, открытые пароли обнаруживаются из файла .</div>
-    <div><b>Пинг</b>Средняя задержка недостаточна измерьте потерю и ожидание.</div>
-    <div><b>SNMP</b>Загрузка = Δбайт × 8 / (Δt × скорость); учтите Counter32 wrap.</div>
-    <div><b>Плагин для Nagios</b>Текст + perfdata + исходный код (0/1/2/3).</div>
-    <div><b>Анализ причин</b>Отношения родитель/ребенок: один DOWN, остальные UNREACHABLE.</div>
+    <div><b>Display-фильтры</b>Поле + сравнение + логика: ip.addr, tcp.port, tcp.flags.*, dns.flags.rcode.</div>
+    <div><b>Доказательства</b>Ошибки DNS, retransmission, следы сканера, открытые пароли — всё находится в файле.</div>
+    <div><b>Ping</b>Средней задержки мало — измеряйте и потери, и jitter.</div>
+    <div><b>SNMP</b>Загрузка = Δбайт × 8 / (Δt × скорость); учитывайте wrap Counter32.</div>
+    <div><b>Плагин Nagios</b>Текст + perfdata + код выхода (0/1/2/3).</div>
+    <div><b>Анализ причин</b>Зависимость parent/child: один DOWN, остальные UNREACHABLE.</div>
     <div><b>Порядок</b>Гипотеза → фильтр/измерение → вывод → документ.</div>
   </div>
 </section>

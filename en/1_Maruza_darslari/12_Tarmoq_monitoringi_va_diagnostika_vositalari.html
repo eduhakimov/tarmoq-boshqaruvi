@@ -638,12 +638,12 @@ h2{letter-spacing:.01em}
   <div class="meta">
     <span class="chip">:ik-kitob: <b>Lecture 12</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">:ik-terminal: <b>Console trainers</b> · monitoring</span>
-    <span class="chip">⚡ We see it first, then the user</span>
+    <span class="chip">:ik-terminal: <b>Console simulators</b> · monitoring</span>
+    <span class="chip">⚡ We see it first, the user second</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain the purpose of monitoring, its active and passive methods and the main metrics (availability, latency, jitter, loss, utilization)</li><li>calculate the allowed downtime from an SLA percentage</li><li>distinguish the roles of SNMP (polling and trap), syslog, NetFlow and agents in monitoring</li><li>compare the capabilities of Wireshark, Nagios, PRTG and Zabbix and choose the right tool for a task</li><li>work with Nagios states (OK, WARNING, CRITICAL, UNKNOWN) and threshold values</li><li>localize a problem step by step using the bottom-up, top-down and "divide and conquer" methods</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The Concept and Necessity of Monitoring</li><li>Monitoring Tools (Wireshark, Nagios, PRTG)</li><li>Diagnostic methods</li></ol></div></div><div class="pyto"><p>The NOC rule: "You cannot manage what you do not measure." Today we learn what to measure, how often and with what thresholds — so that you can answer the morning "everything is slow" complaints with numbers.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the purpose of monitoring, its active and passive methods and the main metrics (availability, latency, jitter, loss, utilization)</li><li>calculate the allowed downtime from an SLA percentage</li><li>distinguish the roles of SNMP (polling and trap), syslog, NetFlow and agents in monitoring</li><li>compare the capabilities of Wireshark, Nagios, PRTG and Zabbix and choose the right tool for a task</li><li>work with Nagios states (OK, WARNING, CRITICAL, UNKNOWN) and threshold values</li><li>localize a problem step by step using the bottom-up, top-down and "divide and conquer" methods</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>The Concept and Necessity of Monitoring</li><li>Monitoring Tools (Wireshark, Nagios, PRTG)</li><li>Diagnostic methods</li></ol></div></div><div class="pyto"><p>The NOC rule: "You cannot manage what you do not measure." Today we learn what to measure, how often and with what thresholds — so that you can answer the morning "everything is slow" complaints with numbers.</p></div></section>
 <div class="hook"><b class="q">Which is better: fixing a problem in 3 minutes or never letting it happen at all?</b><p>A university's single internet link fills up to 95% every day at 11:00 and students complain "HEMIS won't open". Without monitoring, the administrator puts out a fire every time. An administrator who looks at the monitoring graph sees that the load is growing by 3% every week and asks to expand the link <b>a month earlier</b>. Monitoring turns the administrator from a "firefighter" into an "engineer".</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -652,7 +652,7 @@ h2{letter-spacing:.01em}
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Monitoring","d":"The process of regularly measuring and storing the state of network devices, links and services and alerting when values leave their thresholds."},
-   {"t":"Mavjudlik (availability)","d":"The share of time a service worked: <code>uptime / total time × 100%</code>. For example, 99.9%."},
+   {"t":"Mavjudlik (availability)","d":"The share of time a service worked: <code>ishlagan vaqt / umumiy vaqt × 100%</code>. For example, 99.9%."},
    {"t":"SLA","d":"Service Level Agreement — an agreement on the level of service: availability, response and recovery times."},
    {"t":"Latency and jitter","d":"A packet's round-trip time (RTT, ms) and the variation of that time. Jitter is especially important in voice and video communication."},
    {"t":"Baseline","d":"The network's metrics in its \"normal\" state. An anomaly is a significant deviation from the baseline."},
@@ -681,7 +681,7 @@ h2{letter-spacing:.01em}
 
   <h3>What do we measure?</h3>
   <div class="table-wrap"><div class="cap">Table 12.1. Main monitoring metrics</div>
-  <table><thead><tr><th>Indicator</th><th>How it is obtained</th><th>Typical threshold (example)</th></tr></thead><tbody>
+  <table><thead><tr><th>Characteristic</th><th>How it is obtained</th><th>Typical threshold (example)</th></tr></thead><tbody>
     <tr><td>Availability (up/down)</td><td>ICMP ping, TCP port check, SNMP <code>sysUpTime</code></td><td>3 consecutive unanswered checks — CRITICAL</td></tr>
     <tr><td>Latency (RTT)</td><td>ping, IP SLA</td><td>On a LAN &gt; 10 ms is odd; on a WAN &gt; 150 ms — WARNING</td></tr>
     <tr><td>Jitter</td><td>IP SLA, VoIP sensors</td><td>For voice &gt; 30 ms — quality degrades</td></tr>
@@ -789,7 +789,7 @@ else:
   <p>Wireshark is a free, open-source protocol analyzer. It captures every packet passing through an interface and "opens" it layer by layer (Ethernet → IP → TCP → HTTP). There are two kinds of filters, and it is important not to confuse them:</p>
   <div class="table-wrap"><div class="cap">Table 12.2. Capture filter and display filter</div>
   <table><thead><tr><th></th><th>Capture filter</th><th>Display filter</th></tr></thead><tbody>
-    <tr><td>When it works</td><td><b>Before</b> capture: a non-matching packet is never recorded at all</td><td><b>After</b> capture: it only filters the view</td></tr>
+    <tr><td>When it works</td><td><b>Before</b> capture: a non-matching packet is never recorded at all</td><td><b>After</b> capture: filters only what is displayed</td></tr>
     <tr><td>Syntax</td><td>BPF (the same as tcpdump)</td><td>Wireshark's own language</td></tr>
     <tr><td>Example</td><td><code>host 10.10.1.5 and port 53</code></td><td><code>ip.addr == 10.10.1.5 &amp;&amp; dns</code></td></tr>
     <tr><td>Example</td><td><code>tcp port 443</code></td><td><code>tcp.port == 443</code></td></tr>
@@ -851,7 +851,7 @@ $ echo $?
   <div class="table-wrap"><div class="cap">Table 12.5. Comparison of the tools</div>
   <table><thead><tr><th></th><th>Wireshark</th><th>Nagios Core</th><th>PRTG</th><th>Zabbix</th></tr></thead><tbody>
     <tr><td>Type</td><td>Packet analyzer</td><td>State monitoring</td><td>Comprehensive monitoring</td><td>Comprehensive monitoring</td></tr>
-    <tr><td>License</td><td>Free, open source</td><td>Open source (XI — commercial)</td><td>Commercial, by number of sensors</td><td>Free, open source</td></tr>
+    <tr><td>Licence</td><td>Free, open source</td><td>Open source (XI — commercial)</td><td>Commercial, by number of sensors</td><td>Free, open source</td></tr>
     <tr><td>Platform</td><td>Windows, Linux, macOS</td><td>Linux</td><td>Windows server</td><td>Linux server</td></tr>
     <tr><td>Strength</td><td>Deep problem analysis</td><td>Lightweight, plugin ecosystem</td><td>Fast setup, auto-discovery, maps</td><td>Scale, templates, graphs</td></tr>
     <tr><td>When to choose it</td><td>The question "why is it slow?"</td><td>A team of Linux administrators</td><td>A small/medium office, bank branches</td><td>A large university, a provider</td></tr>
@@ -1144,8 +1144,8 @@ $ echo $?
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Monitoring</b>Collect, store, visualize, alert — to know before the user.</div>
-    <div><b>Metrics</b>Availability, RTT, jitter, loss, utilization, errors, resources.</div>
+    <div><b>Monitoring</b>Collection, storage, visualization, alerting — to know before the user does.</div>
+    <div><b>Metrics</b>Availability, RTT, jitter, loss, load, errors, resources.</div>
     <div><b>SLA</b>99.9% ≈ 8.8 hours a year; every "9" cuts downtime by 10 times.</div>
     <div><b>Protocols</b>SNMP (161/162, v3), syslog (514), NetFlow, agents.</div>
     <div><b>Wireshark</b>A packet-level microscope; capture and display filters differ.</div>

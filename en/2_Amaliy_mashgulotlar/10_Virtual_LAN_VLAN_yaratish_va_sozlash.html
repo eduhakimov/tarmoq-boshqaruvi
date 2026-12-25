@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "tmb", "title": "Creating and configuring a Virtual LAN (VLAN)", "lead": "In the lecture you saw what a VLAN is. Today is console day: you will create VLANs on switches on two floors of a university building, assign ports, bring up a trunk and make the VLANs “talk” to each other via router-on-a-stick. You will check every step with <code>ping</code>, then write an administrator's everyday tools in Python — a configuration generator, a VLSM planner and a security auditor.", "duration": "2 academic hours (80 minutes)", "goals": ["You can create VLANs and connect access ports on Cisco switches with commands", "You can manage allowed and native VLANs by configuring a trunk between two switches", "You can configure subinterfaces to provide connectivity between VLANs in router-on-a-stick mode", "show vlan brief, show interfaces trunk, show ip interface brief and you can find the error", "You can create a VLAN plan (subnets with VLSM) and generate the configuration automatically", "You can audit the switch configuration for security requirements"], "plan": ["Creating and configuring a Virtual LAN (VLAN)"], "file": "10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "tmb", "title": "Creating and configuring a Virtual LAN (VLAN)", "lead": "In the lecture you saw what a VLAN is. Today is console day: you will create VLANs on switches on two floors of a university building, assign ports, bring up a trunk and make the VLANs “talk” to each other via router-on-a-stick. You will check every step with <code>ping</code>, then write an administrator's everyday tools in Python — a configuration generator, a VLSM planner and a security auditor.", "duration": "2 academic hours (80 minutes)", "goals": ["create VLANs and assign access ports on a Cisco switch with commands", "configure a trunk between two switches and manage allowed and native VLANs", "provide inter-VLAN communication by configuring subinterfaces with router-on-a-stick", "find errors by reading the output of show vlan brief, show interfaces trunk and show ip interface brief", "make a VLAN plan (subnets with VLSM) and generate the configuration automatically", "audit a switch configuration against security requirements"], "plan": ["Creating and configuring a Virtual LAN (VLAN)"], "file": "10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>Computer Network Administration</span></a>
@@ -643,8 +643,8 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can create VLANs and connect access ports on Cisco switches with commands</li><li>You can manage allowed and native VLANs by configuring a trunk between two switches</li><li>You can configure subinterfaces to provide connectivity between VLANs in router-on-a-stick mode</li><li>show vlan brief, show interfaces trunk, show ip interface brief and you can find the error</li><li>You can create a VLAN plan (subnets with VLSM) and generate the configuration automatically</li><li>You can audit the switch configuration for security requirements</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating and configuring a Virtual LAN (VLAN)</li></ol></div></div><div class="pyto"><p>Policy: <b>check after each installation</b>. Fully configured SW1 <code>show vlan brief</code> and <code>show interfaces trunk</code>And then SW2, and finally the router, so it's going to write all of that down at once, and then debugging is the longest path.</p></div></section>
-<div class="hook"><b class="q">Why can't the accountant on the first floor see her colleague on the second floor, even though they are both on VLAN 10?</b><p>The new administrator created a VLAN 10 on both switches, attached the ports but no ping. <b>the trunk</b> In today's tutorial, you will see exactly how to create and detect a single series of errors.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>create VLANs and assign access ports on a Cisco switch with commands</li><li>configure a trunk between two switches and manage allowed and native VLANs</li><li>provide inter-VLAN communication by configuring subinterfaces with router-on-a-stick</li><li>find errors by reading the output of show vlan brief, show interfaces trunk and show ip interface brief</li><li>make a VLAN plan (subnets with VLSM) and generate the configuration automatically</li><li>audit a switch configuration against security requirements</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Creating and configuring a Virtual LAN (VLAN)</li></ol></div></div><div class="pyto"><p>The practice rule: <b>check after every device</b>. Finished configuring SW1? Run <code>show vlan brief</code> and <code>show interfaces trunk</code>. Then SW2. The router last. Typing everything at once and then hunting for the error is the longest way.</p></div></section>
+<div class="hook"><b class="q">Why can't the accountant on floor 1 “see” a colleague on floor 2, although both are in VLAN 10?</b><p>A new administrator created VLAN 10 on both switches and assigned the ports, but ping fails. The reason is one line: the cable joining the switches is not a <b>trunk</b>, or VLAN 10 is not allowed on the trunk, or the native VLANs differ. In today's class you will both create and find exactly such “one-line” errors.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -664,64 +664,64 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 10.1 - Commands needed in the exercise</div>
-  <table><thead><tr><th>Task</th><th>Switch (Cisco 2960)</th><th>Router (including Cisco ISR)</th></tr></thead><tbody>
-    <tr><td>Modes of operation</td><td colspan="2"><code>enable</code> → <code>configure terminal</code> → <code>interface …</code> → <code>end</code></td></tr>
+  <div class="table-wrap"><div class="cap">Table 10.1. Commands needed in the class</div>
+  <table><thead><tr><th>Task</th><th>Switch (Cisco 2960)</th><th>Router (Cisco ISR)</th></tr></thead><tbody>
+    <tr><td>Modes</td><td colspan="2"><code>enable</code> → <code>configure terminal</code> → <code>interface …</code> → <code>end</code></td></tr>
     <tr><td>Creating a VLAN</td><td><code>vlan 10</code> → <code>name BUX</code></td><td>—</td></tr>
-    <tr><td>Port of Access</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td>—</td></tr>
-    <tr><td>The Trunk</td><td><code>switchport mode trunk</code><br><code>switchport trunk native vlan 99</code><br><code>switchport trunk allowed vlan 10,20,30,99</code></td><td>—</td></tr>
-    <tr><td>VLAN gateway</td><td>(on the L3 switch <code>interface vlan 10</code>)</td><td><code>interface g0/0.10</code><br><code>encapsulation dot1Q 10</code><br><code>ip address 10.10.10.1 255.255.255.0</code></td></tr>
+    <tr><td>Access port</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td>—</td></tr>
+    <tr><td>Trunk</td><td><code>switchport mode trunk</code><br><code>switchport trunk native vlan 99</code><br><code>switchport trunk allowed vlan 10,20,30,99</code></td><td>—</td></tr>
+    <tr><td>VLAN gateway</td><td>(on an L3 switch, <code>interface vlan 10</code>)</td><td><code>interface g0/0.10</code><br><code>encapsulation dot1Q 10</code><br><code>ip address 10.10.10.1 255.255.255.0</code></td></tr>
     <tr><td>Check</td><td><code>show vlan brief</code>, <code>show interfaces trunk</code></td><td><code>show ip interface brief</code>, <code>show ip route</code></td></tr>
     <tr><td>Save</td><td colspan="2"><code>copy running-config startup-config</code> (or <code>write memory</code>)</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="VLAN is active" data-sub="Practical 10">
+<section class="sec" data-toc="VLANs in practice" data-sub="Practical 10">
   <h2>Creating and configuring a Virtual LAN (VLAN)</h2>
-  <p class="lead-p">Location: University building , 1st floor <b>SW1</b> (Budgetary and Deanate), 2nd floor <b>SW2</b> (the second room of the accountant and a computer class for students). <b>R1</b> The VLAN plans and addresses are below.</p>
+  <p class="lead-p">Situation: a university teaching building. On floor 1 <b>SW1</b> (accounting and the dean's office), on floor 2 <b>SW2</b> (the second accounting room and a student computer classroom). Router <b>R1</b> is connected to SW1. The VLAN plan and addresses are below.</p>
   <figure class="fig">
-    <svg viewBox="0 0 680 260" role="img" aria-label="Topology of practical training">
+    <svg viewBox="0 0 680 260" role="img" aria-label="Practical class topology">
       <g font-family="IBM Plex Mono, monospace" font-size="11.5">
-        <rect x="270" y="14" width="140" height="40" rx="8" fill="#2A1B3D" stroke="#A78BFA" stroke-width="2"/><text x="340" y="38" fill="#EDF1F7" text-anchor="middle" font-weight="700">R1 G0/0</text>
-        <line x1="340" y1="54" x2="200" y2="104" stroke="#22D3EE" stroke-width="4"/><text x="235" y="72" fill="#22D3EE">Gi0 / 2 trunk</text>
-        <rect x="120" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="200" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW1 (1st floor)</text>
-        <rect x="420" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="500" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW2 (2nd floor)</text>
-        <line x1="280" y1="124" x2="420" y2="124" stroke="#22D3EE" stroke-width="4"/><text x="350" y="116" fill="#22D3EE" text-anchor="middle">Gi0/1 Gi0/1 trunk</text><text x="350" y="140" fill="#AEB8C8" text-anchor="middle">native 99</text>
+        <rect x="270" y="14" width="140" height="40" rx="8" fill="#2A1B3D" stroke="#A78BFA" stroke-width="2"/><text x="340" y="38" fill="#EDF1F7" text-anchor="middle" font-weight="700">R1  G0/0</text>
+        <line x1="340" y1="54" x2="200" y2="104" stroke="#22D3EE" stroke-width="4"/><text x="235" y="72" fill="#22D3EE">Gi0/2 trunk</text>
+        <rect x="120" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="200" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW1 (floor 1)</text>
+        <rect x="420" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="500" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW2 (floor 2)</text>
+        <line x1="280" y1="124" x2="420" y2="124" stroke="#22D3EE" stroke-width="4"/><text x="350" y="116" fill="#22D3EE" text-anchor="middle">Gi0/1 ↔ Gi0/1 trunk</text><text x="350" y="140" fill="#AEB8C8" text-anchor="middle">native 99</text>
         <line x1="160" y1="144" x2="110" y2="196" stroke="#34D399" stroke-width="2"/><line x1="240" y1="144" x2="260" y2="196" stroke="#60A5FA" stroke-width="2"/>
         <line x1="460" y1="144" x2="440" y2="196" stroke="#34D399" stroke-width="2"/><line x1="540" y1="144" x2="590" y2="196" stroke="#FB7185" stroke-width="2"/>
-        <rect x="40" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="110" y="214" fill="#34D399" text-anchor="middle">PC-B1 · Fa0/1</text><text x="110" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.11/24</text><text x="110" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX is</text>
-        <rect x="190" y="196" width="140" height="54" rx="8" fill="#0E1D33" stroke="#60A5FA"/><text x="260" y="214" fill="#60A5FA" text-anchor="middle">PC-D1 · Fa0 / 6 is</text><text x="260" y="230" fill="#EDF1F7" text-anchor="middle">10.10.20.11/24</text><text x="260" y="244" fill="#AEB8C8" text-anchor="middle">20 DECADES of the VLAN</text>
-        <rect x="370" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="440" y="214" fill="#34D399" text-anchor="middle">PC-B2 · Fa0 / 2</text><text x="440" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.12/24</text><text x="440" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX is</text>
-        <rect x="520" y="196" width="140" height="54" rx="8" fill="#33121A" stroke="#FB7185"/><text x="590" y="214" fill="#FB7185" text-anchor="middle">PC-T1 · Fa0 / 11 is</text><text x="590" y="230" fill="#EDF1F7" text-anchor="middle">10.10.30.11/24</text><text x="590" y="244" fill="#AEB8C8" text-anchor="middle">VLAN is 30</text>
+        <rect x="40" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="110" y="214" fill="#34D399" text-anchor="middle">PC-B1 · Fa0/1</text><text x="110" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.11/24</text><text x="110" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX</text>
+        <rect x="190" y="196" width="140" height="54" rx="8" fill="#0E1D33" stroke="#60A5FA"/><text x="260" y="214" fill="#60A5FA" text-anchor="middle">PC-D1 · Fa0/6</text><text x="260" y="230" fill="#EDF1F7" text-anchor="middle">10.10.20.11/24</text><text x="260" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 20 DEKANAT</text>
+        <rect x="370" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="440" y="214" fill="#34D399" text-anchor="middle">PC-B2 · Fa0/2</text><text x="440" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.12/24</text><text x="440" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX</text>
+        <rect x="520" y="196" width="140" height="54" rx="8" fill="#33121A" stroke="#FB7185"/><text x="590" y="214" fill="#FB7185" text-anchor="middle">PC-T1 · Fa0/11</text><text x="590" y="230" fill="#EDF1F7" text-anchor="middle">10.10.30.11/24</text><text x="590" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 30 TALABA</text>
       </g>
     </svg>
-    <figcaption><b>Figure 10.1 is shown below.</b> The topology. The subinterface in R1 is the gateway of each VLAN: 10.10.10.1, 10.10.20.1, 10.10.30.1.</figcaption>
+    <figcaption><b>Fig. 10.1.</b> Topology. The gateway of each VLAN is a subinterface on R1: 10.10.10.1, 10.10.20.1, 10.10.30.1.</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 10.2 VLAN and port plan</div>
+  <div class="table-wrap"><div class="cap">Table 10.2. VLAN and port plan</div>
   <table><thead><tr><th>VLAN</th><th>Name</th><th>Subnet / gateway</th><th>SW1 ports</th><th>SW2 ports</th></tr></thead><tbody>
-    <tr><td>10</td><td>BUX</td><td>10.10.10.0/24 · .1</td><td>Fa0/15</td><td>Fa0/15</td></tr>
-    <tr><td>20</td><td>DEKANAT</td><td>10.10.20.0/24 · .1</td><td>Fa0 / 610</td><td>—</td></tr>
-    <tr><td>30</td><td>STUDENT</td><td>10.10.30.0/24 · .1</td><td>—</td><td>Fa0 / 1120</td></tr>
-    <tr><td>99</td><td>NATIVE</td><td>(for continuous traffic)</td><td colspan="2">Gi0/1 (SW1SW2) native; SW1 trunked to Gi0/2 R1</td></tr>
+    <tr><td>10</td><td>BUX</td><td>10.10.10.0/24 · .1</td><td>Fa0/1–5</td><td>Fa0/1–5</td></tr>
+    <tr><td>20</td><td>DEKANAT</td><td>10.10.20.0/24 · .1</td><td>Fa0/6–10</td><td>—</td></tr>
+    <tr><td>30</td><td>STUDENT</td><td>10.10.30.0/24 · .1</td><td>—</td><td>Fa0/11–20</td></tr>
+    <tr><td>99</td><td>NATIVE</td><td>— (for untagged traffic)</td><td colspan="2">Gi0/1 (SW1↔SW2) native; SW1 Gi0/2 is a trunk to R1</td></tr>
   </tbody></table></div>
 
-  <h3>Example Task 1 Configuring the SW1</h3>
+  <h3>Worked example 1. Configuring SW1</h3>
   <ol class="steps">
-    <li><div class="st-title">The VLAN database is</div><p><code>enable</code> → <code>conf t</code> → <code>vlan 10</code> / <code>name BUX</code>SW1 doesn't have a port for VLAN 30, but it does <b>pass through trunk</b> It has to be in the database.</p></li>
+    <li><div class="st-title">VLAN database</div><p><code>enable</code> → <code>conf t</code> → <code>vlan 10</code> / <code>name BUX</code>, and likewise 20 DEKANAT, 30 TALABA, 99 NATIVE. SW1 has no port in VLAN 30, but the VLAN must be in the database for it <b>to pass through the trunk</b>.</p></li>
     <li><div class="st-title">Access ports</div><p><code>interface range fa0/1 - 5</code> → <code>switchport mode access</code> → <code>switchport access vlan 10</code>the same; <code>fa0/6 - 10</code> → VLAN is 20.</p></li>
-    <li><div class="st-title">SW2 side trunk</div><p><code>interface gi0/1</code> → <code>switchport mode trunk</code> → <code>switchport trunk native vlan 99</code> → <code>switchport trunk allowed vlan 10,20,30,99</code>.</p></li>
-    <li><div class="st-title">Trunk to the router</div><p><code>interface gi0/2</code> → <code>switchport mode trunk</code>The router doesn't communicate with DTP, so this port must be trunked manually.</p></li>
-    <li><div class="st-title">Checking and Storing</div><p><code>do show vlan brief</code>, <code>do show interfaces trunk</code>, <code>end</code>, <code>wr</code>.</p></li>
+    <li><div class="st-title">Trunk toward SW2</div><p><code>interface gi0/1</code> → <code>switchport mode trunk</code> → <code>switchport trunk native vlan 99</code> → <code>switchport trunk allowed vlan 10,20,30,99</code>.</p></li>
+    <li><div class="st-title">Trunk toward the router</div><p><code>interface gi0/2</code> → <code>switchport mode trunk</code>. A router does not “speak” DTP, so this port must be made a trunk manually.</p></li>
+    <li><div class="st-title">Verify and save</div><p><code>do show vlan brief</code>, <code>do show interfaces trunk</code>, <code>end</code>, <code>wr</code>.</p></li>
   </ol>
-  <h3>R1: router on a stick</h3>
+  <h3>Worked example 2. R1: router-on-a-stick</h3>
   <ol class="steps">
-    <li><div class="st-title">Physical port</div><p><code>interface g0/0</code> → <code>no shutdown</code> (IP addresses are not assigned to physical ports).</p></li>
-    <li><div class="st-title">Sub-interfaces</div><p><code>interface g0/0.10</code> → <code>encapsulation dot1Q 10</code> → <code>ip address 10.10.10.1 255.255.255.0</code>; the same goes for .20 and .30</p></li>
-    <li><div class="st-title">Check</div><p><code>show ip interface brief</code> subinterfaces <code>up/up</code>; <code>show ip route</code> three <code>C</code> the route.</p></li>
+    <li><div class="st-title">Physical port</div><p><code>interface g0/0</code> → <code>no shutdown</code> (no IP address is assigned to the physical port).</p></li>
+    <li><div class="st-title">Subinterfaces</div><p><code>interface g0/0.10</code> → <code>encapsulation dot1Q 10</code> → <code>ip address 10.10.10.1 255.255.255.0</code>; the same goes for .20 and .30</p></li>
+    <li><div class="st-title">Check</div><p><code>show ip interface brief</code>: the subinterfaces are <code>up/up</code>; <code>show ip route</code>: three <code>C</code> routes.</p></li>
   </ol>
 
-  <h3>Laboratory: three-device console</h3>
-  <p>Select the device using the above buttons (each console separately). The shortcuts work: <code>en</code>, <code>conf t</code>, <code>int range fa0/1 - 5</code>, <code>sw mode acc</code>, <code>sw acc vlan 10</code>, <code>sh vlan br</code>, <code>sh ip int br</code>, <code>do …</code>. <code>?</code> Help. The Ping Tests buttons at the bottom check your current network status.</p>
+  <h3>Lab: a three-device console</h3>
+  <p>Choose a device with the buttons above (each has its own console). Abbreviations work: <code>en</code>, <code>conf t</code>, <code>int range fa0/1 - 5</code>, <code>sw mode acc</code>, <code>sw acc vlan 10</code>, <code>sh vlan br</code>, <code>sh ip int br</code>, <code>do …</code>. <code>?</code> for help. The “Ping tests” buttons below check the current state of the network.</p>
   <div class="card" id="a10-lab">
     <style>
       #a10-lab .a10-dv{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -745,19 +745,19 @@ h2{letter-spacing:.01em}
     <div class="a10-dv"><button type="button" data-d="SW1" class="on">SW1</button><button type="button" data-d="SW2">SW2</button><button type="button" data-d="R1">R1</button></div>
     <div class="a10-w">
       <div class="a10-t"><pre class="a10l-o"></pre><div class="a10-in"><span class="a10l-p">SW1&gt;</span><input aria-label="IOS command" autocomplete="off" spellcheck="false"></div></div>
-      <div class="a10-ms"><b>Tasks to be performed</b> <span class="a10-sc" style="float:right;font-family:var(--f-mono)">0 / 8</span><ol>
-        <li data-k="v1">SW1: VLAN 10, 20, 30, 99 is available</li>
-        <li data-k="a1">SW1: Fa0/15 → 10, Fa0/610 → 20 (mode access)</li>
-        <li data-k="t1">SW1: Gi0 / 1 trunk (native 99), Gi0 / 2 trunk is not supported</li>
-        <li data-k="s2">SW2: VLAN 10, 30, 99; Fa0/15 → 10; Fa0/1120 → 30; Gi0/1 trunk native 99</li>
-        <li data-k="r1">R1: G0/0 is on, G0/0.10/.20/.30 is set</li>
-        <li data-k="p1">Ping: PC-B1 → PC-B2 was successful</li>
-        <li data-k="p2">Ping: PC-B1 → PC-D1 and PC-T1 → Successfully</li>
-        <li data-k="wr">Configuration saved on all three devices</li>
+      <div class="a10-ms"><b>Tasks</b> <span class="a10-sc" style="float:right;font-family:var(--f-mono)">0 / 8</span><ol>
+        <li data-k="v1">SW1: VLANs 10, 20, 30, 99 exist</li>
+        <li data-k="a1">SW1: Fa0/1–5 → 10, Fa0/6–10 → 20 (mode access)</li>
+        <li data-k="t1">SW1: Gi0/1 trunk (native 99), Gi0/2 trunk</li>
+        <li data-k="s2">SW2: VLANs 10, 30, 99; Fa0/1–5 → 10; Fa0/11–20 → 30; Gi0/1 trunk native 99</li>
+        <li data-k="r1">R1: G0/0 enabled, G0/0.10/.20/.30 configured</li>
+        <li data-k="p1">Ping: PC-B1 → PC-B2 succeeds</li>
+        <li data-k="p2">Ping: PC-B1 → PC-D1 and PC-T1 → PC-D1 succeed</li>
+        <li data-k="wr">The configuration is saved on all three devices</li>
       </ol></div>
     </div>
-    <div class="a10-pg"><b style="align-self:center;font-size:.85rem">Ping tests:</b><button type="button" data-p="PC-B1,PC-B2">PC-B1 → PC-B2 is</button><button type="button" data-p="PC-B1,PC-D1">PC-B1 → PC-D1 is</button><button type="button" data-p="PC-T1,PC-D1">PC-T1 → PC-D1 is</button><button type="button" data-p="PC-B2,PC-T1">PC-B2 → PC-T1 is</button><button type="button" data-p="PC-D1,GW">PC-D1 → the lock</button></div>
-    <div class="a10-pl">That's where the pings and analysis come in.</div>
+    <div class="a10-pg"><b style="align-self:center;font-size:.85rem">Ping tests:</b><button type="button" data-p="PC-B1,PC-B2">PC-B1 → PC-B2</button><button type="button" data-p="PC-B1,PC-D1">PC-B1 → PC-D1</button><button type="button" data-p="PC-T1,PC-D1">PC-T1 → PC-D1</button><button type="button" data-p="PC-B2,PC-T1">PC-B2 → PC-T1</button><button type="button" data-p="PC-D1,GW">PC-D1 → gateway</button></div>
+    <div class="a10-pl">The ping result and its analysis appear here.</div>
   </div>
   <script>
   (function(){
@@ -892,7 +892,7 @@ h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>Test work: first prediction, then laboratory testing</h3>
+  <h3>Trials: predict first, then check in the lab</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Both sides dynamic auto","task":"<p>Fully configure SW1 and SW2, only on ports Gi0/1 <code>switchport mode trunk</code> Do not write it down. send PC-B1 → PC-B2.</p>","predict":{"q":"Natija?","o":["Ping passes DTP trunks itself","No ping Trunk not loaded","Ping, but slowly","Pass only half the packets"],"a":1},"result":"<code>Request timed out</code> The SW1 cable is not a trunk","why":"2960 ports on silent <code>dynamic auto</code>On the one hand, there's a lot of people who are not invited. <code>mode trunk</code> If it's written, the second one (auto) joins it.","more":"From a security standpoint , it ' s clear to both sides <code>mode trunk</code> + <code>nonegotiate</code> spelling is correct."},
    {"t":"There is no VLAN 10 in SW2","task":"<p>In SW2 <code>no vlan 10</code> give the command and send PC-B1 → PC-B2. <code>show vlan brief</code> See also the box \"How Can I Help?\"</p>","predict":{"q":"Nima bo‘ladi?","o":["Ping passed, VLAN is in the trunk","Cannot ping: SW2 ports inactive, VLAN not in the database","Reloaded SW2","Ports automatically switch to VLAN 1 and ping"],"a":1},"result":"Ping o‘tmaydi; Fa0/1–5 <code>show vlan brief</code>da ko‘rinmaydi","why":"The port remains attached to VLAN 10, but the VLAN is not in the database the port does not transmit traffic (inactive)."},
@@ -903,9 +903,9 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">A real administrator doesn't write the configuration for 50 switches manually it generates it from a blueprint and checks the result automatically. The following tasks are in easy → hard order. Write each one down, then click Check.</p>
+  <p class="lead-p">A real administrator does not type the configuration for 50 switches by hand: they generate it from the plan and check the result automatically. The tasks below go from easy to hard. Write each one and press the check button.</p>
 
-  <div class="w-py" id="py-1" data-title="1 . Access ports configuration generator is used" data-desc="Row 1: n. Then n rows vid NOM a b (from Fa0/a to Fa0/b). For each row, sequentially extract: vlan vid, name NOM, interface range fa0/a - b, switchport mode access, Switchport access vlan vid (inner rows begin with one space)." data-stdin="2\n10 BUX 1 5\n20 DEKANAT 6 10">
+  <div class="w-py" id="py-1" data-title="1. Access port configuration generator" data-desc="Line 1: n. Then n lines “vid NOM a b” (from Fa0/a to Fa0/b). For each line print in sequence: “vlan vid”, “ name NOM”, “interface range fa0/a - b”, “ switchport mode access”, “ switchport access vlan vid” (the inner lines start with one space)." data-stdin="2\n10 BUX 1 5\n20 DEKANAT 6 10">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -926,7 +926,7 @@ for _ in range(n):
     print(" switchport access vlan", vid)
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. find a port VLAN from the show vlan brief" data-desc="Row 1: k number of table rows, followed by k row (without a header) show vlan brief, last row is the port name. PORT → VLAN in (NOM) or PORT→ not listed (trunk or false name) . The unnumbered row is the duration of previous VLAN ports." data-stdin="4\n1    default                          active    Fa0/21, Fa0/22\n10   BUX                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4,\n                                                Fa0/5\n20   DEKANAT                          active    Fa0/6, Fa0/7\nFa0/5">
+  <div class="w-py" id="py-2" data-title="2. Finding a port's VLAN from show vlan brief" data-desc="Line 1: k, the number of table rows, then k rows of show vlan brief (without the header), and a port name on the last line. Print “PORT → VLAN v (NOM)” or “PORT → ro‘yxatda yo‘q (trunk yoki xato nom)”. A row that does not start with a number continues the previous VLAN's ports." data-stdin="4\n1    default                          active    Fa0/21, Fa0/22\n10   BUX                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4,\n                                                Fa0/5\n20   DEKANAT                          active    Fa0/6, Fa0/7\nFa0/5">
   <script type="text/plain" class="kod">
 k = int(input())
 joy = {}          # port -> (vid, nom)
@@ -963,7 +963,7 @@ else:
     print(f"{port} → ro‘yxatda yo‘q (trunk yoki xato nom)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 . Verify trunk compatibility" data-desc="Two rows two ends of the trunk: native allowed, where allowed = VLANs with a comma or all. Output: Crossing VLANs: ... (in ascending order, with a comma; if both sides are all all; if empty no) and Native: matched (N) or Native: MOS EMAS (N1 / N2) ." data-stdin="99 10,20,30,99\n99 10,30,99">
+  <div class="w-py" id="py-3" data-title="3. Checking trunk consistency" data-desc="Two lines, the two ends of a trunk: “native allowed”, where allowed is a comma-separated list of VLANs or all. Print “O‘tadigan VLAN’lar: …” (ascending, comma-separated; “hammasi” if both sides are all; “yo‘q” if empty) and “Native: mos (N)” or “Native: MOS EMAS (N1 / N2)”." data-stdin="99 10,20,30,99\n99 10,30,99">
   <script type="text/plain" class="kod">
 n1, a1 = input().split()
 n2, a2 = input().split()
@@ -993,7 +993,7 @@ else:
     print(f"Native: MOS EMAS ({n1} / {n2})")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 . VLAN subnet plan (VLSM) is" data-desc="Row 1: the isolated block (e.g., 10.20.0.0/22). Row 2: n. Then row n vid host_number. Send VLANs sequentially from the beginning of the block in decreasing order of number of hosts (equal to vid increase): the smallest subnet that reaches each host. Output: VLAN vid: network/prefix, gateway first_host, capacity N. Otherwise VLAN: vid There's not enough room." data-stdin="10.20.0.0/22\n4\n10 100\n20 50\n30 300\n99 10">
+  <div class="w-py" id="py-4" data-title="4. VLAN subnet plan (VLSM)" data-desc="Line 1: the allocated block (e.g. 10.20.0.0/22). Line 2: n. Then n lines “vid hostlar_soni”. Place the VLANs one after another from the start of the block, in descending order of host count (ties: ascending vid), each with the smallest subnet that holds its hosts. Output: “VLAN vid: tarmoq/prefiks, shlyuz birinchi_host, sig‘im N”. If it does not fit: “VLAN vid: joy yetmadi”." data-stdin="10.20.0.0/22\n4\n10 100\n20 50\n30 300\n99 10">
   <script type="text/plain" class="kod">
 import ipaddress
 blok = ipaddress.ip_network(input())
@@ -1032,7 +1032,7 @@ for vid, h in talab:
     joriy += hajm
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 . Router-on-a-stick is generated" data-desc="Row 1: physical interface (e.g., g0/0). Row 2: n. Then row n vid gateway/prefixes. Output: interface X, no shutdown, followed by interface X.vid for each VLAN, encapsulation dot1Q vid, ip address SHLYUZ NIQOB (in the mask point view)" data-stdin="g0/0\n2\n10 10.10.10.1/24\n20 10.10.20.1/26">
+  <div class="w-py" id="py-5" data-title="5. Router-on-a-stick generator" data-desc="Line 1: the physical interface (e.g. g0/0). Line 2: n. Then n lines “vid shlyuz/prefiks”. Print “interface X”, “ no shutdown”, then for each VLAN “interface X.vid”, “ encapsulation dot1Q vid”, “ ip address SHLYUZ NIQOB” (mask in dotted form)." data-stdin="g0/0\n2\n10 10.10.10.1/24\n20 10.10.20.1/26">
   <script type="text/plain" class="kod">
 import ipaddress
 ifc = input().strip()
@@ -1054,7 +1054,7 @@ for _ in range(n):
     print(" ip address", i.ip, i.netmask)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 . Ping predictor (VLAN logic)" data-desc="Row 1: n. Then row n NAME of the subnet ip/prefix. Next row: VLANs with a subinterface on the router (with spaces, or -). Then rows m and m A B. Rules: one VLAN and one subnet → A → B: ok (single VLAN) ; one VLAN, different subnet → A → B: no (single VLAN, different subnets) ; various VLANs: if both VLANs are on the router A → B ok (via the router) , otherwise A → B: no (there is no subinterface for VLAN v) first check A's VLAN." data-stdin="3\nPC1 10 10.10.10.11/24\nPC2 10 10.10.10.12/24\nPC3 30 10.10.30.11/24\n10 20\n2\nPC1 PC2\nPC1 PC3">
+  <div class="w-py" id="py-6" data-title="6. Ping predictor (VLAN logic)" data-desc="Line 1: n. Then n lines “NOM vlan ip/prefiks”. The next line: the VLANs that have a subinterface on the router (space-separated, or “-”). Then m and m lines “A B”. Rules: same VLAN and same subnet → “A → B: ok (bitta VLAN)”; same VLAN, different subnet → “A → B: yo‘q (bitta VLAN, subnet har xil)”; different VLANs: if both VLANs are on the router, “A → B: ok (router orqali)”, otherwise “A → B: yo‘q (VLAN v uchun subinterfeys yo‘q)”, checking A's VLAN first." data-stdin="3\nPC1 10 10.10.10.11/24\nPC2 10 10.10.10.12/24\nPC3 30 10.10.30.11/24\n10 20\n2\nPC1 PC2\nPC1 PC3">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1095,20 +1095,20 @@ for _ in range(m):
         print(f"{a} → {b}: ok (router orqali)")
   </script></div>
 
-  <div class="w-order" data-title="7 Connecting a new floor: step by step" data-desc="Connecting SW3 to the 3rd floor (requires VLAN 10 and 30)."><script type="application/json">
+  <div class="w-order" data-title="7. Connecting a new floor: order of steps" data-desc="SW3 is being added on floor 3 (VLANs 10 and 30 are needed). Put the steps in the correct order."><script type="application/json">
   ["Configure hostname, control VLAN (99) and SSH to SW3","Creating a VLAN 10, 30, 99 in SW3","Connecting SW3 access ports to VLANs","Trunking SW2SW3 cable on both sides (native 99)","Check the trunk allowed list in SW2 and extend it with add if necessary","show interfaces check with trunk and ping, save configuration"]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
-  <div class="table-wrap"><table><thead><tr><th>Symptom is</th><th>Checking command</th><th>Cause and correction</th></tr></thead><tbody>
-    <tr><td>One VLAN, two switches no ping</td><td><code>show interfaces trunk</code></td><td>No trunk or VLAN allowed → <code>mode trunk</code>, <code>allowed vlan add</code></td></tr>
-    <tr><td>Port name <code>show vlan brief</code>not visible</td><td><code>show interfaces fa0/5 switchport</code></td><td>Port trunked or VLAN disabled</td></tr>
-    <tr><td>There is no inter-VLAN ping, there's a VLAN</td><td>R1: <code>show ip interface brief</code></td><td>Physics G0 / 0 <code>shutdown</code> state, the subinterface tag number is incorrect or does not match an IP gateway</td></tr>
-    <tr><td>The computer received 169.254.x.x</td><td><code>ipconfig /all</code></td><td>There is no DHCP server on the VLAN or router <code>ip helper-address</code> not written</td></tr>
-    <tr><td>Everything worked, but disappeared after rebooting</td><td><code>show startup-config</code></td><td><code>write memory</code> forgotten</td></tr>
-    <tr><td><code>%CDP-4-NATIVE_VLAN_MISMATCH</code></td><td><code>show interfaces trunk</code> (on both switches)</td><td>Make native VLANs the same on both ends</td></tr>
+  <div class="table-wrap"><table><thead><tr><th>Symptom is</th><th>Check command</th><th>Cause and fix</th></tr></thead><tbody>
+    <tr><td>Same VLAN, two switches, no ping</td><td><code>show interfaces trunk</code></td><td>No trunk, or the VLAN is not in allowed → <code>mode trunk</code>, <code>allowed vlan add</code></td></tr>
+    <tr><td>A port does not appear in <code>show vlan brief</code></td><td><code>show interfaces fa0/5 switchport</code></td><td>The port has become a trunk, or the VLAN was deleted</td></tr>
+    <tr><td>No ping between VLANs, but ping works within a VLAN</td><td>R1: <code>show ip interface brief</code></td><td>Physical G0/0 is <code>shutdown</code>, the subinterface tag number is wrong, or the IP does not match the gateway</td></tr>
+    <tr><td>A computer got 169.254.x.x</td><td><code>ipconfig /all</code></td><td>There is no DHCP server in the VLAN, or <code>ip helper-address</code> is not configured on the router</td></tr>
+    <tr><td>Everything worked, but disappeared after a reboot</td><td><code>show startup-config</code></td><td><code>write memory</code> was forgotten</td></tr>
+    <tr><td><code>%CDP-4-NATIVE_VLAN_MISMATCH</code></td><td><code>show interfaces trunk</code> (on both switches)</td><td>Make the native VLAN the same on both ends</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1116,14 +1116,14 @@ for _ in range(m):
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: switch configuration auditor</h3>
-    <p>You are an IT security auditor for a bank. <code>show running-config</code>interfaces part of the project (at the end <code>end</code>Let the program check each interface for problems <span class="xp">+ 80 of XP</span></p>
+    <p>You are an auditor in a bank's IT security department. The interface section of <code>show running-config</code> has been taken from a branch switch (ending with <code>end</code>). The program must check every interface and report the problems <span class="xp">+80 XP</span></p>
     <ul>
-      <li><b>The Trunk</b> (<code>switchport mode trunk</code> if there is: no native VLAN or 1 → <code>X: native VLAN 1</code>; <code>switchport trunk allowed vlan</code> not found → <code>X: All VLANs allowed in trunk</code>; <code>switchport nonegotiate</code> not found → <code>X: DTP yoqilgan</code>.</li>
-      <li><b>Not trunk and</b> <code>shutdown</code> there is → not checked (port not in use).</li>
-      <li><b>Other ports</b>: <code>switchport mode access</code> not found → <code>X: mode undefined</code>; <code>switchport access vlan</code> None or 1 → <code>X: VLAN 1 da</code>.</li>
-      <li>The problems are in the order of the interfaces, within each interface in ascending order. <code>Jami: k ta muammo</code> or only <code>Muammo topilmadi</code>.</li>
+      <li><b>Trunk</b> (has <code>switchport mode trunk</code>): if the native VLAN is not specified or is 1 → <code>X: native VLAN 1</code>; no <code>switchport trunk allowed vlan</code> → <code>X: trunkda barcha VLAN ruxsat etilgan</code>; no <code>switchport nonegotiate</code> → <code>X: DTP yoqilgan</code>.</li>
+      <li><b>Not a trunk and</b> has <code>shutdown</code> → not checked (an unused port).</li>
+      <li><b>Other ports</b>: no <code>switchport mode access</code> → <code>X: rejim aniq emas</code>; <code>switchport access vlan</code> missing or 1 → <code>X: VLAN 1 da</code>.</li>
+      <li>Problems are listed in interface order and, within each interface, in the order above. At the end print <code>Jami: k ta muammo</code> or just <code>Muammo topilmadi</code>.</li>
     </ul>
-    <div class="w-py" id="py-7" data-title="Configuration auditor is" data-stdin="interface FastEthernet0/1\n switchport access vlan 10\n switchport mode access\ninterface FastEthernet0/2\n switchport access vlan 10\ninterface FastEthernet0/24\n shutdown\ninterface GigabitEthernet0/1\n switchport mode trunk\nend" data-rows="20">
+    <div class="w-py" id="py-7" data-title="Configuration auditor" data-stdin="interface FastEthernet0/1\n switchport access vlan 10\n switchport mode access\ninterface FastEthernet0/2\n switchport access vlan 10\ninterface FastEthernet0/24\n shutdown\ninterface GigabitEthernet0/1\n switchport mode trunk\nend" data-rows="20">
     <script type="text/plain" class="kod">
 bloklar = []          # [(interfeys, [qatorlar])]
 while True:
@@ -1194,42 +1194,42 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Write commands to create a VLAN on the Switch and connect 5 ports to it.</summary><p><code>vlan 10</code>, <code>name BUX</code>, <code>interface range fa0/1 - 5</code>, <code>switchport mode access</code>, <code>switchport access vlan 10</code>.</p></details>
-    <details class="qa"><summary>What three parameters are important when configuring a trunk port?</summary><p>Regime (<code>mode trunk</code>), native VLAN (the same on both sides, not VLAN 1), a list of allowed VLANs.</p></details>
-    <details class="qa"><summary>What's the difference between show vlan brief and show interfaces trunk?</summary><p>The first shows the VLANs and their access ports, while the second displays trunk ports, native and allowed VLANs.</p></details>
-    <details class="qa"><summary>Tell me the steps to configure a router-on-a-stick.</summary><p>Trunking a port on the switch that faces the router; enabling a physical port on the router; subinterface for each VLAN, <code>encapsulation dot1Q N</code> and the IP address of the gateway.</p></details>
-    <details class="qa"><summary>Why can't inter-VLAN ping go through, even though everything inside a VLAN is working?</summary><p>The router port is open, the sub-interface node is faulty, the gateway address does not match, a VLAN is not allowed on the trunk or there is no gateway written to the computer.</p></details>
-    <details class="qa"><summary>What is DTP and why is it recommended to turn it off?</summary><p>An automated trunk-agreement protocol. An attacker can impersonate a switch and open the trunk so that access ports <code>mode access</code>, in the trunks <code>nonegotiate</code>.</p></details>
-    <details class="qa"><summary>What are the benefits of VLSM in planning a VLAN?</summary><p>Each VLAN is assigned a size-appropriate subnet, saving address space; larger VLANs are deployed first.</p></details>
-    <details class="qa"><summary>What's the benefit of automatically generating and auditing configuration?</summary><p>There are fewer errors, all switches have the same standard, security is automatically checked.</p></details>
+    <details class="qa"><summary>Write the commands to create a VLAN on a switch and assign 5 ports to it.</summary><p><code>vlan 10</code>, <code>name BUX</code>, <code>interface range fa0/1 - 5</code>, <code>switchport mode access</code>, <code>switchport access vlan 10</code>.</p></details>
+    <details class="qa"><summary>Which three parameters matter when configuring a trunk port?</summary><p>The mode (<code>mode trunk</code>), the native VLAN (the same on both sides, not VLAN 1) and the list of allowed VLANs.</p></details>
+    <details class="qa"><summary>What is the difference between show vlan brief and show interfaces trunk?</summary><p>The first shows VLANs and their access ports; the second shows trunk ports and the native and allowed VLANs.</p></details>
+    <details class="qa"><summary>State the steps for configuring router-on-a-stick.</summary><p>Make the switch port facing the router a trunk; enable the physical port on the router; for each VLAN create a subinterface with <code>encapsulation dot1Q N</code> and the gateway IP address.</p></details>
+    <details class="qa"><summary>Why might ping between VLANs fail even though everything works within a VLAN?</summary><p>The router port is down, a subinterface tag is wrong, the gateway address does not match, the VLAN is not allowed on the trunk, or the computer has no gateway set.</p></details>
+    <details class="qa"><summary>What is DTP and why is disabling it recommended?</summary><p>A protocol for automatically negotiating trunks. An attacker can pose as a switch and open a trunk, which is why access ports get <code>mode access</code> and trunks get <code>nonegotiate</code>.</p></details>
+    <details class="qa"><summary>What benefit does VLSM bring to VLAN planning?</summary><p>Each VLAN gets a subnet that fits its size, which saves address space; large VLANs are placed first.</p></details>
+    <details class="qa"><summary>What is the advantage of generating and auditing configurations automatically?</summary><p>Fewer errors, all switches follow one standard, and security requirements are checked automatically.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Examining and writing an analysis of VLAN technology for practical use.</b> (6 hours) For this tutorial: assemble the topology of your choice in Cisco Packet Tracer, configure VLAN, trunk and inter-VLAN routing, then compute an address plan with your VLSM program in task 4.</p>
+  <p>Independent work topic from the course syllabus: <b>“Study VLAN technology and write an analysis of applying it in practical examples.”</b> (6 hours). For this practical: build the topology of your variant in Cisco Packet Tracer, configure VLANs, a trunk and inter-VLAN routing, then calculate the address plan with your VLSM program from task 4.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","Internet-kafe: VLAN O‘YIN (60), KASSA (5), MEHMON (120), CCTV (12); blok 192.168.40.0/24.","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","Hokimlik: 5 bo‘lim VLAN’i (har biri 20–60 host) + MGMT 99; ikki qavat, ikki switch.","Maktab: o‘qituvchilar (40), kompyuter sinfi (35), ma’muriyat (15), Wi-Fi (200); blok 10.8.0.0/23.","Uzum ombori: skanerlar (150), kassalar (20), ofis (40), IoT sensorlar (60); L3 switch.","Shifoxona: qabulxona (25), laboratoriya (30), PACS (10), bemorlar Wi-Fi (250); native VLAN 999.","TTJ: 4 qavat, har qavat VLAN’i 60 talaba; MGMT; trunk allowed ro‘yxatlari aniq.","The office of the IT Park is located in: DEV (50), QA (20), HR (5), VoIP (voice VLAN 150), GUEST (30).","Zavod: ofis (40), sex PLC (25), kameralar (30), MGMT (10); trunkda faqat kerakli VLAN’lar.","Universitet kafedrasi: o‘qituvchilar (20), laboratoriya 1 va 2 (har biri 30), server (6); blok 10.10.40.0/24."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>VLSM address plan calculated correctly (software result attached)</td><td>1</td></tr>
+    <tr><td>The VLSM address plan is calculated correctly (program output attached)</td><td>1</td></tr>
     <tr><td>VLANs and access ports are correct, <code>show vlan brief</code> screenshot</td><td>1</td></tr>
-    <tr><td>Trunk{s} is securely configured (native, allowed, nonegotiate)</td><td>1</td></tr>
-    <tr><td>Inter-WLAN ping and tracert successful, results explained</td><td>2</td></tr>
+    <tr><td>The trunk(s) are configured securely (native, allowed, nonegotiate)</td><td>1</td></tr>
+    <tr><td>Inter-VLAN ping and tracert succeed, results explained</td><td>2</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The procedure</b>VLAN database → access ports → trunk → router → check → save is the name of the network.</div>
-    <div><b>The VLAN database is</b>A VLAN that runs through the trunk must be available on every switch.</div>
-    <div><b>The Trunk</b><code>mode trunk</code> manually; native same at both ends; allowed <code>add</code> with.</div>
-    <div><b>Router on a stick</b>Physical port <code>no shutdown</code>, in the subinterface <code>dot1Q N</code> + IP of the gateway.</div>
+    <div><b>Order</b>VLAN database → access ports → trunk → router → verify → save.</div>
+    <div><b>VLAN database</b>A VLAN passing through a trunk must exist on every switch.</div>
+    <div><b>Trunk</b><code>mode trunk</code> set manually; native the same on both ends; allowed with <code>add</code>.</div>
+    <div><b>Router-on-a-stick</b>Physical port <code>no shutdown</code>, on the subinterface <code>dot1Q N</code> + gateway IP.</div>
     <div><b>Diagnostics and</b><code>show vlan brief</code>, <code>show interfaces trunk</code>, <code>show ip interface brief</code>, <code>ping</code>.</div>
-    <div><b>Automated</b>Configuring and generating the VLSM plan with software reduces errors.</div>
-    <div><b>Audit of</b>VLAN 1, native 1, allowed all, DTP are the most common security vulnerabilities.</div>
+    <div><b>Automation</b>Generating the configuration and VLSM plan by program reduces errors.</div>
+    <div><b>Audit</b>VLAN 1, native 1, “allowed all”, DTP are the most common security flaws.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/10_Virtual_LAN_VLAN_yaratish_va_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "tmb", "title": "创建并配置虚拟局域网（VLAN）", "lead": "讲座中你了解了什么是VLAN。今天是控制台实操日：在大学教学楼两层的交换机上创建VLAN、分配端口、建立中继链路（trunk），并通过单臂路由（router-on-a-stick）让各VLAN相互“对话”。每一步都用<code>ping</code>检查，然后用Python编写管理员的日常工具——配置生成器、VLSM规划器和安全审计器。", "duration": "2 个学时（80 分钟）", "goals": ["您可以使用命令在 Cisco Switch 上创建 VLAN 并连接访问端口", "您可以在两个交换机之间设置干部，并管理授权和原生VLAN", "通过router-on-a-stick模式，您可以配置子接口并提供VLAN之间的连接", "查看show vlan brief，show interfaces trunk，show ip interface brief的结果可以找到错误", "您可以创建一个VLAN计划 （具有VLSM的子网），并自动生成配置", "您可以对交换机配置进行安全审核"], "plan": ["创建并配置虚拟局域网（VLAN）"], "file": "10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "amaliy", "num": 10, "prog": "tmb", "title": "创建并配置虚拟局域网（VLAN）", "lead": "讲座中你了解了什么是VLAN。今天是控制台实操日：在大学教学楼两层的交换机上创建VLAN、分配端口、建立中继链路（trunk），并通过单臂路由（router-on-a-stick）让各VLAN相互“对话”。每一步都用<code>ping</code>检查，然后用Python编写管理员的日常工具——配置生成器、VLSM规划器和安全审计器。", "duration": "2 个学时（80 分钟）", "goals": ["用命令在 Cisco 交换机上创建 VLAN 并分配接入端口", "在两台交换机之间配置中继链路，并管理允许的 VLAN 和本征 VLAN", "用单臂路由（router-on-a-stick）方式配置子接口，实现 VLAN 间通信", "读懂 show vlan brief、show interfaces trunk、show ip interface brief 的输出并找出错误", "制订 VLAN 规划（用 VLSM 划分子网）并自动生成配置", "按安全要求审计交换机配置"], "plan": ["创建并配置虚拟局域网（VLAN）"], "file": "10_Virtual_LAN_VLAN_yaratish_va_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -643,12 +643,12 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以使用命令在 Cisco Switch 上创建 VLAN 并连接访问端口</li><li>您可以在两个交换机之间设置干部，并管理授权和原生VLAN</li><li>通过router-on-a-stick模式，您可以配置子接口并提供VLAN之间的连接</li><li>查看show vlan brief，show interfaces trunk，show ip interface brief的结果可以找到错误</li><li>您可以创建一个VLAN计划 （具有VLSM的子网），并自动生成配置</li><li>您可以对交换机配置进行安全审核</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建并配置虚拟局域网（VLAN）</li></ol></div></div><div class="pyto"><p>操作规则： <b>在每次安装后检查</b>. 完全配置了SW1吗 ？ <code>show vlan brief</code> 和第 <code>show interfaces trunk</code>然后是SW2，最后是路由器. 写出所有这些，然后检查错误最长的路径</p></div></section>
-<div class="hook"><b class="q">为什么一楼的会计师看不到二楼的同事，尽管他们都在VLAN10上？</b><p>新的管理员在两个交换机上创建了VLAN10，连接端口，但是没有ping.原因很简单：连接交换机的电缆 <b>这里：</b> 不是，或者干部没有允许VLAN10，或者本机VLAN不同. 在今天的练习中，你将看到这是一系列创建和检测错误的方法.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>用命令在 Cisco 交换机上创建 VLAN 并分配接入端口</li><li>在两台交换机之间配置中继链路，并管理允许的 VLAN 和本征 VLAN</li><li>用单臂路由（router-on-a-stick）方式配置子接口，实现 VLAN 间通信</li><li>读懂 show vlan brief、show interfaces trunk、show ip interface brief 的输出并找出错误</li><li>制订 VLAN 规划（用 VLSM 划分子网）并自动生成配置</li><li>按安全要求审计交换机配置</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>创建并配置虚拟局域网（VLAN）</li></ol></div></div><div class="pyto"><p>实践准则：<b>每配完一台设备就检查</b>。SW1 配完了？执行 <code>show vlan brief</code> 和 <code>show interfaces trunk</code>。然后是 SW2，最后是路由器。一口气全敲完再回头找错，是最费时的做法。</p></div></section>
+<div class="hook"><b class="q">一楼的会计和二楼的同事同在 VLAN 10，为什么却“看不见”对方？</b><p>一位新手管理员在两台交换机上都创建了 VLAN 10，也分配了端口，可 ping 就是不通。原因只在一行配置：连接两台交换机的线路不是<b>中继</b>链路，或中继上没有放行 VLAN 10，或两端的本征 VLAN 不一致。今天的课上，你要亲手制造并找出这类“一行之差”的错误。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"vlan.dat","d":"Switch flash xotirasidagi VLAN bazasi (1–1005 VLAN’lar). <code>erase startup-config</code> uni o‘chirmaydi — <code>delete flash:vlan.dat</code> kerak."},
    {"t":"interface range","d":"设置多个端口： <code>interface range fa0/1 - 10</code>."},
@@ -664,64 +664,64 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表 10.1 . 需要在练习中使用的命令</div>
-  <table><thead><tr><th>任务</th><th>交换机 （Cisco 2960）</th><th>路由器 （Cisco ISR）</th></tr></thead><tbody>
-    <tr><td>模式：</td><td colspan="2"><code>enable</code> → <code>configure terminal</code> → <code>interface …</code> → <code>end</code></td></tr>
-    <tr><td>创建一个 VLAN</td><td><code>vlan 10</code> → <code>name BUX</code></td><td>—</td></tr>
-    <tr><td>访问端口</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td>—</td></tr>
-    <tr><td>干部</td><td><code>switchport mode trunk</code><br><code>switchport trunk native vlan 99</code><br><code>switchport trunk allowed vlan 10,20,30,99</code></td><td>—</td></tr>
-    <tr><td>在 VLAN 网关中</td><td>（在L3交换机上 <code>interface vlan 10</code>)</td><td><code>interface g0/0.10</code><br><code>encapsulation dot1Q 10</code><br><code>ip address 10.10.10.1 255.255.255.0</code></td></tr>
+  <div class="table-wrap"><div class="cap">表10.1 本次课用到的命令</div>
+  <table><thead><tr><th>任务</th><th>交换机（Cisco 2960）</th><th>路由器（Cisco ISR）</th></tr></thead><tbody>
+    <tr><td>模式</td><td colspan="2"><code>enable</code> → <code>configure terminal</code> → <code>interface …</code> → <code>end</code></td></tr>
+    <tr><td>创建 VLAN</td><td><code>vlan 10</code> → <code>name BUX</code></td><td>—</td></tr>
+    <tr><td>接入端口</td><td><code>switchport mode access</code><br><code>switchport access vlan 10</code></td><td>—</td></tr>
+    <tr><td>中继链路</td><td><code>switchport mode trunk</code><br><code>switchport trunk native vlan 99</code><br><code>switchport trunk allowed vlan 10,20,30,99</code></td><td>—</td></tr>
+    <tr><td>VLAN 网关</td><td>（三层交换机上用 <code>interface vlan 10</code>）</td><td><code>interface g0/0.10</code><br><code>encapsulation dot1Q 10</code><br><code>ip address 10.10.10.1 255.255.255.0</code></td></tr>
     <tr><td>检查</td><td><code>show vlan brief</code>, <code>show interfaces trunk</code></td><td><code>show ip interface brief</code>, <code>show ip route</code></td></tr>
     <tr><td>保存</td><td colspan="2"><code>copy running-config startup-config</code> （或根据 <code>write memory</code>)</td></tr>
   </tbody></table></div>
 </section>
 
-<section class="sec" data-toc="已启动的 VLAN" data-sub="实践课 10">
+<section class="sec" data-toc="VLAN 实践" data-sub="实践课 10">
   <h2>创建并配置虚拟局域网（VLAN）</h2>
-  <p class="lead-p">位置：大学教学楼一层 <b>SW1</b> （会计和院长），二楼 <b>SW2</b> （会计师的第二间房和学生电脑教室）. <b>R1</b> 连接. 下面是VLAN计划和地址.</p>
+  <p class="lead-p">场景：大学教学楼。一楼是 <b>SW1</b>（财务室和院办），二楼是 <b>SW2</b>（财务室第二间办公室和学生机房）。路由器 <b>R1</b> 接在 SW1 上。VLAN 规划和地址见下文。</p>
   <figure class="fig">
-    <svg viewBox="0 0 680 260" role="img" aria-label="实践训练拓">
+    <svg viewBox="0 0 680 260" role="img" aria-label="实践课拓扑">
       <g font-family="IBM Plex Mono, monospace" font-size="11.5">
-        <rect x="270" y="14" width="140" height="40" rx="8" fill="#2A1B3D" stroke="#A78BFA" stroke-width="2"/><text x="340" y="38" fill="#EDF1F7" text-anchor="middle" font-weight="700">R1 G0/0 在</text>
-        <line x1="340" y1="54" x2="200" y2="104" stroke="#22D3EE" stroke-width="4"/><text x="235" y="72" fill="#22D3EE">Gi0 / 2 干部</text>
-        <rect x="120" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="200" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW1 （第一层）</text>
-        <rect x="420" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="500" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW2 （第二层）</text>
-        <line x1="280" y1="124" x2="420" y2="124" stroke="#22D3EE" stroke-width="4"/><text x="350" y="116" fill="#22D3EE" text-anchor="middle">时间： 0/1</text><text x="350" y="140" fill="#AEB8C8" text-anchor="middle">原创 99</text>
+        <rect x="270" y="14" width="140" height="40" rx="8" fill="#2A1B3D" stroke="#A78BFA" stroke-width="2"/><text x="340" y="38" fill="#EDF1F7" text-anchor="middle" font-weight="700">R1  G0/0</text>
+        <line x1="340" y1="54" x2="200" y2="104" stroke="#22D3EE" stroke-width="4"/><text x="235" y="72" fill="#22D3EE">Gi0/2 trunk</text>
+        <rect x="120" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="200" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW1（一楼）</text>
+        <rect x="420" y="104" width="160" height="40" rx="8" fill="#111722" stroke="#FBBF24" stroke-width="2"/><text x="500" y="128" fill="#FBBF24" text-anchor="middle" font-weight="700">SW2（二楼）</text>
+        <line x1="280" y1="124" x2="420" y2="124" stroke="#22D3EE" stroke-width="4"/><text x="350" y="116" fill="#22D3EE" text-anchor="middle">Gi0/1 ↔ Gi0/1 trunk</text><text x="350" y="140" fill="#AEB8C8" text-anchor="middle">native 99</text>
         <line x1="160" y1="144" x2="110" y2="196" stroke="#34D399" stroke-width="2"/><line x1="240" y1="144" x2="260" y2="196" stroke="#60A5FA" stroke-width="2"/>
         <line x1="460" y1="144" x2="440" y2="196" stroke="#34D399" stroke-width="2"/><line x1="540" y1="144" x2="590" y2="196" stroke="#FB7185" stroke-width="2"/>
-        <rect x="40" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="110" y="214" fill="#34D399" text-anchor="middle">美国</text><text x="110" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.11/24</text><text x="110" y="244" fill="#AEB8C8" text-anchor="middle">无线网络 10 BUX</text>
-        <rect x="190" y="196" width="140" height="54" rx="8" fill="#0E1D33" stroke="#60A5FA"/><text x="260" y="214" fill="#60A5FA" text-anchor="middle">PC-D1 · Fa0 / 6 没有</text><text x="260" y="230" fill="#EDF1F7" text-anchor="middle">10.10.20.11/24</text><text x="260" y="244" fill="#AEB8C8" text-anchor="middle">域网 20 分钟</text>
-        <rect x="370" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="440" y="214" fill="#34D399" text-anchor="middle">PC-B2 · Fa0 / 2</text><text x="440" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.12/24</text><text x="440" y="244" fill="#AEB8C8" text-anchor="middle">无线网络 10 BUX</text>
-        <rect x="520" y="196" width="140" height="54" rx="8" fill="#33121A" stroke="#FB7185"/><text x="590" y="214" fill="#FB7185" text-anchor="middle">PC-T1 · Fa0 / 11 没有</text><text x="590" y="230" fill="#EDF1F7" text-anchor="middle">10.10.30.11/24</text><text x="590" y="244" fill="#AEB8C8" text-anchor="middle">30 个学生</text>
+        <rect x="40" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="110" y="214" fill="#34D399" text-anchor="middle">美国</text><text x="110" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.11/24</text><text x="110" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX</text>
+        <rect x="190" y="196" width="140" height="54" rx="8" fill="#0E1D33" stroke="#60A5FA"/><text x="260" y="214" fill="#60A5FA" text-anchor="middle">PC-D1 · Fa0/6</text><text x="260" y="230" fill="#EDF1F7" text-anchor="middle">10.10.20.11/24</text><text x="260" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 20 DEKANAT</text>
+        <rect x="370" y="196" width="140" height="54" rx="8" fill="#0E2A22" stroke="#34D399"/><text x="440" y="214" fill="#34D399" text-anchor="middle">PC-B2 · Fa0/2</text><text x="440" y="230" fill="#EDF1F7" text-anchor="middle">10.10.10.12/24</text><text x="440" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 10 BUX</text>
+        <rect x="520" y="196" width="140" height="54" rx="8" fill="#33121A" stroke="#FB7185"/><text x="590" y="214" fill="#FB7185" text-anchor="middle">PC-T1 · Fa0/11</text><text x="590" y="230" fill="#EDF1F7" text-anchor="middle">10.10.30.11/24</text><text x="590" y="244" fill="#AEB8C8" text-anchor="middle">VLAN 30 TALABA</text>
       </g>
     </svg>
-    <figcaption><b>图 10.1 这里</b> 拓.每个 VLAN 的网关是 R1 中的子接口： 10.10.10.1， 10.10.20.1， 10.10.30.1.</figcaption>
+    <figcaption><b>图10.1</b> 拓扑。每个 VLAN 的网关都是 R1 上的子接口：10.10.10.1、10.10.20.1、10.10.30.1。</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表10.2 . VLAN 和端口图</div>
-  <table><thead><tr><th>VLAN</th><th>名称</th><th>子网 /  шлюз</th><th>SW1 端口</th><th>SW2 端口</th></tr></thead><tbody>
-    <tr><td>10</td><td>BUX</td><td>10.10.10.0/24 · .1</td><td>一个小时</td><td>一个小时</td></tr>
-    <tr><td>20</td><td>DEKANAT</td><td>10.10.20.0/24 · .1</td><td>时间0/610</td><td>—</td></tr>
-    <tr><td>30</td><td>学生</td><td>10.10.30.0/24 · .1</td><td>—</td><td>时间0/1120</td></tr>
-    <tr><td>99</td><td>NATIVE</td><td>（用于连续流量）</td><td colspan="2">基0/1 （SW1SW2） 原生; SW1 的基0/2  R1 的树干</td></tr>
+  <div class="table-wrap"><div class="cap">表10.2 VLAN 与端口规划</div>
+  <table><thead><tr><th>VLAN</th><th>名称</th><th>子网 / 网关</th><th>SW1 端口</th><th>SW2 端口</th></tr></thead><tbody>
+    <tr><td>10</td><td>BUX</td><td>10.10.10.0/24 · .1</td><td>Fa0/1–5</td><td>Fa0/1–5</td></tr>
+    <tr><td>20</td><td>DEKANAT</td><td>10.10.20.0/24 · .1</td><td>Fa0/6–10</td><td>—</td></tr>
+    <tr><td>30</td><td>学生</td><td>10.10.30.0/24 · .1</td><td>—</td><td>Fa0/11–20</td></tr>
+    <tr><td>99</td><td>NATIVE</td><td>—（用于无标记流量）</td><td colspan="2">Gi0/1（SW1↔SW2）本征 VLAN；SW1 Gi0/2 为连接 R1 的中继口</td></tr>
   </tbody></table></div>
 
-  <h3>范例任务 1. 调整 SW1</h3>
+  <h3>示范任务1：配置 SW1</h3>
   <ol class="steps">
-    <li><div class="st-title">虚拟网络数据库</div><p><code>enable</code> → <code>conf t</code> → <code>vlan 10</code> / <code>name BUX</code>这就是为什么SW1没有WLAN30的端口，但它是 <b>通过trunk</b> 在数据库中.</p></li>
-    <li><div class="st-title">访问端口</div><p><code>interface range fa0/1 - 5</code> → <code>switchport mode access</code> → <code>switchport access vlan 10</code>; 同样 <code>fa0/6 - 10</code> → VLAN 20 个</p></li>
-    <li><div class="st-title">SW2 侧向树干</div><p><code>interface gi0/1</code> → <code>switchport mode trunk</code> → <code>switchport trunk native vlan 99</code> → <code>switchport trunk allowed vlan 10,20,30,99</code>.</p></li>
-    <li><div class="st-title">路由器侧的树干</div><p><code>interface gi0/2</code> → <code>switchport mode trunk</code>路由器不会与DTP通信，所以这个端口必须是手动的.</p></li>
-    <li><div class="st-title">检查和保存</div><p><code>do show vlan brief</code>, <code>do show interfaces trunk</code>, <code>end</code>, <code>wr</code>.</p></li>
+    <li><div class="st-title">VLAN 数据库</div><p><code>enable</code> → <code>conf t</code> → <code>vlan 10</code> / <code>name BUX</code>，同样创建 20 DEKANAT、30 TALABA、99 NATIVE。SW1 上没有属于 VLAN 30 的端口，但要让它<b>经中继通过</b>，数据库中就必须有它。</p></li>
+    <li><div class="st-title">接入端口</div><p><code>interface range fa0/1 - 5</code> → <code>switchport mode access</code> → <code>switchport access vlan 10</code>; 同样 <code>fa0/6 - 10</code> → VLAN 20 个</p></li>
+    <li><div class="st-title">通往 SW2 的中继口</div><p><code>interface gi0/1</code> → <code>switchport mode trunk</code> → <code>switchport trunk native vlan 99</code> → <code>switchport trunk allowed vlan 10,20,30,99</code>.</p></li>
+    <li><div class="st-title">通往路由器的中继口</div><p><code>interface gi0/2</code> → <code>switchport mode trunk</code>。路由器不会用 DTP 协商，所以这个端口必须手工设为中继。</p></li>
+    <li><div class="st-title">检查并保存</div><p><code>do show vlan brief</code>, <code>do show interfaces trunk</code>, <code>end</code>, <code>wr</code>.</p></li>
   </ol>
-  <h3>模范任务 2. R1： 路由器-on-a-stick</h3>
+  <h3>示范任务2：R1 单臂路由（router-on-a-stick）</h3>
   <ol class="steps">
-    <li><div class="st-title">物理端口</div><p><code>interface g0/0</code> → <code>no shutdown</code> （IP 地址不会传输到物理端口）.</p></li>
-    <li><div class="st-title">副界面</div><p><code>interface g0/0.10</code> → <code>encapsulation dot1Q 10</code> → <code>ip address 10.10.10.1 255.255.255.0</code>; 类似的 .20 和 .30</p></li>
-    <li><div class="st-title">检查</div><p><code>show ip interface brief</code> 子界面 <code>up/up</code>; <code>show ip route</code> 三个 <code>C</code> 这是一个路线.</p></li>
+    <li><div class="st-title">物理端口</div><p><code>interface g0/0</code> → <code>no shutdown</code>（物理端口不配置 IP 地址）。</p></li>
+    <li><div class="st-title">子接口</div><p><code>interface g0/0.10</code> → <code>encapsulation dot1Q 10</code> → <code>ip address 10.10.10.1 255.255.255.0</code>; 类似的 .20 和 .30</p></li>
+    <li><div class="st-title">检查</div><p><code>show ip interface brief</code>：子接口为 <code>up/up</code>；<code>show ip route</code>：有三条 <code>C</code> 路由。</p></li>
   </ol>
 
-  <h3>实验室： 三个设备控制台</h3>
-  <p>使用上述按选择设备 （每个单独的控制台）. 快捷方式可以使用： <code>en</code>, <code>conf t</code>, <code>int range fa0/1 - 5</code>, <code>sw mode acc</code>, <code>sw acc vlan 10</code>, <code>sh vlan br</code>, <code>sh ip int br</code>, <code>do …</code>. <code>?</code> 帮助. 下面的Ping测试按可以检查网络当前状态.</p>
+  <h3>实验室：三台设备的控制台</h3>
+  <p>用上方按钮选择设备（每台有独立的控制台）。支持命令缩写：<code>en</code>、<code>conf t</code>、<code>int range fa0/1 - 5</code>、<code>sw mode acc</code>、<code>sw acc vlan 10</code>、<code>sh vlan br</code>、<code>sh ip int br</code>、<code>do …</code>。<code>?</code> 查看帮助。下方的“Ping 测试”按钮检查网络当前状态。</p>
   <div class="card" id="a10-lab">
     <style>
       #a10-lab .a10-dv{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -744,20 +744,20 @@ h2{letter-spacing:.01em}
     </style>
     <div class="a10-dv"><button type="button" data-d="SW1" class="on">SW1</button><button type="button" data-d="SW2">SW2</button><button type="button" data-d="R1">R1</button></div>
     <div class="a10-w">
-      <div class="a10-t"><pre class="a10l-o"></pre><div class="a10-in"><span class="a10l-p">SW1&gt;</span><input aria-label="一个 iOS 命令" autocomplete="off" spellcheck="false"></div></div>
-      <div class="a10-ms"><b>任务：</b> <span class="a10-sc" style="float:right;font-family:var(--f-mono)">0 / 8</span><ol>
-        <li data-k="v1">SW1： 有 VLAN 10， 20， 30， 99</li>
-        <li data-k="a1">SW1： 时间0/15 → 10，时间0/610 → 20 （访问模式）</li>
-        <li data-k="t1">SW1： Gi0/1 干部 （本机99）， Gi0/2 干部</li>
-        <li data-k="s2">SW2： VLAN 10， 30， 99; Fa0/15 → 10; Fa0/1120 → 30; Gi0/1 trunk native 99 没有任何问题</li>
-        <li data-k="r1">R1： G0/0 打开，调整为G0/0.10/.20/.30</li>
-        <li data-k="p1">提示：PC-B1 → PC-B2 成功</li>
-        <li data-k="p2">ping： PC-B1 → PC-D1 和 PC-T1 → 已成功</li>
-        <li data-k="wr">配置已存储在三个设备上</li>
+      <div class="a10-t"><pre class="a10l-o"></pre><div class="a10-in"><span class="a10l-p">SW1&gt;</span><input aria-label="IOS 命令" autocomplete="off" spellcheck="false"></div></div>
+      <div class="a10-ms"><b>任务</b> <span class="a10-sc" style="float:right;font-family:var(--f-mono)">0 / 8</span><ol>
+        <li data-k="v1">SW1：已存在 VLAN 10、20、30、99</li>
+        <li data-k="a1">SW1：Fa0/1–5 → 10，Fa0/6–10 → 20（mode access）</li>
+        <li data-k="t1">SW1：Gi0/1 为 trunk（native 99），Gi0/2 为 trunk</li>
+        <li data-k="s2">SW2：VLAN 10、30、99；Fa0/1–5 → 10；Fa0/11–20 → 30；Gi0/1 为 trunk native 99</li>
+        <li data-k="r1">R1：G0/0 已启用，G0/0.10/.20/.30 已配置</li>
+        <li data-k="p1">Ping：PC-B1 → PC-B2 成功</li>
+        <li data-k="p2">Ping：PC-B1 → PC-D1 和 PC-T1 → PC-D1 成功</li>
+        <li data-k="wr">三台设备的配置均已保存</li>
       </ol></div>
     </div>
-    <div class="a10-pg"><b style="align-self:center;font-size:.85rem">测试时间：</b><button type="button" data-p="PC-B1,PC-B2">PC-B1 → PC-B2 没有</button><button type="button" data-p="PC-B1,PC-D1">PC-B1 → PC-D1 没有</button><button type="button" data-p="PC-T1,PC-D1">PC-T1 → PC-D1 没有</button><button type="button" data-p="PC-B2,PC-T1">PC-B2 → PC-T1 没有</button><button type="button" data-p="PC-D1,GW">PC-D1 → 门</button></div>
-    <div class="a10-pl">这里显示了点击结果和分析.</div>
+    <div class="a10-pg"><b style="align-self:center;font-size:.85rem">Ping 测试：</b><button type="button" data-p="PC-B1,PC-B2">PC-B1 → PC-B2</button><button type="button" data-p="PC-B1,PC-D1">PC-B1 → PC-D1</button><button type="button" data-p="PC-T1,PC-D1">PC-T1 → PC-D1</button><button type="button" data-p="PC-B2,PC-T1">PC-B2 → PC-T1</button><button type="button" data-p="PC-D1,GW">PC-D1 → 网关</button></div>
+    <div class="a10-pl">ping 结果及分析显示在此处。</div>
   </div>
   <script>
   (function(){
@@ -892,7 +892,7 @@ h2{letter-spacing:.01em}
   })();
   </script>
 
-  <h3>测试工作：先预测，然后实验室检查</h3>
+  <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"双向式动态自动","task":"<p>完全配置SW1和SW2，只在Gi0/1端口 <code>switchport mode trunk</code> 不用写下来，只需要PC-B1 → PC-B2</p>","predict":{"q":"Natija?","o":["通过pingDTP自行进行链接","没有 ping 没有提取trunk","可以，但要慢","只有半个数据包可以通过"],"a":1},"result":"<code>Request timed out</code> SW1SW2线缆不是干","why":"2960 端口是默认的 <code>dynamic auto</code>双方都在等待，没有人邀请他们. <code>mode trunk</code> 另一个 （自动） 将加入它.","more":"在安全方面 ， 双方都很清楚 <code>mode trunk</code> + <code>nonegotiate</code> 字体是正确的."},
    {"t":"在 SW2 没有 VLAN 10","task":"<p>在SW2 <code>no vlan 10</code> 输入命令并发送PC-B1 → PC-B2. 然后 <code>show vlan brief</code> 现在，请参阅</p>","predict":{"q":"Nima bo‘ladi?","o":["已 ping， VLAN 在树干中","无法 ping：SW2端口不活跃， VLAN数据库中没有","重载SW2","端口会自动切换到 VLAN 1 和 ping"],"a":1},"result":"Ping o‘tmaydi; Fa0/1–5 <code>show vlan brief</code>da ko‘rinmaydi","why":"端口将被连接到 VLAN 10，但是没有一个VLAN数据库端口不会传输流量 （无活跃）.只需重新创建VLAN."},
@@ -903,9 +903,9 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">真正的管理员不会手写50个交换机的配置，而是从图表中生成并自动检查结果. 下面的任务是按轻易→难度顺序进行的. 输入每一个，然后点击验证键.</p>
+  <p class="lead-p">真正的管理员不会为50台交换机手敲配置——他根据规划生成配置，再自动校验结果。下面的题目由易到难。逐题编写并按检查按钮。</p>
 
-  <div class="w-py" id="py-1" data-title="1. 访问端口配置生成器" data-desc="第1行：n. 然后 n 行 vid NOM a b （从 Fa0/a 到 Fa0/b）. 在每一行中，连续输出： vlan vid，  name NOM， interface range fa0/a - b，  switchport mode access，  switch port access vlan vid （内行以一个空格开始）." data-stdin="2\n10 BUX 1 5\n20 DEKANAT 6 10">
+  <div class="w-py" id="py-1" data-title="1. 接入端口配置生成器" data-desc="第1行：n。随后 n 行“vid NOM a b”（从 Fa0/a 到 Fa0/b）。对每行依次输出：“vlan vid”、“ name NOM”、“interface range fa0/a - b”、“ switchport mode access”、“ switchport access vlan vid”（内层命令行以一个空格开头）。" data-stdin="2\n10 BUX 1 5\n20 DEKANAT 6 10">
   <script type="text/plain" class="kod">
 n = int(input())
 for _ in range(n):
@@ -926,7 +926,7 @@ for _ in range(n):
     print(" switchport access vlan", vid)
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2. 在show vlan简报中查找端口VLAN" data-desc="1 行： k  表列数，然后k行 （无标题） show vlan brief，最后一行是端口名称. PORT → VLAN v （NOM） 或PORT → 在列表中不存在 （trunk 或错误名字） . 不用数字开始的行 前一个VLAN端口的长度." data-stdin="4\n1    default                          active    Fa0/21, Fa0/22\n10   BUX                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4,\n                                                Fa0/5\n20   DEKANAT                          active    Fa0/6, Fa0/7\nFa0/5">
+  <div class="w-py" id="py-2" data-title="2. 从 show vlan brief 中查端口所属 VLAN" data-desc="第1行：表格行数 k，随后是 k 行 show vlan brief（无表头），最后一行是端口名。输出“PORT → VLAN v (NOM)”或“PORT → ro‘yxatda yo‘q (trunk yoki xato nom)”。不以数字开头的行是上一个 VLAN 端口列表的续行。" data-stdin="4\n1    default                          active    Fa0/21, Fa0/22\n10   BUX                              active    Fa0/1, Fa0/2, Fa0/3, Fa0/4,\n                                                Fa0/5\n20   DEKANAT                          active    Fa0/6, Fa0/7\nFa0/5">
   <script type="text/plain" class="kod">
 k = int(input())
 joy = {}          # port -> (vid, nom)
@@ -963,7 +963,7 @@ else:
     print(f"{port} → ro‘yxatda yo‘q (trunk yoki xato nom)")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3 ， 检查干部兼容性" data-desc="两个行树干的两端： native allowed，允许 = 有点的VLAN或all.输出： 切换的VLAN： ... （以渐进顺序，有点;如果两边都是all，那么全部;空的话没有） 和 Native：match （N） 或者 Native：MOS EMAS （N1 / N2） ." data-stdin="99 10,20,30,99\n99 10,30,99">
+  <div class="w-py" id="py-3" data-title="3. 检查中继两端是否匹配" data-desc="两行输入，代表中继的两端：“native allowed”，其中 allowed 为逗号分隔的 VLAN 列表或 all。输出“O‘tadigan VLAN’lar: …”（升序、逗号分隔；两端都是 all 时输出“hammasi”；为空时输出“yo‘q”）以及“Native: mos (N)”或“Native: MOS EMAS (N1 / N2)”。" data-stdin="99 10,20,30,99\n99 10,30,99">
   <script type="text/plain" class="kod">
 n1, a1 = input().split()
 n2, a2 = input().split()
@@ -993,7 +993,7 @@ else:
     print(f"Native: MOS EMAS ({n1} / {n2})")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 ， VLAN子网计划 （VLSM）" data-desc="排序：第 1 行：已分离的区块 （例如 10.20.0.0/22）. 排序：n. 然后， n行vid host_soni. 从区块开始连接 VLAN，以主机数量逐渐减少 （或等于 vid 的增加）：每个主机所能达到的最小子网. 输出： VLAN vid：网络/前置， шлюз第一_host，容量 N. 如果没有，则  VLAN： vid 没有足够的空间." data-stdin="10.20.0.0/22\n4\n10 100\n20 50\n30 300\n99 10">
+  <div class="w-py" id="py-4" data-title="4. VLAN 子网规划（VLSM）" data-desc="第1行：分配的地址块（如 10.20.0.0/22）。第2行：n。随后 n 行“vid hostlar_soni”。按主机数从大到小（相同则 vid 升序）从地址块起始处依次安排各 VLAN，每个分配能容纳其主机的最小子网。输出：“VLAN vid: tarmoq/prefiks, shlyuz birinchi_host, sig‘im N”。装不下时输出“VLAN vid: joy yetmadi”。" data-stdin="10.20.0.0/22\n4\n10 100\n20 50\n30 300\n99 10">
   <script type="text/plain" class="kod">
 import ipaddress
 blok = ipaddress.ip_network(input())
@@ -1032,7 +1032,7 @@ for vid, h in talab:
     joriy += hajm
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 ， 路由器上一个棒的生成器" data-desc="1行：物理接口 （例如g0/0）. 2行：n. 然后 n 行 vid 门/前. 输出： interface X，  no shutdown，然后为每个 VLAN interface X.vid，  encapsulation dot1Q vid，  ip address SHLYUZ NIQOB （以掩盖点的形式）." data-stdin="g0/0\n2\n10 10.10.10.1/24\n20 10.10.20.1/26">
+  <div class="w-py" id="py-5" data-title="5. 单臂路由配置生成器" data-desc="第1行：物理接口（如 g0/0）。第2行：n。随后 n 行“vid shlyuz/prefiks”。输出“interface X”、“ no shutdown”，然后对每个 VLAN 输出“interface X.vid”、“ encapsulation dot1Q vid”、“ ip address SHLYUZ NIQOB”（掩码用点分形式）。" data-stdin="g0/0\n2\n10 10.10.10.1/24\n20 10.10.20.1/26">
   <script type="text/plain" class="kod">
 import ipaddress
 ifc = input().strip()
@@ -1054,7 +1054,7 @@ for _ in range(n):
     print(" ip address", i.ip, i.netmask)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 ， 网域逻辑的Ping预测" data-desc="1行：n. 然后 n 行 NOM vlan ip/prefix. 下一行：路由器上有子接口的 VLAN （带空格，或-）. 然后 m 和 m 行 A B. 规则：一个 VLAN和一个子网 → A → B：ok （单个 VLAN） ; 一个 VLAN，不同的子网 →  A → B：没有 （单个 VLAN，不同子网） ; 不同的 VLAN：如果两个 VLAN都在路由器上，那么A → B： ok （通过路由器） ，否则 A → B：无 （没有 VLAN v 的子接口）  首先检查 A 的 VLAN." data-stdin="3\nPC1 10 10.10.10.11/24\nPC2 10 10.10.10.12/24\nPC3 30 10.10.30.11/24\n10 20\n2\nPC1 PC2\nPC1 PC3">
+  <div class="w-py" id="py-6" data-title="6. Ping 预测器（VLAN 逻辑）" data-desc="第1行：n。随后 n 行“NOM vlan ip/prefiks”。下一行：在路由器上有子接口的 VLAN（空格分隔，或“-”）。接着是 m 和 m 行“A B”。规则：同一 VLAN 且同一子网 → “A → B: ok (bitta VLAN)”；同一 VLAN 但子网不同 → “A → B: yo‘q (bitta VLAN, subnet har xil)”；不同 VLAN：若两个 VLAN 在路由器上都有子接口则输出“A → B: ok (router orqali)”，否则输出“A → B: yo‘q (VLAN v uchun subinterfeys yo‘q)”——先检查 A 所在的 VLAN。" data-stdin="3\nPC1 10 10.10.10.11/24\nPC2 10 10.10.10.12/24\nPC3 30 10.10.30.11/24\n10 20\n2\nPC1 PC2\nPC1 PC3">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1095,35 +1095,35 @@ for _ in range(m):
         print(f"{a} → {b}: ok (router orqali)")
   </script></div>
 
-  <div class="w-order" data-title="7 ， 连接新楼层：步骤顺序" data-desc="将SW3连接到第3层 （需要VLAN 10和30）. 进行正确的排序."><script type="application/json">
+  <div class="w-order" data-title="7. 接入新楼层：操作步骤顺序" data-desc="三楼要增加 SW3（需要 VLAN 10 和 30）。请排出正确顺序。"><script type="application/json">
   ["设置SW3的主机名，管理VLAN （99） 和SSH","在 SW3 中创建 VLAN 10，30，99","将SW3接入端口连接到VLAN","两侧的SW2SW3电缆 （native 99）","检查SW2 中的trunk allowed列表，并使用add扩展","显示接口与trunk和ping进行检查，保存配置"]
   </script></div>
 </section>
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
-  <div class="table-wrap"><table><thead><tr><th>标记：</th><th>检查命令</th><th>原因和纠正</th></tr></thead><tbody>
-    <tr><td>一个VLAN，两个交换机 没有ping</td><td><code>show interfaces trunk</code></td><td>没有trunk或未允许VLAN → <code>mode trunk</code>, <code>allowed vlan add</code></td></tr>
-    <tr><td>输入端口 <code>show vlan brief</code>也看不到</td><td><code>show interfaces fa0/5 switchport</code></td><td>端口已成为trunk或VLAN已关闭</td></tr>
-    <tr><td>没有跨 VLAN 的ping，只有内 VLAN</td><td>在R1： <code>show ip interface brief</code></td><td>物理 G0/0 <code>shutdown</code> 状态下，子接口标签是错误的或不符合IP шлюз</td></tr>
-    <tr><td>计算机接收了169.254.x.x</td><td><code>ipconfig /all</code></td><td>在 VLAN 上没有 DHCP 服务器或路由器 <code>ip helper-address</code> 没有记录</td></tr>
-    <tr><td>所有的东西都运行，但在重启后消失了</td><td><code>show startup-config</code></td><td><code>write memory</code> 被遗忘的</td></tr>
-    <tr><td><code>%CDP-4-NATIVE_VLAN_MISMATCH</code></td><td><code>show interfaces trunk</code> （两个交换机）</td><td>让本地 VLAN 在两端都相同</td></tr>
+  <div class="table-wrap"><table><thead><tr><th>标记：</th><th>检查命令</th><th>原因与修复</th></tr></thead><tbody>
+    <tr><td>同一 VLAN、两台交换机，ping 不通</td><td><code>show interfaces trunk</code></td><td>没有中继，或该 VLAN 不在 allowed 列表中 → <code>mode trunk</code>、<code>allowed vlan add</code></td></tr>
+    <tr><td>端口在 <code>show vlan brief</code> 中看不到</td><td><code>show interfaces fa0/5 switchport</code></td><td>端口变成了中继口，或 VLAN 已被删除</td></tr>
+    <tr><td>VLAN 间 ping 不通，VLAN 内能通</td><td>在R1： <code>show ip interface brief</code></td><td>物理口 G0/0 处于 <code>shutdown</code> 状态、子接口标签号错误，或 IP 与网关不匹配</td></tr>
+    <tr><td>电脑拿到了 169.254.x.x</td><td><code>ipconfig /all</code></td><td>该 VLAN 中没有 DHCP 服务器，或路由器上没有配置 <code>ip helper-address</code></td></tr>
+    <tr><td>原本一切正常，重启后全没了</td><td><code>show startup-config</code></td><td>忘了执行 <code>write memory</code></td></tr>
+    <tr><td><code>%CDP-4-NATIVE_VLAN_MISMATCH</code></td><td><code>show interfaces trunk</code>（两台交换机都查）</td><td>两端的本征 VLAN 设为一致</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主级： 交换机配置审核器</h3>
-    <p>您是银行IT安全部门的审计员. <code>show running-config</code>的接口部分 （最后 <code>end</code>让程序检查每个接口并发现问题 <span class="xp">+ 80 XP 的时间</span></p>
+    <h3>Boss level：交换机配置审计器</h3>
+    <p>你是银行 IT 安全部门的审计员。从支行交换机上导出了 <code>show running-config</code> 中的接口部分（以 <code>end</code> 结尾）。程序需要逐个检查接口并输出问题 <span class="xp">+80 XP</span></p>
     <ul>
-      <li><b>干部</b> (<code>switchport mode trunk</code> 有）： 如果没有写入本机 VLAN 或是 1 → <code>X: native VLAN 1</code>; <code>switchport trunk allowed vlan</code> 没有 → <code>允许所有 VLAN 在 X：</code>; <code>switchport nonegotiate</code> 没有 → <code>X: DTP yoqilgan</code>.</li>
-      <li><b>不是树干</b> <code>shutdown</code> 有 → 不检查 （不使用的端口）.</li>
-      <li><b>其他端口</b>: <code>switchport mode access</code> 没有 → <code>X： 不确定模式</code>; <code>switchport access vlan</code> 没有或 1 → <code>X: VLAN 1 da</code>.</li>
-      <li>问题是接口的顺序，在每个接口上. <code>Jami: k ta muammo</code> 或仅在 <code>Muammo topilmadi</code>.</li>
+      <li><b>中继口</b>（含 <code>switchport mode trunk</code>）：未指定本征 VLAN 或其为1 → <code>X: native VLAN 1</code>；没有 <code>switchport trunk allowed vlan</code> → <code>X: trunkda barcha VLAN ruxsat etilgan</code>；没有 <code>switchport nonegotiate</code> → <code>X: DTP yoqilgan</code>。</li>
+      <li><b>非中继且</b>含 <code>shutdown</code> → 不检查（未使用的端口）。</li>
+      <li><b>其他端口</b>：没有 <code>switchport mode access</code> → <code>X: rejim aniq emas</code>；没有 <code>switchport access vlan</code> 或其为1 → <code>X: VLAN 1 da</code>。</li>
+      <li>问题按接口顺序输出，每个接口内部按上述顺序。最后输出 <code>Jami: k ta muammo</code>，或只输出 <code>Muammo topilmadi</code>。</li>
     </ul>
-    <div class="w-py" id="py-7" data-title="配置审计" data-stdin="interface FastEthernet0/1\n switchport access vlan 10\n switchport mode access\ninterface FastEthernet0/2\n switchport access vlan 10\ninterface FastEthernet0/24\n shutdown\ninterface GigabitEthernet0/1\n switchport mode trunk\nend" data-rows="20">
+    <div class="w-py" id="py-7" data-title="配置审计器" data-stdin="interface FastEthernet0/1\n switchport access vlan 10\n switchport mode access\ninterface FastEthernet0/2\n switchport access vlan 10\ninterface FastEthernet0/24\n shutdown\ninterface GigabitEthernet0/1\n switchport mode trunk\nend" data-rows="20">
     <script type="text/plain" class="kod">
 bloklar = []          # [(interfeys, [qatorlar])]
 while True:
@@ -1182,7 +1182,7 @@ else:
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"两个2960交换机之间的电缆的两端都被置.是否可以提升干部？","o":["没有  都是 dynamic auto","是  自动匹配 DTP","是的，但仅适用于 VLAN 1","只有当它是ACL"],"a":0,"e":"auto + auto = access. Kamida bir tomonda <code>mode trunk</code> (yoki desirable) kerak."},
    {"q":"添加VLAN 40到现有树干的正确命令是什么？","o":["切换端子托盘允许 vlan add 40","switchport trunk allowed vlan 40","switchport access vlan 40","vlan 40 trunk"],"a":0,"e":"<code>add</code>您的列表将被更换."},
    {"q":"路由器的子界面会根据哪些数据来接受图像？","o":["在 encapsulation dot1Q 上的 VLAN 号码","在子界面名称的数字上","IP manzilga","MAC manzilga"],"a":0,"e":"Teg raqami muhim; nom — faqat yorliq."},
@@ -1194,42 +1194,42 @@ else:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>在Switch上创建VLAN并连接5个端口的命令.</summary><p><code>vlan 10</code>, <code>name BUX</code>, <code>interface range fa0/1 - 5</code>, <code>switchport mode access</code>, <code>switchport access vlan 10</code>.</p></details>
-    <details class="qa"><summary>什么三个参数是关键的，当你设置一个干端口？</summary><p>调节 （<code>mode trunk</code>），本地VLAN （两侧相同，而不是VLAN 1），允许的VLAN列表.</p></details>
-    <details class="qa"><summary>什么是show vlan brief和show interfaces的区别？</summary><p>一个是VLAN和它们的访问端口，另一个是trunk端口以及原生和允许的VLAN.</p></details>
-    <details class="qa"><summary>告诉我如何设置一个路由器上的stick.</summary><p>在Switch上对着路由器的端口进行trunking;在路由器中启用物理端口;每个VLAN都有一个子接口， <code>encapsulation dot1Q N</code> 这是一个IP地址.</p></details>
-    <details class="qa"><summary>为什么跨 VLAN 的 ping 无法传输，而所有在 VLAN 内的东西都能运行？</summary><p>路由器端口打开，子接口节点错误，网关地址不匹配，干部没有允许VLAN或计算机未创建网关.</p></details>
-    <details class="qa"><summary>什么是DTP，为什么建议关闭它？</summary><p>关于trunk的自动协议. 攻击者可以伪装为switch打开trunk，从而在访问端口上 <code>mode access</code>在木头上 <code>nonegotiate</code>.</p></details>
-    <details class="qa"><summary>在规划 VLAN 时，VLSM 有什么好处？</summary><p>每个 VLAN 都会被分配一个适合其大小的子网，从而节省了地址空间;较大的 VLAN 将是第一个配置.</p></details>
-    <details class="qa"><summary>什么是自动生成和审核配置的优点？</summary><p>减少故障，将所有开关标准化，并自动检查安全性.</p></details>
+    <details class="qa"><summary>写出在交换机上创建 VLAN 并为其分配5个端口的命令。</summary><p><code>vlan 10</code>, <code>name BUX</code>, <code>interface range fa0/1 - 5</code>, <code>switchport mode access</code>, <code>switchport access vlan 10</code>.</p></details>
+    <details class="qa"><summary>配置中继端口时哪三个参数很重要？</summary><p>模式（<code>mode trunk</code>）、本征 VLAN（两端一致且不用 VLAN 1）、允许的 VLAN 列表。</p></details>
+    <details class="qa"><summary>show vlan brief 与 show interfaces trunk 有何区别？</summary><p>前者显示各 VLAN 及其接入端口，后者显示中继端口、本征 VLAN 和允许的 VLAN。</p></details>
+    <details class="qa"><summary>说出配置单臂路由（router-on-a-stick）的步骤。</summary><p>把交换机上朝向路由器的端口设为中继；启用路由器的物理端口；为每个 VLAN 创建子接口，配置 <code>encapsulation dot1Q N</code> 和网关 IP 地址。</p></details>
+    <details class="qa"><summary>为什么 VLAN 内一切正常，VLAN 间却可能 ping 不通？</summary><p>路由器端口关闭、子接口标签错误、网关地址不匹配、中继上未放行该 VLAN，或电脑没有填写网关。</p></details>
+    <details class="qa"><summary>什么是 DTP，为什么建议关闭它？</summary><p>它是自动协商中继的协议。攻击者可以冒充交换机建立中继，所以接入端口要设 <code>mode access</code>，中继口要设 <code>nonegotiate</code>。</p></details>
+    <details class="qa"><summary>VLSM 在 VLAN 规划中有什么好处？</summary><p>每个 VLAN 分到与其规模相称的子网，节省地址空间；大的 VLAN 先安排。</p></details>
+    <details class="qa"><summary>自动生成和审计配置有什么优势？</summary><p>错误更少，所有交换机遵循同一标准，安全要求可自动检查。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>研究和分析VLAN技术的实践应用.</b> （6小时）. 在这个实践中，我们将在Cisco Packet Tracer上组建您选择的拓，配置VLAN，干和跨VLAN路由，然后使用第4任务中的VLSM计算地址图.</p>
+  <p>课程大纲中的自主学习课题：<b>“学习 VLAN 技术，并就其在实际案例中的应用撰写分析。”</b>（6学时）。本次实践课要求：在 Cisco Packet Tracer 中搭建你所分题目的拓扑，配置 VLAN、中继和 VLAN 间路由，然后用任务4中你编写的 VLSM 程序计算地址规划。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["2 switch + router-on-a-stick; VLAN 10 (40 host), 20 (25), 30 (100); blok 172.16.10.0/24.","3 switch zanjir (SW1–SW2–SW3) + L3 switch SVI; VLAN 10, 20, 30, 40; blok 10.50.0.0/22.","Internet-kafe: VLAN O‘YIN (60), KASSA (5), MEHMON (120), CCTV (12); blok 192.168.40.0/24.","Bank filiali: VLAN OPER (30), KASSA (10), ATM (6), MGMT (14), MEHMON (50); router-on-a-stick.","Hokimlik: 5 bo‘lim VLAN’i (har biri 20–60 host) + MGMT 99; ikki qavat, ikki switch.","Maktab: o‘qituvchilar (40), kompyuter sinfi (35), ma’muriyat (15), Wi-Fi (200); blok 10.8.0.0/23.","Uzum ombori: skanerlar (150), kassalar (20), ofis (40), IoT sensorlar (60); L3 switch.","Shifoxona: qabulxona (25), laboratoriya (30), PACS (10), bemorlar Wi-Fi (250); native VLAN 999.","TTJ: 4 qavat, har qavat VLAN’i 60 talaba; MGMT; trunk allowed ro‘yxatlari aniq.","IT 园区办公室： DEV （50），QA （20），HR （5），VoIP （语音 VLAN 150），客户 （30）.","Zavod: ofis (40), sex PLC (25), kameralar (30), MGMT (10); trunkda faqat kerakli VLAN’lar.","Universitet kafedrasi: o‘qituvchilar (20), laboratoriya 1 va 2 (har biri 30), server (6); blok 10.10.40.0/24."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>正确计算VLSM地址图 （附加程序结果）</td><td>1</td></tr>
-    <tr><td>所有的 VLAN 和 接入端口都是正确的 <code>show vlan brief</code> 屏幕截图</td><td>1</td></tr>
-    <tr><td>安全设置的trunk （s） （native， allowed， nonegotiate）</td><td>1</td></tr>
-    <tr><td>跨 VLAN ping 和 tracert 成功，结果已被解释</td><td>2</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>VLSM 地址规划计算正确（附程序输出）</td><td>1</td></tr>
+    <tr><td>VLAN 和接入端口正确，附 <code>show vlan brief</code> 截图</td><td>1</td></tr>
+    <tr><td>中继链路配置安全（native、allowed、nonegotiate）</td><td>1</td></tr>
+    <tr><td>VLAN 间 ping 和 tracert 成功，并对结果作了说明</td><td>2</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>程序：</b>无线网络数据库 → 访问端口 → 干部 → 路由器 → 检查 → 保存.</div>
-    <div><b>虚拟网络数据库</b>每个交换机都必须有一个通过trunk的VLAN.</div>
-    <div><b>干部</b><code>mode trunk</code> 手动; native 在两端相同; allowed <code>add</code> 没有.</div>
-    <div><b>在stick上的路由器</b>物理端口 <code>no shutdown</code>在子界面中 <code>dot1Q N</code> + 门IP.</div>
+    <div><b>顺序</b>VLAN 数据库 → 接入端口 → 中继 → 路由器 → 检查 → 保存。</div>
+    <div><b>VLAN 数据库</b>经中继传输的 VLAN 必须在每台交换机上都存在。</div>
+    <div><b>中继</b><code>mode trunk</code> 手工配置；两端本征 VLAN 一致；allowed 用 <code>add</code> 追加。</div>
+    <div><b>单臂路由</b>物理口 <code>no shutdown</code>，子接口上配 <code>dot1Q N</code> + 网关 IP。</div>
     <div><b>诊断功能</b><code>show vlan brief</code>, <code>show interfaces trunk</code>, <code>show ip interface brief</code>, <code>ping</code>.</div>
-    <div><b>自动化使用</b>在程序中生成配置和VLSM计划可以减少错误.</div>
-    <div><b>审计情况</b>最常见的安全漏洞是VLAN 1，native 1，allowed all，DTP .</div>
+    <div><b>自动化</b>用程序生成配置和 VLSM 规划可减少错误。</div>
+    <div><b>审计</b>VLAN 1、native 1、“allowed all”、DTP 是最常见的安全缺陷。</div>
   </div>
 </section>
 <section class="final" id="natija">

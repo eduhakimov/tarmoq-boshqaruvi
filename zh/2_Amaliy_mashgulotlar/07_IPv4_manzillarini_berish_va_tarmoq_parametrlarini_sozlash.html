@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "amaliy", "num": 7, "prog": "tmb", "title": "分配 IPv4 地址并配置网络参数", "lead": "教研室的新实验室：路由器、Ubuntu服务器和Windows 11电脑刚刚开箱，还没有DHCP。今天你将<b>在各自的控制台中</b>为每台设备配置IPv4地址、掩码、网关和DNS——使用Cisco IOS、Linux iproute2、Windows netsh和PowerShell命令——然后用ping和nslookup证明结果。最后编写一个自动检查整个办公室设置的审计脚本。", "duration": "2 个学时（80 分钟）", "goals": ["您可以解释IP地址，掩码，网关和DNS参数的作用与相关性", "您可以通过Cisco路由器接口的地址进行安装，并使用show ip界面简报来检查.", "在Linux服务器上，您可以使用ip addr / ip link / ip route来设置地址和标准路由，然后用netplan永久化", "在Windows中，您可以使用netsh和PowerShell （New-NetIPAddress， Set-DnsClientServerAddress） 来进行静态配置", "根据ipconfig， ip addr， ping， nslookup的结果可以查找设置错误", "您可以编写Python的配置验证器，ipconfig分析器和IP冲突检测器来自动审核"], "plan": ["分配 IPv4 地址并配置网络参数"], "file": "07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "amaliy", "num": 7, "prog": "tmb", "title": "分配 IPv4 地址并配置网络参数", "lead": "教研室的新实验室：路由器、Ubuntu服务器和Windows 11电脑刚刚开箱，还没有DHCP。今天你将<b>在各自的控制台中</b>为每台设备配置IPv4地址、掩码、网关和DNS——使用Cisco IOS、Linux iproute2、Windows netsh和PowerShell命令——然后用ping和nslookup证明结果。最后编写一个自动检查整个办公室设置的审计脚本。", "duration": "2 个学时（80 分钟）", "goals": ["解释 IP 地址、掩码（前缀）、网关和 DNS 参数的作用及相互关系", "给 Cisco 路由器接口配置地址、启用接口，并用 show ip interface brief 检查", "在 Linux 服务器上用 ip addr / ip link / ip route 配置地址和默认路由，并用 netplan 持久化", "在 Windows 上用 netsh 和 PowerShell（New-NetIPAddress、Set-DnsClientServerAddress）配置静态参数", "根据 ipconfig、ip addr、ping、nslookup 的结果找出配置错误", "用 Python 编写配置校验器、ipconfig 分析器和 IP 冲突检测器，实现审计自动化"], "plan": ["分配 IPv4 地址并配置网络参数"], "file": "07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -643,12 +643,12 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以解释IP地址，掩码，网关和DNS参数的作用与相关性</li><li>您可以通过Cisco路由器接口的地址进行安装，并使用show ip界面简报来检查.</li><li>在Linux服务器上，您可以使用ip addr / ip link / ip route来设置地址和标准路由，然后用netplan永久化</li><li>在Windows中，您可以使用netsh和PowerShell （New-NetIPAddress， Set-DnsClientServerAddress） 来进行静态配置</li><li>根据ipconfig， ip addr， ping， nslookup的结果可以查找设置错误</li><li>您可以编写Python的配置验证器，ipconfig分析器和IP冲突检测器来自动审核</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分配 IPv4 地址并配置网络参数</li></ol></div></div><div class="pyto"><p>每个计算机都需要四种东西： <b>IP</b> （身份） 的 <b>面罩</b> （邻居是谁） <b>一个门</b> （对外的门） <b>DNS</b> 如果其中一个错误，那么这个符号也会是个特征. 在实验室里，假设出了一个错误，然后记住Windows说的是什么.</p></div></section>
-<div class="hook"><b class="q">电脑了，但没有任何东西可以运行.这是什么？</b><p>新的员工来了，他自己调整了他的电脑：从邻居的IP上转移，修改最后一个数字，写出"大致地址"，然后用手机查看DNS. <code>8.8.8.8</code> 结果是打印机运行了，共享文件无法打开，内部门户网站说："没有找到". <code>ipconfig /all</code> 今天，我们将在三个平台上学习如何调整和检查这个技能.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>解释 IP 地址、掩码（前缀）、网关和 DNS 参数的作用及相互关系</li><li>给 Cisco 路由器接口配置地址、启用接口，并用 show ip interface brief 检查</li><li>在 Linux 服务器上用 ip addr / ip link / ip route 配置地址和默认路由，并用 netplan 持久化</li><li>在 Windows 上用 netsh 和 PowerShell（New-NetIPAddress、Set-DnsClientServerAddress）配置静态参数</li><li>根据 ipconfig、ip addr、ping、nslookup 的结果找出配置错误</li><li>用 Python 编写配置校验器、ipconfig 分析器和 IP 冲突检测器，实现审计自动化</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>分配 IPv4 地址并配置网络参数</li></ol></div></div><div class="pyto"><p>每台电脑都需要四样东西：<b>IP</b>（我是谁）、<b>掩码</b>（邻居有谁）、<b>网关</b>（通往外部的门）、<b>DNS</b>（谁来翻译名称）。哪一项配错，症状也各不相同。请在实验中故意配错一次，记住 Windows 会怎么提示。</p></div></section>
+<div class="hook"><b class="q">电脑显示“已连接”，却什么都用不了。是哪个参数的问题？</b><p>一位新员工自己配置电脑：把邻座的 IP 抄来改了最后一位，掩码“大概”填了一个，DNS 填了在手机上看到的 <code>8.8.8.8</code>。结果：打印机能用，共享文件夹打不开，内部门户提示“找不到网站”。管理员应当看一眼 <code>ipconfig /all</code> 就能“读懂”这种情况。今天我们就在三个平台上练习这项技能——配置与检查。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Statik sozlama","d":"服务器，路由器，打印机和摄像头的设置是管理员手动设置的."},
    {"t":"动态配置 （DHCP）","d":"DHCP 服务器将这些设置租给普通用户的电脑和手机."},
@@ -664,19 +664,19 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表7.1. 四个参数和它们错误时的标志</div>
-  <table><thead><tr><th>参数</th><th>作用</th><th>如果是错误的 ，则为</th></tr></thead><tbody>
-    <tr><td>IP 地址</td><td>唯一的界面地址</td><td>冲突警告;如果来自其他子网 ，则没有任何联系</td></tr>
-    <tr><td>面具：</td><td>确定哪些地址是邻的 （本地）</td><td>有些邻居是可见的，有些则不是; 远端网络中的部分无法使用</td></tr>
-    <tr><td>网关</td><td>外部网络接入门</td><td>当地网络工作，没有互联网或其他设施; <code>General failure</code></td></tr>
-    <tr><td>DNS</td><td>将名称转换为地址</td><td><code>ping 192.168.10.5</code> 这样就好了. <code>ping srv.kafedra.local</code> 不能找到主机</td></tr>
+  <div class="table-wrap"><div class="cap">表7.1 四个参数及其配错时的症状</div>
+  <table><thead><tr><th>参数</th><th>作用</th><th>配错时的典型症状</th></tr></thead><tbody>
+    <tr><td>IP 地址</td><td>接口的唯一地址</td><td>弹出地址冲突警告；若属于其他子网，则与任何设备都无法通信</td></tr>
+    <tr><td>掩码</td><td>决定哪些地址是“邻居”（本地地址）</td><td>部分邻居看得到、部分看不到；部分远端网络不通</td></tr>
+    <tr><td>网关</td><td>通往外部网络的出口</td><td>局域网正常，互联网和其他楼宇不通；<code>General failure</code></td></tr>
+    <tr><td>DNS</td><td>把名称转换为地址</td><td><code>ping 192.168.10.5</code> 能通，<code>ping srv.kafedra.local</code> 却提示“could not find host”</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">表 7.2 不同平台上相同的配置</div>
-  <table><thead><tr><th>平台</th><th>地址和掩码</th><th>网关</th><th>DNS</th><th>总是这样吗？</th></tr></thead><tbody>
-    <tr><td>在 Cisco IOS</td><td><code>ip address 192.168.10.1 255.255.255.0</code> + <code>no shutdown</code></td><td>路由器本身的网关</td><td><code>ip name-server</code></td><td><code>copy run start</code> 在</td></tr>
-    <tr><td>Linux（iproute2）</td><td><code>ip addr add 192.168.10.5/24 dev eth0</code></td><td><code>ip route add default via …</code></td><td><code>/etc/resolv.conf</code> （系统d- 解决）</td><td>没有 需要netplan/nmcli</td></tr>
-    <tr><td>在 Windows 网页上</td><td><code>netsh interface ipv4 set address name="Ethernet" static IP MASKA SHLYUZ</code></td><td>在本命令中</td><td><code>netsh interface ipv4 set dnsservers …</code></td><td>是</td></tr>
-    <tr><td>在 Windows PowerShell 中</td><td><code>New-NetIPAddress -IPAddress … -PrefixLength …</code></td><td><code>-DefaultGateway</code></td><td><code>Set-DnsClientServerAddress</code></td><td>是</td></tr>
+  <div class="table-wrap"><div class="cap">表7.2 同一配置在不同平台上的做法</div>
+  <table><thead><tr><th>平台</th><th>地址与掩码</th><th>网关</th><th>DNS</th><th>是否持久？</th></tr></thead><tbody>
+    <tr><td>Cisco IOS</td><td><code>ip address 192.168.10.1 255.255.255.0</code> + <code>no shutdown</code></td><td>路由器本身就是网关</td><td><code>ip name-server</code></td><td>执行 <code>copy run start</code> 之后</td></tr>
+    <tr><td>Linux（iproute2）</td><td><code>ip addr add 192.168.10.5/24 dev eth0</code></td><td><code>ip route add default via …</code></td><td><code>/etc/resolv.conf</code>（systemd-resolved）</td><td>否，需要 netplan/nmcli</td></tr>
+    <tr><td>Windows netsh</td><td><code>netsh interface ipv4 set address name="Ethernet" static IP MASKA SHLYUZ</code></td><td>在同一条命令中</td><td><code>netsh interface ipv4 set dnsservers …</code></td><td>是</td></tr>
+    <tr><td>Windows PowerShell</td><td><code>New-NetIPAddress -IPAddress … -PrefixLength …</code></td><td><code>-DefaultGateway</code></td><td><code>Set-DnsClientServerAddress</code></td><td>是</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"为了让一个子网络中的两个计算机相互连接，需要一个网关.","a":false,"e":"包将直接 （通过ARP） 发送到本地址.门仅适用于其他网络."},
@@ -686,33 +686,33 @@ h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="提供和配置地址" data-sub="实践课 7">
+<section class="sec" data-toc="地址分配与配置" data-sub="实践课 7">
   <h2>分配 IPv4 地址并配置网络参数</h2>
-  <p class="lead-p">情况：计算机工程系的新实验室，网络 <code>192.168.10.0/24</code>. 没有安装DHCP服务器，所以所有设备都会静态配置. Ubuntu服务器上运行DNS服务 （bind9），并且 <code>srv.kafedra.local</code> 他知道自己的名字.</p>
-  <div class="table-wrap"><div class="cap">表7.3 . 任务卡 （地址图）</div>
-  <table><thead><tr><th>设备</th><th>接口</th><th>IP / 序列</th><th>网关</th><th>DNS</th></tr></thead><tbody>
-    <tr><td>R1 （Cisco ISR） 是一个</td><td>千兆以太网0/0</td><td><code>192.168.10.1/24</code></td><td>—</td><td>—</td></tr>
-    <tr><td>这是一个SRV-01 （Ubuntu Server）</td><td>eth0</td><td><code>192.168.10.5/24</code></td><td><code>192.168.10.1</code></td><td>本人 （第9节）</td></tr>
-    <tr><td>在PC-21 （Windows 11）</td><td>以太网</td><td><code>192.168.10.21/24</code></td><td><code>192.168.10.1</code></td><td><code>192.168.10.5</code></td></tr>
+  <p class="lead-p">场景：计算机工程系的新实验室，网络为 <code>192.168.10.0/24</code>。DHCP 服务器尚未安装，因此所有设备都静态配置。Ubuntu 服务器上运行着 DNS 服务（bind9），能解析名称 <code>srv.kafedra.local</code>。</p>
+  <div class="table-wrap"><div class="cap">表7.3 任务卡（地址规划）</div>
+  <table><thead><tr><th>设备</th><th>接口</th><th>IP / 前缀</th><th>网关</th><th>DNS</th></tr></thead><tbody>
+    <tr><td>R1（Cisco ISR）</td><td>GigabitEthernet0/0</td><td><code>192.168.10.1/24</code></td><td>—</td><td>—</td></tr>
+    <tr><td>SRV-01（Ubuntu Server）</td><td>eth0</td><td><code>192.168.10.5/24</code></td><td><code>192.168.10.1</code></td><td>本机（bind9）</td></tr>
+    <tr><td>PC-21（Windows 11）</td><td>以太网</td><td><code>192.168.10.21/24</code></td><td><code>192.168.10.1</code></td><td><code>192.168.10.5</code></td></tr>
   </tbody></table></div>
 
-  <h3>模拟任务 1. 路由器界面 （Cisco IOS）</h3>
+  <h3>示范任务1：路由器接口（Cisco IOS）</h3>
   <ol class="steps">
     <li><div class="st-title">查看状态</div><p><code>enable</code> → <code>show ip interface brief</code>: G0/0 <code>unassigned</code>, <code>administratively down</code>.</p></li>
-    <li><div class="st-title">登录界面</div><p><code>configure terminal</code> → <code>interface g0/0</code> → 提议 <code>R1(config-if)#</code>.</p></li>
-    <li><div class="st-title">位置和启动</div><p><code>ip address 192.168.10.1 255.255.255.0</code>， 然后 <code>no shutdown</code>. 在控制台上 <code>%LINK-5-CHANGED … up</code> 没有人知道.</p></li>
-    <li><div class="st-title">检查和保存</div><p><code>end</code> → <code>show ip interface brief</code> （上/下） → <code>copy running-config startup-config</code>.</p></li>
+    <li><div class="st-title">进入接口</div><p><code>configure terminal</code> → <code>interface g0/0</code> → 提议 <code>R1(config-if)#</code>.</p></li>
+    <li><div class="st-title">配置地址并启用</div><p><code>ip address 192.168.10.1 255.255.255.0</code>， 然后 <code>no shutdown</code>. 在控制台上 <code>%LINK-5-CHANGED … up</code> 没有人知道.</p></li>
+    <li><div class="st-title">检查并保存</div><p><code>end</code> → <code>show ip interface brief</code> （上/下） → <code>copy running-config startup-config</code>.</p></li>
   </ol>
 
-  <h3>样本任务 2 ， Linux 服务器</h3>
+  <h3>示范任务2：Linux 服务器</h3>
   <ol class="steps">
-    <li><div class="st-title">获取接口名称</div><p><code>ip -br link</code> 或根据 <code>ip addr</code>在Ubuntu上名字 <code>eth0</code>, <code>ens33</code>, <code>enp0s3</code> 可能不是在表中， <b>是真的</b> 写下一个名字.</p></li>
-    <li><div class="st-title">位置和启动</div><p><code>sudo ip addr add 192.168.10.5/24 dev eth0</code> → <code>sudo ip link set eth0 up</code>. 面具以CIDR形式提供.</p></li>
-    <li><div class="st-title">标准路线</div><p><code>sudo ip route add default via 192.168.10.1</code>. 检查： <code>ip route</code> — <code>default via 192.168.10.1 dev eth0</code>.</p></li>
-    <li><div class="st-title">常规化</div><p>使用相同的值 <code>/etc/netplan/01-netcfg.yaml</code> 写在书面上 <code>sudo netplan try</code> （在错误的情况下自动返回120秒 对于远程管理员来说是个拯救） 和 <code>sudo netplan apply</code>.</p></li>
+    <li><div class="st-title">查明接口名称</div><p><code>ip -br link</code> 或 <code>ip addr</code>。在 Ubuntu 上名称可能是 <code>eth0</code>、<code>ens33</code>、<code>enp0s3</code> 等——要填<b>实际的</b>名称，而不是表格里的。</p></li>
+    <li><div class="st-title">配置地址并启用</div><p><code>sudo ip addr add 192.168.10.5/24 dev eth0</code> → <code>sudo ip link set eth0 up</code>。掩码以 CIDR 形式给出。</p></li>
+    <li><div class="st-title">默认路由</div><p><code>sudo ip route add default via 192.168.10.1</code>. 检查： <code>ip route</code> — <code>default via 192.168.10.1 dev eth0</code>.</p></li>
+    <li><div class="st-title">持久化</div><p>把同样的值写入 <code>/etc/netplan/01-netcfg.yaml</code>，然后执行 <code>sudo netplan try</code>（若配置有误，120秒后自动回滚——远程操作的管理员的救星）和 <code>sudo netplan apply</code>。</p></li>
   </ol>
   <div class="tabs">
-    <div class="tab" data-label="netplan (Ubuntu)"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>/etc/netplan/01-netcfg.yaml 在线文件</span></div><pre>network:
+    <div class="tab" data-label="netplan (Ubuntu)"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>/etc/netplan/01-netcfg.yaml</span></div><pre>network:
   version: 2
   renderer: networkd
   ethernets:
@@ -724,24 +724,24 @@ h2{letter-spacing:.01em}
           via: 192.168.10.1
       nameservers:
         search: [kafedra.local]
-        addresses: [127.0.0.1]</pre></div><p>在YAML中，空格很重要，不能使用标签. 由于服务器本身是DNS <code>127.0.0.1</code>.</p></div>
+        addresses: [127.0.0.1]</pre></div><p>YAML 对空格（缩进）敏感，不能使用制表符。由于服务器本身就是 DNS，所以填 <code>127.0.0.1</code>。</p></div>
     <div class="tab" data-label="nmcli (RHEL / desktop)"><div class="term"><div class="tbar"><i></i><i></i><i></i><span>bash</span></div><pre>$ sudo nmcli con mod "Wired connection 1" ipv4.method manual \
       ipv4.addresses 192.168.10.5/24 ipv4.gateway 192.168.10.1 ipv4.dns 192.168.10.5
 $ sudo nmcli con up "Wired connection 1"
-$ nmcli dev show eth0 | grep IP4</pre></div><p>在使用 NetworkManager 的系统 （RHEL，Rocky，Ubuntu Desktop） 中，默认设置是这样的.</p></div>
+$ nmcli dev show eth0 | grep IP4</pre></div><p>在使用 NetworkManager 的系统（RHEL、Rocky、Ubuntu Desktop）上，持久配置这样设置。</p></div>
   </div>
 
-  <h3>模拟任务 3. Windows 11</h3>
+  <h3>示范任务3：Windows 11</h3>
   <ol class="steps">
-    <li><div class="st-title">接口名称</div><p>使用PowerShell <b>管理员</b> 打开为： <code>Get-NetAdapter</code> 名字列 （<code>Ethernet</code>, <code>Ethernet 2</code>, <code>Wi-Fi</code>姓名中有空格，则需要副词.</p></li>
+    <li><div class="st-title">接口名称</div><p>以<b>管理员</b>身份打开 PowerShell：<code>Get-NetAdapter</code> 的名称列会显示 <code>Ethernet</code>、<code>Ethernet 2</code>、<code>Wi-Fi</code> 等。名称中有空格时必须加引号。</p></li>
     <li><div class="st-title">地址、掩码、网关</div><p><code>netsh interface ipv4 set address name="Ethernet" static 192.168.10.21 255.255.255.0 192.168.10.1</code><br>或根据 <code>New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1</code></p></li>
     <li><div class="st-title">DNS</div><p><code>netsh interface ipv4 set dnsservers name="Ethernet" static 192.168.10.5 primary</code><br>或根据 <code>Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 192.168.10.5</code></p></li>
-    <li><div class="st-title">证明</div><p><code>ipconfig /all</code> → <code>ping 192.168.10.1</code> （门） → <code>ping 192.168.10.5</code> （服务器） → <code>nslookup srv.kafedra.local</code> （DNS） 的意思.</p></li>
+    <li><div class="st-title">验证</div><p><code>ipconfig /all</code> → <code>ping 192.168.10.1</code> （门） → <code>ping 192.168.10.5</code> （服务器） → <code>nslookup srv.kafedra.local</code> （DNS） 的意思.</p></li>
   </ol>
-  <div class="callout tip"><span class="ct">还有一个GUI</span><p>图形方式： <code>Win+R</code> → <code>ncpa.cpl</code> 互联网协议版本4 （TCP/IPv4） 适用于单台计算机，但在30台计算机的类中，命令 （或脚本） 是非常快速且无错误的.</p></div>
+  <div class="callout tip"><span class="ct">也有图形界面方式</span><p>图形方式：<code>Win+R</code> → <code>ncpa.cpl</code> → 适配器 → Properties → “Internet Protocol Version 4 (TCP/IPv4)”。单台电脑很方便，但在有30台电脑的机房，用命令（或脚本）要快得多，也不易出错。</p></div>
 
-  <h3>实验室： 三台设备三台游戏机</h3>
-  <p>选择上述设备 ，然后使用该设备的任务卡进行设置 <b>自己的命令</b> 启动状态：R1接口打开，服务器没有地址，计算机在等待DHCP时获得了APIPA的地址. 快捷方式工作 （<code>en</code>, <code>conf t</code>, <code>int g0/0</code>, <code>no shut</code>, <code>sh ip int br</code>, <code>ip a</code>, <code>ip r</code>). <code>?</code> 或根据 <code>help</code> 内置的命令列表.故意检查错误语句！</p>
+  <h3>实验室：三台设备，三个控制台</h3>
+  <p>在上方选择设备，用该设备<b>自身的命令</b>完成任务卡中的配置。初始状态：R1 接口关闭，服务器没有地址，电脑在等待 DHCP 并获得了 APIPA 地址。支持命令缩写（<code>en</code>、<code>conf t</code>、<code>int g0/0</code>、<code>no shut</code>、<code>sh ip int br</code>、<code>ip a</code>、<code>ip r</code>）。输入 <code>?</code> 或 <code>help</code> 查看该设备的命令列表。也请故意试试错误的配置！</p>
   <div class="card" id="a07-lab">
     <style>
       #a07-lab .a07-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:12px;align-items:start}
@@ -770,24 +770,24 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>在使用 NetworkManager 的系�
     <h4 style="margin-top:0">:ik-terminal: 实验室 192.168.10.0/24</h4>
     <div class="a07-top">
       <div>
-        <svg viewBox="0 0 520 150" role="img" aria-label="交换机R1，SRV-01和PC-21的图">
+        <svg viewBox="0 0 520 150" role="img" aria-label="R1、交换机、SRV-01 与 PC-21 的拓扑图">
           <line class="ln" x1="260" y1="40" x2="260" y2="80"/><line class="ln" x1="260" y1="95" x2="110" y2="120"/><line class="ln" x1="260" y1="95" x2="410" y2="120"/>
-          <g class="nd a07-nR1"><rect x="200" y="6" width="120" height="36" rx="8"/><text x="260" y="22" text-anchor="middle">R1 G0/0 在</text><text class="s a07-tR1" x="260" y="36" text-anchor="middle">—</text></g>
+          <g class="nd a07-nR1"><rect x="200" y="6" width="120" height="36" rx="8"/><text x="260" y="22" text-anchor="middle">R1  G0/0</text><text class="s a07-tR1" x="260" y="36" text-anchor="middle">—</text></g>
           <g class="nd"><rect x="225" y="78" width="70" height="22" rx="6" style="stroke:#38BDF8"/><text x="260" y="93" text-anchor="middle">SW1</text></g>
-          <g class="nd a07-nSRV"><rect x="30" y="108" width="160" height="38" rx="8"/><text x="110" y="124" text-anchor="middle">在SRV-01 eth0</text><text class="s a07-tSRV" x="110" y="139" text-anchor="middle">—</text></g>
-          <g class="nd a07-nPC"><rect x="330" y="108" width="160" height="38" rx="8"/><text x="410" y="124" text-anchor="middle">在PC-21以太网</text><text class="s a07-tPC" x="410" y="139" text-anchor="middle">—</text></g>
+          <g class="nd a07-nSRV"><rect x="30" y="108" width="160" height="38" rx="8"/><text x="110" y="124" text-anchor="middle">SRV-01  eth0</text><text class="s a07-tSRV" x="110" y="139" text-anchor="middle">—</text></g>
+          <g class="nd a07-nPC"><rect x="330" y="108" width="160" height="38" rx="8"/><text x="410" y="124" text-anchor="middle">PC-21  Ethernet</text><text class="s a07-tPC" x="410" y="139" text-anchor="middle">—</text></g>
         </svg>
       </div>
-      <div class="a07-ms"><b>任务：</b> <span class="a07-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span><ol>
-        <li data-k="r1">R1 G0/0： 192.168.10.1/24， up 没有</li>
-        <li data-k="srvip">SRV-01： 192.168.10.5/24 ， up 的时间</li>
-        <li data-k="srvgw">SRV-01： 默认通过 192.168.10.1</li>
-        <li data-k="pcip">PC-21： 192.168.10.21 / 24 ，  шлюз .1 在</li>
-        <li data-k="pcdns">PC-21： DNS 192.168.10.5 没有任何问题</li>
-        <li data-k="test">ping SRV 和 nslookup srv.kafedra.local 来自 PC-21</li>
+      <div class="a07-ms"><b>任务</b> <span class="a07-sc" style="float:right;font-family:var(--f-mono)">0 / 6</span><ol>
+        <li data-k="r1">R1 G0/0：192.168.10.1/24，up</li>
+        <li data-k="srvip">SRV-01：192.168.10.5/24，eth0 up</li>
+        <li data-k="srvgw">SRV-01：default via 192.168.10.1</li>
+        <li data-k="pcip">PC-21：192.168.10.21/24，网关 .1</li>
+        <li data-k="pcdns">PC-21：DNS 192.168.10.5</li>
+        <li data-k="test">从 PC-21 ping SRV 并执行 nslookup srv.kafedra.local</li>
       </ol></div>
     </div>
-    <div class="a07-dev"><button class="btn sm on" type="button" data-d="PC">如何使用PowerShell</button><button class="btn sm" type="button" data-d="SRV">SRV-01 （头部）</button><button class="btn sm" type="button" data-d="R1">R1 （使用Cisco IOS）</button></div>
+    <div class="a07-dev"><button class="btn sm on" type="button" data-d="PC">PC-21（PowerShell）</button><button class="btn sm" type="button" data-d="SRV">SRV-01（bash）</button><button class="btn sm" type="button" data-d="R1">R1（Cisco IOS）</button></div>
     <div class="a07-t"><pre class="a07-o on" data-d="PC"></pre><pre class="a07-o" data-d="SRV"></pre><pre class="a07-o" data-d="R1"></pre>
       <div class="a07-in"><span class="a07-p"></span><input aria-label="命令" autocomplete="off" spellcheck="false"></div></div>
   </div>
@@ -986,7 +986,7 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>在使用 NetworkManager 的系�
   })();
   </script>
 
-  <h3>测试工作：先预测，然后实验室检查</h3>
+  <h3>动手试验：先预测，再到实验室验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"Shlyuzsiz server","task":"<p>SRV-01 ga manzil berib yoqing, lekin default marshrut qo‘shmang. PC-21 sozlangan. PC-21 dan <code>ping 192.168.10.5</code>.</p>","predict":{"q":"Natija?","o":["Javob keladi","Request timed out 服务器没有门","General failure","Destination host unreachable"],"a":0},"result":"<i>Reply from 192.168.10.5 … TTL=64</i>","why":"这两个在一个子网上运行，请求和响应都直接运行.","more":"Serverdan <code>ping 8.8.8.8</code> esa «Network is unreachable» beradi — shlyuz faqat tashqi manzillar uchun kerak."},
    {"t":"шлюз 在另一个子网上","task":"<p>PC-21: <code>netsh interface ipv4 set address name=\"Ethernet\" static 192.168.11.21 255.255.255.0 192.168.10.1</code>. So‘ng <code>ping 192.168.10.5</code>.</p>","predict":{"q":"什么是Windows？","o":["传输失败. 一般失败.","Reply from 192.168.10.5","Request timed out.","Destination host unreachable"],"a":0},"result":"<i>PING: transmit failed. General failure.</i>","why":"192.168.10.5 kompyuter uchun masofaviy (11-subnet emas) — shlyuz kerak. Shlyuz esa o‘z subnetida emas, unga ARP yuborib bo‘lmaydi. Yuborishning iloji yo‘q.","more":"网络会接受这种设置，而不会发出警告.所以在调整后始终检查一下."},
@@ -997,9 +997,9 @@ $ nmcli dev show eth0 | grep IP4</pre></div><p>在使用 NetworkManager 的系�
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务，按顺序简单 → 困难：管理员的日常小脚本. <code>input()</code> 没有邀请文本. <b>检查时间</b> 按可以在多种情况下测试你的应用程序. <code>ipaddress</code> 您可以使用模块.</p>
+  <p class="lead-p">7道由易到难的题目：管理员日常用的“小脚本”。<code>input()</code> 不要带提示文字。每题中的<b>检查</b>按钮会用多种情况测试你的程序。可以使用 <code>ipaddress</code> 模块。</p>
 
-  <div class="w-py" id="py-1" data-title="1. 前和掩码" data-desc="输入一行：如果是/N，取点空间;如果是点面罩，取点/N. 如果面罩中没有连续的1号，那么取点空间 错误的面罩" data-stdin="/26">
+  <div class="w-py" id="py-1" data-title="1. 前缀长度与掩码" data-desc="输入一行：若为“/N”则输出点分掩码，若为点分掩码则输出“/N”。若掩码中的1不连续，输出“Noto‘g‘ri maska”。" data-stdin="/26">
   <script type="text/plain" class="kod">
 s = input().strip()
   </script>
@@ -1020,7 +1020,7 @@ else:
         print("/" + str(b.count("1")))
   </script></div>
 
-  <div class="w-py" id="py-2" data-title="2 ， 设置验证器" data-desc="三行：IP，掩码 （点）， шлюз. 按顺序检查并删除第一个发现的错误： 错误：掩码不正确， 错误： IP 网络地址， 錯誤： IP 广播地址，  错误：  шлюз在另一个子网上， 错誤： IP 和 шлюз相同. 如果没有错误： OK： IP/前，  шлюз GW." data-stdin="192.168.10.21\n255.255.255.0\n192.168.10.1">
+  <div class="w-py" id="py-2" data-title="2. 配置校验器" data-desc="三行输入：IP、掩码（点分）、网关。按顺序检查，输出发现的第一个错误：“Xato: maska noto‘g‘ri”“Xato: IP — tarmoq manzili”“Xato: IP — broadcast manzil”“Xato: shlyuz boshqa subnetda”“Xato: IP va shlyuz bir xil”。没有错误时输出“OK: IP/prefiks, shlyuz GW”。" data-stdin="192.168.10.21\n255.255.255.0\n192.168.10.1">
   <script type="text/plain" class="kod">
 import ipaddress
 ip = input().strip()
@@ -1052,7 +1052,7 @@ else:
         print(f"OK: {a}/{net.prefixlen}, shlyuz {g}")
   </script></div>
 
-  <div class="w-py" id="py-3" data-title="3. ipconfig 分析器" data-desc="在第一行是n，然后是ipconfig输出的n列. 找到IPv4地址，掩码和 шлюз，并通过SHLYUZ删除IP/prefixs;如果 шлюз空，则IP/prefix，没有 шлюза;如果地址开始于169.254，则APIPA：IP/prefix DHCP未响应. 除掉地址旁边的（Preferred） ." data-stdin="6\nEthernet adapter Ethernet:\n   Connection-specific DNS Suffix  . :\n   Link-local IPv6 Address . . . . . : fe80::8d4f:2a61:c03e:91b7%12\n   IPv4 Address. . . . . . . . . . . : 192.168.10.21(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.10.1">
+  <div class="w-py" id="py-3" data-title="3. ipconfig 分析器" data-desc="第一行是 n，随后是 ipconfig 输出的 n 行。找出 IPv4 地址、掩码和网关，输出“IP/prefiks via SHLYUZ”；网关为空时输出“IP/prefiks, shlyuz yo‘q”；地址以 169.254 开头时输出“APIPA: IP/prefiks — DHCP javob bermadi”。去掉地址旁的“(Preferred)”。" data-stdin="6\nEthernet adapter Ethernet:\n   Connection-specific DNS Suffix  . :\n   Link-local IPv6 Address . . . . . : fe80::8d4f:2a61:c03e:91b7%12\n   IPv4 Address. . . . . . . . . . . : 192.168.10.21(Preferred)\n   Subnet Mask . . . . . . . . . . . : 255.255.255.0\n   Default Gateway . . . . . . . . . : 192.168.10.1">
   <script type="text/plain" class="kod">
 import ipaddress
 n = int(input())
@@ -1086,7 +1086,7 @@ else:
     print(f"{ip}/{p}, shlyuz yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="4 ， IP 冲突检测器" data-desc="n，然后是n行 名字ip （互联网咖啡馆库存）. 在多个设备上重复的每个IP中，输出IP：nom1，nom2 （按数字值增长的顺序排列 IP，以名称的插入顺序）. 如果没有冲突，则无冲突." data-stdin="5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5">
+  <div class="w-py" id="py-4" data-title="4. IP 冲突检测器" data-desc="先输入 n，随后 n 行“nom ip”（某网吧的设备清单）。对每个在多台设备上重复的 IP 输出“IP: nom1, nom2”（IP 按数值升序，名称按输入顺序）。没有冲突时输出“To‘qnashuv yo‘q”。" data-stdin="5\nPC-01 192.168.40.11\nPC-02 192.168.40.12\nKassa 192.168.40.5\nPC-07 192.168.40.11\nPrinter 192.168.40.5">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -1105,7 +1105,7 @@ for ip in sorted(takror, key=ipaddress.ip_address):
     print(f"{ip}: {', '.join(egalar[ip])}")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="5 ， 静态地址计划" data-desc="三行： 网络/前，服务器数 s，打印机数 p. 第一个主机是  门： ...，接下来的是 Server-1： ...， ...， Printer-1： ...，...，剩下的就是最后一个主机是  DHCP：头 - 尾. 如果至少有一个 DHCP 地址没有留下来，那么 只能说&quot;地址不够&quot;." data-stdin="192.168.10.0/24\n2\n3">
+  <div class="w-py" id="py-5" data-title="5. 静态地址规划" data-desc="三行输入：网络/前缀、服务器数量 s、打印机数量 p。第一个主机地址输出“Shlyuz: …”，其后依次“Server-1: …”……“Printer-1: …”……剩余到最后一个主机地址输出“DHCP: boshi - oxiri”。若连一个 DHCP 地址都剩不下，只输出“Manzil yetmaydi”。" data-stdin="192.168.10.0/24\n2\n3">
   <script type="text/plain" class="kod">
 import ipaddress
 net = ipaddress.ip_network(input().strip())
@@ -1133,7 +1133,7 @@ else:
     print(f"DHCP: {xost[k]} - {xost[-1]}")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="6 ，Windows命令生成器" data-desc="三行：接口名称 （可能是空格），IP/前，门. 取出两行：netsh命令 （面膜点） 和PowerShell New-NetIPAddress命令 （名字在副本中）." data-stdin="Ethernet\n192.168.10.21/24\n192.168.10.1">
+  <div class="w-py" id="py-6" data-title="6. Windows 命令生成器" data-desc="三行输入：接口名称（可能含空格）、IP/前缀、网关。输出两行：netsh 命令（点分掩码）和 PowerShell 的 New-NetIPAddress 命令（名称加引号）。" data-stdin="Ethernet\n192.168.10.21/24\n192.168.10.1">
   <script type="text/plain" class="kod">
 import ipaddress
 nom = input().strip()
@@ -1150,7 +1150,7 @@ print(f'netsh interface ipv4 set address name="{nom}" static {iface.ip} {iface.n
 print(f'New-NetIPAddress -InterfaceAlias "{nom}" -IPAddress {iface.ip} -PrefixLength {iface.network.prefixlen} -DefaultGateway {gw}')
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="7 ， Linux 设置：命令和 netplan" data-desc="三行：接口 （eth0），IP/prefix， шлюз. 首先输出三个iproute2命令 （addr add， link set up， route add default），然后---和netplan中的两个行： addresses： [IP/prefixes] 和 via： SHLYUZ" data-stdin="eth0\n192.168.10.5/24\n192.168.10.1">
+  <div class="w-py" id="py-7" data-title="7. Linux 配置：命令与 netplan" data-desc="三行输入：接口（eth0）、IP/前缀、网关。先输出三条 iproute2 命令（addr add、link set up、route add default），然后输出“---”以及 netplan 中的两行：“addresses: [IP/prefiks]”和“via: SHLYUZ”。" data-stdin="eth0\n192.168.10.5/24\n192.168.10.1">
   <script type="text/plain" class="kod">
 dev = input().strip()
 cidr = input().strip()
@@ -1173,14 +1173,14 @@ print(f"via: {gw}")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>标志</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在路由器上 <code>no shutdown</code> 被遗忘的</td><td><code>administratively down</code>计算机无法对 шлюз进行ping</td><td>每个界面配置后 <code>no shutdown</code> 和第 <code>show ip int brief</code></td></tr>
-    <tr><td>在 Linux 中没有写出前： <code>ip addr add 192.168.10.5 dev eth0</code></td><td>地址为 /32 邻居未显示，不能添加默认</td><td><code>192.168.10.5/24</code></td></tr>
-    <tr><td>仅使用Linux <code>ip</code> 根据</td><td>服务器在重新启动时会被关闭</td><td>使用 netplan / nmcli 永久化</td></tr>
-    <tr><td>在 netsh 中错误的接口名称 （<code>Ethernet0</code>)</td><td>不能执行命令</td><td><code>Get-NetAdapter</code> 取一个确切的名字，如果有空格的话，则是副词</td></tr>
-    <tr><td>不能在 PowerShell 管理员模式下打开</td><td><code>Access is denied</code> / 需要升高</td><td>作为管理员运行</td></tr>
-    <tr><td>将外部服务器写入DNS （8.8.8.8）</td><td>互联网运行，没有内部名称 （域名，门户） ;无法访问域名</td><td>内部DNS服务器地址</td></tr>
+    <tr><td>路由器上忘了执行 <code>no shutdown</code></td><td><code>administratively down</code>；电脑 ping 不通网关</td><td>每配好一个接口，执行 <code>no shutdown</code> 和 <code>show ip int brief</code></td></tr>
+    <tr><td>Linux 中漏写前缀：<code>ip addr add 192.168.10.5 dev eth0</code></td><td>地址变成 /32：邻居“看不见”，也无法添加默认路由</td><td><code>192.168.10.5/24</code></td></tr>
+    <tr><td>Linux 只用 <code>ip</code> 命令配置</td><td>重启后服务器没有网络</td><td>用 netplan / nmcli 持久化</td></tr>
+    <tr><td>netsh 中接口名称写错（<code>Ethernet0</code>）</td><td>命令执行失败</td><td>用 <code>Get-NetAdapter</code> 查准名称，有空格时加引号</td></tr>
+    <tr><td>PowerShell 没有以管理员身份打开</td><td><code>Access is denied</code> / “Requires elevation”</td><td>“Run as administrator”</td></tr>
+    <tr><td>DNS 填了外部服务器（8.8.8.8）</td><td>能上互联网，但内部名称（域、门户）无法访问，也无法登录域</td><td>填内部 DNS 服务器地址</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-8" data-bug data-title="Bug hunt： ping 统计分析器" data-desc="输入Windows的ping数据. 如果丢失率为0%，那么连接良好，大于0且小于100，则包丢失：X%，100%没有连接. 该程序有3个错误." data-stdin="    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),">
+  <div class="w-py" id="py-8" data-bug data-title="Bug hunt：ping 统计分析器" data-desc="输入 Windows ping 的统计行。丢包率为0%时输出“Aloqa yaxshi”，大于0且小于100时输出“Paket yo‘qotish: X%”，100%时输出“Aloqa yo‘q”。程序中有3处错误。" data-stdin="    Packets: Sent = 4, Received = 3, Lost = 1 (25% loss),">
   <script type="text/plain" class="kod">
 qator = input()
 qism = qator.split()
@@ -1213,19 +1213,19 @@ else:
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层：办公网络审计</h3>
-    <p>作为银行分支机构的管理员 ，您可以检查所有设备的手动设置.输入：第一行是分支机构LAN和正确的网关 （<code>10.17.24.0/24 10.17.24.1</code>），第二行为n，然后是n行 <code>nom IP/prefiks shlyuz</code>. 每个装置 <b>第一个</b> 检查发现的问题： <span class="xp">+ 60 XP 的时间</span></p>
+    <h3>Boss level：办公网络审计</h3>
+    <p>你作为银行支行的管理员，要检查所有设备手工录入的配置。输入：第一行是支行局域网和正确的网关（<code>10.17.24.0/24 10.17.24.1</code>），第二行是 n，随后 n 行 <code>nom IP/prefiks shlyuz</code>。对每台设备按以下顺序检查，输出发现的<b>第一个</b>问题：<span class="xp">+60 XP</span></p>
     <ol class="num-list">
-      <li>网址不在分支网络上 → <code>名称： 其他</code></li>
-      <li>前不同于LAN前 → <code>nom: maska noto‘g‘ri (/N)</code></li>
-      <li>IP 网络或广播地址 → <code>名称： 服务地址</code></li>
-      <li>IP 值等于一个门户地址 → <code>名称： 门口地址</code></li>
-      <li>锁是不正确的 → <code>名称： 密钥是不正确的</code></li>
-      <li>IP 已在前一个设备上 → <code>nom: to‘qnashuv (oldingi_nom)</code></li>
+      <li>IP 不在支行网段内 → <code>nom: boshqa tarmoq</code></li>
+      <li>前缀与局域网前缀不同 → <code>nom: maska noto‘g‘ri (/N)</code></li>
+      <li>IP 是网络地址或广播地址 → <code>nom: xizmat manzili</code></li>
+      <li>IP 与网关地址相同 → <code>nom: shlyuz manzili band</code></li>
+      <li>网关不正确 → <code>nom: shlyuz noto‘g‘ri</code></li>
+      <li>IP 已被前面的某台设备使用 → <code>nom: to‘qnashuv (oldingi_nom)</code></li>
       <li>否则 → <code>nom: OK</code></li>
     </ol>
-    <p>最后： <code>Xatolar: K</code>. 不仅与前面的 OK或错误设备 IP 的冲突 <b>所有的</b> 现在，我们可以比较一下.</p>
-    <div class="w-py" id="py-9" data-title="分支机构审计" data-stdin="10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254" data-rows="16">
+    <p>最后输出：<code>Xatolar: K</code>。判断冲突时，不要只与前面“OK”或出错设备中的某一类比较，而要与前面的<b>所有</b>设备比较。</p>
+    <div class="w-py" id="py-9" data-title="支行审计" data-stdin="10.17.24.0/24 10.17.24.1\n6\nKassa-1 10.17.24.21/24 10.17.24.1\nKassa-2 10.17.24.22/23 10.17.24.1\nOperator-1 10.17.24.21/24 10.17.24.1\nBankomat 10.17.25.10/24 10.17.25.1\nPrinter 10.17.24.255/24 10.17.24.1\nServer 10.17.24.5/24 10.17.24.254" data-rows="16">
     <script type="text/plain" class="kod">
 import ipaddress
 lan, gw = input().split()
@@ -1273,7 +1273,7 @@ print("Xatolar:", xato)
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"永久地址给Ubuntu服务器的正确方法？","o":["/etc/netplan/*.yaml ga yozib, netplan apply","sudo ip addr add …","ifconfig eth0 …","/etc/hosts ga yozish"],"a":0,"e":"ip va ifconfig faqat joriy seansga; /etc/hosts — nomlar uchun, manzil berish uchun emas."},
    {"q":"在Windows中使用PowerShell安装DNS的cmdlet？","o":["Set-DnsClientServerAddress","New-NetIPAddress -Dns","Set-NetIPInterface -DnsServer","Add-DnsServerForwarder"],"a":0,"e":"添加DnsServerForwarder 的服务器 <b>服务器</b> 而不是为了客户."},
    {"q":"路由器界面 <code>administratively down</code>我们该怎么办？","o":["在界面模式下不关闭","Kabelni almashtirish","重写 ip 地址","reload"],"a":0,"e":"«administratively» — ma’mur o‘chirgan yoki sukut holati; jismoniy muammo emas."},
@@ -1285,25 +1285,25 @@ print("Xatolar:", xato)
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>哪些设备被赋予静态地址，哪些是动态地址，为什么呢？</summary><p>静态路由器，服务器，打印机，摄像头，网络设备 （地址不应该改变）.动态 （DHCP） 用户计算机，笔记本电脑，手机 （经常更换）.</p></details>
-    <details class="qa"><summary>给出Cisco路由器接口的地址序列.</summary><p>enable → configure terminal → interface g0/0 → ip address IP MASKA → no shutdown → end → show ip interface brief → copy running-config startup-config 设置一个接口，然后将它连接到你的服务端. 这是一个非常好的方法</p></details>
-    <details class="qa"><summary>在Linux中，string命令和netplan有什么区别？</summary><p>ip 即时调整正在运行的内核，但在重新加载时会丢失; netplan 是永久的YAML配置，使用netplan apply.</p></details>
-    <details class="qa"><summary>使用netsh和New-NetIPAddress输入一个静态地址.</summary><p><code>netsh interface ipv4 set address name="Ethernet" static 192.168.10.21 255.255.255.0 192.168.10.1</code>; <code>New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1</code>.</p></details>
-    <details class="qa"><summary>一般失败，目的地主机无法访问和请求时间过去了的区别是什么？</summary><p>一般失败 无法发送 （缺陷/错误）; unreachable 说ARP没有回复或路由器没有路径; timed out 数据包已经传出，没有回复.</p></details>
-    <details class="qa"><summary>什么是APIPA地址，你会做些什么？</summary><p>169.254.x.x  DHCP没有响应. 请检查有线/VLAN，DHCP服务，或静态设置范围内的空位.</p></details>
-    <details class="qa"><summary>为什么不能将 8.8.8.8 作为域名计算机的 DNS？</summary><p>外部DNS无法识别内部区域：域名控制器，内部门户网站和文件服务器的名称;域名访问和GPO都失败了.</p></details>
-    <details class="qa"><summary>检查设置的正确顺序是什么？</summary><p>ipconfig/ip addr （设置） → ping自己的网 → ping这个子网络的服务器 → ping外部地址 → nslookup （DNS）.</p></details>
+    <details class="qa"><summary>哪些设备用静态地址，哪些用动态地址，为什么？</summary><p>静态：路由器、服务器、打印机、摄像头、网络设备（地址不能变）。动态（DHCP）：用户电脑、笔记本、手机（数量多、更换频繁）。</p></details>
+    <details class="qa"><summary>说出给 Cisco 路由器接口配置地址的步骤。</summary><p>enable → configure terminal → interface g0/0 → ip address IP MASKA → no shutdown → end → show ip interface brief → copy running-config startup-config。</p></details>
+    <details class="qa"><summary>Linux 中 ip 命令与 netplan 有什么区别？</summary><p>ip 立即配置正在运行的内核，但重启后丢失；netplan 是持久化的 YAML 配置，用 netplan apply 应用。</p></details>
+    <details class="qa"><summary>写出用 netsh 和 New-NetIPAddress 配置静态地址的方法。</summary><p><code>netsh interface ipv4 set address name="Ethernet" static 192.168.10.21 255.255.255.0 192.168.10.1</code>; <code>New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.10.21 -PrefixLength 24 -DefaultGateway 192.168.10.1</code>.</p></details>
+    <details class="qa"><summary>“General failure”“Destination host unreachable”和“Request timed out”有何区别？</summary><p>General failure：根本发不出去（没有网关或网关错误）；unreachable：ARP 无应答，或路由器报告没有路由；timed out：报文发出去了，但没有收到回应。</p></details>
+    <details class="qa"><summary>APIPA 地址意味着什么，你会怎么处理？</summary><p>169.254.x.x 表示 DHCP 没有应答。检查线缆/VLAN、DHCP 服务、作用域中是否还有空闲地址，或改为静态配置。</p></details>
+    <details class="qa"><summary>为什么域内电脑不能把 DNS 设为 8.8.8.8？</summary><p>外部 DNS 不认识内部区域：域控制器、内部门户、文件服务器的名称都解析不了；域登录和 GPO 无法工作。</p></details>
+    <details class="qa"><summary>检查配置的正确顺序是什么？</summary><p>ipconfig/ip addr（查看参数）→ ping 自己的网关 → ping 同一子网的服务器 → ping 外部地址 → nslookup（DNS）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>在Linux系统中，执行网络配置和运行基本服务 （Apache，DNS，DHCP） 的任务.</b> （6 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“在 Linux 系统中配置网络并启动基本服务（Apache、DNS、DHCP）的作业。”</b>（6 学时）。</p>
   <ol class="num-list">
-    <li>在VirtualBox或VMware中，将Ubuntu Server和Windows 10/11虚拟机连接到一个内部网络.</li>
-    <li>根据你选择的地址图，使用netplan对Ubuntu进行静态配置，并使用PowerShell对Windows进行静态配置; <code>ip addr</code>, <code>ip route</code>, <code>ipconfig /all</code> 截图一个屏幕.</li>
-    <li>在 Ubuntu 上使用 Apache （<code>sudo apt install apache2</code>） 并从Windows浏览器登录到服务器的地址. 另一个 （可选）：启动isc-dhcp-server或bind9.</li>
-    <li>报告：命令列表，屏幕截图，一个故意错误 （比如门在另一个子网上） 和它的标志.</li>
+    <li>在 VirtualBox 或 VMware 中把 Ubuntu Server 和 Windows 10/11 虚拟机接到同一个“Internal Network”。</li>
+    <li>按你所分题目的地址规划，用 netplan 给 Ubuntu、用 PowerShell 给 Windows 配置静态地址；截取 <code>ip addr</code>、<code>ip route</code>、<code>ipconfig /all</code> 的屏幕图。</li>
+    <li>在 Ubuntu 上安装 Apache（<code>sudo apt install apache2</code>），然后在 Windows 浏览器中访问服务器地址。附加题（选做）：启动 isc-dhcp-server 或 bind9。</li>
+    <li>报告内容：命令清单、屏幕截图、一处故意制造的错误（例如网关位于其他子网）及其症状。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Tarmoq 192.168.21.0/24: Ubuntu .10, Windows .101, shlyuz .1, DNS .10.",
@@ -1320,24 +1320,24 @@ print("Xatolar:", xato)
    "Tarmoq 192.168.64.0/23: Ubuntu 192.168.64.4, Windows 192.168.65.44, shlyuz 192.168.64.1, DNS 192.168.64.4."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>Ubuntu netplan 和 Windows PowerShell 的设置是正确的，即使重新启动也能工作</td><td>2</td></tr>
-    <tr><td>验证： ping （门户，邻居）， nslookup， Apache页面已打开</td><td>1</td></tr>
-    <tr><td>正确解释了指定错误及其标志</td><td>1</td></tr>
-    <tr><td>完整报告：命令，截图和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>Ubuntu netplan 和 Windows PowerShell 配置正确，重启后依然有效</td><td>2</td></tr>
+    <tr><td>验证：ping（网关、邻居）、nslookup、Apache 页面能打开</td><td>1</td></tr>
+    <tr><td>正确解释了故意制造的错误及其症状</td><td>1</td></tr>
+    <tr><td>报告完整：命令、截图、结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>四个选项</b>每一个IP，掩码，网关和DNS的错误都会产生不同的代码.</div>
-    <div><b>在Cisco</b>接口 → ip 地址 → <b>没有关闭</b> → 显示 ip int简报 → 复制运行开始</div>
-    <div><b>在Linux中</b>ip addr 添加IP/前， ip链接设置， ip路由添加默认; 常规的netplan.</div>
-    <div><b>在Windows中</b>netsh 或 New-NetIPAddress + Set-DnsClientServerAddress; 在管理员权限下.</div>
-    <div><b>检查时间</b>ipconfig → ping到口 → ping到相邻的 → nslookup</div>
-    <div><b>阅读邮件</b>总失败，不可到达，时间过去了，不存在的域名.</div>
-    <div><b>自动化使用</b>验证器，ipconfig解析器，冲突检测器和审核脚本可以替代手动的验证.</div>
+    <div><b>四个参数</b>IP、掩码、网关、DNS——每一项配错都有各自的症状。</div>
+    <div><b>Cisco</b>interface → ip address → <b>no shutdown</b> → show ip int brief → copy run start。</div>
+    <div><b>Linux</b>ip addr add IP/prefiks、ip link set up、ip route add default；持久化用 netplan。</div>
+    <div><b>Windows</b>netsh 或 New-NetIPAddress + Set-DnsClientServerAddress；需要管理员权限。</div>
+    <div><b>检查</b>ipconfig → ping 网关 → ping 邻居 → nslookup。</div>
+    <div><b>读懂提示</b>General failure、unreachable、timed out、Non-existent domain——原因各不相同。</div>
+    <div><b>自动化</b>校验器、ipconfig 分析器、冲突检测器和审计脚本可以代替手工检查。</div>
   </div>
 </section>
 <section class="final" id="natija">

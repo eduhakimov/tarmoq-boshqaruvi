@@ -612,7 +612,7 @@ h2{letter-spacing:.01em}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html">
 </head>
 <body data-prog="tmb">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "tmb", "title": "实施网络监控与诊断", "lead": "今天你是NOC值班员。你手上有从大学工作站抓取的数据包文件、ping结果、SNMP计数器和Nagios。任务：用Wireshark过滤器找到所需数据包，计算链路负载和抖动，编写自己的Nagios插件，并制作一个回答“到底哪台设备坏了？”的分析器。", "duration": "2 个学时（80 分钟）", "goals": ["能够编写Wireshark显示过滤器（地址、端口、标志、协议字段、逻辑运算）并筛选出所需数据包", "能够在数据包列表中找出DNS错误、TCP重传、端口扫描和未加密的密码", "能够根据ping结果计算丢包、平均时延和抖动", "能够根据SNMP ifInOctets计数器计算链路负载（考虑Counter32溢出回绕）", "能够按Nagios插件格式（状态、perfdata、退出码）编写检查脚本", "能够根据设备依赖关系区分根本故障（DOWN）和连带后果（UNREACHABLE）"], "plan": ["实施网络监控与诊断"], "file": "16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "amaliy", "num": 16, "prog": "tmb", "title": "实施网络监控与诊断", "lead": "今天你是NOC值班员。你手上有从大学工作站抓取的数据包文件、ping结果、SNMP计数器和Nagios。任务：用Wireshark过滤器找到所需数据包，计算链路负载和抖动，编写自己的Nagios插件，并制作一个回答“到底哪台设备坏了？”的分析器。", "duration": "2 个学时（80 分钟）", "goals": ["编写Wireshark显示过滤器（地址、端口、标志、协议字段、逻辑运算）并筛选出所需数据包", "在数据包列表中找出DNS错误、TCP重传、端口扫描和未加密的密码", "根据ping结果计算丢包、平均时延和抖动", "根据SNMP ifInOctets计数器计算链路负载（考虑Counter32溢出回绕）", "按Nagios插件格式（状态、perfdata、退出码）编写检查脚本", "根据设备依赖关系区分根本故障（DOWN）和连带后果（UNREACHABLE）"], "plan": ["实施网络监控与诊断"], "file": "16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">>_</span><span>计算机网络管理</span></a>
@@ -643,12 +643,12 @@ h2{letter-spacing:.01em}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够编写Wireshark显示过滤器（地址、端口、标志、协议字段、逻辑运算）并筛选出所需数据包</li><li>能够在数据包列表中找出DNS错误、TCP重传、端口扫描和未加密的密码</li><li>能够根据ping结果计算丢包、平均时延和抖动</li><li>能够根据SNMP ifInOctets计数器计算链路负载（考虑Counter32溢出回绕）</li><li>能够按Nagios插件格式（状态、perfdata、退出码）编写检查脚本</li><li>能够根据设备依赖关系区分根本故障（DOWN）和连带后果（UNREACHABLE）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>实施网络监控与诊断</li></ol></div></div><div class="pyto"><p>在Wireshark上，不要试图查看"所有内容"，在万个数据包中只有5个问题.首先假设 （DNS失效），然后过 （<code>dns.flags.rcode != 0</code>），然后是结论.</p></div></section>
-<div class="hook"><b class="q">服务器，网络还是DNS？</b><p>每天都会有这样的抱怨，每天管理员们都在争辩："网络不错"，"服务器不好". 只有证据可以证明这一点：包文件，ping数据，SNMP图表. 今天我们将练习收集和阅读这些证据，就像一个法庭审讯一样，只是为了网络.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>编写Wireshark显示过滤器（地址、端口、标志、协议字段、逻辑运算）并筛选出所需数据包</li><li>在数据包列表中找出DNS错误、TCP重传、端口扫描和未加密的密码</li><li>根据ping结果计算丢包、平均时延和抖动</li><li>根据SNMP ifInOctets计数器计算链路负载（考虑Counter32溢出回绕）</li><li>按Nagios插件格式（状态、perfdata、退出码）编写检查脚本</li><li>根据设备依赖关系区分根本故障（DOWN）和连带后果（UNREACHABLE）</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>实施网络监控与诊断</li></ol></div></div><div class="pyto"><p>不要试图在 Wireshark 里“看遍一切”——10 000 个数据包里，有问题的只有 5 个。先提出假设（“DNS 不工作”），再加过滤器（<code>dns.flags.rcode != 0</code>），最后得出结论。</p></div></section>
+<div class="hook"><b class="q">“HEMIS 很慢”——该怪谁：服务器、网络还是 DNS？</b><p>这样的投诉天天有，管理员们也天天争论：“网络没问题”“服务器没问题”。能结束争论的只有证据：抓包文件、ping 统计、SNMP 图表。今天我们就练习收集和解读这些证据——就像司法鉴定，只不过对象是网络。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Display filter","d":"Wireshark’da ushlangan paketlarni ko‘rsatish filtri: <code>ip.addr == 10.10.20.45 &amp;&amp; tcp.port == 443</code>."},
    {"t":"TCP retransmission","d":"Javob (ACK) kelmagani uchun qayta yuborilgan segment. Ko‘p bo‘lsa — yo‘qotish, tiqilish yoki nosoz kanal."},
@@ -664,14 +664,14 @@ h2{letter-spacing:.01em}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表 16.1 . 显示过器语法概述</div>
+  <div class="table-wrap"><div class="cap">表 16.1 显示过滤器语法简表</div>
   <table><thead><tr><th>元素</th><th>写法</th><th>示例</th></tr></thead><tbody>
     <tr><td>协议</td><td>名称</td><td><code>dns</code>, <code>arp</code>, <code>icmp</code>, <code>http</code>, <code>tls</code>, <code>dhcp</code></td></tr>
     <tr><td>比较</td><td><code>==  !=  &gt;  &lt;  &gt;=  &lt;=</code> （或根据 <code>eq ne gt lt</code>)</td><td><code>tcp.dstport == 443</code>, <code>frame.len &gt; 1000</code></td></tr>
-    <tr><td>逻辑表示</td><td><code>&amp;&amp; || !</code>（或<code>and or not</code>）、括号</td><td><code>dns || (icmp &amp;&amp; ip.src == 8.8.8.8)</code></td></tr>
+    <tr><td>逻辑</td><td><code>&amp;&amp; || !</code>（或<code>and or not</code>）、括号</td><td><code>dns || (icmp &amp;&amp; ip.src == 8.8.8.8)</code></td></tr>
     <tr><td>地址/网络</td><td>IP 或 CIDR</td><td><code>ip.addr == 10.10.20.0/24</code></td></tr>
-    <tr><td>文本</td><td>在邻里， <code>contains</code></td><td><code>dns.qry.name contains "adu"</code></td></tr>
-    <tr><td>标签：</td><td>1/0</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
+    <tr><td>文本</td><td>用引号，<code>contains</code></td><td><code>dns.qry.name contains "adu"</code></td></tr>
+    <tr><td>标志位</td><td>1/0</td><td><code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></td></tr>
     <tr><td>分析字段</td><td>mavjudligi</td><td><code>tcp.analysis.retransmission</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
@@ -682,20 +682,20 @@ h2{letter-spacing:.01em}
   </script></div>
 </section>
 
-<section class="sec" data-toc="监测和诊断" data-sub="实践课 16">
+<section class="sec" data-toc="监控与诊断" data-sub="实践课 16">
   <h2>实施网络监控与诊断</h2>
-  <p class="lead-p">操作包括四个部分： （1） 包分析， （2） 主动测量ping统计， （3） 无源测量SNMP计算器， （4） 自动检查 Nagios插件和因果分析.</p>
+  <p class="lead-p">实践分四个部分：(1) 数据包分析；(2) 主动测量——ping 统计；(3) 被动测量——SNMP 计数器；(4) 自动检查——Nagios 插件与原因分析。</p>
 
-  <h3>模范任务 1 ， 下载包</h3>
+  <h3>示例任务 1：抓包</h3>
   <ol class="steps">
-    <li><div class="st-title">选择一个接口</div><p>主窗口上的 Wireshark → 活跃的接口 （以太网或 Wi-Fi ，图形是动的）. 在服务器上： <code>tcpdump -D</code> 现在，我们可以从列表中删除.</p></li>
-    <li><div class="st-title">捕获过器 （可选）</div><p>只有需要的流量： <code>host 10.10.20.45</code>. 这样可以缩小文件大小.</p></li>
-    <li><div class="st-title">复制问题</div><p>当抓取被禁用时，用户会执行有问题的操作 （打开网站，访问网站）. 然后按下停止键， 文件 → 保存为 → <code>hemis_sekin.pcapng</code>.</p></li>
-    <li><div class="st-title">分析</div><p>显示过器，统计数据 → 会话 （谁在说得最多），统计数据 → I/O图表，分析 → 专家信息 （转播，错误）.</p></li>
+    <li><div class="st-title">选择接口</div><p>Wireshark → 在主界面选择活动接口（折线图在“跳动”的 Ethernet 或 Wi-Fi）。服务器上则从 <code>tcpdump -D</code> 列表中选。</p></li>
+    <li><div class="st-title">捕获过滤器（可选）</div><p>只抓需要的流量：<code>host 10.10.20.45</code>。这样文件会小很多。</p></li>
+    <li><div class="st-title">复现问题</div><p>在抓包进行时，让用户做出问题操作（打开网站、登录）。然后点 Stop，File → Save As → <code>hemis_sekin.pcapng</code>。</p></li>
+    <li><div class="st-title">分析</div><p>显示过滤器、Statistics → Conversations（谁通信最多）、Statistics → I/O Graph、Analyze → Expert Information（重传、错误）。</p></li>
   </ol>
 
-  <h3>实验室：Wireshark过器训练</h3>
-  <p>下面是工作站 <code>10.10.20.45</code> 编写一个显示过器在过区中，然后 <kbd>Enter</kbd> 按一下 （格子是绿色的，语法正确的，红色的错误）. 点击一个包打开它的层. 下面8个任务：将你的过器输入到你想要的数据库 <b>这就是</b> 如果等于，任务就完成了.</p>
+  <h3>实验：Wireshark 过滤器练习器</h3>
+  <p>下面是从工作站 <code>10.10.20.45</code> 抓取的 35 个数据包。在过滤框中输入显示过滤器并按 <kbd>Enter</kbd>（输入框变绿表示语法正确，变红表示有误）。点击某个数据包可展开它的各层。下面有 8 道任务：过滤结果与要求的数据包集合<b>完全</b>一致才算完成。</p>
   <div class="card" id="a16-ws">
     <style>
       #a16-ws .a16-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -717,11 +717,11 @@ h2{letter-spacing:.01em}
       #a16-ws .a16-tasks li.ok{border-color:var(--ok);background:rgba(52,211,153,.08)}
       #a16-ws .a16-cnt{font:600 12px var(--f-mono);color:var(--muted)}
     </style>
-    <div class="a16-f"><span style="font:700 13px var(--f-mono)">过器：</span><input class="a16-in" spellcheck="false" placeholder="例如： dns" aria-label="显示过器"><button class="btn sm primary a16-ap" type="button">应用</button><button class="btn sm a16-cl" type="button">清除</button></div>
+    <div class="a16-f"><span style="font:700 13px var(--f-mono)">过滤器：</span><input class="a16-in" spellcheck="false" placeholder="例如：dns" aria-label="显示过滤器"><button class="btn sm primary a16-ap" type="button">应用</button><button class="btn sm a16-cl" type="button">清除</button></div>
     <div class="a16-msg"></div>
-    <div class="a16-wrap"><table><thead><tr><th>没有.</th><th>时间：</th><th>时间 Source</th><th>目的地</th><th>协议：</th><th>长度：</th><th>其他：</th></tr></thead><tbody></tbody></table></div>
+    <div class="a16-wrap"><table><thead><tr><th>没有.</th><th>Time</th><th>Source</th><th>Destination</th><th>Protocol</th><th>Length</th><th>Info</th></tr></thead><tbody></tbody></table></div>
     <div class="a16-cnt"></div>
-    <div class="a16-det">点击该行以查看包装详情.</div>
+    <div class="a16-det">点击某一行查看数据包详情。</div>
     <ul class="a16-tasks"></ul>
   </div>
   <script>
@@ -843,10 +843,10 @@ h2{letter-spacing:.01em}
     render(); tasks();
   })();
   </script>
-  <div class="callout warn"><span class="ct">发现的意义</span><p>隐藏在训练器文件中的三个严重问题： （1） <code>eski-portal.adu.uz</code> 通过HTTP提供密码 <b>打开的</b> 接收到的信息必须转移至 HTTPS; （2） <code>10.10.20.77</code> 内网端口扫描器 （受损的计算机或有疑问的学生） 安全事件; （3） SNMP v2c <code>public</code> 而DNS错误和重定向可能是技术原因导致的"缓慢".</p></div>
+  <div class="callout warn"><span class="ct">这些发现意味着什么</span><p>练习器的文件里藏着三个严重问题：(1) <code>eski-portal.adu.uz</code> 通过 HTTP <b>明文</b>接收密码——必须改用 HTTPS；(2) <code>10.10.20.77</code> 是内网里的端口扫描器（中毒的电脑或“好奇”的学生）——属于安全事件；(3) SNMP v2c 使用 <code>public</code> community 运行。而 DNS 错误和重传可能就是“速度慢”投诉的技术原因。</p></div>
 
-  <h3>模范任务 2 ， 平局统计和 jitter</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; ping -n 6 10.10.1.10 没有</span></div><pre>Reply from 10.10.1.10: bytes=32 time=12ms TTL=63
+  <h3>示例任务 2：ping 统计与抖动</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>C:\&gt; ping -n 6 10.10.1.10</span></div><pre>Reply from 10.10.1.10: bytes=32 time=12ms TTL=63
 Reply from 10.10.1.10: bytes=32 time=48ms TTL=63
 Request timed out.
 Reply from 10.10.1.10: bytes=32 time=15ms TTL=63
@@ -857,8 +857,8 @@ Ping statistics for 10.10.1.10:
     Packets: Sent = 6, Received = 5, Lost = 1 (16% loss),
 Approximate round trip times in milli-seconds:
     Minimum = 12ms, Maximum = 48ms, Average = 25ms</pre></div>
-  <p>虽然Windows会显示平均延迟，但 <b>这样</b>平均25秒听起来不错，但是12 → 48 → 15 → 40个跳跃会导致视频课程的损失.</p>
-  <div class="w-py" id="py-1" data-title="在线分析器" data-desc="第一个行是N，接下来是N个行：RTT （ms，整数或分数） 或 timeout.输出： 1） 发送： N，接收： K，丢失： X% （X  1位室精度）; 2） RTT min/average/max： a/b/c ms （每个1位室）; 3） Jitter： j ms 接收的连续 RTT 分值模块平均值 （1;接收为0.0如果少于2位室）. 如果k=0，那么23行是没有答案的." data-stdin="6\n12\n48\ntimeout\n15\n40\n13" data-rows="14">
+  <p>Windows 会给出平均延迟，却不给出<b>抖动</b>。平均 25 ms 看起来不错，但 12 → 48 → 15 → 40 这样的跳变会让视频课“卡顿”。抖动要靠你自己计算。</p>
+  <div class="w-py" id="py-1" data-title="ping 分析器" data-desc="第一行是 N，随后 N 行：RTT（ms，整数或小数）或“timeout”。输出：1)“Yuborildi: N, qabul: K, yo‘qotish: X%”（X 保留 1 位小数）；2)“RTT min/o‘rtacha/max: a/b/c ms”（各保留 1 位小数）；3)“Jitter: j ms”——相邻两次收到的 RTT 之差的绝对值的平均数（保留 1 位小数；收到少于 2 个时为 0.0）。若 K = 0，用“Javob yo‘q”代替第 2–3 行。" data-stdin="6\n12\n48\ntimeout\n15\n40\n13" data-rows="14">
   <script type="text/plain" class="kod">
 n = int(input())
 rtt = []
@@ -891,13 +891,13 @@ else:
     print(f"Jitter: {j:.1f} ms")
   </script></div>
 
-  <h3>模拟任务 3. 从SNMP计算器上加载频道</h3>
-  <p>监控系统每5分钟一次 <code>ifInOctets</code> 请问负载量 = （两个尺寸之间的字节差 × 8） / （时间差 × 频道速度）. 微妙点： <b>在 Counter32</b> 4 294 967 在295之后返回0 在1Gbps频道上，如果负载很高，这可能会每半分钟发生一次！所以在快速的频道中，64位 <code>ifHCInOctets</code> 它们是：</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>$ snmpget （两个尺寸，间隔300秒）</span></div><pre>$ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
+  <h3>示例任务 3：由 SNMP 计数器计算链路负载</h3>
+  <p>监控系统每 5 分钟读取一次 <code>ifInOctets</code>。负载 =（两次测量的字节差 × 8）/（时间差 × 链路速率）。有个细节：<b>Counter32</b> 超过 4 294 967 295 后会归零——在高负载的 1 Gbit/s 链路上，大约每半分钟就可能发生一次！所以高速链路使用 64 位的 <code>ifHCInOctets</code>。</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>$ snmpget（两次测量，间隔 300 s）</span></div><pre>$ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
 IF-MIB::ifInOctets.1 = Counter32: 3897712345      <span class="tc"># t = 0 s</span>
 $ snmpget -v2c -c NOC_ro 10.10.0.254 IF-MIB::ifInOctets.1
 IF-MIB::ifInOctets.1 = Counter32: 1102345678      <span class="tc"># t = 300 s — kichraydi?! hisoblagich to‘lib qaytgan</span></pre></div>
-  <div class="w-py" id="py-2" data-title="频道负载计算器" data-desc="输入：第 1 行是通道速度 （Mbit/s）;第 2 行是t1c1 （秒和ifInOctets）;第 3 行是t2c2. 如果 c2 &lt; 如果 c1 值，Counter32 的结果是满分：差异=c2 + 2**32 − c1.输出： 加载： X% （1 个房间） 和状态： 90 或以上  关键  70或以上 警告 否则OK." data-stdin="100\n0 3897712345\n300 1102345678">
+  <div class="w-py" id="py-2" data-title="链路负载计算器" data-desc="输入：第 1 行——链路速率（Mbit/s）；第 2 行——“t1 c1”（秒和 ifInOctets）；第 3 行——“t2 c2”。如果 c2 &lt; c1，说明 Counter32 已溢出回绕：差值 = c2 + 2**32 − c1。输出：“Yuklama: X%”（保留 1 位小数）和状态：90 及以上为“CRITICAL”，70 及以上为“WARNING”，否则为“OK”。" data-stdin="100\n0 3897712345\n300 1102345678">
   <script type="text/plain" class="kod">
 tezlik = float(input())          # Mbit/s
 t1, c1 = map(int, input().split())
@@ -921,16 +921,16 @@ else:
     print("OK")
   </script></div>
 
-  <h3>模范任务 4. 为纳吉奥斯提供服务</h3>
+  <h3>示例任务 4：向 Nagios 添加服务</h3>
   <ol class="steps">
-    <li><div class="st-title">检查是否有插件</div><p><code>ls /usr/local/nagios/libexec/</code> check_ping， check_http， check_disk， check_snmp... 如果没有的话，你自己写 （下面的练习）.</p></li>
+    <li><div class="st-title">检查插件是否存在</div><p><code>ls /usr/local/nagios/libexec/</code>——check_ping、check_http、check_disk、check_snmp……没有的话就自己写（见下面的练习）。</p></li>
     <li><div class="st-title">定义命令</div><p><code>define command { command_name check_disk_remote  command_line $USER1$/check_by_ssh -H $HOSTADDRESS$ -C "/usr/lib/nagios/plugins/check_disk -w 20% -c 10% -p /" }</code></p></li>
     <li><div class="st-title">定义服务</div><p><code>define service { host_name HEMIS-SRV  service_description Disk /  check_command check_disk_remote }</code></p></li>
     <li><div class="st-title">检查语法并重新加载</div><p><code>/usr/local/nagios/bin/nagios -v /usr/local/nagios/etc/nagios.cfg</code> → 总错误： 0 → <code>systemctl reload nagios</code>.</p></li>
   </ol>
 
   <h3>测试：先预测，再验证</h3>
-  <div class="w-trials" data-title="预测过结果"><script type="application/json">
+  <div class="w-trials" data-title="预测过滤结果"><script type="application/json">
   [{"t":"ip.addr va ARP","task":"<p>Trenajorda <code>ip.addr == 10.10.20.45</code> filtrini qo‘llang.</p>","predict":{"q":"5- va 6-ARP paketlari (Who has 10.10.20.1? Tell 10.10.20.45) ko‘rinadimi?","o":["Ha","Yo‘q"],"a":1},"result":"Yo‘q","why":"ARP — IP paket emas, unda ip.addr maydoni yo‘q. ARP manzillari uchun alohida maydonlar bor (Wireshark’da <code>arp.src.proto_ipv4</code>).","more":"DHCP Discover ham ko‘rinmaydi: uning manbasi hali 0.0.0.0."},
    {"t":"!= ning ma’nosi","task":"<p>Filtr: <code>dns.flags.rcode != 0</code>.</p>","predict":{"q":"Nechta paket ko‘rinadi?","o":["2","3","6","32"],"a":0},"result":"2 ta (No such name va Server failure)","why":"So‘rovlarda rcode = 0, muvaffaqiyatli javobda ham 0. DNS bo‘lmagan paketlarda bu maydon umuman yo‘q — ular chiqmaydi.","more":"<code>!(dns.flags.rcode == 0)</code> esa DNS bo‘lmagan barcha paketlarni ham ko‘rsatardi — farqni sinab ko‘ring."},
    {"t":"Skaner natijasi","task":"<p>Filtr: <code>ip.src == 10.10.1.10 &amp;&amp; ip.dst == 10.10.20.77</code>.</p>","predict":{"q":"Qaysi port ochiq ekanini aniqlaysizmi?","o":["22 ochiq (SYN, ACK), 23 yopiq (RST)","Hamma portlar ochiq","Hamma yopiq","Aniqlab bo‘lmaydi"],"a":0},"result":"22 — ochiq, 23 — yopiq, 3389 — javob yo‘q (firewall jim tashlagan)","why":"SYN-ACK — port tinglayapti; RST — port yopiq; javobsizlik — filtrlangan.","more":"Nmap aynan shu mantiq bilan open/closed/filtered deb belgilaydi."}]
@@ -939,9 +939,9 @@ else:
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">18：在Wireshark的8个任务 （自动检查） 下面是911个任务.</p>
+  <p class="lead-p">1–8：Wireshark 练习器中的 8 道任务（自动检查）。下面是第 9–11 题。</p>
 
-  <div class="w-py" id="py-3" data-title="9 ， 您自己的Nagios插件： check_disk" data-desc="输入：第1行部分 （例如 /），第2行占比 （整数），第3行W C边界. 状态： band ≥ C  CRITICAL （代码 2），band ≥ W  WARNING （1），否则OK （0）. 如果 band 不在 0100 或 W ≥ C，那么是  UNKNOWN （3），并且文本为 DISK UNKNOWN - 不正确的参数. 输出： 1 行 DISK HOLAT - SEPTION N% used.使用=N%;W;C， 2 行 退出代码." data-stdin="/\n87\n80 90">
+  <div class="w-py" id="py-3" data-title="9. 自己编写 Nagios 插件：check_disk" data-desc="输入：第 1 行——分区（例如 /），第 2 行——已用百分比（整数），第 3 行——阈值“W C”。状态：已用 ≥ C 为 CRITICAL（代码 2），已用 ≥ W 为 WARNING（1），否则 OK（0）。若已用不在 0–100 范围内或 W ≥ C，则为 UNKNOWN（3），文本为“DISK UNKNOWN - noto‘g‘ri parametr”。输出：第 1 行“DISK HOLAT - BO‘LIM N% used | used=N%;W;C”，第 2 行“exit KOD”。" data-stdin="/\n87\n80 90">
   <script type="text/plain" class="kod">
 bolim = input()
 band = int(input())
@@ -966,11 +966,11 @@ else:
     print(f"exit {kod}")
   </script></div>
 
-  <div class="w-match" data-title="10. 症状 → 第一次检查"><script type="application/json">
+  <div class="w-match" data-title="10. 症状 → 首先检查什么"><script type="application/json">
   [["Kompyuter 169.254.x.x manzil olgan","DHCP: Wireshark’da dhcp filtri — Offer kelyaptimi?"],["Sayt nomi ochilmaydi, IP bilan ochiladi","dns.flags.rcode != 0 va DNS server javobi"],["Fayl ko‘chirish juda sekin, ping normal","tcp.analysis.retransmission va interfeys xatolari"],["Kanal grafigi 95% da «tekis» turibdi","NetFlow/Conversations: kim yuklayapti"],["Ovozli qo‘ng‘iroqda so‘zlar «yutilmoqda»","Jitter va paket yo‘qotish (IP SLA, ping seriyasi)"],["Server jurnalida tunda ko‘p ulanish urinishlari","tcp.flags.syn == 1 && tcp.flags.ack == 0 — skaner/brute force"]]
   </script></div>
 
-  <div class="w-order" data-title="11 . 添加新主机的Nagios程序" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
+  <div class="w-order" data-title="11. 向 Nagios 添加新主机的步骤" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
   ["Qurilmada SNMP/agentni yoqish va monitoring serveriga ACL bilan ruxsat berish","Plaginni qo‘lda ishga tushirib sinash (check_snmp -H … -o …)","define host va define service bloklarini .cfg fayliga yozish","nagios -v nagios.cfg bilan konfiguratsiyani tekshirish (Total Errors: 0)","Nagios xizmatini qayta yuklash (systemctl reload nagios)","Veb-interfeysda holat OK ekanini va ogohlantirish kontaktlarini tekshirish"]
   </script></div>
 </section>
@@ -978,21 +978,21 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>ip.addr = 10.10.20.45</code> （一个=）</td><td>旧版本的语法错误</td><td><code>==</code> 或根据 <code>eq</code></td></tr>
-    <tr><td><code>tcp.port == 80 || 443</code></td><td>443被误解为一个单独的条件</td><td><code>tcp.port == 80 || tcp.port == 443</code>或<code>tcp.port in {80 443}</code></td></tr>
-    <tr><td>在Switch的普通端口上运行Wireshark，等待其他人的流量</td><td>只有您的流量和广播可见</td><td>镜像SPAN/端口或TAP</td></tr>
-    <tr><td>忽略Counter32的满值</td><td>图表上出现负或大跳跃</td><td>包装修复或64位 <code>ifHCInOctets</code></td></tr>
-    <tr><td>只有文本返回，没有输出代码</td><td>显示所有内容为 OK</td><td>返回 0/1/2/3 的代码</td></tr>
-    <tr><td>每个故障装置的单独信号</td><td>关闭核心交换机时发送 200 条短信</td><td>父母/子女关系： 压制 UNREACHABLE 的消息</td></tr>
+    <tr><td><code>ip.addr = 10.10.20.45</code>（只写一个“=”）</td><td>在旧版本中是语法错误</td><td><code>==</code> 或 <code>eq</code></td></tr>
+    <tr><td><code>tcp.port == 80 || 443</code></td><td>“443”会被错误地当成一个单独的条件</td><td><code>tcp.port == 80 || tcp.port == 443</code>或<code>tcp.port in {80 443}</code></td></tr>
+    <tr><td>在交换机普通端口上运行 Wireshark，指望看到别人的流量</td><td>只能看到自己的流量和广播</td><td>使用 SPAN/端口镜像或 TAP</td></tr>
+    <tr><td>不考虑 Counter32 溢出回绕</td><td>图表上出现负值或巨大的尖峰</td><td>做回绕修正，或改用 64 位的 <code>ifHCInOctets</code></td></tr>
+    <tr><td>Nagios 插件只返回文本，没有退出码</td><td>一切看起来都是 OK</td><td>返回代码 0/1/2/3</td></tr>
+    <tr><td>每台故障设备单独报警</td><td>核心交换机一挂——200 条短信</td><td>设置父子依赖：抑制 UNREACHABLE 消息</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 主因分析师</h3>
-    <p>到了凌晨2点14分，我们收到监控系统的数十个警报.哪一个是真正的故障？ <code>qurilma ota</code> （如果没有父亲） <code>-</code>） 然后是M和M的不响应设备 . 对于每一个不响应设备 （按序列）：如果其父也没有响应 <code>X: UNREACHABLE (sabab: Y)</code>在这里 ， Y  是父链中的 <b>最大的</b> 不响应的设备; 否则 <code>X: DOWN</code>. 最后 <code>Asosiy nosozliklar: K</code> （下载数） <span class="xp">+ 60 XP 的时间</span></p>
-    <div class="w-py" id="py-4" data-title="根原因分析" data-stdin="6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW" data-rows="16">
+    <h3>Boss level：根本原因分析器</h3>
+    <p>凌晨 02:14，监控系统一下子发来几十条告警。哪一条才是真正的故障？拓扑：N 行 <code>qurilma ota</code>（没有父设备则写 <code>-</code>）。然后是 M 和 M 台无应答的设备。对每台无应答设备（按输入顺序）：如果它的父设备也无应答——<code>X: UNREACHABLE (sabab: Y)</code>，其中 Y 是朝父设备方向链路上<b>最上层</b>的无应答设备；否则——<code>X: DOWN</code>。最后输出 <code>Asosiy nosozliklar: K</code>（DOWN 的数量）。<span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-4" data-title="根因分析器" data-stdin="6\nCORE -\nBINO1-SW CORE\nBINO2-SW CORE\nLAB-SW BINO1-SW\nWIFI-AP1 BINO2-SW\nHEMIS-SRV CORE\n4\nLAB-SW\nBINO1-SW\nWIFI-AP1\nBINO2-SW" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 ota = {}
@@ -1030,7 +1030,7 @@ print(f"Asosiy nosozliklar: {asosiy}")
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"Faqat 443-portdagi TCP trafikini ko‘rsatuvchi display filtr?","o":["tcp.port == 443","port 443","tcp port 443","tcp.443"],"a":0,"e":"Qolganlari — capture (BPF) sintaksisi yoki xato."},
    {"q":"RTT’lar: 10, 30, 20 ms. Jitter (qo‘shni ayirmalar o‘rtachasi)?","o":["15 ms","20 ms","10 ms","30 ms"],"a":0,"e":"|30−10| = 20, |20−30| = 10, o‘rtacha 15."},
    {"q":"100 Mbit/s kanalda 60 s ichida 450 000 000 bayt o‘tdi. Yuklama?","o":["60%","45%","75%","6%"],"a":0,"e":"450e6 × 8 / (60 × 100e6) = 0,6."},
@@ -1042,49 +1042,49 @@ print(f"Asosiy nosozliklar: {asosiy}")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>解释如何在Wireshark中拦截数据包.</summary><p>选择界面 → （可选） capture filter → 开始捕获 → 重复问题 → 停止和保存 （.pcapng） → 使用显示过器，统计数据和专家信息进行分析</p></details>
-    <details class="qa"><summary>如何在 Wireshark 中确定端口扫描？</summary><p>短时间内从一个源到多个端口 SYN （无ACK）： <code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>，然后是Statistics → Conversations/Endpoints.</p></details>
-    <details class="qa"><summary>多 TCP 转发意味着什么？</summary><p>丢失数据包：入的通道，故障的电缆/端口 （CRC），Wi-Fi干扰或接收器过载.</p></details>
-    <details class="qa"><summary>什么是晶体，它是如何计算的？</summary><p>延迟的变化;简单地说，是连续RTT差异模块的平均值. 这会影响音频/视频质量.</p></details>
-    <details class="qa"><summary>如何计算SNMP计量器的加载？</summary><p>（c2 − c1） × 8 / （（t2 − t1） × 速度） × 100%; c2 &lt; 如果c1是Counter32，加上232.</p></details>
-    <details class="qa"><summary>那么，那个Nagios插件是如何工作的？</summary><p>执行检查，输出一系列状态文本 （含完整数据），并返回状态以03的输出代码.</p></details>
-    <details class="qa"><summary>下面和不可思议的区别在哪里？</summary><p>DOWN 主机本身没有响应，并且其父正在工作; UNREACHABLE 主机的路径 （母设备） 不在工作，它可能是健康的.</p></details>
-    <details class="qa"><summary>在 Capture 文件中可以发现哪些安全问题？</summary><p>开放的密码 （HTTP，FTP，Telnet），SNMP社区，扫描，未知外部地址连接，ARP欺诈的标志.</p></details>
+    <details class="qa"><summary>说明在 Wireshark 中抓包的步骤。</summary><p>选择接口 →（可选）捕获过滤器 → 开始抓包 → 复现问题 → 停止并保存（.pcapng）→ 用显示过滤器、Statistics 和 Expert Information 分析。</p></details>
+    <details class="qa"><summary>在 Wireshark 中如何发现端口扫描？</summary><p>短时间内同一来源向大量端口发送 SYN（不带 ACK）：<code>tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code>，再查看 Statistics → Conversations/Endpoints。</p></details>
+    <details class="qa"><summary>大量 TCP 重传说明什么？</summary><p>丢包：链路拥塞、网线/端口故障（CRC）、Wi-Fi 干扰或接收端过载。</p></details>
+    <details class="qa"><summary>什么是抖动，如何计算？</summary><p>延迟的波动程度；简单算法是取相邻 RTT 之差绝对值的平均数。它影响语音/视频质量。</p></details>
+    <details class="qa"><summary>如何根据 SNMP 计数器计算负载？</summary><p>(c2 − c1) × 8 / ((t2 − t1) × 速率) × 100%；若 c2 &lt; c1，说明 Counter32 已回绕——要加上 2³²。</p></details>
+    <details class="qa"><summary>Nagios 插件是如何工作的？</summary><p>它执行检查，输出一行状态文本（附 perfdata），并用 0–3 的退出码返回状态。</p></details>
+    <details class="qa"><summary>DOWN 和 UNREACHABLE 有什么区别？</summary><p>DOWN——主机本身无应答，而父设备正常；UNREACHABLE——通往主机的路径（父设备）不通，主机本身可能是好的。</p></details>
+    <details class="qa"><summary>从抓包文件中能发现哪些安全问题？</summary><p>明文密码（HTTP、FTP、Telnet）、SNMP community、扫描行为、与未知外部地址的连接、ARP 欺骗迹象。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>网络监控和诊断工具 （Wireshark，PRTG，Nagios） 的实践工作.</b> （6 小时）</p>
+  <p>课程大纲中的自主学习课题：<b>“网络监控与诊断工具（Wireshark、PRTG、Nagios）实践作业。”</b>（6 学时）。</p>
   <ol class="num-list">
-    <li>使用Wireshark记录您的版本流量 （至少500个数据包），然后使用5个显示过器进行分析.</li>
-    <li>添加统计数据 → 会话图像和 I/O 图表，以确定最难的对话者.</li>
-    <li>编写一个Python脚本 （使用类中的ping/SNMP/check_disk模板） 来为该选项的度量，并将其导入到Nagios插件格式.</li>
-    <li>报告：过器表 （过器 结果 总结），脚本代码和测试结果.</li>
+    <li>在自己的电脑上用 Wireshark 抓取你所分变式的流量（至少 500 个数据包），并用 5 个显示过滤器分析。</li>
+    <li>在报告中附上 Statistics → Conversations 和 I/O Graph 的截图，找出流量最“重”的通信方。</li>
+    <li>为你所分变式的指标编写 Python 脚本（可参考课上的 ping/SNMP/check_disk 示例），并改成 Nagios 插件格式。</li>
+    <li>报告：过滤器表（过滤器——结果——结论）、脚本代码和测试结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["DNS trafigi: so‘rovlar soni, NXDomain ulushi; metrika — DNS javob vaqti","HTTPS: TLS qo‘l siqishuvi va SNI; metrika — sayt javob vaqti (check_http analogi)","ICMP: ping seriyasi; metrika — yo‘qotish va jitter","DHCP: manzil olish jarayoni; metrika — DHCP havzasidagi bo‘sh manzillar foizi","ARP: broadcast ulushi; metrika — ARP so‘rovlari chastotasi","TCP retransmission: fayl yuklab olishda; metrika — retransmission foizi","Video oqim (UDP/QUIC): metrika — kanal yuklamasi (SNMP formulasi)","Onlayn o‘yin: UDP paketlar oralig‘i; metrika — jitter","Elektron pochta (SMTP/IMAP TLS): metrika — port mavjudligi (check_tcp analogi)","NTP: vaqt sinxronizatsiyasi; metrika — soat farqi (offset) chegarasi","SNMP: so‘rov va javoblar; metrika — interfeys xatolari o‘sishi","Telegram/messenjer trafigi: tashqi manzillar ro‘yxati; metrika — ulanishlar soni"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>包是正确下载的，有5个过器是正确的和解释</td><td>1</td></tr>
-    <tr><td>统计学 （对话，I/O图） 的分析</td><td>1</td></tr>
-    <tr><td>运行Python计量脚本</td><td>1</td></tr>
-    <tr><td>脚本以Nagios格式 （状态，数据，代码）</td><td>1</td></tr>
-    <tr><td>报告质量和保护</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>抓包正确，5 个过滤器正确并有说明</td><td>1</td></tr>
+    <tr><td>统计分析（Conversations、I/O Graph）</td><td>1</td></tr>
+    <tr><td>Python 指标脚本可运行</td><td>1</td></tr>
+    <tr><td>脚本符合 Nagios 格式（状态、perfdata、退出码）</td><td>1</td></tr>
+    <tr><td>报告质量与答辩</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>显示过器</b>字段+对比+逻辑：ip.addr，tcp.port，tcp.flags.*，dns.flags.rcode. 这里是该字段的标签</div>
-    <div><b>证据</b>在文件中找到DNS错误，转发，扫描痕迹和公开的密码.</div>
-    <div><b>在线服务</b>平均延迟还不够，请测量损失和焦虑.</div>
-    <div><b>SNMP</b>加载 = Δbyte × 8 / （Δt × 速度）;请考虑Counter32的包裹.</div>
-    <div><b>这是一个Nagios插件</b>文本 + perfdata + 输出代码 （0/1/2/3）.</div>
-    <div><b>分析原因</b>父母/子女关系：一个是 DOWN，其余的 UNREACHABLE.</div>
-    <div><b>程序：</b>假设 → 过器/测量 → 结论 → 文档.</div>
+    <div><b>显示过滤器</b>字段 + 比较 + 逻辑：ip.addr、tcp.port、tcp.flags.*、dns.flags.rcode。</div>
+    <div><b>证据</b>DNS 错误、重传、扫描痕迹、明文密码——都能从文件里找到。</div>
+    <div><b>Ping</b>光看平均延迟不够——还要测丢包和抖动。</div>
+    <div><b>SNMP</b>负载 = Δ字节 × 8 /（Δt × 速率）；要考虑 Counter32 回绕。</div>
+    <div><b>Nagios 插件</b>文本 + perfdata + 退出码（0/1/2/3）。</div>
+    <div><b>根因分析</b>父子依赖：一个 DOWN，其余都是 UNREACHABLE。</div>
+    <div><b>步骤</b>假设 → 过滤/测量 → 结论 → 记录。</div>
   </div>
 </section>
 <section class="final" id="natija">
