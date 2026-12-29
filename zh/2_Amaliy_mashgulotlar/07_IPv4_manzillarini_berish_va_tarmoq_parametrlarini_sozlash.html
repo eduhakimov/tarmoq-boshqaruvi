@@ -6,7 +6,7 @@
 <title>实践课 7. 分配 IPv4 地址并配置网络参数 — 计算机网络管理</title>
 <meta name="description" content="教研室的新实验室：路由器、Ubuntu服务器和Windows 11电脑刚刚开箱，还没有DHCP。今天你将在各自的控制台中为每台设备配置IPv4地址、掩码、网关和DNS——使用Cisco IOS、Linux iproute2、Windows netsh和PowerShell命令——然后用ping和ns…">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
-<link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html">
+<link rel="canonical" href="https://eduhakimov.uz/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html">
 <meta name="theme-color" content="#0A0E14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tb26:theme')||'dark')}catch(e){}</script>
@@ -609,7 +609,7 @@ code{color:var(--accent)}
 h2{letter-spacing:.01em}
 
 </style>
-<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html">
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.uz/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.uz/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.uz/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.uz/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.uz/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html">
 </head>
 <body data-prog="tmb">
 <script type="application/json" id="lesson-meta">{"id": "A07", "kind": "amaliy", "num": 7, "prog": "tmb", "title": "分配 IPv4 地址并配置网络参数", "lead": "教研室的新实验室：路由器、Ubuntu服务器和Windows 11电脑刚刚开箱，还没有DHCP。今天你将<b>在各自的控制台中</b>为每台设备配置IPv4地址、掩码、网关和DNS——使用Cisco IOS、Linux iproute2、Windows netsh和PowerShell命令——然后用ping和nslookup证明结果。最后编写一个自动检查整个办公室设置的审计脚本。", "duration": "2课时（80分钟）", "goals": ["解释 IP 地址、掩码（前缀）、网关和 DNS 参数的作用及相互关系", "给 Cisco 路由器接口配置地址、启用接口，并用 show ip interface brief 检查", "在 Linux 服务器上用 ip addr / ip link / ip route 配置地址和默认路由，并用 netplan 持久化", "在 Windows 上用 netsh 和 PowerShell（New-NetIPAddress、Set-DnsClientServerAddress）配置静态参数", "根据 ipconfig、ip addr、ping、nslookup 的结果找出配置错误", "用 Python 编写配置校验器、ipconfig 分析器和 IP 冲突检测器，实现审计自动化"], "plan": ["分配 IPv4 地址并配置网络参数"], "file": "07_IPv4_manzillarini_berish_va_tarmoq_parametrlarini_sozlash.html"}</script>
@@ -1350,7 +1350,7 @@ print("Xatolar:", xato)
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="06_Tarmoq_protokollarini_tahlil_qilish_va_amalda_qollash.html"><small>← 上一课</small><b>实践课 6. 分析并实际应用网络协议</b></a><a class="next" href="08_Subnetlash_orqali_IP_manzillarni_tarmoqlarga_ajratish.html"><small>下一课 →</small><b>实践课 8. 通过子网划分将 IP 地址分配到各网络</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.uz/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.uz</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

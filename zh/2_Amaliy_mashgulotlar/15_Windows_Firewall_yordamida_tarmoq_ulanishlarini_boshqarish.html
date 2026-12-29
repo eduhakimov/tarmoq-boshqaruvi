@@ -6,7 +6,7 @@
 <title>实践课 15. 使用 Windows Firewall 管理网络连接 — 计算机网络管理</title>
 <meta name="description" content="银行分行的BANK-APP01服务器：收银台通过443端口连接它，管理员用RDP登录，其余一切都必须关闭。本课你将通过图形控制台（wf.msc）、PowerShell和netsh管理Windows Defender Firewall：配置文件、入站/出站规则、按IP和程序限制、日志记录和规则测试…">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
-<link rel="canonical" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
+<link rel="canonical" href="https://eduhakimov.uz/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
 <meta name="theme-color" content="#0A0E14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('tb26:theme')||'dark')}catch(e){}</script>
@@ -609,7 +609,7 @@ code{color:var(--accent)}
 h2{letter-spacing:.01em}
 
 </style>
-<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.uz/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.uz/tarmoq-boshqaruvi/en/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.uz/tarmoq-boshqaruvi/ru/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.uz/tarmoq-boshqaruvi/zh/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.uz/tarmoq-boshqaruvi/2_Amaliy_mashgulotlar/15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html">
 </head>
 <body data-prog="tmb">
 <script type="application/json" id="lesson-meta">{"id": "A15", "kind": "amaliy", "num": 15, "prog": "tmb", "title": "使用 Windows Firewall 管理网络连接", "lead": "银行分行的<code>BANK-APP01</code>服务器：收银台通过443端口连接它，管理员用RDP登录，其余一切都必须关闭。本课你将通过图形控制台（<code>wf.msc</code>）、<b>PowerShell</b>和<code>netsh</code>管理Windows Defender Firewall：配置文件、入站/出站规则、按IP和程序限制、日志记录和规则测试——全部在浏览器中的防火墙模拟器里自动检查。", "duration": "2课时（80分钟）", "goals": ["解释 Windows Firewall 的配置文件（Domain、Private、Public）和默认动作（入站——阻止，出站——允许）", "根据规则的评估顺序（显式阻止 → 显式允许 → 默认动作）预判数据包的去向", "用 New-NetFirewallRule 和 netsh advfirewall 按端口、协议、IP 地址、配置文件和程序创建规则", "用 Set-NetFirewallProfile 管理配置文件并开启被阻止连接的日志", "分析pfirewall.log日志并识别攻击迹象", "用 Test-NetConnection 和模拟器验证规则"], "plan": ["使用 Windows Firewall 管理网络连接"], "file": "15_Windows_Firewall_yordamida_tarmoq_ulanishlarini_boshqarish.html"}</script>
@@ -1090,7 +1090,7 @@ for pk in paketlar:
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="14_Tarmoq_xavfsizligi_vositalarini_sozlash_va_xavfsizlik_siyosat.html"><small>← 上一课</small><b>实践课 14. 配置网络安全工具并制定安全策略</b></a><a class="next" href="16_Tarmoq_monitoringi_va_diagnostikasini_amalga_oshirish.html"><small>下一课 →</small><b>实践课 16. 实施网络监控与诊断</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《计算机网络管理》课程大纲（KTMB1106） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.uz/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.uz</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

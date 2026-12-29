@@ -2,7 +2,7 @@
 
 Kompyuter tarmoqlarini ma’muriy boshqarish – interaktiv darslik
 
-**Ochish:** https://eduhakimov.github.io/tarmoq-boshqaruvi/
+**Ochish:** https://eduhakimov.uz/tarmoq-boshqaruvi/
 
 O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 
