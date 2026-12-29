@@ -761,7 +761,7 @@ The target server will be configured as a domain controller and restarted...</pr
 
   <h3>用PowerShell管理账户生命周期</h3>
   <div class="tabs">
-    <div class="tab" data-label="Yangi xodim">
+    <div class="tab" data-label="新员工">
       <pre class="code"><span class="code-cap">ActiveDirectory 模块（需 RSAT 或在 DC 上）</span><span class="tb">New-ADUser</span> -Name <span class="ts">"Dilnoza Rahimova"</span> -GivenName Dilnoza -Surname Rahimova `
   -SamAccountName d.rahimova -UserPrincipalName d.rahimova@adu.local `
   -Path <span class="ts">"OU=Buxgalteriya,DC=adu,DC=local"</span> `
@@ -769,7 +769,7 @@ The target server will be configured as a domain controller and restarted...</pr
   -ChangePasswordAtLogon <span class="tn">$true</span> -Enabled <span class="tn">$true</span>
 <span class="tb">Add-ADGroupMember</span> -Identity GG_Buxgalteriya -Members d.rahimova</pre>
     </div>
-    <div class="tab" data-label="Kundalik">
+    <div class="tab" data-label="日常">
       <pre class="code"><span class="tc"># 忘记密码，账户已被锁定</span>
 <span class="tb">Search-ADAccount</span> -LockedOut | Select Name, SamAccountName
 <span class="tb">Unlock-ADAccount</span> -Identity t.aliyev
@@ -778,7 +778,7 @@ The target server will be configured as a domain controller and restarted...</pr
 <span class="tc"># 90 kundan beri kirmagan hisoblar</span>
 <span class="tb">Search-ADAccount</span> -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly</pre>
     </div>
-    <div class="tab" data-label="Ishdan ketdi">
+    <div class="tab" data-label="离职">
       <pre class="code"><span class="tb">Disable-ADAccount</span> -Identity b.nazarov
 <span class="tb">Get-ADUser</span> b.nazarov -Properties MemberOf | <span class="tb">Select</span> -Expand MemberOf |
   <span class="tb">ForEach-Object</span> { <span class="tb">Remove-ADGroupMember</span> -Identity <span class="tn">$_</span> -Members b.nazarov -Confirm:<span class="tn">$false</span> }
@@ -786,7 +786,7 @@ The target server will be configured as a domain controller and restarted...</pr
   -TargetPath <span class="ts">"OU=Ochirilganlar,DC=adu,DC=local"</span></pre>
       <p>账户不会立即删除：先将其<b>禁用</b>（Disable），30–90 天后，待邮件和文件移交完毕再删除。</p>
     </div>
-    <div class="tab" data-label="Ommaviy (CSV)">
+    <div class="tab" data-label="批量（CSV）">
       <pre class="code"><span class="code-cap">talabalar.csv: Ism,Familiya,Login,Guruh</span><span class="tb">Import-Csv</span> .\talabalar.csv | <span class="tb">ForEach-Object</span> {
   <span class="tb">New-ADUser</span> -Name <span class="ts">"$($_.Ism) $($_.Familiya)"</span> -SamAccountName <span class="tn">$_</span>.Login `
     -Path <span class="ts">"OU=Talabalar,DC=adu,DC=local"</span> -Enabled <span class="tn">$true</span> `
